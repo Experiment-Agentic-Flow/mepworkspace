@@ -1,0 +1,11 @@
+{
+  "industry": {
+    "electrical": "Électricité",
+    "mechanical": "CVS",
+    "hvac": "CVC",
+    "ict": "TIC",
+    "sheetmetal": "Tôle",
+    "specialtyconstruction": "Construction spécialisée (non MEP)",
+    "generalconstruction": "Construction générale"
+  }
+}

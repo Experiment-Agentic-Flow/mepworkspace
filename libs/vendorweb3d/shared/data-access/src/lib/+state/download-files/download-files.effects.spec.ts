@@ -9,19 +9,23 @@ import {
   DOWNLOAD_HISTORY_PAGINATED_OBJECT,
   FileDownloadParams,
   MOCK_DOWNLOAD_FILES,
+  PRODUCT_DETAILS_MOCK,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadService } from '../../services/download/download.service';
 import { Action, Store } from '@ngrx/store';
+import { ProductDetailsService } from '../../..';
 
 describe('DownloadFilesEffects', () => {
   let actions$: ReplaySubject<
     | { pageSize: number; pageNumber: number }
     | { params: void | FileDownloadParams[] }
     | Action<'[DownloadCSV] Download CSV'>
+    | Action<'[fetchLatestProductImage] Fetch Latest Product Image'>
   >;
 
   let effects: Vendorweb3dDownloadFilesEffects;
   let downloadService: DownloadService;
+  let productDetailsService: ProductDetailsService;
 
   beforeEach(() => {
     const mockDownloadFilesFacade = {
@@ -35,8 +39,12 @@ describe('DownloadFilesEffects', () => {
       downloadCSV: jest.fn().mockReturnValue(of('')),
     };
 
+    const productDetailsServiceStub: Partial<ProductDetailsService> = {
+      getProductDetails: jest.fn().mockReturnValue(of({})),
+    };
+
     const storeStub = {
-      select() {},
+      select() { },
     };
 
     TestBed.configureTestingModule({
@@ -46,6 +54,7 @@ describe('DownloadFilesEffects', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => mockDownloadFilesFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: DownloadService, useFactory: () => downloadServiceStub },
+        { provide: ProductDetailsService, useFactory: () => productDetailsServiceStub },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
@@ -53,6 +62,7 @@ describe('DownloadFilesEffects', () => {
 
     effects = TestBed.inject(Vendorweb3dDownloadFilesEffects);
     downloadService = TestBed.inject(DownloadService);
+    productDetailsService = TestBed.inject(ProductDetailsService);
   });
 
   afterEach(() => {
@@ -100,11 +110,12 @@ describe('DownloadFilesEffects', () => {
     });
   });
 
-  describe('downloadFilesSuccess$', () => {
+  describe('downloadFiles$', () => {
+    const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
+    const params = [{ productId: 1, fileTypes: ['itm'] }];
+
     it('should fetch all download files for the user and dispatch downloadFilesSuccess', () => {
       jest.spyOn(downloadService, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
-      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       let result;
       effects.downloadFiles$.subscribe((action) => (result = action));
 
@@ -116,8 +127,6 @@ describe('DownloadFilesEffects', () => {
 
     it('should return 204(NoContent) response and dispatch downloadFilesSuccess action', () => {
       jest.spyOn(downloadService, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
-      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       let result;
       effects.downloadFiles$.subscribe((action) => (result = action));
 
@@ -125,6 +134,18 @@ describe('DownloadFilesEffects', () => {
 
       expect(downloadService.downloadFiles).toHaveBeenCalledTimes(1);
       expect(result).toEqual(DownloadFilesActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
+    });
+
+    it('should dispatch downloadFilesFailure on error', () => {
+      const errorMessage = 'Error loading download history';
+      jest.spyOn(downloadService, 'downloadFiles').mockReturnValue(throwError(errorMessage));
+
+      effects.downloadFiles$.subscribe((action) => {
+        expect(action).toEqual(DownloadFilesActions.downloadFilesFailure({ errorMessage }));
+        expect(downloadService.downloadFiles).toHaveBeenCalledTimes(1);
+      });
+
+      actions$.next(DownloadFilesActions.downloadFiles({ params, challenge }));
     });
   });
 
@@ -150,6 +171,32 @@ describe('DownloadFilesEffects', () => {
       });
 
       actions$.next(DownloadFilesActions.downloadCSV());
+    });
+  });
+
+  describe('fetchLatestProductImage$', () => {
+    it('should fetch latest product image and dispatch fetchLatestProductImageSuccess', () => {
+      const productId = 1;
+      jest.spyOn(productDetailsService, 'getProductDetails').mockReturnValue(of(PRODUCT_DETAILS_MOCK));
+      let result;
+      effects.fetchLatestProductImage$.subscribe((action) => (result = action));
+
+      actions$.next(DownloadFilesActions.fetchLatestProductImage({ productId }));
+
+      expect(productDetailsService.getProductDetails).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails: PRODUCT_DETAILS_MOCK }));
+    });
+    it('should dispatch fetchLatestProductImageFailure on error', () => {
+      const productId = 1;
+      const errorMessage = 'Error loading product image';
+      jest.spyOn(productDetailsService, 'getProductDetails').mockReturnValue(throwError(errorMessage));
+
+      effects.fetchLatestProductImage$.subscribe((action) => {
+        expect(action).toEqual(DownloadFilesActions.fetchLatestProductImageFailure({ errorMessage }));
+        expect(productDetailsService.getProductDetails).toHaveBeenCalledTimes(1);
+      });
+
+      actions$.next(DownloadFilesActions.fetchLatestProductImage({ productId }));
     });
   });
 });

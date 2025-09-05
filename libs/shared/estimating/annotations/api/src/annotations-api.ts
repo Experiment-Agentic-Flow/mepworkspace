@@ -1,10 +1,5 @@
 import { Signal } from '@angular/core';
-import {
-  ActionType,
-  AnnotationFilterState,
-  AnnotationGroup,
-  OrderDirection,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
@@ -69,6 +64,10 @@ export abstract class AnnotationsApi {
   readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
 
   readonly currentAnnotation$: Observable<AnnotationGroup>;
+
+  readonly isAnnotationGroupsUpdated$: Observable<boolean>;
+
+  readonly isAnnotationGroupDeleted$: Observable<boolean>;
 
   /**
    * Emits annotation groups to save, update and/or delete if at least one of those groups is linked.
@@ -143,11 +142,6 @@ export abstract class AnnotationsApi {
   abstract updateFilterTakeoffIds(takeoffIds: string[]): void;
 
   /**
-   * Updates the base filters to filter the annotations groups when user does not filter via desktop application.
-   */
-  abstract updateAnnotationBaseFilters(baseFilters: AnnotationFilterState): void;
-
-  /**
    * Deletes an annotation group by its id.
    */
   abstract deleteAnnotationGroupById(groupId: string): void;
@@ -164,10 +158,15 @@ export abstract class AnnotationsApi {
   abstract clearSelectedAnnotations(): void;
 
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
-  
+
   abstract updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void;
-  
+
   abstract toggleAnnotationDetailsPanel(): void;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
+
+  abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
+
+  abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
+  abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
 }

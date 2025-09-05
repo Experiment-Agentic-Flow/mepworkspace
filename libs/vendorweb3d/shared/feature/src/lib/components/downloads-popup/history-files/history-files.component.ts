@@ -19,16 +19,12 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   }
   @Output() selectFile: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
   @Output() addFile: EventEmitter<number> = new EventEmitter<number>();
-  @Output() reportFittingIssues: EventEmitter<number> = new EventEmitter<number>();
+  @Output() reportFittingIssues: EventEmitter<string> = new EventEmitter<string>();
 
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
 
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
-  };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
   private readonly unsubscribe$ = new Subject<void>();
 

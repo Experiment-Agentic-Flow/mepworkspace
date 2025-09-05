@@ -10,17 +10,25 @@ import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
   let fixture: ComponentFixture<FavoriteListsContainerComponent>;
   let featureFlagsApi: FeatureFlagsApi;
-
+  let authenticateApi: AuthenticateApi;
+  
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal(null);
+      },
     });
 
     const stateService = MockService(StateService, {
@@ -52,6 +60,10 @@ describe('FavoriteListsContainerComponent', () => {
         {
           provide: FeatureFlagsApi,
           useValue: featureFlagsApi,
+        },
+        {
+          provide: AuthenticateApi,
+          useValue: authenticateApi,
         },
       ],
     }).compileComponents();
@@ -118,25 +130,16 @@ describe('FavoriteListsContainerComponent', () => {
         { caption: 'caption', dataField: 'dataField' },
       ]);
     });
-  });
 
-  describe('Content List Item Reordering', () => {
-    [true, false].forEach((isReorderingEnabled) => {
-      it(`should ${
-        isReorderingEnabled ? '' : 'not'
-      } enable reordering when the list item options has reordering enabled`, () => {
-        featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isReorderingEnabled : false);
-        };
-        initComponent();
+    it('should provide a storage key for the grid state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+      initComponent();
 
-        fixture.detectChanges();
+      const contentListContainer = contentListContainerQuery();
 
-        const containerComponent = fixture.debugElement
-          .query(By.directive(ContentListContainerComponent))
-          .injector.get(ContentListContainerComponent);
-        expect(containerComponent.options.listItemOptions.isReorderingEnabled()).toEqual(isReorderingEnabled);
-      });
+      expect(contentListContainer.options.listItemOptions.storageKey).toBe(
+        'favorite-lists-content-search-grid-user-state-user_123'
+      );
     });
   });
 });

@@ -1,7 +1,7 @@
 import { CreateStandardRequest, PressureClass, UiStandard,
   ReplacePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { waitForAsync } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';

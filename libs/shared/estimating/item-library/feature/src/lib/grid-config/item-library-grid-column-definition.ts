@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 import {
   MEPColumnOptions,
@@ -6,20 +6,14 @@ import {
   createRangeRule,
   createRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
-import { FeatureFlags } from '../../../../item-library-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
-  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_UserDefinedOrder
-  );
 
   constructor(
     private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi
   ) { }
 
   getNAColumns(): MEPColumnOptions[] {
@@ -78,8 +72,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.description.caption`),
       dataField: 'description',
-      sortIndex: this.featureUserDefinedOrder() ? undefined : 0,
-      sortOrder: this.featureUserDefinedOrder() ? undefined : 'asc',
+      sortIndex: undefined,
+      sortOrder: undefined,
       validationRules: [
         createRequiredRule({
           message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),

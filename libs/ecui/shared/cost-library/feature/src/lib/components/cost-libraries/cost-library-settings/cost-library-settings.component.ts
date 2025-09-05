@@ -36,7 +36,7 @@ import {
   TitleBarService,
   TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
-import { HashMap, TranslocoService } from '@ngneat/transloco';
+import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { FieldUtils, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 

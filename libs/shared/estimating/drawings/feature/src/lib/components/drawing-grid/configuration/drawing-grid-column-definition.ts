@@ -14,8 +14,9 @@ import {
   createRequiredRule,
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
+import { ValidationCallbackData } from 'devextreme/common';
+import { firstValueFrom, of } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { ScaleSelectCellTemplateComponent } from '../templates/scale-select-template/scale-select-cell-template.component';
 
@@ -94,7 +95,16 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       allowSearch: true,
       width: '6%',
-      calculateCellValue: (rowData) => (rowData?.numberText?.length > 250 ? rowData?.numberText.substr(0, 250) : rowData?.numberText),
+      validationRules: [
+        createAsyncRule({
+          type: 'async',
+          message: this.translocoService.translate('drawingsFeature.newDrawingList.uniqueNameValidation'),
+          reevaluate: false,
+          validationCallback: this.validateUniqueName.bind(this),
+        }),
+      ],
+      calculateCellValue: (rowData) =>
+        rowData?.numberText?.length > 250 ? rowData?.numberText.substr(0, 250) : rowData?.numberText,
     });
   }
 
@@ -179,7 +189,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'status',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
       allowEditing: true,
-      showEditorAlways: false,
+      showEditorAlways: true,
       cssClass: 'editable-dropdown-cell',
       width: '10%',
       lookup: {
@@ -248,13 +258,32 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
 
-  validateUniqueName(event) {
-    const drawingName = this.drawings.find((x) => x.id === event.data.id).name;
-    if (drawingName === event.value) return of(true).toPromise();
-    return this.drawingsService
-      .drawingNameExists(event.data.estimateId, event.value)
-      .pipe(map((result) => !result))
-      .toPromise();
+  validateUniqueName(event: ValidationCallbackData): Promise<boolean> {
+    const drawing = this.drawings.find((x) => x.id === event.data.id);
+
+    let newName = event.data?.name;
+    let newNumberText = event.data?.numberText;
+
+    if (event.column.dataField === 'name') {
+      newName = event.value;
+
+      if (drawing.name === event.value) {
+        return firstValueFrom(of(true));
+      }
+    }
+    if (event.column.dataField === 'numberText') {
+      newNumberText = event.value;
+
+      if (drawing.numberText === event.value) {
+        return firstValueFrom(of(true));
+      }
+    }
+
+    return firstValueFrom(
+      this.drawingsService
+        .drawingNameAndNumberExists(event.data.estimateId, event.data.id, newName, newNumberText)
+        .pipe(map((result) => !result))
+    );
   }
 
   formatVersionText(versionNumber: number): string {

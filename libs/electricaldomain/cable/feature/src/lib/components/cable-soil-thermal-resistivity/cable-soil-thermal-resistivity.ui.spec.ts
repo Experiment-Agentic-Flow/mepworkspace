@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableSoilThermalResistivityUi } from './cable-soil-thermal-resistivity.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
@@ -90,6 +90,7 @@ describe('CableSoilThermalResistivityUi', () => {
     inGroudProperties$ : of(inGrdProp),
     fetchedInGroundPropertiesOptions$ : of(inGrdOpts),
     fetchedCalculatedCs$ : of(0.567),
+    inputEnabledSignal: signal(true),
     soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),

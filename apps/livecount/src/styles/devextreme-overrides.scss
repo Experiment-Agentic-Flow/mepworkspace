@@ -1,11 +1,13 @@
 /* DEV EXTREME OVERRIDES*/
 
-@import 'trimbleThemes/libraries/devextreme-overrides/dxi-form-overrides.scss';
-@import 'trimbleThemes/libraries/devextreme-overrides/dxi-button-overrides.scss';
-@import 'trimbleThemes/libraries/devextreme-overrides/dxi-popup-overrides.scss';
-@import 'trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss';
-@import '../styles/devextreme-styles/dx-list-overrides.scss';
-@import '../styles/devextreme-styles/dx-select-box-overrides.scss';
+@use 'trimbleThemes/libraries/devextreme-overrides/dxi-form-overrides.scss' as *;
+@use 'trimbleThemes/libraries/devextreme-overrides/dxi-button-overrides.scss' as *;
+@use 'trimbleThemes/libraries/devextreme-overrides/dxi-popup-overrides.scss' as *;
+@use 'trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss' as *;
+@use '../styles/devextreme-styles/dx-list-overrides.scss' as *;
+@use '../styles/devextreme-styles/dx-select-box-overrides.scss' as *;
+
+@use './variables.scss' as *;
 
 .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
   border-radius: 0;

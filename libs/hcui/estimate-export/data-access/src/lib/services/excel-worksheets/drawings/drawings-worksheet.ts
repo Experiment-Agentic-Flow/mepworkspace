@@ -1,7 +1,7 @@
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Workbook, Worksheet } from 'exceljs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { Injectable } from '@angular/core';
 

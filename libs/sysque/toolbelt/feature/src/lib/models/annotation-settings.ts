@@ -115,7 +115,7 @@ export class Annotation {
                     case GlobalConstants.ELEVATION_ANNOTATION_NAME:
                         return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_ELEVATION_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
                     case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
-                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_ITEM_NUMBER_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_ITEM_NUMBER_FITTING_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
                     case GlobalConstants.SPOOL_ANNOTATION_NAME:
                         return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_SPOOL_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
                     default:

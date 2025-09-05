@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { CUSTOM_ELEMENTS_SCHEMA, Signal, signal } from '@angular/core';
+import { ElementRef, Signal, signal } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -14,14 +13,20 @@ import {
   MeasurementsFacade,
 } from '@hcworkspace/shared/estimating/measurements/data-access';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
+import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
-import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { MeasurementRowData, MeasurementSummaryComponent } from './measurement-summary.component';
+import {
+  MeasurementRowData,
+  measurementSummary_hiddenColumns_settingsKey,
+  measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+  MeasurementSummaryComponent,
+} from './measurement-summary.component';
 
 describe('MeasurementSummaryComponent', () => {
   let component: MeasurementSummaryComponent;
@@ -31,14 +36,16 @@ describe('MeasurementSummaryComponent', () => {
   let estimatesApi: EstimatesApi;
   let measurementsFacade: MeasurementsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let userSettingsApi: UserSettingsApi;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
       layers$: EMPTY,
     });
 
     drawingsApi = MockService(DrawingsApi, {
-      allActiveDrawings$: EMPTY,
+      allActiveDrawings: signal([]),
+      selectedDrawing: signal({ id: 'drawing-id' } as Drawing),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -46,7 +53,7 @@ describe('MeasurementSummaryComponent', () => {
     });
 
     measurementsFacade = MockService(MeasurementsFacade, {
-      selectedEstimateMeasurements: signal(undefined),
+      selectedEstimateMeasurements: signal([]),
       measurementIdToSelect$: EMPTY,
     });
     spyOnAllFunctions(measurementsFacade);
@@ -55,8 +62,14 @@ describe('MeasurementSummaryComponent', () => {
       selectAnnotationsByMeasurementIdsOnDrawing: jest.fn().mockName('selectAnnotationsByMeasurementIdsOnDrawing'),
     });
 
-    TestBed.configureTestingModule({
+    userSettingsApi = MockService(UserSettingsApi, {
+      userSettings: signal(undefined),
+      updateUserSettings: jest.fn(),
+    });
+
+    await TestBed.configureTestingModule({
       imports: [
+        MeasurementSummaryComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -74,10 +87,9 @@ describe('MeasurementSummaryComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsFacade, useValue: measurementsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
-    })
-      .overrideComponent(MeasurementSummaryComponent, { set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] } })
-      .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -101,27 +113,24 @@ describe('MeasurementSummaryComponent', () => {
     const measurementId = 'measurement-id';
     const measurementIdToSelectSubject = new Subject<string>();
     measurementsFacade.measurementIdToSelect$ = measurementIdToSelectSubject.asObservable();
+    const component = {
+      columnOption: jest.fn().mockName('columnOption') as any,
+      selectRows: jest.fn().mockName('selectRows') as any,
+      navigateToRow: jest.fn().mockName('navigateToRow') as any,
+    } as dxDataGrid;
 
-    createComponent();
-
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          selectRows: jest.fn().mockName('selectRows'),
-          navigateToRow: jest.fn().mockName('navigateToRow'),
-        },
-      },
-    } as any;
+    createComponent().onMepGridInit({ component });
+    fixture.detectChanges();
 
     measurementIdToSelectSubject.next(measurementId);
 
-    expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledExactlyOnceWith([measurementId], false);
-    expect(component.mepGrid.dxGrid.instance.navigateToRow).toHaveBeenCalledExactlyOnceWith(measurementId);
+    expect(component.selectRows).toHaveBeenCalledExactlyOnceWith([measurementId], false);
+    expect(component.navigateToRow).toHaveBeenCalledExactlyOnceWith(measurementId);
   });
 
   describe('gridOptions', () => {
     beforeEach(() => {
-      drawingsApi.allActiveDrawings$ = of([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
+      drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
       annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
       jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
@@ -138,6 +147,7 @@ describe('MeasurementSummaryComponent', () => {
             isLinked: true,
             drawingIds: ['drawing-id'],
             userName: 'user-name',
+            workspaceNames: ['The Workspace'],
           } as Measurement,
         ])
       );
@@ -157,6 +167,36 @@ describe('MeasurementSummaryComponent', () => {
         showDragIcons: false,
       });
       expect(gridOptions.stateStoring.storageKey).toEqual('mep-measurement-summary_grid');
+      expect(gridOptions.filterRow.visible).toEqual(true);
+      expect(gridOptions.filterRow.showOperationChooser).toEqual(true);
+    });
+
+    it('should use the same reference to sorting options even if data source changes so that mep-grid does not flicker (scenario of HON-33255)', () => {
+      const measurements = signal([]);
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(measurements);
+
+      createComponent();
+      const initialSorting = component.gridOptions().sorting;
+
+      // Simulate a change in data source
+      measurements.set([
+        {
+          id: 'test-measurement-id',
+          layerId: 'layer-id',
+          itemDescription: 'item-description',
+          annotationDescription: 'annotation-description',
+          length: 5,
+          count: 6,
+          area: 7,
+          groupType: AnnotationGroupType.lengthTakeoff,
+          isLinked: true,
+          drawingIds: ['drawing-id'],
+          userName: 'user-name',
+          workspaceNames: ['The Workspace'],
+        } as Measurement,
+      ]);
+
+      expect(component.gridOptions().sorting).toBe(initialSorting);
     });
 
     describe('dataSource', () => {
@@ -190,6 +230,7 @@ describe('MeasurementSummaryComponent', () => {
                 isLinked,
                 drawingIds: ['drawing-id'],
                 userName: 'user-name',
+                workspaceNames: ['The Workspace'],
               } as Measurement,
             ])
           );
@@ -213,15 +254,79 @@ describe('MeasurementSummaryComponent', () => {
               drawingName: 'drawing-name',
               userName: 'user-name',
               drawingId: 'drawing-id',
+              workspaceName: 'The Workspace',
             } as MeasurementRowData,
           ]);
         });
       });
 
-      it('should filter out measurements that are not found in the active drawings', async () => {
-        drawingsApi.allActiveDrawings$ = of([{ id: 'drawing-id-active', name: 'drawing-name' } as Drawing]);
+      it('should filter out measurements that are not from the current drawing when showOnlyFromCurrentDrawing is set', async () => {
+        drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
+        drawingsApi.selectedDrawing = signal({ id: 'drawing-id' } as Drawing);
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              id: 'test-measurement-id-1',
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['drawing-id'],
+              userName: 'user-name',
+              workspaceNames: ['The Workspace'],
+            } as Measurement,
+            {
+              id: 'test-measurement-id-2',
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['other-drawing-id'],
+              userName: 'user-name',
+              workspaceNames: ['The Workspace'],
+            } as Measurement,
+          ])
+        );
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+          signal({
+            [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: true,
+          })
+        );
 
         createComponent();
+
+        const data = await loadGridDataSource();
+
+        expect(data).toEqual([
+          {
+            id: 'test-measurement-id-1',
+            layerId: 'layer-id',
+            itemDescription: 'item-description',
+            annotationDescription: 'annotation-description',
+            length: 5,
+            count: 6,
+            area: 7,
+            type: 'measurements.summary.length',
+            uom: 'measurements.summary.meter',
+            isLinked: 'measurements.summary.yes',
+            drawingName: 'drawing-name',
+            userName: 'user-name',
+            drawingId: 'drawing-id',
+            workspaceName: 'The Workspace',
+          } as MeasurementRowData,
+        ]);
+      });
+
+      it('should filter out measurements that are not found in the active drawings', async () => {
+        drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id-active', name: 'drawing-name' } as Drawing]);
 
         jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
           signal([
@@ -237,6 +342,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: true,
               drawingIds: ['drawing-id-active'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace 1'],
             } as Measurement,
             {
               id: 'test-measurement-id-2',
@@ -250,9 +356,12 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: true,
               drawingIds: ['drawing-id-inactive'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace 2'],
             } as Measurement,
           ])
         );
+
+        createComponent();
 
         const data = await loadGridDataSource();
 
@@ -271,6 +380,7 @@ describe('MeasurementSummaryComponent', () => {
             type: 'measurements.summary.length',
             uom: 'measurements.summary.meter',
             userName: 'user-name',
+            workspaceName: 'The Workspace 1',
           },
         ]);
       });
@@ -283,6 +393,86 @@ describe('MeasurementSummaryComponent', () => {
         await dataSource.update('test-measurement-id', { length: 10 });
 
         expect(measurementsFacade.patchMeasurementById).toHaveBeenCalledWith('test-measurement-id', { length: 10 });
+      });
+
+      it('should handle measurements with multiple drawingIds correctly', async () => {
+        // Setup test data with multiple drawings
+        const testDrawings = [
+          { id: 'draw1', name: 'First Drawing', numberText: 'A-101' } as Drawing,
+          { id: 'draw2', name: 'Second Drawing', numberText: 'B-202' } as Drawing,
+          { id: 'draw3', name: 'Third Drawing', numberText: null } as Drawing,
+        ];
+
+        // Create component with mock data
+        drawingsApi.allActiveDrawings = signal(testDrawings);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+
+        // Setup measurement with multiple drawing IDs - should use first one in array for display
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              id: 'measurement-multi',
+              layerId: 'layer-id',
+              itemDescription: 'Multi Drawing Item',
+              annotationDescription: 'Multi Drawing Annotation',
+              length: 10,
+              count: 1,
+              area: 100,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['draw1', 'draw2', 'draw3'], // Multiple drawing IDs
+              userName: 'user1',
+              workspaceNames: ['The Workspace'],
+            } as Measurement,
+          ])
+        );
+
+        createComponent();
+
+        const data = await loadGridDataSource();
+
+        // Should use the first drawing ID with its formatted name (with numberText)
+        expect(data[0].drawingName).toBe('A-101 - First Drawing');
+        expect(data[0].drawingId).toBe('draw1');
+      });
+
+      it('should ensure null numberText values are handled properly in dataSource', async () => {
+        // Setup test data with null numberText
+        const testDrawings = [
+          { id: 'draw1', name: 'Drawing With Null', numberText: null } as Drawing,
+          { id: 'draw2', name: 'Drawing With Undefined' } as Drawing, // numberText is undefined
+        ];
+
+        drawingsApi.allActiveDrawings = signal(testDrawings);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              id: 'measurement1',
+              layerId: 'layer-id',
+              groupType: AnnotationGroupType.lengthTakeoff,
+              drawingIds: ['draw1'],
+              workspaceNames: ['The Workspace'],
+            } as Measurement,
+            {
+              id: 'measurement2',
+              layerId: 'layer-id',
+              groupType: AnnotationGroupType.areaTakeoff,
+              drawingIds: ['draw2'],
+              workspaceNames: ['The Workspace'],
+            } as Measurement,
+          ])
+        );
+
+        createComponent();
+        const data = await loadGridDataSource();
+
+        // Should use just the drawing name when numberText is null/undefined
+        expect(data[0].drawingName).toBe('Drawing With Null');
+        expect(data[1].drawingName).toBe('Drawing With Undefined');
       });
     });
 
@@ -385,6 +575,83 @@ describe('MeasurementSummaryComponent', () => {
         });
       });
 
+      it('should handle sorting of drawing names with numberText prefix correctly', () => {
+        // Setup test data with various drawing names and numberText values
+        const testDrawings = [
+          { id: 'draw1', name: 'Z Drawing', numberText: 'A-101' } as Drawing, // Alphabetically Z, but numberText is A-101
+          { id: 'draw2', name: 'A Drawing', numberText: 'Z-202' } as Drawing, // Alphabetically A, but numberText is Z-202
+          { id: 'draw3', name: 'M Drawing', numberText: '' } as Drawing, // No numberText
+        ];
+
+        // Create component with mock data
+        drawingsApi.allActiveDrawings = signal(testDrawings);
+        createComponent();
+
+        // Get sorting method from the column
+        const gridOptions = component.gridOptions();
+        const drawingNameColumn = gridOptions.columns.find((column) => column.dataField === 'drawingName');
+        const sortingMethod: any = drawingNameColumn.sortingMethod;
+
+        // Verify sorting behavior for formatted drawing names
+        const nameA = 'A-101 - Z Drawing';
+        const nameB = 'Z-202 - A Drawing';
+        const nameC = 'M Drawing';
+
+        // Should sort by the full formatted string, not just the drawing name part
+        expect(sortingMethod(nameA, nameB)).toBeLessThan(0); // A-101 comes before Z-202
+        expect(sortingMethod(nameB, nameA)).toBeGreaterThan(0); // Z-202 comes after A-101
+        expect(sortingMethod(nameA, nameC)).toBeLessThan(0); // A-101 comes before M (alphabetically)
+        expect(sortingMethod(nameC, nameB)).toBeLessThan(0); // M comes before Z-202
+      });
+
+      it('should set the visibility of columns with values from user settings', async () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+          signal({
+            [measurementSummary_hiddenColumns_settingsKey]: ['isLinked'],
+          })
+        );
+        const columnOption = jest.fn().mockName('columnOption');
+
+        createComponent().onMepGridInit({ component: { columnOption: columnOption as any } } as InitializedEvent);
+        fixture.detectChanges();
+
+        expect(columnOption).toHaveBeenCalledWith('isLinked', 'visible', false);
+        expect(columnOption).toHaveBeenCalledWith('type', 'visible', true);
+      });
+
+      it(`should set the visibility of 'Item Description' and 'Linked' columns with false if data source does not contain takeoffs`, () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+          signal({
+            [measurementSummary_hiddenColumns_settingsKey]: [],
+          })
+        );
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: false,
+              drawingIds: ['drawing-id'],
+              userName: 'user-name',
+              workspaceNames: ['The Workspace'],
+            } as Measurement,
+          ])
+        );
+        const columnOption = jest.fn().mockName('columnOption');
+
+        createComponent().onMepGridInit({ component: { columnOption: columnOption as any } } as InitializedEvent);
+        fixture.detectChanges();
+
+        expect(columnOption).toHaveBeenCalledWith('isLinked', 'visible', false);
+        expect(columnOption).toHaveBeenCalledWith('itemDescription', 'visible', false);
+        expect(columnOption).toHaveBeenCalledWith('type', 'visible', true);
+      });
+
       it(`should display 'Item Description' and 'Linked' columns if measurement summary data source contains takeoffs`, () => {
         createComponent();
 
@@ -415,6 +682,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: false,
               drawingIds: ['drawing-id'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace'],
             } as Measurement,
           ])
         );
@@ -445,12 +713,29 @@ describe('MeasurementSummaryComponent', () => {
         expect(itemDescriptionColumn.width).toEqual('20%');
         expect(annotationDescriptionColumn.width).toEqual('20%');
       });
+
+      it('should have allowFiltering set to true for all columns', () => {
+        createComponent();
+
+        const gridOptions = component.gridOptions();
+        const columns = gridOptions.columns;
+
+        columns.forEach((column) => {
+          if (column.columns) {
+            column.columns.forEach((subColumn: any) => {
+              expect(subColumn.allowFiltering).toBe(true);
+            });
+          } else {
+            expect(column.allowFiltering).toBe(true);
+          }
+        });
+      });
     });
   });
 
   describe('isDownloadDisabled', () => {
     beforeEach(() => {
-      drawingsApi.allActiveDrawings$ = of([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
+      drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
       annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
     });
@@ -475,6 +760,7 @@ describe('MeasurementSummaryComponent', () => {
             isLinked: true,
             drawingIds: ['drawing-id'],
             userName: 'user-name',
+            workspaceNames: ['The Workspace'],
           } as Measurement,
         ])
       );
@@ -498,6 +784,44 @@ describe('MeasurementSummaryComponent', () => {
       component.close();
 
       expect(measurementsFacade.setIsSummaryOpen).toHaveBeenCalledExactlyOnceWith(false);
+    });
+  });
+
+  describe('showOnlyFromCurrentDrawing', () => {
+    it('should have default value as false when nothing found in user settings', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(undefined));
+
+      createComponent();
+
+      expect(component.showOnlyFromCurrentDrawing()).toBe(false);
+    });
+
+    [true, false].forEach((showOnlyFromCurrentDrawing) => {
+      it('should take the value from user settings', () => {
+        jest
+          .spyOn(userSettingsApi, 'userSettings')
+          .mockImplementation(
+            signal({ [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: showOnlyFromCurrentDrawing })
+          );
+
+        createComponent();
+
+        expect(component.showOnlyFromCurrentDrawing()).toBe(showOnlyFromCurrentDrawing);
+      });
+    });
+  });
+
+  describe('setShowOnlyFromCurrentDrawing', () => {
+    [true, false].forEach((showOnlyFromCurrentDrawing) => {
+      it(`should set showOnlyFromCurrentDrawing to ${showOnlyFromCurrentDrawing}`, () => {
+        createComponent().setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing);
+
+        expect(component.showOnlyFromCurrentDrawing()).toEqual(showOnlyFromCurrentDrawing);
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(
+          measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+          showOnlyFromCurrentDrawing
+        );
+      });
     });
   });
 
@@ -549,6 +873,500 @@ describe('MeasurementSummaryComponent', () => {
       );
     });
   });
+  describe('drawingNamesByIds tests in proper injection context', () => {
+    beforeEach(() => {
+      // Setup test data
+      const testDrawings = [
+        { id: 'draw1', name: 'Floor Plan', numberText: 'A-101' } as Drawing,
+        { id: 'draw2', name: 'Elevation', numberText: null } as Drawing,
+        { id: 'draw3', name: 'Section', numberText: '' } as Drawing,
+      ];
+
+      // Create component with mock data
+      drawingsApi.allActiveDrawings = signal(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+    });
+
+    it('should map drawing id to "numberText - name" if numberText exists', async () => {
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'm1',
+            drawingIds: ['draw1'],
+            groupType: AnnotationGroupType.lengthTakeoff,
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+        ])
+      );
+      const comp = createComponent();
+      const data = comp.gridOptions().dataSource as any;
+      const rows = await data.load();
+      expect(rows[0].drawingName).toBe('A-101 - Floor Plan');
+    });
+
+    it('should map drawing id to name if numberText does not exist', async () => {
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'm1',
+            drawingIds: ['draw2'],
+            groupType: AnnotationGroupType.lengthTakeoff,
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+        ])
+      );
+      const comp = createComponent();
+      const data = comp.gridOptions().dataSource as any;
+      const rows = await data.load();
+      expect(rows[0].drawingName).toBe('Elevation');
+    });
+  });
+  describe('drawingNamesByIds computed property', () => {
+    it('should correctly format multiple drawings with various numberText values', async () => {
+      // Setup test data with various numberText formats
+      const testDrawings = [
+        { id: 'draw1', name: 'Floor Plan', numberText: 'A-101' } as Drawing,
+        { id: 'draw2', name: 'Elevation', numberText: 'A-201' } as Drawing,
+        { id: 'draw3', name: 'Section', numberText: null } as Drawing,
+        { id: 'draw4', name: 'Detail', numberText: '' } as Drawing,
+        { id: 'draw5', name: 'MEP Plan', numberText: 'M-101' } as Drawing,
+      ];
+
+      drawingsApi.allActiveDrawings = signal(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+        name: 'Estimate',
+        isDeleted: false,
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'm1',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw1'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm2',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw2'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm3',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw3'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm4',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw4'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm5',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw5'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+        ])
+      );
+
+      createComponent();
+      const data = await loadGridDataSource();
+
+      expect(data[0].drawingName).toBe('A-101 - Floor Plan');
+      expect(data[1].drawingName).toBe('A-201 - Elevation');
+      expect(data[2].drawingName).toBe('Section');
+      expect(data[3].drawingName).toBe('Detail');
+      expect(data[4].drawingName).toBe('M-101 - MEP Plan');
+    });
+
+    it('should properly format drawing names when used in dataSource computation', async () => {
+      // Setup test data
+      const testDrawings = [
+        { id: 'draw1', name: 'First Drawing', numberText: 'A-101' } as Drawing,
+        { id: 'draw2', name: 'Second Drawing', numberText: '' } as Drawing,
+      ];
+
+      drawingsApi.allActiveDrawings = signal(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+        name: 'Estimate',
+        isDeleted: false,
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'measurement1',
+            layerId: 'layer-id',
+            itemDescription: 'Item 1',
+            annotationDescription: 'Annotation 1',
+            length: 10,
+            count: 1,
+            area: 100,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['draw1'],
+            userName: 'user1',
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'measurement2',
+            layerId: 'layer-id',
+            itemDescription: 'Item 2',
+            annotationDescription: 'Annotation 2',
+            length: 20,
+            count: 2,
+            area: 200,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['draw2'],
+            userName: 'user2',
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+        ])
+      );
+
+      createComponent();
+      const data = await loadGridDataSource();
+
+      expect(data[0].drawingName).toBe('A-101 - First Drawing');
+      expect(data[1].drawingName).toBe('Second Drawing');
+    });
+
+    it('should properly integrate with the component dataSource', async () => {
+      // Test data
+      const testDrawings = [{ id: 'drawing1', name: 'Test Plan', numberText: 'X-999' } as Drawing];
+
+      drawingsApi.allActiveDrawings = signal(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer1', nodeName: 'Layer 1' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+        name: 'Estimate',
+        isDeleted: false,
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+      measurementsFacade.measurementIdToSelect$ = of(null);
+
+      const testMeasurement = {
+        id: 'test-id',
+        layerId: 'layer1',
+        itemDescription: 'Test Item',
+        annotationDescription: 'Test Annotation',
+        length: 10,
+        count: 1,
+        area: 100,
+        groupType: AnnotationGroupType.lengthTakeoff,
+        isLinked: true,
+        drawingIds: ['drawing1'],
+        userName: 'test-user',
+        workspaceNames: ['The Workspace'],
+      } as Measurement;
+
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(signal([testMeasurement]));
+
+      const comp = createComponent();
+      const map = comp['drawingNamesByIds']();
+      expect(map.get('drawing1')).toBe('X-999 - Test Plan');
+
+      const sortingMethod = comp['stringCompareNumeric'];
+      expect(sortingMethod('A-101 - Drawing', 'B-202 - Plan')).toBeLessThan(0);
+
+      const data = await loadGridDataSource();
+      expect(data[0].drawingName).toBe('X-999 - Test Plan');
+    });
+  });
+
+  describe('onColumnPickerHidden', () => {
+    it('should set column picker visibility to false', () => {
+      createComponent().onColumnPickerHidden();
+
+      expect(component.isColumnPickerVisible()).toBe(false);
+    });
+  });
+
+  describe('column pickerItems', () => {
+    beforeEach(() => {
+      estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'test-measurement-id',
+            layerId: 'layer-id',
+            itemDescription: 'item-description',
+            annotationDescription: 'annotation-description',
+            length: 5,
+            count: 6,
+            area: 7,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['drawing-id'],
+            userName: 'user-name',
+          } as Measurement,
+        ])
+      );
+    });
+
+    it('should not re-setup column picker if column picker is not visible', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'length', name: 'length' },
+        { dataField: 'count', name: 'count' },
+      ];
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      const component = createComponent();
+      jest.spyOn(component.columnPickerMaxHeight, 'set').mockImplementation();
+
+      component.onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+      component.setupGridColumnPickerItems();
+
+      expect(component.columnPickerMaxHeight.set).toHaveBeenCalledOnce();
+    });
+
+    it('should setup column picker items', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'length', name: 'length' },
+        { dataField: 'count', name: 'count' },
+      ];
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+
+      const columnPickerItems = component.columnPickerItems;
+      expect(columnPickerItems).toBeDefined();
+      expect(columnPickerItems.length).toBeGreaterThan(0);
+    });
+
+    it('should setup column picker height based on the elementRef height', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'length', name: 'length' },
+        { dataField: 'count', name: 'count' },
+      ];
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      const component = createComponent();
+
+      const elementRef = {
+        nativeElement: { clientHeight: 400 },
+      } as ElementRef<HTMLElement>;
+      Object.assign(component, { elementRef });
+
+      component.onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+      expect(component.columnPickerMaxHeight()).toBe('300px');
+    });
+
+    it('should setup visibility of columns and its children based on user settings', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'layerId', name: 'layerId' },
+        { dataField: 'type', name: 'type' },
+      ];
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+        signal({
+          [measurementSummary_hiddenColumns_settingsKey]: ['quantity'],
+        })
+      );
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+
+      const columnPickerItems = component.columnPickerItems;
+
+      const quantityColumn = columnPickerItems.find((item) => item.key === 'quantity');
+      const lengthColumn = quantityColumn.children.find((item) => item.key === 'length');
+      const area = quantityColumn.children.find((item) => item.key === 'area');
+      const count = quantityColumn.children.find((item) => item.key === 'count');
+
+      const layerIdColumn = columnPickerItems.find((item) => item.key === 'layerId');
+      const typeColumn = columnPickerItems.find((item) => item.key === 'type');
+
+      expect(columnPickerItems).toBeDefined();
+
+      expect(quantityColumn.isSelected).toBe(false);
+      expect(lengthColumn.isSelected).toBe(false);
+      expect(area.isSelected).toBe(false);
+      expect(count.isSelected).toBe(false);
+
+      expect(layerIdColumn.isSelected).toBe(true);
+      expect(typeColumn.isSelected).toBe(true);
+    });
+
+    it('should update column picker items when columns change', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+        signal({
+          [measurementSummary_hiddenColumns_settingsKey]: [],
+        })
+      );
+      const dxGridInstance = {
+        beginUpdate: jest.fn().mockName('beginUpdate') as any,
+        endUpdate: jest.fn().mockName('endUpdate') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        columnOption: jest.fn().mockName('columnOption') as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      (dxGridInstance.columnOption as jest.Mock).mockClear();
+
+      component.onColumnPickerSelectionChanged({
+        selection: [
+          { key: 'layerId', isSelected: true },
+          { key: 'type', isSelected: true },
+        ] as any,
+      });
+
+      // Assert
+      expect(dxGridInstance.beginUpdate).toHaveBeenCalledTimes(1);
+      expect((dxGridInstance.columnOption as jest.Mock).mock.calls[0]).toEqual(['layerId', 'visible', true]);
+      expect((dxGridInstance.columnOption as jest.Mock).mock.calls[1]).toEqual(['type', 'visible', true]);
+      expect(dxGridInstance.endUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should update hidden columns saved in user settings', () => {
+      const dxGridInstance = {
+        beginUpdate: jest.fn().mockName('beginUpdate') as any,
+        endUpdate: jest.fn().mockName('endUpdate') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        columnOption: jest.fn().mockName('columnOption') as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.onColumnPickerSelectionChanged({
+        selection: [{ key: 'type', isSelected: false }] as ColumnPickerItem[],
+      });
+      expect(component.hiddenColumns()).toEqual(['type']);
+
+      component.onColumnPickerSelectionChanged({
+        selection: [
+          { key: 'quantity', isSelected: false },
+          { key: 'count', isSelected: false },
+          { key: 'length', isSelected: false },
+          { key: 'area', isSelected: false },
+        ] as ColumnPickerItem[],
+      });
+      expect(component.hiddenColumns()).toEqual(['type', 'quantity', 'count', 'length', 'area']);
+
+      component.onColumnPickerSelectionChanged({
+        selection: [{ key: 'type', isSelected: true }] as ColumnPickerItem[],
+      });
+      expect(component.hiddenColumns()).toEqual(['quantity', 'count', 'length', 'area']);
+    });
+  });
 
   function getGridDataSource() {
     return component.gridOptions().dataSource as CustomStore<MeasurementRowData, string>;
@@ -556,6 +1374,7 @@ describe('MeasurementSummaryComponent', () => {
 
   async function loadGridDataSource() {
     const dataSource = getGridDataSource();
-    return (await dataSource.load()) as MeasurementRowData[];
+    const result = await dataSource.load();
+    return result as MeasurementRowData[];
   }
 });

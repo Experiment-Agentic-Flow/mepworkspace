@@ -1,14 +1,17 @@
-import { Inject, Injectable } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
-import { Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
-import { Observable } from "rxjs";
+import { Inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Paginated, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Observable } from 'rxjs';
 import { DISTRIBUTOR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DistributorService {
-  constructor(@Inject(DISTRIBUTOR_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(DISTRIBUTOR_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   searchDistributors(
     countryCode: string,

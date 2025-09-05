@@ -1,13 +1,14 @@
 import * as CloseoutActions from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { CloseoutPartialState, LaborSection } from './closeout.reducer';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { closeoutQuery } from './closeout.selectors';
 import { select, Store } from '@ngrx/store';
 import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
+  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingPayloadModel,
@@ -44,7 +45,7 @@ export class CloseoutFacade {
   sub$ = this.store.pipe(select(closeoutQuery.getSub));
   subGroups$ = this.store.pipe(select(closeoutQuery.getSubGroup));
 
-  loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
+  loadedFinalPricing = signal(this.store.pipe(select(closeoutQuery.getLoadedFinalPricing)));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
 
   materialPricing$ = this.store.pipe(select(closeoutQuery.getMaterialPricing));
@@ -65,7 +66,10 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
-  constructor(private store: Store<CloseoutPartialState>) { }
+
+  constructor(
+    private store: Store<CloseoutPartialState>
+  ) {}
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -99,14 +103,14 @@ export class CloseoutFacade {
   //BEGIN LABOR
   loadLabor() {
     this.store.dispatch(new CloseoutActions.LoadLabor());
-  }
+  } 
 
   loadTotalLabor() {
     this.store.dispatch(new CloseoutActions.LoadTotalLabor());
   }
 
-  loadTotalLaborUsingLineItemData(eliPayload: BreakdownsPayload) {
-    this.store.dispatch(new CloseoutActions.LoadTotalLaborUsingLineItemData(eliPayload));
+  loadTotalLaborUsingLineItemData(estimateId: string, eliPayload: BreakdownsPayload) {
+    this.store.dispatch(new CloseoutActions.LoadTotalLaborUsingLineItemData(estimateId, eliPayload));
   }
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
@@ -114,9 +118,10 @@ export class CloseoutFacade {
   }
   //END LABOR
 
+
   //BEGIN EQUIPMENT
-  loadEquipment() {
-    this.store.dispatch(new CloseoutActions.LoadEquipment());
+  loadEquipment(estimateId: string) {
+    this.store.dispatch(new CloseoutActions.LoadEquipment(estimateId));
   }
 
   equipmentLoadErrorDispatch(error: string) {
@@ -133,8 +138,8 @@ export class CloseoutFacade {
   //END EQUIPMENT
 
   //BEGIN GENERAL EXPENSE
-  loadGeneralExpense() {
-    this.store.dispatch(new CloseoutActions.LoadGeneralExpense());
+  loadGeneralExpense(estimateId: string) {
+    this.store.dispatch(new CloseoutActions.LoadGeneralExpense(estimateId));
   }
 
   saveGeneralExpense(generalExpensePayloadModel: GeneralExpensePayloadModel) {
@@ -148,8 +153,8 @@ export class CloseoutFacade {
   //END GENERAL EXPENSE
 
   //BEGIN SUBCONTRACTORS
-  loadSubcontractors() {
-    this.store.dispatch(new CloseoutActions.LoadSub());
+  loadSubcontractors(estimateId: string) {
+    this.store.dispatch(new CloseoutActions.LoadSub(estimateId));
   }
 
   unloadSubcontractors() {
@@ -331,8 +336,11 @@ export class CloseoutFacade {
     this.closeoutNavModel.next(closeoutNavModel);
   }
 
-  updateSubPayloadState(contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string) {
+  updateSubPayloadState(
+    contractPayload: ContractPayloadModel,
+    subContractorGroup: SubContractorGroup,
+    estimateId: string
+  ) {
     this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
   }
-
 }

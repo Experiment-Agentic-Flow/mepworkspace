@@ -2,7 +2,7 @@
 @use 'ferguson-colors.scss' as *;
 
 .connect-applications-item {
-  width: 322px;
+  width: 260px;
   height: 40px;
   background-color: $buildable-content-primary;
   border-radius: 4px;
@@ -34,7 +34,6 @@
   }
 
   div {
-    width: 278px;
     font-size: $font-size-14;
     font-weight: $font-weight-regular;
     letter-spacing: 0.15px;

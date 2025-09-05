@@ -2,14 +2,13 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorState, initialState, takeoffOrchestratorReducer } from './takeoff-orchestrator.reducer';
-import { drawingCreated } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('TakeoffOrchestrator Reducer', () => {
   describe('should set takeoffResultInformation', () => {
     it('should set takeoffResultInformation when takeoffCreated()', () => {
       const takeoffInformation = {
         estimateLineItems: [{ id: '1' } as EstimateLineItem],
-        annotationGroup: { id: '3' } as AnnotationGroup,
+        annotationGroups: [{ id: '3' } as AnnotationGroup],
       };
       const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
 
@@ -135,23 +134,5 @@ describe('TakeoffOrchestrator Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.deleteErrorInformation).toEqual(deleteErrorInformation);
-  });
-
-  it('should set updateScaleInformation true and the drawingId when updateScaleInformation()', () => {
-    const action = TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: 'drawingId' });
-
-    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
-
-    expect(result).toBeDefined();
-    expect(result.updateScaleInformation).toEqual({ success: true, drawingId: 'drawingId' });
-  });
-
-  it('should set updateScaleInformation undefined when updateScaleCompleted()', () => {
-    const action = TakeoffOrchestratorActions.updateScaleCompleted();
-
-    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
-
-    expect(result).toBeDefined();
-    expect(result.updateScaleInformation).toEqual(undefined);
   });
 });

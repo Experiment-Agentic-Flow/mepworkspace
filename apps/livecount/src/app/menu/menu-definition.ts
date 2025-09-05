@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root',

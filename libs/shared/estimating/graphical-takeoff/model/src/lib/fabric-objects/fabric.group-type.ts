@@ -15,4 +15,5 @@ export enum MiscFabricGroupType {
   polygonWorkspaceCircle = 'polygonWorkspaceCircle',
   reviewCircle = 'reviewCircle',
   scaleCalibration = 'scaleCalibration',
+  selectionRectangle = 'selectionRectangle',
 }

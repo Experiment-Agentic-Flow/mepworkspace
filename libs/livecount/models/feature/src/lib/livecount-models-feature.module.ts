@@ -4,7 +4,7 @@ import { ModelsContainerComponent } from './containers/model/models-container.co
 import { Route, RouterModule } from '@angular/router';
 import { ModelGridComponent } from './components/model-grid/model-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ThumbnailCellTemplateComponent } from './components/model-grid/template/thumbnail-cell-template/thumbnail-cell-template.component';
 import {

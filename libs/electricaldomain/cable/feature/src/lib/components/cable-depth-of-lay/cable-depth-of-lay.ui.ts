@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -6,16 +6,15 @@ import { Observable } from 'rxjs';
 import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-  selector: 'mep-cable-depth-of-lay-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-depth-of-lay.ui.html',
-  styleUrls: ['./cable-depth-of-lay.ui.scss'],
+    selector: 'mep-cable-depth-of-lay-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-depth-of-lay.ui.html',
+    styleUrls: ['./cable-depth-of-lay.ui.scss']
 })
 export class CableDepthOfLayUi implements OnInit {
   static validationGroup = 'DepthOfLay';
@@ -29,6 +28,8 @@ export class CableDepthOfLayUi implements OnInit {
 
   overrideCd: number | null = null;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   private isDepthOfLayValid: boolean;
   private isOverrideCdValid: boolean;
 
@@ -38,6 +39,7 @@ export class CableDepthOfLayUi implements OnInit {
     this.calculatedCd$ = cableFacade.fetchedCalculatedCd$;
     this.isDepthOfLayValid = true;
     this.isOverrideCdValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCd = igp?.overrideCd ?? null);
   }

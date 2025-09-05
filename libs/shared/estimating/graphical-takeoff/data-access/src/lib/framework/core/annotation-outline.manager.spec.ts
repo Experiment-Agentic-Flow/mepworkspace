@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -16,6 +18,8 @@ describe('AnnotationOutlineManager', () => {
   let annotationOutlineManager: AnnotationOutlineManager;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationOutlineBuilder: AnnotationOutlineBuilder;
+  let mockGraphicalTakeoffSettingsSubject: BehaviorSubject<any>;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let stateService: StateService;
   let spyResults;
 
@@ -24,25 +28,26 @@ describe('AnnotationOutlineManager', () => {
       annotationObjectInfo: {
         getAbsoluteCoords: { left: 10, top: 20 },
       },
-      annotationOutlineBuilder: {
-        annotationOutlineObj: <any>{},
-        build: {},
-      },
     };
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
-    annotationObjectInfo.getAbsoluteCoords = jest.fn().mockReturnValue(
-      spyResults.annotationObjectInfo.getAbsoluteCoords
-    );
+    annotationObjectInfo.getAbsoluteCoords = jest
+      .fn()
+      .mockReturnValue(spyResults.annotationObjectInfo.getAbsoluteCoords);
 
     annotationOutlineBuilder = MockService(AnnotationOutlineBuilder);
-    spyOnAllFunctions(annotationOutlineBuilder);
-    annotationOutlineBuilder.build = jest.fn().mockImplementation(() => spyResults.annotationOutlineBuilder.build);
-
-    stateService = MockService(StateService, {
-      canvasSettings$: new BehaviorSubject({ showOutline: true } as CanvasSettings),
+    jest.spyOn(annotationOutlineBuilder, 'build').mockImplementation();
+    mockGraphicalTakeoffSettingsSubject = new BehaviorSubject<any>({ showOutline: true });
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return mockGraphicalTakeoffSettingsSubject.asObservable();
+      },
+      get graphicalTakeoffSettings() {
+        return signal({});
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
@@ -60,6 +65,7 @@ describe('AnnotationOutlineManager', () => {
           provide: StateService,
           useValue: stateService,
         },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
       ],
     }).inject(AnnotationOutlineManager);
   });
@@ -75,18 +81,22 @@ describe('AnnotationOutlineManager', () => {
       annotationOutlineManager.create(null);
       expect(annotationOutlineBuilder.build).not.toHaveBeenCalled();
     });
-
+    //
     it('should not create outline if user settings showOutline is false', () => {
       const canvas = ActiveCanvas.canvas;
-      (stateService.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: false });
+      mockGraphicalTakeoffSettingsSubject.next({
+        showOutline: false,
+      });
 
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
       annotationOutlineManager.create([connectedLine]);
       expect(annotationOutlineBuilder.build).not.toHaveBeenCalled();
     });
 
-    it('should create outline for circles of connectedLine', function () {
-      (stateService.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: true });
+    it('should create outline for circles of connectedLine', function (done) {
+      mockGraphicalTakeoffSettingsSubject.next({
+        showOutline: true,
+      });
       const canvas = ActiveCanvas.canvas;
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
 
@@ -98,8 +108,6 @@ describe('AnnotationOutlineManager', () => {
       connectedLine[2].top = 44;
       connectedLine[2].radius = 5;
       connectedLine[2].strokeWidth = 6;
-
-      annotationOutlineManager.create([connectedLine]);
 
       const outlinables = [
         {
@@ -113,45 +121,86 @@ describe('AnnotationOutlineManager', () => {
           width: 8,
         },
       ];
+
+      jest.spyOn(annotationOutlineBuilder, 'build').mockImplementationOnce((objectsToOutline, paramCanvas) => {
+        expect(objectsToOutline.length).toBe(2);
+        expect(objectsToOutline).toEqual([outlinables[0], outlinables[1]]);
+        expect(paramCanvas).toBe(canvas);
+        done();
+        return undefined;
+      });
+
+      annotationOutlineManager.create([connectedLine]);
+
       expect(annotationOutlineBuilder.build).toHaveBeenCalled();
-      const args = jest.spyOn(annotationOutlineBuilder, 'build').mock.lastCall as any;
-      expect(Array.isArray(args[0])).toBe(true);
-      expect(args[0].length).toBe(2);
-      expect(args[0][0]).toEqual(outlinables[0]);
-      expect(args[0][1]).toEqual(outlinables[1]);
-      expect(args[1]).toBe(canvas);
     });
 
-    it('should create outline for latest counted circle:  O------O       O', () => {
+    it('should create outline for latest counted circle:  O------O       O', (done) => {
       const canvas = ActiveCanvas.canvas;
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3, 'gid', { canvas });
       connectedLine[3].counted = false;
 
-      annotationOutlineBuilder.buildOutlineForAnnotation = jest.fn().mockReturnValue({
-        type: 'outline',
-      } as fabric.AnnotationOutline);
+      jest
+        .spyOn(annotationOutlineBuilder, 'build')
+        //the first segment
+        .mockImplementationOnce((objectsToOutline, paramCanvas) => {
+          expect(objectsToOutline).toEqual([
+            { x: 10, y: 20, width: 9 },
+            { x: 10, y: 20, width: 9 },
+          ]);
+          expect(paramCanvas).toBe(canvas);
+          return undefined;
+        })
+        //the separated circle
+        .mockImplementationOnce((objectsToOutline, paramCanvas) => {
+          expect(objectsToOutline).toEqual([{ x: 10, y: 20, width: 9 }]);
+          expect(paramCanvas).toBe(canvas);
+          done();
+          return undefined;
+        });
 
       annotationOutlineManager.create([connectedLine]);
 
-      expect(annotationOutlineBuilder.buildOutlineForAnnotation).toHaveBeenCalledTimes(1);
-      expect(annotationOutlineBuilder.buildOutlineForAnnotation).toHaveBeenCalledWith(connectedLine[4], canvas);
-      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(1);
-      expect(annotationOutlineBuilder.build).toHaveBeenCalledWith([{ x: 10, y: 20, width: 9 }], canvas);
+      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(2);
     });
 
-    it('should create outline for a circle between 2 uncounted segment:  O------O      O       O-------O', () => {
+    it('should create outline for a circle between 2 uncounted segment:  O------O      O       O-------O', (done) => {
       const canvas = ActiveCanvas.canvas;
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5, 'gid', { canvas });
       connectedLine[3].counted = false;
       connectedLine[5].counted = false;
 
-      annotationOutlineBuilder.buildOutlineForAnnotation = jest.fn().mockReturnValue({
-        type: 'outline',
-      } as fabric.AnnotationOutline);
+      jest
+        .spyOn(annotationOutlineBuilder, 'build')
+        //the first segment
+        .mockImplementationOnce((objectsToOutline, paramCanvas) => {
+          expect(objectsToOutline).toEqual([
+            { x: 10, y: 20, width: 9 },
+            { x: 10, y: 20, width: 9 },
+          ]);
+          expect(paramCanvas).toBe(canvas);
+          return undefined;
+        })
+        //the separated circle
+        .mockImplementationOnce((objectsToOutline, paramCanvas) => {
+          expect(objectsToOutline).toEqual([{ x: 10, y: 20, width: 9 }]);
+          expect(paramCanvas).toBe(canvas);
+          return undefined;
+        })
+        //the second segment
+        .mockImplementationOnce((objectsToOutline, paramCanvas) => {
+          expect(objectsToOutline).toEqual([
+            { x: 10, y: 20, width: 9 },
+            { x: 10, y: 20, width: 9 },
+          ]);
+          expect(paramCanvas).toBe(canvas);
+          done();
+          return undefined;
+        });
 
       annotationOutlineManager.create([connectedLine]);
-      expect(annotationOutlineBuilder.buildOutlineForAnnotation).toHaveBeenCalledExactlyOnceWith(connectedLine[4], canvas);
-      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(2)
+
+      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(3);
     });
   });
 
@@ -159,14 +208,18 @@ describe('AnnotationOutlineManager', () => {
     it('should call clear', () => {
       const canvas = ActiveCanvas.canvas;
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
-      spyResults.annotationOutlineBuilder.build = { canvas };
+      const outline = {
+        type: 'outline',
+        canvas: canvas as any,
+      } as fabric.AnnotationOutline;
+      jest.spyOn(annotationOutlineBuilder, 'build').mockReturnValue(outline);
 
       annotationOutlineManager.create([connectedLine]);
       expect(canvas.remove).not.toHaveBeenCalled();
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
 
       annotationOutlineManager.clear();
-      expect(canvas.remove).toHaveBeenCalledWith(spyResults.annotationOutlineBuilder.build);
+      expect(canvas.remove).toHaveBeenCalledWith(outline);
       expect(canvas.requestRenderAll).toHaveBeenCalledWith();
 
       canvas.remove = jest.fn().mockClear();

@@ -63,7 +63,7 @@
               <div class="item-label">{{ item.itemName }}</div>
               <!-- Nested item list -->
               <div class="position-fixed pop-up-menu"
-                (mouseout)="onFocusOut($event)"
+                (mouseleave)="onFocusOut($event)"
                 [ngStyle]="{ 'top.px': popUpYPosition }"
                 [ngClass]="{'reporting-popup-menu' : isReportingDialog}" *ngIf="selectedItem && selectedItem === item">
                 <ul class="list-group" tabindex="0">

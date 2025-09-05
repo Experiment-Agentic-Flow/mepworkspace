@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -15,14 +16,12 @@ import {
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { cloneDeep } from 'lodash';
-import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
@@ -36,11 +35,12 @@ export class NotificationsHandler {
     private annotationsApi: AnnotationsApi,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
-    private customerFacade: CustomerFacade,
+    private customerApi: CustomerApi,
     private detachedWindowService: DetachedWindowService,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesApi: EstimatesApi,
     private layersFacade: LayersFacade,
+    private livecountJobsFacade: LivecountJobsFacade,
     private logger: Logger,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
@@ -205,7 +205,7 @@ export class NotificationsHandler {
       }
       case NOTIFICATION_COMMANDS.refresh: {
         if (message.actionParams.type === RefreshType.Drawings) {
-          this.estimatesFacade.selectedEstimateId$
+          this.estimatesApi.selectedEstimateId$
             .pipe(
               filter((selectedEstimateId) => Boolean(selectedEstimateId)),
               take(1)
@@ -224,26 +224,21 @@ export class NotificationsHandler {
     }
   }
 
-  private setJobActive(id: string, subJobId: string, subJobName: string) {
-    if (subJobId) {
-      const subJob = { id: subJobId, name: subJobName };
-      this.estimatesFacade.setNextSubJob(id, subJob);
-    } else {
-      this.estimatesFacade.clearSelectedSubJob();
+  private setJobActive(jobId: string, subJobId: string, subJobName: string) {
+    if (
+      (this.estimatesApi.selectedEstimateId() === jobId ||
+        this.livecountJobsFacade.pendingJobToSelect()?.id === jobId) &&
+      this.customerApi.customerSelected()
+    ) {
+      // job is already active, just set the sub job
+      this.livecountJobsFacade.setOrClearSubJob(jobId, subJobId, subJobName);
+      return;
     }
 
-    combineLatest([
-      this.estimatesFacade.nextEstimate$,
-      this.estimatesFacade.selectedEstimateId$,
-      this.customerFacade.customerSelected$,
-    ])
-      .pipe(take(1))
-      .subscribe(([nextSelectedEstimate, selectedEstimateId, customerSelected]) => {
-        const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
-        if (!alreadySetJob || !customerSelected) {
-          this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
-        }
-      });
+    this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${jobId}`], {
+      replaceUrl: true,
+      queryParams: { subJobId, subJobName },
+    });
   }
 
   private cancelTakeoff(takeoffId: string) {
@@ -328,32 +323,16 @@ export class NotificationsHandler {
     }
   }
 
-  private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
-    this.estimatesFacade.selectedEstimate$
-      .pipe(
-        filter((selectedEstimate) => selectedEstimate?.id === id),
-        take(1)
-      )
-      .subscribe((selectedEstimate) => {
-        const estimate = cloneDeep(selectedEstimate);
+  private async updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
+    const measurementSystem =
+      systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+    const industryEnum: Industry = Industry[industry];
 
-        const measurementSystem =
-          systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-        const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
-
-        const anyChanges =
-          estimate.name !== name ||
-          estimate.industry !== industryEnum ||
-          estimate.measurementSystem !== measurementSystem;
-
-        if (anyChanges) {
-          estimate.name = name;
-          estimate.industry = industryEnum;
-          estimate.measurementSystem = measurementSystem;
-
-          this.estimatesFacade.editEstimate(estimate);
-        }
-      });
+    this.livecountJobsFacade.patchJobById(id, {
+      name,
+      measurementSystem,
+      industry: industryEnum,
+    });
   }
 
   private setOrCreateActiveLayer(layerName: string) {

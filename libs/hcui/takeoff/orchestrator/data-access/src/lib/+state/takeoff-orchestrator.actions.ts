@@ -1,12 +1,12 @@
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
-import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.models';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
+  props<{ estimateLineItem: Partial<EstimateLineItem>; annotationGroups?: AnnotationGroup[] }>()
 );
 
 export const editLineItem = createAction(
@@ -14,14 +14,12 @@ export const editLineItem = createAction(
   props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
-export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
-
 export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
 
 export const takeoffCreated = createAction(
   '[TakeoffOrchestrator] Takeoff Created',
   props<{
-    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
+    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] };
   }>()
 );
 
@@ -42,9 +40,14 @@ export const takeoffError = createAction(
   }>()
 );
 
-export const createLineItemsAnnotations = createAction(
-  '[TakeoffOrchestrator] Create Line Items Annotations',
-  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup; inLinkingMode?: boolean }>()
+export const createComponentLineItemsAnnotations = createAction(
+  '[TakeoffOrchestrator] Create Component Line Items Annotations',
+  props<{ lineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] }>()
+);
+
+export const createAssemblyLineItemAnnotations = createAction(
+  '[TakeoffOrchestrator] Create Assembly Line Item Annotations',
+  props<{ lineItem: EstimateLineItem; annotationGroups: AnnotationGroup[] }>()
 );
 
 export const unlinkLineItemAnnotation = createAction(
@@ -136,24 +139,11 @@ export const linkLineItemAnnotationFailed = createAction(
 );
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
 
-export const updateScale = createAction(
-  '[TakeoffOrchestrator] Update Estimate Line Items Scale',
-  props<{ drawingId: string; scaleMultiplierRatio: number }>()
-);
-
-export const updateScaleSuccess = createAction(
-  '[TakeoffOrchestrator] Update Estimate Line Items Scale Success',
-  props<{ drawingId: string }>()
-);
-
-export const updateScaleFailure = createAction(
-  '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure',
-  props<{ message: any }>()
-);
-
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
-  props<{ updateByScaleChange: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number } }>()
+  props<{
+    updateByScaleChange: { estimateId: string; newScale: Scale; drawingId: string; scaleMultiplierRatio: number };
+  }>()
 );
 
 export const updateTakeoffByScaleChangeSuccess = createAction(
@@ -161,16 +151,15 @@ export const updateTakeoffByScaleChangeSuccess = createAction(
   props<{
     updateInformation: {
       drawingId: string;
+      newScale: Scale;
     };
   }>()
 );
 
 export const updateTakeoffByScaleChangeFailed = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed',
-  props<{ errorMessage: any }>()
+  props<{ errorMessage: any; drawingId: string }>()
 );
-
-export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator] Update Takeoff',
@@ -207,14 +196,47 @@ export const excludeAnnotationFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const editTypical = createAction(
+  '[TakeoffOrchestrator] Edit Typical',
+  props<{ editTypicalRequest: EditTypicalRequest }>()
+);
+
+export const editTypicalSuccess = createAction(
+  '[TakeoffOrchestrator] Edit Typical Success',
+  props<{ success: boolean; typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
+);
+
+export const editTypicalFailed = createAction(
+  '[TakeoffOrchestrator] Edit Typical Failed',
+  props<{ errorMessage: string }>()
+);
+
+export const includeAnnotation = createAction(
+  '[TakeoffOrchestrator] Include Annotation',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const includeAnnotationFailed = createAction(
+  '[TakeoffOrchestrator] Include Annotation Failed',
+  props<{ errorMessage: string }>()
+);
+
+export const modifyAnnotations = createAction(
+  '[TakeoffOrchestrator] Modify Annotations',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const modifyAnnotationsFailed = createAction(
+  '[TakeoffOrchestrator] Modify Annotations Failed',
+  props<{ errorMessage: string }>()
+);
+
 const takeoffOrchestratorActions = union({
-  takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffThroughSagaWithAutomaticFittingsSuccess,
   takeoffThroughSagaSuccess,
   takeoffError,
-  createLineItemsAnnotations,
   unlinkLineItemAnnotation,
   unlinkLineItemAnnotationSuccess,
   unlinkAnnotationFailed,
@@ -224,10 +246,6 @@ const takeoffOrchestratorActions = union({
   deleteTakeoffSuccess,
   deleteTakeoffFailed,
   deleteTakeoffCompleted,
-  updateScale,
-  updateScaleSuccess,
-  updateScaleFailure,
-  updateScaleCompleted,
   updateTakeoff,
   addToRun,
   addToRunFailed,
@@ -236,6 +254,11 @@ const takeoffOrchestratorActions = union({
   updateTakeoffByScaleChange,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
+  editTypical,
+  editTypicalSuccess,
+  editTypicalFailed,
+  modifyAnnotations,
+  modifyAnnotationsFailed,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

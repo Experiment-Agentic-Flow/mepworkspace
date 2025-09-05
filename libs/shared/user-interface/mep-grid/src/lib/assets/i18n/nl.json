@@ -16,16 +16,16 @@
   },
   "filterRow": {
     "reset": "Reset",
-    "contains": "Contains",
-    "notContains": "Does not contain",
-    "startsWith": "Starts with",
-    "endsWith": "Ends with",
-    "equals": "Equals",
-    "notEquals": "Does not equal",
-    "lessThan": "Less than",
-    "greaterThan": "Greater than",
-    "lessThanOrEqual": "Less than or equal to",
-    "greaterThanOrEqual": "Greater than or equal to",
-    "between": "Between"
+    "contains": "Bevat",
+    "notContains": "Bevat niet",
+    "startsWith": "Begint met",
+    "endsWith": "Eindigt met",
+    "equals": "Is gelijk aan",
+    "notEquals": "Is niet gelijk aan",
+    "lessThan": "Kleiner dan",
+    "greaterThan": "Groter dan",
+    "lessThanOrEqual": "Kleiner dan of gelijk aan",
+    "greaterThanOrEqual": "Groter dan of gelijk aan",
+    "between": "Tussen"
   }
 }

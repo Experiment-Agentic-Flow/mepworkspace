@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { PendingCalibration, PendingCalibrationScale } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoConfig, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoConfig, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -40,7 +40,7 @@ describe('CalibrateDrawingPaneComponent', () => {
       selectedDrawing$: new BehaviorSubject(drawing),
       saveCalibratedDrawingScale: jest.fn() as any,
       setScaleOnDrawing: jest.fn() as any,
-      requestScaleChange: jest.fn() as any,
+      scaleChange: jest.fn() as any,
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -370,7 +370,7 @@ describe('CalibrateDrawingPaneComponent', () => {
                 name: '3.56cm = 12.34m',
               })
             );
-            expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
+            expect(drawingsApi.scaleChange).toHaveBeenCalled();
           });
 
           it('should saveCalibratedDrawingScale and requestScaleChange with imperial scale', () => {
@@ -386,15 +386,15 @@ describe('CalibrateDrawingPaneComponent', () => {
             } as PendingCalibration);
 
             createComponent();
-            
+
             component.onCalibrateComplete();
 
             expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
               expect.objectContaining({
                 name: '1" = 12.34\'',
               })
-            );
-            expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
+            );            
+            expect(drawingsApi.scaleChange).toHaveBeenCalled();
           });
         });
       });

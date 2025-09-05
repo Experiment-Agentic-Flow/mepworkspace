@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ImageAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { SvgRenderer } from '../renderers/svg-renderer';

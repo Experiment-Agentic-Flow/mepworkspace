@@ -9,6 +9,8 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -159,14 +161,17 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     [Then(@"the estimator copy and pastes the circle on the same drawing")]
     public void ThenTheEstimatorCopyAndPastesTheCircleOnTheSameDrawing()
     {
-      PointCoords[] deSelectCircleCoords = { new(500, 500) };
+      PointCoords[] deSelectCircleCoords = { new(300, 300) };
       PointCoords[] selectCircleCoords = { new(540, 515) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCircleCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCircleCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      ClickAnnotationWithRetry(selectCircleCoords);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CircleAssertHelper(_imperialCircleData);
@@ -217,6 +222,7 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheCircleOnADifferentDrawing()
     {
       PointCoords[] selectCircleCoords = { new(540, 515) };
+      PointCoords[] deselectCircleCoords = { new(85, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
@@ -226,6 +232,8 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCircleCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -342,11 +350,14 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     public void ThenTheEstimatorUpdatesTheDrawingPageScaleForCircle()
     {
       PointCoords[] selectCircleCoords = { new(125, 125) };
+      PointCoords[] deselectCircleCoords = { new(500, 500) };
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCircleCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.CircleAssertHelper(_updatedDrawingPageScale);
@@ -363,5 +374,40 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     }
 
     #endregion Scenario: Draw circle and update drawing scale
+
+    public void ClickAnnotationWithRetry(PointCoords[] points, int maxRetries = 3, int waitMsBetweenRetries = 500)
+    {
+      int attempts = 0;
+      bool isPanelVisible = false;
+
+      while (attempts < maxRetries && !isPanelVisible)
+      {
+        attempts++;
+
+        // Click annotation coordinates
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(points);
+        Console.WriteLine($"Attempt {attempts}: Clicked annotation at specified coordinates.");
+
+        try
+        {
+          // Wait until the annotation properties side panel is visible
+          _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
+
+          Console.WriteLine($"✅ Side panel appeared after click attempt {attempts}.");
+          isPanelVisible = true;  // Success
+        }
+        catch (WebDriverTimeoutException)
+        {
+          Console.WriteLine($"⚠️ Side panel NOT visible after click attempt {attempts}. Fallback click will be retried.");
+          System.Threading.Thread.Sleep(waitMsBetweenRetries);
+        }
+      }
+
+      if (!isPanelVisible)
+      {
+        Console.WriteLine($"❌ Failed to show annotation properties side panel after {maxRetries} click attempts.");
+        throw new Exception($"Failed to show annotation properties side panel after {maxRetries} click attempts.");
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { SvgRenderer } from '../renderers/svg-renderer';
 import { FabricExtensionsConnectImageCache } from './fabric.extensions.connect-image.cache';

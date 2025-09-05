@@ -3,6 +3,7 @@ import {
   Assembly,
   AssemblyItemUi,
   AssemblyItemUpdate,
+  AssemblyOrchestrationRequest,
   ContentList,
   CreateAssemblyRequest,
   ListCategories,
@@ -10,9 +11,11 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 import { Actions, ofType } from '@ngrx/effects';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +34,8 @@ export class AssembliesFacade {
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
+  assemblyOrchestrationRequest$ = this.store.select(assembliesQuery.getAssemblyOrchestrationRequest);
+  selectedDesignationUsageCount$ = this.store.select(assembliesQuery.getDesignationUsageCount);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -64,12 +69,20 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.createAssembly({assemblyCategory}));
   }
 
-  saveAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string) {
-    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyCategory }));
+  saveAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType) {
+    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyType, assemblyCategory }));
   }
 
-  saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[]) {
-    this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyCategory, assemblyItems }));
+  updateAssembly(assemblyRequest: AssemblyOrchestrationRequest) {
+    this.store.dispatch(AssembliesOrchestratorActions.startUpdateAssembly({ assemblyRequest }));
+  }
+
+  createAssemblyUsingOrchestration(assemblyRequest: AssemblyOrchestrationRequest) {
+    this.store.dispatch(AssembliesOrchestratorActions.startCreateAssembly({assemblyRequest: { ...assemblyRequest, toCreate: true }}));
+  }
+
+  saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[], assemblyType: AssemblyType) {
+    this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyCategory, assemblyItems, assemblyType }));
   }
 
   selectAssembly(selectedAssembly: Assembly) {

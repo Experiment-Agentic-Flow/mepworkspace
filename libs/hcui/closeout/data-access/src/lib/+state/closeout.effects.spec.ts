@@ -21,9 +21,9 @@ import {
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
-import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
+import { CloseoutEffects } from './closeout.effects';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -92,7 +92,10 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([])
+      ],
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
@@ -495,18 +498,20 @@ describe('CloseoutEffects', () => {
 
     it('should load equipment', () => {
       const response = <any>{};
+      const estimateId = '123451';
       jest.spyOn(closeoutService, 'getEquipment').mockReturnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.LoadEquipment() });
+      actions = hot('-a', { a: new CloseoutActions.LoadEquipment(estimateId) });
 
       expect(effects.loadEquipment$).toBeObservable(hot('-a', { a: new CloseoutActions.EquipmentLoaded(response) }));
     });
 
     it('should handle load equipment error', () => {
       const error = new Error('error');
+      const estimateId = '123451';
       closeoutService.getEquipment = () => throwError(() => error);
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadEquipment() });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadEquipment(estimateId) });
 
       expect(effects.loadEquipment$).toBeObservable(hot('-a-|', { a: new CloseoutActions.EquipmentLoadError(error) }));
     });
@@ -538,9 +543,10 @@ describe('CloseoutEffects', () => {
 
     it('should load general expense', () => {
       const response = <any>{};
+      const estimateId = '123451';
       jest.spyOn(closeoutService, 'getGeneralExpense').mockReturnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.LoadGeneralExpense() });
+      actions = hot('-a', { a: new CloseoutActions.LoadGeneralExpense(estimateId) });
 
       expect(effects.loadGeneralExpenses$).toBeObservable(
         hot('-a', { a: new CloseoutActions.GeneralExpenseLoaded(response) })
@@ -549,9 +555,10 @@ describe('CloseoutEffects', () => {
 
     it('should handle load general expense error', () => {
       const error = new Error('error');
+      const estimateId = '123451';
       closeoutService.getGeneralExpense = () => throwError(() => error);
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadGeneralExpense() });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadGeneralExpense(estimateId) });
 
       expect(effects.loadGeneralExpenses$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.GeneralExpenseLoadError(error) })
@@ -585,18 +592,20 @@ describe('CloseoutEffects', () => {
 
     it('should load subcontractors', () => {
       const response = <any>{};
+      const estimateId = '123451';
       jest.spyOn(closeoutService, 'getSub').mockReturnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.LoadSub() });
+      actions = hot('-a', { a: new CloseoutActions.LoadSub(estimateId) });
 
       expect(effects.loadSub$).toBeObservable(hot('-a', { a: new CloseoutActions.SubLoaded(response) }));
     });
 
     it('should handle load subcontractors error', () => {
       const error = new Error('error');
+      const estimateId = '123451';
       closeoutService.getSub = () => throwError(() => error);
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadSub() });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadSub(estimateId) });
 
       expect(effects.loadSub$).toBeObservable(hot('-a-|', { a: new CloseoutActions.SubLoadError(error) }));
     });

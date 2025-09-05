@@ -9,12 +9,14 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TrimbleLibrarySearchConfig } from './trimble-library-search-config';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleLibrarySearchConfigFactory {
   constructor(
     private adapterFactory: TrimbleLibrarySearchAdapterFactory,
-    private componentSearchConfigFactory: ComponentSearchConfigFactory
+    private componentSearchConfigFactory: ComponentSearchConfigFactory,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits, region: string = '') {
@@ -28,7 +30,8 @@ export class TrimbleLibrarySearchConfigFactory {
           discoverySearchConfig.providerName,
           this.adapterFactory.createTrimbleLibrarySearchAdapter(discoverySearchConfig.searchAdapter),
           columns,
-          discoverySearchConfig.currencySymbol
+          discoverySearchConfig.currencySymbol,
+          this.authenticateApi
         );
       })
     );

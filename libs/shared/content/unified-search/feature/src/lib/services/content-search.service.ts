@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { ComponentRegistrationService } from './component-registration.service';
+import { ComponentRegistryService } from './component-registry.service'
 import {
   SearchBarComponent,
   SearchBreadcrumbComponent,
   ResultsGridComponent,
   ResultFilterComponent,
-  AppliedResultFilterComponent,
   SearchFilterTreeComponent,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
@@ -46,7 +45,7 @@ export class ContentSearchService {
   constructor(
     private eventPublisherService: EventPublisherService,
     private searchProviderFacade: SearchProviderFacade,
-    private componentRegistrationService: ComponentRegistrationService,
+    private componentRegistryService: ComponentRegistryService,
     private configurationService: ContentSearchConfigurationService,
     private searchFacade: SearchFacade
   ) {}
@@ -85,44 +84,37 @@ export class ContentSearchService {
       searchProviderConfig.searchAdapter
     );
 
-    this.componentRegistrationService.registerComponent(
+    this.componentRegistryService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchBar,
       searchProviderConfig.components.searchComponent?.componentOverride || SearchBarComponent,
       searchProviderConfig.components.searchComponent?.componentConfig
     );
 
-    this.componentRegistrationService.registerComponent(
+    this.componentRegistryService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchFilter,
       searchProviderConfig.components.filterComponent?.componentOverride || SearchFilterTreeComponent,
       searchProviderConfig.components.filterComponent?.componentConfig
     );
 
-    this.componentRegistrationService.registerComponent(
+    this.componentRegistryService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchBreadcrumb,
       searchProviderConfig.components.breadcrumbComponent?.componentOverride || SearchBreadcrumbComponent
     );
 
-    this.componentRegistrationService.registerComponent(
+    this.componentRegistryService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchResults,
       searchProviderConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
       searchProviderConfig.components.resultsComponent.componentConfig
     );
 
-    this.componentRegistrationService.registerComponent(
+    this.componentRegistryService.registerComponent(
       providerId,
       ContentPanelComponentKey.resultFilter,
       searchProviderConfig.components.resultFilterComponent?.componentOverride || ResultFilterComponent
-    );
-
-    this.componentRegistrationService.registerComponent(
-      providerId,
-      ContentPanelComponentKey.appliedResultFilter,
-      searchProviderConfig.components.appliedResultFilterComponent?.componentOverride || AppliedResultFilterComponent,
-      searchProviderConfig.components.appliedResultFilterComponent?.componentConfig
     );
 
     return providerId;

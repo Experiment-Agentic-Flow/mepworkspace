@@ -6,10 +6,10 @@
                     <label class="conduittrunking-section-dropdown-header-label-text">
                         {{cndTrnkMat.opts.isConduitInstMethod ? t('cable.details.conduit') : t('cable.details.trunking')}}
                         </label>
-                    <div class="dropdown-input-container" style="width: 240px;"> <!--height was 16px-->
+                    <div class="dropdown-input-container" style="width: 240px;" [class.disabled]="!isInputEnabledSignal()"> <!--height was 16px-->
                         <mat-select id="cndtrnkdropdown" class="dropdown-input-text dropdown-icon-16"
                             [(ngModel)]="cndTrnkMat.val"
-                            (selectionChange)="onUpdateMaterial($event)">
+                            (selectionChange)="onUpdateMaterial($event)" [disabled]="!isInputEnabledSignal()">
                             <mat-option class="dropdown-input-text dropdown-option-notick"
                                 *ngFor="let item of cndTrnkMat.opts.conduitTrunkingMaterial.availableOptions"
                                 [value]="item.value">

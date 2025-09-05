@@ -8,6 +8,7 @@ export interface CategoriesData {
 }
 
 export interface Category {
+  id: number;
   name: string;
   image: string;
 }

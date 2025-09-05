@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/toggle-button/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,16 +23,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/user-interface/toggle-button/tsconfig.spec.json",
         "jestConfig": "libs/shared/user-interface/toggle-button/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-toggle-button"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:ui"]
+  }
 }

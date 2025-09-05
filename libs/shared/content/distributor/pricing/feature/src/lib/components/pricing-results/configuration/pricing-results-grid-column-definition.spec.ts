@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule} from '@jsverse/transloco';
 import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';

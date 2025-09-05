@@ -57,24 +57,6 @@ const getCurrency = createSelector(getSelectedEstimate, getLoaded, (estimate: Es
   return selectedEstimateCurrency;
 });
 
-const getSelectedPhysicalDrawingId = createSelector(
-  getEstimatesState,
-  (state: EstimatesState) => state.selectedPhysicalDrawingId
-);
-
-const getSelectedPhysicalDrawing = createSelector(
-  getSelectedEstimatePhysicalDrawings,
-  getSelectedPhysicalDrawingId,
-  (physicalDrawings, selectedPhysicalDrawingId) => {
-    if (physicalDrawings) {
-      //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
-      const result = physicalDrawings.find((it) => it['id'] === selectedPhysicalDrawingId);
-      return result ? result : undefined;
-    }
-    return null;
-  }
-);
-
 const getRegion = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
   const selectedEstimateRegion = isLoaded && estimate ? estimate.region : null;
   return selectedEstimateRegion;
@@ -101,10 +83,6 @@ const getSubJobs = createSelector(getSelectedEstimate, (estimate: Estimate) => {
 
 const getSelectedSubJob = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedSubJob);
 
-const getPendingUpdate = createSelector(getEstimatesState, (state: EstimatesState) => state.pendingUpdate);
-
-const getNextEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.nextEstimate);
-
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -117,8 +95,6 @@ export const estimatesQuery = {
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
   getCurrency,
-  getSelectedPhysicalDrawingId,
-  getSelectedPhysicalDrawing,
   getRegion,
   getIndustry,
   getSpinnerState,
@@ -126,6 +102,4 @@ export const estimatesQuery = {
   getIsMetric,
   getSubJobs,
   getSelectedSubJob,
-  getPendingUpdate,
-  getNextEstimate,
 };

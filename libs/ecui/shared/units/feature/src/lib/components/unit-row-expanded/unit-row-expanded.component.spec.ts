@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EditingUnitRow, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComboBoxComponent, MoreMenuComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { UnitRowExpandedComponent } from './unit-row-expanded.component';
 

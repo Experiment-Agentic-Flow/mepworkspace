@@ -12,15 +12,11 @@ Here are some guidelines to consider during CSS development
 
 ####
 
-2. **Do not bring styles in from the TrimbleStyles folder** - this is obsolete and should no longer be used - we still have to keep it for compatibility with components which are part of the old v1 takeoff workflow. If you are code reviewing please pay special attention to this as at some point we want to retire this completely.
+2. If you really have a good reason to override styles in a 3rd party lib, such as dev extreme or ng-select, you should use *::ng-deep* as part of a CSS selector. **However, you must also begin your selector with *:host* pseudo-selector**. If you do not, the *::ng-deep* will make the style into a global style. **This is the main cause of CSS pollution** and should be avoided at all costs.
 
 ####
 
-3. If you really have a good reason to override styles in a 3rd party lib, such as dev extreme or ng-select, you should use *::ng-deep* as part of a CSS selector. **However, you must also begin your selector with *:host* pseudo-selector**. If you do not, the *::ng-deep* will make the style into a global style. **This is the main cause of CSS pollution** and should be avoided at all costs.
-
-####
-
-4. If you absolutely must use *::ng-deep* without *:host* (eg, for something higher up in the dom tree that *:host* would prevent), you should use very specific criteria including a descriptive DOM id as part of that selector. Be careful and test thoroughly if you do this. 
+3. If you absolutely must use *::ng-deep* without *:host* (eg, for something higher up in the dom tree that *:host* would prevent), you should use very specific criteria including a descriptive DOM id as part of that selector. Be careful and test thoroughly if you do this. 
 See the *[Examples](#Examples)* section for examples of scenarios where using *::ng-deep* without *:host* may be avoided.
 > Please also consider if you can use an event such as onContentReady on a dxPopup to change styles on a per popup basis - see for [example](https://supportcenter.devexpress.com/ticket/details/t753721/popup-how-to-set-the-popup-s-content-paddings)
 

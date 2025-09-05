@@ -5,7 +5,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';

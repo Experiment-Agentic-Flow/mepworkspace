@@ -1,27 +1,61 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
-import { OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  OriginTypeTranslated,
+  PsetDefinition,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { EMPTY, of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
   QuantityTakeoffService,
+  QuantityTakeoffOPFSService,
+  ConnectFileItem,
+  loadTakeoffManager,
+  takeoffManagerLoadedSuccess,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
+import { Store } from '@ngrx/store';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffItemGridConfig', () => {
+  let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
+  let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
+
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
     getItemTypes: () => <any>{},
-    getDataSourceConfiguration: jest.fn(),
+    updateTakeoffItem: jest.fn(() => of(true)),
   });
+
+  const quantityTakeoffOPFSServiceStub = MockService(QuantityTakeoffOPFSService, {
+    loadEstimateItems: jest.fn(),
+    loadEstimateElementsByParentId: jest.fn(),
+    updateEstimateItem: jest.fn(),
+    updateEstimateElement: jest.fn(),
+  });
+
+  const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
+    deleteQuantityTakeoffItem: jest.fn(),
+    getFieldsToProject$: of([]),
+  });
+
+  const storeMock = {
+    dispatch: jest.fn(),
+  };
 
   const origin: OriginTypeTranslated[] = [
     {
@@ -33,7 +67,44 @@ describe('TakeoffItemGridConfig', () => {
       translation: '3D Model',
     },
   ];
-  
+
+  // Mock active properties for testing
+  const mockActiveProperties = [
+    {
+      id: 'Product Name,Product',
+      propertyName: ProductPsetProperties.ProductName,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.MassMeasure,
+    },
+    {
+      id: 'Product Description,Product',
+      propertyName: ProductPsetProperties.ProductDescription,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.VolumeMeasure,
+    },
+  ];
+  estimatesApi = {
+    selectedEstimateMeasurementSystem$: new Subject<MeasurementSystem>(),
+    selectedEstimate$: new Subject<Estimate>(),
+  };
+
+  mockModelsApi = {
+    models$: of([
+      {
+        name: 'Model1',
+        id: '12345',
+        groupingDefinition: ['A', 'B'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+      {
+        name: 'Model2',
+        id: '67890',
+        groupingDefinition: ['A'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+    ]),
+  } as Partial<jest.Mocked<ModelsApi>>;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -48,89 +119,29 @@ describe('TakeoffItemGridConfig', () => {
       providers: [
         TakeoffItemGridConfig,
         TakeoffItemGridColumnDefinition,
+        TakeoffItemDataSourceConfig,
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
+        { provide: QuantityTakeoffOPFSService, useFactory: () => quantityTakeoffOPFSServiceStub },
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
+        { provide: Store, useValue: storeMock },
+        { provide: ModelsApi, useValue: mockModelsApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });
 
   beforeEach(() => {
+    estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+    const estimate = { id: 'estimate-123', measurementSystem: MeasurementSystem.MetricScale } as Estimate;
     const config = TestBed.inject(TakeoffItemGridConfig);
     config.initializeConfigurations();
-  });
-
-  describe('activePropertiesList', () => {
-    it('should set active3DPropertiesList to the provided value', () => {
-      // Arrange
-      const service = TestBed.inject(TakeoffItemGridConfig);
-      const mockPropertyInfos = {
-        activeProperties: [
-          {
-            propertyName: 'Width',
-            pSetName: 'Dimensions',
-            propertyType: PropertyType.Number
-          }
-        ]
-      };
-  
-      service.activePropertiesList(mockPropertyInfos as any);
-  
-      expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
-    });
-  
-    it('should not call getPropertiesColumnConfigurations when activeProperties is undefined or empty', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
-      service['active3DPropertiesList'] = [
-        {
-          jobModelId: '1',
-          activeProperties: undefined,
-        },
-        {
-          jobModelId: '1',
-          activeProperties: [],
-        },
-      ];
-      const getPropertiesColumnConfigurationsSpy = jest.spyOn(
-        service['takeoffItemGridColumnDefinition'],
-        'getPropertiesColumnConfigurations'
-      );
-    
-      service.getGridColumns();
-    
-      expect(getPropertiesColumnConfigurationsSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  it('should affect the output of getGridColumns() after setting active3DPropertiesList', () => {
-    // Arrange
-    const service = TestBed.inject(TakeoffItemGridConfig);
-    const mockPropertyInfos = [{
-      activeProperties: [
-        {
-          propertyName: 'Width',
-          pSetName: 'Dimensions',
-          propertyType: PropertyType.Number
-        }
-      ]
-    }];
-    
-    // Act
-    service.activePropertiesList(mockPropertyInfos as any);
-    
-    const columns = service.getGridColumns();
-    
-    expect(columns.length).toBe(6);
+    jest.clearAllMocks();
   });
 
   it('should provide the columns to the grid', () => {
-    const dataFields = [
-      'itemDescription',
-      'itemType',
-      'origin',
-      'documentName',
-      'count',
-    ];
+    const dataFields = ['itemDescription', 'itemType', 'origin', 'documentName', 'count'];
     const config = TestBed.inject(TakeoffItemGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -307,15 +318,18 @@ describe('TakeoffItemGridConfig', () => {
       });
 
       describe('When description contains invisible blank value', () => {
-        const cases: { request: string, expected: string }[] = [
+        const cases: { request: string; expected: string }[] = [
           { request: invisibleUnicodeText, expected: translatedStringForUnassigned },
           // The unicode representing blank will be at the start always, but this is just to indicate how we are handling it
-          { request: `aBc${invisibleUnicodeText}DeF`, expected: `aBc${translatedStringForUnassigned}DeF` }
+          { request: `aBc${invisibleUnicodeText}DeF`, expected: `aBc${translatedStringForUnassigned}DeF` },
         ];
 
-        cases.forEach(({request, expected}) => {
+        cases.forEach(({ request, expected }) => {
           it('should return the translated UnassignedString', () => {
-            const result = config.getCustomCellDisplayValue({ column: { dataField: 'itemDescription' }, value: request });
+            const result = config.getCustomCellDisplayValue({
+              column: { dataField: 'itemDescription' },
+              value: request,
+            });
 
             expect(result).toEqual(expected);
           });
@@ -323,21 +337,47 @@ describe('TakeoffItemGridConfig', () => {
       });
 
       describe('When description does NOT contains invisible blank value', () => {
-        const cases: { request: string, expected: string }[] = [
+        const cases: { request: string; expected: string }[] = [
           { request: null, expected: undefined },
           { request: undefined, expected: undefined },
           { request: '', expected: '' },
-          { request: 'abc', expected: 'abc' }
+          { request: 'abc', expected: 'abc' },
         ];
 
-        cases.forEach(({request, expected}) => {
+        cases.forEach(({ request, expected }) => {
           it(`should return ${expected} text for ${request}`, () => {
-            const result = config.getCustomCellDisplayValue({ column: { dataField: 'itemDescription' }, value: request });
+            const result = config.getCustomCellDisplayValue({
+              column: { dataField: 'itemDescription' },
+              value: request,
+            });
 
             expect(result).toEqual(expected);
           });
         });
       });
+    });
+
+    it('should return the translated value for a 3D property column when value is "Varies"', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const transloco = TestBed.inject(TranslocoService);
+      const spy = jest.spyOn(transloco, 'translate').mockReturnValue('TranslatedVaries');
+      const cell = {
+        column: { dataField: 'Length,Dimensions' },
+        value: 'Varies',
+      };
+      const result = config.getCustomCellDisplayValue(cell);
+      expect(spy).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+      expect(result).toBe('TranslatedVaries');
+    });
+
+    it('should return the value as-is for a 3D property column when value is not "Varies"', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const cell = {
+        column: { dataField: 'Length,Dimensions' },
+        value: 123.45,
+      };
+      const result = config.getCustomCellDisplayValue(cell);
+      expect(result).toBe(123.45);
     });
   });
 
@@ -362,8 +402,7 @@ describe('TakeoffItemGridConfig', () => {
       const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const configSpy = jest.spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
       gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
-
-      expect(configSpy).toHaveBeenCalledExactlyOnceWith('Family Name, other');
+      expect(configSpy).toHaveBeenCalledWith('Family Name, other', '');
     });
   });
 
@@ -372,163 +411,379 @@ describe('TakeoffItemGridConfig', () => {
       {
         event: {
           fullName: `columns.${ValidEditOperations.resizing}`,
-          value: 20
+          value: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
           fullName: `columns.${ValidEditOperations.resizing}`,
           previousValue: 20,
-          value: 20
+          value: 20,
         },
-        expected: false
+        expected: false,
       },
       {
         event: {
           fullName: `columns.${ValidEditOperations.orderChange}`,
-          value: 20
+          value: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
           fullName: `columns.${ValidEditOperations.orderChange}`,
           previousValue: 20,
-          value: 20
+          value: 20,
         },
-        expected: false
+        expected: false,
       },
       {
         event: {
           fullName: `columns.${ValidEditOperations.filtering}`,
-          value: 20
+          value: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
           fullName: `columns.${ValidEditOperations.filtering}`,
           value: null,
-          previousValue: null
+          previousValue: null,
         },
-        expected: false
+        expected: false,
       },
       {
         event: {
           fullName: `columns.${ValidEditOperations.sorting}`,
           value: null,
-          previousValue: 20
+          previousValue: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
           fullName: `${ValidEditOperations.resizing}`,
-          value: 20
+          value: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
           fullName: `${ValidEditOperations.resizing}`,
           previousValue: 20,
-          value: 20
+          value: 20,
         },
-        expected: false
+        expected: false,
       },
       {
         event: {
           fullName: `${ValidEditOperations.orderChange}`,
-          value: 20
+          value: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
           fullName: `${ValidEditOperations.orderChange}`,
           previousValue: 20,
-          value: 20
+          value: 20,
         },
-        expected: false
+        expected: false,
       },
       {
         event: {
           fullName: `${ValidEditOperations.filtering}`,
-          value: 20
+          value: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
           fullName: `${ValidEditOperations.filtering}`,
           value: null,
-          previousValue: null
+          previousValue: null,
         },
-        expected: false
+        expected: false,
       },
       {
         event: {
           fullName: `${ValidEditOperations.sorting}`,
           value: null,
-          previousValue: 20
+          previousValue: 20,
         },
-        expected: true
+        expected: true,
       },
       {
         event: {
-          fullName: `anythingElse`
+          fullName: `anythingElse`,
         },
-        expected: false
-      }
-    ].forEach(x => {
+        expected: false,
+      },
+    ].forEach((x) => {
       it(`should return ${x.expected} when the event fullname is ${x.event.fullName}`, () => {
         expect(TestBed.inject(TakeoffItemGridConfig).validateGridEditEvent(x.event)).toBe(x.expected);
       });
-    })
+    });
   });
 
   describe('getAllApplicableColumns', () => {
-    it('should return all applicable columns excluding row selector', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
-      service.quantityTakeoffItemDetailColumns = [
-        service.rowSelector,
-        'item1',
-        'item2'
+    it('should return all applicable columns including 3D properties', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+
+      // Set up 3D properties
+      const mockModelsInfos = [
+        {
+          id: 'model1',
+          name: 'Model 1',
+          connectFileId: 'file1',
+          estimateId: 'estimate-123',
+
+          activeProperties: [
+            {
+              propertyName: 'Width',
+              pSetName: 'Dimensions',
+              propertyType: PropertyType.Number,
+            },
+          ],
+        } as Model3D,
       ];
+      config[`modelsList`] = mockModelsInfos;
 
-      const result = service.getAllApplicableColumns();
+      // Mock the grid column definition methods
+      const columnSpy = jest
+        .spyOn(config as any, 'getPropertiesColumnConfiguration')
+        .mockReturnValue({ name: 'Width,Dimensions' });
 
-      expect(result).toEqual([
-        'item1',
-        'item2'
-      ]);
+      const result = config.getAllApplicableColumns();
+
+      // Should include the 5 default columns plus the 3D property column
+      expect(result.length).toBe(6);
+      expect(columnSpy).toHaveBeenCalledWith('Width,Dimensions');
+      expect(result).toContainEqual({ name: 'Width,Dimensions' });
+    });
+
+     it('should return only the default columns if 3D properties are not available', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+
+      // Set up 3D properties
+      const mockModelsInfos = [
+        {
+          id: 'model1',
+          name: 'Model 1',
+          connectFileId: 'file1',
+          estimateId: 'estimate-123'
+        } as Model3D,
+      ];
+      config[`modelsList`] = mockModelsInfos;
+
+      const result = config.getAllApplicableColumns();
+
+      // Should include the 5 default columns plus the 3D property column
+      expect(result.length).toBe(5);
+      expect(result).not.toContainEqual({ name: 'Width,Dimensions' });
     });
   });
 
   describe('getDataSourceConfiguration', () => {
+    let config: TakeoffItemGridConfig;
+    let store: Store;
+
     beforeEach(() => {
-      jest.clearAllMocks()
+      config = TestBed.inject(TakeoffItemGridConfig);
+      store = TestBed.inject(Store);
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
     });
 
-    it('should make a call to configure datasource without parent id when parent id is not sent', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
-
-      service.getDataSourceConfiguration('estimateId');
-
-      expect(quantityTakeoffServiceStub.getDataSourceConfiguration).toHaveBeenCalledWith({
-        filterOptions: { estimateId: 'estimateId' }
-      });
+    afterEach(() => {
+      jest.restoreAllMocks();
     });
 
-    it('should make a call to configure datasource with parent id when parent id is sent', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
+    it('should dispatch loadTakeoffManager action when called', () => {
+      const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');
+      config.getDataSourceConfiguration();
+      expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
+      expect(spy).toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
+    });
+  });
 
-      service.getDataSourceConfiguration('estimateId', 'parent');
+  describe('3D Property Column Unit Logic', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
+      const mockModelsInfos = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
+            { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
+            { propertyName: 'Unknown', pSetName: 'Dims', propertyType: 9999 },
+          ],
+        } as Model3D,
+      ];
+      config[`modelsList`] = mockModelsInfos;
+    });
 
-      expect(quantityTakeoffServiceStub.getDataSourceConfiguration).toHaveBeenCalledWith({
-        filterOptions: { estimateId: 'estimateId', parentId: 'parent' }
-      });
+    it('should return correct unit for Length (Imperial)', () => {
+      expect(config.getUnitFor3DPropertyColumn('Length,Dims')).toBe(' (ft)');
+    });
+    it('should return correct unit for Area (Imperial)', () => {
+      expect(config.getUnitFor3DPropertyColumn('Area,Dims')).toBe(' (ft²)');
+    });
+    it('should return correct unit for Volume (Imperial)', () => {
+      expect(config.getUnitFor3DPropertyColumn('Volume,Dims')).toBe(' (ft³)');
+    });
+    it('should return empty string for unknown property type', () => {
+      expect(config.getUnitFor3DPropertyColumn('Unknown,Dims')).toBe('');
+    });
+    it('should return empty string for missing property', () => {
+      expect(config.getUnitFor3DPropertyColumn('NotAProperty,Dims')).toBe('');
+    });
+    it('should return correct unit for Length (Metric)', () => {
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
+      expect(config.getUnitFor3DPropertyColumn('Length,Dims')).toBe(' (m)');
+    });
+    it('should return correct unit for Area (Metric)', () => {
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
+      expect(config.getUnitFor3DPropertyColumn('Area,Dims')).toBe(' (m²)');
+    });
+    it('should return correct unit for Volume (Metric)', () => {
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
+      expect(config.getUnitFor3DPropertyColumn('Volume,Dims')).toBe(' (m³)');
+    });
+  });
+
+  describe('updateActivePropertiesInModelsList', () => {
+    let config: TakeoffItemGridConfig;
+
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      config[`modelsList`] = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ] as any[];
+    });
+
+    it('should update active properties for matching models', () => {
+      const activePropertiesInfo = [
+        {
+          jobModelId: 'model1',
+          activeProperties: [
+            {
+              propertyName: 'Length',
+              pSetName: 'Dimensions',
+              propertyType: PropertyType.LengthMeasure,
+            } as PsetDefinition,
+          ],
+        },
+        {
+          jobModelId: 'model3',
+          activeProperties: [
+            {
+              propertyName: 'Material',
+              pSetName: 'Properties',
+              propertyType: PropertyType.StringValue,
+            } as PsetDefinition,
+          ],
+        },
+      ];
+
+      config.updateActivePropertiesInModelsList(activePropertiesInfo);
+
+      expect(config[`modelsList`]).toEqual([
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ]);
+    });
+
+    it('should not modify models that are not in the activeProperties list', () => {
+      const activePropertiesInfo = [
+        {
+          jobModelId: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+      ];
+
+      config.updateActivePropertiesInModelsList(activePropertiesInfo);
+
+      expect(config[`modelsList`]).toEqual([
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ]);
+    });
+
+    it('should handle empty activeProperties list', () => {
+      const originalModelsList = [...config[`modelsList`]];
+      config.updateActivePropertiesInModelsList([]);
+
+      expect(config[`modelsList`]).toEqual(originalModelsList);
+    });
+
+    it('should handle non-matching model IDs', () => {
+      const originalModelsList = [...config[`modelsList`]];
+      config.updateActivePropertiesInModelsList([
+        {
+          jobModelId: 'nonexistent',
+          activeProperties: [
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+      ]);
+
+      expect(config[`modelsList`]).toEqual(originalModelsList);
     });
   });
 });

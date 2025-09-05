@@ -7,8 +7,8 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { canActivateWithFeatureFlag, SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   DxButtonModule,
   DxDataGridModule,
@@ -66,6 +66,11 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
+import { EquipmentResolverService } from './services/equipment-resolver.service';
+import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
+import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
+import { LaborResolverService } from './services/labor-resolver.service';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -91,7 +96,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuLabor', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          LaborResolverService
         },
         // Resolvers will always run when a route is activated or deactivated.
         // Need here to call CloseoutBreadcrumbResolver for the Labor subsections (Direct Labor, Indirect Labor)
@@ -119,7 +125,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          EquipmentResolverService
         },
       },
       {
@@ -142,7 +149,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          GeneralExpensesResolverService
         },
       },
       {
@@ -165,7 +173,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuSubContractors', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          SubContractorsResolverService
         },
       },
       {
@@ -219,7 +228,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuFinalPricing', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          LaborResolverService
         },
       },
     ],
@@ -251,7 +261,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepGridModule,
-    MepNoDataPlaceholderComponent
+    MepNoDataPlaceholderComponent,
+    SharedContactsFeatureModule
   ],
   declarations: [
     LaborComponent,

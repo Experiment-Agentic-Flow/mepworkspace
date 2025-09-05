@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/mcaa/feature/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -14,16 +20,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/hcui/mcaa/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/mcaa/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-mcaa-feature"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:feature"]
+  }
 }

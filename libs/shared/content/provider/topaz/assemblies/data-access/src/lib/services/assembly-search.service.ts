@@ -35,9 +35,6 @@ export class AssemblySearchService {
     pageSize: number,
     filters: AssemblyPropertyFilter[]
   ): Observable<SearchResponse<LengthCountAssemblyDetail>> {
-    // API restrictions:
-    // Max 50 results per page.
-    pageSize = pageSize > 50 ? 50 : pageSize;
     const url = `${this.topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
     return this.httpClient.post<SearchResponse<LengthCountAssemblyDetail>>(url, { filters });
   }
@@ -47,9 +44,6 @@ export class AssemblySearchService {
     pageSize: number,
     searchOptions: AssemblySearchFilter
   ): Observable<SearchResponse<LengthCountAssemblyDetail>> {
-    // API restrictions:
-    // Max 50 results per page.
-    pageSize = pageSize > 50 ? 50 : pageSize;
     const url = `${this.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
 
     return this.httpClient.post<SearchResponse<LengthCountAssemblyDetail>>(url, searchOptions).pipe(

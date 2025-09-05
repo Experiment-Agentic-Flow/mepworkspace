@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Guid } from 'guid-typescript';
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Guid } from 'guid-typescript';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 @Injectable({
@@ -16,15 +16,34 @@ export class TakeoffOrchestratorService {
     private httpClient: HttpClient
   ) {}
 
-  createLineItemsAnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup, transactionId: string) {
+  createAssemblyLineItemAnnotations(
+    lineItem: EstimateLineItem,
+    annotationGroups: AnnotationGroup[],
+    transactionId: string
+  ) {
     const request = {
       correlationId: Guid.create().toString(),
-      estimateLineItemViews: lineItems,
-      annotationDomain: annotationGroup,
+      assemblyLineItemView: lineItem,
+      annotationGroups: annotationGroups,
       transactionId: transactionId,
     };
 
-    return this.httpClient.post<any>(this.takeoffOrchestratorURI, request);
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/assembly-line-item`, request);
+  }
+
+  createComponentLineItemsAnnotations(
+    lineItems: EstimateLineItem[],
+    annotationGroups: AnnotationGroup[],
+    transactionId: string
+  ) {
+    const request = {
+      correlationId: Guid.create().toString(),
+      componentViews: lineItems,
+      annotationGroups: annotationGroups,
+      transactionId: transactionId,
+    };
+
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/component-line-items`, request);
   }
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string }, transactionId: string) {
@@ -101,6 +120,7 @@ export class TakeoffOrchestratorService {
 
   updateTakeoffByScaleChange(
     updateByScaleChange: {
+      estimateId: string;
       newScale: Scale;
       drawingId: string;
       scaleMultiplierRatio: number;
@@ -113,5 +133,32 @@ export class TakeoffOrchestratorService {
       transactionId: transactionId,
     };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/change-scale`, request);
+  }
+
+  editTypical(editTypicalRequest: EditTypicalRequest, transactionId: string) {
+    const request = {
+      ...editTypicalRequest,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/edit-typical`, request);
+  }
+
+  includeAnnotation(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/include-annotation`, request);
+  }
+
+  modifyAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/modify-annotations`, request);
   }
 }

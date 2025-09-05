@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
 import { MockComponent } from 'ng-mocks';
 import { AIDetectionsCellTemplateComponent } from './ai-detections-cell-template.component';

@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
@@ -14,13 +14,13 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
   providedIn: 'root',
 })
 export class EstimateTakeoffFacade {
-  isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
-  isLineItemQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantitiesUpdated);
+  isLineItemsQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated);
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isWbsUpdatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsWbsUpdatedSuccessfully);
   isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   auditTrailExpandedRowDetails$ = this.store.select(estimateTakeoffQuery.getAuditTrailExpandedRowDetails);
@@ -33,7 +33,6 @@ export class EstimateTakeoffFacade {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
-  broadcastRefreshAuditTrailGrid$: Observable<void>;
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
   );
@@ -44,9 +43,6 @@ export class EstimateTakeoffFacade {
   ) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
-    this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
-      ofType(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid)
-    );
   }
 
   clearSelectedLineItem() {
@@ -61,7 +57,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds, fittingId }));
   }
 
-  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
+  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any[]) {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
 
@@ -77,12 +73,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItem({ item }));
   }
 
-  updateLineItemQuantity(itemId: string, quantity: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
-  }
-
-  updateLineItemQuantities(itemId: string, count: number, length: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantities({ itemId, count, length }));
+  updateLineItemsQuantities(estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[]) {
+    this.store.dispatch(EstimateTakeoffActions.updateLineItemsQuantities({ estimateLineItemsDataBatch }));
   }
 
   setAvailableLineItemSizes(sizes: ContentItemSize[]) {
@@ -136,6 +128,14 @@ export class EstimateTakeoffFacade {
   }
 
   loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({selectedItems: selectedItems}));
+    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems }));
+  }
+
+  updateEstimateLineItemsWbs(wbsUpdateRequest: WbsUpdate) {
+    this.store.dispatch(EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest }));
+  }
+
+  resetIsUpdatedWbsSuccessfully() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsUpdatedWbsSuccessfully());
   }
 }

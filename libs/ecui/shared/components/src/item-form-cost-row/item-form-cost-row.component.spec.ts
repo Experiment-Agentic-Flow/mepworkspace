@@ -8,7 +8,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { ItemFormCostRowComponent } from './item-form-cost-row.component';
+import { ItemFormCostRowColumns, ItemFormCostRowComponent } from './item-form-cost-row.component';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -20,17 +20,19 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ChooseCrewComponent, ChooseCrewResult} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Item as CLItem, Cost as CLCostItem } from "@hcworkspace/ecui/shared/cost-library/data-access";
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -482,6 +484,19 @@ describe(ItemFormCostRowComponent.name, () => {
     expect(component.prodUnits.length).toBeGreaterThan(0);
   });
 
+  it('Should get Fleet Column For Equipment CostType', () => {
+    const costType = CostTypeTemplates.getMockCostTypes()[2]; // Equipment
+    expect(costType.displayNameCode).toBe("Equipment");
+
+    const itemRow = new ItemRow(new CLItem(), undefined, undefined);
+
+    const transloco = TestBed.inject(TranslocoService);
+    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, costType, itemRow);
+
+    const colInfo = colInfos.firstOrDefault(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
+    expect(colInfo).toBeTruthy();
+  });
+  
   it('Should not setup prod units and job cost category if the data entry logic is undefined', () => {
     component.setUpProdUnits(undefined);
     component.setupJobCostCategory(undefined);
@@ -536,8 +551,8 @@ describe(ItemFormCostRowComponent.name, () => {
       rate: 5
     };
     component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
-    let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, true);
-    let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, true);
+    let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, undefined, true);
+    let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, undefined, true);
 
     component.dataEntryLogics.push(new DataEntryLogic('1','new', crewData, ()=>{}));
     component.dataEntryLogics.push(new DataEntryLogic('1','3', rateData, ()=>{}));

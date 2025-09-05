@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { QuickAddsAssistantUploadsFacade } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 
 @Component({
@@ -8,6 +8,7 @@ import { QuickAddsAssistantUploadsFacade } from '@hcworkspace/quick-adds-assista
   standalone: false,
 })
 export class UploadCsvFileComponent {
+  @Input() isCsvUploading: boolean;
   @ViewChild('fileInput') fileInput: ElementRef;
 
   constructor(private uploadsFacade: QuickAddsAssistantUploadsFacade) {}
@@ -17,12 +18,13 @@ export class UploadCsvFileComponent {
   }
 
   onFileSelected(event: Event): void {
-
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
     if (file) {
-      this.uploadsFacade.uploadCSVFile(file.name);
+      this.uploadsFacade.uploadCSVFile(file);
     }
+
+    input.value = '';
   }
 }

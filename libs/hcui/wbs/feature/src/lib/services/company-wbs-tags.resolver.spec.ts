@@ -6,7 +6,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('CompanyWbsTagsResolver', () => {
   let actions$: Observable<any> = <any>{};
@@ -36,7 +36,7 @@ describe('CompanyWbsTagsResolver', () => {
     const selectedCategory = <any>{
       forestId: 'customerForest',
       id: 'treeId1',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
     };
     wbsFacade.selectedCategory$ = of(selectedCategory);
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
@@ -144,7 +144,7 @@ describe('CompanyWbsTagsResolver', () => {
       const selectedCategory = <any>{
         forestId: 'customerForest',
         id: 'treeId1',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         treeName: testData.treeName,
       };
       wbsFacade.selectedCategory$ = of(selectedCategory);

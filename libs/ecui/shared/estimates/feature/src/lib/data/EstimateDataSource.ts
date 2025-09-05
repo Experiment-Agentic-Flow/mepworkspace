@@ -194,13 +194,13 @@ export class EstimateDataSource {
               });
             }
     
-            if ( ! estimate.info.alternateWbsTypeIds)
-              estimate.info.alternateWbsTypeIds = [];
+            if ( ! estimate.estimateInfo.sections.wbs.alternateWbsTypeIds)
+              estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [];
     
             if ( ! estimate.alternateWbsTypeCodes)
                 estimate.alternateWbsTypeCodes = [];
     
-            estimate.info.alternateWbsTypeIds.forEach(id => {
+            estimate.estimateInfo.sections.wbs.alternateWbsTypeIds.forEach(id => {
               let wbsType: WbsType;
               let wbsHierarchy = estimate.wbsHierarchies.getById(id);
     
@@ -609,13 +609,13 @@ export class EstimateDataSource {
           });
         }
 
-        if ( ! estimate.info.alternateWbsTypeIds)
-          estimate.info.alternateWbsTypeIds = [];
+        if ( ! estimate.estimateInfo.sections.wbs.alternateWbsTypeIds)
+          estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [];
 
         if ( ! estimate.alternateWbsTypeCodes)
             estimate.alternateWbsTypeCodes = [];
 
-        estimate.info.alternateWbsTypeIds.forEach(id => {
+        estimate.estimateInfo.sections.wbs.alternateWbsTypeIds.forEach(id => {
           let wbsType: WbsType;
           let wbsHierarchy = estimate.wbsHierarchies.getById(id);
 

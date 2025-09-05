@@ -11,7 +11,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -53,7 +53,7 @@ export class SharedAnnotationStateService extends StateService {
     private layersFacade: LayersFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private scalesFacade: ScalesFacade,
-    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private viewsFacade: ViewsFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -77,7 +77,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_ShowSourceName)
     );
-    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
     this.canvasSettings = toSignal(this.canvasSettings$);

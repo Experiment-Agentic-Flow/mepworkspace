@@ -143,6 +143,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsAfterTakeoff();
     }
 
+    [Given(@"the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff")]
     [When(@"the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
     {

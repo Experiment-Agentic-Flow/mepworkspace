@@ -33,6 +33,64 @@ export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementP
   return isEqual(normalizedArr1, normalizedArr2);
 };
 
+/**
+ * When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
+ * @param filterState
+ * @param index
+ */
+const removeFromFilterState = (filterState, index) => {
+  const updatedFilterState = [...emptyStateCopy.filterState];
+  const tempFilterState = [];
+  filterState.forEach((item, i) => {
+    if (item.type && index !== i) {
+      tempFilterState.push({ ...item, shouldUpdate: true });
+    }
+  });
+  updatedFilterState.forEach((item, i) => {
+    if (tempFilterState[i]) {
+      updatedFilterState[i] = tempFilterState[i];
+    }
+  });
+  filterState = updatedFilterState;
+  return filterState;
+};
+
+/**
+ * Default behaviour - find available index in filter state to assign the priority for current filter
+ * @param filterState
+ * @param index
+ * @param filterType
+ */
+const assignFilterDefaultPriority = (filterState, index, filterType) => {
+  let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
+  if (index === -1) {
+    filterState[nextAvailableIndex] = {
+      ...filterState[nextAvailableIndex],
+      type: filterType,
+    };
+  }
+  for (let i = 0; i < filterState.length; i++) {
+    if (filterState[i].type) {
+      const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
+      filterState[i] = { ...filterState[i], shouldUpdate };
+    }
+  }
+  return filterState;
+};
+
+const applyFilterSelectionState = (state, items, filterType, excludeFilter) => {
+  let filterState = [...state.filterState];
+  const index = filterState.findIndex((item) => item.type === filterType);
+  return {
+    ...state,
+    facets: {
+      ...state.facets,
+      [filterType]: items,
+    },
+    filterState: excludeFilter && index > -1 ? removeFromFilterState(filterState, index) : assignFilterDefaultPriority(filterState, index, filterType),
+  };
+};
+
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
   projects: Paginated<ProcurementProject>;
@@ -383,69 +441,17 @@ export const projectsReducer = createReducer(
     ...state,
     searchText: initialState.searchText,
   })),
-  on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => {
-    let filterState = [...state.filterState];
+  on(projectsActions.applyFilterOption, (state, { items, filterType }) => {
     const excludeFilter = items?.every((item) => !item.active);
-    const index = filterState.findIndex((item) => item.type === dropdownId);
-
-    // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
-    if (excludeFilter && index > -1) {
-      const updatedFilterState = [...emptyStateCopy.filterState];
-      const tempFilterState = [];
-      filterState.forEach((item, i) => {
-        if (item.type && index !== i) {
-          tempFilterState.push({ ...item, shouldUpdate: true });
-        }
-      });
-      updatedFilterState.forEach((item, i) => {
-        if (tempFilterState[i]) {
-          updatedFilterState[i] = tempFilterState[i];
-        }
-      });
-      filterState = updatedFilterState;
-      return {
-        ...state,
-        facets: {
-          ...state.facets,
-          [dropdownId]: items,
-        },
-        filterState,
-      };
-    }
-
-    // Default behaviour - find available index in filter state to assign the priority for current filter
-    let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
-    if (index === -1) {
-      filterState[nextAvailableIndex] = {
-        ...filterState[nextAvailableIndex],
-        type: dropdownId,
-      };
-    }
-    for (let i = 0; i < filterState.length; i++) {
-      if (filterState[i].type) {
-        const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
-        filterState[i] = { ...filterState[i], shouldUpdate };
-      }
-    }
-    return {
-      ...state,
-      facets: {
-        ...state.facets,
-        [dropdownId]: items,
-      },
-      filterState,
-    };
+    return applyFilterSelectionState(state, items, filterType, excludeFilter);
   }),
-  on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({
-    ...state,
-    facets: {
-      ...state.facets,
-      [dropdownId]: state.facets[dropdownId]?.map((facetItem: any) => ({
-        ...facetItem,
-        active,
-      })),
-    },
-  })),
+  on(projectsActions.applyAllFilterOptions, (state, { active, filterType }) => {
+    const items = state.facets[filterType]?.map((facetItem: FacetsItem) => ({
+      ...facetItem,
+      active,
+    }));
+    return applyFilterSelectionState(state, items, filterType, !active);
+  }),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
     selectedProduct: product,

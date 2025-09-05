@@ -1,10 +1,10 @@
 import { PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';

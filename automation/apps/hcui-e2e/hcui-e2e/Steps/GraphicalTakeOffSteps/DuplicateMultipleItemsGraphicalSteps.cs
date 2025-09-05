@@ -27,6 +27,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
         private EstimateLineItemData _naElecItem_countBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[17];
         private EstimateLineItemData _countBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[77];
+        private EstimateLineItemData _lengthBasedAssembly_updatedDrawing = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[81];
         private string _wbsData = "new";
     public DuplicateMultipleItemsGraphicalSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, GraphicalTakeOffPage graphicalTakeoffPage, ProjectHelper projectHelper)
     {
@@ -75,8 +76,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _auditTrailHelper.MultiDuplicateSelectedItemsInAuditWithNewWBS(2, _wbsData, true);
         }
 
+        [When(@"the estimator duplicates by selecting another drawing during filtering")]
+        public void WhenTheEstimatorDuplicatesBySelectingAnotherDrawingDuringFiltering()
+        {
+          _auditTrailHelper.MultiDuplicateByFilteringDrawing();
+        }
 
-        [Then(@"the selected items are duplicated in audit trail")]
+    [Then(@"the selected items are duplicated in audit trail")]
         public void ThenTheSelectedItemsAreDuplicatedInAuditTrail()
         {
             _graphicalTakeoffPage.MoveSplitGutterIcon();
@@ -96,5 +102,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _projectHelper.DeleteAllProjects();
         }
 
-    }
+        [Then(@"the selected items are duplicated in audit trail with new drawing")]
+        public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithNewDrawing()
+        {
+          _graphicalTakeoffPage.MoveSplitGutterIcon();
+          _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly_updatedDrawing, 0, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
+          _projectHelper.DeleteAllProjects();
+        }
+  }
 }

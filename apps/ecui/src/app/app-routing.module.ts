@@ -21,13 +21,13 @@ import {
   WbsCreateComponent,
   WbsHierarchyTableComponent,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   canActivateWithValidAuthentication,
+  LoginComponent,
   LogoutComponent,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
+import { drawingRoutes, drawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from './app.constants';
@@ -79,7 +79,6 @@ const appRoutes: Routes = [
     },
   },
   { path: ROUTE_PATHS.ACCESS_FORBIDDEN, component: AccessForbiddenComponent },
-  { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
   {
     path: ROUTE_PATHS.LOGIN,
     component: LoginComponent,
@@ -110,6 +109,12 @@ const appRoutes: Routes = [
   },
   { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards] },
   { path: ROUTE_PATHS.LIBRARIES + '/system-tables', children: [...librariesRoutes], canActivate: [...authGuards] },
+  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  {
+    path: 'libraries/key-quantity-type/list',
+    component: KeyQuantityTypeTableComponent,
+    canActivate: [...authGuards],
+  },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
   { path: 'wbs/list', component: WbsHierarchyTableComponent, canActivate: [...authGuards] },
   { path: 'wbs/edit/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
@@ -119,12 +124,12 @@ const appRoutes: Routes = [
   { path: 'formulas/edit/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
-  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards] },
+
   {
     path: 'labor/databases/list',
     component: LabEqDatabasesContainer,
     canActivate: [...authGuards],
-    resolve: [DatabaseResolver]
+    resolve: [DatabaseResolver],
   },
   {
     path: 'labor/tables/:databaseId',
@@ -141,11 +146,6 @@ const appRoutes: Routes = [
   {
     path: 'labor/crews/:crewId',
     component: LabEqCrewContainerComponent,
-    canActivate: [...authGuards],
-  },
-  {
-    path: 'libraries/key-quantity-type/list',
-    component: KeyQuantityTypeTableComponent,
     canActivate: [...authGuards],
   },
   {
@@ -166,7 +166,7 @@ const appRoutes: Routes = [
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
     canActivate: [...authGuards],
-    resolve: [DrawingsResolver, UnitsResolver],
+    resolve: [drawingsResolver, UnitsResolver],
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {
@@ -207,6 +207,7 @@ const appRoutes: Routes = [
     },
     resolve: { CustomerResolverService },
   },
+  { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
 ];
 
 @NgModule({

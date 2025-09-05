@@ -7,7 +7,7 @@ import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom } from 'rxj
 import { Router } from '@angular/router';
 import { ContactsFacade } from './contacts.facade';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 @Injectable()

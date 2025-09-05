@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { FavoriteListsContainerComponent } from './containers/favorite-lists-container.component';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';

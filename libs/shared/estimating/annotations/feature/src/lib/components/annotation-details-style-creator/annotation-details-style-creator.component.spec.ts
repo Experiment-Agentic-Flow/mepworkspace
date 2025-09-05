@@ -11,7 +11,7 @@ import {
   AnnotationType,
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

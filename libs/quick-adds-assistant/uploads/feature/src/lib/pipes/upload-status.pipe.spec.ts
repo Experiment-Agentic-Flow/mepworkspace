@@ -12,6 +12,10 @@ describe('UploadStatusPipe', () => {
     expect(pipe).toBeTruthy();
   });
 
+  it('should transform Uploaded to "Waiting to process"', () => {
+    expect(pipe.transform(UploadStatus.Uploaded)).toBe('Waiting to process');
+  });
+
   it('should transform Pending to "Waiting to process"', () => {
     expect(pipe.transform(UploadStatus.Pending)).toBe('Waiting to process');
   });
@@ -27,6 +31,15 @@ describe('UploadStatusPipe', () => {
   it('should return Failed as-is', () => {
     expect(pipe.transform(UploadStatus.Failed)).toBe('Failed');
   });
+
+  it('should return Paused as-is', () => {
+    expect(pipe.transform(UploadStatus.Paused)).toBe('Paused');
+  });
+
+  it('should return Cancelled as-is', () => {
+    expect(pipe.transform(UploadStatus.Cancelled)).toBe('Cancelled');
+  });
+
 
   it('should return "Unknown status" for unknown value', () => {
     expect(pipe.transform('UnexpectedValue')).toBe('Unknown status');

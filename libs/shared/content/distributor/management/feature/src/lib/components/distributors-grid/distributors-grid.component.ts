@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { map, skip, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
@@ -83,6 +83,7 @@ export class DistributorsGridComponent implements OnInit {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributor'),
         id: 'addDistributor',
+        dataProductId: 'addSupplierButton',
         itemClicked: (e) => {
           this.router.navigate(['mydistributors/add']);
         },
@@ -142,7 +143,7 @@ export class DistributorsGridComponent implements OnInit {
         title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
         message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
       };
-      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'), 'toastError', 4000);
       return;
     });
 

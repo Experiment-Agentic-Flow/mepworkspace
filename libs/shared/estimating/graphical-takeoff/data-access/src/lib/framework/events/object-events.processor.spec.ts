@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepCanvas } from 'fabric/fabric-impl';
-import { MockService } from 'ng-mocks';
+import { Mock, MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
@@ -28,14 +28,15 @@ import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import DataSerializer from '../core/data-serializer';
-import PendingSelectionManager from '../core/pending-selection.manager';
+import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
-import { ObjectEventsProcessor } from './object-events.processor';
 import { FabricAction } from '../models/fabric-action.enum';
+import { ObjectEventsProcessor } from './object-events.processor';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -50,6 +51,7 @@ describe('ObjectEventsProcessor', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -63,6 +65,9 @@ describe('ObjectEventsProcessor', () => {
         getObjectGroup: [],
       },
     };
+
+    selectionRectangleService = MockService(SelectionRectangleService);
+    spyOnAllFunctions(selectionRectangleService);
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
@@ -106,17 +111,11 @@ describe('ObjectEventsProcessor', () => {
       .fn()
       .mockImplementation((modifiedObjects) => new Set(modifiedObjects));
 
-    pendingSelectionManager = <any>{
-      anyPendingSelection() {
-        return false;
-      },
-      verifySelection(object) {
-        return false;
-      },
-      completeSelection(object) {
-        return;
-      },
-    };
+    pendingSelectionManager = MockService(PendingSelectionManager, {
+      anyPendingSelection: jest.fn().mockReturnValue(false),
+      verifySelection: jest.fn().mockReturnValue(false),
+      completeSelection: jest.fn().mockName('completeSelection').mockImplementation(),
+    });
 
     annotationOutlineManager = MockService(AnnotationOutlineManager);
     spyOnAllFunctions(annotationOutlineManager);
@@ -126,7 +125,7 @@ describe('ObjectEventsProcessor', () => {
     jest.spyOn(ActiveCanvas.rectangleAreaText, 'set');
     jest.spyOn(ActiveCanvas.rectangleLengthText, 'set');
     ActiveCanvas.activeSelectionGroupId = undefined;
-    UncountUtils.isUncountedIsActive = false;
+    UncountUtils.override = false;
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
@@ -148,6 +147,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     }).inject(ObjectEventsProcessor);
   });
@@ -210,7 +210,11 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget, action: FabricAction.drag };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { actionType: ActionType.modifyAnnotations, notify: false, action: FabricAction.drag  });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], {
+              actionType: ActionType.modifyAnnotations,
+              notify: false,
+              action: FabricAction.drag,
+            });
           });
         }
       );
@@ -226,7 +230,11 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { actionType: ActionType.modifyAnnotations, notify: true, action: FabricAction.drag  });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], {
+            actionType: ActionType.modifyAnnotations,
+            notify: true,
+            action: FabricAction.drag,
+          });
         });
       });
 
@@ -247,9 +255,32 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { actionType: ActionType.modifyAnnotations, notify: false, action: FabricAction.drag });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], {
+            actionType: ActionType.modifyAnnotations,
+            notify: false,
+            action: FabricAction.drag,
+          });
         });
       });
+
+       it(`should call saveSelectionRectangle if object type is selectionRectangle`, () => {
+          const eventTarget = {
+            type: 'selectionRectangle',
+            id: 1,
+            polygon: {
+              id: 'test-id',
+              groupId: 'test-group-id',
+            },
+            canvas: {},
+            groupType: MiscFabricGroupType.selectionRectangle,
+          };
+
+          const args = { target: eventTarget, action: FabricAction.drag };
+
+          objectEventsProcessor.onObjectsModified(args);
+
+          expect(selectionRectangleService.saveSelectionRectangle).toHaveBeenCalledWith(eventTarget);
+        });
 
       it('should not save scale calibration circle', () => {
         const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {

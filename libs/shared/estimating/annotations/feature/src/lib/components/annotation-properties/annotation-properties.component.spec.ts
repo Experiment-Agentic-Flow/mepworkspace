@@ -13,7 +13,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
@@ -25,6 +25,7 @@ import { AnnotationDetailsComponent } from '../annotation-details/annotation-det
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import {
+  ANNOTATION_CUSTOM_SECTION_ID,
   ANNOTATION_PROPERTIES_SECTION_ID,
   annotationDetailsSectionsOrder_settingsKey,
   AnnotationPropertiesComponent,
@@ -403,26 +404,29 @@ describe('AnnotationPropertiesComponent', () => {
   });
 
   describe('annotationDetailsSections', () => {
-    it('should contains the annotation details sections', () => {
+    it('should contain the annotation details sections', () => {
       createComponent();
 
       // Default order
-      expect(component.annotationDetailsSections()).toEqual([
+      expect(component.annotationDetailsSections()).toMatchObject([
         {
           id: STYLE_SECTION_ID,
-          headerTitle: 'style',
+          headerTitleKey: 'style',
+          headerTitle: expect.any(Function),
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
         {
           id: LAYER_SECTION_ID,
-          headerTitle: 'layer',
+          headerTitleKey: 'layer',
+          headerTitle: expect.any(Function),
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
         {
           id: ANNOTATION_PROPERTIES_SECTION_ID,
-          headerTitle: 'annotationProperties',
+          headerTitleKey: 'annotationProperties',
+          headerTitle: expect.any(Function),
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
@@ -430,22 +434,22 @@ describe('AnnotationPropertiesComponent', () => {
 
       component.drop({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<CdkDropList>);
       // Updated order
-      expect(component.annotationDetailsSections()).toEqual([
+      expect(component.annotationDetailsSections()).toMatchObject([
         {
           id: LAYER_SECTION_ID,
-          headerTitle: 'layer',
+          headerTitleKey: 'layer',
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
         {
           id: STYLE_SECTION_ID,
-          headerTitle: 'style',
+          headerTitleKey: 'style',
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
         {
           id: ANNOTATION_PROPERTIES_SECTION_ID,
-          headerTitle: 'annotationProperties',
+          headerTitleKey: 'annotationProperties',
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
@@ -453,26 +457,254 @@ describe('AnnotationPropertiesComponent', () => {
 
       component.toggleCollapse(STYLE_SECTION_ID);
       // Updated collapsed state
-      expect(component.annotationDetailsSections()).toEqual([
+      expect(component.annotationDetailsSections()).toMatchObject([
         {
           id: LAYER_SECTION_ID,
-          headerTitle: 'layer',
+          headerTitleKey: 'layer',
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
         {
           id: STYLE_SECTION_ID,
-          headerTitle: 'style',
+          headerTitleKey: 'style',
           templateRef: expect.any(TemplateRef),
           collapsed: true,
         },
         {
           id: ANNOTATION_PROPERTIES_SECTION_ID,
-          headerTitle: 'annotationProperties',
+          headerTitleKey: 'annotationProperties',
           templateRef: expect.any(TemplateRef),
           collapsed: false,
         },
       ]);
+    });
+
+    it('should contain the custom section, if provided as input, in the default order and handle reordering and collapsing', () => {
+      createComponent();
+      fixture.componentRef.setInput('customPanel', {template: '', title: signal('DummyTitle')});
+      fixture.detectChanges();
+
+      // Default order
+      const sections = component.annotationDetailsSections();
+      expect(sections).toMatchObject([
+        {
+          id: STYLE_SECTION_ID,
+          headerTitleKey: 'style',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: LAYER_SECTION_ID,
+          headerTitleKey: 'layer',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitleKey: 'annotationProperties',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_CUSTOM_SECTION_ID,
+          headerTitleKey: 'customPanel',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+
+      expect(sections[3].headerTitle()).toBe('DummyTitle');
+
+      // Updated order for the custom section
+      component.drop({ previousIndex: 3, currentIndex: 0 } as CdkDragDrop<CdkDropList>);
+      expect(component.annotationDetailsSections()).toMatchObject([
+        {
+          id: ANNOTATION_CUSTOM_SECTION_ID,
+          headerTitleKey: 'customPanel',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: STYLE_SECTION_ID,
+          headerTitleKey: 'style',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: LAYER_SECTION_ID,
+          headerTitleKey: 'layer',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitleKey: 'annotationProperties',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+
+      // Toggle collapse for the custom section
+      component.toggleCollapse(ANNOTATION_CUSTOM_SECTION_ID);
+      expect(component.annotationDetailsSections()).toMatchObject([
+        {
+          id: ANNOTATION_CUSTOM_SECTION_ID,
+          headerTitleKey: 'customPanel',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: true,
+        },
+        {
+          id: STYLE_SECTION_ID,
+          headerTitleKey: 'style',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: LAYER_SECTION_ID,
+          headerTitleKey: 'layer',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitleKey: 'annotationProperties',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+    });
+
+    it('should contain the custom section, if provided as input, in the order obtained from user settings', () => {
+      const userSettings = signal({ [annotationDetailsSectionsOrder_settingsKey]: [STYLE_SECTION_ID, ANNOTATION_CUSTOM_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID] });
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
+
+      createComponent();
+      fixture.componentRef.setInput('customPanel', {template: '', title: signal('AnotherDummyTitle')});
+      fixture.detectChanges();
+
+      // Default order
+      const sections = component.annotationDetailsSections();
+      expect(sections).toMatchObject([
+        {
+          id: STYLE_SECTION_ID,
+          headerTitleKey: 'style',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_CUSTOM_SECTION_ID,
+          headerTitleKey: 'customPanel',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: LAYER_SECTION_ID,
+          headerTitleKey: 'layer',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitleKey: 'annotationProperties',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+
+      expect(sections[1].headerTitle()).toBe('AnotherDummyTitle');
+    });
+
+    it('should not contain the custom section, if not provided as input, even if it is in the user settings', () => {
+      const userSettings = signal({ [annotationDetailsSectionsOrder_settingsKey]: [STYLE_SECTION_ID, ANNOTATION_CUSTOM_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID] });
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
+
+      createComponent();
+      fixture.componentRef.setInput('customPanel', undefined);
+      fixture.detectChanges();
+
+      // Default order
+      const sections = component.annotationDetailsSections();
+      expect(sections).toMatchObject([
+        {
+          id: STYLE_SECTION_ID,
+          headerTitleKey: 'style',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: LAYER_SECTION_ID,
+          headerTitleKey: 'layer',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitleKey: 'annotationProperties',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+
+      expect(sections[0].headerTitle()).toBe(undefined);
+      expect(sections[1].headerTitle()).toBe(undefined);
+      expect(sections[2].headerTitle()).toBe(undefined);
+    });
+
+    it('should contain the custom section, if provided as input, even if is not in the user settings', () => {
+      const userSettings = signal({ [annotationDetailsSectionsOrder_settingsKey]: [STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID] });
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
+
+      createComponent();
+      fixture.componentRef.setInput('customPanel', {template: '', title: signal('AnotherDummyTitle')});
+      fixture.detectChanges();
+
+      // Default order
+      const sections = component.annotationDetailsSections();
+      expect(sections).toMatchObject([
+        {
+          id: STYLE_SECTION_ID,
+          headerTitleKey: 'style',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: LAYER_SECTION_ID,
+          headerTitleKey: 'layer',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitleKey: 'annotationProperties',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_CUSTOM_SECTION_ID,
+          headerTitleKey: 'customPanel',
+          headerTitle: expect.any(Function),
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+
+      expect(sections[3].headerTitle()).toBe('AnotherDummyTitle');
     });
   });
 

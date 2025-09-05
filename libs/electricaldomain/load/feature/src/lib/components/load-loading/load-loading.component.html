@@ -6,7 +6,7 @@
     
         <div class="common-nav-list-item" style="padding: 16px 0px 0px 0px;">
             <!--Design Current-->
-            <div id="designCurrentBlock" class="modus-text-input" style="width:170px;">
+            <div id="designCurrentBlock" class="modus-text-input" style="width:170px;" [class.disabled]="!isInputEnabledSignal()">
                 <div>
                     <label class="label-text-normal">{{t('load.loading.designCurrent')}} (A)</label>
                     @if (showDesignCurrentAdditionalInfo()) {
@@ -17,7 +17,6 @@
                     }
                 </div>
                 <div class="input-container medium" [class.error]="!isValidDesignCurrent">
-
                     <input id="designCurrentA" 
                         name="{{designCurrentInputName}}" 
                         type="number" 
@@ -36,7 +35,8 @@
             </div>
     
             <!--True Power-->
-            <div id="truePowerBlock" class="modus-text-input" style="width:170px;" [class.disabled]="!hasVoltage()">
+            <div id="truePowerBlock" class="modus-text-input" style="width:170px;" 
+                [class.disabled]="!hasVoltage() || !isInputEnabledSignal()">
                 <label class="label-text-normal">{{t('load.loading.truePower')}} (W)</label>
                 <div class="input-container medium" [class.error]="!isValidTruePower && hasVoltage()">
 
@@ -58,7 +58,7 @@
             </div>
     
             <!--Power Factor-->
-            <div class="modus-text-input" style="width:170px;">
+            <div class="modus-text-input" style="width:170px;" [class.disabled]="!isInputEnabledSignal()">
                 <label class="label-text-normal">{{t('load.loading.powerFactor')}}</label>
                 <div class="input-container medium" [class.error]="!isValidPowerFactor">
 
@@ -81,7 +81,7 @@
             </div>
     
             <!--Third Harmonic-->
-            <div class="modus-text-input" style="width:170px;">
+            <div class="modus-text-input" style="width:170px;" [class.disabled]="!isInputEnabledSignal()">
                 <label class="label-text-normal">{{t('load.loading.thirdHarmonic')}} (%)</label>
                 <div class="input-container medium" [class.error]="!isValidThirdHarmonic">
 

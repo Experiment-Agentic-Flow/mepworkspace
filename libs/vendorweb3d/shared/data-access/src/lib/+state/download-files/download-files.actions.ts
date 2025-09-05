@@ -4,13 +4,14 @@ import {
   DownloadHistory,
   FileDownloadParams,
   Paginated,
+  ProductDetails,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dDownloadFilesState } from './download-files.reducer';
 
 export const addDownloads = createAction(
   '[Downloads] Add Download',
-  props<{ productFiles: ProductDetailsFile[]; screenType: string; addedItemsCount: number }>()
+  props<{ productFiles: ProductDetailsFile[]; screenType: string; addedItemsCount: number, previousDownloadsListLength: number}>()
 );
 export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: string }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
@@ -60,3 +61,29 @@ export const downloadCSVSuccess = createAction('[DownloadCSV] Download CSV Succe
 export const downloadCSVFailure = createAction('[DownloadCSV] Download CSV Failure', props<{ errorMessage: any }>());
 
 export const clearDownloadCSV = createAction('[ClearDownloadCSV] Clear Download CSV');
+
+export const routePopupDoNotShow = createAction(
+  '[Route Popup] Route Popup Do Not Show Again',
+  props<{ routePopupDoNotShow: boolean }>()
+);
+
+export const applicationVersion = createAction(
+  '[ApplicationVersion] Set Application Version',
+  props<{ applicationVersion: number }>()
+);
+
+export const fetchLatestProductImage = createAction(
+  '[fetchLatestProductImage] Fetch Latest Product Image',
+  props<{ productId: number }>()
+);
+
+export const fetchLatestProductImageSuccess = createAction(
+  '[fetchLatestProductImage] Fetch Latest Product Image Success',
+  props<{ productDetails: ProductDetails }>()
+);
+
+export const fetchLatestProductImageFailure = createAction(
+  '[fetchLatestProductImage] Fetch Latest Product Image Failure',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  props<{ errorMessage: any }>()
+);

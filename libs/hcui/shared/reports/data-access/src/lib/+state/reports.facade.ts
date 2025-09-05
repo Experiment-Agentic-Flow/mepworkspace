@@ -12,14 +12,12 @@ export class ReportsFacade {
 
   reportConfiguration$ = this.store.select(reportsQuery.getReportConfiguration);
   reportId$ = this.store.select(reportsQuery.getReportId);
-  quotationId$ = this.store.select(reportsQuery.getQuotationId);
   embedToken$ = this.store.select(reportsQuery.getEmbedToken);
   refreshTokenSuccess$ = this.actions$.pipe(ofType(ReportsActions.refreshTokenSuccess));
-  createQuotationReportFailure$ = this.actions$.pipe(ofType(ReportsActions.createQuotationReportFailure));
   closeoutFinalPrice$ = this.store.select(reportsQuery.getCloseoutFinalPrice);
 
-  createQuotationReport(estimateId: string, userEstimateId: string, estimateName: string, projectTotal: number, currency: string) {
-    this.store.dispatch(ReportsActions.createQuotationReport({ estimateId, userEstimateId, estimateName, projectTotal, currency }));
+  getQuotationEmbedConfig() {
+    this.store.dispatch(ReportsActions.getQuotationEmbedConfig());
   }
 
   setCloseoutFinalPrice(closeoutFinalPrice: number) {

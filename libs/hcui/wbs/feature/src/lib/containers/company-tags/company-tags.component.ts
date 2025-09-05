@@ -6,7 +6,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { cloneDeep } from 'lodash';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 import { Observable, of, lastValueFrom } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -16,21 +16,20 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WbsTagsService } from '../../services/wbs-tags.service';
 
 @Component({
-  selector: 'mep-company-tags',
-  templateUrl: './company-tags.component.html',
-  styleUrls: ['./company-tags.component.scss'],
-  standalone: true,
-  imports: [CommonModule, WbsTagsGridComponent],
-  providers: [
-    CompanyTagsGridConfig,
-    WbsTagsGridColumnDefinition,
-    WbsTagsService,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-company-tags',
+    templateUrl: './company-tags.component.html',
+    styleUrls: ['./company-tags.component.scss'],
+    imports: [CommonModule, WbsTagsGridComponent],
+    providers: [
+        CompanyTagsGridConfig,
+        WbsTagsGridColumnDefinition,
+        WbsTagsService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;

@@ -1,8 +1,9 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import * as CableActions from './cable.actions';
 import { CableEffects } from './cable.effects';
@@ -13,7 +14,7 @@ import * as CableSelectors from './cable.selectors';
 import { HttpClientModule } from '@angular/common/http';
 import { CableDataAccessConfig } from '../config/cable.config';
 import { Observable } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 interface TestSchema {
   cable: CableState;
@@ -33,8 +34,8 @@ describe('CableFacade', () => {
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
+              availableLangs: [languageEnglish],
+              defaultLang: languageEnglish,
             }
           })
         ],
@@ -57,9 +58,9 @@ describe('CableFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loaded == true when facade is initialized', async () => {
-      let isLoaded = await readFirst(facade.isLoaded$);
+      let isLoaded = await firstValueFrom(facade.isLoaded$);
 
-      isLoaded = await readFirst(facade.isLoaded$);
+      isLoaded = await firstValueFrom(facade.isLoaded$);
 
       expect(isLoaded).toBe(false);
     });

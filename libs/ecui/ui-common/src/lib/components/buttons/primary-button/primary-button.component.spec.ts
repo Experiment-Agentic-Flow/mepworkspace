@@ -28,7 +28,7 @@ describe(PrimaryButtonComponent.name, () => {
   it('should create with default text', () => {
     expect(component).toBeTruthy();
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${component.id}Button`]);
+    expect(helper.mustHaveIds([`${component.id}Button`])).toEqual([]);
   });
 
   it('should create with given text', () => {

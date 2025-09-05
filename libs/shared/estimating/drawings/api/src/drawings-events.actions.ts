@@ -5,7 +5,14 @@ export const drawingVersionCreated = createAction(
   props<{ activeVersionId: string; inactiveVersionId: string }>()
 );
 
-export const drawingSelected = createAction(
-  '[Drawings API Events] Drawing Selected',
-  props<{ drawingId: string }>()
+export const drawingSelected = createAction('[Drawings API Events] Drawing Selected', props<{ drawingId: string }>());
+
+export const drawingsPageInitialized = createAction(
+  '[Drawings] Drawings Page Initialized',
+  props<{ estimateId: string }>()
+);
+
+export const drawingsPageDestroyed = createAction(
+  '[Drawings] Drawings Page Destroyed',
+  props<{ estimateId: string }>()
 );

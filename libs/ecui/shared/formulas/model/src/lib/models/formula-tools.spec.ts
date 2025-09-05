@@ -120,60 +120,7 @@ describe('formulaTools', () => {
         diff = ! FormulaTools.unitTypesMatch("ft", "ft", units);
         expect(diff).toBe(false);
 
-    } );
-
-    it('should sameUnitsForConversion', () => {
-      const unit1 = new UnitDto();
-      unit1.name = "Test";
-      unit1.convertMultiply = 1;
-      unit1.convertDivide = 1;
-      unit1.dimensionLength = 1;
-      unit1.dimensionTime = 1;
-      unit1.dimensionWeight = 1;
-      unit1.dimensionMoney = 1;
-      const unit2 = new UnitBase("Test", "", "", 1, 1, 1, 1, 1, 1);
-
-      let same = FormulaTools.sameUnitsForConversion(unit1, unit2);
-      expect(same).toBe(true);
-
-      unit1.dimensionMoney = 0;
-      same = FormulaTools.sameUnitsForConversion(unit1, unit2);
-      expect(same).toBe(false);
-    } );
-
-
-    it('should formulaEngineUnitsNotInSync', () => {
-      const unit1 = new UnitWithCode("test1", new UnitBase("Test1", "", "", 1, 1, 1, 1, 1, 1));
-      const unit2 = new UnitWithCode("test2", new UnitBase("Test2", "", "", 1, 1, 1, 1, 1, 1));
-      const unit3 = new UnitWithCode("test3", new UnitBase("Test3", "", "", 1, 1, 1, 1, 1, 1));      
-      
-      const repositoryByKeyFormulas = new RepositoryByKey<UnitWithCode>("code");          
-      const repositoryByKey = new RepositoryByKey<UnitWithCode>("code");          
-      
-      repositoryByKey.add(unit1)
-      repositoryByKey.add(unit2);
-      repositoryByKey.add(unit3);      
-
-      const funit1 = new UnitWithCode("test1", new UnitBase("Test1", "", "", 1, 1, 1, 1, 1, 1));
-      const funit2 = new UnitWithCode("test2", new UnitBase("Test2", "", "", 1, 1, 1, 1, 1, 1));
-      const funit3 = new UnitWithCode("test3", new UnitBase("Test3", "", "", 1, 1, 1, 1, 1, 1));      
-
-      repositoryByKeyFormulas.add(funit1)
-      repositoryByKeyFormulas.add(funit2);
-
-      let outOfSync: boolean;
-
-      outOfSync = FormulaTools.formulaEngineUnitsNotInSync(repositoryByKeyFormulas, repositoryByKey);
-      expect(outOfSync).toBe(true);
-
-      repositoryByKeyFormulas.add(funit3);
-      outOfSync = FormulaTools.formulaEngineUnitsNotInSync(repositoryByKeyFormulas, repositoryByKey);
-      expect(outOfSync).toBe(false);
-
-      funit1.unitBase.dimensionMoney = 0;
-      outOfSync = FormulaTools.formulaEngineUnitsNotInSync(repositoryByKeyFormulas, repositoryByKey);
-      expect(outOfSync).toBe(true);
-    } );
+    });
 
     it('should remove comments', () => {
         const text = "length + width /* comment 1 */ + height // end comment";

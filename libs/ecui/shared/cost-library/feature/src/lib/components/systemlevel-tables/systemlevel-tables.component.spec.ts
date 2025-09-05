@@ -9,8 +9,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CostLibrariesFacade, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -22,7 +22,7 @@ const costLibraryServiceStub = <any>{
 }
 
 const featureFlagsApiStub = {
-  get featureFlagData$() { return of({ Twine_LaborRate: true }) },
+  get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
   get flagsLoaded$() { return of(true) }
 };
 

@@ -24,7 +24,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/estimating/custom-assemblies/feature/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/custom-assemblies/feature/tsconfig.spec.json",
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]

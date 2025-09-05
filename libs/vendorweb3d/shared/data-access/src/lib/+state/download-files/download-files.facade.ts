@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as DownloadFilesActions from './download-files.actions';
 import * as fromDownloadFiles from './download-files.reducer';
@@ -11,16 +11,20 @@ export class Vendorweb3dDownloadFilesFacade {
   downloadsList$ = this.store.select(downloadFilesQuery.getDownloadsList);
   downloadHistoryList$ = this.store.select(downloadFilesQuery.getDownloadHistoryList);
   downloadFiles$ = this.store.select(downloadFilesQuery.getDownloadFiles);
+  downloadFilesFailure$ = this.actions$.pipe(ofType(DownloadFilesActions.downloadFilesFailure));
   downloadCSV$ = this.store.select(downloadFilesQuery.getDownloadCSV);
+  downloadCSVFailure$ = this.actions$.pipe(ofType(DownloadFilesActions.downloadCSVFailure));
+  routePopupDoNotShow$ = this.store.select(downloadFilesQuery.getRoutePopupDoNotShow);
+  applicationVersion$ = this.store.select(downloadFilesQuery.getApplicationVersion);
 
   constructor(
     protected store: Store<fromDownloadFiles.DownloadFilesPartialState>,
     protected actions$: Actions
   ) {}
 
-  addDownloads(productFiles: ProductDetailsFile[], screenType: string): void {
+  addDownloads(productFiles: ProductDetailsFile[], screenType: string, previousDownloadsListLength?: number): void {
     this.store.dispatch(
-      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length })
+      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length, previousDownloadsListLength })
     );
   }
 
@@ -54,5 +58,17 @@ export class Vendorweb3dDownloadFilesFacade {
 
   clearDownloadCSV(): void {
     this.store.dispatch(DownloadFilesActions.clearDownloadCSV());
+  }
+
+  routePopupDoNotShow(routePopupDoNotShow: boolean): void {
+    this.store.dispatch(DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow }));
+  }
+
+  applicationVersion(applicationVersion: number): void {
+    this.store.dispatch(DownloadFilesActions.applicationVersion({ applicationVersion }));
+  }
+
+  fetchLatestProductImage(productId: number): void {
+    this.store.dispatch(DownloadFilesActions.fetchLatestProductImage({ productId }));
   }
 }

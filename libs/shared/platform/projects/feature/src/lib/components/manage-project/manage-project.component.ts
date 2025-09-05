@@ -28,7 +28,7 @@ import { take, takeUntil } from 'rxjs/operators';
 
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 

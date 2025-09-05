@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
@@ -10,12 +10,14 @@ import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 export class CrewService {
   
   private requestOptions = { headers: {} };
-  private baseUrl = this.config.laborEquipDatabasesURI + '/crew';
+  private baseUrl: string;
 
   constructor(
     private httpClient: HttpClient,
     private config: LaborEquipDatabasesConfig
-  ) { }
+  ) { 
+    this.baseUrl = this.config.laborEquipDatabasesURI + '/crew';
+  }
 
   getAllCrews(): Observable<LabEqCrewDto[]> {
     return this.httpClient.get<LabEqCrewDto[]>(this.baseUrl);
@@ -38,11 +40,5 @@ export class CrewService {
   deleteCrewByID(crewId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + crewId, this.requestOptions);
   }
-  
-}
-
-export class CrewServiceStub {
-  static provide() { return { provide: CrewService, useFactory: () => new CrewServiceStub() } }
-
-  getAllCrews() { return of([]); }
+ 
 }

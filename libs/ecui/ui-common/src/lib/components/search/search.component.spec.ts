@@ -26,7 +26,7 @@ describe(SearchComponent.name, () => {
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
-    helper.mustHaveIds([component.id, `${component.id}-icon`, `${component.id}-input`]);
+    expect(helper.mustHaveIds([component.id, `${component.id}-icon`, `${component.id}-input`])).toEqual([]);
   });
 
   it('should search', () => {

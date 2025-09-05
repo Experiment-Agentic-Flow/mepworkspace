@@ -1,108 +1,61 @@
-using ecui_e2e.Helper.Common;
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace ecui_e2e.Pages.CostLibraries
 {
   public class ItemsPage : BasePageModel
   {
-    private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public ItemsPage(WebDriverManager webDriverManager, RandomGeneratorHelper randomGeneratorHelper) : base(webDriverManager)
+    public ItemsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _randomGeneratorHelper = randomGeneratorHelper;
     }
-
     #region // By Locators
-
     private By _byAddButton = By.Id("add-itemButton");
-    private By _byCostTypesSelected = By.CssSelector("div[id*=':costTypesSel'] span");
-    private By _byEmptyStateNoItems = By.Id("undefined-noitems");
-    private By _byExpandCollapseIcons = By.CssSelector("div[id*=':expand-collapse'] i");
-    private By _byItemCodeTextInput = By.CssSelector("input[id*=':code']");
-    private By _byItemCodeUndefinedRow = By.Id("item::code");
-    private By _byItemDescriptionTextInput = By.CssSelector("input[id*=':description']");
-    private By _byItemRows = By.ClassName("item-row-container");
-    private By _byMoreButton = By.CssSelector("button[id='Button']");
+    private By _byCostLibraryBreadcrumb = By.Id("bcrumb1");
+    private By _byCostTypeDropdownButton = By.CssSelector("[data-test-field='edit-item-costTypes-button']");
+    private By _byCostTypeDropdownList = By.CssSelector("[data-test-field='edit-item-costTypes-list']");
+    private By _byFormulaDropdownButton = By.CssSelector("[data-test-field='edit-item-formulaId-bar']");
+    private By _byFormulaAreaOption = By.CssSelector("[data-test-field='edit-item-formulaId-1']");
+    private By _byGreenMessage = By.CssSelector("div.cdk-virtual-scroll-spacer");
+    private By _byItemCode = By.CssSelector("[data-test-field='edit-item-code']");
+    private By _byItemDescriptionTextInput = By.CssSelector("[data-test-field='edit-item-description']");
+    private By _byItemRowSelection = By.CssSelector(".cdk-virtual-scroll-content-wrapper .item-row.item-table-row");
+    private By _byLaborCheckboxLabel = By.CssSelector("[data-test-field='edit-item-costTypes-0']");
+    private By _byMoreButton = By.Id("Button");
     private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
     private By _byMoreDuplicate = By.Id("bsdropdown-noroute-item-Duplicate");
-    private By _byTaxableCheckboxes = By.CssSelector("div[id*=':isTaxable'] span");
+    private By _byTakeoffUnitDropdownButton = By.CssSelector("[data-test-field='edit-item-takeoffUnit-bar']");
+    private By _byTakeoffUnitDropdownList = By.CssSelector("[data-test-field='edit-item-takeoffUnit']");
+    private By _byTakeoffUnitAcreOption = By.CssSelector("[data-test-field='edit-item-takeoffUnit-1']");
+    private By _byTaxableDropdownButton = By.CssSelector("[data-test-field='edit-item-isTaxable-button']");
+    private By _byTaxableOption = By.CssSelector("[data-test-field='edit-item-isTaxable-1']");
 
     #endregion // By Locators
 
     #region // Methods
-
-    public bool AreThereAnyItems() => ActionsHelper.IsElementDisplayed(_byEmptyStateNoItems);
-
     public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
-
-    public void ClickExpandCollapseIcon(int index)
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byExpandCollapseIcons);
-      ActionsHelper.Click(_byExpandCollapseIcons, index);
-    }
-
+    public void ClickCostLibraryBreadcrumb() => ActionsHelper.Click(_byCostLibraryBreadcrumb);
+    public void ClickCostTypeDropdownButton() => ActionsHelper.Click(_byCostTypeDropdownButton);
+    public void ClickCostTypeDropdownList() => ActionsHelper.Click(_byLaborCheckboxLabel);
+    public void ClickFormulaDropdownButton() => ActionsHelper.Click(_byFormulaDropdownButton);
+    public void ClickFormulaAreaOption() => ActionsHelper.Click(_byFormulaAreaOption);
+    public void ClickItemCode() => ActionsHelper.Click(_byItemCode);
     public void ClickMoreButton(int index) => ActionsHelper.Click(_byMoreButton, index);
-
     public void ClickMoreDelete(int index) => ActionsHelper.Click(_byMoreDelete, index);
-
     public void ClickMoreDuplicate(int index) => ActionsHelper.Click(_byMoreDuplicate, index);
-
-    public void ClickTaxableCheckBox(int index) => ActionsHelper.Click(_byTaxableCheckboxes, index);
-
-    public void EnterItemCodeForUndefinedRow(string code) => ActionsHelper.SendKeys(_byItemCodeUndefinedRow, code);
-
+    public void ClickTakeoffUnitDropdownButton() => ActionsHelper.Click(_byTakeoffUnitDropdownButton);
+    public void ClickTakeoffUnitDropdownList() => ActionsHelper.Click(_byTakeoffUnitDropdownList);
+    public void ClickTakeoffUnitAcreOption() => ActionsHelper.Click(_byTakeoffUnitAcreOption);
+    public void ClickTaxableDropdownButton() => ActionsHelper.Click(_byTaxableDropdownButton);
+    public void ClickTaxableOption() => ActionsHelper.Click(_byTaxableOption);
+    public void EnterItemCode(string code) => ActionsHelper.SendKeys(_byItemCode, code);
     public void EnterItemDescription(int index, string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description, index);
-
-    public List<string> GetCostTypesSelected(int index)
-    {
-      List<string> costTypesSelected = new List<string>();
-      string str = ActionsHelper.ReturnText(_byCostTypesSelected, index);
-      var result = str.Split(',');
-      foreach (var item in result)
-      {
-        costTypesSelected.Add(item.Trim());
-      }
-      return costTypesSelected;
-    }
-
-    public int GetCountOfItemRows() => ActionsHelper.ReturnCount(_byItemRows);
-
-    public string GetItemCodeByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemCodeTextInput, "title", index);
-
-    public string GetItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionTextInput, "title", index);
-
-    public List<string> GetListOfItemCodes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemCodeTextInput, "title");
-
-    public string GetTaxableCheckboxBgColor(int index) => ActionsHelper.ReturnCssValue(_byTaxableCheckboxes, "background-color", index);
-
-    public bool isItemRowExpanded(int index)
-    {
-      string result = ActionsHelper.ReturnAttributeValue(_byExpandCollapseIcons, "class", index);
-      if (result == "ticons ticons-chevron_down")
-      {
-        return true;
-      }
-      else
-      {
-        return false;
-      }
-    }
-
-    public bool IsItemTaxable(int index)
-    {
-      string result = GetTaxableCheckboxBgColor(index);
-      if (result == "rgb(55, 93, 154)")
-      {
-        return true;
-      }
-      else
-      {
-        return false;
-      }
-    }
-
-    public void WaitUntilItemRowCountChanges(int countBeforeTheChangeWasMade) => WaitHelper.WaitUntilCountChanges(_byItemRows, countBeforeTheChangeWasMade);
+    public bool IsGreenMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byGreenMessage, 10);
+    public void PressEnterOnItemCode(string code) => ActionsHelper.SendKeys(_byItemCode, Keys.Enter);
+    public int ReturnCountOfItemRow() => ActionsHelper.ReturnCount(_byItemRowSelection, Times.TEN_SECONDS);
+    public void WaitUntilCostTypeDropdownListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCostTypeDropdownList);
+    public void WaitUntilGreenMessageIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenMessage);
 
     #endregion // Methods
   }

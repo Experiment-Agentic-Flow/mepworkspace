@@ -5,7 +5,7 @@ import { Component, EventEmitter, Input, Output, NO_ERRORS_SCHEMA } from '@angul
 import { Observable, of } from 'rxjs';
 import { SimpleChange } from '@angular/core';
 import { Position } from 'devextreme/common';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 
 // Mock for Guid.create to make tests deterministic
@@ -17,8 +17,9 @@ jest.mock('guid-typescript', () => ({
 
 // Mock for dx-popup component
 @Component({
-  selector: 'dx-popup',
-  template: '<ng-content></ng-content>'
+    selector: 'dx-popup',
+    template: '<ng-content></ng-content>',
+    standalone: false
 })
 class MockDxPopupComponent {
   @Input() height: string;
@@ -36,8 +37,9 @@ class MockDxPopupComponent {
 
 // Mock for dx-list component
 @Component({
-  selector: 'dx-list',
-  template: '<ng-content></ng-content>'
+    selector: 'dx-list',
+    template: '<ng-content></ng-content>',
+    standalone: false
 })
 class MockDxListComponent {
   @Input() dataSource: any[];
@@ -58,8 +60,9 @@ class MockDxListComponent {
 
 // Mock for mepSpinner directive
 @Component({
-  selector: '[mepSpinner]',
-  template: '<ng-content></ng-content>'
+    selector: '[mepSpinner]',
+    template: '<ng-content></ng-content>',
+    standalone: false
 })
 class MockMepSpinnerComponent {
   @Input() mepSpinner: boolean;

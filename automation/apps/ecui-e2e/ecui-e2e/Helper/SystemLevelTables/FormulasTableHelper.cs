@@ -1,13 +1,7 @@
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.SystemLevelTables;
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Helper.SystemLevelTables
 {
@@ -96,7 +90,7 @@ namespace ecui_e2e.Helper.SystemLevelTables
     {
       _variablesCardPage.ClickMoreButtonByIndex(index);
       _variablesCardPage.ClickMoreDeleteByIndex(index);
-      if(_deleteConfirmationModalPage.IsDeleteConfirmModalDisplayed())
+      if (_deleteConfirmationModalPage.IsDeleteConfirmModalDisplayed())
       {
         _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys("Delete" + Keys.Enter);
       }

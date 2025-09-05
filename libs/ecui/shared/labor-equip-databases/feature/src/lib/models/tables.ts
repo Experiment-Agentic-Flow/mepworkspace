@@ -1,4 +1,4 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { LabEqItemRow } from "./labeqitemrow";
 import {
   FindState,

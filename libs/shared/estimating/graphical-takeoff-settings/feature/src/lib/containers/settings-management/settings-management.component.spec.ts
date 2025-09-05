@@ -8,8 +8,9 @@ import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
+  KeyboardShortcuts,
+  PerformanceSettings,
   PointTexts,
-  PolarSettings,
   SegmentLengths,
   SettingsSection,
   VerticalLengths,
@@ -18,8 +19,8 @@ import {
 import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
@@ -45,18 +46,28 @@ describe('SettingsManagementComponent', () => {
     @Output() userSettingSavedEvent: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  @Component({ selector: 'mep-performance-settings', template: '' })
+  @Component({
+    selector: 'mep-performance-settings', template: '',
+    standalone: false
+})
   class MockPerformanceSettingsComponent {
     @Input() performanceSettingsViewModel;
     @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  @Component({ selector: 'mep-keyboard-shortcuts-management', template: '' })
+  @Component({
+    selector: 'mep-keyboard-shortcuts-management', template: '',
+    standalone: false
+})
   class MockKeyboardShortcutsManagementComponent {
     @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  const settingsData: { canvasSettings: CanvasSettings; polarSettings: PolarSettings } = {
+  const settingsData: {
+    canvasSettings: CanvasSettings;
+    performanceSettings: PerformanceSettings;
+    keyboardShortcuts: KeyboardShortcuts;
+  } = {
     canvasSettings: {
       verticalLength: verticalLength.elevation,
       adderValue: 0,
@@ -68,12 +79,17 @@ describe('SettingsManagementComponent', () => {
       outlineColor: '#fbad26',
       strokeWidth: 3,
       maxZoomLevel: 5,
+      crossHairEnabled: false,
+      polarModeEnabled: false,
+      polarSettings: {
+        polarCountEnabled: true,
+        angleInterval: 45,
+      },
     },
-    polarSettings: {
-      polarCountEnabled: true,
-      angleInterval: 45,
-    },
+    performanceSettings: {} as PerformanceSettings,
+    keyboardShortcuts: {} as KeyboardShortcuts,
   };
+
   const locationStub = {
     back: jest.fn(() => 'back'),
   };
@@ -358,13 +374,18 @@ describe('SettingsManagementComponent', () => {
   describe('onMaximumZoomLevelChanged()', () => {
     it('should update maxZoomLevel on canvas settings', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
-      const zoomLevel = 12.34;
+      const zoomLevel = '12.34' as any; // Simulating a string input for zoom level
 
       createComponent().onMaximumZoomLevelChanged(zoomLevel);
 
+      const canvasSettingsArg = (userSettingsApi.updateUserSettings as jest.Mock).mock.lastCall[1];
+      const maxZoomLevelArg = canvasSettingsArg.maxZoomLevel;
+
+      expect(typeof maxZoomLevelArg).toBe('number');
+      expect(maxZoomLevelArg).toBe(12.34);
       expectUpdateUserSettings('canvasSettings', {
         ...settingsData.canvasSettings,
-        maxZoomLevel: zoomLevel,
+        maxZoomLevel: 12.34,
       });
     });
   });

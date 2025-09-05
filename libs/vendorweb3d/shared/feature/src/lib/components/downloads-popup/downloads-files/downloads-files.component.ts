@@ -1,18 +1,17 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
-  AltchaStatusConfig,
   DEFAULT_IMAGE,
   DownloadsPopupContentType,
   MAX_SELECTION_LIMIT,
   MAX_SELECTION_LIMIT_MESSAGE,
   ProductDetailsFile,
-  ProductFileTypeEnum,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import dxCheckBox from 'devextreme/ui/check_box';
 import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { ToastControlService } from '../../../services/toast-control/toast-control.service';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-downloads-files',
@@ -20,7 +19,7 @@ import { ToastControlService } from '../../../services/toast-control/toast-contr
   styleUrl: './downloads-files.component.scss',
   standalone: false,
 })
-export class DownloadsFilesComponent implements OnChanges {
+export class DownloadsFilesComponent {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: ProductDetailsFile[]) {
@@ -30,48 +29,36 @@ export class DownloadsFilesComponent implements OnChanges {
       this.toggleCheckboxesDisabledState();
     });
   }
-  @Input() isAltchaStatusVisible: boolean;
+  @Input() isDownloading: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
+  // eslint-disable-next-line max-len
   @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
   contentType = DownloadsPopupContentType;
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
+  refetchProducts: string[] = []
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   isMaxSelectionReached: boolean;
   selectedRowKeys: number[] = [];
   showToastNotification: boolean;
   toastConfig: ToastConfig;
-  selectedFileId: number;
-  altchaStatusConfig: AltchaStatusConfig = {
-    top: '40px',
-    left: '-55px',
-    width: '110px',
-    arrowPosition: 'top',
-  };
 
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
-  };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
-  constructor(private toastControlService: ToastControlService) {}
+  constructor(
+    private toastControlService: ToastControlService,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+  ) {}
 
-  ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {
-    if (!isAltchaStatusVisible?.currentValue) {
-      this.selectedFileId = null;
-    }
-  }
 
   onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);
   }
 
   onLoad(event: RowClickEvent) {
-    this.selectedFileId = event.data.id;
     this.loadFile.emit(event.data.id);
   }
 
@@ -121,6 +108,15 @@ export class DownloadsFilesComponent implements OnChanges {
     if (event.fullName === 'paging.pageIndex') {
       this.productFilesImageLoadStateMap = {};
     }
+  }
+
+  refetchProductImage(product: ProductDetailsFile): void {
+    if (this.refetchProducts.includes(product.id)) {
+      return;
+    }
+
+    this.refetchProducts.push(product.id);
+    this.downloadFilesFacade.fetchLatestProductImage(product.productId);
   }
 
   toggleCheckboxesDisabledState(): void {

@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
@@ -35,6 +35,7 @@ import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from '../../components/drawings-list-panel/drawings-list-panel.component';
+import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
 import {
   KeyboardShortcutData,
@@ -143,6 +144,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(DrawingsListPanelComponent),
         MockComponent(ViewsPanelComponent),
+        MockComponent(HoverPanelComponent),
       ],
       providers: [
         { provide: ActivatedRoute, useValue: activatedRoute },

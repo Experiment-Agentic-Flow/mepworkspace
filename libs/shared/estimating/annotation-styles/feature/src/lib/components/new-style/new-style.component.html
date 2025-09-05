@@ -139,7 +139,6 @@
             placeholder="{{ t('enterPointSize') }}"
             min="1"
             max="200"
-            onkeydown="return event.keyCode !== 190"
           />
           <label
             class="theme-input-error-message"
@@ -219,6 +218,19 @@
           >
             {{ t('highlighterValidation') }}
           </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col">
+          <label class="theme-input-label">{{ t('annotationDescription') }}</label>
+          <input
+            type="text"
+            class="theme-input"
+            placeholder="{{ t('enterAnnotationDescription') }}"
+            formControlName="annotationDescription"
+            trim="blur"
+          />
         </div>
       </div>
 

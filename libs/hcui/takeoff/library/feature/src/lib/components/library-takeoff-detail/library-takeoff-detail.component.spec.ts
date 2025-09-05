@@ -9,7 +9,7 @@ import {
   ItemDescriptionComponent,
   ItemSizeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';

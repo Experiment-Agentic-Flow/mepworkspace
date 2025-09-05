@@ -18,7 +18,8 @@
                             [label]="t('cable.details.complies2Reg', {reg1:'522.6.201', reg2:'522.6.204'})" size='small'
                             [ngModel]="compRules.setting.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204"
                             [checked]="compRules.setting.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204"
-                            (checkboxClick)="onCheckBox201_204(cb201204.checked, compRules.setting, compRules.opts)">
+                            (checkboxClick)="onCheckBox201_204(cb201204.checked, compRules.setting, compRules.opts)"
+                            [disabled]="!isInputEnabledSignal()">
                         </modus-checkbox>
                     </div>
 
@@ -27,7 +28,8 @@
                             [label]="t('cable.details.complies2Reg', {reg1:'526.6.202', reg2:'522.6.203'})" size='small'
                             [ngModel]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203"
                             [checked]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203"
-                            (checkboxClick)="onCheckBox202_203(cb202203.checked,compRules.setting, compRules.opts)">
+                            (checkboxClick)="onCheckBox202_203(cb202203.checked,compRules.setting, compRules.opts)"
+                            [disabled]="!isInputEnabledSignal()">
                         </modus-checkbox>
                         <span class="rcd-required-icon-text-container">
                             <mat-icon class="rcd-required-icon"></mat-icon>
@@ -36,7 +38,8 @@
                         <modus-checkbox id="cb204" #cb204 [label]="t('cable.details.complies1Reg', {reg1:'522.6.204'})" size='small'
                             [ngModel]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204"
                             [checked]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204"
-                            (checkboxClick)="onCheckBox204(cb204.checked, compRules.setting, compRules.opts)">
+                            (checkboxClick)="onCheckBox204(cb204.checked, compRules.setting, compRules.opts)"
+                            [disabled]="!isInputEnabledSignal()">
                         </modus-checkbox>
                     </div>
                 </div>

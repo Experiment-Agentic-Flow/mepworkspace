@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
-import { QuantityTakeoffItem, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { switchMap, take } from 'rxjs/operators';
 
 /**
@@ -61,7 +61,7 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.quantityResolved({ quantityName }));
   }
 
-  updateTakeoffQuantity(quantityName: string, quantity: QuantityValue) {
+  updateTakeoffQuantity(quantityName: string, quantity: PropertyDetail) {
     this.store.dispatch(QuantityTakeoffAction.updateTakeoffQuantity({ quantityName, quantity }));
   }
 }

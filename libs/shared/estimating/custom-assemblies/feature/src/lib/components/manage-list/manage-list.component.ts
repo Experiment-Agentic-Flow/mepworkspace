@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } 
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -16,28 +16,27 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
-  selector: 'mep-manage-list',
-  templateUrl: './manage-list.component.html',
-  styleUrls: ['./manage-list.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    DxPopupModule,
-    TranslocoDirective,
-    DxTooltipModule,
-    FormsModule,
-    ReactiveFormsModule,
-    SharedLegacyUiModule,
-    SharedUserInterfaceMepDialogModule,
-    SharedUserInterfaceMepSpinnerModule
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    }
-  ]
+    selector: 'mep-manage-list',
+    templateUrl: './manage-list.component.html',
+    styleUrls: ['./manage-list.component.scss'],
+    imports: [
+        CommonModule,
+        DxPopupModule,
+        TranslocoDirective,
+        DxTooltipModule,
+        FormsModule,
+        ReactiveFormsModule,
+        SharedLegacyUiModule,
+        SharedUserInterfaceMepDialogModule,
+        SharedUserInterfaceMepSpinnerModule
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        }
+    ]
 })
 export class ManageListComponent implements OnInit, OnDestroy, OnChanges {
   private readonly unsubscribe$ = new Subject<void>();

@@ -1,7 +1,7 @@
 import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 import { SharedContentUnifiedSearchDataAccessModule } from '@hcworkspace/shared/content/unified-search/data-access';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { ContentHostDirective } from './directives/content-host.directive';
 import { SharedContentUnifiedSearchUiModule } from '@hcworkspace/shared/content/unified-search/ui';
 import { SearchPanelComponent } from './components/content-panels/search-panel/search-panel.component';
@@ -15,9 +15,9 @@ import { featureScopeFactory } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
 import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
-import { AppliedResultFilterPanelComponent } from './components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AngularSplitModule } from 'angular-split';
+import { SearchResultsToobarComponent } from './components/content-panels/search-results-toolbar/search-results-toolbar.component';
 
 @NgModule({
   imports: [
@@ -32,7 +32,7 @@ import { AngularSplitModule } from 'angular-split';
     SharedUserInterfaceMepSpinnerModule,
     AngularSplitModule,
   ],
-  exports: [ContentSearchComponent, ContentHostDirective, ],
+  exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
     ContentSearchComponent,
     SearchPanelComponent,
@@ -42,7 +42,7 @@ import { AngularSplitModule } from 'angular-split';
     ActionPanelComponent,
     ContentHostDirective,
     ResultFilterPanelComponent,
-    AppliedResultFilterPanelComponent,
+    SearchResultsToobarComponent,
   ],
   providers: [
     {

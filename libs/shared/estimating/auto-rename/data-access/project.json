@@ -4,11 +4,16 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/auto-rename/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:estimating", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/estimating/auto-rename/data-access/tsconfig.spec.json",
         "jestConfig": "libs/shared/estimating/auto-rename/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-auto-rename-data-access"]
@@ -22,11 +27,5 @@
         ]
       }
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:data-access"]
+  }
 }

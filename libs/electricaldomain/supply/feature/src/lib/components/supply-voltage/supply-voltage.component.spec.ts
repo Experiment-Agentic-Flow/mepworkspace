@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { dummyNumberOpts } from '../../../test-setup';
 import { SupplyVoltageComponent } from './supply-voltage.component';
+import { signal } from '@angular/core';
 
 describe('SupplyVoltageComponent', () => {
   let component: SupplyVoltageComponent;
@@ -21,6 +22,7 @@ describe('SupplyVoltageComponent', () => {
     supplyFacade.fetchedSupply$ = of(supply);
     supplyFacade.fetchedNominalSinglePhaseVoltageOptions$ = of(dummyNumberOpts);
     supplyFacade.fetchedNominalThreePhaseVoltageOptions$ = of(dummyNumberOpts);
+    supplyFacade.inputEnabledSignal = signal(true),
     await TestBed.configureTestingModule({
       imports: [
         SupplyVoltageComponent,

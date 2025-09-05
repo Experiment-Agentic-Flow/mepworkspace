@@ -3,7 +3,7 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { from, map, Observable } from 'rxjs';

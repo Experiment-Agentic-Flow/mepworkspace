@@ -83,10 +83,10 @@ describe('RequestStatusPopupComponent', () => {
 
   it('should set selectedStatus when onTabSelect is triggered', () => {
     const mockEvent = {
-      itemData: { text: 'Completed' },
+      itemData: { text: 'Complete' },
     } as any;
 
     component.onTabSelect(mockEvent);
-    expect(component.selectedStatus).toBe('Completed');
+    expect(component.selectedStatus).toBe('Complete');
   });
 });

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input } from '@angular/core';
 import { ISearchPanelComponent } from '../../models/search-panel-component';
 import { SearchComponentConfig } from '../../models/search-component-config';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
@@ -18,7 +18,7 @@ export class SearchBarComponent implements ISearchPanelComponent {
   clearSearch: EventEmitter<void> = new EventEmitter();
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
 
-  searchProviders = new Array<{ id: string; name: string }>();
+  searchProviders = new Array<{ id: string; name: string; key?: string; }>();
   selectedSearchProviderId = '';
   hideProviderDropdown = false;
 

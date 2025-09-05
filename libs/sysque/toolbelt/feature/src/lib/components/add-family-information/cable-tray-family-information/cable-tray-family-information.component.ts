@@ -129,13 +129,13 @@ export class CableTrayFamilyInformation implements OnInit {
     this.lengthInit();
     this.serviceTypeInit();
     this.angleInit();
+    this.hangerInit();
     this.connectorsInit();
     this.supportDisciplineInit();
     this.instanceDescriptionInit();
     this.typeDescriptionInit();
     this.projectDataInit();
-    //this.wallTypeInit();
-    this.hangerInit();
+    //this.wallTypeInit();    
     this.sizeRangeInit();
   }
 

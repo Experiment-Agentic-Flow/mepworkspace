@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableLengthUi } from './cable-length.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
@@ -55,6 +55,7 @@ describe('CableLengthUi', () => {
   let cableFacade : Partial<CableFacade> = {
     length$ : of(length),
     fetchedLengthOptions$: of(lenOpts),
+    inputEnabledSignal: signal(true),
     cableLengthWithOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     overrideDesignAllowanceWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },

@@ -4,8 +4,6 @@ export * from './lib/models/catalog';
 
 export * from './lib/models/thumbnail-model';
 
-export * from './lib/models/discriminator.model';
-
 export * from './lib/models/regionLocale.model';
 
 export * from './lib/models/content/content-provider';
@@ -17,3 +15,4 @@ export * from './lib/models/content/assembly-type.enum';
 export * from './lib/models/content/component.model';
 export * from './lib/models/content/assembly.model';
 export * from './lib/models/catalog-translated';
+export * from './lib/models/content/assembly-category.enum';

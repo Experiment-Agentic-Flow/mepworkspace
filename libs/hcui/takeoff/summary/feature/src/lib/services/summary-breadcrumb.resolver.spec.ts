@@ -1,7 +1,7 @@
 import { EMPTY, Subject, of } from 'rxjs';
 import { SummaryBreadcrumbResolver } from './summary-breadcrumb.resolver';
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';

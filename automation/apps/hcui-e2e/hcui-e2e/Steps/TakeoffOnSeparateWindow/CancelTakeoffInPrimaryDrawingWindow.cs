@@ -245,9 +245,6 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [Then(@"the item is not added to the Audit Trail in the Primary Application Window")]
     public void ThenTheItemIsNotAddedToTheAuditTrailInThePrimaryApplicationWindow()
     {
-      _auditTrailPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
       Assert.Contains(contentData[0].NoData, _auditTrailPage.ReturnTextForNoData());
       _graphicalTakeOffHelper.CombineWindows();

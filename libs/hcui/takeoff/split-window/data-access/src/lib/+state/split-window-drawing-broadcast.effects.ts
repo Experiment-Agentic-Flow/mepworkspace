@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class SplitWindowDrawingBroadcastEffects {
@@ -67,22 +68,6 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateScale$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateScale),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateScale({
-              drawingId: action.payload.drawingId,
-              scaleMultiplier: action.payload.scaleMultiplier,
-            })
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
   broadcastStartDeleteTakeoff$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -104,8 +89,10 @@ export class SplitWindowDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.commitTakeoff),
-        map(() =>
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing())
+        map((action) =>
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups)
+          )
         )
       ),
     { dispatch: false }
@@ -122,16 +109,14 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(
+  broadcastUpdateLineItemsByChangingAnnotationGroups$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup),
+        ofType(SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups),
         map((action) =>
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
-              itemIds: action.payload.itemIds,
-              annotationDetails: action.payload.annotationDetails,
-              actionType: action.payload.actionType,
+            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
+              batchToSend: action.payload.batchToSend,
             })
           )
         )
@@ -139,16 +124,16 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateAnnotationGroupSuccess$ = createEffect(() =>
+  broadcastUpdateAnnotationGroupsSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess),
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess),
       map((action) => {
         this.toastService.success(
           this.translocoService.translate(
             'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
           )
         );
-        return AnnotationCommands.syncSavedAnnotationGroup(action.payload.annotationGroup);
+        return AnnotationCommands.syncSavedAnnotationGroups(action.payload.annotationGroups);
       })
     )
   );
@@ -183,10 +168,10 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroupFailure$ = createEffect(
+  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure),
+        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure),
         map(() => {
           this.toastService.error(
             this.translocoService.translate(
@@ -299,14 +284,12 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastSaveAnnotationGroups$ = createEffect(
+  broadcastSaveAnnotationGroupsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.saveAnnotationGroups),
+        ofType(AnnotationEvents.saveAnnotationGroupsSuccess),
         map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(action.payload)
-          )
+          this.broadcastService.publish(AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload))
         )
       ),
     { dispatch: false }
@@ -364,12 +347,36 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+              estimateId: action.estimateId,
               scale: action.scale,
               drawingId: action.drawingId,
               scaleMultiplier: action.scaleMultiplier,
             })
           )
         )
+      ),
+    { dispatch: false }
+  );
+
+  endRunThroughCanvasManager$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.endRunThroughCanvasManager),
+        map(() =>
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager())
+        )
+      ),
+    { dispatch: false }
+  );
+
+  selectDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.selectDrawing),
+        map((action) => {
+          this.broadcastService.publish(DrawingCommands.selectDrawing({ drawingId: action.drawingId }));
+          this.broadcastService.publish(AnnotationCommands.loadAnnotationGroupsForDrawing(action.drawingId));
+        })
       ),
     { dispatch: false }
   );

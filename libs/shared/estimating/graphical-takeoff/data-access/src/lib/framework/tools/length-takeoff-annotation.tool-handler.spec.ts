@@ -1285,6 +1285,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           groupType: AnnotationGroupType.lengthTakeoff,
           multiPageId: 'test-multi-page-id',
         };
+        const continueRun = true;
 
         jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(mockRunInfo));
         jest
@@ -1353,7 +1354,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: new MouseEvent('test') });
 
-        tool.endRun({ continueRun: true });
+        tool.endRun({ continueRun: continueRun });
 
         const allCounts = [
           {
@@ -1447,7 +1448,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           unCount: false,
           notify: false,
           context: null,
-          runEnded: true,
+          runEnded: !continueRun,
           actionType: ActionType.createGroup,
         });
 
@@ -1676,24 +1677,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
       });
-    });
-
-    it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
-      jest.clearAllMocks();
-      const mockRunInfo = {
-        groupType: AnnotationGroupType.lengthTakeoff,
-        revisionId: 'revisionId',
-        drawingName: 'drawingName',
-        linkPointId: 'linkPointId',
-      } as MultiPageRunInfo;
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(mockRunInfo));
-
-      tool.onMouseUp({ e: new MouseEvent('test') });
-      tool.onMouseUp({ e: new MouseEvent('test') });
-
-      tool.endRun({ continueRun: false });
-
-      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
     });
 
     it('should call cancelRun() if there are not a minimum of 2 points and a line', () => {

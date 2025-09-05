@@ -7,7 +7,7 @@ namespace hcui_e2e.Pages.NavigationMenu
   public class NavigationMenuPage : BasePageModel
   {
     private By _byAsseblyLibraryLink = By.Id("menuAssemblies");
-    private By _byCloseoutLink = By.CssSelector("#menuCloseout");
+    private By _byCloseoutLink = By.Id("menuCloseout");
     private By _byEstimateLevelWorkBreakdownLink = By.Id("menuEstimateWBS");
     private By _byFinalPricingLink = By.Id("menuFinalPricing");
     private By _byGeneralExpensesLink = By.Id("menuGeneralExpenses");

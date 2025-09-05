@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -13,11 +13,10 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Component({
-  selector: 'mep-distributionboard-incomerprotection',
-  templateUrl: './distributionboard-incomerprotection.component.html',
-  styleUrls: ['./distributionboard-incomerprotection.component.scss'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, UiconfigDirective, ProtectionComponent],
+    selector: 'mep-distributionboard-incomerprotection',
+    templateUrl: './distributionboard-incomerprotection.component.html',
+    styleUrls: ['./distributionboard-incomerprotection.component.scss'],
+    imports: [CommonModule, FormsModule, UiconfigDirective, ProtectionComponent]
 })
 export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDestroy {
   projectId: string;
@@ -26,6 +25,7 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
   subscriptions: Subscription[] = []
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, 
     route: ActivatedRoute,
@@ -40,6 +40,8 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
     navigationService.deviceCallerPath = `/db/${this.projectId}/${this.dbId}/incomerprotection`;
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
+
+   this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal
   }
 
   ngOnInit(): void {

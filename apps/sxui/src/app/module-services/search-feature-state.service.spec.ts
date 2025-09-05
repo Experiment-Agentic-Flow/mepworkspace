@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { EMPTY, of } from 'rxjs';
 import { SearchFeatureStateService } from './search-feature-state.service';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/transloco.scope';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';

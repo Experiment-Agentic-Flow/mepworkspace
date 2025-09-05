@@ -17,7 +17,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import * as OrchestrationActions from '../orchestration.actions';
 import { of } from 'rxjs';
 import { DownloadFilesActions, GuestTermsActions, ProductActions, FittingIssuesActions } from '@hcworkspace/vendorweb3d/shared/data-access';

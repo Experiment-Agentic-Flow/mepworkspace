@@ -9,17 +9,31 @@
 
             <div class="keyboard-shortcuts-table-input">
               <input
-                [ngClass]="{ 'input-error': !isKeyValid(keybinding.value) }"
+                [ngClass]="{ 'input-error': !isKeyValid(keybinding.value.key) }"
                 (keydown)="onFormControlKeydown($event, category.key, keybinding.key)"
-                [value]="keybinding.value"
+                [value]="keybinding.value.key"
                 (focus)="showPlaceholder($event, category.key, keybinding.key)"
                 (blur)="hidePlaceholder($event, category.key, keybinding.key)"
                 placeholder="{{ t('enterShortcutKey') }}"
               />
+              @if (!isKeyValid(keybinding.value.key)) {
+                <span class="input-error-message">{{ invalidKeys.get(keybinding.value.key) }}</span>
+              }
             </div>
-            @if (!isKeyValid(keybinding.value)) {
-              <span class="input-error-message">{{ invalidKeys.get(keybinding.value) }}</span>
-            }
+
+            <div>
+              <ng-select
+                [(ngModel)]="clientKeyboardShortcutsByCategory[category.key][keybinding.key].triggerOption"
+                [items]="options"
+                bindLabel="label"
+                bindValue="value"
+                [disabled]="!isCustomizingShortcutEnabled(keybinding.key)"
+                [clearable]="false"
+                [searchable]="false"
+                (change)="onTriggerOptionChange($event, category.key, keybinding.key)"
+              >
+              </ng-select>
+            </div>
           </div>
         }
       </div>

@@ -1,5 +1,35 @@
+import { registerLocaleData } from '@angular/common';
 import { getDeviceName } from './common.functions';
 import { ProtectiveDevice } from './common.models';
+import { languageGerman, languageEnglishGB, languageDutch } from './common.constants';
+
+import localeDe from '@angular/common/locales/de';
+import localeEN from '@angular/common/locales/en-GB';
+import localeNl from '@angular/common/locales/nl';
+
+function withLocale<T>(locale: string, testFn: () => T): T {
+    const originalToLocaleString = Number.prototype.toLocaleString;
+    Number.prototype.toLocaleString = function() {
+        return originalToLocaleString.call(this, locale);
+    };
+
+    try {
+        return testFn();
+    } finally {
+        Number.prototype.toLocaleString = originalToLocaleString;
+    }
+}
+
+function createTestDevice(rating: number = 4002.5): ProtectiveDevice {
+    return {
+        manufacturer: "M1",
+        family: "F1",
+        type: "T1",
+        protection: "P1",
+        rating,
+        isAutoRating: false
+    } as ProtectiveDevice;
+}
 
 describe('getDeviceName', () => {
     it('should getDeviceName', () => {
@@ -42,5 +72,41 @@ describe('getDeviceName', () => {
         device.isAutoRating = true;
         deviceName = getDeviceName(device, auto);
         expect(deviceName).toBe("");
+    });
+
+    it('should format decimal separator as comma for de', () => {
+        const locale = languageGerman;
+        registerLocaleData(localeDe, locale);
+        
+        const device = createTestDevice();
+
+        withLocale(locale, () => {
+            const deviceName = getDeviceName(device, "Auto");
+            expect(deviceName).toBe("M1 F1 T1 P1 4.002,5 A");
+        });
+    });
+
+    it('should format decimal separator as point for en-GB', () => {
+        const locale = languageEnglishGB;
+        registerLocaleData(localeEN, locale);
+        
+        const device = createTestDevice();
+
+        withLocale(locale, () => {
+            const deviceName = getDeviceName(device, "Auto");
+            expect(deviceName).toBe("M1 F1 T1 P1 4,002.5 A");
+        });
+    });
+
+    it('should format decimal separator as comma for nl', () => {
+        const locale = languageDutch;
+        registerLocaleData(localeNl, locale);
+        
+        const device = createTestDevice();
+
+        withLocale(locale, () => {
+            const deviceName = getDeviceName(device, "Auto");
+            expect(deviceName).toBe("M1 F1 T1 P1 4.002,5 A");
+        });
     });
 });

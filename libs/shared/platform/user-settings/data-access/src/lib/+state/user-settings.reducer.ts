@@ -1,4 +1,4 @@
-import { createReducer, on, Action } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
@@ -39,8 +39,7 @@ const sharedSettingsReducer = createReducer(
   on(SharedSettingsActions.UpdateUserSettingsSuccess, (state: SettingsState, action) => ({
     ...state,
     settings: action.payload,
-    isUserSettingsLoaded: true,
-  })),
+  }))
 );
 
 export function reducer(state: SettingsState | undefined, action: Action) {

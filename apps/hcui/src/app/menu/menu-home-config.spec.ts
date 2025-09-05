@@ -20,6 +20,9 @@ describe('MenuHomeConfig', () => {
     contacts() {
       return <any>{ id: 'menuContacts' };
     },
+    settings() {
+      return <any>{ id: 'menuSettings' };
+    },
     myContent() {
       return <any>{ id: 'menuMycontent' };
     },
@@ -61,7 +64,7 @@ describe('MenuHomeConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should get the home menu with all estimates and projects should get the home menu with all estimates, projects, mycontent, mydistributor and contacts', () => {
+  it('should get the home menu with all estimates and projects should get the home menu with all estimates, projects, mycontent, mydistributor, contacts and settings', () => {
     const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
@@ -72,9 +75,10 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(2);
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
-    expect(emissions[0].menuBottom.length).toEqual(3);
+    expect(emissions[0].menuBottom.length).toEqual(4);
     expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
     expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
     expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
+    expect(emissions[0].menuBottom[3].id).toEqual('menuSettings');
   });
 });

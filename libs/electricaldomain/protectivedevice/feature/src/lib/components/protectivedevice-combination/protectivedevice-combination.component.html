@@ -7,15 +7,27 @@
             </mat-toolbar>
         </div>
 
-        <div class="common-nav-content-area" style="width:100%">
+        <div class="common-nav-content-area pd-combination-nav-content-area" style="width:100%">
             <div class="common-item-content-area">
                 <div class="common-content-area" *ngIf="deviceCombinationEntity$ | async as deviceCombinationEntity">
                     <div *ngIf="showPdc(deviceCombinationEntity)">
-                        <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity
+                        <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity  [isInputEnabledValue]= "isInputEnabledSignal()"
                             (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
                         </mep-electricaldomain-protection>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div class="common-footer" style="position: static;">
+            <div class="common-footer-button-container">
+                <button id="applyProtectiveDeviceChanges" class="common-footer-button" style="width: 100%;" (click)="saveProtectionDevice(projectId, ownerId, locationId)"
+                    [disabled]="!isApplyEnabledSignal()">
+                    <span *ngIf="isApplyingSignal()">
+                        <modus-spinner color="white" size=".5rem"></modus-spinner>
+                        &nbsp;{{t('pd.window.applyingState')}}...
+                    </span>
+                    <span *ngIf="!isApplyingSignal()">{{t('pd.window.applyBtn')}}</span>
+                </button>
             </div>
         </div>
     </ng-container>

@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { LocalizationUtilities } from './localization-utilities';

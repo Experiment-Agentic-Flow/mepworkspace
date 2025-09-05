@@ -29,6 +29,12 @@ describe(EstimateTotalsService.name, () => {
     colorItemText: string = '',
     colorItemBkgd: string = '',
     isDeleted: boolean = false,
+    created: Date = new Date(),
+    lastModified: Date = new Date(),
+    createdBy: string = "",
+    createdById: string = "",
+    lastModifiedBy: string = "",
+    lastModifiedById: string = "",
     order: number = 1
   ): TotalsPageItemDto => ({
     id,
@@ -50,6 +56,12 @@ describe(EstimateTotalsService.name, () => {
     colorItemText,
     colorItemBkgd,
     isDeleted,
+    created,
+    lastModified,
+    createdBy,
+    createdById,
+    lastModifiedBy,
+    lastModifiedById,
     order
   });
 

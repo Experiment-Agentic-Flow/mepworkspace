@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DxTemplateModule } from "devextreme-angular";
 import { MockModule } from "ng-mocks";
 import { BomComponentIdGroupingTemplateComponent } from "./bom-componentid-grouping-template.component";
-import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 
 describe('BomComponentIdGroupingTemplateComponent', () => {
     let component: BomComponentIdGroupingTemplateComponent;

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, Input, ElementRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, AfterViewChecked, ViewChild, Input, ElementRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
+  CostLibraryItemService,
   ItemFieldNames,
   CostCenterDto,
   CostLibraryAssemblyService,
@@ -30,25 +31,25 @@ import {
   WbsType,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FocusHelper, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Expanded, ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, take, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, FieldUtils, DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
+import { FilterSource } from "@hcworkspace/ecui/ui-common";
 import { TitleBarMode, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { ChipPanelService } from 'libs/ecui/ui-common/src/lib/components/chip-panel/chip-panel-service';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { ChipPanelService } from "@hcworkspace/ecui/ui-common";
+import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import {
   FilterChipConfig,
   ChipSelection,
   CostCenterErrorCodes,
-} from 'libs/ecui/ui-common/src/lib/components/chip/chip.component';
+} from "@hcworkspace/ecui/ui-common";
 import { nameof, FileHelper, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import {
   BreadcrumbItem,
@@ -66,7 +67,7 @@ import {
   ImportPopupComponent,
   SearchState
 } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import {
   UserAppSettingsCostLibraryItemsOrAssemblies,
   UserAppDataViewModel,
@@ -82,6 +83,7 @@ import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-a
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { ItemRow } from '../../item-row';
 
 
 export enum ItemsOrAssembliesRadio {
@@ -96,7 +98,7 @@ export enum ItemsOrAssembliesRadio {
   host: { class: 'h-100' },
   standalone: false
 })
-export class CostLibraryComponent implements OnInit, OnDestroy {
+export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked {
   readonly itemsRadio = ItemsOrAssembliesRadio.items;
   readonly assembliesRadio = ItemsOrAssembliesRadio.assemblies;
   accept = FileHelper.acceptCtsvExts; // Alias
@@ -146,6 +148,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   assemblyNameHasError = false;
   isEditAssembly = false;
   expandedRow = new Expanded();
+  focusHelper = new FocusHelper();
 
   busy = false;
   pendingAddWbsHierarchyIds: string[] = [];
@@ -160,7 +163,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
   private costTypesWithNone: CostTypeVM[] = [];
   currentSelectionIndex: number;
-  highlightRow: ItemVM;
 
   // Cost center stuff
   addingCostCenter: boolean;
@@ -280,6 +282,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private costLibraryService: CostLibraryService,
+    private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
     private keyQuantityTypeService: KeyQuantityTypeService,
@@ -372,7 +375,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //var instance = this;
     forkJoin({
       library: this.costLibraryService.getById<LibraryDataDto>(this.costLibraryId),
-      items: this.costLibraryService.getCostLibraryItems(this.costLibraryId),
+      items: this.costLibraryItemService.getItemsByLibraryId(this.costLibraryId),
       wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
       costTypeDtos: this.costTypeService.getAllCostTypes(),
       keyQuantityTypeDtos: this.keyQuantityTypeService.getAllKeyQuantityTypes(),
@@ -498,9 +501,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       } else if (ct.costCategory === CostCategory.Labor) {
         importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
       } else if (ct.costCategory === CostCategory.Equipment) {
-        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
-        // TODO: remove when we add Equipment Rate Tables
-        importableFieldNames.remove(FieldPath.nameof<Cost>("code"));
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibEquipment.map(costItem => costItem.fieldName);
       } else {
         importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLib.map(costItem => costItem.fieldName);
       }
@@ -578,7 +579,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   itemBreadcrumbClicked(event: string) {
     // are we returning from the edit item view?
     if (event === "library") {
-      this.expandedRow = new Expanded();
+      this.itemsContainerComponent.itemRowContainer.onEditingDone();
+
+      if ( !this.expandedRow)
+        this.expandedRow = new Expanded();
+      else
+        this.expandedRow.itemRow = undefined;
+
       this.creatingItem = false;
 
       this.setBreadcrumbs(this.library.name);
@@ -1286,11 +1293,24 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  onItemExpandCollapseChanged(expanded: Expanded) {
+  ngAfterViewChecked() {
+    this.focusHelper.setFocus();
+  }
+
+  onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number; }) {
+    this.expandedRow.itemRow = undefined;
+    this.expandedRow.lastTabIndex = done.lastTabIndex;
+    
+    if (done.itemRow) {
+      const id = ItemsContainerComponent.generateElementId(done.itemRow);      
+      this.focusHelper.requestFocusOnId(id);
+    }
+  }
+
+  onItemClicked(expanded: Expanded) {
     this.expandedRow = expanded;
     this.setBreadcrumbs(this.library.name);
   }
-
 
   onItemFieldChanged(changes: { item: ItemVM; trackableChangeUpdate: TrackableChangeUpdate }) {
     this.getLastModified();

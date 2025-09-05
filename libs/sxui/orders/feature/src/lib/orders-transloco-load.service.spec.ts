@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 import { OrdersTranslocoLoadService } from './orders-transloco-load.service';

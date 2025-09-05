@@ -10,7 +10,7 @@ import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSplitModule } from 'angular-split';
 import { NgIf, NgClass, AsyncPipe } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { featureScopeFactory } from '../../transloco.scope';
 

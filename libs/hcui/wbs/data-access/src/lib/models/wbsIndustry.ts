@@ -1,3 +1,3 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
-export type WbsIndustry = DiscriminatorIndustry | 'All';
+export type WbsIndustry = Industry | 'All';

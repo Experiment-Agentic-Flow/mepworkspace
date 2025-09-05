@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '../common/keyboard';
 import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';

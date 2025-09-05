@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
+import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE, ProviderScope } from '@jsverse/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';

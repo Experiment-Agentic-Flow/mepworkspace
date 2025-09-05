@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';

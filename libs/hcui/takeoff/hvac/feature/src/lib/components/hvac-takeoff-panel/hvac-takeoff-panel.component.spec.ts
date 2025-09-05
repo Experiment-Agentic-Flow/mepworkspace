@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { HvacTakeoffTabComponent } from '../hvac-takeoff-tab/hvac-takeoff-tab.component';
@@ -15,6 +15,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { BehaviorSubject, of } from 'rxjs';
 import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
 import { HvacDimensionsTabComponent } from '../hvac-dimensions-tab/hvac-dimensions-tab.component';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('HvacTakeoffPanelComponent', () => {
   const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
@@ -119,10 +120,18 @@ describe('HvacTakeoffPanelComponent', () => {
     const component = fixture.componentInstance;
     jest.spyOn(hvacTakeoffFacade, 'takeoffCommitted');
 
-    fixture.detectChanges();
-    component.onTakeoffItemCommitted();
+    const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
 
-    expect(hvacTakeoffFacade.takeoffCommitted).toHaveBeenCalled();
+    fixture.detectChanges();
+    component.onTakeoffItemCommitted(annotationGroups);
+
+    expect(hvacTakeoffFacade.takeoffCommitted).toHaveBeenCalledWith(annotationGroups);
   });
 
   describe('HvacTakeoffToolbarComponent', () => {

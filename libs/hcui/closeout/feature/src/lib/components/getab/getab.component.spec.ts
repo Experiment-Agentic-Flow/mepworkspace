@@ -7,8 +7,8 @@ import {
   GeneralExpenseViewModel,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of, ReplaySubject } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';

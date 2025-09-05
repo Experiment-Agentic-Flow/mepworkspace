@@ -1,17 +1,11 @@
 {
   "root": true,
-  "ignorePatterns": [
-    "projects/**/*"
-  ],
+  "ignorePatterns": ["projects/**/*"],
   "overrides": [
     {
-      "files": [
-        "*.ts"
-      ],
+      "files": ["*.ts"],
       "parserOptions": {
-        "project": [
-          "apps/analytics-portal/tsconfig.json"
-        ],
+        "project": ["apps/analytics-portal/tsconfig.json"],
         "createDefaultProgram": true
       },
       "extends": [
@@ -45,20 +39,14 @@
           }
         ],
         "@typescript-eslint/prefer-for-of": "off",
-        "arrow-parens": [
-          "off",
-          "always"
-        ],
-        "import/order": "off"
+        "arrow-parens": ["off", "always"],
+        "import/order": "off",
+        "@angular-eslint/prefer-standalone": "off"
       }
     },
     {
-      "files": [
-        "*.html"
-      ],
-      "extends": [
-        "plugin:@angular-eslint/template/recommended"
-      ],
+      "files": ["*.html"],
+      "extends": ["plugin:@angular-eslint/template/recommended"],
       "rules": {}
     }
   ]

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { RelationshipStatusCellTemplateComponent } from '../../distributors-grid/templates/relationship-status-cell-template.component';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { DistributorDistanceCellTemplateComponent } from '../templates/distributor-distance-cell-template.component';

@@ -1,7 +1,7 @@
 import { MockService } from 'ng-mocks';
 import { AllBomsGridColumnDefinition } from './all-boms-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AllBomsGridConfig } from './all-boms-grid-config';
 
 describe('AllBomsGridConfig', () => {

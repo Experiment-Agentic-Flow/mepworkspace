@@ -3,8 +3,8 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/sxmobile/projects/data-access/src",
   "prefix": "mep",
-  "tags": ["scope:sxmobile", "type:data-access"],
   "projectType": "library",
+  "tags": ["scope:sxmobile", "type:data-access"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -23,8 +23,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sxmobile/projects/data-access/jest.config.ts",
-        "tsConfig": "libs/sxmobile/projects/data-access/tsconfig.spec.json"
+        "jestConfig": "libs/sxmobile/projects/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile-projects-data-access"]
     }

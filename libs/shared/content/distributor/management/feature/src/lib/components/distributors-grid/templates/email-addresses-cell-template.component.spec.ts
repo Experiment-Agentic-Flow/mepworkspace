@@ -5,6 +5,7 @@ import { EmailAddressesCellTemplateComponent } from "./email-addresses-cell-temp
 import { MockComponent } from "ng-mocks";
 import { ChipComponent } from "@hcworkspace/shared/user-interface/mep-chips";
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { provideNgReflectAttributes } from '@angular/core';
 
 validateDevExtremeLicense();
 
@@ -37,6 +38,7 @@ describe('EmailAddressesCellTemplateComponent', () => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule],
         declarations: [WrapperComponent, EmailAddressesCellTemplateComponent, MockComponent(ChipComponent)],
+        providers: [provideNgReflectAttributes()],
       }).compileComponents();
     })
   );

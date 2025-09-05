@@ -4,7 +4,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeName } from '../transloco.scope';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MainPageBreadcrumbResolver } from './main-page-breadcrumb.resolver';
 import { BreadcrumbsStateService } from '../application-services/state.service';
 import { ActivatedRouteSnapshot } from '@angular/router';

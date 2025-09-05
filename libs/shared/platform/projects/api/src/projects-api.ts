@@ -17,6 +17,10 @@ export abstract class ProjectsApi {
 
   abstract filesAndFolders$: Observable<FSObject[]>;
 
+  abstract connectLicenseId$: Observable<string>;
+
+  abstract selectedProjectId$: Observable<string>
+
 
   /**
    * Emits ids of projects where the user does not have permissions (probably not invited to the project). A project id

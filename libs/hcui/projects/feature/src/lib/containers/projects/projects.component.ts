@@ -5,11 +5,12 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { defaultSecondaryButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -26,7 +27,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
   user: string;
-
+  translocoScopeName = featureScopeName;
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: ProjectsFacade,

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { StatusCellTemplateComponent } from './templates/status-cell-template/status-cell-template.component';
 
 describe('JobsPageStatusColumnDefinition', () => {

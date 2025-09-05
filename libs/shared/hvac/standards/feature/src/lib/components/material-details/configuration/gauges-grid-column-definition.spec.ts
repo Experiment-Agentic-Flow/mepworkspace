@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { of } from 'rxjs';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';

@@ -30,34 +30,33 @@ import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { BehaviorSubject, map, take } from 'rxjs';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'mep-typical-items-grid',
-  templateUrl: './typical-items-grid.component.html',
-  styleUrl: './typical-items-grid.component.scss',
-  standalone: true,
-  imports: [
-    CommonModule,
-    SharedUserInterfaceMepGridModule,
-    TranslocoDirective,
-    HcuiSharedLegacyUiModule,
-    TranslocoModule,
-  ],
-  providers: [
-    TypicalItemsGridConfig,
-    TypicalItemsGridColumnDefinition,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-typical-items-grid',
+    templateUrl: './typical-items-grid.component.html',
+    styleUrl: './typical-items-grid.component.scss',
+    imports: [
+        CommonModule,
+        SharedUserInterfaceMepGridModule,
+        TranslocoDirective,
+        HcuiSharedLegacyUiModule,
+        TranslocoModule,
+    ],
+    providers: [
+        TypicalItemsGridConfig,
+        TypicalItemsGridColumnDefinition,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedWbsCategory: { id: string; name: string };

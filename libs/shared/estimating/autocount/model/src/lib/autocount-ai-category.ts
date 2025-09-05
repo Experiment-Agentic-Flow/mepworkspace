@@ -4,8 +4,14 @@
  */
 export enum AutocountAICategory {
   Undefined = 'Undefined',
-  ReceptacleRecognition = 'ReceptacleRecognition',
-  SwitchRecognition = 'SwitchRecognition',
-  OldAutomatedSearch = 'OldAutomatedSearch',
+  OutletsAndReceptacles = 'ReceptacleRecognition', // for backward compatibility we keep the value 'ReceptacleRecognition' but display 'Outlets and Receptacles' in the UI
+  SwitchesAndSensors = 'SwitchRecognition', // for backward compatibility we keep the value 'SwitchRecognition' but display 'Switches and Sensors' in the UI
+  LightingFixtures = 'LightingFixtures',
+  FireAlarm = 'FireAlarm',
+  Communications = 'Communications',
+  MotorsAndControls = 'MotorsAndControls',
+  MotorizedAndHVACEquipment = 'MotorizedAndHVACEquipment',
+  PowerDistributionEquipment = 'PowerDistributionEquipment',
   UnsupportedClasses = 'UnsupportedClasses',
+  OldAutomatedSearch = 'OldAutomatedSearch',
 }

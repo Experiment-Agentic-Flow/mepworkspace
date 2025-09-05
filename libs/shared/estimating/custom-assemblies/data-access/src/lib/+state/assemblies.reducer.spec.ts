@@ -11,8 +11,10 @@ import {
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import * as AiDesignationsActions from './ai-designations/ai-designations.actions';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -32,6 +34,10 @@ describe('Assemblies Reducer', () => {
       assembliesLoaded: false,
       splitterConfigurations: [],
       showOrderedContent: false,
+      showAISchedulesPreviewPanel: false,
+      aiSchedules: [],
+      aiSelectedDrawing: null,
+      selectedDesignationUsageCount: undefined,
     };
   });
 
@@ -65,6 +71,236 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
+    });
+  });
+
+  describe('startUpdateAssembly', () => {
+    it('should set the assemblyOrchestrationRequest object', () => {
+      initialState.assemblyOrchestrationRequest = null;
+
+      const startUpdateAssemblyAction = AssembliesOrchestratorActions.startUpdateAssembly({
+        assemblyRequest: <any>{
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        },
+      });
+
+      const newState = reducer(initialState, startUpdateAssemblyAction);
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyOrchestrationRequest: {
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        },
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('startCreateAssembly', () => {
+    it('should set the assemblyOrchestrationRequest object', () => {
+      initialState.assemblyOrchestrationRequest = null;
+
+      const startCreateAssemblyAction = AssembliesOrchestratorActions.startCreateAssembly({
+        assemblyRequest: <any>{
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        },
+      });
+
+      const newState = reducer(initialState, startCreateAssemblyAction);
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyOrchestrationRequest: {
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        },
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('updateAssemblyFailed', () => {
+    it('should set the assemblyOrchestrationRequest to undefined', () => {
+      initialState.assemblyOrchestrationRequest = <any>{
+        assemblyId: '123',
+      };
+
+      const newState = reducer(initialState, AssembliesOrchestratorActions.updateAssemblyFailed);
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyOrchestrationRequest: undefined,
+      });
+    });
+  });
+
+  describe('showAISchedulesPreviewPanel', () => {
+    it('should set the showAISchedulesPreviewPanel value to the opposite of its current value', () => {
+      initialState.showAISchedulesPreviewPanel = false;
+
+      const newState = reducer(initialState, AiDesignationsActions.showAISchedulesPreviewPanel);
+
+      expect(newState).toEqual({
+        ...initialState,
+        showAISchedulesPreviewPanel: true,
+      });
+    });
+  });
+
+  describe('drawingSelected', () => {
+    it('should set the aiSelectedDrawing value to the selected drawing', () => {
+      const selectedDrawing = <any>{ id: 'drawing-123' };
+      initialState.aiSelectedDrawing = null;
+
+      const newState = reducer(initialState, AiDesignationsActions.drawingSelected({ drawing: selectedDrawing }));
+
+      expect(newState).toEqual({
+        ...initialState,
+        aiSelectedDrawing: selectedDrawing,
+      });
+    });
+  });
+
+  describe('getAiDesignationsSuccess', () => {
+    it('should add aiSchedules and set showAISchedulesPreviewPanel to true', () => {
+      initialState.aiSchedules = [<any>{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }];
+      const newSchedules = [
+        { id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-456' },
+        { id: '3', scheduleName: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+
+      const action = AiDesignationsActions.getAiDesignationsSuccess({ aiSchedules: <any>newSchedules });
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules).toContainEqual({ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules).toContainEqual({ id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-456' });
+      expect(result.aiSchedules).toContainEqual({ id: '3', scheduleName: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.showAISchedulesPreviewPanel).toBe(true);
+    });
+
+    it('should replace existing schedules for a drawing with the schedules returned', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+      const newSchedules = [{ id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-123' }];
+
+      const action = AiDesignationsActions.getAiDesignationsSuccess({ aiSchedules: <any>newSchedules });
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(2);
+      expect(result.aiSchedules).toEqual([
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+        { id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-123' },
+      ]);
+    });
+  });
+
+  describe('aiDesignationDescriptionChanged', () => {
+    it('should update the description of the designation in the schedule', () => {
+      const scheduleId = 'schedule-1';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [{ id: designationId, description: 'Old Description' }],
+        },
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 3',
+          designations: [{ id: '123', description: 'Old Description' }],
+        },
+      ];
+
+      const action = AiDesignationsActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules[0].designations[0].description).toBe(newDescription);
+      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+    });
+
+    it('should not update the description of the designation if the schedule is not in state', () => {
+      const scheduleId = 'schedule-2';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: '123',
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [{ id: designationId, description: 'Old Description' }],
+        },
+        {
+          id: '456',
+          drawingId: 'drawing-123',
+          name: 'Schedule 3',
+          designations: [{ id: '123', description: 'Old Description' }],
+        },
+      ];
+
+      const action = AiDesignationsActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules[0].designations[0].description).toBe('Old Description');
+      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+    });
+  });
+
+  describe('createAssemblyFailed', () => {
+    it('should set the assemblyOrchestrationRequest to undefined', () => {
+      initialState.assemblyOrchestrationRequest = <any>{
+        assemblyId: '123',
+      };
+
+      const newState = reducer(initialState, AssembliesOrchestratorActions.createAssemblyFailed);
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyOrchestrationRequest: undefined,
+      });
+    });
+  });
+
+  describe('startGetAiDesignations', () => {
+    it('should set the aiDesignationsOrchestrationRequest', () => {
+      initialState.aiDesignationsOrchestrationRequest = null;
+      const aiDesignationsRequest = {
+        drawingSnapshotUrl: 'testurl',
+        correlationId: '',
+        drawingId: 'Test 1234',
+        estimateId: '1098765',
+      };
+
+      const newState = reducer(initialState, AiDesignationsActions.startGetAiDesignations({ aiDesignationsRequest }));
+
+      expect(newState).toEqual({
+        ...initialState,
+        aiDesignationsOrchestrationRequest: aiDesignationsRequest,
+      });
     });
   });
 
@@ -157,13 +393,19 @@ describe('Assemblies Reducer', () => {
 
   describe('addSearchedAssemblyItemsSuccess', () => {
     it('should add an array of new AssemblyItemUi items to state and set isSpinnerVisible to false', () => {
-      const newAssemblyItems: any = [{id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'}]
+      const newAssemblyItems: any = [
+        { id: '1', itemDescription: 'Item 1' },
+        { id: '2', itemDescription: 'Item 2' },
+      ];
       const action = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: newAssemblyItems });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
         ...initialState,
-        assemblyItems: [ {id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'} ],
+        assemblyItems: [
+          { id: '1', itemDescription: 'Item 1' },
+          { id: '2', itemDescription: 'Item 2' },
+        ],
         isSpinnerVisible: false,
       });
     });
@@ -229,108 +471,116 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('saveAssemblySuccess', () => {
-    it('should set selectAssembly and update assemblies and items on update action', () => {
-      const expectedAssembly = { id: '1' } as Assembly;
-      const assemblies = [
-        { id: '1', description: 'Dimmer Assembly' },
-        { id: '2', description: 'Pipe Assembly' },
-      ] as Assembly[];
+    [
+      AssembliesActions.saveAssemblySuccess,
+      AssembliesOrchestratorActions.updateAssemblySuccess,
+      AssembliesOrchestratorActions.createAssemblySuccess,
+    ].forEach((action) => {
+      it('should set selectAssembly and update assemblies and items on update action', () => {
+        const expectedAssembly = { id: '1' } as Assembly;
+        const assemblies = [
+          { id: '1', description: 'Dimmer Assembly' },
+          { id: '2', description: 'Pipe Assembly' },
+        ] as Assembly[];
 
-      initialState.assemblies = assemblies;
-      const assemblyItems: AssemblyItemUi[] = [
-        {
-          id: '456',
-          itemDescription: 'Item 1',
-          sourceId: 'sourceId1',
-          source: 'source1',
-          calculationBase: CalculationBaseType.Count,
-          measureType: MeasureType.Count,
-          quantity: 1,
-          frequency: 2,
-          size: '1x',
-          price: 10,
-          labor: 5,
-          priceUnit: 2,
-          laborUnit: 1,
-          catalogNumber: 'catalogNumber',
-          manufacturerName: 'manufacturerName',
-          installationType: 'installationType',
-          color: 'color',
-          material: 'material',
-          finish: 'finish',
-          isQuotedItem: false,
-        },
-        {
-          id: '456',
-          itemDescription: 'Item 2',
-          sourceId: 'sourceId2',
-          source: 'source2',
-          calculationBase: CalculationBaseType.Length,
-          measureType: MeasureType.Length,
-          quantity: 1,
-          frequency: 2,
-          size: '2x',
-          price: 10,
-          labor: 5,
-          priceUnit: 2,
-          laborUnit: 1,
-          catalogNumber: 'catalogNumber',
-          manufacturerName: 'manufacturerName',
-          installationType: 'installationType',
-          color: 'color',
-          material: 'material',
-          finish: 'finish',
-          isQuotedItem: false,
-        },
-      ];
-      initialState.assemblyItems = assemblyItems;
-
-      const state = Object.freeze({ ...initialState });
-      const expectedAssemblies = [{ id: '1' }, { id: '2', description: 'Pipe Assembly' }] as Assembly[];
-
-      const expectedAssemblyItems = assemblyItems.map((item) => {
-        return { ...item, id: '123' };
-      });
-
-      const itemResponse: ItemsResponse = {
-        createdItems: [
+        initialState.assemblies = assemblies;
+        const assemblyItems: AssemblyItemUi[] = [
           {
-            index: 0,
-            itemId: '123',
+            id: '456',
+            itemDescription: 'Item 1',
+            sourceId: 'sourceId1',
+            source: 'source1',
+            calculationBase: CalculationBaseType.Count,
+            measureType: MeasureType.Count,
+            quantity: 1,
+            frequency: 2,
+            size: '1x',
+            price: 10,
+            labor: 5,
+            priceUnit: 2,
+            laborUnit: 1,
+            catalogNumber: 'catalogNumber',
+            manufacturerName: 'manufacturerName',
+            installationType: 'installationType',
+            color: 'color',
+            material: 'material',
+            finish: 'finish',
+            isQuotedItem: false,
           },
           {
-            index: 1,
-            itemId: '123',
+            id: '456',
+            itemDescription: 'Item 2',
+            sourceId: 'sourceId2',
+            source: 'source2',
+            calculationBase: CalculationBaseType.Length,
+            measureType: MeasureType.Length,
+            quantity: 1,
+            frequency: 2,
+            size: '2x',
+            price: 10,
+            labor: 5,
+            priceUnit: 2,
+            laborUnit: 1,
+            catalogNumber: 'catalogNumber',
+            manufacturerName: 'manufacturerName',
+            installationType: 'installationType',
+            color: 'color',
+            material: 'material',
+            finish: 'finish',
+            isQuotedItem: false,
           },
-        ],
-      };
-      const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({
-        assembly: expectedAssembly,
-        itemsResponse: itemResponse,
-      });
+        ];
+        initialState.assemblyItems = assemblyItems;
+        initialState.assemblyOrchestrationRequest = { assemblyId: '123' } as any;
 
-      const newState = reducer(state, selectAssemblyAction);
-      expect(newState).toEqual({
-        ...state,
-        selectedAssembly: expectedAssembly,
-        assemblyItems: expectedAssemblyItems,
-        trackingAssemblyItems: expectedAssemblyItems,
-        isSpinnerVisible: false,
-        assemblies: expectedAssemblies,
+        const state = Object.freeze({ ...initialState });
+        const expectedAssemblies = [{ id: '1' }, { id: '2', description: 'Pipe Assembly' }] as Assembly[];
+
+        const expectedAssemblyItems = assemblyItems.map((item) => {
+          return { ...item, id: '123' };
+        });
+
+        const itemResponse: ItemsResponse = {
+          createdItems: [
+            {
+              index: 0,
+              itemId: '123',
+            },
+            {
+              index: 1,
+              itemId: '123',
+            },
+          ],
+        };
+        const selectAssemblyAction = action({
+          assembly: expectedAssembly,
+          itemsResponse: itemResponse,
+          transactionId: 'transactionId',
+        });
+
+        const newState = reducer(state, selectAssemblyAction);
+        expect(newState).toEqual({
+          ...state,
+          selectedAssembly: expectedAssembly,
+          assemblyItems: expectedAssemblyItems,
+          trackingAssemblyItems: expectedAssemblyItems,
+          isSpinnerVisible: false,
+          assemblies: expectedAssemblies,
+          assemblyOrchestrationRequest: undefined,
+        });
       });
     });
   });
 
-  [
-    'saveAssembly',
-    'saveNewAssembly',
-    'addSearchedAssemblyItems',
-    'addSearchItem'
-  ].forEach((action) => {
+  ['saveAssembly', 'saveNewAssembly', 'addSearchedAssemblyItems', 'addSearchItem'].forEach((action) => {
     describe(action, () => {
       it('should set isSpinnerVisible on true', () => {
         const expectedItem = true;
-        const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [], assemblyCategory: AssemblyCategory.Assembly });
+        const selectAssemblyAction = AssembliesActions.saveAssembly({
+          name: 'name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Assembly,
+        });
 
         const newState = reducer(initialState, selectAssemblyAction);
         expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
@@ -354,6 +604,34 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(state, selectAssemblyAction);
       expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly });
+    });
+
+    it('selectAssembly - should set the selected designation usage count to undefined when no assembly is selected', () => {
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.selectAssembly({
+        assembly: null,
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({ ...state, selectedAssembly: null, selectedDesignationUsageCount: undefined });
+    });
+
+    it('selectAssembly - should not change the selected designation usage count when assembly is selected', () => {
+      const selectedAssembly = {
+        id: '1',
+        description: 'Assembly 1',
+        created: new Date('01.02.2024'),
+        modified: new Date('01.02.2024'),
+      } as Assembly;
+      initialState.selectedAssembly = {} as Assembly;
+      initialState.selectedDesignationUsageCount = 1;
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.selectAssembly({
+        assembly: selectedAssembly,
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly, selectedDesignationUsageCount: 1 });
     });
   });
 
@@ -426,7 +704,7 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Length,
-        isQuotedItem: true
+        isQuotedItem: true,
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -435,7 +713,7 @@ describe('Assemblies Reducer', () => {
         frequency: assemblyUpdate.frequency,
         calculationBase: assemblyUpdate.calculationBase,
         sanitizedProps: {},
-        isQuotedItem: true
+        isQuotedItem: true,
       };
 
       const expectedAssemblyItems = [expectedAssemblyItem];
@@ -491,7 +769,7 @@ describe('Assemblies Reducer', () => {
           quantity: 'NULL',
           calculationBase: null,
         },
-        isQuotedItem: false
+        isQuotedItem: false,
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -564,7 +842,10 @@ describe('Assemblies Reducer', () => {
   describe('loadAssemblyItems', () => {
     it('should load empty assembly items ', () => {
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: '', assemblyCategory: AssemblyCategory.Designation });
+      const action = AssembliesActions.loadAssemblyItems({
+        selectedAssemblyId: '',
+        assemblyCategory: AssemblyCategory.Designation,
+      });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -579,7 +860,7 @@ describe('Assemblies Reducer', () => {
   describe('createAssembly', () => {
     it('create an empty Assembly ', () => {
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.createAssembly({assemblyCategory: 'test category'});
+      const action = AssembliesActions.createAssembly({ assemblyCategory: 'test category' });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -869,7 +1150,10 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: AssemblyCategory.Assembly });
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({
+        assemblyId: '123',
+        assemblyCategory: AssemblyCategory.Assembly,
+      });
 
       const newState = reducer(state, deleteAssemblyAction);
       expect(newState).toEqual({
@@ -1077,6 +1361,18 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           showOrderedContent: true,
+        });
+      });
+    });
+
+    describe('getDesignationUsageCountSuccess', () => {
+      it('should set selected designation usage count', () => {
+        const state = Object.freeze({ ...initialState, selectedDesignationUsageCount: 0 });
+
+        const newState = reducer(state, AssembliesActions.getDesignationUsageCountSuccess({ usageCount: 5 }));
+        expect(newState).toEqual({
+          ...state,
+          selectedDesignationUsageCount: 5,
         });
       });
     });

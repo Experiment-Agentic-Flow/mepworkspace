@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { PriceRequestListGridColumnDefinition } from "./price-request-list-grid-column-definition";
 import { DistributorPriceItemCellTemplateComponent } from "../templates/distributor-price-item-cell-template.component";
 import { DistributorPriceAltCellTemplateComponent } from "../templates/distributor-price-alt-cell-template.component";

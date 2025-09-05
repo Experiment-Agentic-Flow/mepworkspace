@@ -11,19 +11,32 @@
 }
 
 .controls-wrapper {
-  padding: 16px 64px 0 64px;
+  padding: 8px 64px 8px 64px;
   justify-content: end;
   align-items: center;
+  height: 64px;
 }
 
 .buildable-logo {
-  margin: 10px auto 0 auto;
-  cursor: pointer;
+  margin: -5px auto 0 auto;
 }
 
 .list-icon {
-  margin-right: 20px;
+  margin-right: 25px;
   cursor: pointer;
+  position: relative;
+  display: inline-block;
+
+  .badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    border-radius: 4px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    color: $neutral-prog-grey0_5;
+    background-color: $blue-prog-dark;
+  }
 }
 
 .sign-in {
@@ -54,16 +67,4 @@
   font-size: $font-size-16;
   font-weight: $font-weight-regular;
   text-align: center;
-}
-
-.badge {
-  position: relative;
-  bottom: 10px;
-  right: 10px;
-  padding: 3px 4px;
-  border-radius: 4px;
-  font-size: $font-size-12;
-  font-weight: $font-weight-semi-bold;
-  color: $neutral-prog-grey0_5;
-  background-color: $blue-prog-dark;
 }

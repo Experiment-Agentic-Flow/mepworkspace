@@ -34,7 +34,7 @@ import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
@@ -292,6 +292,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           column.width,
           column.align,
           column.format + formatExtras,
+          undefined, 
           column.rules
         );
         
@@ -342,7 +343,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           // regular fields
           let value = FieldUtils.getFieldValue(this.item, entry.fieldName);
 
-          if (value === undefined) {
+          if (value == undefined) {
             value = DataTypeUtils.defaultValueFromDataType(entry.dataType);
           }
 
@@ -398,9 +399,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
             logic.setUpFormulas(formulas);
           } else if (entry.fieldName === nameof<Item>('takeoffUnit')) {
-            logic.setUpUnits(this.itemRow.collections.units);
+            logic.setUpUnitAutoComplete(this.itemRow.collections.units);
           } else if (entry.fieldName === nameof<Item>('keyQuantityType')) {
-            logic.setUpKeyQuantityTypes(this.itemRow.collections.keyQuantityTypes);
+            logic.setupByNameAutoComplete(this.itemRow.collections.keyQuantityTypes);
           } else if (entry.dataType == DataType.Boolean) {
             logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
           }
@@ -471,7 +472,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       // regular fields
       let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
 
-      if (oldValue === undefined) {
+      if (oldValue == undefined) {
         oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
       }
 
@@ -509,7 +510,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         this.itemRowFieldChanged.emit();
         if (this.item instanceof CLItem) {
           // if we have an undefined key for the item and we enter the key field, we create the record
-          if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
+          if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] == undefined) {
             this.addItem(this.itemKeyFieldName, newValue);
           } else {
             this.updateItem(fieldName, newValue);

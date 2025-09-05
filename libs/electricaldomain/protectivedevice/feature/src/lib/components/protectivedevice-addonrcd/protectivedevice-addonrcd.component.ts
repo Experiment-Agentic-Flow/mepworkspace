@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ProtectivedeviceFacade } from '../../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { DeviceComponent } from '../../../../../../common/components/device/src/lib/device/device.component';
@@ -12,18 +12,17 @@ import { loader } from '../../transloco.scope';
 import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-base';
 
 @Component({
-  selector: 'mep-protectivedevice-addonrcd',
-  standalone: true,
-  imports: [CommonModule, MatToolbarModule, TranslocoDirective, DeviceComponent],
-  templateUrl: './protectivedevice-addonrcd.component.html',
-  styleUrl: './protectivedevice-addonrcd.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-  ]
+    selector: 'mep-protectivedevice-addonrcd',
+    imports: [CommonModule, MatToolbarModule, TranslocoDirective, DeviceComponent],
+    templateUrl: './protectivedevice-addonrcd.component.html',
+    styleUrl: './protectivedevice-addonrcd.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+    ]
 })
 export class ProtectivedeviceAddonrcdComponent extends ProtectivedeviceSingleBaseComponent {
 

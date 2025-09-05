@@ -468,7 +468,6 @@ describe('ConvertOptionsComponent', () => {
     // Assert
     expect(facade.saveData).toHaveBeenCalledWith(convertSystemInfo);
     expect(facade.closeWindow).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should change alignment', () => {
@@ -484,5 +483,27 @@ describe('ConvertOptionsComponent', () => {
     // Assert
     expect(component.selectedAlignment).toBe(GlobalConstants.AlignedCouplingButton);
     expect(spy).toHaveBeenCalledWith(true);
+  });
+
+   it('should hide acrylic surface if release version is smaller than 12.1', () => {
+    // Arrange
+    component.shouldHideAcrylicSurface = true;
+
+    // Act
+    component.closeWindow();
+
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+
+  it('should not hide acrylic surface if release version is greater or equal to 12.1', () => {
+    // Arrange
+    component.shouldHideAcrylicSurface = false;
+
+    // Act
+    component.closeWindow();
+
+    // Assert
+    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 });

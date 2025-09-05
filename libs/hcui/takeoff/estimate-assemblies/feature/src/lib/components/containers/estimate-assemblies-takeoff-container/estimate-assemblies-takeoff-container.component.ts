@@ -1,4 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
@@ -14,8 +16,14 @@ export class EstimateAssembliesTakeoffContainerComponent implements OnInit {
   @Input() gridStoreKey = 'estimate-assemblies-grid';
 
   isDisplayTakeoffEstimateAssemblyPanel$: Observable<boolean>;
+  isTakeoffPanelVisible = false;
+  private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
-  constructor(private estimateAssembliesTakeoffContainerFacade: EstimateAssembliesTakeoffContainerFacade) {}
+  constructor(private estimateAssembliesTakeoffContainerFacade: EstimateAssembliesTakeoffContainerFacade) {
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isTakeoffPanelVisible = false;
+    });
+  }
 
   ngOnInit(): void {
     this.isDisplayTakeoffEstimateAssemblyPanel$ = this.estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$;
@@ -23,5 +31,6 @@ export class EstimateAssembliesTakeoffContainerComponent implements OnInit {
 
   onTakeoffContentSelected(item: EstimateLineItem) {
     this.estimateAssembliesTakeoffContainerFacade.takeoffContentSelected(item);
+     this.isTakeoffPanelVisible = true;
   }
 }

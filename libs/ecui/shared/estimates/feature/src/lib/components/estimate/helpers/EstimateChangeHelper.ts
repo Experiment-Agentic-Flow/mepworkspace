@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   FieldPath,
   FieldUtils,
@@ -546,7 +546,6 @@ export class EstimateChangeHelper extends ChangeHelper {
     return cm;
   }
 
-  // UT in EDA
   static stringifyFields(trackableChangeUpdate: TrackableChangeUpdate) {
     let keys: string[];
     if (trackableChangeUpdate.typeIdOfRecord === EstimateItem.typeId) {
@@ -555,8 +554,7 @@ export class EstimateChangeHelper extends ChangeHelper {
         EstimateItem.nameof('wbsItemsByCode'),
         EstimateItem.nameof('passesByNumber'),
       ];
-    } else {
-      // TotalsPageItem for now
+    } else if (trackableChangeUpdate.typeIdOfRecord === TotalsPageItem.typeId || trackableChangeUpdate.typeIdOfRecord === TotalsPageRowItem.typeId) {
       keys = ['restrictToCostTypes', 'applyToMarkupsAndTotals', 'conditions'];
     }
     if (keys) {
@@ -1166,11 +1164,17 @@ export class EstimateChangeHelper extends ChangeHelper {
         text = ((value.code || '') + ' ' + (value.name || '')).trim();
       }
 
-      if (!text.trim()) text = this.unassignedWbsText;
+      if (!text.trim()) { 
+        text = this.unassignedWbsText;
+      }
 
       text = '"' + text + '"';
     } else if (value instanceof PassValue) {
-      text = FormatParse.getFormattedNumberText(value.value, 'V4:S+:Z+') + ' ' + value.unit;
+      text = FormatParse.getFormattedNumberText(value.value, 'V4:S+:Z+');
+      if (value.unit) {
+        text += ' ' + value.unit;
+      }
+      
       if (value.annotationId) {
         text += ' ' + this.linkedToCanvas;
       }
@@ -1336,7 +1340,7 @@ export class EstimateChangeHelper extends ChangeHelper {
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.endsWith('.' + resultKey)
         );
 
-        if (passResult) {
+        if (passResult && cm.changeType == ChangeType.Update && (cm.changeMethod === ChangeMethod.AddQuantity || cm.changeMethod === ChangeMethod.SubtractQuantity)) {
           changeHistoryRow.changeMethodText += ' ' + passResult.formatFromValue();
         }
 

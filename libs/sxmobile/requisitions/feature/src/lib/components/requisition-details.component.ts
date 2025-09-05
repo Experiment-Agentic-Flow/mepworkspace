@@ -1,74 +1,83 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Observable, Subject, takeUntil } from 'rxjs';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
+import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-requisition-details',
   templateUrl: './requisition-details.component.html',
   styleUrl: './requisition-details.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class RequisitionDetailsComponent implements OnInit, OnDestroy {
-  breadCrumbs$: Observable<Breadcrumb[]>;
   showSpinner: boolean = true;
   private readonly unsubscribe$ = new Subject<void>();
   selectedRequisition: RequisitionDetails;
+  readonly RequisitionStatuses = RequisitionStatuses;
+  productImageLoadStateMap = {};
+  loadFailure: boolean = false;
+  requisitionItems$: Observable<RequisitionDetails[]>;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
     private route: ActivatedRoute
   ) {}
 
-  onItemSelected($event: number) {
-    this.requisitionsFacade.requisitionBreadcrumbsChanged($event);
-  }
-
   ngOnInit() {
     this.loadRequisitionDetailsHandler();
   }
 
   loadRequisitionDetailsHandler(): void {
-    this.breadCrumbs$ = this.requisitionsFacade.requisitionBreadcrumbs$;
-
-    this.requisitionsFacade.setRequisitionBreadcrumbs([
-      {
-        id: 'requisitions',
-        name: 'Requisitions',
-        path: Urls.requisitions,
-      },
-    ]);
-
     const requisitionId = this.route.snapshot.paramMap.get('requisitionId') || '';
     this.requisitionsFacade.setSelectedRequisitionId(requisitionId);
 
     this.requisitionsFacade.loadRequisitionById(requisitionId);
 
-    this.requisitionsFacade.getRequisitionDetails$.pipe(takeUntil(this.unsubscribe$)).subscribe((requisition) => {
-      this.selectedRequisition = requisition;
+    this.requisitionItems$ = this.requisitionsFacade.getRequisitionItems$.pipe(
+      map((paginated: Paginated<RequisitionDetails>) => paginated.items)
+    );
 
-      if (this.selectedRequisition?.id) {
-        this.setBreadCrumbs();
+    combineLatest([
+      this.requisitionItems$.pipe(map(items => items.find(item => item.id === requisitionId))),
+      this.requisitionsFacade.getRequisitionDetails$
+    ])
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(([requisitionItem, requisitionDetails]) => {
+      if (requisitionItem) {
+        // Combine details with the found item
+        this.selectedRequisition = { ...requisitionItem, ...requisitionDetails };
       }
     });
 
-    this.requisitionsFacade.isRequisitionByIdLoaSuccess$
+    this.requisitionsFacade.isRequisitionByIdLoadSuccess$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(() => (this.showSpinner = false));
+      .subscribe(() => {
+        this.showSpinner = false;
+      });
 
     this.requisitionsFacade.isRequisitionByIdLoadFailure$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(() => (this.showSpinner = false));
+      .subscribe(() =>  {
+        this.showSpinner = false;
+        this.loadFailure = true;
+      });
   }
 
-  setBreadCrumbs() {
-    this.requisitionsFacade.addNewBreadcrumb({
-      id: 'requisition-details',
-      name: `${this.selectedRequisition?.requisitionName}`,
-    });
+  getFormattedRequisitionName(): string {
+    if (!this.selectedRequisition || !this.selectedRequisition.requisitionName) {
+      return '';
+    }
+
+    return this.selectedRequisition.requisitionName.replace(/,/g, '');
+  }
+
+  setImageLoadedState(id: string): void {
+    this.productImageLoadStateMap[id] = true;
+  }
+
+  reloadPage() {
+    window.location.reload();
   }
 
   ngOnDestroy() {
@@ -76,6 +85,4 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
     this.selectedRequisition = null;
     this.requisitionsFacade.resetRequisitionDetails();
   }
-
-  protected readonly RequisitionStatuses = RequisitionStatuses;
 }

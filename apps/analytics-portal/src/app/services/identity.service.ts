@@ -126,7 +126,7 @@ export class IdentityService {
 
   public async setUser(res: AuthExchangeResponseModel) {
     let personaOverride = '';
-    if(this.storageService.getRedirectUrl().indexOf('/contractor/') > 0){
+    if(this.storageService.getRedirectUrl().indexOf('/contractor/') >= 0){
       // treat all workcenter users as contractors
       personaOverride = CustomerRole.contractor;
     }
@@ -251,7 +251,7 @@ export class IdentityService {
   }
 
   public handleUserServiceError(): void {
-    if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+    if(this.storageService.getRedirectUrl().indexOf('/contractor/') >= 0){
       this.stateService.setHasValidToken(true);
       this.navigateToRedirectUrl();
     }

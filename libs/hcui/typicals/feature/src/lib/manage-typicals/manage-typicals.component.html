@@ -84,6 +84,7 @@
         id="btnCreateTypicals"
         form="manageTypicalsForm"
         type="submit"
+        [attr.data-product-id]="isEditTypicals ? 'editTypicalsButton' : 'createTypicalsButton'"
         [disabled]="isDisabledSaveButton"
       >
         {{ isEditTypicals ? t('typicals.manageTypicals.save') : t('typicals.manageTypicals.create') }}

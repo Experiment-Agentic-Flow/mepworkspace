@@ -1,4 +1,3 @@
-export * from './lib/application-services/state.service';
 export * from './lib/components/manage-estimate/manage-estimate.component';
 export * from './lib/containers/all-estimates/all-estimates.component';
 export * from './lib/containers/estimates/estimates.component';

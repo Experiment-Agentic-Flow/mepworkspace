@@ -1,5 +1,5 @@
-import { Component, Output, EventEmitter, OnInit, Input } from '@angular/core';
-import { AltchaStatusConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-product-popup-actions',
@@ -7,33 +7,36 @@ import { AltchaStatusConfig } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './product-popup-actions.component.scss',
   standalone: false,
 })
-export class ProductPopupActionsComponent implements OnInit {
+export class ProductPopupActionsComponent {
   @Input() hasExtendedAccess: boolean;
-  @Input() downloading: boolean;
-  @Input() isAltchaStatusVisible: boolean;
-  @Output() add: EventEmitter<void> = new EventEmitter<void>();
-  @Output() download: EventEmitter<void> = new EventEmitter<void>();
+  @Input() isDownloading: boolean;
+  @Input() downloadProgressPercent: number;
+  @Input() isDownloadingSingleFile: boolean;
+  @Output() add = new EventEmitter<DownloadOptions>();
+  @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId?: number }>();
 
-  icon: string;
+  isAddDownloadsExpanded: boolean = false;
+  isDownloadExpanded: boolean = false;
 
-  altchaStatusConfig: AltchaStatusConfig = {
-    top: '-50px',
-    left: '0',
-    width: '150px',
-    arrowPosition: 'bottom'
-  };
-
-  ngOnInit(): void {
-    this.icon = this.hasExtendedAccess
-      ? '/assets/images/icons/list-alt-add-24.svg'
-      : '/assets/images/icons/icon-need-sing-in.svg';
+  addToDownloadList(event: DownloadOptions): void {
+    this.isAddDownloadsExpanded = false;
+    this.add.emit(event);
   }
 
-  addToDownloadList(): void {
-    this.add.emit();
+  downloadFiles(event: DownloadOptions): void {
+    this.isDownloadExpanded = false;
+    this.download.emit({ downloadOptions: event, fileId: null });
   }
 
-  downloadFiles(): void {
-    this.download.emit();
+  get downloadStatusMessage(): string {
+    if (this.isDownloadingSingleFile) {
+      return 'Downloading File...';
+    }
+
+    if (this.downloadProgressPercent > 0) {
+      return `Downloading Files... (${this.downloadProgressPercent.toFixed(2)}%)`;
+    }
+
+    return 'Downloading Files...';
   }
 }

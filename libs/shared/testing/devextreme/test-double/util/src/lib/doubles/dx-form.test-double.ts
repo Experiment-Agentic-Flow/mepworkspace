@@ -18,13 +18,19 @@ export class DxFormTestDoubleComponent {
   };
 }
 
-@Component({ selector: 'dxo-label', template: '' })
+@Component({
+    selector: 'dxo-label', template: '',
+    standalone: false
+})
 export class DxoLabelTestDoubleComponent {
   @Input() visible;
   @Input() text;
 }
 
-@Component({ selector: 'dxi-item', template: '<ng-content></ng-content>' })
+@Component({
+    selector: 'dxi-item', template: '<ng-content></ng-content>',
+    standalone: false
+})
 export class DxiItemTestDoubleComponent {
   @Input() visible;
   @Input() label;

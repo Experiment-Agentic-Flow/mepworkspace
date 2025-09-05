@@ -38,11 +38,11 @@
   }
 
   .showPanel {
-    visibility:visible;
+    visibility: visible;
   }
   .hidePanel {
-    visibility:hidden;
-    display: none;   
+    visibility: hidden;
+    display: none;
   }
 
   .add-models-label-shared {
@@ -72,10 +72,10 @@
     padding-left: 3px;
     padding-right: 3px;
     padding-top: 4.5px;
-  
+
     .colored-chip {
       padding-bottom: 1px;
-  
+
       .clear-chip-btn {
         margin: auto;
       }
@@ -85,13 +85,13 @@
   .template-container {
     padding: 20px 20px 0 20px;
   }
-  .template-label{
+  .template-label {
     font-family: $sans-serif;
     font-weight: $font-weight-bold;
     font-size: $font-size-small;
     line-height: 18px;
     letter-spacing: 0.15px;
-    color:  $col_gray_8;
+    color: $col_gray_8;
     margin: 0;
   }
 
@@ -102,7 +102,7 @@
     padding-left: 3px;
   }
 
-  .add-model-templates-count{
+  .add-model-templates-count {
     font-size: $font-size-regular;
     font-weight: $font-weight-regular;
   }
@@ -175,3 +175,60 @@
   margin: 0;
 }
 
+.model-selection-container {
+  display: flex;
+  width: 100%;
+  min-height: 500px;
+  position: relative;
+
+  .model-browser-container {
+    background: white;
+    border-radius: 4px;
+    width: auto; // Let content determine width
+    flex: 1; // Take remaining space
+  }
+  .item-types-selection-container {
+    background: white;
+    border-radius: 4px;
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+    flex-shrink: 0;
+    
+    &:not(:empty) {
+      width: 164px !important;
+      min-width: 164px !important;
+      max-width: 164px !important;
+      flex: 0 0 164px !important;
+      opacity: 1;
+    }
+  }
+  &.model-selected {
+    .model-browser-container {
+      width: 830px !important;
+      min-width: 830px !important;
+      max-width: 830px !important;
+      flex: 0 0 830px !important;
+
+      ::ng-deep {
+        #files-table {
+          .active-file {
+            .activeFileName {
+              max-width: 400px !important;  
+            }
+          }
+          
+        }
+      }
+    }
+  }
+}
+
+.continue-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-02;
+    margin-top: $spacing-03;
+    margin-right: 20px;
+  }

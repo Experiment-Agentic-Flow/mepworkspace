@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakremoveComponent } from './breakremove.component';
 import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';

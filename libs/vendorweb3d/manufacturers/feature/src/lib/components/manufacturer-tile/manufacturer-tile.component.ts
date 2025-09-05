@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
@@ -8,8 +9,7 @@ import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/
   standalone: false
 })
 export class ManufacturerTileComponent {
-  @Input() name: string;
-  @Input() logo: string;
+  @Input() manufacturer: Manufacturer;
   @Input() redirectLink: string;
 
   isLogoLoaded = false;

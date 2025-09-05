@@ -20,6 +20,7 @@ import {
   CostCenterService,
   CostLibrariesFacade,
   AssemblyDto,
+  CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
@@ -32,8 +33,8 @@ import {
   Cost as CostVM,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   WbsType, 
   WbsItem,
@@ -41,11 +42,13 @@ import {
   WbsHierarchy, 
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { FieldPath, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, JsonPatch, DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow, ItemsOrAssembliesRadio } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -64,13 +67,13 @@ import {
   ImportOptions,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ElementRef } from '@angular/core';
@@ -78,11 +81,11 @@ import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
-import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
-import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
-import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
+import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
+import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
@@ -215,12 +218,8 @@ describe(CostLibraryComponent.name, () => {
   unit.id = '1';
   unit.name = 'Labor';
   units.push(unit);
-
   beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
-      getCostLibraryItems(id: string) {
-        return of([]);
-      },
       getCostLibraryAssemblies(id: string) {
         return of({});
       },
@@ -244,6 +243,12 @@ describe(CostLibraryComponent.name, () => {
       },
 
       mergeCostLibrary(sourceId: string, destinationId: string) {
+        return of([]);
+      },
+    };
+
+    const costLibraryItemServiceStub = <any>{
+      getItemsByLibraryId(id: string) {
         return of([]);
       },
     };
@@ -364,8 +369,9 @@ describe(CostLibraryComponent.name, () => {
           useValue: {
             wbsURI: 'http://localhost:60888/workbreakdowns',
           },
-        },
+        },        
         { provide: CostLibraryService, useFactory: () => costLibrariesServiceStub },
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CostCenterService, useFactory: () => costCenterServiceStub },
         WbsLoadSaveServiceStub.provide(),
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
@@ -439,10 +445,11 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     libraryDto.items = [];
-    libraryDto.items.push(itemDto);
-
-    const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
+    libraryDto.items.push(itemDto);    const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
       of(libraryDto) as any
+    );
+    const itemsSpy = spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').and.returnValue(
+      of([]) as any
     );
     const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
       of(systemCostTypes) as any
@@ -454,13 +461,13 @@ describe(CostLibraryComponent.name, () => {
     const spyOnFormulasReset = spyOn(component.formulaRepository, 'reset');
 
     component.ngOnInit();
-
     expect(spyOnUnitsReset).toHaveBeenCalled();
     expect(spyOnFormulasReset).toHaveBeenCalled();
     expect(frSpy).toHaveBeenCalled();
     expect(urSpy).toHaveBeenCalled();
     expect(asmSpy).toHaveBeenCalled();
     expect(ctSvcSpy).toHaveBeenCalled();
+    expect(itemsSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
     expect(component.selectedChipWbsHierarchies).toBeDefined();
     // This will cause: Statements   : Unknown% ( 0/0 )
@@ -495,14 +502,14 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
     // Must have buttons
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       'add-item',
       'import',
       'panelWbsTypes',
-    ]);
+    ])).toEqual([]);
 
     // Can't have cost center panel for library w/o pricing
-    helper.cantHaveIds([ccpId]);
+    expect(helper.cantHaveIds([ccpId])).toEqual([]);
   });
 
   it('should have panel with cost centers', () => {
@@ -513,7 +520,7 @@ describe(CostLibraryComponent.name, () => {
     ccpId = 'panelCostCenters';
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ccpId, `${ccpId}Error`]);
+    expect(helper.mustHaveIds([ccpId, `${ccpId}Error`])).toEqual([]);
 
     // TODO: FIX! onAddingCostCenter seems to have changed.
     // component.onAddingCostCenter();
@@ -1178,7 +1185,7 @@ describe(CostLibraryComponent.name, () => {
     component.validateCostCenterInputBlur();
   });
 
-  it('Should toggle Filter', () => {
+    it('Should toggle Filter', () => {
     const showFilter = component.showFilter;
     component.toggleFilter();
     expect(showFilter === component.showFilter).toBeFalsy();
@@ -1424,7 +1431,7 @@ describe(CostLibraryComponent.name, () => {
   it('should onItemExpandCollapseChanged', () => {
     let ex = new Expanded();
     component.expandedRow  = undefined;
-    component.onItemExpandCollapseChanged(ex);
+    component.onItemClicked(ex);
     expect(component.expandedRow).toBe(ex);
   });
 
@@ -1644,5 +1651,82 @@ describe(CostLibraryComponent.name, () => {
     expect(spy).toHaveBeenCalled();
     expect(loadImportFieldsSpy).toHaveBeenCalled();
     expect(component.costLibraryItemsImportOptions.mappedItems.length).toBe(0);
+  });
+
+  it('should categorize estimate item fields for cost library import', () => {
+    const costTypeLabor = new CostTypeVM();
+    costTypeLabor.id = '1';
+    costTypeLabor.code = '01:001';
+    costTypeLabor.name = 'Labor';
+    costTypeLabor.iconName = 'labor';
+    costTypeLabor.costCategory = CostCategory.Labor;
+
+    const costTypeMaterial = new CostTypeVM();
+    costTypeMaterial.id = '2';
+    costTypeMaterial.code = '01:002';
+    costTypeMaterial.name = 'Material';
+    costTypeMaterial.iconName = 'material';
+    costTypeMaterial.costCategory = CostCategory.Material;
+    
+    const costTypeEquipment = new CostTypeVM();
+    costTypeEquipment.id = '3';
+    costTypeEquipment.code = '01:003';
+    costTypeEquipment.name = 'Equipment';
+    costTypeEquipment.iconName = 'equipment';
+    costTypeEquipment.costCategory = CostCategory.Equipment;
+    
+    const costTypeOther = new CostTypeVM();
+    costTypeOther.id = '4';
+    costTypeOther.code = '01:004';
+    costTypeOther.name = 'Other';
+    costTypeOther.iconName = 'other';
+
+    const costTypes = [costTypeLabor, costTypeMaterial, costTypeEquipment, costTypeOther];
+
+    const wbsType = new WbsType();
+    wbsType.id = '1';
+    wbsType.code = 'code1';
+    wbsType.name = 'WBS Type 1';
+
+    const wbsTypes = [wbsType];
+    
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = '1';
+    wbsHierarchy.name = 'WBS Hierarchy 1';
+    wbsHierarchy.wbsTypes = wbsTypes;
+    wbsType.wbsHierarchy = wbsHierarchy;
+
+    const wbsCategoryLabel = 'WBS Categories';
+
+    const fields = [
+      { fieldName: 'code', fieldDisplayName: 'Code' },
+      { fieldName: 'description', fieldDisplayName: 'Description' },
+      { fieldName: 'costItemsByCode.01:001.unitCost', fieldDisplayName: 'Unit Cost Labor' },
+      { fieldName: 'costItemsByCode.01:002.unitCost', fieldDisplayName: 'Unit Cost Material' },
+      { fieldName: 'costItemsByCode.01:003.unitCost', fieldDisplayName: 'Unit Cost Equipment' },
+      { fieldName: 'costItemsByCode.01:004.unitCost', fieldDisplayName: 'Unit Cost Other' },
+      { fieldName: 'wbsItemsByCode.code1.code', fieldDisplayName: 'Code' },
+      { fieldName: 'wbsItemsByCode.code1.name', fieldDisplayName: 'Name' },
+      { fieldName: 'id', fieldDisplayName: 'ID' },
+    ] as FieldInfo[];
+
+    const result = component.categorizeEstimateItemFieldsForCostLibraryImport(
+      fields, costTypes, wbsTypes, wbsCategoryLabel
+    );
+
+    expect(result.length).toBe(6);
+    expect(result[0].categoryName).toBe('');
+    expect(result[0].members.length).toBe(2);
+    expect(result[1].categoryName).toBe('Labor');
+    expect(result[1].iconName).toBe('ticons ticons-labor');
+    expect(result[2].categoryName).toBe('Material');
+    expect(result[2].iconName).toBe('ticons ticons-material');
+    expect(result[3].categoryName).toBe('Equipment');
+    expect(result[3].iconName).toBe('ticons ticons-equipment');
+    expect(result[4].categoryName).toBe('Other');
+    expect(result[4].iconName).toBe('ticons ticons-other');
+    expect(result[5].categoryName).toBe(wbsCategoryLabel);
+    expect(result[5].iconName).toBe('ticons ticons-wbs_type');
+    expect(result[5].members.length).toBe(2);
   });
 });

@@ -5,7 +5,7 @@ import { CableDataAccessConfig } from "../config/cable.config";
 import { CableEntity, ViewCable, EuroClass, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest,
     CiCalculationRequest, CaCalculationRequest} from "../+state/cable.models";
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 const CABLE_ENDPOINT = 'cable';
 const CALC_ENDPOINT = "calculation"

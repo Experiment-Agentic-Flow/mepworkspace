@@ -4,7 +4,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DialogRef } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 

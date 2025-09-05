@@ -389,6 +389,27 @@ describe('DiscoverySearchAdapter', () => {
         ]);
       });
 
+      it('should search with the provided topaz value that already contains escaped character for double quotes', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const searchSpy = jest.spyOn(searchService, 'search').mockReturnValue(of({ items: [] } as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: '',
+            filters: [{ filterKey: 'componentName', filterValue: ['12\" H x 36\" W'] }],
+          })
+          .subscribe();
+
+        expect(searchSpy).toHaveBeenCalledWith(
+          1,
+          100,
+          expect.objectContaining({ filters: [{ property: 'componentName', values: ['12\" H x 36\" W'] }] })
+        );
+      });
+
       it('should return empty result set when search return null value', () => {
         const resultFilters = [
           { filterKey: 'manufacturerName', filterItems: ['manufacturer1', 'manufacturer2'] },
@@ -925,7 +946,7 @@ describe('DiscoverySearchAdapter', () => {
     describe('loadFilterCategories', () => {
       [
         { key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
-        { key: ProductClassification.componentGroup, heading: 'Component Group' },
+        { key: ProductClassification.componentGroup, heading: 'Item Categories' },
       ].forEach((testCase) => {
         it(`should provide the top level category: ${testCase.key}`, () => {
           const subject = TestBed.inject(DiscoverySearchAdapter);

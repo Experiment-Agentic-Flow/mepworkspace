@@ -22,8 +22,19 @@
       "total": "Total",
       "supplier": "Fournisseur"
     },
+    "validation": {
+      "descriptionRequired": "Une description doit être saisie",
+      "costRequired": "Le coût doit être saisi",
+      "costInvalid": "Le coût doit être un montant positif",
+      "costAdjAmountInvalid": "Le montant ajusté des coûts doit être un montant positif",
+      "costAdjPercentInvalid": "Le pourcentage d'ajustement des coûts doit être un montant positif",
+      "taxInvalid": "Le pourcentage de taxe doit être un montant positif",
+      "overheadInvalid": "Le pourcentage de frais généraux doit être un montant positif",
+      "markupInvalid": "Le pourcentage de marge doit être un montant positif"
+    },
     "noQuotesPlaceholderTitle": "Pas de devis",
     "noQuotesPlaceholderMessage": "Cliquez sur « Ajouter un devis » pour ajouter un nouveau devis.",
-    "addQuote": "Ajouter un devis"
+    "addQuote": "Ajouter un devis",
+    "quoteGridTotal": "Totale"
   }
 }

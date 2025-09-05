@@ -1,18 +1,15 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, inject } from '@angular/core';
+import { EnvironmentProviders, NgModule, Provider, computed, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
-import {
-  StateService as EstimatesStateServiceInterface,
-  HcuiEstimatesFeatureModule,
-} from '@hcworkspace/hcui/estimates/feature';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
@@ -64,7 +61,6 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   StateService as DistributorManagementFeatureStateServiceInterface,
   SharedContentDistributorManagementFeatureModule,
@@ -116,17 +112,16 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
-import {
-  DrawingsNavigationService,
-  StateService as SharedDrawingsStateServiceInterface,
-} from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
+
+import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
-import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -164,24 +159,26 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { StateService as EstimateTakeoffDataAccessStateServiceInterface } from '@hcworkspace/takeoff/estimate/data-access';
-import {
-  StateService as EstimateTakeoffStateServiceInterface,
-  HcuiTakeoffEstimateFeatureModule,
-} from '@hcworkspace/takeoff/estimate/feature';
+import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 
+import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
+import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
+import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { StoreModule } from '@ngrx/store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { Action, Store, StoreModule } from '@ngrx/store';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -200,7 +197,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -218,9 +214,6 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
-import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
-import { EstimatesStateService } from './module-services/estimates-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
@@ -238,13 +231,10 @@ import { ProjectsFeatureStateService } from './module-services/projects-state.se
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
-import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
-import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
@@ -265,189 +255,240 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 
+const providers: EnvironmentProviders | Provider = [
+  {
+    provide: ENVIRONMENT_TYPE,
+    useFactory: () => env.environment.type,
+  },
+  {
+    provide: ENVIRONMENT_REGION,
+    useFactory: () => env.environment.region,
+  },
+  {
+    provide: TERMS_CONFIG_COMMON_TAG,
+    useFactory: () => env.environment.termsCommonTag,
+  },
+  {
+    provide: LOGGER_CONFIG,
+    useFactory: () => ({
+      error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+        try {
+          if (err instanceof Error) {
+            err.name = message;
+          } else if (err) {
+            err = new Error(JSON.stringify(err));
+            err.name = message;
+          } else {
+            err = new Error(message);
+          }
+
+          console.error(message, err, extra);
+
+          LogRocket.captureException(err, { extra });
+        } catch (e) {
+          console.error(e);
+        }
+      },
+    }),
+  },
+  { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
+  { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
+  { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
+  { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
+  { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
+  { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
+  { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
+  { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
+  { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+  { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+  { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
+  { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
+  { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+  { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+  { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
+  { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
+  { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+  { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
+  {
+    provide: DrawingsNavigationService,
+    useExisting: NavigationService,
+  },
+  provideTransloco({
+    config: getTranslocoConfig(),
+    loader: TranslocoHttpLoader,
+  }),
+  provideTranslocoLocale(),
+  {
+    provide: HTTP_INTERCEPTORS,
+    useClass: HttpInterceptService,
+    multi: true,
+  },
+  provideIndustriesConfig(() => {
+    return {
+      industries: [Industry.Electrical, Industry.Mechanical],
+    };
+  }),
+  provideSharedGraphicalTakeoffConfig(() => {
+    const featureFlagsApi = inject(FeatureFlagsApi);
+    const licenseApi = inject(LicenseApi);
+
+    const disableAiFeatures = computed(() =>
+      ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
+        licenseApi.productSku()
+      )
+    );
+
+    return {
+      feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
+      feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
+      feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
+      feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
+      feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
+      feature_ai_takeoff_all: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
+      ),
+      feature_ai_scales: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
+      ),
+      feature_ai_symbol_suggestion: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
+      ),
+    };
+  }),
+  {
+    provide: McaaFeatureStateServiceInterface,
+    useExisting: McaaFeatureStateService,
+  },
+  {
+    provide: WbsStateServiceInterface,
+    useExisting: WbsStateApiService,
+  },
+  {
+    provide: ProjectsDataAccessStateServiceInterface,
+    useExisting: ProjectsDataAccessStateService,
+  },
+  {
+    provide: ProjectsHcuiFeatureStateServiceInterface,
+    useExisting: ProjectsFeatureStateService,
+  },
+  {
+    provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
+    useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
+  },
+  {
+    provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+    useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
+  },
+  {
+    provide: SharedAutocountFeatureStateServiceInterface,
+    useExisting: SharedAutocountFeatureStateService,
+  },
+  {
+    provide: layersStateServiceInterface,
+    useExisting: LayersStateApiService,
+  },
+  {
+    provide: ProjectSharedFeatureStateServiceInterface,
+    useExisting: ProjectsSharedFeatureStateService,
+  },
+  {
+    provide: DistributorManagementFeatureStateServiceInterface,
+    useExisting: DistributorManagementFeatureStateService,
+  },
+  {
+    provide: ViewsDataAccessStateServiceInterface,
+    useExisting: ViewsDataAccessStateService,
+  },
+  {
+    provide: NAVIGATION_STATE_SERVICE,
+    useExisting: NavigationStateService,
+  },
+  {
+    provide: EstimatesConfig,
+    useValue: estimatesConfig,
+  },
+  {
+    provide: ProjectsConfig,
+    useValue: projectsConfig,
+  },
+  {
+    provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+    useValue: sharedEstimatingDrawingsConfig,
+  },
+  {
+    provide: MepEmailConfig,
+    useValue: mepEmailConfig,
+  },
+  { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+  OrchestrationFacade,
+  MenuConfigFactory,
+  { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
+  {
+    provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
+    useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+  },
+  {
+    provide: TakeoffOrchestratorDataAccessStateServiceInterface,
+    useExisting: TakeoffOrchestratorDataAccessStateService,
+  },
+  {
+    provide: TakeoffCustomItemsDataAccessStateServiceInterface,
+    useExisting: TakeoffCustomItemsDataAccessStateService,
+  },
+  { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
+  { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
+  { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
+  { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
+  {
+    provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
+    useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
+  },
+  { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+  provideDrawingsConfig(() => {
+    const store = inject(Store);
+
+    return {
+      get handleScaleChange() {
+        return (scale, drawingId, estimateId, multiplier) => {
+          store.dispatch(
+            handleScaleChangeRequested({
+              newScale: scale,
+              drawingId: drawingId,
+              estimateId: estimateId,
+              scaleMultiplier: multiplier,
+            })
+          );
+        };
+      },
+    };
+  }),
+];
+if (env.environment.type === 'dev') {
+  providers.push(
+    provideStoreDevtools({
+      stateSanitizer: stateSanitizer,
+      // actionSanitizer: Redacts NgRx actions for Store Devtools to avoid logging sensitive payloads
+      // Also prevents circular serialization issues by stripping payloads from NgRx actions
+      actionSanitizer: (action) => {
+        if (action.type.includes('ngrx')) {
+          return { type: action.type } as Action<string>;
+        }
+
+        return action;
+      },
+      maxAge: 50, // Retains last 50 states / actions
+      logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
+      autoPause: true, // Pauses recording actions and state changes when the extension window is not open
+      trace: false, //  If set to true, will include stack trace for every dispatched action, so you can see it in trace tab jumping directly to that part of code
+      traceLimit: 75, // maximum stack trace frames to be stored (in case trace option was provided as true)
+      connectInZone: true, // If set to true, the connection is established within the Angular zone
+    })
+  );
+}
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
-  providers: [
-    {
-      provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.type,
-    },
-    {
-      provide: ENVIRONMENT_REGION,
-      useFactory: () => env.environment.region,
-    },
-    {
-      provide: TERMS_CONFIG_COMMON_TAG,
-      useFactory: () => env.environment.termsCommonTag,
-    },
-    {
-      provide: LOGGER_CONFIG,
-      useFactory: () => ({
-        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
-          try {
-            if (err instanceof Error) {
-              err.name = message;
-            } else if (err) {
-              err = new Error(JSON.stringify(err));
-              err.name = message;
-            } else {
-              err = new Error(message);
-            }
-
-            console.error(message, err, extra);
-
-            LogRocket.captureException(err, { extra });
-          } catch (e) {
-            console.error(e);
-          }
-        },
-      }),
-    },
-    { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
-    { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
-    { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
-    { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
-    { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
-    { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
-    { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
-    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
-    { provide: EstimateTakeoffDataAccessStateServiceInterface, useExisting: EstimateTakeoffDataAccessStateService },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
-    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
-    { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
-    { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
-    { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
-    { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
-    { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
-    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
-    { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
-    {
-      provide: DrawingsNavigationService,
-      useExisting: NavigationService,
-    },
-    provideTransloco({
-      config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader,
-    }),
-    provideTranslocoLocale(),
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: HttpInterceptService,
-      multi: true,
-    },
-    provideSharedGraphicalTakeoffConfig(() => {
-      const featureFlagsApi = inject(FeatureFlagsApi);
-      return {
-        feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
-        feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
-        feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
-        feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
-      };
-    }),
-    {
-      provide: McaaFeatureStateServiceInterface,
-      useExisting: McaaFeatureStateService,
-    },
-    {
-      provide: WbsStateServiceInterface,
-      useExisting: WbsStateApiService,
-    },
-    {
-      provide: ProjectsDataAccessStateServiceInterface,
-      useExisting: ProjectsDataAccessStateService,
-    },
-    {
-      provide: ProjectsHcuiFeatureStateServiceInterface,
-      useExisting: ProjectsFeatureStateService,
-    },
-    {
-      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
-      useExisting: SharedCanvasFrameworkFeatureStateService,
-    },
-    {
-      provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
-      useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
-    },
-    {
-      provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
-      useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
-    },
-    {
-      provide: SharedAutocountFeatureStateServiceInterface,
-      useExisting: SharedAutocountFeatureStateService,
-    },
-    {
-      provide: layersStateServiceInterface,
-      useExisting: LayersStateApiService,
-    },
-    {
-      provide: ProjectSharedFeatureStateServiceInterface,
-      useExisting: ProjectsSharedFeatureStateService,
-    },
-    {
-      provide: DistributorManagementFeatureStateServiceInterface,
-      useExisting: DistributorManagementFeatureStateService,
-    },
-    {
-      provide: ViewsDataAccessStateServiceInterface,
-      useExisting: ViewsDataAccessStateService,
-    },
-    {
-      provide: NAVIGATION_STATE_SERVICE,
-      useExisting: NavigationStateService,
-    },
-    {
-      provide: EstimatesConfig,
-      useValue: estimatesConfig,
-    },
-    {
-      provide: ProjectsConfig,
-      useValue: projectsConfig,
-    },
-    {
-      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
-      useValue: sharedEstimatingDrawingsConfig,
-    },
-    {
-      provide: MepEmailConfig,
-      useValue: mepEmailConfig,
-    },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-    OrchestrationFacade,
-    MenuConfigFactory,
-    { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
-    {
-      provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
-      useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
-    },
-    {
-      provide: SharedGraphicalTakeoffMainFeatureStateServiceInterface,
-      useExisting: SharedEstimatingGraphicalTakeoffMainFeatureStateService,
-    },
-    {
-      provide: TakeoffOrchestratorDataAccessStateServiceInterface,
-      useExisting: TakeoffOrchestratorDataAccessStateService,
-    },
-    {
-      provide: TakeoffCustomItemsDataAccessStateServiceInterface,
-      useExisting: TakeoffCustomItemsDataAccessStateService,
-    },
-    { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
-    { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
-    { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
-    { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
-    {
-      provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
-      useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
-    },
-    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-  ],
+  providers: providers,
   imports: [
     AppEndpointModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
@@ -464,6 +505,7 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
     HcuiEstimatesFeatureModule,
     HcuiContentProvidersFeatureModule,
     SharedDrawingsDataAccessModule,
+    SharedGraphicalTakeoffSettingsDataAccessModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
@@ -486,13 +528,11 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       ProjectsEffects,
+      DrawingsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    !env.environment.production
-      ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer, connectInZone: true })
-      : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule,
@@ -522,7 +562,7 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedContentProviderTopazAssembliesDataAccessModule,
-    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
+    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
     MultiWindowModule.forRoot({
@@ -553,6 +593,7 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
     ReportsComponent,
     ManageTypicalsComponent,
     SharedEstimatingUserInterfaceDirectivesModule,
+    ConnectionInterruptedComponent,
   ],
   bootstrap: [AppComponent],
 })

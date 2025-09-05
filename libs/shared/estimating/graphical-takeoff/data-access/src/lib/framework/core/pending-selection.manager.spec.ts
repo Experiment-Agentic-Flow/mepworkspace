@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import PendingSelectionManager from './pending-selection.manager';
+import { PendingSelectionManager } from './pending-selection.manager';
 
 describe('PendingSelectionManager', () => {
   let pendingSelectionManager: PendingSelectionManager;

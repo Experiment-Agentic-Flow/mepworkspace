@@ -5,16 +5,15 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AiErrorIcon } from '@hcworkspace/shared/user-interface/icons';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../services/scale-detection.utils';
 
 @Component({
-  selector: 'mep-drawing-scale-select',
-  standalone: true,
-  imports: [CommonModule, DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective, AiErrorIcon],
-  templateUrl: './drawing-scale-select.component.html',
-  styleUrl: './drawing-scale-select.component.scss',
+    selector: 'mep-drawing-scale-select',
+    imports: [CommonModule, DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective, AiErrorIcon],
+    templateUrl: './drawing-scale-select.component.html',
+    styleUrl: './drawing-scale-select.component.scss'
 })
 export class DrawingScaleSelectComponent {
   readonly activeDrawing = input<Drawing>(undefined);

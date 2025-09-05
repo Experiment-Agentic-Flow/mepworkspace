@@ -3,7 +3,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { AllJobsPageConfig } from './all-jobs-page-config';
 

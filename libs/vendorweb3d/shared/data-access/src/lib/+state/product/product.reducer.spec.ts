@@ -17,6 +17,10 @@ describe('Product Reducer', () => {
           material: null,
           manufacturer: null,
           path: null,
+          downloadPath: {
+            advanced: null,
+            basic: null
+          },
           productLine: null,
         },
         loading: false
@@ -39,6 +43,10 @@ describe('Product Reducer', () => {
           material: null,
           manufacturer: null,
           path: null,
+          downloadPath: {
+            advanced: null,
+            basic: null,
+          },
           productLine: null,
         },
         loading: false,
@@ -57,6 +65,10 @@ describe('Product Reducer', () => {
           material: null,
           manufacturer: null,
           path: null,
+          downloadPath: {
+            advanced: null,
+            basic: null,
+          },
           productLine: null,
         },
       };

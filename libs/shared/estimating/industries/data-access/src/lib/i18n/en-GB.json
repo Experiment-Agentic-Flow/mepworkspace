@@ -1,0 +1,11 @@
+{
+  "industry": {
+    "electrical": "Electrical",
+    "mechanical": "Mechanical",
+    "hvac": "HVAC",
+    "ict": "ICT",
+    "sheetmetal": "Sheet Metal",
+    "specialtyconstruction": "Specialty Construction (Non-MEP)",
+    "generalconstruction": "General Construction"
+  }
+}

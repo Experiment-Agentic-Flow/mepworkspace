@@ -1,6 +1,6 @@
 import { OnChanges, TemplateRef, ViewChild } from '@angular/core';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';

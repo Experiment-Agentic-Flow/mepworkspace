@@ -8,7 +8,7 @@ import {
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { sortBy } from 'lodash';
 
@@ -225,11 +225,15 @@ export class LegendItemProcessor {
       switch (legendItem.type.key) {
         case 'pointGroup':
         default: {
-          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemCount`);
+          legendItem.type.value = this.translocoService.translate(
+            `sharedGraphicalTakeoffFeature.canvas.legend.itemCount`
+          );
           break;
         }
         case AnnotationGroupType.lengthTakeoff: {
-          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemLength`);
+          legendItem.type.value = this.translocoService.translate(
+            `sharedGraphicalTakeoffFeature.canvas.legend.itemLength`
+          );
           break;
         }
       }

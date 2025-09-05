@@ -6,7 +6,7 @@ import {
   NewSystemBreakdownViewModel,
   UpdatablePropertyNamesBreakdown,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, Subject } from 'rxjs';

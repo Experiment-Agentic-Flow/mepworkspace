@@ -4,7 +4,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { MockComponent } from 'ng-mocks';
 import { WbsSelectedTagsViewComponent } from './wbs-selected-tags-view.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('WbsSelectedTagsViewComponent', () => {
   let component: WbsSelectedTagsViewComponent;

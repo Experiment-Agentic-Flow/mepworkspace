@@ -10,8 +10,8 @@ import {
   AnnotationGroupUser,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';

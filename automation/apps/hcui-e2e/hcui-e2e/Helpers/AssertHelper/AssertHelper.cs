@@ -2,12 +2,14 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.FavoritesLists;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using MEP.automation.settings.Pages;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -21,26 +23,31 @@ namespace hcui_e2e.Helpers.AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
+    private DrawingsPage _drawingsPage;
     private EstimatesPage _estimatesPage;
     private int[] xyCoords = { 0, 0, 348, 0 };
     private ItemsPage _itemsPage;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
     private ProjectHelper _projectHelper;
+    private SettingsStylesPage _settingsStylesPage;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
     private int index = 0;
+    private int indexFullscreenAndSplitWindows = 2;
     private AddItemsToFavoritesListsPage _addItemsToFavoritesListsPage;
 
-    public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, DrawingsPage drawingsPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, SettingsStylesPage settingsStylesPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _addItemsToFavoritesListsPage = addItemsToFavoritesListsPage;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
+      _drawingsPage = drawingsPage;
       _estimatesPage = estimatesPage;
       _itemsPage = ItemsPage;
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
+      _settingsStylesPage = settingsStylesPage;
       _spinner = spinner;
       _summaryPage = summaryPage;
     }
@@ -60,7 +67,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       int lineItemRowIndex,
       bool companyWBS = false,
       string wbsTag = "WBS",
-      bool scrollRequired = true, bool typicalGraphical = false, bool necessaryToMultiDuplicate = false)
+      bool scrollRequired = true,
+      bool typicalGraphical = false,
+      bool necessaryToMultiDuplicate = false,
+      bool scrollFullscreenAndSplitWindows = false,
+      bool necessaryToScrollRight = false)
     {
       var assertionFailures = new List<string>();
 
@@ -93,19 +104,14 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       if (scrollRequired)
       {
-        if (lineItemRowIndex == 0)
-        {
-          _auditTrailPage.ClickScrollBar(lineItemRowIndex);
-          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
-        }
-        else
-        {
-          if (lineItemRowIndex != 0 && estimateLineItemData.Drawing == "No drawing")
-          {
-            _auditTrailPage.ClickScrollBar(index);
-            _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
-          }
-        }
+        _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+
+      if (scrollFullscreenAndSplitWindows)
+      {
+        _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
 
       if (estimateLineItemData.MeasureType == "Count Based")
@@ -157,6 +163,11 @@ namespace hcui_e2e.Helpers.AssertHelper
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
       if (necessaryToMultiDuplicate)
+      {
+        _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
+      if (scrollFullscreenAndSplitWindows && necessaryToScrollRight)
       {
         _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
@@ -250,6 +261,22 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
       }
+    }
+
+    public void AssertNumberOfDrawings(string expectedNumberOfDrawings)
+    {
+      Assert.Equal(expectedNumberOfDrawings, _drawingsPage.ReturnTextforNumberOfDrawings());
+    }
+
+    public void AssertNewStyleData()
+    {
+      Assert.Equal("_LCN AUTO STYLE", _settingsStylesPage.ReturnTextStyleName(0));
+      Assert.Equal("Cross", _settingsStylesPage.ReturnTextPointStyle());
+      Assert.Equal("Dashed", _settingsStylesPage.ReturnTextLineStyle(0));
+      Assert.Equal("5", _settingsStylesPage.ReturnTextPointSize(0));
+      Assert.Equal("10", _settingsStylesPage.ReturnTextStrokeWidth(0));
+      Assert.Equal("5", _settingsStylesPage.ReturnStyleHighlighterWidth(0));
+      Assert.Equal("LCN", _settingsStylesPage.ReturnTextPointTextField());
     }
 
     public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
@@ -357,13 +384,12 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
     }
 
-    public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex)
+    public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex, bool necessaryOnlyGraphical = false)
     {
-      WaitForWhiteAndTinySpinners();
+      if (necessaryOnlyGraphical)
+        _contentSearchPage.ClickAuditTrailLink();
 
-      _contentSearchPage.ClickAuditTrailLink();
-
-      WaitForWhiteAndTinySpinners();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
       AssertHelper_AuditTrailGrid(regionIndustry, estimateLineItemData, lineItemRowIndex);
 
@@ -667,7 +693,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(userValueData.TotalLabor, _summaryPage.ReturnTotalLaborInFooter());
     }
 
-    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false)
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false, bool scrollRequired = false, bool scrollFullscreenAndSplitWindows = false)
     {
       if (graphicalTakeOff)
       {
@@ -678,10 +704,24 @@ namespace hcui_e2e.Helpers.AssertHelper
         _navigationMenuPage.ClickTakeoffLink();
       }
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
-      if (validateTwoLines)
+
+      if (scrollFullscreenAndSplitWindows)
       {
-        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0, companyWBS: false,
+                           wbsTag: "", scrollRequired: false, scrollFullscreenAndSplitWindows: true);
+        if (validateTwoLines)
+        {
+          AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1, companyWBS: false,
+                             wbsTag: "", scrollRequired: false, scrollFullscreenAndSplitWindows: true);
+        }
+      }
+      else
+      {
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
+        if (validateTwoLines)
+        {
+          AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+        }
       }
     }
   }

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { HvacTakeoffDimensionsRowComponent } from './hvac-takeoff-dimensions-row.component';

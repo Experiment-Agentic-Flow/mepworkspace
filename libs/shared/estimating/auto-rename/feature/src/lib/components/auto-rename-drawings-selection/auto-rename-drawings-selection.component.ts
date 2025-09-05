@@ -24,7 +24,7 @@ export class AutoRenameDrawingsSelectionComponent {
     this.drawingImages$ = combineLatest([
       this.drawingsApi.allActiveDrawings$.pipe(
         map((drawings) =>
-          drawings.filter(drawing => !!drawing.pngPath).map((drawing) => ({ id: drawing.id, name: drawing.name, imageUrl: drawing.pngPath } as DrawingImage))
+          drawings.filter(drawing => !!drawing.pngPath).map((drawing) => ({ id: drawing.id, name: drawing.name, imageUrl: drawing.pngPath, numberText: drawing.numberText } as DrawingImage))
         )
       ),
       this.autoRenameDrawingsSelectionFacade.activeDrawingImage$,

@@ -32,10 +32,6 @@ export class CostLibraryService extends CrudService {
     return this.get<CostLibraryDto[]>();
   }
 
-  getCostLibraryItems(id: string): Observable<ItemDto[]> {
-    return this.getRequest<ItemDto[]>(`${id}/items`);
-  }
-
   getCostLibraryAssemblies(id: string): Observable<AssemblyDto[]> {
     return this.getRequest<AssemblyDto[]>(`${id}/assemblies`);
   }

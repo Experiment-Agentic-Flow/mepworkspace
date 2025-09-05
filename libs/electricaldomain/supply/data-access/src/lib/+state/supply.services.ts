@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { throwErrorObservableWithAlertMessage } from "libs/electricaldomain/common/data-access/src/lib/common.functions";
 import { ApplyResponse, ElectricalConnectionType, FaultLevels, FaultLevelsResponse, OptionsWrapper, Phase, TnEarthingSettings, TnEarthingSettingsOptions, TnFaultLevelRequest } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { Observable } from "rxjs";

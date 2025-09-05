@@ -5,7 +5,7 @@ import { PricingStatusComponent } from './pricing-status.component';
 import { PricingStatusService } from '../../services/pricing-status.service';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 

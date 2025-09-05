@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
 import { BsComponentModalComponent, DropdownItem } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FieldPath, FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ContentTreeItem } from "@hcworkspace/ecui/shared/components";

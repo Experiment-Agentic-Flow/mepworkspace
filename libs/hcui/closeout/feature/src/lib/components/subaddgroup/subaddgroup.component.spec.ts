@@ -2,13 +2,13 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubaddgroupComponent } from './subaddgroup.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { NEVER, of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 

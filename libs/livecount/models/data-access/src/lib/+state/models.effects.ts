@@ -54,9 +54,10 @@ export class ModelsEffects {
       ofType(ModelsActions.addModel),
       concatMap((_action) => {
         const model = _action.model;
-        return this.modelsService.addModelAndTakeoffItems(model).pipe(
-          map((isSuccess) => {
-            return ModelsActions.addModelSuccess({ isSuccess, model: model });
+        return this.modelsService.addModel(model).pipe(
+          map((addModelResponse) => {
+            const isSuccess = addModelResponse != null;
+            return ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
           }),
           catchError((error) => {
             return of(ModelsActions.addModelError(error));
@@ -66,56 +67,23 @@ export class ModelsEffects {
     )
   );
 
-  updateModel$ = createEffect(() =>
+  updateModels$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.updateModel),
+      ofType(ModelsActions.updateModels),
       concatMap((_action) => {
-        return this.modelsService.updateModel(_action.update3DModelRequest).pipe(
+        return this.modelsService.updateModels(_action.update3DModelsRequest).pipe(
           map((isSuccess) => {
             if (isSuccess) {
-              return ModelsActions.updateModelSuccess({ update3DModelRequest: _action.update3DModelRequest });
+              return ModelsActions.updateModelsSuccess({ update3DModelsRequest: _action.update3DModelsRequest });
             }
           }),
           catchError((error) => {
-            return of(ModelsActions.updateModelError(error));
+            return of(ModelsActions.updateModelsError(error));
           })
         );
       })
     )
   );
-
-  loadModelProperties$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.loadModelProperties),
-      switchMap((_action) => {
-        return this.modelProperties(_action.modelId).pipe(
-          map((properties) => {
-            return ModelsActions.modelPropertiesLoaded({ properties });
-          })
-        );
-      })
-    )
-  );
-
-  private modelProperties(modelId: string): Observable<PropertyInfo[]> {
-    return this.modelsService.loadModelProperties(modelId).pipe(
-      map((psetDefinition) => {
-        const properties = new Map<string, PropertyInfo>();
-        psetDefinition.items.forEach((pset) => {
-          pset.props.forEach((prop) => {
-            let property: PropertyInfo = {
-              id: `${prop.name},${pset.name}`,
-              name: prop.name,
-              setName: pset.name,
-              type: prop.type
-            };
-            properties.set(property.id, property);
-          });
-        });
-        return Array.from(properties.values());
-      })
-    );
-  }
 
   private readonly templateGroupKey$: Observable<string> = this.licenseApi.licenseAccountId$.pipe(
     filter((customerId) => Boolean(customerId)),
@@ -161,13 +129,15 @@ export class ModelsEffects {
       withLatestFrom(this.templateGroupKey$),
       concatMap(([action, groupKey]) => {
         const templateValue = mapTemplateToSettingsGroup(action.template).value;
-        
+
         return this.applicationSettingsGroupService
           .updateApplicationSettingById(groupKey, action.template.id, 'Value', templateValue)
           .pipe(
-            map((response) => ModelsActions.updateTemplateSuccess({ 
-              template: mapSettingsGroupToTemplate(response) 
-            })),
+            map((response) =>
+              ModelsActions.updateTemplateSuccess({
+                template: mapSettingsGroupToTemplate(response),
+              })
+            ),
             catchError(() => of(ModelsActions.updateTemplateFailure({ template: action.template })))
           );
       })

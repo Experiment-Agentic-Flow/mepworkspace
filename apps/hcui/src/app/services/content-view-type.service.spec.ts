@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EMPTY, of } from 'rxjs';
@@ -46,7 +46,7 @@ describe('ContentViewTypeService', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     featureFlagsApi.isUkLicenseFlag$ = of(false);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Mechanical);
+    estimatesFacade.selectedEstimateIndustry$ = of(Industry.Mechanical);
 
     const subject = TestBed.inject(ContentViewTypeService);
     const emits = [];
@@ -58,7 +58,7 @@ describe('ContentViewTypeService', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     featureFlagsApi.isUkLicenseFlag$ = of(false);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);
+    estimatesFacade.selectedEstimateIndustry$ = of(Industry.Electrical);
 
     const subject = TestBed.inject(ContentViewTypeService);
     const emits = [];

@@ -9,9 +9,8 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
 import { of, throwError } from 'rxjs';
+import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 
@@ -106,12 +105,3 @@ describe('AssemblyFormulaRepository', () => {
     expect(repository.repositoryCount).toBe(0);
   });
 });
-
-export class AssemblyFormulaRepositoryStub {
-  static provide() { return { provide: AssemblyFormulaRepository, useFactory: () => new AssemblyFormulaRepositoryStub() } }
-
-  getFormulas() { return of([]) }
-  getAssemblyFormulaById() { return of(undefined) }
-  getAssemblyMemberFormulaById() { return of(undefined) }
-  reset() {}
-}

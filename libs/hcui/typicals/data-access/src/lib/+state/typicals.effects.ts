@@ -1,20 +1,29 @@
-import { Injectable } from '@angular/core';
-import * as TypicalsActions from './typicals.actions';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { TypicalsService } from '../services/typicals.service';
-import { TranslocoService } from '@ngneat/transloco';
+import { Injectable, Signal } from '@angular/core';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AnnotationEvents, AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { TranslocoService } from '@jsverse/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../typicals-flags';
+import { TypicalsService } from '../services/typicals.service';
+import * as TypicalsActions from './typicals.actions';
 
 @Injectable()
 export class TypicalsEffects {
+  isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
+  );
+
   constructor(
     private actions$: Actions<TypicalsActions.TypicalsActionsUnion>,
     private typicalsService: TypicalsService,
     private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   createTypical$ = createEffect(() =>
@@ -44,7 +53,8 @@ export class TypicalsEffects {
         ofType(
           TypicalsActions.createTypicalSuccess,
           TypicalsActions.editTypicalSuccess,
-          TypicalsActions.addItemsToTypicalSuccess
+          TypicalsActions.addItemsToTypicalSuccess,
+          TakeoffOrchestratorEvents.editTypicalSuccess
         ),
         map(() => this.toastService.success(this.translocoService.translate('typicals.savedTypicalSuccess')))
       ),
@@ -64,25 +74,39 @@ export class TypicalsEffects {
     this.actions$.pipe(
       ofType(TypicalsActions.editTypical),
       switchMap((action) => {
-        return this.typicalsService.editTypical(action.typicalData).pipe(
-          map((result) => {
-            if (result) {
-              if (action.deletedLineItemIdsWithLinkedAnnotations.length > 0) {
-                return AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(
-                  action.deletedLineItemIdsWithLinkedAnnotations
-                );
+        var editTypicalRequest = <EditTypicalRequest>{
+          estimateId: action.estimateId,
+          editTypicalData: action.typicalData,
+          annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
+        };
+
+        if (this.isUpdateFaultToleranceEnabled()) {
+          return of(
+            TakeoffOrchestratorCommands.editTypical({
+              editTypicalRequest: editTypicalRequest,
+            })
+          );
+        } else {
+          return this.typicalsService.editTypical(editTypicalRequest).pipe(
+            map((result) => {
+              if (result) {
+                if (action.deletedLineItemIdsWithLinkedAnnotations.length > 0) {
+                  return AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(
+                    action.deletedLineItemIdsWithLinkedAnnotations
+                  );
+                } else {
+                  return TypicalsActions.editTypicalSuccess({ typicalHeaderId: action.typicalData.typicalHeaderId });
+                }
               } else {
-                return TypicalsActions.editTypicalSuccess({ typicalHeaderId: action.typicalData.typicalHeaderId });
+                return TypicalsActions.typicalError();
               }
-            } else {
-              return TypicalsActions.typicalError();
-            }
-          }),
-          catchError((error) => {
-            console.error(error.message);
-            return of(TypicalsActions.typicalError());
-          })
-        );
+            }),
+            catchError((error) => {
+              console.error(error.message);
+              return of(TypicalsActions.typicalError());
+            })
+          );
+        }
       })
     )
   );
@@ -91,7 +115,7 @@ export class TypicalsEffects {
     this.actions$.pipe(
       ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
       map(() => {
-        return TypicalsActions.editTypicalSuccess({ typicalHeaderId: ''});
+        return TypicalsActions.editTypicalSuccess({ typicalHeaderId: '' });
       })
     )
   );

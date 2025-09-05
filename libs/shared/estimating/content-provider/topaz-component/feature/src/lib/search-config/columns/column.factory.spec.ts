@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -52,27 +52,27 @@ describe('ColumnFactory', () => {
     {
       dataField: 'itemType',
       caption: 'd',
-      customFilterKey: 'productType', 
+      customFilterKey: 'productType',
     },
     {
       dataField: 'manufacturerName',
       caption: 'e',
       customFilterKey: 'manufacturerName'
     },
-    { 
-      dataField: 'material', 
+    {
+      dataField: 'material',
       caption: 'material',
-      customFilterKey: 'material',  
+      customFilterKey: 'material',
     },
-    { 
-      dataField: 'color', 
+    {
+      dataField: 'color',
       caption: 'color',
-      customFilterKey: 'color', 
+      customFilterKey: 'color',
     },
-    { 
-      dataField: 'finish', 
+    {
+      dataField: 'finish',
       caption: 'finish',
-      customFilterKey: 'finish', 
+      customFilterKey: 'finish',
     },
     {
       dataField: 'unitPrice',
@@ -209,5 +209,28 @@ describe('ColumnFactory', () => {
     subject.getColumns().subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+  });
+
+  [
+    {
+      dataField: 'unitPrice',
+      dataType: 'number',
+    },
+    {
+      dataField: 'priceQuantity',
+      dataType: 'number',
+    },
+    {
+      dataField: 'laborHours',
+      dataType: 'number',
+    },
+  ].forEach((expectedColumn) => {
+    it(`should set the data type to number for the component column ${expectedColumn.dataField}`, () => {
+      const subject = TestBed.inject(ColumnFactory);
+      let columns: MEPColumnOptions[];
+      subject.getColumns().subscribe((result) => (columns = result));
+
+      expect(columns).toEqual(expect.arrayContaining([expect.objectContaining(expectedColumn)]));
+    });
   });
 });

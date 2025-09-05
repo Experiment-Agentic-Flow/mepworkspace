@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ConnectedObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { IObjectOptions } from 'fabric/fabric-impl';
 import { MultipleSelectionService } from '../../application-services/multiple-selection.service';
 import Connection from '../core/connection';
@@ -78,7 +78,9 @@ export class FabricExtensionsActiveSelection {
         ? selectableObjects
         : selectableObjects.filter((obj) => {
             if (obj.groupId !== groupId) {
-              warning = _this.translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
+              warning = _this.translocoService.translate(
+                'sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup'
+              );
               return false;
             }
 
@@ -118,9 +120,11 @@ export class FabricExtensionsActiveSelection {
 
       let warning = null;
       if (!_this.canSelectMultipleGroups && object.groupId !== groupId) {
-        warning = _this.translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
+        warning = _this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup'
+        );
       } else if (object.type === 'line') {
-        warning = _this.translocoService.translate('canvas.selection.onlyPoints');
+        warning = _this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.selection.onlyPoints');
       }
 
       if (warning) {

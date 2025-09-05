@@ -8,7 +8,7 @@ import { EMPTY, of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { QuoteAndOrderNotificationCellTemplateComponent } from './quote-and-order-notification-cell-template.component';
 import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({

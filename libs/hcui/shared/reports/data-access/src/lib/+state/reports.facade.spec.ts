@@ -28,7 +28,6 @@ describe('ReportsFacade', () => {
           embedUrl: 'testUrl',
           embedToken: { tokenId: 'testTokenId' },
         } as ReportConfiguration,
-        quotationId: 'quotaionId',
         closeoutFinalPrice: 10,
       },
     });
@@ -39,19 +38,14 @@ describe('ReportsFacade', () => {
     expect(facade).toBeTruthy();
   });
 
-  it('should dispatch Create Quotation Report action', () => {
+  it('should dispatch GetQuotationEmbedConfig action', () => {
     facade = TestBed.inject(ReportsFacade);
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.createQuotationReport('estimateId', 'userEstimateId', 'estimateName', 10, '$');
+    facade.getQuotationEmbedConfig();
 
     expect(spy).toHaveBeenCalledWith({
-      type: '[Reports] Create Quotation Report',
-      estimateId: 'estimateId',
-      userEstimateId: 'userEstimateId',
-      estimateName: 'estimateName',
-      projectTotal: 10,
-      currency: '$',
+      type: '[Reports] Get Quotation Embed Config'
     });
   });
 
@@ -80,18 +74,6 @@ describe('ReportsFacade', () => {
       embedUrl: 'testUrl',
       embedToken: { tokenId: 'testTokenId' },
     });
-  });
-
-  it('should select quotationId', (done) => {
-    facade = TestBed.inject(ReportsFacade);
-
-    let result;
-    facade.quotationId$.subscribe((response) => {
-      result = response;
-      done();
-    });
-
-    expect(result).toEqual('quotaionId');
   });
 
   it('should select reportId', (done) => {
@@ -131,19 +113,6 @@ describe('ReportsFacade', () => {
     });
 
     expect(result).toEqual({ tokenId: 'testTokenId' });
-  });
-
-  it('should catch createQuotationReportFailure action', () => {
-    facade = TestBed.inject(ReportsFacade);
-
-    const emits = [];
-    facade.createQuotationReportFailure$.subscribe((response) => {
-      emits.push(response);     
-    });
-
-    actions$.next(ReportsActions.createQuotationReportFailure({ error: 'error' }));
-
-    expect(emits[0]).toEqual(ReportsActions.createQuotationReportFailure({ error: 'error' }));
   });
 
   it('should select closeoutFinalPrice', (done) => {

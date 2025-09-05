@@ -3,7 +3,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { BreakpanelComponent } from './breakpanel.component';
 import { BreakdownPayloadModel, BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of } from 'rxjs';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';

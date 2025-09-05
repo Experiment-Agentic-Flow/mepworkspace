@@ -5,38 +5,47 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { BehaviorSubject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
+  let activatedRoute: ActivatedRoute;
 
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
     reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(null);
-    reportsFacade.quotationId$ = new BehaviorSubject<string>('quotationId');
     reportsFacade.refreshTokenSuccess$ = new BehaviorSubject<
       { embedToken: EmbedToken } & Action<'[Reports] Refresh Token Success'>
     >({ embedToken: {} as EmbedToken, type: '[Reports] Refresh Token Success' });
-    reportsFacade.createQuotationReportFailure$ = new BehaviorSubject<
-      { error: any } & Action<'[Reports] Create Quotation Report Failure'>
-    >({
-      error: null,
-      type: '[Reports] Create Quotation Report Failure',
-    });
+
     reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
 
     spyOnAllFunctions(reportsFacade);
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>(null);
+
+    const authenticateApi = {
+      get accessToken() {
+        return signal('mock-access-token');
+      },
+    };
+
+    activatedRoute = {
+      queryParams: new BehaviorSubject({}),
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [
@@ -52,6 +61,9 @@ describe('ReportsComponent', () => {
         ReportsComponent,
         { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: ActivatedRoute, useValue: activatedRoute },
+
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -79,33 +91,10 @@ describe('ReportsComponent', () => {
     expect(component.reportConfiguration).toEqual(expectedConfig);
   });
 
-  [
-    { currency: Currency.USD, result: '$' },
-    { currency: Currency.GBP, result: '£' },
-  ].forEach((testCase) => {
-    it(`should call createQuotationReport from reports facade when selectedEstimate is set and has currency set to ${testCase.currency}`, () => {
-      (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-        id: '1111',
-        name: 'test',
-        estimateid: 'userEstimateId',
-        physicalDrawings: [],
-        version: 2,
-        currency: testCase.currency,
-      } as Estimate);
-
-      expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith(
-        '1111',
-        'userEstimateId',
-        'test',
-        100,
-        testCase.result
-      );
-      expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('on reportConfiguration$ and quotationId$ emit', () => {
+  describe('on reportConfiguration$ emit', () => {
     it('should update report configuration with response', () => {
+      (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+
       const response = {
         embedToken: {
           token: 'token',
@@ -114,8 +103,19 @@ describe('ReportsComponent', () => {
         embedUrl: 'url',
       } as ReportConfiguration;
 
+      // Set estimateId in the component
+      (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+        id: '1111',
+        name: 'test',
+        estimateid: 'userEstimateId',
+        physicalDrawings: [],
+        version: 2,
+        currency: Currency.USD,
+      } as Estimate);
+
       (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-      (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
+
+      reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
 
       expect(component.reportConfiguration.id).toEqual('id');
       expect(component.reportConfiguration.embedUrl).toEqual('url');
@@ -123,8 +123,14 @@ describe('ReportsComponent', () => {
       expect(component.reportConfiguration.settings).toEqual(undefined);
       expect(component.reportConfiguration.type).toEqual('report');
       expect(component.reportConfiguration.parameterValues).toEqual([
-        { name: 'QuotationId', value: 'quotationId' },
         { name: 'Language', value: 'en-US' },
+        { name: 'EstimateId', value: '1111' },
+        { name: 'AccessToken', value: 'mock-access-token' },
+        { name: 'Currency', value: '$' },
+        { name: 'UserEstimateId', value: 'userEstimateId' },
+        { name: 'TotalPrice', value: '100' },
+        { name: 'EstimateName', value: 'test' },
+        { name: 'WbsCategory', value: null },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -134,6 +140,11 @@ describe('ReportsComponent', () => {
         beforeEach(() => {
           TestBed.resetTestingModule();
 
+          const authenticateApi = {
+            get accessToken() {
+              return signal('mock-access-token');
+            },
+          };
           TestBed.configureTestingModule({
             imports: [
               TranslocoTestingModule.forRoot({
@@ -148,10 +159,11 @@ describe('ReportsComponent', () => {
               ReportsComponent,
               { provide: ReportsFacade, useValue: reportsFacade },
               { provide: EstimatesApi, useValue: estimatesApi },
+              { provide: AuthenticateApi, useValue: authenticateApi },
+              { provide: ActivatedRoute, useValue: activatedRoute },
             ],
           }).compileComponents();
         });
-
         it(`should update report configuration with language:${testCase.lang}`, () => {
           (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
             id: '1111',
@@ -159,6 +171,7 @@ describe('ReportsComponent', () => {
             estimateid: 'userEstimateId',
             physicalDrawings: [],
             version: 2,
+            currency: Currency.USD,
           } as Estimate);
 
           const response = {
@@ -170,37 +183,19 @@ describe('ReportsComponent', () => {
           } as ReportConfiguration;
 
           (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-          (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
 
           component = TestBed.inject(ReportsComponent);
 
           expect(component.reportConfiguration.parameterValues).toEqual([
-            { name: 'QuotationId', value: 'quotationId' },
             { name: 'Language', value: testCase.lang },
+            { name: 'EstimateId', value: '1111' },
+            { name: 'AccessToken', value: 'mock-access-token' },
+            { name: 'Currency', value: '$' },
+            { name: 'UserEstimateId', value: 'userEstimateId' },
+            { name: 'TotalPrice', value: '100' },
+            { name: 'EstimateName', value: 'test' },
+            { name: 'WbsCategory', value: null },
           ]);
-        });
-      });
-    });
-
-    [null, undefined].forEach((quotationId) => {
-      it('should not update configuration report when quotationId is not valid', () => {
-        const response = {
-          embedToken: {
-            token: 'token',
-          } as EmbedToken,
-          id: 'id',
-          embedUrl: 'url',
-        } as ReportConfiguration;
-        (reportsFacade.quotationId$ as BehaviorSubject<string>).next(quotationId);
-
-        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-        expect(component.reportConfiguration).toEqual({
-          accessToken: undefined,
-          settings: undefined,
-          id: '',
-          embedUrl: '',
-          tokenType: 1,
-          type: 'report',
         });
       });
     });
@@ -229,9 +224,106 @@ describe('ReportsComponent', () => {
         embedUrl: 'url',
       } as ReportConfiguration;
       (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-      (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
+      (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+        id: '1111',
+        name: 'test',
+        estimateid: 'userEstimateId',
+        physicalDrawings: [],
+        version: 2,
+        currency: Currency.USD,
+      } as Estimate);
+
+      (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+      reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
 
       expect(component.isSpinnerVisible).toBeFalsy();
+    });
+
+    describe('WbsCategory query parameter', () => {
+      it('should set wbsCategory from valid BreakdownType query parameter', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: BreakdownType.System });
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategory',
+          value: BreakdownType.System,
+        });
+      });
+
+      it('should set wbsCategory to null for invalid BreakdownType query parameter', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: 'InvalidType' });
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategory',
+          value: null,
+        });
+      });
+
+      it('should set wbsCategory to null when no type query parameter is provided', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategory',
+          value: null,
+        });
+      });
     });
   });
 
@@ -293,24 +385,47 @@ describe('ReportsComponent', () => {
     });
   });
 
-  describe('on createQuotationReportFailure', () => {
-    it('should close spinner', () => {
-      component.isSpinnerVisible = true;
-      (
-        reportsFacade.createQuotationReportFailure$ as BehaviorSubject<
-          { error: any } & Action<'[Reports] Create Quotation Report Failure'>
-        >
-      ).next({ error: 'error', type: '[Reports] Create Quotation Report Failure' });
-
-      // Assertions
-      expect(component.isSpinnerVisible).toBeFalsy();
-    });
-  });
-
   describe('on destroy', () => {
     it('should call reset report configuration', () => {
       component.ngOnDestroy();
       expect(reportsFacade.resetReportConfiguration).toHaveBeenCalled();
     });
+  });
+
+  it('should call authenticateApi.accessToken method', () => {
+    // Mock Intl.NumberFormat
+    const mockFormatToParts = jest.fn().mockReturnValue([{ type: 'currency', value: 'USD' }]);
+
+    const mockNumberFormat = jest.fn().mockReturnValue({
+      formatToParts: mockFormatToParts,
+    });
+
+    window.Intl.NumberFormat = mockNumberFormat as any;
+
+    const authenticateApi = TestBed.inject(AuthenticateApi);
+    jest.spyOn(authenticateApi, 'accessToken').mockImplementation(signal('mock-access-token'));
+
+    const response = {
+      embedToken: {
+        token: 'token',
+      } as EmbedToken,
+      id: 'id',
+      embedUrl: 'url',
+    } as ReportConfiguration;
+
+    // Set estimateId in the component
+    (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+      id: '1111',
+      name: 'test',
+      estimateid: 'userEstimateId',
+      physicalDrawings: [],
+      version: 2,
+      currency: Currency.USD,
+    } as Estimate);
+
+    (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+    (reportsFacade.closeoutFinalPrice$ as BehaviorSubject<number>).next(100);
+
+    expect(authenticateApi.accessToken).toHaveBeenCalled();
   });
 });

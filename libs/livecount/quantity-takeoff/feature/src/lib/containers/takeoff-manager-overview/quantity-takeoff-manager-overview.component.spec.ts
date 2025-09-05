@@ -12,7 +12,7 @@ import {
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxSpeedDialActionModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -45,9 +45,6 @@ describe('TakeoffManagerOverviewComponent', () => {
       quantityTakeoffPanelOpened$: of(true),
     });
 
-    const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-      getDataSourceConfiguration: () => <any>{},
-    });
 
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
@@ -92,7 +89,6 @@ describe('TakeoffManagerOverviewComponent', () => {
       ],
       providers: [
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
-        { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },

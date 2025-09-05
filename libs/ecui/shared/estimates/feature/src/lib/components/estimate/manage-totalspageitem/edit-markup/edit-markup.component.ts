@@ -9,7 +9,7 @@ import {
   OnChanges,
 } from '@angular/core';
 import { TotalsPageEditItem, TpiUndoHelper } from '../manage-totalspageitem.component';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   FilterModel,
   NameSearchProvider,

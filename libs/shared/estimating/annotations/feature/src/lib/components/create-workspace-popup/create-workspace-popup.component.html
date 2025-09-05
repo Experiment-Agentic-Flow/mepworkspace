@@ -9,7 +9,7 @@
   [shading]="true"
   [hideOnOutsideClick]="false"
   [showCloseButton]="false"
-  [visible]="workspaceToCreate()"
+  [visible]="workspaceToCreate() && !isCustomScaleSelected"
   (onHiding)="cancel()"
   [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
   (onContentReady)="onContentReady($event)"
@@ -39,16 +39,31 @@
         {{ d('scaleLabel') }}
         <span class="item-required-mark">&nbsp;*</span>
       </label>
-      <dx-select-box
+      <ng-select
         id="createWorkspaceScaleInput"
         class="createWorkspaceSelect"
-        [items]="scalesData()"
+        bindLabel="name"
         formControlName="detailScale"
-        displayExpr="name"
-        valueExpr="this"
-        [dropDownOptions]="{ maxHeight: 200 }"
+        [clearable]="false"
+        [searchable]="false"
       >
-      </dx-select-box>
+        @for (scale of scalesData(); track scale?.id) {
+          <ng-option [value]="scale">
+            {{ scale?.name }}
+          </ng-option>
+        }
+        <ng-template ng-footer-tmp *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawings.calibrate'">
+          <div
+            id="createWorkspaceCalibrateDrawing"
+            data-product-id="calibrateDrawingDropdownButton"
+            class="theme-button-ghost"
+            (click)="onCalibrate()"
+          >
+            <i class="ticons ticons-create small-icon"></i>
+            <span>{{ t('titleWorkspace') }}</span>
+          </div>
+        </ng-template>
+      </ng-select>
     </div>
     <div class="form-group">
       <label class="checkbox-container">

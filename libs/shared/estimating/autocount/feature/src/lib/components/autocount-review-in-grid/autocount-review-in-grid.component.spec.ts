@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -11,11 +12,13 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { format } from 'date-fns';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './autocount-review-in-grid.component';
 
@@ -29,11 +32,11 @@ describe('AutoCountReviewInGridComponent', () => {
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
       uncountedMatches$: EMPTY,
-      selectedSearch$: EMPTY,
-      selectedSearchId$: EMPTY,
       areAllUncountedMatchesSelected$: EMPTY,
       isAnyUncountedMatchSelected$: EMPTY,
       remainingSelectionCount$: EMPTY,
+      selectedSearchId: signal(undefined),
+      selectedSearch: signal(undefined),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -59,23 +62,15 @@ describe('AutoCountReviewInGridComponent', () => {
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(AutocountDrawComponent),
+        MockComponent(AutoCountEditableNameComponent),
         DxSliderTestDoubleComponent,
         DxoTooltipTestDoubleComponent,
         DxTooltipTestDoubleComponent,
       ],
       providers: [
-        {
-          provide: AutocountFacade,
-          useValue: autocountFacade,
-        },
-        {
-          provide: SearchResultService,
-          useValue: searchResultService,
-        },
-        {
-          provide: MepDialogService,
-          useValue: mepDialogService,
-        },
+        { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: SearchResultService, useValue: searchResultService },
+        { provide: MepDialogService, useValue: mepDialogService },
       ],
     }).compileComponents();
   });
@@ -99,7 +94,7 @@ describe('AutoCountReviewInGridComponent', () => {
 
   describe('init', () => {
     it('should init', () => {
-      autocountFacade.selectedSearchId$ = of('selected-search-id');
+      autocountFacade.selectedSearchId = signal('selected-search-id');
       autocountFacade.areAllUncountedMatchesSelected$ = of(true);
       autocountFacade.isAnyUncountedMatchSelected$ = of(true);
       autocountFacade.remainingSelectionCount$ = of(4);
@@ -113,114 +108,21 @@ describe('AutoCountReviewInGridComponent', () => {
     });
   });
 
-  describe('selectedSearchStartDate$', () => {
-    it('should emit the correct start date', (done) => {
-      autocountFacade.selectedSearch$ = of({
-        startDate: '2024-04-17T00:00:00',
-        isAutomated: false,
-      } as SearchResult);
+  describe('isAutomatedSearch', () => {
+    it('should be true if search is automated', () => {
+      autocountFacade.selectedSearch = signal({ isAutomated: true } as SearchResult);
 
       createComponent();
 
-      component.selectedSearchStartDate$.subscribe((date) => {
-        expect(date).toEqual('2024-04-17T00:00:00');
-        done();
-      });
+      expect(component.isAutomatedSearch()).toBeTrue();
     });
 
-    it('should not emit a value when start date is invalid', (done) => {
-      autocountFacade.selectedSearch$ = of({
-        startDate: 'invalid-date',
-        isAutomated: false,
-      } as SearchResult);
+    it('should be false if search is NOT automated', () => {
+      autocountFacade.selectedSearch = signal({ isAutomated: false } as SearchResult);
 
       createComponent();
 
-      let emitted = false;
-      component.selectedSearchStartDate$.subscribe({
-        next: () => {
-          emitted = true;
-        },
-        complete: () => {
-          expect(emitted).toBeFalse();
-          done();
-        },
-      });
-    });
-  });
-
-  describe('searchTitle$', () => {
-    it('should call SearchResultService to get title of search result', () => {
-      const searchResult = { startDate: '1900-01-01', name: 'test' } as SearchResult;
-      autocountFacade.selectedSearch$ = of(searchResult);
-      createComponent();
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith(searchResult);
-    });
-
-    it('should emit the correct search title', (done) => {
-      autocountFacade.selectedSearch$ = of({
-        name: 'test-search',
-      } as SearchResult);
-
-      jest.spyOn(searchResultService, 'getSearchTitle').mockReturnValue('test-search');
-
-      createComponent();
-
-      component.searchTitle$.subscribe((searchTitle) => {
-        expect(searchTitle).toEqual('test-search');
-        done();
-      });
-    });
-  });
-
-  describe('selectedSearchId$', () => {
-    it('should emit the selected search id', (done) => {
-      autocountFacade.selectedSearchId$ = of('selected-search-id');
-
-      createComponent();
-
-      component.selectedSearchId$.subscribe((searchId) => {
-        expect(searchId).toEqual('selected-search-id');
-        done();
-      });
-    });
-  });
-
-  describe('selectedSearch$', () => {
-    it('should emit the selected search', (done) => {
-      const searchResult = { startDate: '1900-01-01', name: 'test', isAutomated: true } as SearchResult;
-      autocountFacade.selectedSearch$ = of(searchResult);
-
-      createComponent();
-
-      component.selectedSearch$.subscribe((search) => {
-        expect(search).toEqual(searchResult);
-        done();
-      });
-    });
-  });
-
-  describe('isAutomatedSearch$', () => {
-    it('should emit true if search is automated', (done) => {
-      autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
-
-      createComponent();
-
-      component.isAutomatedSearch$.subscribe((isAutomated) => {
-        expect(isAutomated).toBeTrue();
-        done();
-      });
-    });
-
-    it('should emit false if search is NOT automated', (done) => {
-      autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
-
-      createComponent();
-
-      component.isAutomatedSearch$.subscribe((isAutomated) => {
-        expect(isAutomated).toBeFalse();
-        done();
-      });
+      expect(component.isAutomatedSearch()).toBeFalse();
     });
   });
 
@@ -263,8 +165,8 @@ describe('AutoCountReviewInGridComponent', () => {
     });
   });
 
-  describe('uncountedMatches$', () => {
-    it('should emit the correct value', (done) => {
+  describe('uncountedMatches', () => {
+    it('should have the correct value', () => {
       const matches = [
         {
           innerX: 20,
@@ -316,10 +218,7 @@ describe('AutoCountReviewInGridComponent', () => {
 
       createComponent();
 
-      component.uncountedMatches$.subscribe((uncountedMatches) => {
-        expect(uncountedMatches).toEqual(matches);
-        done();
-      });
+      expect(component.uncountedMatches()).toEqual(matches);
     });
   });
 
@@ -493,7 +392,7 @@ describe('AutoCountReviewInGridComponent', () => {
 
     it('should emit defineSecondarySearchArea and close modal window', async () => {
       const match = matches[0];
-      autocountFacade.selectedSearchId$ = of(searchResult.searchId);
+      autocountFacade.selectedSearchId = signal(searchResult.searchId);
 
       createComponent();
 

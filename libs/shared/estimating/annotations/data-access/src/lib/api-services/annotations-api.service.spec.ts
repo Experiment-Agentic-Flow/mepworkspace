@@ -1,13 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -134,30 +134,6 @@ describe('AnnotationsApiService', () => {
       api.updateFilterTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
 
       expect(updateFilterTakeoffIdsSpy).toHaveBeenCalledWith(['takeoff-id-1', 'takeoff-id-2']);
-    });
-  });
-
-  describe('updateAnnotationBaseFilters', () => {
-    it('should update the annotation base filters', () => {
-      const api = TestBed.inject(AnnotationsApiService);
-      const updateAnnotationBaseFiltersSpy = jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
-      const baseFilters = {
-        users: {
-          userId1: { checked: true, isVisible: true },
-          userId2: { checked: false, isVisible: true },
-        } as Record<string, { checked: boolean; isVisible: boolean }>,
-        layers: {
-          layerId1: { checked: true, isVisible: true },
-          layerId2: { checked: false, isVisible: true },
-        } as Record<string, { checked: boolean; isVisible: boolean }>,
-        isNonTakeoffChecked: true,
-        isLinkedChecked: false,
-        isUnlinkedChecked: false,
-      } as AnnotationFilterState;
-
-      api.updateAnnotationBaseFilters(baseFilters);
-
-      expect(updateAnnotationBaseFiltersSpy).toHaveBeenCalledWith(baseFilters);
     });
   });
 
@@ -420,6 +396,56 @@ describe('AnnotationsApiService', () => {
       annotationsApi.updateLinkedViewAnnotation(annotationGroup, viewport);
 
       expect(updateLinkedViewAnnotationSpy).toHaveBeenCalledWith(annotationGroup, viewport);
+    });
+  });
+
+  describe('setPendingAnnotationGroups', () => {
+    it('should call setPendingAnnotationGroup on the facade for each annotation group', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const setPendingAnnotationGroupSpy = jest.spyOn(annotationsFacade, 'setPendingAnnotationGroup');
+
+      const annotationGroups = [
+        { id: 'group1', drawingId: 'drawing1', annotations: [] } as AnnotationGroup,
+        { id: 'group2', drawingId: 'drawing1', annotations: [] } as AnnotationGroup,
+        { id: 'group3', drawingId: 'drawing2', annotations: [] } as AnnotationGroup,
+      ];
+
+      annotationsApi.setPendingAnnotationGroups(annotationGroups);
+
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledTimes(3);
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[0]);
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[1]);
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[2]);
+    });
+  });
+
+  describe('commitPendingAnnotationGroupsByMultiPageId', () => {
+    it('should commit pending annotation groups by multi page id', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const commitPendingAnnotationGroupsByMultiPageIdSpy = jest.spyOn(
+        annotationsFacade,
+        'commitPendingAnnotationGroupsByMultiPageId'
+      );
+      const multiPageId = 'multi-page-id';
+
+      annotationsApi.commitPendingAnnotationGroupsByMultiPageId(multiPageId);
+
+      expect(commitPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
+    });
+  });
+
+  describe('discardPendingAnnotationGroupsByMultiPageId', () => {
+    it('should discard pending annotation groups by multi page id', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const discardPendingAnnotationGroupsByMultiPageIdSpy = jest.spyOn(
+        annotationsFacade,
+        'discardPendingAnnotationGroupsByMultiPageId'
+      );
+      const multiPageId = 'multi-page-id';
+
+      annotationsApi.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
+
+      expect(discardPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
     });
   });
 });

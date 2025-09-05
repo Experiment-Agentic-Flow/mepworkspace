@@ -1,22 +1,22 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import * as SearchProviderQuery from './search-provider.selectors';
 import * as SearchProviderActions from './search-provider.actions';
-import { ContentSearchAdapter } from '../../models/content-search-adapter';
 import { ContentSearchProvider } from '../../models/content-search-provider';
 import { ScopedStore } from '../scope/scoped.store';
 import { Guid } from 'guid-typescript';
-import { SearchAdapterResolverService } from '../../service/search-adapter-resolver.service';
+import { SearchAdapterRegistryService } from '../../service/search-adapter-registry.service';
+import { ContentSearchAdapter } from '../../models/content-search-adapter';
 
 @Injectable()
-export class SearchProviderFacade {
+export class SearchProviderFacade implements OnDestroy {
   searchProviders$ = this.store
     .select(SearchProviderQuery.getSearchProviders)
     .pipe(
       map((providers) =>
         providers.map(
           (p) =>
-            <ContentSearchProvider>{ ...p, searchAdapter: this.searchAdapterResolverService.getSearchAdapter(p.id) }
+            <ContentSearchProvider>{ ...p, searchAdapter: this.searchAdapterRegistryService.getSearchAdapter(p.id) }
         )
       )
     );
@@ -30,14 +30,15 @@ export class SearchProviderFacade {
 
   constructor(
     private store: ScopedStore,
-    private searchAdapterResolverService: SearchAdapterResolverService
+    private searchAdapterRegistryService: SearchAdapterRegistryService
   ) {}
 
   addSearchProvider(providerName: string, providerKey: string, searchAdapter: ContentSearchAdapter): string {
     const providerId = Guid.create().toString();
+    this.searchAdapterRegistryService.registerSearchAdapter(providerId, searchAdapter);
     this.store.dispatch(
       SearchProviderActions.addSearchProvider({
-        provider: { id: providerId, name: providerName, key: providerKey, searchAdapter: searchAdapter },
+        provider: { id: providerId, name: providerName, key: providerKey },
       })
     );
 
@@ -48,7 +49,7 @@ export class SearchProviderFacade {
     this.store.dispatch(SearchProviderActions.searchProviderSelected({ providerId }));
   }
 
-  removeSearchProviders() {
-    this.store.dispatch(SearchProviderActions.removeSearchProviders());
+  ngOnDestroy() {
+    this.searchAdapterRegistryService.removeSearchAdapters();
   }
 }

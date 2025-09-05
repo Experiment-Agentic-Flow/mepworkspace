@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
@@ -10,6 +10,7 @@ import { ColumnFactory } from './columns/column.factory';
 import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-search-config.factory';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { DesignationColumnsFactory } from './columns/designation-columns/designation-columns.factory';
 
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -165,8 +166,8 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
   describe('Column Configuration for Designations', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
-      const columnFactory = TestBed.inject(ColumnFactory);
-      jest.spyOn(columnFactory, 'getDesignationColumns').mockReturnValue(of(expectedColumns));
+      const columnFactory = TestBed.inject(DesignationColumnsFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
@@ -210,16 +211,6 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       subject.getSearchConfig().subscribe();
 
       expect(assemblyLibrarySearchAdapterFactory.createAdapter).toHaveBeenCalledWith('orderKey');
-    });
-
-    it('should create search adapter without order key when user defined order feature is disabled', () => {
-      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter');
-      featureFlagsApi.getFlagStatus = () => signal(false);
-      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig().subscribe();
-
-      expect(assemblyLibrarySearchAdapterFactory.createAdapter).toHaveBeenCalledWith(null);
     });
   });
 });

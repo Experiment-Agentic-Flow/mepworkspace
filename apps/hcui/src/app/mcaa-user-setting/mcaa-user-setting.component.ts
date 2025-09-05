@@ -1,16 +1,16 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Discriminator } from '@hcworkspace/shared/application-settings/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Subject } from 'rxjs';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-mcaa-user-setting',
   templateUrl: './mcaa-user-setting.component.html',
   styleUrls: ['./mcaa-user-setting.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class McaaUserSettingComponent implements OnDestroy {
   mcaaDetails$ = this.mcaaFacade.mcaaAuthDetails$;
@@ -23,7 +23,7 @@ export class McaaUserSettingComponent implements OnDestroy {
     private router: Router,
     private navigationFacade: NavigationFacade,
     private mcaaFacade: McaaFacade,
-    private applicationSettingsApi: ApplicationSettingsApi,
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {}
 
   addMcaaToken() {

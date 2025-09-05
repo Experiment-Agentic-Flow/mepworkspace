@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-file-replacement-popup-actions',
@@ -9,6 +9,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 export class FileReplacementPopupActionsComponent {
   @Output() replace = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
+  @Input() isDownloadingSingleFile: boolean;
 
   cancelAction() {
     this.cancel.emit();

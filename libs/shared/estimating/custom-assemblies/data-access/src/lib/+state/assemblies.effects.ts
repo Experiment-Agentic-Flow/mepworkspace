@@ -11,9 +11,9 @@ import {
   ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, forkJoin, of } from 'rxjs';
+import { EMPTY, Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -29,9 +29,9 @@ import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
 import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { assembliesQuery } from './assemblies.selectors';
+import { AssemblyCategory, assemblyTypeStringToEnum } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class AssembliesEffects {
@@ -212,6 +212,8 @@ export class AssembliesEffects {
                 description: assemblyResponse.description,
                 created: new Date(assemblyResponse.created),
                 modified: new Date(assemblyResponse.modified),
+                assemblyType: assemblyTypeStringToEnum(assemblyResponse.assemblyType),
+                category: assemblyResponse.assemblyCategory,
               };
               return assembly;
             });
@@ -251,11 +253,16 @@ export class AssembliesEffects {
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
         let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests };
+        let itemsRequest: ItemsRequest = {
+          assemblyId: selectedAssembly.id,
+          items: itemRequests,
+          assemblyCategory: action.assemblyCategory,
+        };
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           description: action.name,
           listId: selectedList.id,
+          assemblyType: action.assemblyType,
         };
 
         //No item changes -> edit only assembly
@@ -303,6 +310,7 @@ export class AssembliesEffects {
                 description: replaceAssemblyRequest.description,
                 created: new Date(editAssemblyResponse.created),
                 modified: new Date(editAssemblyResponse.modified),
+                category: editAssemblyResponse.assemblyCategory,
               };
               return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({ assembly: assembly }));
             }
@@ -320,6 +328,8 @@ export class AssembliesEffects {
               description: replaceAssemblyRequest.description,
               created: new Date(editAssemblyResponse.created),
               modified: new Date(editAssemblyResponse.modified),
+              assemblyType: action.assemblyType,
+              category: editAssemblyResponse.assemblyCategory,
             };
 
             return of(
@@ -345,6 +355,7 @@ export class AssembliesEffects {
           assemblyCategory: action.assemblyCategory,
           listId: selectedList.id,
           assemblyId: null,
+          assemblyType: action.assemblyType,
         };
         return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
           switchMap((createAssemblyResponse) => {
@@ -354,10 +365,15 @@ export class AssembliesEffects {
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
               category: createAssemblyRequest.assemblyCategory,
+              assemblyType: createAssemblyRequest.assemblyType,
             };
 
             let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests };
+            let itemsRequest: ItemsRequest = {
+              assemblyId: assembly.id,
+              items: itemRequests,
+              assemblyCategory: action.assemblyCategory,
+            };
 
             return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
               switchMap((saveItemsResponse) => {
@@ -408,6 +424,7 @@ export class AssembliesEffects {
               description: action.replaceAssemblyRequest.description,
               created: new Date(editAssemblyResponse.created),
               modified: new Date(editAssemblyResponse.modified),
+              category: selectedAssembly.category,
             };
             return of(AssembliesActions.saveAssemblyEditAssemblySucces({ assembly: assembly }));
           }),
@@ -525,6 +542,7 @@ export class AssembliesEffects {
               description: action.createAssemblyRequest.description,
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
+              category: action.createAssemblyRequest.assemblyCategory,
             };
             return AssembliesActions.duplicateAssemblySuccess({ assembly });
           }),
@@ -533,6 +551,22 @@ export class AssembliesEffects {
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
         );
+      })
+    )
+  );
+
+  selectedAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.selectAssembly),
+      switchMap((action) => {
+        if (action.assembly && action.assembly.category === AssemblyCategory.Designation) {
+          return this.assembliesService.getDesignationUsageCount(action.assembly.id).pipe(
+            map((usageCount: number) => {
+              return AssembliesActions.getDesignationUsageCountSuccess({ usageCount });
+            })
+          );
+        }
+        return EMPTY;
       })
     )
   );

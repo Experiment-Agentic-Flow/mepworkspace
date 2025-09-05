@@ -134,3 +134,7 @@
   width: 100%;
   overflow: auto;
 }
+
+.hidescrollbar::-webkit-scrollbar {
+  display: none;
+}

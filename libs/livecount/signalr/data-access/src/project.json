@@ -1,0 +1,13 @@
+{
+  "name": "shared-livecount-signalr-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/livecount/signalr/data-access/src",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:livecount", "type:data-access"]
+}

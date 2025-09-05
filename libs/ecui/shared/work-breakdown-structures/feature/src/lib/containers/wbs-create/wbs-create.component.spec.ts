@@ -5,12 +5,13 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Router } from '@angular/router';
-import { WbsCreateHierarchyLevel, WbsTypeClients, WbsHierarchyDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeClients, WbsHierarchyDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsCreateHierarchyLevel } from '../../wbs-model';
 import { PrimaryButtonComponent, TextInputComponent, PlusMinusTextInputComponent, InputLabelComponent, TextInputErrorComponent, SecondaryButtonComponent, TextInputLogic, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { ErrorMessagesComponent, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { WbsComponent } from '../wbs/wbs.component';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
@@ -45,7 +46,6 @@ describe('WbsCreateComponent', () => {
         PlusMinusTextInputComponent,
         InputLabelComponent,
         TextInputErrorComponent,
-        ErrorMessagesComponent,
         SecondaryButtonComponent
       ],
       providers: [

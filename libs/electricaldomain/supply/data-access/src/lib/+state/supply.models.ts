@@ -71,3 +71,10 @@ import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEa
     // The Nominal Voltage in V.
     nominalVoltage: number;
   }
+
+  export const FaultCurrent = 'FaultCurrent';
+  export const PowerFactor = 'PowerFactor';
+  export const Ze = 'Ze';
+  export const Re = 'Re';
+  export const Xe = 'Xe';
+  export const NominalVoltage = 'NominalVoltage';

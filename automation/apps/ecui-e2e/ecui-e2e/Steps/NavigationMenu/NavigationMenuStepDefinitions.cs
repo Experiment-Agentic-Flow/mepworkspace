@@ -2,14 +2,13 @@ using ecui_e2e.Helper.NavigationMenu;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using System;
 using TechTalk.SpecFlow;
 using Xunit;
 
 namespace ecui_e2e.Steps.LeftNav
 {
   [Binding]
-  public class NavigationMenuStepDefinitions: BasePageModel
+  public class NavigationMenuStepDefinitions : BasePageModel
   {
     private NavigationMenuHelper _navigationMenuHelper;
     private ActionsHelper _actionsHelper;

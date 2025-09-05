@@ -11,7 +11,7 @@ import {
   ProjectResponse,
   SaveProjectConfig,
 } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';

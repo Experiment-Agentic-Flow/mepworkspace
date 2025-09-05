@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/ecui/shared/projects/data-access';
 import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, NameSearchProvider, SuggestionSelection, NameSearchType, KeyboardEventKey, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FileHelper } from '@hcworkspace/ecui/utils-common';
 
 @Component({

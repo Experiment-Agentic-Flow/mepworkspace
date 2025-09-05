@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RequestStatusPopupGridComponent } from './request-status-popup-grid.component';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridComponent, DxDataGridModule, DxDateRangeBoxComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/date_range_box';
 
@@ -10,9 +10,12 @@ describe('RequestStatusPopupGridComponent', () => {
 
   const mockDataGridInstance = {
     clearFilter: jest.fn(),
-    getCombinedFilter: jest.fn(),
     filter: jest.fn(),
     totalCount: jest.fn(),
+  };
+
+  const mockDateRangeBoxInstance = {
+    reset: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -25,9 +28,9 @@ describe('RequestStatusPopupGridComponent', () => {
     fixture = TestBed.createComponent(RequestStatusPopupGridComponent);
     component = fixture.componentInstance;
 
-    component.dataGrid = {
-      instance: mockDataGridInstance as any,
-    } as DxDataGridComponent;
+    component.dataGrid = { instance: mockDataGridInstance as any } as DxDataGridComponent;
+    component.dateRangeBox = { instance: mockDateRangeBoxInstance as any } as DxDateRangeBoxComponent;
+    component.selectedStatus = 'All';
   });
 
   afterEach(() => {
@@ -35,15 +38,15 @@ describe('RequestStatusPopupGridComponent', () => {
   });
 
   it('should clear filters and apply status in ngOnChanges when status is not "All"', () => {
-    component.selectedStatus = 'Completed';
+    component.selectedStatus = 'Complete';
 
     component.ngOnChanges({
-      selectedStatus: new SimpleChange(null, 'Completed', false),
+      selectedStatus: new SimpleChange(null, 'Complete', false),
     });
 
     expect(mockDataGridInstance.clearFilter).toHaveBeenCalled();
-    expect(mockDataGridInstance.getCombinedFilter).toHaveBeenCalled();
-    expect(mockDataGridInstance.filter).toHaveBeenCalledWith([['status', '=', 'Completed']]);
+    expect(mockDateRangeBoxInstance.reset).toHaveBeenCalled();
+    expect(mockDataGridInstance.filter).toHaveBeenCalledWith([['status', '=', 'Complete']]);
   });
 
   it('should not apply status filter if selectedStatus is "All"', () => {
@@ -54,7 +57,7 @@ describe('RequestStatusPopupGridComponent', () => {
     });
 
     expect(mockDataGridInstance.clearFilter).toHaveBeenCalled();
-    expect(mockDataGridInstance.getCombinedFilter).toHaveBeenCalled();
+    expect(mockDateRangeBoxInstance.reset).toHaveBeenCalled();
     expect(mockDataGridInstance.filter).not.toHaveBeenCalled();
   });
 
@@ -63,14 +66,40 @@ describe('RequestStatusPopupGridComponent', () => {
     expect(mockDataGridInstance.clearFilter).toHaveBeenCalledWith('search');
   });
 
-  it('should apply date range filter if start and end provided', () => {
+  it('should apply date range filter if start and end provided - status different than All', () => {
+    component.selectedStatus = 'Complete';
+
     const start = new Date('2024-01-01');
     const end = new Date('2024-01-31');
-    const startDate = start.setHours(0, 0, 0, 0);
-    const endDate = end.setHours(23, 59, 59, 999);
+    const startDate = new Date(start);
+    startDate.setHours(0, 0, 0, 0);
+    const endDate = new Date(end);
+    endDate.setHours(23, 59, 59, 999);
     const event = { value: [start, end] } as ValueChangedEvent;
 
     component.dateChanged(event);
+
+    expect(mockDataGridInstance.filter).toHaveBeenCalledWith([
+      ['submissionDate', '>=', startDate],
+      'and',
+      ['submissionDate', '<=', endDate],
+      ['status', '=', component.selectedStatus],
+    ]);
+  });
+
+  it('should apply date range filter if start and end provided - status All', () => {
+    component.selectedStatus = 'All';
+
+    const start = new Date('2024-01-01');
+    const end = new Date('2024-01-31');
+    const startDate = new Date(start);
+    startDate.setHours(0, 0, 0, 0);
+    const endDate = new Date(end);
+    endDate.setHours(23, 59, 59, 999);
+    const event = { value: [start, end] } as ValueChangedEvent;
+
+    component.dateChanged(event);
+
     expect(mockDataGridInstance.filter).toHaveBeenCalledWith([
       ['submissionDate', '>=', startDate],
       'and',
@@ -79,6 +108,8 @@ describe('RequestStatusPopupGridComponent', () => {
   });
 
   it('should clear date filter if start or end is missing', () => {
+    component.selectedStatus = 'Complete';
+
     const event = { value: [null, null] } as ValueChangedEvent;
     component.dateChanged(event);
     expect(mockDataGridInstance.clearFilter).toHaveBeenCalled();
@@ -95,5 +126,71 @@ describe('RequestStatusPopupGridComponent', () => {
 
     component.onContentReady(mockEvent as any);
     expect(component.visibleCount).toBe(7);
+  });
+
+  it('should evaluate issue type filter as a string', () => {
+    const issueTypeCellValue = component.calculateIssueTypeCellValue({
+      issueTypes: ['IssueType1', 'IssueType2', 'IssueType3'],
+      description: '',
+      id: 0,
+      manufacturer: '',
+      status: '',
+      submissionDate: undefined,
+      userEmail: '',
+    });
+
+    expect(issueTypeCellValue).toBe('IssueType1,IssueType2,IssueType3');
+  });
+
+  it('should define issue type filters', () => {
+    const mockFilter = [
+      { value: [component.calculateIssueTypeCellValue, '=', ''], text: '(Blank)' },
+      {
+        value: [component.calculateIssueTypeCellValue, 'contains', 'NewCatalogUpdated'],
+        text: 'New Catalog Updated',
+      },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'IncorrectSizing'], text: 'Incorrect Sizing' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'IncorrectFitmen'], text: 'Incorrect Fitmen' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'DataInaccurate'], text: 'Data Inaccurate' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'MissingSizes'], text: 'Missing Sizes' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'Incompatible'], text: 'Incompatible' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'Other'], text: 'Other' },
+    ];
+    const filters = component.getIssueTypeFilters();
+
+    expect(filters).toStrictEqual(mockFilter);
+  });
+
+  describe('formatStatusText', () => {
+    it('should format a single word with uppercase letters correctly', () => {
+      const result = component.formatStatusText('Complete');
+      expect(result).toBe('Complete');
+    });
+
+    it('should add spaces before uppercase letters in a PascalCase string', () => {
+      const result = component.formatStatusText('UnderReview');
+      expect(result).toBe('Under Review');
+    });
+
+    it('should trim spaces at the start and end of the formatted string', () => {
+      const result = component.formatStatusText('  UnderReview  ');
+      expect(result).toBe('Under Review');
+    });
+  });
+
+  describe('customFilterExpression', () => {
+    const testCases = [
+      { input: '', expected: null },
+      { input: 'Incorrect Fitmen', expected: ['issueTypes', 'contains', 'incorrectfitmen'] },
+      { input: 'incorrect fitmen ', expected: ['issueTypes', 'contains', 'incorrectfitmen'] },
+      { input: 'data Inaccurate', expected: ['issueTypes', 'contains', 'datainaccurate'] },
+    ];
+
+    testCases.forEach(({ input, expected }) => {
+      it(`should return ${expected} for input "${input}"`, () => {
+        const result = component.customFilterExpression(input);
+        expect(result).toEqual(expected);
+      });
+    });
   });
 });

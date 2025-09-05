@@ -75,12 +75,6 @@ namespace ecui_e2e.Pages.Common
 
     public string GetNote() => ActionsHelper.ReturnAttributeValue(_byNoteTextInputField, "title");
 
-    public List<string> GetVariableAttributeValuesByVariableName(string variableName)
-    {
-      var byValuesFromAVariableRow = By.XPath("//div[@title='" + variableName + "']/ancestor::tr/td/div[@class='useEllipses']");
-      return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(byValuesFromAVariableRow, "title");
-    }
-
     public string GetVariableName() => ActionsHelper.ReturnAttributeValue(_byVariableNameTextInput, "title");
 
     public List<string> GetVariableNameList() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byVariableNameList, "title");

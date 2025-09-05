@@ -1,7 +1,7 @@
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { EMPTY, Subject, of } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -179,7 +179,7 @@ describe('DistributorsSelectComponent', () => {
       component.loadApprovedRelationships();
       isLoadedRelationshipFailureSubject.next(true);
 
-      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors', 'toastError', 4000);
       expect(translocoSpy).toHaveBeenCalledWith('distributorManagement.distributorsGrid.loadDistributorsFailure');
     }));
 

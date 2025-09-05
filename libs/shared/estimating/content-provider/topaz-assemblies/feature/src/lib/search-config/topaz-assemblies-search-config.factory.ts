@@ -3,7 +3,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { AssemblySearchAdapterFactory } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY, TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';

@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/mep-toolbar/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -18,16 +24,9 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/user-interface/mep-toolbar/src/test.ts",
-        "tsConfig": "libs/shared/user-interface/mep-toolbar/tsconfig.spec.json",
         "jestConfig": "libs/shared/user-interface/mep-toolbar/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-toolbar"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:ui"]
+  }
 }

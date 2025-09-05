@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ExportItem } from '@hcworkspace/sxui/job-analysis/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-job-analysis-export-button',

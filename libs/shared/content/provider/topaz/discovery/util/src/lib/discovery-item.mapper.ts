@@ -38,11 +38,11 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse, laborUnits: LaborUn
 };
 
 const componentSize = (response: DiscoveryItemResponse): string => {
-  return response.componentName && response.componentName !== 'NULL' ? response.componentName : 'No Size';
+  return response.componentName && response.componentName !== 'NULL' && response.componentName !== 'Not Specified' ? response.componentName : 'No Size';
 };
 
 const revertComponentSize = (size: string): string => {
-  return size === 'No Size' ? 'NULL' : size;
+  return size === 'No Size' ? 'Not Specified' : size;
 };
 
 const determinePriceLaborDetail = (
@@ -178,8 +178,11 @@ const mapFromDiscoveryItemResponse = (
   mappedData.componentGroup = discoveryItem.componentGroup;
   mappedData.productClass = discoveryItem.product.class;
   mappedData.productType = discoveryItem.product.type;
+  mappedData.installationType = discoveryItem.product.installationType;
   mappedData.productLine = discoveryItem.product.line;
   mappedData.material = discoveryItem.attributes.material;
+  mappedData.color = discoveryItem.attributes.color;
+  mappedData.finish = discoveryItem.attributes.finish;
   mappedData.manufacturerName = discoveryItem.product.manufacturerName;
   mappedData.measureType = discoveryItem.attributes.measureType;
 

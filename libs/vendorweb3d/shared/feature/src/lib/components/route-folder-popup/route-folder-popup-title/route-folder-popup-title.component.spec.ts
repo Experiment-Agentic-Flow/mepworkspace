@@ -17,7 +17,9 @@ describe('RouteFolderPopupTitleComponent', () => {
     TestBed.configureTestingModule({
       declarations: [RouteFolderPopupTitleComponent],
       imports: [DxButtonModule],
-      providers: [{ provide: DownloadFilesService, useValue: downloadFilesServiceMock }],
+      providers: [
+        { provide: DownloadFilesService, useValue: downloadFilesServiceMock }
+    ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RouteFolderPopupTitleComponent);
@@ -28,6 +30,22 @@ describe('RouteFolderPopupTitleComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('RouteFolderPopupTitleComponent', () => {
+    describe('setImageSource - onInit', () => {
+      it('should set imageSource to advanced when isBasicTreeStructure=false', () => {
+        component.isBasicTreeStructure = false;
+        fixture.detectChanges();
+        expect(component.imageSource).toBe('/assets/images/structure-files-advanced.svg');
+      });
+
+      it('should set imageSource to basic when isBasicTreeStructure=true', () => {
+        component.isBasicTreeStructure = true;
+        fixture.detectChanges();
+        expect(component.imageSource).toBe('/assets/images/structure-files-basic.svg');
+      });
+    });
   });
 
   describe('close', () => {

@@ -1,12 +1,6 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
-import {
-  IndustryType,
-  Paginated,
-  PresetList,
-  PurchaseList,
-  SortOrder,
-} from '@hcworkspace/sxmobile/projects/model';
+import { IndustryType, Paginated, PresetList, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
 
@@ -201,6 +195,11 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(mockProductsResponse.facets.size);
   });
 
+  it('getFacetsItemType should return the current list of products size', () => {
+    const result = projectsQuery.getFacetsItemType(storeState);
+    expect(result).toEqual(mockProductsResponse.facets.itemType);
+  });
+
   it('getProductsTotalItems should return the current list of products TotalItems', () => {
     const result = projectsQuery.getProductsTotalItems(storeState);
     expect(result).toEqual(mockProductsResponse.totalItems);
@@ -329,6 +328,37 @@ describe('Projects Selectors', () => {
     });
   });
 
+  describe('getActiveItemType', () => {
+    it('should return only active item types', () => {
+      const state = {
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            itemType: mockProductsResponse.facets.itemType.map((item, i) => ({ ...item, active: i === 0 })),
+          },
+        },
+      };
+      const result = projectsQuery.getActiveItemType(state);
+      expect(result).toEqual([mockProductsResponse.facets.itemType[0].value]);
+    });
+
+    it('should return an empty array when no item type is active', () => {
+      const result = projectsQuery.getActiveItemType({
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            itemType: mockProductsResponse.facets.itemType.map((item) => ({ ...item, active: false })),
+          },
+        },
+      });
+      expect(result).toEqual([]);
+    });
+  });
+
   describe('getSelectedSortOrder', () => {
     it('should return the selected sort order', () => {
       const result = projectsQuery.getSelectedSortOrder(storeState);
@@ -359,6 +389,13 @@ describe('Projects Selectors', () => {
 
   describe('getActiveMainRoute', () => {
     it('should return active main state', () => {
+      const result = projectsQuery.getFilterState(storeState);
+      expect(result).toEqual(storeState.projects.filterState);
+    });
+  });
+
+  describe('getFilterState', () => {
+    it('should return active main state', () => {
       const result = projectsQuery.getActiveMainRoute(storeState);
       expect(result).toEqual(storeState.projects.activeMainRoute);
     });
@@ -368,6 +405,55 @@ describe('Projects Selectors', () => {
     it('should return empty array when there is no active manufacturer', () => {
       const result = projectsQuery.getActiveManufacturer(storeState);
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('Selectors: getActiveFilters & getActiveFiltersCount', () => {
+    const mockState = {
+      commodity: ['Nipples'],
+      material: ['Steel', 'Aluminum'],
+      size: ['1', '2'],
+      manufacturer: [],
+      itemType: ['Item type'],
+    };
+
+    it('should return active filters correctly', () => {
+      const result = projectsQuery.getActiveFilters.projector(
+        mockState.commodity,
+        mockState.material,
+        mockState.size,
+        mockState.manufacturer,
+        mockState.itemType
+      );
+
+      expect(result).toEqual({
+        commodity: ['Nipples'],
+        material: ['Steel', 'Aluminum'],
+        size: ['1', '2'],
+        manufacturer: [],
+        itemType: ['Item type'],
+      });
+    });
+
+    it('should return the correct active filters count', () => {
+      const filters = projectsQuery.getActiveFilters.projector(
+        mockState.commodity,
+        mockState.material,
+        mockState.size,
+        mockState.manufacturer,
+        mockState.itemType
+      );
+
+      const count = projectsQuery.getActiveFiltersCount.projector(filters);
+
+      expect(count).toBe(6);
+    });
+
+    it('should return zero when no active filters are present', () => {
+      const filters = projectsQuery.getActiveFilters.projector([], [], [], [], []);
+      const count = projectsQuery.getActiveFiltersCount.projector(filters);
+
+      expect(count).toBe(0);
     });
   });
 });

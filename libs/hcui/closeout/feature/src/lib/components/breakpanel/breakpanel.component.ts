@@ -3,7 +3,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile, take } from 'rxjs/operators';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';

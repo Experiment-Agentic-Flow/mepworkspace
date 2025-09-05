@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';

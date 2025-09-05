@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableGroupingComponent } from './cable-grouping.component';
 import { CableEntity, CableFacade, GroupingArrangement, ParallelCablesSettings, ParallelCablesSettingsOptions, spacingOpts } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { CableArrangementUi } from '../cable-arrangement/cable-arrangement.ui';
 import { CableGroupedCablesComponent } from '../cable-grouped-cables/cable-grouped-cables.component';
@@ -117,6 +117,7 @@ describe('CableGroupingComponent', () => {
     spacingWithRangeOptionsSignal : signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCgWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     overrideCg$: of(1),
+    inputEnabledSignal: signal(true),
   }
 
 

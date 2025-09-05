@@ -6,11 +6,11 @@ import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { AllEstimatesComponent } from './all-estimates.component';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid', template: 'content',
@@ -24,18 +24,18 @@ describe('AllEstimatesComponent', () => {
   let component: AllEstimatesComponent;
   let fixture: ComponentFixture<AllEstimatesComponent>;
   let estimateFacadeStub: Partial<HcuiEstimatesFacade>;
-  let stateServiceStub: Partial<StateService>;
   let projectsApi: ProjectsApi;
   let mepDialogService: MepDialogService;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(() => {
     estimateFacadeStub = MockService(HcuiEstimatesFacade, {
       isOnManageEstimate$: of(),
-      isOnCopyEstimateTakeoff: signal(false)
+      isOnCopyEstimateWithTakeoff: signal(false)
     });
     spyOnAllFunctions(estimateFacadeStub);
 
-    stateServiceStub = <StateService>{
+    authenticateApi = <AuthenticateApi>{
       get isAuthenticated$() {
         return of({});
       },
@@ -43,7 +43,7 @@ describe('AllEstimatesComponent', () => {
         return of({});
       },
     };
-    spyOnAllFunctions(stateServiceStub);
+    spyOnAllFunctions(authenticateApi);
 
     projectsApi = MockService(ProjectsApi, {
       resetSelectedProject: jest.fn(),
@@ -69,9 +69,9 @@ describe('AllEstimatesComponent', () => {
       declarations: [AllEstimatesComponent, HcuiAllEstimateGridStubComponent],
       providers: [
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: MepDialogService, useValue: mepDialogService },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
     }).compileComponents();
 
@@ -89,7 +89,7 @@ describe('AllEstimatesComponent', () => {
 
   describe('Constructor', () => {
     it('should display the mep-hcui-all-estimate-grid when user is authenticated', () => {
-      jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(of(true));
+      jest.spyOn(authenticateApi, 'isAuthenticated$', 'get').mockReturnValue(of(true));
 
       fixture = TestBed.createComponent(AllEstimatesComponent);
       fixture.detectChanges();
@@ -102,7 +102,7 @@ describe('AllEstimatesComponent', () => {
     });
 
     it('should not display the mep-hcui-all-estimate-grid when user is not authenticated', () => {
-      jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(of(false));
+      jest.spyOn(authenticateApi, 'isAuthenticated$', 'get').mockReturnValue(of(false));
 
       fixture = TestBed.createComponent(AllEstimatesComponent);
       fixture.detectChanges();
@@ -144,16 +144,16 @@ describe('AllEstimatesComponent', () => {
       });
     });
 
-    [true, false].forEach((isOnCopyEstimateTakeoff) => {
-      it('should check if component can be deactivated based on isOnCopyEstimateTakeoff if isOnManageEstimate is false', () => {
+    [true, false].forEach((isOnCopyEstimateWithTakeoff) => {
+      it('should check if component can be deactivated based on isOnCopyEstimateWithTakeoff if isOnManageEstimate is false', () => {
         estimateFacadeStub.isOnManageEstimate$ = of(false);
-        estimateFacadeStub.isOnCopyEstimateTakeoff = signal(isOnCopyEstimateTakeoff);
+        estimateFacadeStub.isOnCopyEstimateWithTakeoff = signal(isOnCopyEstimateWithTakeoff);
 
         fixture = TestBed.createComponent(AllEstimatesComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(component.canDeactivate()).toEqual(!isOnCopyEstimateTakeoff);
+        expect(component.canDeactivate()).toEqual(!isOnCopyEstimateWithTakeoff);
       });
     });
 

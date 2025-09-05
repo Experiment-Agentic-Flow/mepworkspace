@@ -150,7 +150,7 @@ describe('estimateViewRecManager', () => {
     // else path
     [ChangeType.Add, ChangeType.Update, ChangeType.Delete].forEach((ct) => {
       estimateViewRecManager.batchChangeBegin(ct, ChangeMethod.Unknown);
-      estimateViewRecManager.batchChangeEnd(ct, () => {});
+      estimateViewRecManager.batchChangeEnd(ct, ChangeMethod.Unknown, () => {});
     });
 
     estimateViewRecManager.estimateDataAccess = <any>{
@@ -174,8 +174,45 @@ describe('estimateViewRecManager', () => {
 
     [ChangeType.Add, ChangeType.Update, ChangeType.Delete].forEach(ct => {
       estimateViewRecManager.batchChangeBegin(ct, ChangeMethod.RowDelete);
-      estimateViewRecManager.batchChangeEnd(ct, () => {});
+      estimateViewRecManager.batchChangeEnd(ct, ChangeMethod.Unknown, () => {});
     });
+  });
+
+  it('batchChangeBegin/End should supress calls to calculateTotalsPage inside and then do so on completion', () => {
+    estimateViewRecManager.estimateDataAccess = <any>{
+      batchUpdateBegin: () => {},
+      batchDeleteBegin: () => {},
+      batchAddBegin: () => {},
+      batchEnd(completed?: (count: number) => void) {
+        if (completed) completed(1);
+      },
+      batchUpdateEnd(completed?: (count: number) => void) {
+        this.batchEnd(completed);
+      },
+      batchDeleteEnd(completed?: (count: number) => void) {
+        this.batchEnd(completed);
+      },
+      batchAddEnd(completed?: (count: number) => void) {
+        this.batchEnd(completed);
+      },
+    };
+    
+    const spyCalculateTotalsPage = spyOn(estimateViewRecManager, "calculateTotalsPage");
+
+    estimateViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.RowDelete);
+    expect(estimateViewRecManager.batchLevel).toBe(1);
+    estimateViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.RowDelete);
+    expect(estimateViewRecManager.batchLevel).toBe(2);
+
+    estimateViewRecManager.calculateTotalsPageOnBatchEnd = true;
+
+    estimateViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Unknown, () => {});
+    expect(estimateViewRecManager.batchLevel).toBe(1);
+    expect(spyCalculateTotalsPage).toHaveBeenCalledTimes(0);
+    estimateViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Unknown, () => {});
+    expect(estimateViewRecManager.batchLevel).toBe(0);
+    expect(estimateViewRecManager.calculateTotalsPageOnBatchEnd).toBe(false);
+    expect(spyCalculateTotalsPage).toHaveBeenCalledTimes(1);
   });
 
   it('should test fieldValueFormatter ', () => {
@@ -237,8 +274,8 @@ describe('estimateViewRecManager', () => {
     wbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, "GC", "name", DataType.String, "", undefined)).toBe("GC");
 
-    wbsItem.estimate.info.alternateWbsTypeIds.push(wbsItem.wbsType.id);
-    wbsItem.estimate.info.alternateBaseEstimateName = "hello";
+    wbsItem.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds.push(wbsItem.wbsType.id);
+    wbsItem.estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = "hello";
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");    
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");    
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "name", DataType.String, "", undefined)).toBe("hello");    

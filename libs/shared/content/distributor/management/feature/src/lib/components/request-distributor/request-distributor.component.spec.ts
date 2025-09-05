@@ -7,7 +7,7 @@ import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
 import { CountrySelectComponent } from '@hcworkspace/shared/legacy/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';

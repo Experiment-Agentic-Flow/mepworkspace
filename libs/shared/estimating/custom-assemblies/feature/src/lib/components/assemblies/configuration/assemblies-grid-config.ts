@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -15,10 +15,33 @@ export class AssembliesGridConfig {
   });
 
   private getGridColumns(assemblyCategory: string) {
+    var isDesignation = assemblyCategory === AssemblyCategory.Designation;
+
+    return isDesignation
+      ? this.getGridColumnsDesignation()
+      : this.getGridColumnsAssembly();
+  }
+
+  private getGridColumnsDesignation() {
+    var columns = [
+      this.columnDefinitions.designationDescription,
+      this.columnDefinitions.assemblyTakeoffType,
+      this.columnDefinitions.creationDate,
+      this.columnDefinitions.modificationDate,
+    ];
+
+    columns.forEach(col => {
+      col.width = '25%';
+    });
+    
+    return columns;
+  };
+
+  private getGridColumnsAssembly() {
     return [
-      assemblyCategory === AssemblyCategory.Designation ? this.columnDefinitions.designationDescription : this.columnDefinitions.assemblyDescription,
-      this.columnDefinitions.creationDate,      
-      this.columnDefinitions.modificationDate,      
+      this.columnDefinitions.assemblyDescription,
+      this.columnDefinitions.creationDate,
+      this.columnDefinitions.modificationDate,
     ];
   }
 }

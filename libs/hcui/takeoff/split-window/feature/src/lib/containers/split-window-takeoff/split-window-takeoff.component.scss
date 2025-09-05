@@ -5,7 +5,7 @@
   height: 100%;
 
   &.hasBreadcrumbs {
-    height: calc(100% - 34px);
+    height: calc(100% - 36px);
   }
 
   .col-12 {
@@ -24,10 +24,25 @@
 }
 
 :host ::ng-deep .split-window-takeoff {
+  // Style the toolbar buttons consistently
   .takeoff-toolbar-container {
     .toolbar-button {
       margin-bottom: 0 !important;
       border-bottom-width: 3px !important;
+    }
+  }
+
+  // Style the split view container
+  .split-container {
+    height: 100%;
+  }
+
+  // Style the gutter toggle button
+  .gutter-toggle-button {
+    background-color: $col_neutral_gray_3;
+    
+    &:hover {
+      background-color: $col_neutral_gray_5;
     }
   }
 }

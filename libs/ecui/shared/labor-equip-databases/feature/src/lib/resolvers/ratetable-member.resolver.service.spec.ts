@@ -1,9 +1,8 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, RateTableMembersLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
-import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 
 import { RateTableMemberResolverService } from './ratetable-member.resolver.service';
 import { hot } from 'jasmine-marbles';
@@ -80,7 +79,7 @@ describe('RatetableMemberResolverService', () => {
   }));
 
   it('should NOT perform any redirects when there is an error loading rateTableMembers ', () => {
-    const loadError = LabEqActions.RateTableMembersLoadError({ error: Error('error') });
+    const loadError = RateTableMembersLoadError({ error: Error('error') });
     actions$ = hot('a', { a: loadError });
 
     const facadeStub = TestBed.inject(LabEqDbsFacade);

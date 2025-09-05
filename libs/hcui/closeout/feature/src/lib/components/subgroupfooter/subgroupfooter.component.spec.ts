@@ -5,8 +5,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { of } from 'rxjs';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';

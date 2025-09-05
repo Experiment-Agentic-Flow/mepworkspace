@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { QuickListComponent } from './containers/quick-list/quick-list.component';
 import { QuickListItemComponent } from './components/quick-list-item/quick-list-item.component';
@@ -14,6 +14,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { DxDateBoxModule } from 'devextreme-angular';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
+import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/feature';
 
 export const quickListRoutes: Route[] = [
   {
@@ -38,6 +39,7 @@ export const quickListRoutes: Route[] = [
     DxDateBoxModule,
     SxmobileSharedDataAccessModule,
     SxmobileSharedFeatureModule,
+    SxmobileProjectsFeatureModule
   ],
   declarations: [QuickListComponent, QuickListItemComponent],
   exports: [],

@@ -16,7 +16,7 @@ import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from './split-window-drawing.facade';
 import { WindowDrawingPartialState, initialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
 
 describe('WindowDrawingFacade', () => {
   let facade: SplitWindowDrawingFacade;
@@ -192,17 +192,6 @@ describe('WindowDrawingFacade', () => {
     expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem }));
   });
 
-  it('should dispatch updateScale action', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.updateScale('drawingId', 1.4);
-
-    expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
-    );
-  });
-
   it('should dispatch startDeleteTakeoff action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
@@ -261,26 +250,37 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('should dispatch updateLineItemByChangingAnnotationGroup action', () => {
+  it('should dispatch updateLineItemsByChangingAnnotationGroups action with batch array', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
     const actionType = ActionType.addToRun;
 
-    facade.updateLineItemByChangingAnnotationGroup(
-      ['1'],
+    const batchToSend = [
       {
-        annotationGroup: null,
-        countedCount: 10,
-        countedLength: 0,
+        itemIds: ['1'],
+        annotationDetails: {
+          annotationGroup: null,
+          countedCount: 10,
+          countedLength: 0,
+        },
+        actionType: actionType,
       },
-      actionType
-    );
+      {
+        itemIds: null,
+        annotationDetails: {
+          annotationGroup: {} as AnnotationGroup,
+          countedCount: 5,
+          countedLength: 15,
+        },
+        actionType: actionType,
+      },
+    ];
+
+    facade.updateLineItemsByChangingAnnotationGroups(batchToSend);
 
     expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({
-        itemIds: ['1'],
-        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
-        actionType,
+      SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
+        batchToSend,
       })
     );
   });
@@ -361,42 +361,15 @@ describe('WindowDrawingFacade', () => {
 
   describe('commitTakeoff$', () => {
     it('should dispatch commitTakeoff action', () => {
+      const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
+
       facade = TestBed.inject(SplitWindowDrawingFacade);
       const spy = jest.spyOn(store, 'dispatch');
 
-      facade.commitTakeoff();
+      facade.commitTakeoff(annotationGroups);
 
-      expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.commitTakeoff());
+      expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.commitTakeoff({ annotationGroups }));
     });
-  });
-
-  it('should dispatch saveAnnotationGroups action', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-
-    const linkedGroupToSave1 = {
-      id: 'linked-group-to-save-id-1',
-      estimateLineItemId: 'takeoff-to-save-id-1',
-    } as AnnotationGroup;
-    const unlinkedGroupToSave = {
-      id: 'unlinked-group-to-save-id-1',
-      estimateLineItemId: undefined,
-    } as AnnotationGroup;
-
-    const data = [
-      {
-        annotationGroup: linkedGroupToSave1,
-        crudOperation: CrudOperation.save,
-      },
-      {
-        annotationGroup: unlinkedGroupToSave,
-        crudOperation: CrudOperation.save,
-      },
-    ] as AnnotationGroupSaveObject[];
-
-    facade.saveAnnotationGroups(data);
-
-    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.saveAnnotationGroups(data));
   });
 
   [true, false].forEach((testCase) => {
@@ -482,24 +455,35 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('updateTakeoffByScaleChange should dispatch SplitWindowActions.updateTakeoffByScaleChange', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(SplitWindowDrawingFacade);
-    const scaleInfo = {
-      scale: { id: 'scaleId' } as Scale,
-      drawingId: 'drawingId',
-      scaleMultiplier: 1.4,
-    };
+  it('should subscribe to SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager and return the action', () => {
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+    const emits = [];
 
-    subject.updateTakeoffByScaleChange(scaleInfo.scale, scaleInfo.drawingId, scaleInfo.scaleMultiplier);
+    facade.broadcastEndRunThroughCanvasManager$.subscribe((action) => emits.push(action));
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateTakeoffByScaleChange({
-        scale: scaleInfo.scale,
-        drawingId: scaleInfo.drawingId,
-        scaleMultiplier: scaleInfo.scaleMultiplier,
-      })
-    );
+    actions$.next(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager());
+
+    expect(emits[0]).toEqual({
+      type: '[Split Window Drawing Broadcast] End Run Through Canvas Manager',
+    });
+  });
+
+  it('should dispatch endRunThroughCanvasManager action', () => {
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.endRunThroughCanvasManager();
+
+    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.endRunThroughCanvasManager());
+  });
+
+  it('should dispatch selectDrawing action with the correct drawingId', () => {
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+    const drawingId = 'test-drawing-id';
+
+    facade.selectDrawing(drawingId);
+
+    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.selectDrawing({ drawingId }));
   });
 });

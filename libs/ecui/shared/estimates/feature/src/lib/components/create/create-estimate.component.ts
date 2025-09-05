@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { NameAndId } from  '@hcworkspace/ecui/utils-common-model';
 import { Subject } from 'rxjs';
@@ -10,11 +10,11 @@ import {
   TextInputLogic,
   TextInputLogicMode,
   TextInputValidator,
-} from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+} from "@hcworkspace/ecui/ui-common";
 import {
   UnitSearchProvider,
   SuggestionSelection,
-} from 'libs/ecui/ui-common/src/lib/components/autoComplete/search-providers';
+} from "@hcworkspace/ecui/ui-common";
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -75,7 +75,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       minLength: MEPEstimateDto.constraints.name.minLength,
       maxLength: MEPEstimateDto.constraints.name.maxLength,
     },
-    projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
   };
 
   name: TextInputLogic = new TextInputLogic();
@@ -88,7 +87,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   ngUnSubscribe = new Subject<void>();
   projectId: string;
   private translationLanguageChanged: TranslationLanguageChanged;
-  projectSizeMaxLength = this.consts.projectSize.maxLength;
 
   constructor(
     authFacade: MepAuthenticateFacade,
@@ -206,7 +204,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     return this.name.hasValue ? this.name.value : '';
   }
 
-  get toolTipProjectSize() {
+  get toolTipJobSize() {
     return this.sizeLogic.hasValue ? this.sizeLogic.value : '';
   }
 

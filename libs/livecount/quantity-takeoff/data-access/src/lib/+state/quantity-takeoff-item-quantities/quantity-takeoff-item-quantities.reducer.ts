@@ -1,10 +1,10 @@
-import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityAnnotationType, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 
 export interface QuantityTakeoffItemQuantitiesState {
-  count: QuantityValue;
+  count: PropertyDetail;
 
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   inActiveQuantityName: string;

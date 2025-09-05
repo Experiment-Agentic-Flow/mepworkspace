@@ -1,0 +1,30 @@
+@import 'trimbleThemes/theme.scss';
+
+.project-details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .project-details-content-row {
+    display: flex;
+    justify-content: start;
+    gap: 45px;
+
+    div {
+      min-width: 67px;
+      font-size: $font-size-10;
+      font-weight: $font-weight-bold;
+      line-height: 15px;
+      letter-spacing: 0.5px;
+      color: $col_neutral_gray_8;
+
+      &.project-details-content-row-text {
+        font-size: $font-size-10;
+        font-weight: $font-weight-regular;
+        line-height: 15px;
+        letter-spacing: 0.5px;
+        color: $col_trimble_brand_neutral_gray;
+      }
+    }
+  }
+}

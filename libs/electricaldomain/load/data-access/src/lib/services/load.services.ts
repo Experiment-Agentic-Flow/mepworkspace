@@ -11,7 +11,7 @@ import {
   ViewLoad,
 } from '../+state/load.models';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 const LOAD_ENDPOINT = 'load';
 const CALC_ENDPOINT = 'calculation';

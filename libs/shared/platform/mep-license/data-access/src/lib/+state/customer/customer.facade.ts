@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Store } from '@ngrx/store';
 import * as LicenseActions from './../license/license.actions';
@@ -11,7 +12,8 @@ export class CustomerFacade {
   loaded$ = this.store.select(customerQuery.getLoaded);
   allCustomer$ = this.store.select(customerQuery.getAllCustomer);
   customerCount$ = this.store.select(customerQuery.getCustomerCount);
-  customerSelected$ = this.store.select(customerQuery.customerSelected);
+  customerSelected = this.store.selectSignal(customerQuery.customerSelected);
+  customerSelected$ = toObservable(this.customerSelected);
   customer$ = this.store.select(customerQuery.getCustomer);
   showCustomerSelection$ = this.store.select(customerQuery.getShowCustomerSelection);
   sku$ = this.store.select(customerQuery.getSku);

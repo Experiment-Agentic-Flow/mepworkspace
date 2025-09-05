@@ -5,6 +5,7 @@
     [providerConfigs]="providerConfigs$ | async"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
-
-  <mep-hvac-takeoff-panel> </mep-hvac-takeoff-panel>
+  <ng-container *ngIf="isTakeoffPanelVisible">
+    <mep-hvac-takeoff-panel> </mep-hvac-takeoff-panel>
+  </ng-container>
 </div>

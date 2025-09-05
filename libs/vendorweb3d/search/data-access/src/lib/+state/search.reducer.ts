@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, Filters, FiltersState, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
 
@@ -10,12 +10,14 @@ export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
+  isBasicTreeStructure: boolean,
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
   products: PaginatedProduct;
   filtersState: FiltersState;
   filtersData: Filters;
-  selectedProductsWithFiles: Product[];
+  selectedProductsWithFiles: ProductDetails[];
+  productsViewType: string;
 }
 
 export interface SearchPartialState {
@@ -24,8 +26,9 @@ export interface SearchPartialState {
 
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
+  isBasicTreeStructure: false,
   products: {
     facets: {
       categories: [],
@@ -33,6 +36,8 @@ export const initialState: Vendorweb3dSearchState = {
       materials: [],
       installTypes: [],
       productTypes: [],
+      materialSchedule: [],
+      pressureClass: [],
     },
     items: [],
     itemCount: null,
@@ -45,12 +50,14 @@ export const initialState: Vendorweb3dSearchState = {
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   selectedProductsWithFiles: [],
+  productsViewType: null
 };
 
 const emptyStateCopy: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
+  isBasicTreeStructure: false,
   products: {
     facets: {
       categories: [],
@@ -58,6 +65,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
       materials: [],
       installTypes: [],
       productTypes: [],
+      materialSchedule: [],
+      pressureClass: [],
     },
     items: [],
     itemCount: null,
@@ -73,11 +82,15 @@ const emptyStateCopy: Vendorweb3dSearchState = {
     materials: 'all',
     installTypes: 'all',
     productTypes: 'all',
+    materialSchedule: 'all',
+    pressureClass: 'all',
+    manufProductLine: null,
     path: '',
     touched: false,
   },
   filtersData: null,
   selectedProductsWithFiles: [],
+  productsViewType: null
 };
 
 export const searchReducer = createReducer(
@@ -94,12 +107,17 @@ export const searchReducer = createReducer(
     ...state,
     toggleTreeView,
   })),
+  on(searchActions.toggleTreeViewBasicStructure, (state, { isBasicTreeStructure }) => ({
+    ...state,
+    isBasicTreeStructure,
+  })),
   on(searchActions.resetToggleTreeView, (state) => ({
     ...state,
     toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
+  // eslint-disable-next-line max-len
+  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '', manufProductLine: null } })),
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,
@@ -133,6 +151,10 @@ export const searchReducer = createReducer(
   on(searchActions.clearSearchResults, (state) => ({
     ...state,
     products: emptyStateCopy.products,
+  })),
+  on(searchActions.setProductViewType, (state, { viewType }) => ({
+    ...state,
+    productsViewType: viewType,
   })),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,

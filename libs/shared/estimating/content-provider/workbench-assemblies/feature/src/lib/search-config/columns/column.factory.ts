@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
@@ -31,18 +31,7 @@ export class ColumnFactory {
 
     return forkJoin(translatedColumns);
   }
-
-  getDesignationColumns(): Observable<MEPColumnOptions[]> {
-    const translatedColumns = this.providerColumns.map((column) => {
-      return this.translocoService.selectTranslate(`designationColumns.${column.dataField}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
-        take(1)
-      );
-    });
-
-    return forkJoin(translatedColumns);
-  }
-
+  
   get providerColumns(): MEPColumnOptions[] {
     return [...ColumnFactory.columns];
   }

@@ -13,8 +13,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SplitWindowButtonComponent } from './components/split-window-button/split-window-button.component';
 import { SplitWindowDrawingComponent } from './containers/split-window-drawing/split-window-drawing.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 export const splitRoutes: Route[] = [

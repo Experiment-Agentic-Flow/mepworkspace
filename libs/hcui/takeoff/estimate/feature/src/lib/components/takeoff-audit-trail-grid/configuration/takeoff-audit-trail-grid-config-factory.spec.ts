@@ -5,13 +5,13 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-g
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-config-factory';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { MockService } from 'ng-mocks';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffAuditTrailGridConfig', () => {
   const featureFlagsApi = MockService(FeatureFlagsApi,{
@@ -36,7 +36,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
     },
   ];
 
-  const stateServiceStub = {
+  const estimatesApiStub = {
     get selectedEstimate$() {
       return of();
     },
@@ -83,7 +83,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
             },
           }),
         },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
       ],
     });
   });
@@ -195,12 +195,11 @@ describe('TakeoffAuditTrailGridConfig', () => {
           return <any>'Automatic';
         }
       };
-
-      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesApiStub: EstimatesApi = TestBed.inject(EstimatesApi);
       const estimate = {
         isModelBased: testCase.isModelBased,
       };
-      jest.spyOn(stateService, 'selectedEstimate$', 'get').mockReturnValue(of(estimate as HcuiEstimate));
+      jest.spyOn(estimatesApiStub, 'selectedEstimate$', 'get').mockReturnValue(of(estimate as HcuiEstimate));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.isAutomaticFittingsEnabled));
 
       const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);

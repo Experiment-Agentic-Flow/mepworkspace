@@ -1,5 +1,13 @@
 import { NgZone, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import {
+  ISignalRHub,
+  SIGNALR_CONNECTED,
+  SIGNALR_DISCONNECTED,
+  SIGNALR_HUB_UNSTARTED,
+  SIGNALR_RECONNECTING,
+  hubNotFound,
+} from '@hcworkspace/livecount/signalr/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
@@ -17,15 +25,14 @@ import { Store, createAction } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, SIGNALR_RECONNECTING, hubNotFound } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
 import { NotificationEffects, ngrxSignalr, notificationsSettings } from './notifications.effects';
+import { NotificationsFacade } from './notifications.facade';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
-import { NotificationsFacade } from './notifications.facade';
 
 describe('NotificationEffects', () => {
   let actions$: Observable<any>;
@@ -191,6 +198,17 @@ describe('NotificationEffects', () => {
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.reconnecting$).toSatisfyOnFlush(() => {
+        expect(notificationsFacade.disconnected()).toBe(true);
+      });
+    });
+  });
+
+  describe('disconnected$', () => {
+    it('should set disconnected to true', () => {
+      actions$ = hot('a|', { a: createAction(SIGNALR_DISCONNECTED) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.disconnected$).toSatisfyOnFlush(() => {
         expect(notificationsFacade.disconnected()).toBe(true);
       });
     });

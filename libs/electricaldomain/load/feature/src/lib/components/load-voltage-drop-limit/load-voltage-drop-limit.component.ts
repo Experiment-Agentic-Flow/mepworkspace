@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
-import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
@@ -12,31 +12,31 @@ import { VoltageDrop, VoltageDropOptions } from 'libs/electricaldomain/load/data
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-load-voltage-drop-limit',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatChipsModule,
-    MatInputModule,
-    TranslocoDirective
-  ],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-}),
-  ]
-,
-  templateUrl: './load-voltage-drop-limit.component.html',
-  styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-voltage-drop-limit',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatChipsModule,
+        MatInputModule,
+        TranslocoDirective
+    ],
+    providers: [
+        provideTranslocoScope({
+            scope: 'load',
+            loader: loader,
+        }),
+    ],
+    templateUrl: './load-voltage-drop-limit.component.html',
+    styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadVoltageDropLimitComponent implements OnInit {
   static validationGroup = 'VoltageDropLimit';
 
   readonly limitPercentageInputName: string = 'limitPercentage';
   readonly localMinVoltageInputName: string = 'localMinVoltage';
+
+  isInputEnabledSignal: Signal<boolean>;
   
   voltageDrop: VoltageDrop | null = null;
   voltageDropOptions: VoltageDropOptions | null = null;
@@ -51,6 +51,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   constructor(
     private loadFacade: LoadFacade,
     translocoService: TranslocoService) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.initialize();
 
     loadFacade.voltageDrop$.pipe(takeUntilDestroyed()).subscribe(voltageDrop => {

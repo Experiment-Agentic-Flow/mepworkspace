@@ -12,6 +12,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     #region By Locators
 
+    private By _byNumberOfDrawings = By.Id("total-drawings");
     private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byCanvasScaleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
@@ -32,6 +33,8 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     public void MoveDownCanvasScaleDropdown() => ActionsHelper.MoveToLastElement(_bySelectCanvasScaleFromList);
 
     public void ClickSpecficCanvasScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_bySelectCanvasScaleFromList, drawingScale);
+
+    public string ReturnTextforNumberOfDrawings() => ActionsHelper.ReturnText(_byNumberOfDrawings);
 
     #endregion Methods
   }

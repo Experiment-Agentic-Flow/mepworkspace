@@ -5,7 +5,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { AddNewBomModel, BomLineInterface, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
 
 @Component({

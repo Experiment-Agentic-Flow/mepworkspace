@@ -5,11 +5,11 @@
   "projectType": "library",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-common", "type:ui"],
+  "generators": {},
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/ecui/ui-common/tsconfig.spec.json",
         "jestConfig": "libs/ecui/ui-common/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-ui-common"]
@@ -20,6 +20,5 @@
         "lintFilePatterns": ["libs/ecui/ui-common/**/*.ts", "libs/ecui/ui-common/**/*.html"]
       }
     }
-  },
-  "generators": {}
+  }
 }

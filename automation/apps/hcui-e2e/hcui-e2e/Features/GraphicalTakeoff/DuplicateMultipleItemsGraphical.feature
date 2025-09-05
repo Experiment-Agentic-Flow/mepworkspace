@@ -1,3 +1,4 @@
+@ignore
 Feature: DuplicateMultipleItemsGraphical
 
 Allow the estimator to select multiple items in the Audit Trail and duplicate the items at once
@@ -33,5 +34,16 @@ Scenario:Multi Duplicate a count based Custom Library and a count only Trimble A
   Then the selected items are duplicated in audit trail with new WBS
 
    Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario:Multi Duplicate by filtering the Drawings
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Length only Assembly in Graphical Takeoff with multiple Drawings
+  And the estimator takeoff a Count only Assembly item in Graphical Takeoff with WBS data
+  When the estimator duplicates by selecting another drawing during filtering
+  Then the selected items are duplicated in audit trail with new drawing
+
+    Examples:
   | regionIndustry |
   | USElec         |

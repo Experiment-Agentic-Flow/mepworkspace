@@ -1,37 +1,36 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
-import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { FaultCurrent, PowerFactor, Re, SupplyEntity, SupplyFacade, Xe, Ze, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { FaultLevelOptions, FaultLevels, NumberOptions, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
-  selector: 'mep-supply-fault-levels',
-  templateUrl: './supply-fault-levels.component.html',
-  styleUrls: ['./supply-fault-levels.component.scss'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-supply-fault-levels',
+    templateUrl: './supply-fault-levels.component.html',
+    styleUrls: ['./supply-fault-levels.component.scss'],
+    imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponent {
   static validationGroup: string = CommonConstants.FaultLevels;
 
-  readonly phaseFaultLevelFaultCurrentInputName: string = CommonConstants.phaseFaultLevel + 'FaultCurrent';
-  readonly phaseFaultLevelPowerFactorInputName: string = CommonConstants.phaseFaultLevel + 'PowerFactor';
-  readonly phaseFaultLevelZeInputName: string = CommonConstants.phaseFaultLevel + 'Ze';
-  readonly phaseFaultLevelReInputName: string = CommonConstants.phaseFaultLevel + 'Re';
-  readonly phaseFaultLevelXeInputName: string = CommonConstants.phaseFaultLevel + 'Xe';
+  readonly phaseFaultLevelFaultCurrentInputName: string = CommonConstants.phaseFaultLevel + FaultCurrent;
+  readonly phaseFaultLevelPowerFactorInputName: string = CommonConstants.phaseFaultLevel + PowerFactor;
+  readonly phaseFaultLevelZeInputName: string = CommonConstants.phaseFaultLevel + Ze;
+  readonly phaseFaultLevelReInputName: string = CommonConstants.phaseFaultLevel + Re;
+  readonly phaseFaultLevelXeInputName: string = CommonConstants.phaseFaultLevel + Xe;
 
-  readonly earthFaultLevelFaultCurrentInputName: string = CommonConstants.earthFaultLevel + 'FaultCurrent';
-  readonly earthFaultLevelPowerFactorInputName: string = CommonConstants.earthFaultLevel + 'PowerFactor';
-  readonly earthFaultLevelZeInputName: string = CommonConstants.earthFaultLevel + 'Ze';
-  readonly earthFaultLevelReInputName: string = CommonConstants.earthFaultLevel + 'Re';
-  readonly earthFaultLevelXeInputName: string = CommonConstants.earthFaultLevel + 'Xe';
+  readonly earthFaultLevelFaultCurrentInputName: string = CommonConstants.earthFaultLevel + FaultCurrent;
+  readonly earthFaultLevelPowerFactorInputName: string = CommonConstants.earthFaultLevel + PowerFactor;
+  readonly earthFaultLevelZeInputName: string = CommonConstants.earthFaultLevel + Ze;
+  readonly earthFaultLevelReInputName: string = CommonConstants.earthFaultLevel + Re;
+  readonly earthFaultLevelXeInputName: string = CommonConstants.earthFaultLevel + Xe;
 
   phaseFaultLevels: FaultLevels | null = null;
   earthFaultLevels: FaultLevels | null = null;
@@ -44,6 +43,8 @@ export class SupplyFaultLevelsComponent {
   ttEarthingSettings: TtEarthingSettings | undefined;
 
   faultLevelsTooltipText: string;
+
+  isInputEnabledSignal: Signal<boolean>;
 
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
@@ -83,6 +84,8 @@ export class SupplyFaultLevelsComponent {
     this.isValidEarthFaultLevelZe = true;
     this.isValidEarthFaultLevelRe = true;
     this.isValidEarthFaultLevelXe = true;
+
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
 
     this.initializeFormating();
 

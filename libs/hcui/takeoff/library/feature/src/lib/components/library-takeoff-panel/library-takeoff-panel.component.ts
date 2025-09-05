@@ -1,9 +1,8 @@
-import { Component, Input, OnDestroy, Signal } from '@angular/core';
+import { Component, Input, OnDestroy } from '@angular/core';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { Observable, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../library-flags';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-library-takeoff-panel',
@@ -13,9 +12,6 @@ import { FeatureFlags } from '../../../../../library-flags';
   standalone: false,
 })
 export class LibraryTakeoffPanelComponent implements OnDestroy {
-  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
   @Input() isAutoFittingsEnabled = false;
 
   unsubscribe$ = new Subject<void>();
@@ -23,16 +19,15 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
 
   constructor(
     private libraryTakeoffPanelFacade: LibraryTakeoffPanelFacade,
-    private stateService: HcuiTakeoffLibraryFeatureStateService,
-    private featureFlagsApi: FeatureFlagsApi
+    private stateService: HcuiTakeoffLibraryFeatureStateService
   ) {}
 
   ngOnInit() {
     this.currency$ = this.stateService.currency$;
   }
 
-  onTakeoffCommitted() {
-    this.libraryTakeoffPanelFacade.takeoffCommitted();
+  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
+    this.libraryTakeoffPanelFacade.takeoffCommitted(annotationGroups);
   }
 
   ngOnDestroy() {

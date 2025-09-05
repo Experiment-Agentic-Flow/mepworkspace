@@ -1,11 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .custom-card-body {
-  .item-name {
-    font-size: $font-size-16;
-    font-weight: $font-weight-semi-bold;
-  }
-
   .card-link {
     width: 32px;
     height: 32px;
@@ -22,6 +17,8 @@
   }
 
   .item-address {
+    font-size: $font-size-12;
+    line-height: 1.8;
     word-break: break-word;
 
     .icon {

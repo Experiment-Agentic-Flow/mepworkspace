@@ -14,7 +14,7 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpResponse } from '@angular/common/http';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 export const mockTable: Table = {

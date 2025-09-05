@@ -12,6 +12,10 @@ describe('UploadStatusClassPipe', () => {
     expect(pipe).toBeTruthy();
   });
 
+  it('should return "pending" for status "Uploaded"', () => {
+    expect(pipe.transform(UploadStatus.Uploaded)).toBe('pending');
+  });
+
   it('should return "pending" for status "Pending"', () => {
     expect(pipe.transform(UploadStatus.Pending)).toBe('pending');
   });
@@ -26,6 +30,14 @@ describe('UploadStatusClassPipe', () => {
 
   it('should return "failed" for status "Failed"', () => {
     expect(pipe.transform(UploadStatus.Failed)).toBe('failed');
+  });
+
+  it('should return "cancelled" for status "Cancelled"', () => {
+    expect(pipe.transform(UploadStatus.Cancelled)).toBe('cancelled');
+  });
+
+  it('should return "paused" for status "Paused"', () => {
+    expect(pipe.transform(UploadStatus.Paused)).toBe('paused');
   });
 
   it('should return null for an unknown status', () => {

@@ -1,10 +1,16 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host ::ng-deep .dx-list.dx-empty-collection {
-  border-top: none;
-  min-height: 0px;
-  padding-bottom: 5px;
-  display: none;
+:host ::ng-deep .dx-list {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  max-height: unset;
+  overflow-y: unset;
+
+  &.dx-empty-collection {
+    border-top: none;
+    padding-bottom: 5px;
+  }
 }
 
 :host ::ng-deep .dx-list .dx-list-item {
@@ -14,6 +20,7 @@
   align-items: center;
   height: unset !important;
   border-radius: 10px;
+  
   &:hover,
   &:active {
     background-color: unset !important;
@@ -27,9 +34,57 @@
   }
 }
 
+:host ::ng-deep .dx-list .dx-scrollable-wrapper {
+  max-height: 510px;
+  overflow-y: auto;
+  box-sizing: border-box;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgb(219, 219, 213);
+    border-radius: 2px;
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+}
+
 :host ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused {
   background-color: unset !important;
   color: unset !important;
+}
+
+:host ::ng-deep .column-option-row {
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+:host ::ng-deep .filter-results-header {
+  top: 0;
+  z-index: 1000;
+  text-align: left;
+  font-family: $sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+:host ::ng-deep .dx-searchbox {
+  top: 0;
+  z-index: 1000;
+  width: 50%;
+  margin-bottom: 30px;
+  background-color: var(--neutral-white, #fff);
+}
+
+:host ::ng-deep .search-bar {
+  background-color: var(--neutral-white, #fff);
+  padding: 8px;
 }
 
 .manage-property-template {
@@ -38,7 +93,7 @@
   width: 100%;
   align-items: center;
   background: var(--neutral-white, #fff);
-  padding: 0px 0px 0px 35px;
+  padding: 0 0 0 35px;
 }
 
 .label-style {
@@ -48,6 +103,7 @@
   padding-top: 10px;
   margin-right: 15px;
 }
+
 .img-button {
   @include trimble-toolbar-icon-wrapper;
   margin-right: 0;
@@ -67,7 +123,7 @@
   border: 1px solid #ccc;
   border-radius: 5px;
   background: #cbcdd6;
-  padding: 0px 2px;
+  padding: 0 2px;
 }
 
 .allowItemReordering {
@@ -88,20 +144,22 @@
   display: flex;
   align-items: center;
 }
-
 .item-wrapper:hover .checkbox-container {
   opacity: 1;
 }
 
+.checkbox-container.always-visible {
+  opacity: 1;
+}
 .hide-column-checkbox-label {
   margin: 5px;
 }
+
 .summation img {
   width: 12px;
   height: 12px;
   margin-left: 30px;
 }
-
 
 .modelNameStyle {
   font-family: $primary-font;
@@ -111,3 +169,14 @@
   margin-top: 2px;
   display: block;
 }
+
+.hidden-property {
+  color: gray;
+}
+
+mep-multi-select-dropdown {
+    position: absolute;
+    left: 52%;
+    top: 3.7%;
+}
+

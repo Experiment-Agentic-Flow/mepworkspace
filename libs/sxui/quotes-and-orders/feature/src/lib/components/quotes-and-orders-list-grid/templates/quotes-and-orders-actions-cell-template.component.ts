@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ActionItem } from '@hcworkspace/sxui/quotes-and-orders/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-quotes-and-orders-actions-cell-template',

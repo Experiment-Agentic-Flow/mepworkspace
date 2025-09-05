@@ -27,7 +27,6 @@ export class DiscoverySearchService {
     pageSize: number,
     searchOptions: DiscoverySearchFilter
   ): Observable<SearchResponse<DiscoveryItemResponse>> {
-    pageSize = pageSize > 100 ? 100 : pageSize;
     const url = `${this.topazDiscoveryURI}/v3/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
   }
@@ -58,7 +57,7 @@ export class DiscoverySearchService {
 
   // We have seen some items returned from Topaz with componentName all caps string "NULL"
   determineSize(componentName: string): string {
-    return componentName && componentName !== 'NULL' ? componentName : 'No Size';
+    return componentName && componentName !== 'NULL' && componentName !== 'Not Specified' ? componentName : 'No Size';
   }
 
   // TODO: Seems to be relic from Topaz V1/V2, can likely go away but need to confirm

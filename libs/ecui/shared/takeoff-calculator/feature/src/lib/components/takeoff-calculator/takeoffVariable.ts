@@ -1,18 +1,23 @@
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 
 export class TakeoffVariable {
   static valueBelowMinWarnCode = "valueBelowMinWarn";
   static valueAboveMaxWarnCode = "valueAboveMaxWarn";
+  static autoLinkIcon = "link_add";
   static linkedIcon = "link";
   static linkBrokenIcon = "link_off";
   
   variable: Variable;
   textInputLogic: TextInputLogic;
   isLinkable: boolean = false;
+  isCurrentAutoLink: boolean = false;
   annotationId: string;
   drawingId: string;
   linkedIcon = TakeoffVariable.linkedIcon; // this can be assigned to the broken link icon too
+  autoLinkInProgressAnnotationId: string;
+  autoLinkPlaceholderKey = "";
+  autoLinkCanvasToolMismatch = false;
 
   constructor(variable: Variable, isLinkable = false) {
     this.isLinkable = isLinkable;
@@ -32,6 +37,11 @@ export class TakeoffVariable {
 
   get linked(): boolean {
     return !!this.annotationId;
+  }
+
+  resetAutoLinkProgress() {
+    this.autoLinkInProgressAnnotationId = undefined;
+    this.textInputLogic.isPendingNumber = false;
   }
 
   validateValue() {

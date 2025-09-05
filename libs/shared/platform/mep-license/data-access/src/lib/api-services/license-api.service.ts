@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { map } from 'rxjs';
 import { LicenseFacade } from '../+state/license/license.facade';
 
 /**
@@ -16,6 +17,7 @@ import { LicenseFacade } from '../+state/license/license.facade';
 export class LicenseApiService implements LicenseApi {
   licenseAccountId$ = this.licenseFacade.licenseAccountId$;
   licenseAccountId = toSignal(this.licenseFacade.licenseAccountId$);
+  productSku = toSignal(this.licenseFacade.license$.pipe(map((license) => license?.productSku || null)));
 
   constructor(private licenseFacade: LicenseFacade) {}
 }

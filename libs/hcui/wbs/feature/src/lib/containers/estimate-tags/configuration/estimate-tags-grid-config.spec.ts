@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateTagsGridConfig } from './estimate-tags-grid-config';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 

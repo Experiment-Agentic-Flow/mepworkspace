@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { differenceInDays, differenceInMinutes, format, isWithinInterval, subDays } from 'date-fns';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-grid-last-edit',

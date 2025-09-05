@@ -145,7 +145,7 @@ describe('CloseoutService', () => {
       expect(req.request.method).toEqual('POST');
     });
   });
-
+  
   // FINAL PRICING
   describe('getFinalPricing()', () => {
     it('should get final pricing', () => {

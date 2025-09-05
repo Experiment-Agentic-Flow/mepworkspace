@@ -1,4 +1,4 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { CodeAndNameSearchProvider, NameSearchProvider, SearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { AutoCompleteCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";

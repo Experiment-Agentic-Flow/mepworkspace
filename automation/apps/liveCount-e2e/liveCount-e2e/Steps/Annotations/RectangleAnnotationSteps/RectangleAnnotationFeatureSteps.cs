@@ -308,14 +308,18 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void WhenTheEstimatorUpdatesTheRectangleLayer()
     {
       PointCoords[] selectRectCoords = { new(125, 125) };
-      PointCoords[] deselectRectCoords = { new(500, 500) };
+      PointCoords[] deselectRectCoords = { new(300, 300) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectRectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectRectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedLayer("Default");
       _waitHelper.PowerNap("large");
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
@@ -328,9 +332,12 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void ThenEstimatorCalibratesTheDrawingsScaleForRectangle()
     {
       PointCoords[] selectRectCoords = { new(125, 125) };
+      PointCoords[] deselectRectCoords = { new(400, 400) };
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectRectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _waitHelper.PowerNap("medium");
       _assertHelper.RectangleAssertHelper(_areaPerimeterCalibratedScale);
@@ -340,11 +347,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void ThenTheEstimatorUpdatesTheDrawingPageScaleForRectangle()
     {
       PointCoords[] selectRectCoords = { new(125, 125) };
+      PointCoords[] deselectRectCoords = { new(500, 500) };
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectRectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.RectangleAssertHelper(_updatedDrawingPageScale);

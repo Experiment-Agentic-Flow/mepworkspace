@@ -18,7 +18,7 @@ import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feat
 import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 
 describe('RepriceCostLibraryItem', () => {
   let subject: RepriceCostLibraryItem;

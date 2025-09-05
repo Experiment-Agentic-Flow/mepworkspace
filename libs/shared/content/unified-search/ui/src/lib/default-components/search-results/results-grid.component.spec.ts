@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ResultsGridComponent } from './results-grid.component';
@@ -32,7 +32,7 @@ describe('ResultsGridComponent', () => {
       removeClass: jest.fn(),
     } as unknown as Renderer2;
 
-    
+
 
     TestBed.configureTestingModule({
       declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent), MockComponent(ResultsGridColumnFilterComponent)],
@@ -246,36 +246,46 @@ describe('ResultsGridComponent', () => {
     });
 
     describe('Sorting', () => {
-      it('should not enable sorting if pagination mode is server', () => {
+      it('should set sorting mode', () => {
         const fixture = TestBed.createComponent(ResultsGridComponent);
         const component = fixture.componentInstance;
         component.config = {
           gridOptions: createGridOptions({
             columns: [{}],
+            sorting: {mode: 'single'},
           }),
         };
-        component.showBeginYourSearchImage = false;
-        component.paginationMode = 'server';
         fixture.detectChanges();
 
+        component.sortingMode = 'multiple';
+
         const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(grid.gridOptions.sorting.mode).toEqual('none');
+        expect(grid.gridOptions.sorting.mode).toEqual('multiple');
       });
 
-      it('should enable sorting if pagination mode is client', () => {
+      it('should clear sorting when sorting mode is updated', () => {
         const fixture = TestBed.createComponent(ResultsGridComponent);
         const component = fixture.componentInstance;
         component.config = {
           gridOptions: createGridOptions({
             columns: [{}],
+            sorting: {mode: 'single'},
           }),
         };
-        component.showBeginYourSearchImage = false;
-        component.paginationMode = 'client';
         fixture.detectChanges();
 
-        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(grid.gridOptions.sorting.mode).toEqual('single');
+        component.resultsGrid = {
+          dxGrid: {
+            instance: {
+              clearSorting: () => {},
+            },
+          },
+        } as any;
+
+        jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSorting');
+        component.sortingMode = 'multiple';
+
+        expect(component.resultsGrid.dxGrid.instance.clearSorting).toHaveBeenCalled();
       });
     });
   });
@@ -309,6 +319,43 @@ describe('ResultsGridComponent', () => {
 
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(grid.gridOptions.allowColumnReordering).toBeTruthy();
+    });
+  });
+
+  describe('Grid Options stateStoring', () => {
+    it('should be disabled when customSave is not defined', () => {
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+            stateStoring: {
+              customSave: undefined
+            }
+        })
+      };
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.stateStoring.enabled).toEqual(false);
+    });
+
+    it('should be enabled when customSave is defined', () => {
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+          stateStoring: {
+            enabled: true,
+            customSave: jest.fn()
+          }
+        })
+      };
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.stateStoring.enabled).toEqual(true);
     });
   });
 
@@ -618,7 +665,7 @@ describe('ResultsGridComponent', () => {
       ];
 
       component.onResultFiltersApplied(filterCategories);
-      
+
       expect(component.resultFiltersApplied.emit).toHaveBeenCalledWith(filterCategories);
     });
 
@@ -634,7 +681,7 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue({})
         }
       };
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
@@ -678,7 +725,7 @@ describe('ResultsGridComponent', () => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -686,7 +733,7 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const replaceChildSpy = jest.spyOn(mockParent, 'replaceChild');
       const cloneNodeSpy = jest.spyOn(mockHeaderFilter, 'cloneNode');
       const addEventListenerSpy = jest.spyOn(HTMLElement.prototype, 'addEventListener');
@@ -706,7 +753,7 @@ describe('ResultsGridComponent', () => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -721,7 +768,7 @@ describe('ResultsGridComponent', () => {
       ];
 
       component.filterCategories = filterCategories;
-      
+
       // Setup to capture the click handler
       let clickHandler;
       jest.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation((_type, handler) => {
@@ -730,21 +777,21 @@ describe('ResultsGridComponent', () => {
 
       component.showFilterPanel = false;
       component.filterKey = '';
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Simulate click event
       const mockClickEvent = {
         target: mockHeaderFilter,
         stopPropagation: jest.fn()
       };
-      
+
       clickHandler(mockClickEvent);
       tick(1);
-      
+
       expect(component.showFilterPanel).toBe(true);
       expect(component.filterKey).toBe('testKey');
       expect(component.filterPanelPosition).toEqual({
@@ -761,7 +808,7 @@ describe('ResultsGridComponent', () => {
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
       const renderer = TestBed.inject(Renderer2);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -769,15 +816,15 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: true },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         },
         { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
       ];
@@ -785,7 +832,7 @@ describe('ResultsGridComponent', () => {
       // Spy on renderer methods
       const createElementSpy = jest.spyOn(renderer, 'createElement').mockReturnValue(document.createElement('div'));
       const appendChildSpy = jest.spyOn(renderer, 'appendChild');
-      
+
       // Setup to capture querySelector results for filter-indicator
       jest.spyOn(mockParent, 'querySelector').mockImplementation((selector) => {
         if (selector === '.filter-indicator') {
@@ -793,29 +840,29 @@ describe('ResultsGridComponent', () => {
         }
         return null;
       });
-      
+
       component.filterCategories = filterCategories;
 
       jest.spyOn(component, 'addFilterIndicatorElement');
       component.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
       fixture.detectChanges();
-      
+
       tick(1);
-      
+
       expect(component.addFilterIndicatorElement).toHaveBeenCalled();
     }));
-    
+
     it('should not add filter indicator element when no filter items are selected', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
       const renderer = TestBed.inject(Renderer2);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -823,52 +870,52 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: false },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         }
       ];
 
       // Spy on renderer methods
       const createElementSpy = jest.spyOn(renderer, 'createElement');
       const appendChildSpy = jest.spyOn(renderer, 'appendChild');
-      
+
       // Setup to capture querySelector results for filter-indicator
       jest.spyOn(mockParent, 'querySelector').mockImplementation((selector) => {
         return null;
       });
-      
+
       component.filterCategories = filterCategories;
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
-      
+
       tick(1);
-      
+
       expect(createElementSpy).not.toHaveBeenCalled();
       expect(appendChildSpy).not.toHaveBeenCalled();
     }));
-    
+
     it('should remove existing filter indicator when no longer required', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockIndicator = document.createElement('div');
       mockIndicator.classList.add('filter-indicator');
       const mockParent = document.createElement('div');
-      
+
       mockParent.appendChild(mockHeaderFilter);
       mockParent.appendChild(mockIndicator);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -876,18 +923,18 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: false },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         }
       ];
-      
+
       // Setup the mock for querySelector
       jest.spyOn(mockParent, 'querySelector').mockImplementation((selector) => {
         if (selector === '.filter-indicator') {
@@ -895,31 +942,31 @@ describe('ResultsGridComponent', () => {
         }
         return null;
       });
-      
+
       // Spy on the remove method
       const removeSpy = jest.spyOn(mockIndicator, 'remove');
-      
+
       component.filterCategories = filterCategories;
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
-      
+
       tick(1);
-      
+
       expect(removeSpy).toHaveBeenCalled();
     }));
-    
+
     it('should attach click event listener to the filter indicator element', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
       const renderer = TestBed.inject(Renderer2);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -927,18 +974,18 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: true },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         }
       ];
-      
+
       // Mock the createElement to return a div we can spy on
       const mockIndicator = document.createElement('div');
       // Setup to capture the click handler
@@ -946,27 +993,27 @@ describe('ResultsGridComponent', () => {
       jest.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation((_type, handler) => {
         clickHandler = handler;
       });
-      
+
       jest.spyOn(renderer, 'createElement').mockReturnValue(mockIndicator);
-      
+
       component.filterCategories = filterCategories;
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
       jest.spyOn(component, 'onFilterIconClicked');
-      tick(1);     
+      tick(1);
 
       // Simulate click event
       const mockClickEvent = {
         target: mockHeaderFilter,
         stopPropagation: jest.fn()
       };
-      
+
       clickHandler(mockClickEvent);
       tick(1);
       expect(component.onFilterIconClicked).toHaveBeenCalled();

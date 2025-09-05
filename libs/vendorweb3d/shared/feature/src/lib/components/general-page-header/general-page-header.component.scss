@@ -16,8 +16,21 @@
 }
 
 .list-icon {
-  margin-right: 24px;
+  margin-right: 25px;
   cursor: pointer;
+  position: relative;
+  display: inline-block;
+
+  .badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    border-radius: 4px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    color: $neutral-prog-grey0_5;
+    background-color: $blue-prog-dark;
+  }
 }
 
 .sign-in {
@@ -30,16 +43,4 @@
   img {
     margin-right: 8px;
   }
-}
-
-.badge {
-  position: relative;
-  bottom: 10px;
-  right: 10px;
-  padding: 3px 4px;
-  border-radius: 4px;
-  font-size: $font-size-12;
-  font-weight: $font-weight-semi-bold;
-  color: $neutral-prog-grey0_5;
-  background-color: $blue-prog-dark;
 }

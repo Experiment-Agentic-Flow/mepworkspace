@@ -29,7 +29,7 @@ describe('EstimateAssemblyValidationService', () => {
         const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
         const expectedUrl =
           estimateLineItemURI +
-          '/assemblylineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
+          '/v2/assemblylineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

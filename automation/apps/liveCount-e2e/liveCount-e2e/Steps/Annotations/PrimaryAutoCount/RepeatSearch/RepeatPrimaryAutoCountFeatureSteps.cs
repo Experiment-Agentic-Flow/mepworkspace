@@ -175,6 +175,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       {
         _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyCoordsPoly);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+        _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
         _waitHelper.PowerNap("large");
       }
     }

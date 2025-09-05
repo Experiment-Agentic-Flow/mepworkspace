@@ -3,7 +3,7 @@ import {
   TRANSLOCO_SCOPE,
   TranslocoTestingModule,
   TranslocoService,
-} from '@ngneat/transloco';
+} from '@jsverse/transloco';
 import { ColumnFactory } from './column.factory';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 

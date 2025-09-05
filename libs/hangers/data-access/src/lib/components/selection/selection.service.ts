@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 export class SelectionOptions {
   ID: string;

@@ -14,28 +14,30 @@
         }
     },
     "cable": {
-        "navigation": {
-            "details": {
-                "visible": true
-            },
-            "connection": {
-                "visible": true
-            },
-            "grouping": {
-                "visible": true
-            },
-            "protection": {
-                "visible": false
-            }
+      "navigation": {
+        "details": {
+          "designAllowance": {
+            "visible": false
+          }
         },
-        "cpc": {
-            "sheathed": {
-                "visible": true
-            },
-            "armour": {
-                "visible": true
-            }
+        "connection": {
+          "visible": true
+        },
+        "grouping": {
+          "visible": true
+        },
+        "protection": {
+          "visible": false
         }
+      },
+      "cpc": {
+        "sheathed": {
+          "visible": true
+        },
+        "armour": {
+          "visible": true
+        }
+      }
     },
     "distributionboard": {
         "navigation": {

@@ -9,7 +9,7 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 

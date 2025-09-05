@@ -3,6 +3,12 @@ import { ManufacturerTileComponent } from './manufacturer-tile.component';
 import { RouterModule } from '@angular/router';
 import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
+const manufacturerMock = {
+  id: 1,
+  name: 'ABB',
+  image: 'test-image-url',
+};
+
 describe('ManufacturerTileComponent', () => {
   let component: ManufacturerTileComponent;
   let fixture: ComponentFixture<ManufacturerTileComponent>;
@@ -16,6 +22,7 @@ describe('ManufacturerTileComponent', () => {
 
     fixture = TestBed.createComponent(ManufacturerTileComponent);
     component = fixture.componentInstance;
+    component.manufacturer = manufacturerMock;
     fixture.detectChanges();
   });
 

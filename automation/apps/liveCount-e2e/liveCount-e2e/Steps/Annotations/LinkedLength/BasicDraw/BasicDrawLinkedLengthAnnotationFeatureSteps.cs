@@ -141,6 +141,11 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanel()
     {
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       LinkedLength1SegmentPropertiesValidation();
     }
 
@@ -165,6 +170,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       Draw1SegmentLinkedLengthDefaultStylelayer();
       _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 
     [When(@"the estimator draws a one segment linked length annotation on custom layer with custom style")]
@@ -214,9 +220,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator selects the annotation drawn with polar mode")]
     public void WhenTheEstimatorSelectsTheAnnotationDrawnWithPolarMode()
     {
-      PointCoords[] xyPointCoords = { new(245, 85) };
+      PointCoords[] selectCoords = { new(245, 85) };
+      PointCoords[] deselectCoords = { new(400, 400) };
 
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
     }
 
     private void Draw1SegmentLinkedLengthCustomStylelayer()

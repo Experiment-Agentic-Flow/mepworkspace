@@ -135,15 +135,25 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('updateAnnotationGroup', () => {
-    it('should dispatch an action to update an annotation group', () => {
+  describe('updateAnnotationsGroups', () => {
+    it('should dispatch an action to update annotation groups with correct structure', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.updateAnnotationGroup(<any>{ id: '12345' });
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: { id: '12345' } as any,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
+        },
+      ];
 
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: '12345' }));
+      subject.updateAnnotationsGroups(annotationGroupSaveObjects);
+
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
+        annotationsActions.updateAnnotationGroups(annotationGroupSaveObjects)
+      );
     });
   });
 
@@ -209,49 +219,21 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('commitPendingAnnotationGroup', () => {
-    it('should dispatch commitPendingAnnotationGroup with patched group', () => {
+  describe('commitPendingAnnotationGroupById', () => {
+    it('should dispatch commitPendingAnnotationGroupById', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const pendingAnnotationGroup = {
-        id: 'group-id',
-        description: 'original description',
-        customDescription: 'original custom description',
-      } as AnnotationGroup;
-      subject.pendingAnnotationGroupsById$ = of({ 'group-id': pendingAnnotationGroup });
+      const patchFn = (group: AnnotationGroup) => {
+        group.estimateId = 'updated-estimate-id';
+      };
 
-      subject.commitPendingAnnotationGroup('group-id', (group) => {
-        group.customDescription = 'patched custom description';
-      });
+      subject.commitPendingAnnotationGroupById('group-id', patchFn);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.commitPendingAnnotationGroup({
-          id: 'group-id',
-          description: 'original description',
-          customDescription: 'patched custom description',
-        } as AnnotationGroup)
+        annotationsActions.commitPendingAnnotationGroupById('group-id', patchFn)
       );
-    });
-
-    it('should not dispatch if pending group to be patched does not exist', () => {
-      // just error handling, should not happen
-
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-      jest.spyOn(console, 'error').mockImplementation();
-
-      subject.pendingAnnotationGroupsById$ = of({
-        // no pending groups
-      });
-
-      subject.commitPendingAnnotationGroup('group-id', (group) => {
-        group.customDescription = 'patched custom description';
-      });
-
-      expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -617,6 +599,7 @@ describe('AnnotationsFacade', () => {
       const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
 
       expect(result).toEqual(expect.objectContaining({ countedLength: 12.3456789, countedCount: 3 }));
+      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(group, true);
     });
   });
 
@@ -1555,6 +1538,34 @@ describe('AnnotationsFacade', () => {
       subject.updateAnnotationBaseFilters(baseFilters);
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateAnnotationBaseFilters(baseFilters));
+    });
+  });
+
+  describe('commitPendingAnnotationGroupsByMultiPageId', () => {
+    it('should dispatch commitPendingAnnotationGroupsByMultiPageId', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.commitPendingAnnotationGroupsByMultiPageId('multiPageId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.commitPendingAnnotationGroupsByMultiPageId('multiPageId')
+      );
+    });
+  });
+
+  describe('discardPendingAnnotationGroupsByMultiPageId', () => {
+    it('should dispatch discardPendingAnnotationGroupsByMultiPageId', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.discardPendingAnnotationGroupsByMultiPageId('multiPageId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.discardPendingAnnotationGroupsByMultiPageId('multiPageId')
+      );
     });
   });
 

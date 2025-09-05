@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AddressDetailsComponent } from "./address-details.component";
 import { MockModule, MockService } from "ng-mocks";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";

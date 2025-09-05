@@ -6,14 +6,13 @@ import { DistributionboardConnectionTypeComponent } from '../distributionboard-c
 
 
 @Component({
-  selector: 'mep-distributionboard-details',
-  standalone: true,
-  imports: [CommonModule, 
-            DistributionboardNoofwaysComponent, 
-            DistributionboardCircuitlistComponent,
-            DistributionboardConnectionTypeComponent
-           ],
-  templateUrl: './distributionboard-details.component.html',
-  styleUrls: ['./distributionboard-details.component.scss'],
+    selector: 'mep-distributionboard-details',
+    imports: [CommonModule,
+        DistributionboardNoofwaysComponent,
+        DistributionboardCircuitlistComponent,
+        DistributionboardConnectionTypeComponent
+    ],
+    templateUrl: './distributionboard-details.component.html',
+    styleUrls: ['./distributionboard-details.component.scss']
 })
 export class DistributionBoardDetailsComponent { }

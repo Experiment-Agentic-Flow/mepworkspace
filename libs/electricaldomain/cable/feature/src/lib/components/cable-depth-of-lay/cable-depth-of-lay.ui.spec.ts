@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableDepthOfLayUi } from './cable-depth-of-lay.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
@@ -76,6 +76,7 @@ describe('CableDepthOfLayUi', () => {
     depthOfLayWithOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     overrideCdWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    inputEnabledSignal: signal(true),
   };
 
   beforeEach(async () => {

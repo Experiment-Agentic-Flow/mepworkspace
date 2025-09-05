@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import DataSource from 'devextreme/data/data_source';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemToReplaceGridComponent } from './takeoff-item-to-replace-grid.component';
 import { MockComponent, MockDirective } from 'ng-mocks';

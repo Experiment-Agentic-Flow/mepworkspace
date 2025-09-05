@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';

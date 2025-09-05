@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/livecount/quantity-takeoff/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "scope:livecount", "type:data-access"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,16 +23,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/livecount/quantity-takeoff/data-access/tsconfig.spec.json",
-        "jestConfig": "libs/livecount/quantity-takeoff/data-access/jest.conf.ts"
+        "jestConfig": "libs/livecount/quantity-takeoff/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-data-access"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "scope:livecount", "type:data-access"]
+  }
 }

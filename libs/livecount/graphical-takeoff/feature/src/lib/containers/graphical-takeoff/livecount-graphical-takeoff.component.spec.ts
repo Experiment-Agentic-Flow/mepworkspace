@@ -9,17 +9,14 @@ import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/gr
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsApi: AnnotationsApi;
@@ -28,18 +25,17 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   let drawingCompareApi: DrawingCompareApi;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let navigationFacade: NavigationFacade;
-  let toastService: ToastService;
+  let toastService: MepToastService;
   let translocoService: TranslocoService;
 
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
-  let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
     navigationFacade = MockService(NavigationFacade);
     spyOnAllFunctions(navigationFacade);
 
-    toastService = MockService(ToastService);
+    toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
     annotationsApi = MockService(AnnotationsApi, {
@@ -69,11 +65,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
 
-    drawingsApi = MockService(DrawingsApi, {
-      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
-      setScaleOnDrawing: jest.fn(),
-    });
-
     await TestBed.configureTestingModule({
       declarations: [
         LiveCountGraphicalTakeoffComponent,
@@ -85,13 +76,12 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: NavigationFacade, useValue: navigationFacade },
-        { provide: ToastService, useValue: toastService },
+        { provide: MepToastService, useValue: toastService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     }).compileComponents();
   });
@@ -205,7 +195,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('takeoff in progress', () => {
-    it('should display linkExistingTakeoff snackbar', () => {
+    it('should display setDrawNewAnnotationAndCommit snackbar', () => {
       jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(
         of({
           takeoffId: 'takeoffId',
@@ -217,7 +207,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.setDrawNewAnnotationAndCommit).toHaveBeenCalledWith(true);
     });
 
     it('should display linkToEstimating snackbar', () => {
@@ -232,7 +222,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.setLinkToEstimating).toHaveBeenCalledWith(true);
     });
 
     it('should hide linkTakeoff snackbars when takeoff is not in progress', () => {
@@ -242,36 +232,8 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
-    });
-
-    describe('scaleChangeRequested$', () => {
-      it('should call setScaleOnDrawing() method method from drawingsApi', () => {
-        const scaleChangeRequestData = {
-          changeScaleRequest: {
-            scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-            drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
-            scaleMultiplier: 2,
-          } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
-        };
-
-        const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-          changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-        }>;
-
-        fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        scaleChangeRequested$.next(scaleChangeRequestData);
-
-        expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
-          scaleChangeRequestData.changeScaleRequest.scale,
-          scaleChangeRequestData.changeScaleRequest.drawing,
-          scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-        );
-      });
+      expect(drawingCanvasSnackbarService.setDrawNewAnnotationAndCommit).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.setLinkToEstimating).toHaveBeenCalledWith(false);
     });
   });
 });

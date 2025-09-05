@@ -1,14 +1,105 @@
 <aside>
-  <h1><img src="/favicon.svg" height="24" />LiveCount Studio</h1>
+  <h1>
+    <a href="/login"><img src="/favicon.svg" height="24" />LiveCount Studio</a>
+  </h1>
 
   <hr />
 
+  <h4>LiveCount Legacy API</h4>
+  <label>
+    <select [(ngModel)]="lcLegacyApiUrl">
+      @for (url of lcLegacyApiUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
   <button (click)="createJob()">Create job</button>
 
+  <dialog #jsonLegacyDrawingsDialog>
+    <button type="button" (click)="jsonLegacyDrawingsDialog.close()">X</button>
+    @if (getLegacyDrawingsRequest(); as req) {
+      @if (req.status === 'success') {
+        <lcs-json-table [json]="req.data" />
+      } @else if (req.status === 'error') {
+        <h3>Failed to get drawings.</h3>
+        <pre>{{ req.message }}</pre>
+      } @else {
+        <h3>Getting drawings...</h3>
+      }
+    }
+  </dialog>
+  <button (click)="getLegacyDrawings()">Get drawings</button>
+
   <hr />
 
-  <input type="text" [(ngModel)]="jobId" name="jobId" autocomplete="on" />
+  <h4>LiveCount SignalR API</h4>
+  <label>
+    <select [(ngModel)]="lcSignalrUrl">
+      @for (url of lcSignalrUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
+  <div style="display: flex">
+    <input style="flex: 1" type="text" [(ngModel)]="jobId" placeholder="Job ID" name="jobId" autocomplete="on" />
+    <button style="font-size: 12px" (click)="clearJob()">clear</button>
+  </div>
   <button [disabled]="!signalrApi.ready()" (click)="setJobActive()">Set active job</button>
+
+  <hr />
+
+  <h4>LiveCount Internal API</h4>
+  <label>
+    <select [(ngModel)]="lcInternalApiUrl">
+      @for (url of lcInternalApiUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
+
+  <h5>Jobs</h5>
+  <button (click)="showJobsDialog()">Get jobs</button>
+
+  <dialog #jsonJobsDialog>
+    <button type="button" (click)="jsonJobsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="jobsInitialRequest"></lcs-paginated-request>
+  </dialog>
+
+  <h5>Models</h5>
+  <button (click)="showModelsDialog()">Get Models</button>
+
+  <dialog #jsonModelsDialog>
+    <button type="button" (click)="jsonModelsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="modelsInitialRequest"></lcs-paginated-request>
+  </dialog>
+
+  <h5>Measurements</h5>
+  <button (click)="getMeasurements()" [disabled]="getMeasurementsRequest().status === 'pending'">
+    Get Measurements for selected JobId
+  </button>
+
+  <dialog #jsonMeasurementsDialog>
+    <button type="button" (click)="jsonMeasurementsDialog.close()">X</button>
+    @if (getMeasurementsRequest(); as req) {
+      @if (req.status === 'success') {
+        <lcs-json-table [json]="req.data" />
+      } @else if (req.status === 'error') {
+        <h3>Failed to get measurements.</h3>
+        <pre>{{ req.message }}</pre>
+      } @else {
+        <h3>Getting measurements...</h3>
+      }
+    }
+  </dialog>
+
+  <h5>Takeoff Items</h5>
+  <input type="text" [(ngModel)]="modelId" placeholder="Model ID" name="modelId" autocomplete="on" />
+  <button (click)="showTakeoffItemsDialog()">Get Takeoff Items</button>
+
+  <dialog #jsonTakeoffItemsDialog>
+    <button type="button" (click)="jsonTakeoffItemsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="takeoffItemsInitialRequest"></lcs-paginated-request>
+  </dialog>
 
   <hr />
 

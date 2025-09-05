@@ -3,7 +3,7 @@ import { Observable, Subject } from 'rxjs';
 import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-cross-reference-list-grid',

@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
 import { switchMap, take, withLatestFrom } from 'rxjs/operators';
@@ -48,11 +48,11 @@ export const canActivateEstimateWbs: CanActivateFn = (next) => {
     return of(router.parseUrl(url));
   }
 
-  function setAvailableIndustry(hvacEnabled: boolean): DiscriminatorIndustry[] {
+  function setAvailableIndustry(hvacEnabled: boolean): Industry[] {
     // Electrical and Mechanical are always enabled
-    const industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+    const industries = [Industry.Electrical, Industry.Mechanical];
     if (hvacEnabled) {
-      industries.push(DiscriminatorIndustry.HVAC);
+      industries.push(Industry.HVAC);
     }
     return industries;
   }

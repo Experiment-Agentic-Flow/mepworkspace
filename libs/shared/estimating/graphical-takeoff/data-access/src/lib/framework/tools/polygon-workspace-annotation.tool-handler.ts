@@ -8,12 +8,14 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
+import DataSerializer from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
 @Injectable({
@@ -30,6 +32,8 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     private localizationUtilities: LocalizationUtilities,
     private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
+    private dataSerializer: DataSerializer,
+    private cursorEventsProcessor: CursorEventsProcessor,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
@@ -82,15 +86,37 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
       return;
     }
 
+    const pointer = this.canvas.getPointer(event);
+
+    this.moveToPointer(pointer);
+  }
+
+  private moveToPointer(pointer: { x: number; y: number }) {
+    if (!this.line) {
+      return;
+    }
+
     this.canvas.remove(ActiveCanvas.line1Text);
 
-    const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, this.line.x1, this.line.y1);
-    this.line.set({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
+    this.redrawLine(pointer);
 
     this.decorateLineWithLengthText();
 
     this.line.setCoords();
+
     this.canvas.requestRenderAll();
+  }
+
+  private redrawLine(pointer: { x: number; y: number }) {
+    if (!this.line) {
+      return;
+    }
+    const lineStartX = this.line.x1;
+    const lineStartY = this.line.y1;
+
+    const pCoords = PolarUtils.getPolarCoords(pointer, lineStartX, lineStartY);
+
+    this.line.set({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
   }
 
   private decorateLineWithLengthText() {
@@ -167,9 +193,6 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunData {
-    this.canvas.remove(...this.objectsToRemove);
-    this.canvas.requestRenderAll();
-
     const data = {
       isExternal: args.isExternal,
       groupId: this.options.groupId,
@@ -192,16 +215,43 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
     };
   }
 
+  undoInRun(): void {
+    if (this.objectsToRemove.length < 2) {
+      this.cancelRun({ isExternal: false });
+      return;
+    }
+
+    const lastLine = this.objectsToRemove.pop();
+    const lastVertex = this.objectsToRemove.pop();
+
+    ObjectUtils.destroy(lastLine);
+    ObjectUtils.destroy(lastVertex);
+    if (this.objectsToRemove.length >= 2) {
+      this.line = this.objectsToRemove[this.objectsToRemove.length - 1] as fabric.Line;
+      this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
+    } else {
+      this.resetRun();
+    }
+
+    const serializedObjects = this.dataSerializer.serializeAllObjects(this.objectsToRemove);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializedObjects);
+  }
+
   protected resetToolState() {
+    super.resetToolState();
+    this.resetRun();
+  }
+
+  private resetRun(): void {
+    this.canvas.remove(...this.objectsToRemove);
+    this.canvas.requestRenderAll();
+
     this.checkedDetailScale = false;
     this.line = null;
     this.objectsToRemove.length = 0;
     this.polygon = null;
     this.runStarted = false;
-
     this.canvas.remove(ActiveCanvas.line1Text);
-
-    super.resetToolState();
   }
 
   private findPoints() {

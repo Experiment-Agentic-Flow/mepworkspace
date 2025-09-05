@@ -4,7 +4,7 @@ import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { combineLatest } from 'rxjs';
 import { map, switchMapTo, take } from 'rxjs/operators';
-import { TRANSLOCO_SCOPE, ProviderScope, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, ProviderScope, TranslocoService } from '@jsverse/transloco';
 import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 @Injectable({

@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/graphical/feature/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,7 +23,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/hcui/takeoff/graphical/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/takeoff/graphical/feature/jest.config.ts",
         "passWithNoTests": true,
         "styles": ["apps/hcui/src/styles.scss"],
@@ -33,11 +38,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-graphical-feature"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:feature"]
+  }
 }

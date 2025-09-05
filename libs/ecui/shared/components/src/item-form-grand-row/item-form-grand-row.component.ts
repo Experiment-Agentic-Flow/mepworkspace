@@ -3,7 +3,7 @@ import { Item as CLItem} from "@hcworkspace/ecui/shared/cost-library/data-access
 import { Observable, Subscription } from "rxjs";
 import { DataTypeUtils, TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { GrandCostItem, ItemRow, ItemUpdate } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
@@ -142,7 +142,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
 
                 let value = FieldUtils.getFieldValue(this.grandCostItem, entry.fieldName);
 
-                if (value === undefined) {
+                if (value == undefined) {
                     value = DataTypeUtils.defaultValueFromDataType(entry.dataType);
                 }
 
@@ -162,7 +162,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     // the callback function for handling changes
     private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
         let oldValue = FieldUtils.getFieldValue(this.grandCostItem, fieldName);
-        if (oldValue === undefined)
+        if (oldValue == undefined)
             oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {

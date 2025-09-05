@@ -1,5 +1,5 @@
 @for (dataSource of navButtonsDataSources(); track dataSource) {
-  <mep-toolbar-buttons [dataSource]="dataSource"></mep-toolbar-buttons>
+  <mep-toolbar-buttons [dataSource]="dataSource" [tooltipPosition]="'left'"></mep-toolbar-buttons>
   @if (!$last) {
     <hr />
   }

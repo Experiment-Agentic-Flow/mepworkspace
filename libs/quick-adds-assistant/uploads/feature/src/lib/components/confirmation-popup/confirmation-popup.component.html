@@ -1,0 +1,41 @@
+<dx-popup
+  [wrapperAttr]="{ class: 'confirmation-popup' }"
+  [width]="313"
+  [height]="157"
+  [position]="{
+    my: 'center',
+    at: 'center',
+    offset: '0',
+  }"
+  [(visible)]="visible"
+  [hideOnOutsideClick]="true"
+  [dragEnabled]="false"
+  (onHidden)="close()"
+>
+  <div class="title" *dxTemplate="let data of 'title'">
+    <div>Cancel file processing?</div>
+    <dx-button
+      icon="/assets/images/icons/close-icon.svg"
+      class="btn"
+      text=""
+      type="outline"
+      (click)="close()"
+    ></dx-button>
+  </div>
+
+  <div class="content" *dxTemplate="let data of 'content'">
+    <div class="description">This will stop the processing and remove the file.<br />
+       Any progress will be lost.</div>
+    <div class="actions">
+      <dx-button
+        class="btn"
+        [text]="'Keep processing'"
+        class="btn outlined"
+        stylingMode="outlined"
+        type="default"
+        (onClick)="close()"
+      ></dx-button>
+      <dx-button class="btn" [text]="'Cancel file processing'" type="default" (onClick)="cancelFileProcessing()"></dx-button>
+    </div>
+  </div>
+</dx-popup>

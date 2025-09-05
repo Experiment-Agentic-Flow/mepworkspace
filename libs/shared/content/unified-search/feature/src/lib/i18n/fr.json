@@ -28,7 +28,7 @@
       "selectedItemHasNoResults": {
         "title": "Aucun article trouvé",
         "message": "La catégorie de recherche sélectionnée n'a pas de résultats"
-      }          
+      }
     },
     "resultFilterPanel": {
       "applyFilters": "Appliquer les filtres",
@@ -38,9 +38,16 @@
       "seeMore": "Voir plus",
       "seeLess": "Voir moins"
     },
-    "appliedResultFilterPanel": {
-      "filtersApplied": "Filtres appliqués",
+    "appliedResultFilter": {
+       "filtersApplied": "Filtres appliqués",
       "clear": "Tout effacer"
+    },
+    "searchResultsTotalCount":{
+      "results": "résultat(s)"
+    },
+    "sorting":{
+      "sortingDisabledWithDetails": "Appliquez des filtres pour réduire vos résultats à moins de {{pageSize}}, afin de pouvoir les trier.",
+      "sortingDisabled": "Vous ne pouvez effectuer un tri que lorsque le nombre de résultats est inférieur à {{pageSize}}"
     }
   }
 }

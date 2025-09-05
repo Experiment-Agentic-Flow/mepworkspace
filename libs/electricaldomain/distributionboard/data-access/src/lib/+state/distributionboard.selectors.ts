@@ -54,9 +54,8 @@ export const selectHasBoardLoadingMethodValidationErrors = createSelector(
 
 export const selectIsInputEnabled = createSelector(
     isLoaded,
-    isApplying,
     selectError,
-    (isLoaded, isApplying, error) => isLoaded && !isApplying && (error === null)
+    (isLoaded, error) => isLoaded && (error === null)
 );
 
 export const isApplyEnabled = createSelector(

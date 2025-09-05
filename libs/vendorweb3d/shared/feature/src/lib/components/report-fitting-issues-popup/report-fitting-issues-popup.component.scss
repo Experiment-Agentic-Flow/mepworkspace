@@ -1,4 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 .info-text {
   font-size: $font-size-14;
@@ -8,4 +9,32 @@
 
 .fitting-issue-popup-title {
   margin-top: 14px;
+}
+
+.file-section {
+  font-size: $font-size-12;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+  color: $neutral-prog-grey8;
+  margin: 0 20px 14px 20px;
+
+  .file-text {
+    font-weight: $font-weight-bold;
+  }
+
+  .file-value {
+    display: flex;
+    align-items: center;
+
+    .file-details {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      padding: 3px 12px;
+      border-radius: 12px;
+      background-color: $neutral-prog-grey0_5;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+  }
 }

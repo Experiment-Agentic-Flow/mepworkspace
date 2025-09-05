@@ -1,0 +1,19 @@
+{
+  "name": "hcui-takeoff-orchestrator-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/orchestrator/model/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:hcui", "type:model"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/orchestrator/model/**/*.ts",
+          "libs/hcui/takeoff/orchestrator/model/**/*.html"
+        ]
+      }
+    }
+  }
+}

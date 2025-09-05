@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FilterRowConfigurationService } from './filter-row-configuration.service';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FilterRow } from 'devextreme/common/grids';
 
 describe('FilterRowConfigurationService', () => {

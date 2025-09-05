@@ -2,7 +2,7 @@
   <div class="tab-headers">
     <ng-container *ngFor="let tab of tabs">
       <div *ngIf="tab.visible" [id]="tab.id" [tabindex]="tab.disabled? -1 : 0"
-        [attr.data-test-field]="tab.id"
+        [attr.data-test-field]="tab.datatestfield"
         [ngClass]="tab.disabled? 'tab-header-disabled' : (tab.active? 'tab-header-active' : 'tab-header')" [style.width]="width"
         (focus)="selectTab(tab)" (focusout)="tab.hilite=false" (mouseenter)="tab.hilite=true" (mouseleave)="tab.hilite=false" (keydown)="onKeyDownTab($event)">
         <div class="centerVertical" style="justify-content: center;">

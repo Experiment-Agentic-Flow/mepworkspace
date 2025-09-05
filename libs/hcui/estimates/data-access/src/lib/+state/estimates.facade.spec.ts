@@ -153,12 +153,12 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('isOnCopyEstimateTakeoff', () => {
+  describe('isOnCopyEstimateWithTakeoff', () => {
     [true, false].forEach((value) =>
-      it('should return isOnCopyEstimateTakeoff from state', () => {
-        store.overrideSelector(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff, value);
+      it('should return isOnCopyEstimateWithTakeoff from state', () => {
+        store.overrideSelector(hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff, value);
 
-        expect(hcuiEstimatesFacade.isOnCopyEstimateTakeoff()).toEqual(value);
+        expect(hcuiEstimatesFacade.isOnCopyEstimateWithTakeoff()).toEqual(value);
       })
     );
   });
@@ -187,15 +187,18 @@ describe('HcuiEstimatesFacade', () => {
     );
   });
 
-  describe('setIsOnCopyEstimateTakeoff', () => {
+  describe('setIsOnCopyEstimateWithTakeoff', () => {
     [true, false].forEach((value) =>
-      it('should dispatch a setIsOnCopyEstimateTakeoff action', () => {
+      it('should dispatch a setIsOnCopyEstimateWithTakeoff action', () => {
         const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
-        hcuiEstimatesFacade.setIsOnCopyEstimateTakeoff(value);
+        hcuiEstimatesFacade.setIsOnCopyEstimateWithTakeoff(value, 'estinameName');
 
         expect(dispatchSpy).toHaveBeenCalledWith(
-          HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: value })
+          HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
+            isOnCopyEstimateWithTakeoff: value,
+            estimateName: 'estinameName',
+          })
         );
       })
     );
@@ -310,4 +313,46 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
+  describe('isCopyEstimateWithTakeoffSuccess$', () => {
+    it('should dispatch an action to copyEstimateWithTakeoffSuccess', () => {
+      const emits = [];
+
+      hcuiEstimatesFacade.isCopyEstimateWithTakeoffSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(
+        HcuiEstimateActions.copyEstimateWithTakeoffSuccess({ createEstimateInformation: { success: true } })
+      );
+      expect(emits[0]).toEqual(
+        HcuiEstimateActions.copyEstimateWithTakeoffSuccess({ createEstimateInformation: { success: true } })
+      );
+    });
+  });
+
+  describe('isValidMCAATokenSuccess$', () => {
+    it('should dispatch an action to validateMCAATokenSuccess', () => {
+      const emits = [];
+
+      hcuiEstimatesFacade.isValidMCAATokenSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(
+        HcuiEstimateActions.validateMCAATokenSuccess());
+
+      expect(emits[0]).toEqual(
+        HcuiEstimateActions.validateMCAATokenSuccess()
+      );
+    });
+  });
+
+
+  describe('validateMCAAToken', () => {
+    it('should dispatch a validateMCAAToken action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      hcuiEstimatesFacade.validateMCAAToken();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.validateMCAAToken()
+      );
+    });
+  });
 });

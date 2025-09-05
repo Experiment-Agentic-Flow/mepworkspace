@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, } from '@angular/forms';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { CivicAddressComponent } from './components/civic-address/civic-address.component';
 import { featureScopeFactory } from './transloco.scope';

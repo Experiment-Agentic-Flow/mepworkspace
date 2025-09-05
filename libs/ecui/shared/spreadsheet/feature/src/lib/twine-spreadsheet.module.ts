@@ -2,8 +2,8 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common'; // For ngClass
 import { WjGridModule } from '@mescius/wijmo.angular2.grid';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 // TODO: Any other ways instead of factoring out twine-common/spreadsheet modules?
 
 import { InsertColumnComponent } from './insert-column/insert-column.component';
@@ -18,8 +18,6 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TablePopupComponent } from './table-popup/table-popup.component';
 import { SelectDialogComponent } from './select-dialog/select-dialog.component';
-
-
 @NgModule({
     imports: [
         CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule, UiCommonModule, UtilsCommonModule

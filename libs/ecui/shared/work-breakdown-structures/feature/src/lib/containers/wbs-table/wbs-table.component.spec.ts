@@ -6,8 +6,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
@@ -73,7 +73,7 @@ describe('WbsHierarchyTableComponent', () => {
     }
     
     const licenseFacadeStub = {
-      get featureFlagData$() { return of({ Twine_LaborRate: true }) },
+      get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
       get flagsLoaded$() { return of(true) }
     };
     

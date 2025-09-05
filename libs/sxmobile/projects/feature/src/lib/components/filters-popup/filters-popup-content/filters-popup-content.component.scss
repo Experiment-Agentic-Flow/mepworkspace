@@ -1,0 +1,9 @@
+@import 'apps/sxmobile/src/styles/variables.scss';
+
+.filter-button {
+  border-top: 1px solid $col_neutral_gray_0;
+}
+
+.filter-button:last-child {
+  border-bottom: 1px solid $col_neutral_gray_0;
+}

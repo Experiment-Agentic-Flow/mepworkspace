@@ -34,5 +34,6 @@
   "deleteSymbols": "Supprimer les symboles",
   "delete": "Supprimer",
   "symbolNameRequired": "Le nom du symbole est requis",
-  "multipleValues": "Valeurs multiples"
+  "multipleValues": "Valeurs multiples",
+  "spinner": "Chargement de l'aperçu du symbole..."
 }

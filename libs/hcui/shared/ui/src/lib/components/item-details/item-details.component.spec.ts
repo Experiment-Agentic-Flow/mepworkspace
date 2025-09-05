@@ -2,7 +2,7 @@ import { FormBuilder } from '@angular/forms';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemDetailsComponent } from './item-details.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Directive, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 

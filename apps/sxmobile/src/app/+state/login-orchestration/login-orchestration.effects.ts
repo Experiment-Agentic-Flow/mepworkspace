@@ -20,7 +20,7 @@ import { of } from 'rxjs';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LicenseApiService } from '../../module-services/license-api.service';
 import { SyncTSOAccountPayload } from '../orchestration.model';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';

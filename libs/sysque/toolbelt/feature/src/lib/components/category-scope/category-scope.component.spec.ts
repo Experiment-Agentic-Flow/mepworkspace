@@ -1502,6 +1502,7 @@ it('should handle "remove default"', () => {
       isHangerNeeded: false,
       isSysQueConnectOn: false,
     }; 
+    jest.spyOn(component,'isReportIssueDisabled').mockReturnValue(false);
     component.fittingList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';

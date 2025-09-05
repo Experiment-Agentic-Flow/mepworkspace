@@ -28,6 +28,7 @@ export class PopupControlService {
   popupResponse = new BehaviorSubject<PopupResponse>(null);
   replaceFilesPopupDescription = new BehaviorSubject<ReplaceFilesPopupDescription>(null);
   confirmDownloadPopupDescription = new BehaviorSubject<ConfirmDownloadPopupDescription>(null);
+  showDownloadInProgressPopup = new BehaviorSubject<boolean>(false);
 
   switchPopup(value: boolean, popupType: string, screenType?: string) {
     switch (popupType) {
@@ -60,6 +61,9 @@ export class PopupControlService {
         break;
       case PopupType.RequestStatus:
         this.showRequestStatusPopup.next(value);
+        break;
+      case PopupType.DownloadInProgress:
+        this.showDownloadInProgressPopup.next(value);
         break;
     }
   }

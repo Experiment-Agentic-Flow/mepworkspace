@@ -4,11 +4,11 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
 import { of } from 'rxjs';
-import { CONNECT_APPLICATION_MOCK, ConnectAppTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
+import { CONNECT_APPLICATION_MOCK } from '@hcworkspace/vendorweb3d/support/model';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerStubDirective {
   @Input() mepSpinner;
@@ -39,33 +39,44 @@ describe('ConnectApplicationsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set isFabricationExpanded to true on open', () => {
-    component.onOpened(ConnectAppTypesEnum.Fabrication);
-    expect(component.isFabricationExpanded).toBeTruthy();
+  it('should have correct properties for fabrication', () => {
+    const fabrication = component.appConnectors.fabrication;
+    expect(fabrication.title).toBe('Autodesk Fabrication');
+    expect(fabrication.button).toBe('2024 and 2025 compatible');
+    expect(fabrication.isExpanded).toBeFalsy();
   });
 
-  it('should set isFabricationExpanded to false on close', () => {
-    component.onClosed(ConnectAppTypesEnum.Fabrication);
-    expect(component.isFabricationExpanded).toBeFalsy();
+  it('should have correct properties for revit', () => {
+    const revit = component.appConnectors.revit;
+    expect(revit.title).toBe('Autodesk Revit');
+    expect(revit.button).toBe('2024 and 2025 compatible');
+    expect(revit.isExpanded).toBeFalsy();
   });
 
-  it('should set isRevitExpanded to true on open', () => {
-    component.onOpened(ConnectAppTypesEnum.Revit);
-    expect(component.isRevitExpanded).toBeTruthy();
-  });
-
-  it('should set isRevitExpanded to false on close', () => {
-    component.onClosed(ConnectAppTypesEnum.Revit);
-    expect(component.isRevitExpanded).toBeFalsy();
-  });
-
-  it('should set areApplicationLoading to true', () => {
+  it('should set isDownloadInProgress to true when onLoadingStateChange(true) is called', () => {
+    component.isDownloadInProgress = false;
     component.onLoadingStateChange(true);
-    expect(component.areApplicationLoading).toBeTruthy();
+    expect(component.isDownloadInProgress).toBeTruthy();
   });
 
-  it('should set areApplicationLoading to false', () => {
+  it('should set isDownloadInProgress to false when onLoadingStateChange(false) is called', () => {
+    component.isDownloadInProgress = true;
     component.onLoadingStateChange(false);
-    expect(component.areApplicationLoading).toBeFalsy();
+    expect(component.isDownloadInProgress).toBeFalsy();
+  });
+
+  it('should collapse all appConnectors when onLoadingStateChange is called', () => {
+    component.appConnectors.fabrication.isExpanded = true;
+    component.appConnectors.revit.isExpanded = true;
+
+    component.onLoadingStateChange(true);
+
+    expect(component.appConnectors.fabrication.isExpanded).toBeFalsy();
+    expect(component.appConnectors.revit.isExpanded).toBeFalsy();
+  });
+
+  it('should not throw if appConnectors is empty', () => {
+    component.appConnectors = {};
+    expect(() => component.onLoadingStateChange(true)).not.toThrow();
   });
 });

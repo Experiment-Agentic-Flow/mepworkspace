@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FormulaLanguage, VariableUtilities } from './variable-utilities';
 
 describe('VariableUtilities', () => {

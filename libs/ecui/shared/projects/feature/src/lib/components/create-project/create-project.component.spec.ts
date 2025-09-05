@@ -3,9 +3,9 @@ import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angul
 import { CreateProjectComponent, ConnectLicense } from './create-project.component';
 import { InvitePersonsComponent } from './InvitePersonsComponent';
 import { SearchPersonComponent } from './SearchPersonComponent';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { WizardHelper } from './WizardHelper';

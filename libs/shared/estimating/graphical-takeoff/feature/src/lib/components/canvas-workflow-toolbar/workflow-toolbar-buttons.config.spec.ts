@@ -11,7 +11,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
@@ -274,7 +274,9 @@ describe('WorkflowToolbarButtonsConfig', () => {
     });
 
     it('should have the correct tooltip', async () => {
-      expect(await firstValueFrom(config().drawingCompare.tooltipText$)).toBe('canvas.drawingCompare');
+      expect(await firstValueFrom(config().drawingCompare.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.drawingCompare'
+      );
     });
 
     it('should have correct icon', async () => {
@@ -345,7 +347,9 @@ describe('WorkflowToolbarButtonsConfig', () => {
     });
 
     it('should have the correct tooltip', async () => {
-      expect(await firstValueFrom(config().renameCurrentDrawing.tooltipText$)).toBe('canvas.renameDrawing');
+      expect(await firstValueFrom(config().renameCurrentDrawing.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.renameDrawing'
+      );
     });
 
     it('should have correct icon', async () => {

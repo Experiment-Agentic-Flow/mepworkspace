@@ -28,15 +28,6 @@ describe('Reports Selectors', () => {
     expect(result).toEqual(mockResult);
   });
 
-  it('getQuotationId() should return the quotationId  from current state', () => {
-    const quotationId = 'quotaionId';
-    reportsInitialState.quotationId = quotationId;
-
-    const result = reportsQuery.getQuotationId(storeState);
-
-    expect(result).toEqual(quotationId);
-  });
-
   it('getReportId() should return the reportId from current report configuration', () => {
     const reportId = 'reportId';
     reportsInitialState.reportConfiguration = { id: reportId } as ReportConfiguration;

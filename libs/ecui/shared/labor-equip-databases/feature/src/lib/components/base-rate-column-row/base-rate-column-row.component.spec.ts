@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { LabEqBaseRateColumnRowComponent } from "./base-rate-column-row.component";
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@jsverse/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";

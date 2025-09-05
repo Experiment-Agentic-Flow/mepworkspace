@@ -98,7 +98,7 @@
     (snackbarOk)="onAutoTakeoffReviewOpened()"
   >
     {{ t('weAutomaticallyDetected') }}
-    <b>{{ autoTakeoffSearchResultsCount$ | async }} {{ t('symbols') }}</b>
+    <b>{{ autoTakeoffSearchResultsCount() }} {{ t('symbols') }}</b>
     {{ t('onYourDrawingToReview') }}
   </mep-feature-snackbar>
 </ng-container>

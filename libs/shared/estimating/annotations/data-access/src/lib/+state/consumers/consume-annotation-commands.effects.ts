@@ -1,31 +1,20 @@
 import { Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from '../annotations.actions';
+import { AnnotationsFacade } from '../annotations.facade';
 
 @Injectable()
 export class ConsumeAnnotationCommandsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private annotationsFacade: AnnotationsFacade
   ) {}
-
-  syncDeletedAnnotationGroups$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationCommands.syncDeletedAnnotationGroups),
-        map(() => {
-          this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
-          );
-        })
-      ),
-    { dispatch: false }
-  );
 
   syncLinkedAnnotationGroup$ = createEffect(
     () =>
@@ -33,7 +22,7 @@ export class ConsumeAnnotationCommandsEffects {
         ofType(AnnotationCommands.syncLinkedAnnotationGroup),
         map(() => {
           this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
+            this.translocoService.translate('sharedAnnotationsDataAccess.linkItemToAnnotation.successLink')
           );
         })
       ),
@@ -46,18 +35,18 @@ export class ConsumeAnnotationCommandsEffects {
         ofType(AnnotationCommands.syncUnlinkedAnnotationGroup),
         map(() => {
           this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink')
+            this.translocoService.translate('sharedAnnotationsDataAccess.unlinkItemFromAnnotation.successUnlink')
           );
         })
       ),
     { dispatch: false }
   );
 
-  saveAnnotationGroups$ = createEffect(() => {
+  syncSaveAnnotationGroupsSuccess$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(AnnotationCommands.saveAnnotationGroups),
+      ofType(AnnotationCommands.syncSaveAnnotationGroupsSuccess),
       map((action) => {
-        return AnnotationActions.saveAnnotationGroups(action.payload);
+        return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
       })
     );
   });
@@ -81,4 +70,19 @@ export class ConsumeAnnotationCommandsEffects {
       })
     );
   });
+
+  reloadAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationCommands.reloadAnnotationGroups),
+      withLatestFrom(this.annotationsFacade.drawingId$),
+      map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
+    )
+  );
+
+  loadAnnotationGroupsForDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationCommands.loadAnnotationGroupsForDrawing),
+      map((action) => AnnotationActions.loadDrawingAnnotations(action.drawingId))
+    )
+  );
 }

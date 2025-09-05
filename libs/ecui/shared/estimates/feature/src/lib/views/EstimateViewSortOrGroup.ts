@@ -1,4 +1,4 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ViewSortInfo, GroupOverrideDescripOrName, GroupMode } from "@hcworkspace/ecui/ui-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';

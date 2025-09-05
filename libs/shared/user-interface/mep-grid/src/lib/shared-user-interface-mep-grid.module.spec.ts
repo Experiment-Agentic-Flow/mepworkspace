@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { SharedUserInterfaceMepGridModule } from './shared-user-interface-mep-grid.module';
 
 describe('SharedUserInterfaceMepGridModule', () => {

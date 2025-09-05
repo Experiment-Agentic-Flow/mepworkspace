@@ -4,16 +4,16 @@
             <label class="common-content-area-section-header-text">{{t('supply.faultLevels.supplySystemNetwork')}}</label>
             <div class="system-network-type" *ngIf="showSystemNetworkType()">
                 <mat-chip-listbox class="system-network-type" [selectable]="true">
-                    <mat-chip id="tnSystemNetwork" class="common-chip" disableRipple
+                    <mat-chip id="tnSystemNetwork" class="common-chip" disableRipple  [disabled]="!isInputEnabledSignal()"
                         [highlighted]="systemEarthing === SystemEarthing.Tn" (click)="onClickTN()">{{t('supply.faultLevels.tn')}}</mat-chip>
-                    <mat-chip id="ttSystemNetwork" class="common-chip" disableRipple
+                    <mat-chip id="ttSystemNetwork" class="common-chip" disableRipple  [disabled]="!isInputEnabledSignal()"
                         [highlighted]="systemEarthing === SystemEarthing.Tt" (click)="onClickTT()">{{t('supply.faultLevels.tt')}}</mat-chip>
                 </mat-chip-listbox>
             </div>
     
             <modus-checkbox id="protectiveEquipotentialBonding" class="compliance-checkbox"
                 checked="ttEarthingSettings.protectiveEquipotentialBonding"
-                [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"
+                [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!) || !isInputEnabledSignal()"
                 (checkboxClick)="onUpdateProtectiveEquipotentialBonding()"
                 label="{{t('supply.faultLevels.protectiveEquipotentialBonding')}}">
             </modus-checkbox>
@@ -27,7 +27,7 @@
                                 align-self: stretch;">
                     <!--Working text input with suffix and with modus styles-->
                     <!--Line Fault-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.lineFault')}} (kA)</label>
                         </div>
@@ -50,7 +50,7 @@
                     </div>
     
                     <!--Ze-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.lineFaultImpedance')}} (Ω)</label>
                         </div>
@@ -72,7 +72,7 @@
                     </div>
     
                     <!--PF-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.pf')}}</label>
                         </div>
@@ -95,7 +95,7 @@
                     </div>
     
                     <!--Xe-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.lineFaultReactance')}} (Ω)</label>
                         </div>
@@ -117,7 +117,7 @@
                     </div>
     
                     <!--Re-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.lineFaultResistance')}} (Ω)</label>
                         </div>
@@ -145,7 +145,7 @@
                                 align-items: flex-start;
                                 gap: 16px;
                                 align-self: stretch;">
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.earthFault')}} (kA)</label>
                         </div>
@@ -168,7 +168,7 @@
                     </div>
     
                     <!--Ze-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.earthFaultImpedance')}} (Ω)</label>
                         </div>
@@ -190,7 +190,7 @@
                     </div>
     
                     <!--PF-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.pf')}}</label>
                         </div>
@@ -213,7 +213,7 @@
                     </div>
     
                     <!--Xe-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.earthFaultReactance')}} (Ω)</label>
                         </div>
@@ -235,7 +235,7 @@
                     </div>
     
                     <!--Re-->
-                    <div class="modus-text-input" style="width: 106px">
+                    <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
                         <div class="label-container">
                             <label>{{t('supply.faultLevels.earthFaultResistance')}} (Ω)</label>
                         </div>

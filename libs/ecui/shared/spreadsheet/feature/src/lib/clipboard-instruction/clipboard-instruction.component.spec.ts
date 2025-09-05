@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ClipboardInstructionComponent } from './clipboard-instruction.component';
 
 describe(ClipboardInstructionComponent.name, () => {

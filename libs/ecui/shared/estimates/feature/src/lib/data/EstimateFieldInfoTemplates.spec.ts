@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from "@angular/core/testing";
-import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TypeId } from './TypeId';
 

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { OrderListGridConfig } from './order-list-grid-config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 describe('OrderListGridConfig', () => {
   beforeEach(() => {
     const orderListGridColumnDefinition = MockService(OrderListGridColumnDefinition, {

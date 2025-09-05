@@ -7,7 +7,7 @@ import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { BomsService, Url } from '@hcworkspace/sxui/procurement-projects/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({

@@ -38,9 +38,9 @@ import {
   canActivateAssemblyBuilder,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
-  DrawingsResolver,
   TakeoffOptionsComponent,
   drawingRoutes,
+  drawingsResolver,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
@@ -55,7 +55,6 @@ import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/f
 import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import {
   EstimateTakeoffComponent,
-  WbsNodesResolverService,
   canActivateGraphicalOrEstimateTakeoff,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
@@ -63,7 +62,8 @@ import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
 
 const appRoutes: Routes = [
   {
@@ -469,7 +469,7 @@ const appRoutes: Routes = [
       menuType: menuType.estimates,
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
       TrimbleContentExplorerResolver,
     },
@@ -501,7 +501,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
       TrimbleContentExplorerResolver,
     },
@@ -528,7 +528,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
@@ -576,7 +576,7 @@ const appRoutes: Routes = [
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
     ],
-    resolve: [DrawingsResolver],
+    resolve: [drawingsResolver],
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },

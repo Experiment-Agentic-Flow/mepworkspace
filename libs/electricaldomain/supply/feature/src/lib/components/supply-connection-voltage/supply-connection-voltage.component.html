@@ -7,7 +7,7 @@
       <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.supplyFrequency')}} (Hz)</label>
       <mat-chip-listbox class="chips-section">
         <mat-chip id="frequency" class="common-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true"
-          [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
+          [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)" [disabled]="!isInputEnabledSignal()">
           {{freqOpt.displayValue}}
         </mat-chip>
       </mat-chip-listbox>

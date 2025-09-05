@@ -1,46 +1,7 @@
-<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && headerDropdown}">
-  <mep-sidebar [ngClass]="{'d-none': (navigationFacade.isSidebarExpanded$ | async) === false}" [projects]="allUserProjectsItems"></mep-sidebar>
-  <ng-container *ngIf="headerDropdown">
-    <dx-select-box
-      id="projectsDropdown"
-      displayExpr="projectName"
-      valueExpr="id"
-      [items]="allUserProjectsItems"
-      (onValueChanged)="changeProject($event)"
-      [value]="selectedProjectId"
-      itemTemplate="item"
-      [ngClass]="{ 'dropdown-aligned-left': tabletView }"
-      [dropDownOptions]="{height: 250}"
-      (onContentReady)="onContentReady($event)"
-    >
-      <div *dxTemplate="let i of 'item'">
-        <span class="header-dropdown-item">{{ i.projectName }}</span>
-      </div>
-    </dx-select-box>
-  </ng-container>
-  <div class="header-icons-wrapper">
-    <div class="header-icon-wrapper search-icon-wrapper" *ngIf="search" (click)="searchIconClick()">
-      <img id="search" src="../assets/icons/icon-search.svg">
-    </div>
-    <div class="header-icon-wrapper quick-list-icon-wrapper" *ngIf="quickList" (click)="quickListIconClick()">
-      <img id="quick-list" src="../assets/icons/icon-quick-list-black.svg">
-      <span class="quick-list-badge" *ngIf="itemCount">{{ itemCount }}</span>
-    </div>
-  </div>
-  <ng-container *ngIf="keepSearchValue">
-    <div [style.display]="searchBoxVisible ? 'flex' : 'none'">
-      <input
-        #searchInput
-        (keyup)="onSearch($event)"
-        maxlength="150"
-        class="theme-input width-100 mt-4 search-input"
-        id="searchBox"
-        [placeholder]="searchPlaceholder"
-      />
-      <span class="search-icon-close-wrapper" [ngClass]="{ 'icon-aligned-left': tabletView }" (click)="onSearchCloseIconClick()">
-      <i class="d-inline-block icon icon-close"></i>
-    </span>
-    </div>
-  </ng-container>
+<div class="h-100" [ngClass]="{'tablet-view': tabletView}" id="mainContentWrapper">
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
+  <mep-navigation-bar *ngIf="navigationBar"></mep-navigation-bar>
+  <mep-custom-toast #toast></mep-custom-toast>
 </div>
+
+<link rel="prefetch" href="/assets/images/placeholder-image.svg" type="image/svg+xml" />

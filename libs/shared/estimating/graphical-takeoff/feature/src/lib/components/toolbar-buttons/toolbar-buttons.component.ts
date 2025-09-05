@@ -65,4 +65,6 @@ export class ToolbarButtonsComponent {
         return keyboardShortcutData;
       })
   );
+
+  readonly tooltipPosition = input<'right' | 'left' | 'bottom'>('bottom');
 }

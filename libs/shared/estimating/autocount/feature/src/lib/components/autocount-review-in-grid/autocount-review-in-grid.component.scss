@@ -1,5 +1,14 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+h4 {
+  @include h4text;
+  color: #000;
+}
+h5 {
+  @include h5text;
+  color: #000;
+}
+
 #autoCountSearchResult {
   height: 100%;
   display: flex;
@@ -25,14 +34,15 @@
   }
 }
 
-#autoCountSearchResultName,
 #autoCountSearchResultTitle {
   margin: 0;
 }
 
-#autoCountSearchResultDate {
-  margin-top: 0;
-  color: $col_trimble_gray;
+#autoCountSearchResultName {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 #autoCountSearchResultUncountedResults {

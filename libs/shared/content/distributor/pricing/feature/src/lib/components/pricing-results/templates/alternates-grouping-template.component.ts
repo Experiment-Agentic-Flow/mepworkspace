@@ -1,6 +1,6 @@
 import { Component, Input } from "@angular/core";
 import { BaseCellTemplateComponent, MEPExtensionMethods } from "@hcworkspace/shared/user-interface/mep-grid";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 @Component({
   selector: 'alternates-grouping-template',

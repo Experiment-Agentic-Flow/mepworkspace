@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChooseCrewComponent } from './choose-crew.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { SuggestionSelection, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -104,21 +104,21 @@ describe('ChooseCrewComponent', () => {
     component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
     component.state.compositeRate = 5;
 
-    let okSpy = spyOn(component.onClickOK,'emit');
+    let okSpy = spyOn(component.confirmClicked,'emit');
     const selectionResult = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 5 };
-    component.clickedOk();
+    component.onClickedOk();
     expect(okSpy).toHaveBeenCalledWith(selectionResult);
     expect(JSON.parse(sessionStorage.getItem("chooseCrewSelections"))).toEqual(selectionResult);
 
   });
 
   it("should emit on cancel click",()=>{
-    let cancelSpy = spyOn(component.onClickCancel,'emit');
+    let cancelSpy = spyOn(component.cancelClicked,'emit');
     let selectSpy = spyOn(component,'select');
     let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
 
     sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
-    component.clickedCancel();
+    component.onClickedCancel();
     expect(cancelSpy).toHaveBeenCalled();
     expect(selectSpy).toHaveBeenCalled();
 
@@ -130,7 +130,7 @@ describe('ChooseCrewComponent', () => {
     component.state.selectedRateTable = labEqLaborRateTables[0];
     component.state.selectedColumn = labEqLaborRateTables[0].baseRateColumns[0];
 
-    component.clickedClearAllFields();
+    component.onClickedClearAllFields();
     expect(component.state.selectedCrew).toBeUndefined();
     expect(component.state.selectedDatabase).toBeUndefined();
     expect(component.state.selectedRateTable).toBeUndefined();

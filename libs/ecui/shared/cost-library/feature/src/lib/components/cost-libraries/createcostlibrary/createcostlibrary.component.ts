@@ -7,7 +7,7 @@ import {
   CostLibraryCreateDto,
   CostLibraryService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {

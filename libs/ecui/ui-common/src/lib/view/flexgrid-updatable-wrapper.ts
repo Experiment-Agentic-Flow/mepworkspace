@@ -8,6 +8,7 @@ import {
   CellType,
   GridPanel,
   AutoSizeMode,
+  HitTestInfo,
 } from '@mescius/wijmo.grid';
 import * as wjcCore from '@mescius/wijmo';
 
@@ -29,6 +30,7 @@ export class FlexGridUpdatableWrapper {
   private readonly minimumRowHeight = 23;
   numberOfPaddingRows = this.defaultNumberOfPaddingRows;
   includeEmptyBottomRow = true;
+  lastSelectedColumnIndex: number;
 
   public currentSelection = new ViewSelection(0, 0);
 
@@ -59,7 +61,7 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.selectionChanged.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
         const newSelection = new ViewSelection();
         newSelection.fromWijmoCellRanges(s, s.selectedRanges);
-
+        
         this.currentSelection = newSelection;
         this._viewState.gridSelectionChangedHandler(this.currentSelection);
       });
@@ -83,24 +85,8 @@ export class FlexGridUpdatableWrapper {
       });
 
       _flexGrid.hostElement.addEventListener('contextmenu', (e) => {
-        const hitMeta = _flexGrid.hitTest(e);
-        if (hitMeta.cellType == CellType.RowHeader) {
-          if (!this.getSelectedRowIndexes().includes(hitMeta.row))
-            this.setSelectionToRow(hitMeta.row);
-        } else if (hitMeta.cellType == CellType.ColumnHeader) {
-          if (this.grid.selectedRanges.length) {
-            const rowIndex = this.grid.selectedRanges[0].row;
-            //const columnIndex = this.grid.selectedRanges[0].col;
-            const columnIndex = hitMeta.col;
-            this.setSelectionToCell(rowIndex, columnIndex);
-          }
-          // if ( ! this.getSelectedColumnIndexes().includes(hitMeta.col))
-          //   this.setSelectionToColumn(hitMeta.col);
-        } else if (hitMeta.cellType == CellType.Cell) {
-          const cells = this.getSelectedCells();
-          if (!cells.any((cell) => cell.rowIndex === hitMeta.row && cell.colIndex === hitMeta.col))
-            this.setSelectionToCell(hitMeta.row, hitMeta.col);
-        }
+        const hitTest = this._flexGrid.hitTest(e);
+        this.contextMenuHitTest(hitTest);
       });
 
       _flexGrid.hostElement.addEventListener('mouseout', (e) => {
@@ -254,6 +240,20 @@ export class FlexGridUpdatableWrapper {
     col.isReadOnly = infoFrom.readOnly || infoFrom.nonEditable;
   }
 
+  private contextMenuHitTest(hitTest: HitTestInfo) {
+    if (hitTest.cellType == CellType.RowHeader) {
+      if (!this.getSelectedRowIndexes().includes(hitTest.row))
+        this.setSelectionToRow(hitTest.row);
+    } else if (hitTest.cellType == CellType.ColumnHeader) {
+      if (!this.getSelectedColumnIndexes().includes(hitTest.col))
+        this.setSelectionToColumn(hitTest.col);
+    } else if (hitTest.cellType == CellType.Cell) {
+      const cells = this.getSelectedCells();
+      if (!cells.any((cell) => cell.rowIndex === hitTest.row && cell.colIndex === hitTest.col))
+        this.setSelectionToCell(hitTest.row, hitTest.col);
+    }
+  }
+
   get grid() {
     return this._flexGrid;
   }
@@ -322,6 +322,15 @@ export class FlexGridUpdatableWrapper {
     }
 
     return wjColumns;
+  }
+
+  columnClicked(columnIndex: number, isShift: boolean, isCtrl: boolean) {
+    if (isShift && this.lastSelectedColumnIndex >= 0) {
+      this.setSelectionToColumnRange(this.lastSelectedColumnIndex, columnIndex, true);
+    } else {
+      this.lastSelectedColumnIndex = columnIndex;
+      this.setSelectionToColumn(columnIndex, true);
+    }
   }
 
   updateColumns(columns: ColumnInfo[]) {
@@ -490,12 +499,8 @@ export class FlexGridUpdatableWrapper {
         return rows;
 
     this.grid.selectedRanges.forEach((range) => {
-      if (range.topRow !== range.bottomRow) {
-        for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
-          rows.push(this.grid.rows[ix] as ViewRow);
-        }
-      } else if (range.columnSpan === this.grid.columns.length) {
-        rows.push(this.grid.rows[range.topRow] as ViewRow);
+      for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
+        rows.push(this.grid.rows[ix] as ViewRow);
       }
     });
 
@@ -527,13 +532,9 @@ export class FlexGridUpdatableWrapper {
     if (!this._flexGrid)
         return columns;
 
-    this.grid.selectedRanges.forEach((range) => {
-      if (range.leftCol !== range.rightCol) {
-        for (let ix = range.leftCol; ix <= range.rightCol; ix++) {
-          columns.push(this.grid.columns[ix]);
-        }
-        // } else if (range.columnSpan == this.grid.columns.length) {
-        //     rows.push(this.grid.columns[range.topRow]);
+    this._flexGrid.selectedRanges.forEach((range) => {
+      for (let ix = range.leftCol; ix <= range.rightCol; ix++) {
+        columns.push(this._flexGrid.columns[ix]);
       }
     });
 
@@ -550,7 +551,6 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid.selectedRanges.forEach((range) => {
       if (range.leftCol === 0 && range.rightCol === this._flexGrid.columns.length - 1) {
         rowIsSelected = true;
-        //console.log("getSelectedCells: " + this._flexGrid.columns.length, range, rowIsSelected)
       }
     });
 
@@ -628,10 +628,61 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid.scrollIntoView(-1, 0);
   }
 
+  public setSelectionToRowsByIndexes(rowIndexes: number[]): void {
+    if (!this._flexGrid || !rowIndexes || rowIndexes.length === 0) {
+      return;
+    }
+
+    const columnCount = this._flexGrid.columns.length;
+    const ranges: CellRange[] = [];
+    
+    const sortedIndexes = [...rowIndexes].sort((a, b) => a - b);
+  
+    let rangeStart = sortedIndexes[0];
+    let rangeEnd = rangeStart;
+    
+    // Consolidate adjacent indexes into single ranges
+    for (let i = 1; i < sortedIndexes.length; i++) {
+      const currentIndex = sortedIndexes[i];
+      
+      if (currentIndex === rangeEnd + 1) {
+        rangeEnd = currentIndex;
+      } else {
+        // Current index is not adjacent, create range for previous sequence
+        const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
+        ranges.push(range);
+          
+        // Start a new range
+        rangeStart = rangeEnd = currentIndex;
+      }
+    }
+    
+    // Add the final range
+    const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
+    ranges.push(range);
+
+    if (ranges.length > 0) {
+      this._flexGrid.selectedRanges = ranges;
+
+      //Manually set the new selection to the view state
+      const newSelection = new ViewSelection();
+      newSelection.fromWijmoCellRanges(this._flexGrid, ranges);
+      this.currentSelection = newSelection;
+      this._viewState.gridSelectionChangedHandler(this.currentSelection);
+      
+      this._flexGrid.scrollIntoView(ranges[0].row, 0);
+      this._flexGrid.scrollIntoView(-1, 0);
+    }
+  }
+
   public setSelectionToColumn(colIndex: number, scrollIntoView = true): void {
-    const rowCount = this._flexGrid.rows.length;
+    this.setSelectionToColumnRange(colIndex, colIndex, scrollIntoView);
+  }
+
+  public setSelectionToColumnRange(colIndex: number, colIndex2: number, scrollIntoView = true): void {
+    const rowCount = this.grid.rows.length;
     // this is the best we can do from the perspective of wijmo
-    const range = new CellRange(0, colIndex, rowCount - 1, colIndex);
+    const range = new CellRange(0, colIndex, rowCount, colIndex2);
     this.selectionChanging(range);
 
     this._flexGrid.selectedRanges = [range];

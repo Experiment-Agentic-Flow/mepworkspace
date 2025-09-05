@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ManageTypicalsComponent } from './manage-typicals.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiTypicalsDataAccessModule, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
+import { of } from 'rxjs';
+import { ManageTypicalsComponent } from './manage-typicals.component';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -431,7 +431,9 @@ describe('ManageTypicalsComponent', () => {
           typicalHeaderId: '1',
           typicalHeaderName: 'newTypicalName',
         },
-        []
+        [],
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -459,7 +461,9 @@ describe('ManageTypicalsComponent', () => {
           typicalHeaderId: '1',
           tags: wbsTags,
         },
-        []
+        [],
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -488,7 +492,9 @@ describe('ManageTypicalsComponent', () => {
           items: [],
           tags: wbsTags,
         },
-        []
+        [],
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -523,7 +529,9 @@ describe('ManageTypicalsComponent', () => {
           tags: [{ id: '245', name: 'tag1', quantity: 8 }],
           items: [{ id: '1' }],
         },
-        []
+        [],
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -556,7 +564,9 @@ describe('ManageTypicalsComponent', () => {
             { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true },
           ],
         },
-        ['3']
+        ['3'],
+        ['anno3'],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 

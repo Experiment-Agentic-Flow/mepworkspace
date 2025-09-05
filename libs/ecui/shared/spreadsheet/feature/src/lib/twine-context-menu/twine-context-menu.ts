@@ -150,7 +150,8 @@ export class TwineContextMenu {
       SpreadsheetColumnCommandNames.EditColumnLabel,
       SpreadsheetColumnCommandNames.EditColumnFormat,
       SpreadsheetColumnCommandNames.SetFrozenColumn,
-      SpreadsheetColumnCommandNames.ClearFrozenColumn
+      SpreadsheetColumnCommandNames.ClearFrozenColumn,
+      SpreadsheetRowCellCommandNames.ModifyCells,      
     ];
 
     return menuCommands;
@@ -183,7 +184,8 @@ export class TwineContextMenu {
       SpreadsheetRowCellCommandNames.ClipboardPaste,
       SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
       SpreadsheetRowCellCommandNames.Delete,
-      SpreadsheetRowCellCommandNames.Filldown
+      SpreadsheetRowCellCommandNames.Filldown,
+      SpreadsheetRowCellCommandNames.ModifyCells,      
     ];
 
     return menuCommands;

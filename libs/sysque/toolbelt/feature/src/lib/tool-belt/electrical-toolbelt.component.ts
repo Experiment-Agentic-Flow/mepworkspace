@@ -47,6 +47,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   public isReportingDialog = false;
   public popUpYPosition = 0;
   private rotationAngle = 90;
+  private closeMenuTimeoutId: any;
 
   constructor(
     @Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
@@ -206,11 +207,14 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
   }
 
-  public onFocusOut(event: FocusEvent | MouseEvent): void {
-    if (!event.relatedTarget || !(event.relatedTarget as HTMLElement).closest('.pop-up-menu')) {
-      this.resetSelection();
-      this.selectedItem = null;
-    }
+    public onFocusOut(event: FocusEvent | MouseEvent): void {
+    // Delay closing to allow click events to register
+    this.closeMenuTimeoutId = setTimeout(() => {
+      if (!event.relatedTarget || !(event.relatedTarget as HTMLElement).closest('.pop-up-menu')) {
+        this.resetSelection();
+        this.selectedItem = null;
+      }
+    }, 150); // 150ms delay
   }
 
   public resetSelection(): void {
@@ -224,6 +228,11 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   public showSysquePopup(item: ToolItem, element?: HTMLElement): void {
+    // Cancel any pending close menu timeout to allow click to process
+    if (this.closeMenuTimeoutId) {
+      clearTimeout(this.closeMenuTimeoutId);
+      this.closeMenuTimeoutId = null;
+    }
     const dialogConstants = [
       GlobalConstants.FIELDFAB_MARKS_DIALOG,
       GlobalConstants.CONDUITRUN_EDIT_DIALOG,

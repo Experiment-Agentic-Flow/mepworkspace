@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-$input-cell-width: 220px;
+$cell-width: 220px;
 $cell-height: 48px;
 $error-shade-of-red: #d9534f;
 
@@ -41,7 +41,7 @@ $error-shade-of-red: #d9534f;
             border-style: none;
             padding: 0px $spacing-03;
             height: 100%;
-            width: $input-cell-width;
+            width: $cell-width;
 
             &:focus {
               outline: none;
@@ -49,8 +49,9 @@ $error-shade-of-red: #d9534f;
             }
 
             &.input-error {
-              outline: none;
               border: 2px solid $error-shade-of-red;
+              background-color: $col_red_pale;
+              display: flex;
             }
           }
         }
@@ -80,8 +81,6 @@ $error-shade-of-red: #d9534f;
 
         .input-error-message {
           position: relative;
-          top: $cell-height - 1px;
-          left: -$input-cell-width - 3px;
           height: $spacing-04;
           background-color: $error-shade-of-red;
           color: $col_neutral_white;
@@ -91,6 +90,21 @@ $error-shade-of-red: #d9534f;
         }
       }
     }
+  }
+
+  ::ng-deep .ng-select-container {
+    min-height: $cell-height;
+    min-width: $cell-width;
+    font-size: 12px;
+  }
+
+  ::ng-deep .ng-select-disabled .ng-select-container {
+    background-color: $col_neutral_gray_light;
+    cursor: not-allowed;
+  }
+
+  ::ng-deep .ng-select-disabled .ng-arrow-wrapper {
+    display: none;
   }
 
   footer {

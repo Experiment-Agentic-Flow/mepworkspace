@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import { map, mergeMap } from 'rxjs/operators';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
+  AISchedule,
   AssemblyItemUi,
   AssemblyResponse,
   CreateAssemblyRequest,
@@ -14,11 +15,15 @@ import {
   ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { Guid } from 'guid-typescript';
+import { UpdateAssemblyRequest } from '../models/update-assembly-request';
+import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-items-request';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssembliesService {
+
   constructor(@Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI, private httpClient: HttpClient) { }
 
   private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100, orderBy?: string): Observable<PageResponse<AssemblyResponse>> {
@@ -69,6 +74,14 @@ export class AssembliesService {
 
   private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItemUi>> {
     return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
+  orchestrateUpdateAssembly(request: UpdateAssemblyRequest) {
+    return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, request);
+  }
+
+  orchestrateCreateAssembly(request: CreateAssemblyAndItemsRequest) {
+    return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/CreateAssembly`, request);
   }
 
   getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {
@@ -151,5 +164,11 @@ export class AssembliesService {
     };
 
     return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);
+  }
+
+  getDesignationUsageCount(designationId: string): Observable<number> {
+    return this.httpClient.get<number>(
+      `${this.assemblyBaseURI}/designations/usage-count/${designationId}`
+    );
   }
 }

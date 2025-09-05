@@ -1,6 +1,7 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import { createAction, props } from '@ngrx/store';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 // The actions define within this file are core to the takeoff feature and are to be consumed by the various takeoff libraries built around it
 // By declaring an action here you are intending for that action to be dispatched by one of those takeoff libraries
@@ -9,9 +10,10 @@ import { createAction, props } from '@ngrx/store';
 export const updateTakeoffCount = createAction('[Core Takeoff] Update Takeoff Count', props<{ quantity: number }>());
 
 export const updateTakeoffLength = createAction('[Core Takeoff] Update Takeoff Length', props<{ quantity: number }>());
-
-export const commitTakeoff = createAction('[Core Takeoff] Commit Takeoff');
-
+export const commitTakeoff = createAction(
+  '[Core Takeoff] Commit Takeoff',
+  props<{ annotationGroups?: AnnotationGroup[] }>()
+);
 export const cancelTakeoff = createAction('[Core Takeoff] Cancel Takeoff');
 
 // Events

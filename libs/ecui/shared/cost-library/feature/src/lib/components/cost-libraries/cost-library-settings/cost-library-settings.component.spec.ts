@@ -8,8 +8,8 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, throwError } from 'rxjs';
 import { CostLibrarySettingsComponent } from './cost-library-settings.component';
 import { SimpleChange } from '@angular/core';
@@ -28,8 +28,8 @@ import {
   TextInputLogic,
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 
 describe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;
@@ -147,13 +147,13 @@ describe(CostLibrarySettingsComponent.name, () => {
   });
   it('must have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       'name-',
       'edit-btn',
       `${component.library.id}-attribute-list`,
       'toggleOnlineSwitch',
       'togglePricingSwitch'
-    ]);
+    ])).toEqual([]);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
 

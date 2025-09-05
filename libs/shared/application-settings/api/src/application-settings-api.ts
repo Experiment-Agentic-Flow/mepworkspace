@@ -10,12 +10,10 @@ export abstract class ApplicationSettingsApi {
    * The region of the current company.
    */
   abstract readonly region: Signal<Region>;
-
   /**
    * Return the application settings.
    */
   abstract readonly applicationSettings$: Observable<ApplicationSettings>;
-
   /**
    * Return the application settings as signal.
    */

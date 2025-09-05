@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesService, ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Observable, forkJoin, map, of } from 'rxjs';
+import { Observable, map, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 
@@ -16,8 +16,14 @@ import { Observable, forkJoin, map, of } from 'rxjs';
  * Consumers should instead inject the CustomAssembliesApi abstract type
  */
 export class CustomAssembliesApiService implements CustomAssembliesApi {
+
+  readonly aiDesignationsSelectedDrawing$ =  this.aiDesignationsFacade.aiSelectedDrawing$;
+  readonly aiDesignationsSelectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
+
   constructor(private discoverySearchService: DiscoverySearchService,
-    private contentListManagerService: ContentListManagerService
+    private contentListManagerService: ContentListManagerService,
+    private assembliesService: AssembliesService,
+    private aiDesignationsFacade: AiDesignationsFacade,
   ) {
   }
 
@@ -29,11 +35,15 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
     if (itemIds == null || itemIds.length == 0) return of([]);
     return this.contentListManagerService.getItemsByIds(itemIds).pipe(
       map((contentListItemResponse:ContentListItemsByIdsResponse) => {
-        
+
         if(!contentListItemResponse|| contentListItemResponse.itemCount === 0)
          return [];
 
         return contentListItemResponse.items;
       }));
+  }
+
+  onShowHideAISChedulesPreviewPanelClicked(): void {
+    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 }

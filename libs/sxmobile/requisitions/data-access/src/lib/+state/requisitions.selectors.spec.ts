@@ -10,26 +10,12 @@ describe('Requisitions Selectors', () => {
     requisitions: SxmobileRequisitionsState;
   };
 
-  const mockBreadcrumbs = [
-    {
-      id: 'test-id-1',
-      name: 'test-name-1',
-      path: 'test-path-1',
-    },
-    {
-      id: 'test-id-2',
-      name: 'test-name-2',
-      path: 'test-path-2',
-    },
-  ] as Breadcrumb[];
-
   const mockedRequisitionId = 'test-id-1';
 
   beforeEach(() => {
     storeState = {
       requisitions: {
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
-        requisitionBreadcrumbs: mockBreadcrumbs,
         selectedRequisitionId: mockedRequisitionId,
         selectedRequisitionDetails: mockRequisitions[0],
         activeTabId: requisitionTabsConst.Submitted.id,
@@ -41,7 +27,6 @@ describe('Requisitions Selectors', () => {
     it('should select the feature state', () => {
       const mockRequisitionsState: SxmobileRequisitionsState = {
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
-        requisitionBreadcrumbs: mockBreadcrumbs,
         selectedRequisitionId: mockedRequisitionId,
         selectedRequisitionDetails: mockRequisitions[0],
         activeTabId: null,
@@ -58,11 +43,6 @@ describe('Requisitions Selectors', () => {
   it('getAllRequisitions should return the list of All Requisitions', () => {
     const result = requisitionsQuery.getAllRequisitions(storeState);
     expect(result).toEqual({ items: mockRequisitions });
-  });
-
-  it('getRequisitionBreadcrumbs should return the list of breadcrumbs', () => {
-    const result = requisitionsQuery.getRequisitionBreadcrumbs(storeState);
-    expect(result).toEqual(mockBreadcrumbs);
   });
   it('getRequisitionId should return if of the selected requisition', () => {
     const result = requisitionsQuery.getRequisitionId(storeState);

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableGroupedCablesComponent } from './cable-grouped-cables.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { BooleanOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -30,7 +30,8 @@ describe('CableGroupedCablesComponent', () => {
     groupedNoInGroup$: of(1),
     groupedNoInGroupOpts$: of(grpNoInGrpOpts),
     groupedIsLiableToSimLoad$: of(true),
-    groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts), 
+    groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts),
+     inputEnabledSignal: signal(true),
     updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     noInGroupWithOptionsSignal: signal<NumberWithOptions>({value: 1, options: defNumberOptions})
   }

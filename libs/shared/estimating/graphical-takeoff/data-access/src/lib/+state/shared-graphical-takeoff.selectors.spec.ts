@@ -40,14 +40,13 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           } as Scale,
         } as Drawing,
         takeoffEditingEnabled: false,
-        polarMode: false,
         isInitializedCanvasManager: false,
         isCanvasViewportSet: false,
-        isCrossHairEnabled: false,
         pointText: false,
         areAnnotationsHidden: false,
         takeoffInProgress: {} as TakeoffInProgress,
         multiPageRunInfo: {} as MultiPageRunInfo,
+        selectionRectangle: {groupId: '123456'}
       },
     };
   });
@@ -71,6 +70,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getShowAddImageNoProjectPopup() should return showAddImageNoProjectPopup value', () => {
     const result = SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup(state);
     expect(result).toBe(true);
+  });
+
+   it('getSelectionRectangle() should return the selection rectangle', () => {
+    const result = SharedGraphicalTakeoffSelectors.getSelectionRectangle(state);
+    expect(result).toEqual({groupId: '123456'});
   });
 
   it('getCanvasMode() should return canvasMode value', () => {
@@ -135,11 +139,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toEqual(false);
   });
 
-  it('getPolarMode() should return polarMode value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getPolarMode(state);
-    expect(result).toEqual(false);
-  });
-
   it('getIsInitializedCanvasManager() should return isInitializedCanvasManager value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager(state);
     expect(result).toEqual(false);
@@ -147,11 +146,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getIsCanvasViewportSet() should return isCanvasViewportSet value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet(state);
-    expect(result).toEqual(false);
-  });
-
-  it('getIsCrossHairEnabled() should return isCrossHairEnabled value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled(state);
     expect(result).toEqual(false);
   });
 

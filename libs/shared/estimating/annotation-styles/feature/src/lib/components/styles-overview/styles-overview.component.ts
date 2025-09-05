@@ -4,7 +4,7 @@ import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/ann
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';

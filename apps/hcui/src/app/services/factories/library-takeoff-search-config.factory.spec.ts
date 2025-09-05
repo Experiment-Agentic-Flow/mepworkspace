@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -33,7 +33,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
   beforeEach(() => {
     estimateFacade = MockService(EstimatesFacade, {
-      selectedEstimate$: new BehaviorSubject({ industry: DiscriminatorIndustry.Electrical } as any),
+      selectedEstimate$: new BehaviorSubject({ industry: Industry.Electrical } as any),
     });
 
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
@@ -69,13 +69,13 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
         topazProvider: TopazComponentProvider.ElectricalUK,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'UK' as Region,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
       {
         topazProvider: TopazComponentProvider.MechanicalUK,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'UK' as Region,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       },
     ].forEach((testCase) => {
       it(`should provide Item Library configuration and Trimble Library Configuration for UK ${testCase.industry} when the license is UK, the UK Discovery flag is enabled and the estimate industry is ${testCase.industry}`, () => {
@@ -83,12 +83,18 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
         featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
         jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region);
-        jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig').mockImplementation((provider, laborUnits, region) => {
-          if (provider === testCase.topazProvider && laborUnits === testCase.laborUnits && region === testCase.region) {
-            return of(trimbleLibrarySearchConfig);
-          }
-          return of(null);
-        });
+        jest
+          .spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+          .mockImplementation((provider, laborUnits, region) => {
+            if (
+              provider === testCase.topazProvider &&
+              laborUnits === testCase.laborUnits &&
+              region === testCase.region
+            ) {
+              return of(trimbleLibrarySearchConfig);
+            }
+            return of(null);
+          });
         estimateFacade.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
 
         let actualConfigs: ContentSearchProviderConfig[];
@@ -104,25 +110,31 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
         topazProvider: TopazComponentProvider.ElectricalNA,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'US' as Region,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
       {
         topazProvider: TopazComponentProvider.MechanicalNA,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'US' as Region,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       },
     ].forEach((testCase) => {
       it(`should provide Item Library configuration and Trimble Library Configuration for US ${testCase.industry} and the estimate industry is ${testCase.industry}`, () => {
         const expectedConfigs = [trimbleLibrarySearchConfig, libraryConfig];
 
         jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region);
-        jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig').mockImplementation((provider, laborUnits, region) => {
-          if (provider === testCase.topazProvider && laborUnits === testCase.laborUnits && region === testCase.region) {
-            return of(trimbleLibrarySearchConfig);
-          }
-          return of(null);
-        });
+        jest
+          .spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+          .mockImplementation((provider, laborUnits, region) => {
+            if (
+              provider === testCase.topazProvider &&
+              laborUnits === testCase.laborUnits &&
+              region === testCase.region
+            ) {
+              return of(trimbleLibrarySearchConfig);
+            }
+            return of(null);
+          });
         estimateFacade.selectedEstimate$ = of({
           industry: testCase.industry,
           laborUnits: testCase.laborUnits,

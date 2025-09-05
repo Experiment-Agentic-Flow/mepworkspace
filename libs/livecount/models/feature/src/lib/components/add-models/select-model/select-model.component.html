@@ -13,20 +13,6 @@
       [multiSelectionEnabled]="false"
       (selectionChanged)="onFileSelectionChanged($event)"
     ></mep-project-files-selector>
-
-      <div class="continue-buttons">
-        <button id="select-model-cancel" class="theme-button-outline" (click)="cancelAddModelsModal()">
-          {{ t('newModelList.cancel') }}
-        </button>
-        <button
-          id="add-model-confirm"
-          class="theme-button-primary btn-primary"
-          [disabled]="(selectedFileIds$ | async).length < 1"
-          (click)="onAddModel()"
-          *ngIf="activeTabId === addFromFileTabId"
-        >
-        {{ t('newModelList.addModelBtn') }}
-        </button>
-      </div>
     </ng-container>
 </div>
+  

@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
-import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "../../../../../data-access/src";
+import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 @Component({
@@ -29,7 +29,7 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
         }
       });
     });

@@ -100,7 +100,7 @@ export class UnitsEffects {
       ofType(UnitsActionTypes.RestoreUnit),
       fetch({
         run: (action: RestoreUnit) => {
-          return this.unitService.restore<UnitDto>(action.payload).pipe(mergeMap((data) => [new UnitRestored(data)]));
+          return this.unitService.restore(action.payload).pipe(mergeMap((data) => [new UnitRestored(data)]));
         },
         onError: (action: RestoreUnit, error) => {
           console.error('Error', error);

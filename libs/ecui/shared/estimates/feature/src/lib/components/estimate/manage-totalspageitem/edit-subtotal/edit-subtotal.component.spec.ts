@@ -5,7 +5,7 @@ import { EditSubtotalComponent } from './edit-subtotal.component';
 import { SimpleChange } from '@angular/core';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 

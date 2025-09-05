@@ -23,8 +23,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/custom-assemblies/data-access/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/custom-assemblies/data-access/tsconfig.spec.json"
+        "jestConfig": "libs/shared/estimating/custom-assemblies/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-data-access"]
     }

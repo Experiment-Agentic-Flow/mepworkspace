@@ -1,71 +1,55 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
+import { take } from 'rxjs/operators';
+import { hot } from 'jest-marbles';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EMPTY, of } from 'rxjs';
 import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
-describe('DesktopAccessTokenGuard', () => {
+describe('MepAuthGuard', () => {
   let guard: DesktopAccessTokenGuard;
-  const mepAuthenticateFacade = {
-    setToken: (token: string) => {},
-    sessionToken$: of(EMPTY),
+
+  const mepAuthenticateFacadeStub = <any>{
+    get sessionToken$() {
+      return;
+    }
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
-        DesktopAccessTokenGuard, 
-        { 
-          provide: MepAuthenticateFacade, 
-          useFactory: () => mepAuthenticateFacade 
-        },
+        DesktopAccessTokenGuard,
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
+
     guard = TestBed.inject(DesktopAccessTokenGuard);
-    guard.window = <any>{
-      location: {
-        _href: 'http://localhost/currentUrl',
-        get href() {
-          return this._href;
-        },
-        set href(value: string) {
-          this._href = value;
-        },
-      },
-    };
   });
 
-  it('should be created', () => {
+  it('should ...', inject([DesktopAccessTokenGuard], (guard: DesktopAccessTokenGuard) => {
     expect(guard).toBeTruthy();
+  }));
+
+  it('should build a tree', async () => {
+    const tree = await guard.buildTree().pipe(take(1)).toPromise();
+    expect(tree).toBeTruthy();
   });
 
-  describe('canActivate', () => {
-    it('should activate the route if the accesstoken is not null', () => {
-      const accessToken = 'test-access-token';
-      let sessionToken = { accessToken: accessToken } as any;
-      let tokenConfig = {
-        accessToken: accessToken,
-        refreshToken: ''
-      }
-      mepAuthenticateFacade.sessionToken$ = of({ accessToken: null } as any);
-      const setSpyOnMepAuthenticateFacade = spyOn(mepAuthenticateFacade, 'setToken');
+  it('should activate', async () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const validAuthMarbles = hot('a', { a: 'token' });
+    const expected$ = hot('d', { d: true });
 
-      let result = guard.canActivate({ queryParams: { accesstoken: accessToken } } as any);
+    jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
 
-      expect(setSpyOnMepAuthenticateFacade).toHaveBeenCalledWith(sessionToken);
-      expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
-      expect(result).toBeTruthy();
-    });
+    expect(guard.canActivate()).toBeObservable(expected$);
+  });
 
-    it('should activate the route if the accesstoken is undefined', () => {
-      const accessToken = undefined;
-      const setSpyOnMepAuthenticateFacade = spyOn(mepAuthenticateFacade, 'setToken');
+  it('should not activate', async () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const validAuthMarbles = hot('a', { a: null });
 
-      let result = guard.canActivate({ queryParams: { accesstoken: accessToken } } as any);
-      expect(setSpyOnMepAuthenticateFacade).not.toHaveBeenCalled();
-      expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
-      expect(result).toBeTruthy();
-    });
+    jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
+    expect(guard.canActivate().pipe(take(1)).toPromise()).toBeTruthy();
   });
 });

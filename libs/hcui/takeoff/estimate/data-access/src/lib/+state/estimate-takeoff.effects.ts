@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { of, zip } from 'rxjs';
 import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
-import { Router } from '@angular/router';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -28,7 +28,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItem),
       concatMap((action) =>
-        this.estimateItemService.createEstimateLineItem(action.item).pipe(
+        this.estimateItemService.createComponentLineItem(action.item).pipe(
           map((item) => {
             const itemDescription = item.itemDescription;
             this.toastService.success(
@@ -38,9 +38,7 @@ export class EstimateTakeoffEffects {
           }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
-            if (action.item.isAssembly) {
-              return of(EstimateTakeoffActions.estimateTakeoffError());
-            }
+
             return err.status === 409
               ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
               : of(EstimateTakeoffActions.estimateTakeoffError());
@@ -72,16 +70,21 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  updateEstimateLineItemQuantity$ = createEffect(() =>
+  updateEstimateLineItemsWbs$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateLineItemQuantity),
+      ofType(EstimateTakeoffActions.updateEstimateLineItemsWbs),
       concatMap((action) =>
-        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId, action.quantity).pipe(
-          map((item) => {
-            return EstimateTakeoffActions.updateLineItemQuantitySuccess();
+        this.estimateItemService.updateEstimateLineItemsWbs(action.wbsUpdateRequest).pipe(
+          map((_) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.updateEstimateLineItemsWbs.updateSuccess')
+            );
+            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.updateEstimateLineItemsWbs.updateFailure')
+            );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -89,20 +92,47 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  updateLineItemQuantities$ = createEffect(() =>
+  updateLineItemsQuantities$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateLineItemQuantities),
-      concatMap((action) =>
-        this.estimateItemService.updateLineItemQuantities(action.itemId, action.count, action.length).pipe(
-          map(() => {
-            return EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: action.itemId});
+      ofType(EstimateTakeoffActions.updateLineItemsQuantities),
+      switchMap((action) => {
+        const updateObservables = action.estimateLineItemsDataBatch.map((item) =>
+          this.estimateItemService.updateLineItemQuantities(item.itemId, item.count, item.length).pipe(
+            // Return the item ID for each successful update
+            map(() => item.itemId),
+            // Handle errors per item but continue with other items
+            catchError((error) => {
+              console.error(`Error updating item ${item.itemId}:`, error);
+              // Return an observable with null to indicate failure but allow other updates to continue
+              return of(null);
+            })
+          )
+        );
+
+        // Use zip for parallel processing with synchronized completion
+        return zip(...updateObservables).pipe(
+          map((updatedItemIds) => {
+            // Filter out null values (failed updates)
+            const successfulItemIds = updatedItemIds.filter((id) => id !== null);
+            const failedCount = updatedItemIds.length - successfulItemIds.length;
+
+            if (failedCount > 0) {
+              this.toastService.error(
+                this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate')
+              );
+              return EstimateTakeoffActions.estimateTakeoffError();
+            }
+
+            return EstimateTakeoffActions.updateLineItemsQuantitiesSuccess({
+              lineItemId: successfulItemIds,
+            });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
-        )
-      )
+        );
+      })
     )
   );
 
@@ -168,7 +198,11 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.assembliesTakeoffApi.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
           map((contents) => {
-            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId, selectedWbsCategoryName: '' });
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({
+              items: contents,
+              rowId: action.assemblyLineItemId,
+              selectedWbsCategoryName: '',
+            });
           }),
           catchError((error) => {
             return of(EstimateTakeoffActions.expandedRowItemDetailsError());
@@ -184,8 +218,11 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.typicalsApi.getTypicalRowDetails(action.estimateId, action.typicalLineItemId).pipe(
           map((contents) => {
-            return EstimateTakeoffActions.expandedRowItemDetailsLoaded(
-              { items: contents.items, rowId: action.typicalLineItemId, selectedWbsCategoryName: contents.categoryName});
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({
+              items: contents.items,
+              rowId: action.typicalLineItemId,
+              selectedWbsCategoryName: contents.categoryName,
+            });
           }),
           catchError((error) => {
             return of(EstimateTakeoffActions.expandedRowItemDetailsError());
@@ -234,7 +271,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIds),
       switchMap((action) =>
-        this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds).pipe(
+        this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds, action.estimateId).pipe(
           map((lineItemsFromServer) => {
             const selectedItemsFromMemory = this.selectedItemsSignalService.getSelectedItems();
             const allSelectedItems = selectedItemsFromMemory.concat(lineItemsFromServer);
@@ -242,7 +279,9 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.typicalItemsLoadedSuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical'));
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical')
+            );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -257,29 +296,34 @@ export class EstimateTakeoffEffects {
         const selectedItemsWithoutAnnotation = action.selectedItems.filter((item) => !item.annotationGroupId);
         this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
 
-        const validAnnotationGroupIds = Array.from(new Set(action.selectedItems
-          .filter((item) => item.annotationGroupId)
-          .map((item) => item.annotationGroupId)));
+        const validAnnotationGroupIds = Array.from(
+          new Set(action.selectedItems.filter((item) => item.annotationGroupId).map((item) => item.annotationGroupId))
+        );
 
-        if(validAnnotationGroupIds.length > 0){
-          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds });
+        if (validAnnotationGroupIds.length > 0) {
+          const estimateId = action.selectedItems[0].estimateId;
+          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds, estimateId });
         }
         return EstimateTakeoffActions.typicalItemsLoadedSuccess();
       }),
       catchError(() => {
-        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical'));
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical')
+        );
         return of(EstimateTakeoffActions.estimateTakeoffError());
       })
     )
   );
 
-  typicalItemsLoadedSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.typicalItemsLoadedSuccess),
-      map(() => {
-        // Navigating to the named outlet
-        this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
-      })
-    ), { dispatch: false }
+  typicalItemsLoadedSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.typicalItemsLoadedSuccess),
+        map(() => {
+          // Navigating to the named outlet
+          this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
+        })
+      ),
+    { dispatch: false }
   );
 }

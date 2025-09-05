@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TemplateComponent } from './template.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -239,7 +239,7 @@ describe('TemplateComponent', () => {
           id: null,
           name: saveTemplateName,
           itemTypes: selectedItemTypes,
-          modelProperties: selectedModelProperties,
+          // modelProperties: selectedModelProperties, // Property has been commented out in the implementation
           quantityMappings: quantityFieldMappings,
           groupProperties: toiBuilderProperties,
         } as Template);
@@ -394,7 +394,7 @@ describe('TemplateComponent', () => {
         name: saveTemplateName, 
         id: templateId,
         itemTypes: selectedItemTypes,
-        modelProperties: selectedModelProperties,
+        // modelProperties: selectedModelProperties, // Property has been commented out in the implementation
         quantityMappings: quantityFieldMappings,
         groupProperties: toiBuilderProperties
       } as Template;

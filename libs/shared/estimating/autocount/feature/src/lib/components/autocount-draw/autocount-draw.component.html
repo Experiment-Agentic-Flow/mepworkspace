@@ -9,7 +9,7 @@
           [(min)]="currentSearchConfidence"
           [max]="100"
           [(ngModel)]="currentConfidence"
-          (change)="onChangedSearchConfidence($event.target.value)"
+          (change)="onChangedSearchConfidence($event.target['value'])"
         />
         <div class="label-font">{{ currentConfidence }}%</div>
       </div>

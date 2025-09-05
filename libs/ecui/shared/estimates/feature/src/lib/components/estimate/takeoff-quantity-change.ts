@@ -18,7 +18,7 @@ import {
   SnackbarEntryMessageType,
   SnackbarService
 } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   AnnotationsChange,
   TakeoffCalculatorResult,
@@ -231,7 +231,6 @@ export class TakeoffQuantityChange {
         this.estimateDataAccess.batchUpdateEnd(() => {});
         
         this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
-        //this.sendMessage("estimateItemSelected", estimateItem.toDto());
       }
     }
 
@@ -293,8 +292,7 @@ export class TakeoffQuantityChange {
       this.undoRedoStack.endBlock();
       this.estimateDataAccess.batchUpdateEnd(() => {});
 
-      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
-      //this.sendMessage('estimateItemSelected', estimateItem.toDto());
+      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));
     }
   }
 

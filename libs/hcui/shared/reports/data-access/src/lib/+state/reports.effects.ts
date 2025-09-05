@@ -7,42 +7,17 @@ import { delay, filter } from 'rxjs/operators';
 import { ReportsService } from '../services/reports.service';
 import { RefreshTokenFailureAction, RefreshTokenSuccessAction, ReportsActions } from './reports.actions';
 import { ReportsFacade } from './reports.facade';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class ReportsEffects {
   private actions$ = inject(Actions);
   private reportsService = inject(ReportsService);
   private reportsFacade = inject(ReportsFacade);
-  private toastService = inject(MepToastService);
-  private translocoService = inject(TranslocoService);
-
-  createQuotationReport$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReportsActions.createQuotationReport),
-      switchMap((action) =>
-        this.reportsService
-          .createReport(
-            action.estimateId,
-            action.userEstimateId,
-            action.estimateName,
-            action.projectTotal,
-            action.currency
-          )
-          .pipe(
-            map((quotationId) => ReportsActions.createQuotationReportSuccess({ quotationId })),
-            catchError((error) => {
-              this.toastService.error(this.translocoService.translate('quotation.createReportFailure'));
-              return of(ReportsActions.createQuotationReportFailure({ error }));
-            })
-          )
-      )
-    )
-  );
 
   getQuotationEmbedConfig$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ReportsActions.createQuotationReportSuccess),
+      ofType(ReportsActions.getQuotationEmbedConfig),
       switchMap(() =>
         this.reportsService.getQuotationEmbedConfig().pipe(
           map((reportConfiguration) => {

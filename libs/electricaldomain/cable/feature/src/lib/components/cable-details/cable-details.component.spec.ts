@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   AllowanceType,
   CableConfig,
@@ -167,7 +167,8 @@ describe('CableDetailsComponent', () => {
       available: true,
       notAvailableReason: '',
     },
-    isInGround: false
+    isInGround: false,
+    defaultTemperature: 30
   }
   let complianceRulesOptions: ComplianceRuleOptions = {
     concealedInCeilingsOrFloorsComplianceRule: { compliesTo5226201Or5226204: { available: false, notAvailableReason: "" } },
@@ -366,6 +367,7 @@ describe('CableDetailsComponent', () => {
     fetchedCalculatedCa$: undefined,
     fetchedSizeOptions$: of(sizeOpts),
     fetchedCableThermalSettingsOptions$: of(tempOpts),
+    fetchedDefaultTemperature$: of(tempOpts.defaultTemperature),
     fetchedCableNeutralSettingOptions$: of(neutralSizingOpts),
     fetchedComplianceRulesOptions$: of(complianceRulesOptions),
     fetchedEarthFaultDisconnectionTimeOptions$: undefined,
@@ -401,6 +403,7 @@ describe('CableDetailsComponent', () => {
     overrideCgOpts$: undefined,
     spacing$: undefined,
     spacingOpts$: undefined,
+    inputEnabledSignal: signal(true),
     conduitTrunkingMaterial$: of(ConduitTrunkingMaterial.Metal),
     conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts),
     distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),

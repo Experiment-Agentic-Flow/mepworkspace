@@ -13,3 +13,22 @@
     padding: 0;
     margin: 0;
   }
+
+  .name-input {
+    font-size: 20px; 
+    margin-left: -6px;
+  }  
+
+  .edit-button {
+    padding-top: 8px; 
+    padding-left: 3px;
+  }  
+
+  .data-entry-row {
+    margin-top: 15px;
+    margin-bottom: 0px;
+  }
+
+  .data-entry-rows {
+    margin-bottom: 50px;
+  }    

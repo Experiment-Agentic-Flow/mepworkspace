@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
 import { SortingColumnHeadersLogic } from '../sorting-column-header/sorting-column-header.component';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ValueToText } from '@hcworkspace/ecui/utils-common-model';

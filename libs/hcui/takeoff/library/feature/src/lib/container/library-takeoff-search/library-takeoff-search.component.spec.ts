@@ -3,14 +3,16 @@ import { By } from '@angular/platform-browser';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { LibraryTakeoffPanelComponent } from '../../components/library-takeoff-panel/library-takeoff-panel.component';
 import { LibraryTakeoffSearchComponent } from './library-takeoff-search.component';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('LibraryTakeoffSearchComponent', () => {
+  let coreTakeoffFacade: CoreTakeoffFacade;
   beforeEach(async () => {
     const stateServiceStub = MockService(HcuiTakeoffLibraryFeatureStateService, {
       searchProviderConfigs$: EMPTY,
@@ -18,6 +20,9 @@ describe('LibraryTakeoffSearchComponent', () => {
 
     const libraryTakeoffSearchFacade = MockService(LibraryTakeoffSearchFacade);
 
+    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+      takeoffFinished$: EMPTY,
+    });
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -33,14 +38,18 @@ describe('LibraryTakeoffSearchComponent', () => {
         MockComponent(TakeoffSearchComponent),
         MockComponent(LibraryTakeoffPanelComponent),
       ],
-      providers: [{ provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub }],
+      providers: [
+        { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffSearchFacade, { useFactory: () => libraryTakeoffSearchFacade });
+    TestBed.overrideProvider(CoreTakeoffFacade, { useFactory: () => coreTakeoffFacade });
   });
 
   afterEach(() => {
-    jest.resetAllMocks()
+    jest.resetAllMocks();
   });
 
   it('should create', () => {
@@ -69,7 +78,7 @@ describe('LibraryTakeoffSearchComponent', () => {
       expect(takeoffSearchComponent.providerConfigs).toEqual(providerSearchConfigs);
     });
 
-    it('should call the facade with details of the item that was selected for takeoff', () => {
+    it('should call the facade with details of the item that was selected for takeoff and put isTakeoffPanelVisible on true', () => {
       const searchFacade = TestBed.inject(LibraryTakeoffSearchFacade);
       jest.spyOn(searchFacade, 'contentSelected');
 
@@ -83,13 +92,19 @@ describe('LibraryTakeoffSearchComponent', () => {
       takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
 
       expect(searchFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
+      expect(fixture.componentInstance.isTakeoffPanelVisible).toBeTrue();
     });
   });
 
   describe('Auto Fittings', () => {
     it('should configure the takeoff panel with the automatic fittings enabled state', () => {
+       const takeoffFinishedSubject = new Subject<void>();
+      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
       fixture.componentInstance.isAutoFittingsEnabled = true;
+      fixture.componentInstance.isTakeoffPanelVisible = true;
+      
       fixture.detectChanges();
 
       const panelComponent = fixture.debugElement
@@ -97,6 +112,22 @@ describe('LibraryTakeoffSearchComponent', () => {
         .injector.get(LibraryTakeoffPanelComponent);
 
       expect(panelComponent.isAutoFittingsEnabled).toBeTrue();
+    });
+  });
+
+  describe('constructor', () => {
+    it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
+      const takeoffFinishedSubject = new Subject<void>();
+      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+
+      const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
+      const component = fixture.componentInstance;
+
+      component.isTakeoffPanelVisible = true;
+      fixture.detectChanges();
+      
+      takeoffFinishedSubject.next();
+      expect(component.isTakeoffPanelVisible).toBeFalse();
     });
   });
 });

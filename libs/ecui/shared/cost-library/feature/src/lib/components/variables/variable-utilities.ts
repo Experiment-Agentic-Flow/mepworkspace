@@ -1,5 +1,5 @@
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 
 // TODO: need to move this to Formula

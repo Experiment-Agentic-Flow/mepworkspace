@@ -1,0 +1,24 @@
+[
+  {
+    "code": 1111,
+    "description": "TestDescription",
+    "partNumber": "5",
+    "costType": "Labor",
+    "takeOffUnit": "acre",
+    "formulaName": "Area of length x Height",
+    "taxable": "yes",
+    "costs": {
+      "productivity": 5,
+      "rate": 10
+    },
+    "work breakdown structures": {
+      "division": "01 GENERAL REQUIREMENTS",
+      "majorDivision": "0101 REQUIREMENTS",
+      "minorDivision": "01210010 ALLOWANCES"
+    },
+    "memoImage": {
+      "memo": "TestMemo",
+      "Image": "TestData/Images/apple.jpg"
+    }
+  }
+]

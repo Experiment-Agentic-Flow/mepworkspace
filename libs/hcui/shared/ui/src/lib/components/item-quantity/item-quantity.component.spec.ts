@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { ItemQuantityComponent } from './item-quantity.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';

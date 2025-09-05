@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using System.IO;
+using hcui_e2e.Helpers.Common;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
 {
@@ -14,6 +15,8 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
   {
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
     private AssembliesHelper _assembliesHelper;
     private AssemblyAssertHelper _assemblyAssertHelper;
@@ -29,7 +32,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
     [Given(@"the estimator adds an unique folder")]
     public void GivenTheEstimatorAddsAnUniqueFolder()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderUniqueName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderUniqueName, toastMessageDataList[16], false);
     }
 
     [Given(@"the estimator creates an assembly")]

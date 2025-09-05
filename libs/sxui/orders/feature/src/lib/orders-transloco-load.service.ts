@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { filter, mapTo, switchMap, take, tap } from 'rxjs/operators';
 import { featureScopeName } from './transloco.scope';

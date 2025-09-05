@@ -1,24 +1,22 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, } from '@jsverse/transloco';
 
 // Router needs it
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { ItemFormGrandRowComponent } from './item-form-grand-row.component';
-//TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-
+import { TestHelper } from "@hcworkspace/ecui/ui-common";
 import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormatParse, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { nameof } from 'libs/ecui/utils-common/src/lib/components/common/nameof';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { nameof } from "@hcworkspace/ecui/utils-common";
 import { Observable, of, throwError } from 'rxjs';
 
 describe(ItemFormGrandRowComponent.name, () => {

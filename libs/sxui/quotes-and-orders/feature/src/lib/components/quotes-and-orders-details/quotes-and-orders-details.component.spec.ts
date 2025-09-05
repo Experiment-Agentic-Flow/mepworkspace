@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { QuotesAndOrdersDetailsComponent } from './quotes-and-orders-details.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import {

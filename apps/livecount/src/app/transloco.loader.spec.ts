@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Translation } from '@ngneat/transloco';
+import { Translation } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
 import { getTranslocoConfig } from './module-configs/transloco.config';

@@ -57,7 +57,7 @@ describe('UploadCsvFileComponent', () => {
 
       component.onFileSelected(event);
 
-      expect(uploadsFacade.uploadCSVFile).toHaveBeenCalledWith('file.csv');
+      expect(uploadsFacade.uploadCSVFile).toHaveBeenCalledWith(mockFile);
     });
   });
 });

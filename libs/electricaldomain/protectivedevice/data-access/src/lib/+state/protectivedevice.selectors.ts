@@ -29,9 +29,11 @@ export const selectIsLoaded = createSelector(
   (state: ProtectivedeviceState) => state.loaded
 );
 
-export const selectIsApplyEnabled = createSelector(
-  selectIsLoaded,
-  selectError,
-  selectIsApplying,
-  (isLoaded, error, isApplying) => isLoaded && (error === null) && !isApplying
+
+export const selectIsInputEnabled = createSelector(
+    selectIsLoaded,
+    selectError,
+    (isLoaded, error) => isLoaded && (error === null)
 );
+
+export const selectIsApplyEnabled = selectIsInputEnabled;

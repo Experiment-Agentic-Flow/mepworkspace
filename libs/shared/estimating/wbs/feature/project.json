@@ -10,8 +10,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-wbs-feature"],
       "options": {
-        "jestConfig": "libs/shared/estimating/wbs/feature/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/wbs/feature/tsconfig.spec.json"
+        "jestConfig": "libs/shared/estimating/wbs/feature/jest.config.ts"
       }
     },
     "lint": {

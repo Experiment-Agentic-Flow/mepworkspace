@@ -20,6 +20,7 @@ import {
   versionDrawingsSignalRReducer,
 } from './+state/version-drawings-signalr/version-drawings-signalr.reducer';
 import { VersionDrawingsSignalREffects } from './+state/version-drawings-signalr/version-drawings-signalr.effects';
+import { ConsumeDrawingsCommandsEffect } from './+state/consumers/consume-drawings-commands.effect';
 
 @NgModule({
   imports: [
@@ -36,6 +37,7 @@ import { VersionDrawingsSignalREffects } from './+state/version-drawings-signalr
       PublishDrawingsEventsEffects,
       VersionDrawingsEffects,
       VersionDrawingsSignalREffects,
+      ConsumeDrawingsCommandsEffect,
     ]),
   ],
   providers: [

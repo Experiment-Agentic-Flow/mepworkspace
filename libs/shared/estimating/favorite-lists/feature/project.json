@@ -4,11 +4,16 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/favorite-lists/feature/src",
   "prefix": "mep",
+  "tags": ["scope:estimating", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/estimating/favorite-lists/feature/tsconfig.spec.json",
         "jestConfig": "libs/shared/estimating/favorite-lists/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-favorite-lists-feature"]
@@ -22,11 +27,5 @@
         ]
       }
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:feature"]
+  }
 }

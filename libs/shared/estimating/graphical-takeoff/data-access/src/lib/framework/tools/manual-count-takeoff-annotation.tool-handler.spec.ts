@@ -2,11 +2,21 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ActionType, AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroupType,
+  CircleStyle,
+  DrawingCount,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  FabricManualCountTakeoffAnnotation,
+  MODES,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -23,6 +33,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool-handler';
 
 describe('ManualCountTakeoffAnnotationToolHandler', () => {
@@ -34,6 +45,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
   let utilities: Utilities;
   let tool: ManualCountTakeoffAnnotationToolHandler;
   let decoration: Decoration;
+  let workspaceUtil: WorkspaceUtil;
 
   let spyResults: any;
 
@@ -103,6 +115,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       objToDecorate.decorations = [];
     });
 
+    workspaceUtil = MockService(WorkspaceUtil, {
+      getDetailScale: jest.fn().mockReturnValue({ workspaceId: '' }),
+    });
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     tool = TestBed.configureTestingModule({
       providers: [
@@ -113,6 +129,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(ManualCountTakeoffAnnotationToolHandler);
     tool.initialize(ActiveCanvas.canvas);
@@ -599,6 +616,22 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(addedCircle.showDecorations).not.toHaveBeenCalled();
       });
 
+      it('should set workspaceId', () => {
+        jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: 'workspaceId' });
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockImplementation(
+            signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: 'existing-group-id' })
+          );
+
+        tool.onMouseUp({ e: event });
+
+        const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock
+          .calls[0][0] as FabricManualCountTakeoffAnnotation;
+
+        expect(addedCircle.workspaceId).toEqual('workspaceId');
+      });
+
       it('should build multi-page circle on continuedRun', () => {
         const mockDrawingCounts: DrawingCount[] = [];
 
@@ -714,7 +747,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         notify: true,
         context: null,
         runEnded: true,
-        actionType: ActionType.createGroup
+        actionType: ActionType.createGroup,
       });
     });
 
@@ -730,6 +763,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedSegments: 0,
         } as Quantities);
 
+        const continueRun = true;
         tool.onMouseUp({ e: new MouseEvent('test') });
 
         (objectFactory.buildCircle as jest.Mock).mockClear().mockImplementation((options, left, top) => {
@@ -772,7 +806,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: new MouseEvent('test') });
 
-        tool.endRun({ continueRun: true });
+        tool.endRun({ continueRun: continueRun });
 
         const allCounts = [
           {
@@ -855,8 +889,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           unCount: false,
           notify: true,
           context: null,
-          runEnded: true,
-          actionType: ActionType.createGroup
+          runEnded: !continueRun,
+          actionType: ActionType.createGroup,
         });
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -1208,23 +1242,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(runInfo.drawingCounts.length).toEqual(3);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
-      });
-
-      it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
-        const mockRunInfo = {
-          groupType: AnnotationGroupType.manualCountTakeoff,
-          revisionId: 'revisionId',
-          drawingName: 'drawingName',
-          linkPointId: 'linkPointId',
-        } as MultiPageRunInfo;
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockReturnValue(mockRunInfo);
-
-        tool.onMouseUp({ e: new MouseEvent('test') });
-        tool.onMouseUp({ e: new MouseEvent('test') });
-
-        tool.endRun({ continueRun: false });
-
-        expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
       });
     });
 

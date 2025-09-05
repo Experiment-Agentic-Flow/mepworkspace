@@ -1,22 +1,54 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.list-description {
-  width: 100%;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 21px;
-  margin-top: 4px;
-  word-break: break-word;
-}
-
-.item-name {
-  word-break: break-word;
-}
-
 .custom-card-body {
-  .item-name {
-    font-size: $font-size-16;
-    font-weight: $font-weight-semi-bold;
+  min-height: 60px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+
+  .card-main {
+    display: flex;
+    gap: 8px;
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .card-name {
+        font-size: $font-size-12;
+        font-weight: $font-weight-bold;
+        line-height: 18px;
+        letter-spacing: 0.15px;
+      }
+
+      .card-detail {
+        font-size: $font-size-10;
+        font-weight: $font-weight-bold;
+        line-height: 14px;
+        color: $col_neutral_gray_6;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    i {
+      width: 24px;
+      height: 22px !important;
+    }
+  }
+
+  .card-chevron-right {
+    display: flex;
+    align-items: center;
+  }
+
+  i {
+    display: block;
+  }
+}
+
+:host ::ng-deep {
+  .mep-card {
+    border-radius: 4px !important;
   }
 }

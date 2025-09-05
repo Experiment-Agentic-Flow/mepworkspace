@@ -3,7 +3,7 @@ import { Guid } from 'guid-typescript';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterPanelComponent } from './filter-panel.component';
 import { FilterRowComponent } from './filter-row.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FilterModel } from './filter-model';
 import { ValuesProvider } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '../../ui-common.module';

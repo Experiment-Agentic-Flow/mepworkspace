@@ -1,12 +1,12 @@
-import { createAction, union } from '@ngrx/store';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction, union } from '@ngrx/store';
 
-export const saveAnnotationGroups = createAction(
-  '[Annotations API] Save Annotation Groups',
+export const syncSaveAnnotationGroupsSuccess = createAction(
+  '[Annotations API] Sync Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
@@ -29,9 +29,9 @@ export const syncUnlinkedAnnotationGroup = createAction(
   (unlinkTakeoffIds: UnlinkTakeoffId[]) => ({ unlinkTakeoffIds })
 );
 
-export const syncSavedAnnotationGroup = createAction(
-  '[Annotations API] Sync Saved Annotation Group',
-  (payload: AnnotationGroup) => ({ payload })
+export const syncSavedAnnotationGroups = createAction(
+  '[Annotations API] Sync Saved Annotation Groups',
+  (payload: AnnotationGroup[]) => ({ payload })
 );
 
 export const syncDeletedAnnotationGroups = createAction(
@@ -54,16 +54,24 @@ export const syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createActio
   (payload: string[]) => ({ payload })
 );
 
+export const reloadAnnotationGroups = createAction('[Annotations API] Reload Annotation Groups');
+export const loadAnnotationGroupsForDrawing = createAction(
+  '[Annotations API] Load Annotation Groups For Drawing',
+  (drawingId: string) => ({ drawingId })
+);
+
 export const AnnotationCommands = {
-  saveAnnotationGroups,
+  syncSaveAnnotationGroupsSuccess,
   setCurrentAnnotationGroup,
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
-  syncSavedAnnotationGroup,
+  syncSavedAnnotationGroups,
   syncDeletedAnnotationGroups,
   deleteAnnotationGroupsByItemIdsFromTypical,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  reloadAnnotationGroups,
+  loadAnnotationGroupsForDrawing
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

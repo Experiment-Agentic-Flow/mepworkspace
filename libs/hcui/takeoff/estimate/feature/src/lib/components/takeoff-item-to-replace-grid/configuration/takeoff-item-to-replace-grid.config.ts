@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -11,12 +11,12 @@ import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-repl
 export class TakeoffItemToReplaceGridConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffItemToReplaceGridColumnDefinition, private stateService: StateService) {
+  constructor(private columnDefinitions: TakeoffItemToReplaceGridColumnDefinition, private hcuiEstimatesApi: HcuiEstimatesApi) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       editing: { allowUpdating: false },
     });
-    this.stateService.currencySymbol$.subscribe((symbol) => {
+    this.hcuiEstimatesApi.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
   }

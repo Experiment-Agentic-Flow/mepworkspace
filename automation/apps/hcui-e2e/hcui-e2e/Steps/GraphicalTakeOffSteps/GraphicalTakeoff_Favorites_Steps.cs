@@ -86,43 +86,43 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Then(@"the new favorite count based Trade Service item is displayed in the audit trail")]
     public void ThenTheNewFavoriteCountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[8], 0);
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[8], 0, necessaryOnlyGraphical:true);
     }
 
     [Then(@"the new favorite length based Trade Service item is displayed in the audit trail after graphical takeoff")]
     public void ThenTheNewFavoriteLengthBasedTradeServiceItemIsDisplayedInTheAuditTrailAfterGraphicalTakeoff()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[9], 0);
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[9], 0, necessaryOnlyGraphical: true);
     }
 
     [Then(@"the Count based Item Library item  is displayed in the audit trail")]
     public void ThenTheCountBasedItemLibraryItemIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[0], 0);
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[0], 0, necessaryOnlyGraphical: true);
     }
 
     [Then(@"the Length based Item Library item  is displayed in the audit trail")]
     public void ThenTheLengthBasedItemLibraryItemIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[1], 0);
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[1], 0, necessaryOnlyGraphical: true);
     }
 
     [Then(@"the Audit trail is displayed with the custom length and count assembly")]
     public void ThenTheCustomLnCAssemblyIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[0], 0);
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[0], 0, necessaryOnlyGraphical: true);
     }
 
     [Then(@"the custom length and count assembly is displayed in the audit trail")]
     public void ThenTheCustomLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[1], 0);
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[1], 0, necessaryOnlyGraphical: true);
     }
 
     [Then(@"the length and count Assembly is displayed in the audit trail")]
     public void ThenTheLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[6], 0);
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[6], 0, necessaryOnlyGraphical: true);
     }
 
     [Then(@"the Audit Trail is displayed with the Trimble Recommended list item")]

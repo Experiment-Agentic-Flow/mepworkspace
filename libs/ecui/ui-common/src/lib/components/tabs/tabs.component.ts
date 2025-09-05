@@ -28,6 +28,7 @@ export class TabsComponent {
             this.selectTab(this.tabs[value])
         }
     }
+    @Input() dataTestField: string;
 
     tabs: TabComponent[] = [];
 
@@ -39,8 +40,8 @@ export class TabsComponent {
             tab.active = false;
             tab.hilite = false;
         });
+        
         tab.active = true;
-        tab.hilite = true;
     }
 
     addTab(tab: TabComponent) {
@@ -88,10 +89,12 @@ export class TabsComponent {
     <div [hidden]="!active" id="{{id}}-inner">
       <ng-content></ng-content>
     </div>
-  `
+  `,
+    standalone: false
 })
 export class TabComponent {
     @Input() id: string;
+    @Input() datatestfield: string;
     @Input() disabled = false;
     @Input() visible = true;
     @Input() icon: string;

@@ -4,7 +4,7 @@ import { FieldUtils } from  "@hcworkspace/ecui/utils-common";
 import { FieldInfo, TemplateFieldInfo } from  '@hcworkspace/ecui/utils-common-model';
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TypeId } from './TypeId'
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { WbsType } from './WbsType';
 import { EstimateItem } from './EstimateItem';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from "./totalspageitem";

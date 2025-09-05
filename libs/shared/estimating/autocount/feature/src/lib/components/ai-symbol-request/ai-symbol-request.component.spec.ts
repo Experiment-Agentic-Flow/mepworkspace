@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
@@ -16,7 +16,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Subject } from '@microsoft/signalr';
-import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -71,7 +71,7 @@ describe('AiSymbolRequestComponent', () => {
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateIndustry: signal<DiscriminatorIndustry>(DiscriminatorIndustry.ICT),
+      selectedEstimateIndustry: signal<Industry>(Industry.ICT),
       selectedEstimateId: signal('selected-estimateId'),
     });
 
@@ -161,7 +161,7 @@ describe('AiSymbolRequestComponent', () => {
   });
 
   describe('categories', () => {
-    [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.ICT].forEach((industry) => {
+    [Industry.Electrical, Industry.ICT].forEach((industry) => {
       it(`should return sorted categories by label when the estimate industry is ${industry}`, () => {
         estimatesApi.selectedEstimateIndustry = signal(industry);
         const component = createComponent();
@@ -211,7 +211,7 @@ describe('AiSymbolRequestComponent', () => {
       });
     });
 
-    [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.SheetMetal].forEach((industry) => {
+    [Industry.Mechanical, Industry.SheetMetal].forEach((industry) => {
       it(`should return sorted categories by label when the estimate industry is ${industry}`, () => {
         estimatesApi.selectedEstimateIndustry = signal(industry);
 
@@ -310,7 +310,7 @@ describe('AiSymbolRequestComponent', () => {
       });
     });
 
-    [DiscriminatorIndustry.SpecialtyConstruction, DiscriminatorIndustry.GeneralConstruction].forEach((industry) => {
+    [Industry.SpecialtyConstruction, Industry.GeneralConstruction].forEach((industry) => {
       it(`should return sorted categories by label when the estimate industry is ${industry}`, () => {
         estimatesApi.selectedEstimateIndustry = signal(industry);
 

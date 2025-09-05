@@ -9,8 +9,8 @@ import { StateService } from '../../application-services/state.service';
 import { UiCommonModule } from '../../ui-common.module';
 import { ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '../../view/view-info';
 import { ViewOperationData } from '../../view/view-info';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
 import { of } from 'rxjs';
 import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
@@ -162,11 +162,11 @@ describe(ViewManagerComponent.name, () => {
   it('Should show/hide edited for view', () => {
     expect(component.edited).toBeFalsy();
     const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds(['edited']);
+    expect(helper.cantHaveIds(['edited'])).toEqual([]);
 
     component.edited = true;
     fixture.detectChanges();
-    helper.mustHaveIds(['edited']);
+    expect(helper.mustHaveIds(['edited'])).toEqual([]);
   });
 
   it('Should show sub-items properly for TWINE view', () => {
@@ -258,8 +258,8 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleItems.length).toBe(3);
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['search-result']);
-    helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view']);
+    expect(helper.mustHaveIds(['search-result'])).toEqual([]);
+    expect(helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view'])).toEqual([]);
 
     component.onSearching('ab');
     fixture.detectChanges();

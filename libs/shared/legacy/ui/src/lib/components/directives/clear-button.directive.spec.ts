@@ -24,9 +24,10 @@ class TestClearButtonComponent {
 }
 
 @Component({
-  template: `<div [formGroup]="testGroup">
+    template: `<div [formGroup]="testGroup">
     <textarea id="textAreaId" type="text" formControlName="testName" mepClearButton></textarea>
   </div>`,
+    standalone: false
 })
 class TestClearButtonOnTextAreaComponent {
   testGroup: FormGroup;

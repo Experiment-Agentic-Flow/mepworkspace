@@ -133,11 +133,11 @@
     "Price": "998.09",
     "DiscountMultiplier": "1.000",
     "NetPrice": "998.09",
-    "Labor": "6.000",
+    "Labor": "7.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "99.81",
-    "TotalLabor": "0.600"
+    "TotalLabor": "0.700"
   },
   // 7
   // *********************** Length based Favorites Trade Service Item ***********************
@@ -346,11 +346,11 @@
     "Price": "0.00",
     "DiscountMultiplier": "",
     "NetPrice": "0.00",
-    "Labor": "0.000",
-    "PriceUnit": "1",
-    "LaborUnit": "1",
+    "Labor": "1.600",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
     "TotalPrice": "0.00",
-    "TotalLabor": "0.000"
+    "TotalLabor": "0.640"
   },
   // 18
   {
@@ -775,7 +775,7 @@
   // 50
   // Summary Group by Item Type - Count only assembly Fullscreen Takeoff
   {
-    "ItemType": "  Anchors",
+    "ItemType": "Anchors",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
     "TotalPriceInFooter": "$7,991.04",
@@ -783,7 +783,7 @@
   },
   // 51
   {
-    "ItemType": "  Fuses",
+    "ItemType": "Fuses",
     "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
     "TotalPriceInFooter": "$7,788.14",
@@ -791,7 +791,7 @@
   },
   // 52
   {
-    "ItemType": "  Safety Switches",
+    "ItemType": "Safety Switches",
     "TotalPrice": "6,965.60",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
@@ -800,7 +800,7 @@
   // 53
   // Summary Group by Item Type - Count only assembly Graphical Takeoff
   {
-    "ItemType": "  Anchors",
+    "ItemType": "Anchors",
     "TotalPrice": "24.55",
     "TotalLabor": "5.120",
     "TotalPriceInFooter": "$12,785.67",
@@ -808,7 +808,7 @@
   },
   // 54
   {
-    "ItemType": "  Fuses",
+    "ItemType": "Fuses",
     "TotalPrice": "1,616.16",
     "TotalLabor": "1.920",
     "TotalPriceInFooter": "$12,785.67",
@@ -816,7 +816,7 @@
   },
   // 55
   {
-    "ItemType": "  Safety Switches",
+    "ItemType": "Safety Switches",
     "TotalPrice": "11,144.96",
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,785.67",
@@ -836,11 +836,11 @@
     "Price": "95.23",
     "DiscountMultiplier": "1.000",
     "NetPrice": "95.23",
-    "Labor": "6.000",
+    "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "9.52",
-    "TotalLabor": "0.600",
+    "TotalLabor": "0.800",
     "Notification": "Net Price set by Supplier Pricing"
   },
   // 57
@@ -904,7 +904,7 @@
     "ItemType": "Consumer Unit Components",
     "CatalogNumber": "IKL1",
     "ItemDescription": "Lock, c/w 2 Keys",
-    "Size": "Not Specified",
+    "Size": "No Size",
     "Manufacturer": "Hager Ltd - Energy Distribution",
     "Supplier": "UK Test Distributor 1",
     "QuoteRequest": "",
@@ -1067,6 +1067,106 @@
     "LaborUnit": "100",
     "TotalPrice": "30.32",
     "TotalLabor": "0.008",
+    "TotalPriceInFooter": "$30.32"
+  },
+  // 69 Amend Net Price in Summary then retakeoff trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "20.00",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "20.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "1.055",
+    "Length": "",
+    "NetPrice": "800.00",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "12.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "160.00",
+    "TotalLabor": "2.400",
+    "TotalPriceInFooter": "$151.64"
+  },
+  // 70 Amend Trimble Labor in Summary then retakeoff trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "20.00",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "20.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "1.000",
+    "Length": "",
+    "NetPrice": "758.23",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "15.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "151.64",
+    "TotalLabor": "3.000",
+    "TotalPriceInFooter": "$151.64"
+  },
+  // 71 Amend discount multiplier in Summary then retakeoff trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "4.00",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "4.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "1.500",
+    "Length": "",
+    "NetPrice": "1,137.35",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "12.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "45.50",
+    "TotalLabor": "0.480",
+    "TotalPriceInFooter": "$45.50"
+  },
+  // 72 Amend NECA Labor in Summary then retakeoff trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "4.00",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "4.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "1.000",
+    "Length": "",
+    "NetPrice": "758.23",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "15.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "30.32",
+    "TotalLabor": "0.600",
     "TotalPriceInFooter": "$30.32"
   }
 ]

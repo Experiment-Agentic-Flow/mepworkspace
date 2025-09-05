@@ -6,11 +6,12 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('CostLibraryWithCostCenterResolverService', () => {
   let actions$: Subject<any>;
+  const loaded$ = new BehaviorSubject(false);
 
   beforeEach(() => {
     actions$ = new Subject();
     const costLibrariesFacadeStub: CostLibrariesFacade = <any>{
-      loaded$: new BehaviorSubject(false),
+      loaded$: loaded$,
       costLibrariesWithCostCenters() {}
     };
 
@@ -40,14 +41,13 @@ describe('CostLibraryWithCostCenterResolverService', () => {
 
   it('should provide true on action CostLibrariesLoaded', () => {
     const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-    const costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
     let hasLoaded = false;
     service.resolve().subscribe(() => {
       hasLoaded = true;
     });
 
     actions$.next(new CostLibrariesLoaded(<any>{}));
-    costLibrariesFacadeStub.loaded$.next(true);
+    loaded$.next(true);
 
     expect(hasLoaded).toEqual(true);
   });

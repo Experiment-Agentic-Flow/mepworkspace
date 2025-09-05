@@ -3,8 +3,8 @@ import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/
 import {
   EstimatesState,
   initialState,
-  reducer as sharedEstimatesReducer,
   EstimateActions as SharedEstimatesActions,
+  reducer as sharedEstimatesReducer,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -18,7 +18,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
-  isOnCopyEstimateTakeoff?: boolean;
+  isOnCopyEstimateWithTakeoff?: boolean;
   isInvalidMcaaToken?: boolean;
   estimateToCreate?: EstimateToCreate;
 }
@@ -35,7 +35,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   createEstimateInformation: null,
   isOnManageEstimate: false,
   estimateToCreate: null,
-  isOnCopyEstimateTakeoff: false,
+  isOnCopyEstimateWithTakeoff: false,
   isInvalidMcaaToken: false,
 };
 
@@ -65,7 +65,6 @@ const estimatesReducer = createReducer(
     createEstimateInformation: action.createEstimateInformation,
     allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
     selectedEstimate: action.createEstimateInformation.estimate,
-    selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),
@@ -92,37 +91,43 @@ const estimatesReducer = createReducer(
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
   })),
-  on(HcuiEstimateActions.setIsOnCopyEstimateTakeoff, (state, action) => ({
+  on(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: action.isOnCopyEstimateTakeoff,
+    isOnCopyEstimateWithTakeoff: action.isOnCopyEstimateWithTakeoff,
+    isSpinnerVisible: action.isOnCopyEstimateWithTakeoff,
   })),
+
+   on(HcuiEstimateActions.validateMCAAToken, (state, action) => ({
+    ...state,
+    isOnCopyEstimateWithTakeoff: true,
+  })),
+
   on(HcuiEstimateActions.setIsInvalidMcaaToken, (state, action) => ({
     ...state,
     isInvalidMcaaToken: action.invalid,
   })),
-  on(HcuiEstimateActions.createEstimateWithTakeoffSuccess, (state, action) => ({
+  on(HcuiEstimateActions.copyEstimateWithTakeoffSuccess, (state, action) => ({
     ...state,
     createEstimateInformation: action.createEstimateInformation,
     allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
     selectedEstimate: action.createEstimateInformation.estimate,
-    isOnCopyEstimateTakeoff: false,
+    isOnCopyEstimateWithTakeoff: false,
+    isSpinnerVisible: false,
   })),
-  on(HcuiEstimateActions.copyEstimateWithTakeoffFailed, (state, action) => ({
+  on(HcuiEstimateActions.copyEstimateWithTakeoffFailure, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: false,
+    isOnCopyEstimateWithTakeoff: false,
     isInvalidMcaaToken: false,
-  })),
-  on(HcuiEstimateActions.createEstimateWithTakeoffFailed, (state, action) => ({
-    ...state,
     createEstimateInformation: action.createEstimateInformation,
+    isSpinnerVisible: false,
   })),
-  on(SharedEstimatesActions.selectEstimate, (state, action) => ({
+  on(SharedEstimatesActions.loadAndSelectEstimate, (state) => ({
     ...state,
     isInvalidMcaaToken: false,
   })),
-  on(SharedEstimatesActions.selectEstimateFailure, (state, action) => ({
+  on(SharedEstimatesActions.loadAndSelectEstimateFailure, (state) => ({
     ...state,
-    isOnCopyEstimateTakeoff: false,
+    isOnCopyEstimateWithTakeoff: false,
   }))
 );
 

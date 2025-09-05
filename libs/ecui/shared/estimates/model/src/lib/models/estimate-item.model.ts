@@ -1,6 +1,6 @@
 // this is a minimal Estimate Item model with no dependencies to business logic classes
 // It should be used for inter library communication
-import { PassModel } from './pass';
+import { PassModel } from './pass.model';
 
 export interface EstimateItemModel {
   id: string; 

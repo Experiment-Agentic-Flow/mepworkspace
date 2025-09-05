@@ -5,7 +5,7 @@ import { Subject } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export default class PendingSelectionManager {
+export class PendingSelectionManager {
   private initialSelection: {
     firstItemSelected: FabricObject;
     verifySelectionCallback: (firstItemSelected: FabricObject, secondItemsSelected: FabricObject[]) => boolean;

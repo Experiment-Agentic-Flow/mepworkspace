@@ -16,16 +16,17 @@ export class QueryParamsService {
 
   setFilterQuery(value: string, key: string | null | boolean) {
     this.router.navigate([], {
-      queryParams: { [value]: key, mode: 'filter', showCategories: null, path: null },
+      queryParams: { [value]: key, mode: 'filter', showCategories: null, path: null, manufProductLine: null },
       queryParamsHandling: 'merge',
     });
   }
 
-  setTreeViewMode(valuesToRemove: string[], path: string) {
+  setTreeViewMode(valuesToRemove: string[], path: string, manufProductLine: number) {
     const queryParams = { ...this.router.routerState.snapshot.root.queryParams };
     valuesToRemove.forEach((param) => delete queryParams[param]);
     queryParams['mode'] = SearchViewModes.TreeView;
     queryParams['path'] = path;
+    queryParams['manufProductLine'] = manufProductLine;
     this.router.navigate([], { queryParams });
   }
 }

@@ -7,7 +7,7 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common'
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
 
 describe('RepriceEstimateItem', () => {

@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from '@jsverse/transloco';
 import { combineLatest, zip } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { MainPageBreadcrumbResolver, EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';

@@ -27,9 +27,9 @@
     "conversionsFailed": "conversies mislukt",
     "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd.",
     "drawingsFailedConversionPopover": "Deze tekeningen konden niet worden geconverteerd",
-    "editDrawingNumberTextUpdateError": "Tekeningnummer kon niet worden bijgewerkt naar {{numberText}}",
     "editDrawingVersionTextUpdateError": "Tekeningversie niet bijgewerkt naar {{versionText}}",
-    "dismiss": "Afwijzen"
+    "dismiss": "Afwijzen",
+    "editDrawingNameAndNumberFailed": "Het is niet gelukt om het tekeningnummer en/of de naam bij te werken"
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",
@@ -151,7 +151,7 @@
     "search": "Zoeken",
     "drawingNameRequired": "Tekeningnaam is vereist",
     "noScaleSelected": "Geen schaal geselecteerd",
-    "uniqueNameValidation": "Voer een unieke tekeningnaam in",
+    "uniqueNameValidation": "De combinatie van tekeningnummer en naam moet uniek zijn",
     "drawingStatus": {
       "none": "Geen",
       "inProgress": "In uitvoering",
@@ -213,11 +213,19 @@
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
-    "receptacleRecognition": "Wandcontactdozen",
-    "switchRecognition": "Schakelaars en sensoren",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
-    "beta": "Bèta"
+    "beta": "Bèta",
+    "categories": {
+      "outletsAndReceptacles": "Wandcontactdozen",
+      "switchesAndSensors": "Schakelaars en sensoren",
+      "communications": "Communicatie",
+      "fireAlarm": "Brandalarm",
+      "lightingFixtures": "Verlichtingsarmaturen",
+      "motorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
+      "motorsAndControls": "Motoren en bedieningselementen",
+      "powerDistributionEquipment": "Apparatuur voor stroomdistributie"
+    }
   },
   "drawingAiScale": {
     "scaleHeader": "Schaal herkend",

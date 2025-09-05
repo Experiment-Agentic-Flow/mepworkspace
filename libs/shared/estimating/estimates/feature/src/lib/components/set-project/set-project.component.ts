@@ -11,7 +11,7 @@ import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
   selector: 'mep-set-project',
   templateUrl: './set-project.component.html',
   styleUrls: ['./set-project.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SetProjectComponent implements OnDestroy {
   @Input() projectMode: 'create' | 'select';
@@ -44,7 +44,7 @@ export class SetProjectComponent implements OnDestroy {
       .subscribe(([status, projectId]) => {
         if (status === ProjectStatus.CreateProjectSuccess) {
           this.selectedEstimate.projectId = projectId;
-          this.estimatesFacade.editEstimate(this.selectedEstimate);
+          this.estimatesFacade.updateSelectedEstimate(this.selectedEstimate);
         }
       });
 
@@ -77,7 +77,7 @@ export class SetProjectComponent implements OnDestroy {
   selectProject() {
     this.selectedEstimate.projectId = this.selectedExistingProjectId;
     this.projectsFacade.selectProject(this.selectedEstimate.projectId);
-    this.estimatesFacade.editEstimate(this.selectedEstimate);
+    this.estimatesFacade.updateSelectedEstimate(this.selectedEstimate);
   }
 
   selectProjectFromList(projectId: string) {

@@ -7,7 +7,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ManageProjectComponent, SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -105,7 +105,7 @@ describe('ChangeAssociatedProjectComponent', () => {
       component.onCloseCreateProjectModal(event);
 
       expect(component.creatingNewProject).toBeFalse();
-      expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      expect(estimatesFacade.updateSelectedEstimate).not.toHaveBeenCalled();
       expect(component.onClose).toHaveBeenCalled();
     });
 
@@ -119,7 +119,7 @@ describe('ChangeAssociatedProjectComponent', () => {
       component.onCloseCreateProjectModal(event);
 
       expect(component.creatingNewProject).toBeFalse();
-      expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+      expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
         id: 'selected-estimate-id',
         projectId: 'created-project-id',
       } as Estimate);
@@ -148,7 +148,7 @@ describe('ChangeAssociatedProjectComponent', () => {
 
       component.onSave();
 
-      expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+      expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
         id: 'selected-estimate-id',
         projectId: 'selected-project-id',
       } as Estimate);

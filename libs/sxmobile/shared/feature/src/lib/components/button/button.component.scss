@@ -1,0 +1,42 @@
+@import 'trimbleThemes/theme.scss';
+
+.button-wrapper {
+  display: inline-flex;
+  height: 32px;
+  border-radius: 4px;
+  background-color: $col_neutral_gray_light;
+  padding: 8px;
+
+  .icon {
+    display: inline-flex;
+    width: 16px !important;
+    height: 16px !important;
+    margin-right: 4px;
+  }
+
+  .button-text {
+    text-transform: capitalize;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.15px;
+    position: relative;
+
+
+    white-space: nowrap; /* Prevents text from wrapping to the next line */
+    overflow: hidden;    /* Hides the overflow text */
+    text-overflow: ellipsis; /* Adds an ellipsis (...) to indicate overflow */
+    max-width: 130px; /* Set a maximum width for truncation */
+  }
+}
+
+.button-active {
+  background-color: $col_trimble_brand_blue;
+  color: $col_neutral_white;
+}
+
+.button-disabled {
+  opacity: 0.4;
+  background-color: $col_neutral_gray_light;
+}

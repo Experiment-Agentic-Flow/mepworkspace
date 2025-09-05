@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
+  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -18,7 +19,6 @@ import {
 import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
-import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -27,6 +27,11 @@ import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { Guid } from 'guid-typescript';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -48,27 +53,36 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
+  isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
   transactionId: string = Guid.create().toString();
+  private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
   @Input() hasGraphicalTakeoff: boolean;
-
   @Output() selectedItemId = new EventEmitter<string>();
+
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(
-    private stateService: StateService,
     private estimateLineItemService: EstimateLineItemService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private typicalsApi: TypicalsApi,
     private takeoffFacade: EstimateTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi
-  ) {}
+    private featureFlagsApi: FeatureFlagsApi,
+    private estimatesApi: EstimatesApi,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private authenticateApi: AuthenticateApi
+  ) {
+    
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isEditTakeoffPanelOpen = false;
+    });
+  }
 
   ngOnInit() {
-    this.currencySymbol$ = this.stateService.currencySymbol$;
+    this.currencySymbol$ = this.hcuiEstimatesApi.currencySymbol$;
 
-    this.stateService.selectedEstimateId$
+    this.estimatesApi.selectedEstimateId$
       .pipe(
         takeWhile(() => this.alive),
         filter((selectedEstimateId) => selectedEstimateId != null)
@@ -84,7 +98,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       });
 
     if (!this.hasGraphicalTakeoff) {
-      combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+      combineLatest([this.estimatesApi.selectedEstimateId$, this.authenticateApi.userId$])
         .pipe(take(1))
         .subscribe(([selectedEstimateId, userId]) => {
           this.userId = userId;
@@ -125,6 +139,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isMultipleDuplicateItemsPopUpVisible = isVisible;
   }
 
+  onChangeWorkBreakdownsPopUpVisible(isVisible: boolean) {
+    this.isChangeWorkBreakdownsPopUpVisible = isVisible;
+  }
+
   onAuditTrailGridEditRowClicked(item: EstimateLineItem) {
     this.editItem = cloneDeep(item);
     this.isEditTakeoffPanelOpen = true;
@@ -143,16 +161,17 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 
-  onReplacementSuccess() {
-    this.auditTrailGrid.clearRowSelection();
-    this.refreshAuditTrail();
-  }
-
-  refreshAuditTrail() {
+ refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
   }
+ 
 
   reloadAuditTrail() {
     this.auditTrailGrid.reloadGrid();
+  }
+
+  onWbsUpdateSuccess() {
+    this.reloadAuditTrail();
+    this.takeoffFacade.resetIsUpdatedWbsSuccessfully();
   }
 }

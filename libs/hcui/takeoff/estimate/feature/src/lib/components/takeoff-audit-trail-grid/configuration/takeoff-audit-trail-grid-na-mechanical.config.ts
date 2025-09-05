@@ -2,10 +2,10 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject, combineLatest } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
+import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { takeUntil, take } from 'rxjs/operators';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -18,10 +18,10 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
-    private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
   ) {
-    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
+    this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
         columns: this.getGridColumns(),
       });
@@ -53,6 +53,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.totalLabor,
       this.columnDefinitions.origin,
       this.columnDefinitions.source,
+      this.columnDefinitions.createdDate,
     ];
 
     return columns;
@@ -61,32 +62,41 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.BuildingData,
-        translation: this.translocoService.translate(`source.${Catalog.BuildingData}`),
-      },
-      { key: Catalog.Custom,
-        translation: this.translocoService.translate(`source.EstimateItems`),
+        key: Catalog.AssemblyLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
       {
         key: Catalog.ItemLibrary,
-        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        translation: this.translocoService.translate(`source.CustomLibrary`),
+      },
+      {
+        key: "Designation",
+        translation: this.translocoService.translate(`source.Designation`),
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
+      { key: Catalog.Custom,
+        translation: this.translocoService.translate(`source.EstimateItems`),
       },
       {
         key: Catalog.UpcCode,
         translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
       },
       {
-        key: Catalog.EstimateAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },
-      {
-        key: Catalog.CustomAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`)
-      },
-      {
         key: Catalog.TopazComponent,
         translation: this.translocoService.translate(`source.${Catalog.TopazComponent}`),
       },
+      {
+        key: Catalog.Assemblies,
+        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.Typical,
+        translation: this.translocoService.translate(`source.${Catalog.Typical}`),
+      },
+
     ];
     return sourceFilterValues;
   }

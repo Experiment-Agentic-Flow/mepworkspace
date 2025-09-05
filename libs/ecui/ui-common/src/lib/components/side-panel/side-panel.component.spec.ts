@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 import { SidePanelComponent } from './side-panel.component';
@@ -41,8 +41,8 @@ describe(SidePanelComponent.name, () => {
 
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['panel', 'content', 'close']);
-    expect(component.backgroundColors).toBe(component.defaultColor);
+    expect(helper.mustHaveIds(['panel', 'content', 'close'])).toEqual([]);
+    expect(component.backgroundColors).toBe(component.defaultColor)
 
     component.backgroundColor = 'red';
     expect(component.backgroundColors).toBe('red');

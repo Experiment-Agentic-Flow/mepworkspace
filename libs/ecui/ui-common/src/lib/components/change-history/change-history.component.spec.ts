@@ -8,7 +8,7 @@ import { ChangeHistoryRowComponent } from './change-history-row/change-history-r
 import { ChangeHistoryGroup, ChangeType, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TabsComponent, TabComponent } from '../tabs/tabs.component';
 import { ChangeHelper, ChangeModel, HistoryFieldChange } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { WaitingTextComponent } from '../waiting-text/waiting-text.component';
 
 export class MyChangeHelper extends ChangeHelper {

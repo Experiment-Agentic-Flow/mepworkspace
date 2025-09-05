@@ -1,26 +1,24 @@
 import { estimateItemsQuery } from "./estimate-items.selectors";
-import { MEPAuditViewEstimateItemDto } from "../../models/dto/estimate-item";
 import { EstimateError } from "../../models/model";
+import { EstimateItemModel } from "@hcworkspace/ecui/shared/estimates/model";
 
 describe('EstimateItems Selectors', () => {
   let storeState;
 
   const createEstimateItem = (
-    groupId: string,
-    groupOrder: number = 0,
-    itemId: string = '',
-    auditType: string = 'Takeoff',
-    primaryPayload: string = '[]',
-    secondaryPayload: string = '',
-    payload = null
-  ): MEPAuditViewEstimateItemDto => ({
-    groupId,
-    groupOrder,
-    itemId,
-    auditType,
-    primaryPayload,
-    secondaryPayload,
-    payload
+    id: string,
+    estimateId: string = '',
+    description: string = '',
+    takeoffId: string = '',
+    childItems: EstimateItemModel[] = [],
+    passesByNumber = {}
+  ): EstimateItemModel => ({
+    id,
+    estimateId,
+    description,
+    takeoffId,
+    childItems,
+    passesByNumber
   });
 
   beforeEach(() => {
@@ -34,10 +32,10 @@ describe('EstimateItems Selectors', () => {
   });
 
   it('should check getSelectedEstimateItems and getError', () => {
-    let item = estimateItemsQuery.getSelectedEstimateItems(storeState);
+    let items: EstimateItemModel[] = estimateItemsQuery.getSelectedEstimateItems(storeState);
     let error = estimateItemsQuery.getError(storeState);
 
-    expect(item.length).toBe(2);
+    expect(items.length).toBe(2);
     expect(error).toBeUndefined();
 
     storeState = {
@@ -48,10 +46,10 @@ describe('EstimateItems Selectors', () => {
       }
     }
 
-    item = estimateItemsQuery.getSelectedEstimateItems(storeState);
+    let item: EstimateItemModel = estimateItemsQuery.getSelectedEstimateItems(storeState);
     error = estimateItemsQuery.getError(storeState);
 
-    expect(item.groupId).toBe('1');
+    expect(item.id).toBe('1');
     expect(error.message).toBe('error');
     expect(error.type).toBe('add');
   });

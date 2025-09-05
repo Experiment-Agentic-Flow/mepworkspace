@@ -3,9 +3,10 @@ import { LoadConnectionTypeComponent } from './load-connection-type.component';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { signal } from '@angular/core';
 
-describe('LoadConnectionTypeComponent', () => {
+describe('LoadConnectionTypeComponent', () => { 
   let component: LoadConnectionTypeComponent;
   let fixture: ComponentFixture<LoadConnectionTypeComponent>;
 
@@ -22,6 +23,7 @@ describe('LoadConnectionTypeComponent', () => {
   let loadFacade: Partial<LoadFacade> = {
     connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
     connectionTypeOptions$: of(connectionTypeOptions),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {
