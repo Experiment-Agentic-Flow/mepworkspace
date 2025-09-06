@@ -16,7 +16,7 @@ import { CostType } from './CostType';
 import { WbsHierarchy, WbsItem, WbsType } from './wbs-hierarchy-type-item';
 import { WbsItemFlags } from './WbsItemFlags';
 
-fdescribe('estimateViewRecManager', () => {
+describe('estimateViewRecManager', () => {
   let estimateViewRecManager: EstimateViewRecManager;
   let estimate: Estimate;
   let viewState: ViewState;
@@ -221,7 +221,7 @@ fdescribe('estimateViewRecManager', () => {
     expect(spyCalculateTotalsPage).toHaveBeenCalledTimes(1);
   });
 
-  fit('loadCombineItemsGrossTotals', () => {
+  it('loadCombineItemsGrossTotals', () => {
     const item1 = new EstimateItem(estimateViewRecManager.estimate, 'ei1');
     const combineTotalItem = new EstimateItemGroupRow(estimateViewRecManager.estimate, 'ei2');
     const child1 = new EstimateItem(estimateViewRecManager.estimate, 'ei3');
