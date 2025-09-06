@@ -134,6 +134,28 @@ describe('CostItem', () => {
         costType.conversionFlags = backup;
     });
 
+    it('should recalcFromTakeoffQuantity and preserve gross totals', () => {
+      subject = new CostItem('est-id', 'item-id');
+      subject.rate = 2;
+      subject.unitCost = 2;
+      subject.totalAdjusted = 2;
+      subject.grossTotal = 1000;
+      subject.costType = costType;
+      
+      subject.recalcFromTakeoffQuantity(2, true, false);
+      expect(subject.grossTotal).toBe(subject.totalAdjusted);
+
+      subject.rate = 2;
+      subject.unitCost = 2;
+      subject.totalAdjusted = 2;
+      subject.grossTotal = 1000;
+      subject.costType = costType;
+
+      subject.recalcFromTakeoffQuantity(2, true, true);
+      expect(subject.grossTotal).toBe(1000);
+    });
+
+
     it('calculateAdjustedFromBase', () => {
         subject = CostItem.defaultRecord();
         subject.costType = costType;

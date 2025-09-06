@@ -1,5 +1,5 @@
 import { Subject, Subscription } from "rxjs";
-import { AddSubtractZero, CssStyleOverride, UndoableViewRecManager, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
+import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack, FormatValue, FieldPath, FieldUtils, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { 
@@ -346,7 +346,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public recordTypeIdGetter: (dataItem: object) => string;
   public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
   public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
-  public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
+  public viewGroupRecFactory: GroupRowFactory;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
   public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;

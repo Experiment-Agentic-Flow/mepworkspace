@@ -2312,13 +2312,18 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         dataItem.copyFieldValue(templateEstimateItem, fi.fieldName);
       });
 
-      // copy over the flags field of any costitems
-      const costItems = templateEstimateItem.getCostItemsAsArray();
-      costItems.forEach((costItem) => {
-        if (!costItem.isCostItemEmpty && costItem.flags) {
-          const newCostItem = dataItem.createCostItem(costItem.costType);
-          newCostItem.flags = costItem.flags;
+      // it makes things easier if a combinedTotalItem has all possible costitems to start with, and we
+      // will delete empty ones when the combine item is completed
+      estimate.costTypes.forEach((costType) => {
+          const newCostItem = dataItem.createCostItem(costType);
           estimate.connectCostItemToEstimateItem(newCostItem, dataItem);
+      });
+
+      // copy over certain fields from the templateItem as initial values
+      templateEstimateItem.getCostItemsAsArray().forEach((templateCostItem) => {
+        if (!templateCostItem.isCostItemEmpty) {
+          const costItem = dataItem.costItemsByCode[templateCostItem.costType.code];
+          costItem.flags = templateCostItem.flags;
         }
       });
       
@@ -2598,7 +2603,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
           if (costItem.isCostItemEmpty) {
             estimateItemGroupRow.deleteCostItem(costItem);
           } else {
-            costItem.recalcFromTakeoffQuantity(estimateItemGroupRow.takeoffQuantityAdjusted, true);
+            costItem.recalcFromTakeoffQuantity(estimateItemGroupRow.takeoffQuantityAdjusted, true, true);
           }
         });
 
