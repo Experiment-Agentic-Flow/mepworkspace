@@ -433,7 +433,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     // find all any combinedTotal items and sum up the grossTotals fields of the child items
     for (let ix = 0; ix < count; ++ix) {
       const row = viewState.getRowAtIndex(ix);
-      if (row.dataItem instanceof EstimateItemGroupRow && row.dataItem.isCombinedTotalItem) {
+      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimateItemGroupRow && row.dataItem.isCombinedTotalItem) {
         const combinedTotaltem = row.dataItem;
         const childItems = row.combinedLikeItems.map((cli) => cli.dataItem);
         viewState.totalizeViewRecs(temp, childItems, grossFieldNames, this.viewGroupRecFactory, this.viewGroupRecFactoryParams);
