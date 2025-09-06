@@ -1,6 +1,6 @@
 import { GroupMode, ViewSortInfo, ViewConditionInfo, GrandTotalRowInfo, GroupOverrideDescripOrName, CombineLikeItemsInfo } from './view-info'
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
-import { ViewRec, ViewRecGroupType, ViewGroupRec } from './view-rec'
+import { ViewRec, ViewRecGroupType, ViewGroupRec, GroupRowFactory } from './view-rec'
 import { SortCompare } from "@hcworkspace/ecui/utils-common-model";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType, SortInfo } from '@hcworkspace/ecui/utils-common-model';
@@ -110,7 +110,7 @@ export class ViewTable {
     private _viewRecTypeId: string;
     private _viewRecs: ViewRec[]; // the viewRecs to build a set of rows from
     private _rows: ViewRow[] = []; // the rows built from the viewRecs based on a viewInfo
-    private _groupRowFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => ViewGroupRec;  // need something like this to make things record-agnostic
+    private _groupRowFactory: GroupRowFactory;  // need something like this to make things record-agnostic
     private _groupRowFactoryParams: any;
     //private _viewTableOps: ViewTableOps;
     private _viewRecTotals: ViewGroupRec; // if this exists, keep the total of all recs here (setViewRecs() sends in a record to put here for the grid footer row)
@@ -129,7 +129,7 @@ export class ViewTable {
     private _viewRowCreate: (toRec: object, index: number, allRecs: object[]) => ViewRow;
     // Moved to condition-utils.ts: private _conditionSetOfValues: ViewConditionInfo;
 
-    constructor(viewRecTypeId?: string, items?: ViewRec[], factory?: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewGroupRecData?: object) => ViewGroupRec, groupRowFactoryParams?: any) {
+    constructor(viewRecTypeId?: string, items?: ViewRec[], factory?: GroupRowFactory, groupRowFactoryParams?: any) {
 
         this._viewRecs = items ? items : new Array<ViewRec>();
         this._viewRecTypeId = viewRecTypeId ? viewRecTypeId : "";
@@ -266,7 +266,7 @@ export class ViewTable {
         return -1;
     }
 
-    public setViewRecs(viewRecTypeId: string, viewRecs: ViewRec[], factory?: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => ViewGroupRec, factoryParams?: any): void {
+    public setViewRecs(viewRecTypeId: string, viewRecs: ViewRec[], factory?: GroupRowFactory, factoryParams?: any): void {
         this._viewRecTypeId = viewRecTypeId;
         this._groupRowFactory = factory;
         this._groupRowFactoryParams = factoryParams;
@@ -359,7 +359,7 @@ export class ViewTable {
             const rows = this._rows;
             const numberOfRecs = rows.length;
             const templateItem: ViewRec = numberOfRecs <= 0 ? undefined: rows[0].dataItem;
-            const grandWorkingRec = this._groupRowFactory(true, this._groupRowFactoryParams, templateItem, ViewRecGroupType.GrandTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
+            const grandWorkingRec = this._groupRowFactory(true, this._groupRowFactoryParams, templateItem, ViewRecGroupType.GrandTotal);
             const workingHeadTotalRecs: ViewGroupRec[] = [];
             const workingRecs: ViewGroupRec[] = [];
             const workingAssemblyHeaderRecs: ViewGroupRec[] = [];
@@ -370,7 +370,7 @@ export class ViewTable {
             for (let ix = 0; ix < sorts.length; ++ix) {
                 // create places to hold total for tailtoals records, but not headtoatals cuz we work from top to bottom
                 if (sorts[ix].grouping === GroupMode.HeadingsAndTailTotals || sorts[ix].grouping === GroupMode.TailTotals) {
-                    workingRecs[ix] = this._groupRowFactory(false, this._groupRowFactoryParams, templateItem, ViewRecGroupType.TailTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
+                    workingRecs[ix] = this._groupRowFactory(false, this._groupRowFactoryParams, templateItem, ViewRecGroupType.TailTotal);
                     workingRecs[ix].groupType = ViewRecGroupType.TailTotal;
                     workingRecs[ix].level = ix;
                     workingRecs[ix].sorts = sorts;
@@ -476,9 +476,12 @@ export class ViewTable {
     }
 
     // This may be used by the status bar to aquire a record with all the totals
-    public totalizeViewRecs(totalsOut: ViewGroupRec, viewRecs?: ViewRec[], totalingFieldNames?: string[]): boolean {
+    public totalizeViewRecs(totalsOut: ViewGroupRec, viewRecs?: ViewRec[], totalingFieldNames?: string[], groupRowFactory?: GroupRowFactory, groupRowFactoryParams?: any): boolean {
         
-        if (!this._groupRowFactory)
+        if (!groupRowFactory)
+            groupRowFactory = this._groupRowFactory;
+
+        if (!groupRowFactory)
             return false;
 
         if (!totalsOut)
@@ -495,7 +498,7 @@ export class ViewTable {
         }
 
         const numberOfRecs = viewRecs.length;
-        const temp = this._groupRowFactory(false, this._groupRowFactoryParams, numberOfRecs? viewRecs[0] : undefined);
+        const temp = groupRowFactory(false, groupRowFactoryParams ?? this._groupRowFactoryParams, numberOfRecs? viewRecs[0] : undefined);
 
         temp.groupType = ViewRecGroupType.TailTotal;
         this.clone(temp, totalsOut);

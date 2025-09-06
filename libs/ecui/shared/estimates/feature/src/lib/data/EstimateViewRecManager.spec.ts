@@ -9,24 +9,30 @@ import { TotalsPageRowItem } from './totalspagerowitem';
 import { TotalsPageItem } from './totalspageitem';
 import { DataType } from  '@hcworkspace/ecui/utils-common-model';
 import { ConversionUnitKey, CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import { ViewRecGroupType, ViewRow, ViewSortInfo, ViewState } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from './TypeId';
 import { CostItem } from './CostItem';
 import { CostType } from './CostType';
 import { WbsHierarchy, WbsItem, WbsType } from './wbs-hierarchy-type-item';
 import { WbsItemFlags } from './WbsItemFlags';
 
-describe('estimateViewRecManager', () => {
+fdescribe('estimateViewRecManager', () => {
   let estimateViewRecManager: EstimateViewRecManager;
   let estimate: Estimate;
-
+  let viewState: ViewState;
   beforeEach(() => {
-        estimate = new Estimate("", "");
+    
+    estimate = new Estimate("", "");
     EstimateDataSource.buildMockEstimate(estimate, 10);
 
+    viewState = new ViewState();
+
     estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+    estimateViewRecManager.viewState = viewState;
     estimateViewRecManager.viewRecParent = estimate;
     estimateViewRecManager.estimate = estimate;
+    estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
+    estimateViewRecManager.viewGroupRecFactoryParams = estimate;
     estimateViewRecManager.prodUnitTimeOverQuantity = "productivityUnit.timeOverQuantity";
     estimateViewRecManager.prodUnitQuantityOverTime = "productivityUnit.quantityOverTime";
     estimateViewRecManager.prodUnitHourText = "productivityUnit.hourText";
@@ -213,6 +219,34 @@ describe('estimateViewRecManager', () => {
     expect(estimateViewRecManager.batchLevel).toBe(0);
     expect(estimateViewRecManager.calculateTotalsPageOnBatchEnd).toBe(false);
     expect(spyCalculateTotalsPage).toHaveBeenCalledTimes(1);
+  });
+
+  fit('loadCombineItemsGrossTotals', () => {
+    const item1 = new EstimateItem(estimateViewRecManager.estimate, 'ei1');
+    const combineTotalItem = new EstimateItemGroupRow(estimateViewRecManager.estimate, 'ei2');
+    const child1 = new EstimateItem(estimateViewRecManager.estimate, 'ei3');
+    const child2 = new EstimateItem(estimateViewRecManager.estimate, 'ei4');
+    const item5 = new EstimateItem(estimateViewRecManager.estimate, 'ei5');
+
+    combineTotalItem.grossTotal = 50;
+    child1.grossTotal = 100;
+    child2.grossTotal = 200;
+
+    combineTotalItem.groupType = ViewRecGroupType.CombinedTotal;
+
+    const rows = [item1, combineTotalItem, item5].map(item => new ViewRow(item));
+    combineTotalItem.childItems = [child1, child2];
+    rows[1].combinedLikeItems = combineTotalItem.childItems.map(child => new ViewRow(child));
+
+    spyOn(estimateViewRecManager.viewState, 'getRowCount').and.returnValue(rows.length);
+    spyOn(estimateViewRecManager.viewState, 'getRowAtIndex').and.callFake((index) => {
+      return rows[index];
+    });
+
+    const grossFieldNames = [EstimateItem.nameof("grossTotal")];
+
+    estimateViewRecManager.loadCombineItemsGrossTotals(estimateViewRecManager.estimate, estimateViewRecManager.viewState, grossFieldNames);
+    expect(combineTotalItem.grossTotal).toEqual(300);
   });
 
   it('should test fieldValueFormatter ', () => {

@@ -1,4 +1,4 @@
-import { ViewRec, ViewGroupRec, ViewRecGroupType } from './view-rec';
+import { ViewRec, ViewGroupRec, ViewRecGroupType, GroupRowFactory } from './view-rec';
 import { ViewRow } from "./view-row";
 import { TrackableChange } from '@hcworkspace/ecui/utils-common';
 import { ChangeType, ChangeMethod, DataType, ValueToText, UndoableChangeField, UndoableChangeAddRecord, UndoableChangeDeleteRecord } from '@hcworkspace/ecui/utils-common-model';
@@ -71,7 +71,7 @@ export interface ViewRecManager {
     orderFieldName: string;
     descriptionOrNameFieldName: string;
     viewGroupRecFactoryParams: any;
-    viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => ViewGroupRec;
+    viewGroupRecFactory: GroupRowFactory;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
     fieldWasChanged: (viewRec: ViewRec, fieldName: string, value: any, changeMethod: ChangeMethod) => boolean;
     fieldWasChangedTrackableChange: (viewRec: ViewRec, trackableChange: TrackableChange, uiContext?: object) => boolean;

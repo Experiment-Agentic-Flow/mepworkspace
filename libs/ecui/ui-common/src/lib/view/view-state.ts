@@ -6,7 +6,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
 import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo, CombineLikeItemsInfo } from "./view-info";
 import { ColumnInfo, ChangeMethod, ChangeType, ValueToText, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './view-rec'
+import { ViewRec, ViewGroupRec, ViewRecGroupType, GroupRowFactory,  } from './view-rec'
 import { CssStyleOverride, ViewRecManager } from "./view-rec-manager";
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
 import { Subject } from "rxjs";
@@ -833,8 +833,8 @@ export class ViewState {
         this._viewTable.totalizeTable(this.sorts, totalingFieldNames);
     }
 
-    public totalizeViewRecs(viewRecOut: ViewGroupRec, viewRecs: ViewRec[], totalingFieldNames?: string[]) {
-        this._viewTable.totalizeViewRecs(viewRecOut, viewRecs, totalingFieldNames);
+    public totalizeViewRecs(viewRecOut: ViewGroupRec, viewRecs: ViewRec[], totalingFieldNames?: string[], groupRowFactory?: GroupRowFactory, groupRowFactoryParams?: any) {
+        this._viewTable.totalizeViewRecs(viewRecOut, viewRecs, totalingFieldNames, groupRowFactory, groupRowFactoryParams);
     }
     
 
