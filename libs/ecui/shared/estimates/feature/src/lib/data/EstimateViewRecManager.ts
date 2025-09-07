@@ -99,7 +99,8 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     CostItem.nameof("conversionAdjusted"), 
     CostItem.nameof("rate"), 
     CostItem.nameof("unitCost"), 
-    CostItem.nameof("unitCostAdjusted")
+    CostItem.nameof("unitCostAdjusted"),
+    CostItem.nameof("grossUnitCost")
   ];
 
   // some Component with access a TranslococService needs to fill these in
@@ -195,7 +196,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       return true;
     }
 
-    if (fieldName === EstimateItem.nameof("totalUnitCost")) {
+    if (fieldName === EstimateItem.nameof("totalUnitCost") || fieldName === EstimateItem.nameof("grossUnitCost")) {
       return true;
     }
 
@@ -440,6 +441,8 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         grossFieldNames.forEach((fieldName) => {
           combinedTotaltem.copyFieldValue(temp, fieldName);
         });
+
+        combinedTotaltem.recalcGrandTotalAndUnitCost(true);
       }
     }
   }
