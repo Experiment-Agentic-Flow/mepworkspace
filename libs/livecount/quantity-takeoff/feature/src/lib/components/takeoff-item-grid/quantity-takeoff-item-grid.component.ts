@@ -352,7 +352,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.quantityTakeoffManagerFacade.isQuantityRestored$
+    this.quantityTakeoffManagerFacade.isPropertyResetted$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((isQuantityRestored) => isQuantityRestored !== undefined)
