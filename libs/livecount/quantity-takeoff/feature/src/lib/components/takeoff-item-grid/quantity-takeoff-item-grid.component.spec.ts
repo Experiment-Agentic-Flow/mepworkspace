@@ -107,15 +107,11 @@ describe(TakeoffItemGridComponent.name, () => {
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
       isAnnotationGroupDeletionFailed$: new Subject<boolean>(),
-      isApplicationSettingsGroupExists$: new Subject<boolean>(),
       selectedView$: new Subject<View>(),
       isGridViewUpdated$: new Subject<boolean>(),
       deleteAnnotationGroupsByQuantityTakeoffIds: jest.fn(),
-      getAllMepGridViews: jest.fn(),
-      setSelectedView: jest.fn(),
       setIsGridUpdated: jest.fn(),
       loadSelectedViewGridConfig: jest.fn(),
-      updateMepGridView: jest.fn(),
     };
     quantityTakeoffServiceMock = {
       getPsetDefinitions: jest.fn().mockReturnValue(of([])),
@@ -158,6 +154,11 @@ describe(TakeoffItemGridComponent.name, () => {
     };
     mepGridViewsApiService = {
       setDefaultView: jest.fn(),
+      setSelectedView: jest.fn(),
+      updateMepGridView: jest.fn(),
+      getAllMepGridViews: jest.fn(),
+      isApplicationSettingsGroupExists$: new Subject<boolean>(),
+
     };
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
     changeDetectorRef = { detectChanges: jest.fn() };
@@ -1348,15 +1349,15 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should get Application Settings Group if exists', () => {
-          (stateService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(true);
+          (mepGridViewsApiService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(true);
 
-          expect(stateService.getAllMepGridViews).toHaveBeenCalled();
+          expect(mepGridViewsApiService.getAllMepGridViews).toHaveBeenCalled();
         });
 
         it('should set default view as selected view if there are NO application settings available', () => {
-          (stateService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(false);
+          (mepGridViewsApiService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(false);
 
-          expect(stateService.setSelectedView).toHaveBeenCalledWith(component.defaultView);
+          expect(mepGridViewsApiService.setSelectedView).toHaveBeenCalledWith(component.defaultView);
         });
 
         it('should set isGridEdited flag accordingly on facade flag change', () => {
@@ -1497,7 +1498,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           component.saveCurrentGridState();
 
-          expect(stateService.updateMepGridView).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
+          expect(mepGridViewsApiService.updateMepGridView).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
             gridConfig: { columns: [] },
             inactiveColumnsInfo: ['origin'],
           });

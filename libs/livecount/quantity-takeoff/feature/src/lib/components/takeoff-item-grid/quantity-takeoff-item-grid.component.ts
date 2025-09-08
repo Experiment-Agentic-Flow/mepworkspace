@@ -295,7 +295,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (exists) {
           this.mepGridViewsApiService.getAllMepGridViews();
         } else {
-          this.stateService.setSelectedView(this.defaultView);
+          this.mepGridViewsApiService.setSelectedView(this.defaultView);
         }
       });
 

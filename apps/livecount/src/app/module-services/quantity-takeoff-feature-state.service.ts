@@ -7,9 +7,7 @@ import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annota
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -64,10 +62,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
 
   deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds: string[]) {
     this.annotationsFacade.deleteAnnotationGroupsByItemIds(quantityTakeoffIds);
-  }
-
-  setSelectedView(view: View) {
-    this.mepGridViewsFacade.setSelectedView(view);
   }
 
   getAllDocumentNames() {

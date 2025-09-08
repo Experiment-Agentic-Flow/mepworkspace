@@ -29,7 +29,6 @@ export abstract class StateService {
 
   abstract loadSelectedViewGridConfig;
   abstract showCreateViewDialog(show: boolean);
-  abstract setSelectedView(view: View);
   abstract setIsGridUpdated(isUpdated: boolean);
   abstract getAllDocumentNames();
 }
