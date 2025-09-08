@@ -140,7 +140,7 @@ export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Tra
 
 export const getItemsByAnnotationGroupIds = createAction(
   '[EstimateTakeoff] Get Items By Annotation Group Ids',
-  props<{ annotationGroupIds: string[] }>()
+  props<{ annotationGroupIds: string[]; estimateId: string }>()
 );
 
 export const saveLineItemsSuccess = createAction(

@@ -55,7 +55,6 @@ export class GraphicalTakeoffEffects {
                     ({
                       annotationGroup: data.annotationDetails.annotationGroup,
                       crudOperation: CrudOperation.save,
-                      actionType: ActionType.updateWorkspaceScale,
                     }) as AnnotationGroupSaveObject
                 )
               );
@@ -145,7 +144,6 @@ export class GraphicalTakeoffEffects {
       })
     )
   );
-
   updateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateTakeoff),
