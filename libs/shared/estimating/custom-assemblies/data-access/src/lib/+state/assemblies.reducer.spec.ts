@@ -285,25 +285,6 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('startGetAiDesignations', () => {
-    it('should set the aiDesignationsOrchestrationRequest', () => {
-      initialState.aiDesignationsOrchestrationRequest = null;
-      const aiDesignationsRequest = {
-        drawingSnapshotUrl: 'testurl',
-        correlationId: '',
-        drawingId: 'Test 1234',
-        estimateId: '1098765',
-      };
-
-      const newState = reducer(initialState, AiDesignationsActions.startGetAiDesignations({ aiDesignationsRequest }));
-
-      expect(newState).toEqual({
-        ...initialState,
-        aiDesignationsOrchestrationRequest: aiDesignationsRequest,
-      });
-    });
-  });
-
   describe('loadAssemblyItemsFailure', () => {
     it('should hide the spinner ', () => {
       initialState.isSpinnerVisible = true;

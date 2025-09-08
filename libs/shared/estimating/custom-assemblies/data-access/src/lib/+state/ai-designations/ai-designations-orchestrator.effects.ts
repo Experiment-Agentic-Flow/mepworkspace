@@ -12,15 +12,12 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { catchError, filter, map, merge, mergeMap, of, switchMap, withLatestFrom } from 'rxjs';
+import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as AiDesignationsActions from './ai-designations.actions';
-import { AiDesignationsFacade } from './ai-designations.facade';
 import { AiDesignationsService } from '../../services/ai-designations.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -41,11 +38,8 @@ export class AiDesignationsOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
-    private authenticateApi: AuthenticateApi,
-    private aiDesignationsFacade: AiDesignationsFacade,
     private toastService: MepToastService,
     private aiDesignationsService: AiDesignationsService,
-    private estimatesApi: EstimatesApi,
     private translocoService: TranslocoService,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
