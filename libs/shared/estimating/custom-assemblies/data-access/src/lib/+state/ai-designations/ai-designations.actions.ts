@@ -2,6 +2,7 @@ import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 import {AiDesignationsOrchestrationRequest} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
 
 export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI Schedules Preview Panel');
 
@@ -27,5 +28,12 @@ export const aiDesignationDescriptionChanged = createAction(
    '[Designations AI Orchestrator] AI Designation Description Changed',
   props<{scheduleId: string, designationId: string, newDescription: string }>()
 );
+
+export const createAiDesignations = createAction(
+  '[Designations AI Orchestrator] Create AI Designations',
+  props<{ estimateId: string, designations: Designation[], listName: string }>()
+);
+
+
 
 

@@ -9,9 +9,9 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { AiDesignationsPreviewGridComponent } from '../../components/ai-designations-preview-grid/ai-designations-preview-grid.component';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 
 @Component({
@@ -47,6 +47,8 @@ export class DesignationsAutoCreateComponent {
   aiScheduleTitle: string = '';
   createDesignationsButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
+  scheduleLoaded: boolean = false;
+  currentSchedule: AISchedule = null;
 
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
@@ -54,13 +56,29 @@ export class DesignationsAutoCreateComponent {
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private estimatesApi: EstimatesApi,
   ) {
-    effect(() => {
-      const aiSchedules = this.aiDesignationsFacade.aiSchedules();
-      const success = aiSchedules && aiSchedules.length > 0;
 
-      this.aiScheduleTitle = success ? aiSchedules[0].name : '';
-      this.getAiSchedulesSuccess = success;
-      this.createDesignationsButtonDisabled = !success;
+    effect(() => {
+      const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
+      const aiSchedules = this.aiDesignationsFacade.aiSchedules();
+
+      this.scheduleLoaded = false;
+      this.aiScheduleTitle = "";
+      this.createDesignationsButtonDisabled = true;
+      this.getAiSchedulesSuccess = false;
+      this.currentSchedule = null;
+
+      if (selectedDrawing && aiSchedules && aiSchedules.length > 0) {
+        //At the moment we are only expecting one schedule back from the AI so this will always be the first item in the array
+        const schedule = aiSchedules.find(s => s.drawingId == selectedDrawing.id);
+        if (schedule) {
+          this.currentSchedule = {...schedule};
+          this.scheduleLoaded = true;
+          this.aiScheduleTitle = this.currentSchedule.name;
+          this.createDesignationsButtonDisabled = false;
+          this.getAiSchedulesSuccess = true;
+        }
+      }
+
     });
 
     this.aiDesignationsFacade.createAiDesignationsHub(this.estimatesApi.selectedEstimateId(), authenticateApi.userId());
@@ -87,6 +105,10 @@ export class DesignationsAutoCreateComponent {
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
+  }
+
+  onCreateDesignationsButtonClicked(e) {
+    //this.aiDesignationsFacade.createAiDesignations(this.defaultUserSettings);
   }
 
   ngOnDestroy() {
