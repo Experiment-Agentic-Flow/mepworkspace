@@ -14,8 +14,8 @@ import {
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -33,6 +33,7 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -456,9 +457,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private handleDrawingChanged() {
-    this.stateService.selectedDrawing$
+    this.drawingsApi.selectedDrawing$
       .pipe(
-        distinctUntilChanged(),
+        distinctUntilChanged(this.isDrawingEquivalent),
         takeUntil(this.unsubscribe$),
         withLatestFrom(
           this.takeoffPanelFacade.isTakeoffPanelOpen$,
@@ -468,7 +469,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       )
       .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingProgress, multiPageRunInfo]) => {
         this.activeDrawing = selectedDrawing;
-
         this.isScaleSet = !!this.activeDrawing?.scaleId && this.activeDrawing?.scaleId !== NOT_SET_SCALE_ID;
 
         if (multiPageRunInfo == null) {
@@ -488,6 +488,21 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           }
         }
       });
+  }
+
+    private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
+    if (prev?.id !== curr?.id) {
+      return false;
+    }
+
+    // Check if scale has been set (changed from not set to set). If scale status changed, we should update
+    const prevScaleSet = !!prev?.scaleId && prev?.scaleId !== NOT_SET_SCALE_ID;
+    const currScaleSet = !!curr?.scaleId && curr?.scaleId !== NOT_SET_SCALE_ID;
+    if (prevScaleSet !== currScaleSet) {
+      return false;
+    }
+
+    return true;
   }
 
   private updateLineItemsAnnotationGroups(

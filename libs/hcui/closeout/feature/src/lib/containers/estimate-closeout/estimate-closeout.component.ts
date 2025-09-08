@@ -33,6 +33,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
 
   finalPricingState: FinalPricingPayloadModel;
   isOnFinalPricing = false;
+  isOnQuotes = false;
+  selectedEstimateId: string;
   selectedEstimate = this.estimatesApi.selectedEstimate();  
   supportedQuotationCategories: { wbsCategory: BreakdownType; productId: string }[];
 
@@ -62,6 +64,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         startWith(this.router)
       )
       .subscribe((navEvent: NavigationEnd) => {
+        this.isOnQuotes = navEvent.url.includes('quotes');
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
 

@@ -46,7 +46,7 @@
         display: none;
     }
 
-    .read-only-cell {
+    .dx-datagrid-rowsview .read-only-cell {
         background-color: $col_trimble_gray_light;
         > .dx-template-wrapper {
             background-color: $col_trimble_gray_light;
