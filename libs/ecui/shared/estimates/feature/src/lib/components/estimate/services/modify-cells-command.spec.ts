@@ -79,18 +79,15 @@ describe('ModifyCellsCommand', () => {
       cells = [cell1, cell2];
     });    
 
-    describe("query and execute", () => {
-      let state: CommandState;
-      let selection = new ViewSelection();
-      let viewInfo = new ViewInfo();
 
-      beforeEach(() => {      
-        spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-      });
+    describe("query and execute", () => {
 
       it ("should allow disallow rows", () => {
-        state = new CommandState();
+        let state: CommandState = new CommandState();
+        let selection = new ViewSelection();
+        let viewInfo =  new ViewInfo();
         selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
+        spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
         spyOn(viewState, "getSelection").and.returnValue(selection);
         expect(subject.queryCommand(state)).toBeFalse();
         expect(state.isDisabled).toBeTrue();
@@ -98,8 +95,11 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should allow allow cells", () => {
-        state = new CommandState();
+        let state: CommandState = new CommandState();
+        let selection = new ViewSelection();
+        let viewInfo =  new ViewInfo();
         selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
+        spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
         spyOn(viewState, "getSelection").and.returnValue(selection);
         expect(subject.queryCommand(state)).toBeTrue();
         expect(state.isDisabled).toBeFalse();
@@ -107,9 +107,11 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should disallow totals page", () => {
-        state = new CommandState();
-        state.isDisabled = false;
+        let state: CommandState = new CommandState();
+        let selection = new ViewSelection();
+        let viewInfo =  new ViewInfo();
         viewInfo.key = ViewInfoKeys.TotalsPage;
+        spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
         spyOn(viewState, "getSelection").and.returnValue(selection);
         subject.queryCommand(state);
         expect(state.isDisabled).toBeTrue();
