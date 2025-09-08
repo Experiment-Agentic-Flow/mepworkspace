@@ -36,7 +36,6 @@ export interface AssembliesState {
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
-  selectedDesignationUsageCount: number;
   selectedDesignationInUse: boolean;
 }
 
@@ -62,7 +61,6 @@ export const initialState: AssembliesState = {
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
-  selectedDesignationUsageCount: undefined,
   selectedDesignationInUse: undefined,
 };
 
