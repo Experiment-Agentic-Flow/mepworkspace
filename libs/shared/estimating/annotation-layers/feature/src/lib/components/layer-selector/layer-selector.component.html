@@ -3,8 +3,8 @@
   id="layer-selector"
   [clearable]="false"
   [searchable]="false"
-  [items]="layers$ | async"
-  [(ngModel)]="_selectedLayerId"
+  [items]="filteredLayers"
+  [ngModel]="_selectedLayerId"
   (change)="onLayerSelectionChanged($event)"
   (close)="onLayerClosed()"
   bindLabel="nodeName"
@@ -12,11 +12,45 @@
   [loading]="true"
   [closeOnSelect]="true"
   [dropdownPosition]="dropdownPosition"
+  *transloco="let t; read: 'layersFeature.layerSection'"
 >
   <ng-template ng-loadingspinner-tmp>
     <span></span>
   </ng-template>
-  <ng-template ng-footer-tmp *transloco="let t; read: 'layersFeature.layerSection'">
+  <ng-template ng-header-tmp>
+    <div class="layer-select-filter" *transloco="let tc">
+      <div class="theme-input-icon ticons ticons-filter"></div>
+      <input
+        #searchField
+        type="text"
+        class="theme-input input-with-icon"
+        placeholder="{{ t('filterLayers') }}"
+        [ngModel]="searchValue"
+        (ngModelChange)="filterLayers($event)"
+        (change)="changeFilter($event)"
+        autocomplete="off"
+      />
+      <button
+        #btnClearLayerFilter
+        id="btnClearLayerFilter"
+        class="theme-input-icon clear ticons ticons-clear"
+        (click)="clearLayerSearch()"
+      >
+        <dx-tooltip
+          id="btnClearLayerFilterTooltip"
+          [target]="btnClearLayerFilter"
+          position="top"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div *dxTemplate="let data of 'content'">
+            {{ tc('clear') }}
+          </div>
+        </dx-tooltip>
+      </button>
+    </div>
+  </ng-template>
+  <ng-template ng-footer-tmp>
     <div id="manage-layers" data-product-id="manageLayersDropdownButton" (click)="onManageLayerClicked()">
       {{ t('manageLayer') }}
     </div>
