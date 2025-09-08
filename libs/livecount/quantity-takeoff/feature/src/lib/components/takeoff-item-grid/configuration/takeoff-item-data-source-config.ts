@@ -515,6 +515,26 @@ export class TakeoffItemDataSourceConfig {
       return psetDef?.propertyType;
     }
   }
+  
+  /**
+   * Determines if a property is quantitative (numeric) based on its type
+   * @param propertyDetail The property detail object
+   * @param propertyName The name of the property
+   * @returns True if the property is quantitative, false otherwise
+   */
+  isQuantitativeProperty(propertyDetail: PropertyDetail, propertyName: string): boolean {
+    // If property detail is not available, check by name
+    if (!propertyDetail) {
+      return propertyName === 'count';
+    }
+    
+    // Check the property type
+    const propertyType = propertyDetail.propertyType;
+    return propertyType === PropertyType.LengthMeasure ||
+           propertyType === PropertyType.AreaMeasure ||
+           propertyType === PropertyType.VolumeMeasure ||
+           propertyName === 'count';
+  }
   /**
    * Updates the parent item when an element is updated
    * @param parentItem The parent item to update
@@ -529,11 +549,7 @@ export class TakeoffItemDataSourceConfig {
     prevValue: number | string
   ): Promise<void> {
     const propertyType = this.getPropertyTypeForItemProperty(parentItem, prop);
-    const isQuantitative =
-      propertyType === PropertyType.LengthMeasure ||
-      propertyType === PropertyType.AreaMeasure ||
-      propertyType === PropertyType.VolumeMeasure ||
-      prop === 'count';
+    const isQuantitative = this.isQuantitativeProperty(parentItem[prop], prop);
 
     // Branch 1: Property does not exist
     if (!parentItem[prop]) {

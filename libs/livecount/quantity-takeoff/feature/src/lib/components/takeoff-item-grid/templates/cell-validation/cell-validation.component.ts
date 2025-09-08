@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { PropertyDetail, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { 
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffOPFSService 
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { TakeoffItemDataSourceConfig } from '../../configuration/takeoff-item-data-source-config';
 
 @Component({
   selector: 'mep-cell-validation',
@@ -14,16 +18,46 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-ta
 export class CellValidationComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  constructor(private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) {
+  @Input() dataSourceConfig: TakeoffItemDataSourceConfig;
+  
+  constructor(
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+  ) {
     super();
   }
-  onRestoreClick(cellData: any) {
-    let fieldName = cellData.column.name;
-    const revertRequest: RestoreTakeoffQuantity = {
-      id: cellData.data.id,
+
+  async onRestoreClick(cellData: any): Promise<void> {
+    const fieldName = cellData.column.name;
+    const itemId = cellData.data.id;
+    const propertyDetail: PropertyDetail = cellData.data[fieldName];
+    
+    const isQuantitative = this.dataSourceConfig.isQuantitativeProperty(propertyDetail, fieldName);
+    
+    // ii) Update the property detail object based on property type
+    let updatedQtyValue: any = null;
+    
+    if (isQuantitative) {
+      // For quantitative properties, explicitly update the property detail
+      const originalValue = propertyDetail.originalValue;
+      
+      // Update the property detail object with the specified structure
+      propertyDetail.originalValue = null;
+      propertyDetail.value = originalValue;  // Reset to the original calculated value
+      propertyDetail.isManuallyEdited = false;
+      
+      updatedQtyValue = originalValue;
+    } else {
+    
+    }
+    
+    // Create the restore request to send to the backend
+    const restoreRequest: RestoreTakeoffQuantity = {
+      id: itemId,
       fieldName: fieldName,
-      updatedQtyValue: cellData.data[fieldName].originalValue,
+      updatedQtyValue: updatedQtyValue
     };
-    this.quantityTakeoffManagerFacade.restoreQuantity(revertRequest);
+    
+    // Dispatch the action to restore the quantity
+    this.quantityTakeoffManagerFacade.restoreQuantity(restoreRequest);
   }
 }
