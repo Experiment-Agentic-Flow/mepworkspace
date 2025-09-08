@@ -112,11 +112,6 @@ describe('DesignationsAutoCreateComponent ', () => {
   describe('Constructor effect', () => {
     it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes and is for the current drawing', () => {
       const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
-      aiDesignationsFacade.aiSelectedDrawing = signal({
-        id: 'drawing1',
-        name: 'Test Drawing',
-        isDigitalDrawing: true,
-      } as Drawing);
       const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
       const component = fixture.componentInstance;
 
@@ -126,12 +121,35 @@ describe('DesignationsAutoCreateComponent ', () => {
       expect(component.createDesignationsButtonDisabled).toBe(true);
 
       jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(aiDesignationsFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
 
       fixture.detectChanges();
 
       expect(component.aiScheduleTitle).toBe('Schedule 1');
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.createDesignationsButtonDisabled).toBe(false);
+      expect(component.currentSchedule).toEqual(aiSchedules[0]);
+    });
+
+     it('should set current schedule to null if there are no schedules for the current drawing', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing2', designations: [], name: 'Schedule 1' }];
+
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(aiDesignationsFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.aiScheduleTitle).toBe('');
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
+      expect(component.currentSchedule).toBeNull();
     });
 
     it('should update aiScheduleTitle to empty string when aiSchedules is empty', () => {
@@ -145,6 +163,27 @@ describe('DesignationsAutoCreateComponent ', () => {
       expect(component.createDesignationsButtonDisabled).toBe(true);
 
       jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(aiDesignationsFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.aiScheduleTitle).toBe('');
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
+    });
+
+    it('should update aiScheduleTitle to empty string when selected Drawing is null', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
+
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(aiDesignationsFacade, 'aiSelectedDrawing').mockReturnValue(null);
 
       fixture.detectChanges();
 
