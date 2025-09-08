@@ -218,11 +218,11 @@ export class TakeoffItemGridConfig {
   }
 
   getAllApplicableColumns(): MEPColumnOptions[] {
-    const active3DProperties = this.modelsList?.reduce((result, propItem) => {
-      if (propItem?.activeProperties?.length) {
+    const active3DProperties = this.modelsList?.reduce((result, model) => {
+      if (model?.activeProperties?.length) {
         return [
           ...result,
-          ...propItem.activeProperties.map((prop) =>
+          ...model.activeProperties.map((prop) =>
             this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
           ),
         ];

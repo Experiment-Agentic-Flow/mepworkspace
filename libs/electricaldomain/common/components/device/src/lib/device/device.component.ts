@@ -39,6 +39,7 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
   @Input({ required: false }) regulation: Regulation | undefined;
   @Input() isInputEnabledValue: boolean | undefined;
+  @Input() calculatedNominalRating?: number;
 
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
@@ -137,7 +138,7 @@ export class DeviceComponent implements OnInit {
   }
 
   getDeviceName(): string {
-    return getDeviceName(this.device, this.translocoService.translate("common.device.auto"));
+    return getDeviceName(this.device, this.translocoService.translate("common.device.auto"), this.calculatedNominalRating);
   }
 
   changeDevice(): void {

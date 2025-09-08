@@ -59,7 +59,9 @@
     <div class="common-footer">
         <div class="common-footer-button-container">
             <button id="applyCableChanges" class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId,cableId,cable)"
-                [disabled]="!(isApplyEnabled$ | async)">
+                [disabled]="!(isApplyEnabled$ | async)"
+                (mouseenter)="onMouseOverApply()"
+                (mouseleave)="onMouseOutApply()">
                 <span *ngIf="(isApplying$ | async)">
                     <modus-spinner color="white" size=".5rem"></modus-spinner>
                     &nbsp;{{t('cable.window.applyingState')}}...

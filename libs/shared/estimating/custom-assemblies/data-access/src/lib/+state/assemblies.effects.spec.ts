@@ -2070,9 +2070,9 @@ describe('AssembliesEffects', () => {
     });
 
     describe('selectedAssembly', () => {
-      it(`should get designation usage count if designation is selected and dispatch a getDesignationUsageCountSuccess action`, () => {
+      it(`should check if designation is selected and is in use and dispatch a isDesignationInUseSuccess action`, () => {
         const assembliesService = TestBed.inject(AssembliesService);
-        jest.spyOn(assembliesService, 'getDesignationUsageCount').mockReturnValue(of(5));
+        jest.spyOn(assembliesService, 'isDesignationInUse').mockReturnValue(of(true));
         const subject = TestBed.inject(AssembliesEffects);
 
         // Act
@@ -2088,16 +2088,16 @@ describe('AssembliesEffects', () => {
         expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
           expect(subject.selectedAssembly$).toBeObservable(
             hot('-a', {
-              a: AssembliesActions.getDesignationUsageCountSuccess({ usageCount: 5 }),
+              a: AssembliesActions.isDesignationInUseSuccess({ inUse: true }),
             })
           );
-          expect(assembliesService.getDesignationUsageCount).toHaveBeenCalledWith('123456');
+          expect(assembliesService.isDesignationInUse).toHaveBeenCalledWith('123456');
         });
       });
 
-      it(`should not call getDesignationUsageCount if assembly is selected`, () => {
+      it(`should not call isDesignationInUse if assembly is selected`, () => {
         const assembliesService = TestBed.inject(AssembliesService);
-        jest.spyOn(assembliesService, 'getDesignationUsageCount').mockReturnValue(of(5));
+        jest.spyOn(assembliesService, 'isDesignationInUse').mockReturnValue(of(true));
         const subject = TestBed.inject(AssembliesEffects);
 
         // Act
@@ -2112,7 +2112,7 @@ describe('AssembliesEffects', () => {
         // Assert
         expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
           expect(subject.selectedAssembly$).toBeObservable(hot('-|'));
-          expect(assembliesService.getDesignationUsageCount).not.toHaveBeenCalledWith('123456');
+          expect(assembliesService.isDesignationInUse).not.toHaveBeenCalledWith('123456');
         });
       });
     });
