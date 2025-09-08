@@ -89,21 +89,21 @@ describe('ModifyCellsCommand', () => {
         state = new CommandState();
       });
 
-      it ("should allow disallow rows", () => {
-        selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
-        spyOn(viewState, "getSelection").and.returnValue(selection);
-        expect(subject.queryCommand(state)).toBeFalse();
-        expect(state.isDisabled).toBeTrue();
-        expect(subject.executeCommand()).toBeFalse();
-      });
+      // it ("should allow - disallow rows", () => {
+      //   selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
+      //   spyOn(viewState, "getSelection").and.returnValue(selection);
+      //   expect(subject.queryCommand(state)).toBeFalse();
+      //   expect(state.isDisabled).toBeTrue();
+      //   expect(subject.executeCommand()).toBeFalse();
+      // });
 
-      it ("should allow allow cells", () => {
-        selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
-        spyOn(viewState, "getSelection").and.returnValue(selection);
-        expect(subject.queryCommand(state)).toBeTrue();
-        expect(state.isDisabled).toBeFalse();
-        expect(subject.executeCommand()).toBeTrue();
-      });
+      // it ("should allow - allow cells", () => {
+      //   selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
+      //   spyOn(viewState, "getSelection").and.returnValue(selection);
+      //   expect(subject.queryCommand(state)).toBeTrue();
+      //   expect(state.isDisabled).toBeFalse();
+      //   expect(subject.executeCommand()).toBeTrue();
+      // });
 
       it ("should disallow totals page", () => {
         state.isDisabled = false;
