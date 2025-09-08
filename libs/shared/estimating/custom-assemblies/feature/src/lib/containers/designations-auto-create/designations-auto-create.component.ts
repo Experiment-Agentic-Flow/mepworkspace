@@ -107,10 +107,6 @@ export class DesignationsAutoCreateComponent {
     });
   }
 
-  onCreateDesignationsButtonClicked(e) {
-    //this.aiDesignationsFacade.createAiDesignations(this.defaultUserSettings);
-  }
-
   ngOnDestroy() {
     this.aiDesignationsFacade.disconnectAiDesignationsHub(this.estimatesApi.selectedEstimateId(), this.authenticateApi.userId());
   }
