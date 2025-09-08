@@ -358,15 +358,19 @@ describe('Data Processor Worker', () => {
             id: 'item1',
             'Product Name,Product': 'A',
             Product: 'Category A',
-            itemType: '',
-            origin: '',
+            Length: 10,
+            Width: 5,
+            itemType: 'Type1',
+            origin: 'Origin1',
           },
           {
             id: 'item2',
             'Product Name,Product': 'B',
             Product: 'Category B',
-            itemType: '',
-            origin: '',
+            Length: 15,
+            Width: 8,
+            itemType: 'Type1',
+            origin: 'Origin1',
           },
         ],
         file2: [
@@ -374,8 +378,10 @@ describe('Data Processor Worker', () => {
             id: 'item3',
             'Product Name,Product': 'C',
             Product: 'Category C',
-            itemType: '',
-            origin: '',
+            Length: 12,
+            Width: 6,
+            itemType: 'Type2',
+            origin: 'Origin2',
           },
         ],
       };
@@ -383,7 +389,7 @@ describe('Data Processor Worker', () => {
         {
           id: 'model1',
           connectFileId: 'file1',
-          groupingDefinition: ['Product Name,Product'],
+          groupingDefinition: ['Product Name,Product_model1'],
           estimateId: '',
           name: '',
           thumbnailPath: '',
@@ -395,7 +401,7 @@ describe('Data Processor Worker', () => {
         {
           id: 'model2',
           connectFileId: 'file2',
-          groupingDefinition: [],
+          groupingDefinition: ['Product Name,Product_model2'],
           estimateId: '',
           name: '',
           thumbnailPath: '',
@@ -429,27 +435,188 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      // Mock the behavior of convertGroupAndAggregateItems and segregateItemsByParentId
-      (ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup as jest.Mock).mockImplementation(
-        (items, groupByFields, modelId) => {
-          if (modelId === 'model1') {
-            return [{ id: 'grouped1', 'Product Name,Product': 'A', Product: 'Category A', modelId: 'model1' }];
+      // Reset all previous mocks to ensure clean state
+      jest.clearAllMocks();
+ 
+      // Create parent items that match the actual structure
+      const mockParentItems = [
+        { 
+          // For model1, A is the value of the 'Product Name,Product_model1' field
+          id: 'model1_A', 
+          jobModelId: 'model1',
+          itemType: 'Type1',
+          origin: 'Origin1',
+          parentId: null,
+          itemDescription: 'A', // Using group key as description
+          estimateId: undefined,
+          referenceId: undefined,
+          'Product Name,Product_model1': { 
+            value: 'A', 
+            propertyType: null 
+          },
+          Product: { 
+            value: 'Category A', 
+            propertyType: null 
+          },
+          Length: {
+            value: 10,
+            propertyType: 0
+          },
+          Width: {
+            value: 5,
+            propertyType: 0
           }
-          if (modelId === 'model2') {
-            return [{ id: 'grouped2', 'Product Name,Product': 'C', Product: 'Category C', modelId: 'model2' }];
+        },
+        { 
+          // For model1, B is the value of the 'Product Name,Product_model1' field
+          id: 'model1_B', 
+          jobModelId: 'model1',
+          itemType: 'Type1',
+          origin: 'Origin1',
+          parentId: null,
+          itemDescription: 'B', // Using group key as description
+          estimateId: undefined,
+          referenceId: undefined,
+          'Product Name,Product_model1': { 
+            value: 'B', 
+            propertyType: null 
+          },
+          Product: { 
+            value: 'Category B', 
+            propertyType: null 
+          },
+          Length: {
+            value: 15,
+            propertyType: 0
+          },
+          Width: {
+            value: 8,
+            propertyType: 0
           }
-          return [];
+        },
+        { 
+          // For model2, C is the value of the 'Product Name,Product_model2' field
+          id: 'model2_C', 
+          jobModelId: 'model2',
+          itemType: 'Type2',
+          origin: 'Origin2',
+          parentId: null,
+          itemDescription: 'C', // Using group key as description
+          estimateId: undefined,
+          referenceId: undefined,
+          'Product Name,Product_model2': { 
+            value: 'C', 
+            propertyType: null 
+          },
+          Product: { 
+            value: 'Category C', 
+            propertyType: null 
+          },
+          Length: {
+            value: 12,
+            propertyType: 0
+          },
+          Width: {
+            value: 6,
+            propertyType: 0
+          }
         }
-      );
+      ];
+      
+      const mockChildItems = [
+        { 
+          id: 'model1_item1',
+          'Product Name,Product_model1': 'A',
+          Product: 'Category A',
+          jobModelId: 'model1',
+          itemType: 'Type1',
+          origin: 'Origin1',
+          parentId: 'model1_A',
+          itemDescription: 'A (1)',
+          Length: 10,
+          Width: 5
+        },
+        { 
+          id: 'model1_item2',
+          'Product Name,Product_model1': 'B',
+          Product: 'Category B',
+          jobModelId: 'model1',
+          itemType: 'Type1',
+          origin: 'Origin1',
+          parentId: 'model1_B',
+          itemDescription: 'B (1)',
+          Length: 15,
+          Width: 8
+        },
+        { 
+          id: 'model2_item3',
+          'Product Name,Product_model2': 'C',
+          Product: 'Category C',
+          jobModelId: 'model2',
+          itemType: 'Type2',
+          origin: 'Origin2',
+          parentId: 'model2_C',
+          itemDescription: 'C (1)',
+          Length: 12,
+          Width: 6
+        }
+      ];
+      
+      // Mock convertAndAggregateItemsByGroup to return the source items with additional properties
+      const convertAndAggregateMock = jest.fn().mockImplementation((processingRequest) => {
+        const { modelId } = processingRequest;
+        if (modelId === 'model1') {
+          return [
+            { 
+              id: 'item1', 
+              'Product Name,Product_model1': 'A', 
+              Product: 'Category A', 
+              modelId: 'model1',
+              itemType: 'Type1',
+              origin: 'Origin1',
+              Length: 10,
+              Width: 5
+            },
+            { 
+              id: 'item2', 
+              'Product Name,Product_model1': 'B', 
+              Product: 'Category B', 
+              modelId: 'model1',
+              itemType: 'Type1',
+              origin: 'Origin1',
+              Length: 15,
+              Width: 8
+            }
+          ];
+        }
+        if (modelId === 'model2') {
+          return [
+            { 
+              id: 'item3', 
+              'Product Name,Product_model2': 'C', 
+              Product: 'Category C', 
+              modelId: 'model2',
+              itemType: 'Type2',
+              origin: 'Origin2',
+              Length: 12,
+              Width: 6
+            }
+          ];
+        }
+        return [];
+      });
+      
+      // Create the proper mock implementation that matches the actual worker behavior
+      jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
+        .mockImplementation(convertAndAggregateMock);
+      
+      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
+        .mockReturnValue({
+          parentItems: mockParentItems,
+          childItems: mockChildItems // Include the child items that the worker actually produces
+        });
 
-      (ConnectFileProcessor.prototype.segregateItemsByParentId as jest.Mock).mockImplementation(() => ({
-        parentItems: [
-          { id: 'grouped1', modelId: 'model1', count: { value: 0 } },
-          { id: 'grouped2', modelId: 'model2', count: { value: 0 } },
-        ],
-        childItems: [],
-      }));
-
+      // Create and send the request
       const request: ProcessConnectFileDataRequest = {
         connectFilesData: mockConnectFilesData,
         modelsList: mockModelsList,
@@ -458,36 +625,57 @@ describe('Data Processor Worker', () => {
         changeSetDetails: [],
       };
 
+      // We need to reinitialize the worker since we've reset mocks
+      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-test' });
+      postMessageSpy.mockClear();
+
+      // Process the message
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
         payload: request,
         requestId,
       });
 
+      // Verify response
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
       
-      // Only check the shape of the response object structure, but not the exact values 
-      // to avoid issues with missing count properties or other implementation details
       const responsePayload = postMessageSpy.mock.calls[0][0];
       expect(responsePayload.type).toBe(DataProcessorMessageType.Success);
       expect(responsePayload.requestId).toBe(requestId);
       
-      // Verify the response structure has parent and child items
-      expect(responsePayload.payload).toHaveProperty('parentItems');
-      expect(responsePayload.payload).toHaveProperty('childItems');
+      expect(responsePayload.payload).toMatchObject({
+        parentItems: [
+          { id: 'model1_A' },
+          { id: 'model1_B' },
+          { id: 'model2_C' }
+        ],
+        childItems: [
+          { id: 'model1_item1', parentId: 'model1_A' },
+          { id: 'model1_item2', parentId: 'model1_B' },
+          { id: 'model2_item3', parentId: 'model2_C' }
+        ]
+      });
       
-      // Verify parent items contain expected IDs
+      // Verify parent items contain expected IDs and length
       const parentItems = responsePayload.payload.parentItems;
-      expect(parentItems.length).toBe(3);
+      expect(parentItems.length).toBe(3); // We have 3 parent items (one for each distinct value)
       expect(parentItems[0].id).toBe('model1_A');
       expect(parentItems[1].id).toBe('model1_B');
       expect(parentItems[2].id).toBe('model2_C');
       
-      // Verify child items contain expected parent IDs
+      // Verify parent items have correct property values
+      expect(parentItems[0]['Product Name,Product_model1'].value).toBe('A');
+      expect(parentItems[1]['Product Name,Product_model1'].value).toBe('B');
+      expect(parentItems[2]['Product Name,Product_model2'].value).toBe('C');
+      
+      // Verify child items array has the right structure and length
       const childItems = responsePayload.payload.childItems;
-      expect(childItems.length).toBe(3);
+      expect(childItems.length).toBe(3); // We have 3 child items
+      expect(childItems[0].id).toBe('model1_item1');
       expect(childItems[0].parentId).toBe('model1_A');
+      expect(childItems[1].id).toBe('model1_item2');
       expect(childItems[1].parentId).toBe('model1_B');
+      expect(childItems[2].id).toBe('model2_item3');
       expect(childItems[2].parentId).toBe('model2_C');
     });
 

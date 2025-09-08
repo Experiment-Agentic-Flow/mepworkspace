@@ -1513,8 +1513,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //=============================================================================
   public queryModifyCells(state: CommandState, arg?: any): boolean {
     if ( ! this.modifyCellsCommand) {
-      const modifyCellsModalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells);
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.snackbarService, this.translation, modifyCellsModalAdapter);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
     }
     
     return this.modifyCellsCommand.queryCommand(state, arg);
@@ -1525,8 +1524,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //=============================================================================
   public executeModifyCells(arg?: any): boolean {
     if ( ! this.modifyCellsCommand) {
-      const modifyCellsModalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells);
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.snackbarService, this.translation, modifyCellsModalAdapter);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
     }
     
     return this.modifyCellsCommand.executeCommand(arg);
