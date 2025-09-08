@@ -16,7 +16,7 @@ using Xunit;
 namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 {
   [Binding]
-  internal class BasicDrawUnlinkedAreaAnnotationFeatureSteps
+  internal class BasicDrawAreaAnnotationFeatureSteps
   {
     #region Common Annotation Data
 
@@ -79,7 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Constructor
 
-    public BasicDrawUnlinkedAreaAnnotationFeatureSteps
+    public BasicDrawAreaAnnotationFeatureSteps
      (
      AreaHelper areaHelper,
      CanvasAnnotationHelper canvasAnnotationHelper,
@@ -139,8 +139,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Scenario: Draw a Unlinked Area Annotation on default layer and style, update style, copy paste and lock annotation
 
-    [Then(@"the estimator copy and pastes the unlinked area on the same drawing")]
-    public void ThenTheEstimatorCopyAndPastesTheUnlinkedAreaOnTheSameDrawing()
+    [Then(@"the estimator copy and pastes the area on the same drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheAreaOnTheSameDrawing()
     {
       PointCoords[] deSelectAreaCoords = { new(500, 500) };
       PointCoords[] selectAreaCoords = { new(540, 515) };
@@ -156,8 +156,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
     }
 
-    [Then(@"the estimator locks the unlinked area annotation via the context menu")]
-    public void ThenTheEstimatorLocksTheUnlinkedAreaAnnotationViaTheContextMenu()
+    [Then(@"the estimator locks the area annotation via the context menu")]
+    public void ThenTheEstimatorLocksTheAreaAnnotationViaTheContextMenu()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
       _canvasContextMenuHelper.LaunchContextMenu(85, 85);
@@ -178,8 +178,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
     }
 
-    [When(@"the estimator updates the unlinked area style properties")]
-    public void WhenTheEstimatorUpdatesTheUnlinkedAreaStyleProperties()
+    [When(@"the estimator updates the area style properties")]
+    public void WhenTheEstimatorUpdatesTheAreaStyleProperties()
     {
       _areaHelper.UpdateAreaStyleProperties();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
@@ -191,8 +191,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Scenario: Draw a Unlinked Area Annotation with on custom layer and style, resize and copy paste
 
-    [Then(@"the estimator copy and pastes the unlinked area on a different drawing")]
-    public void ThenTheEstimatorCopyAndPastesTheUnlinkedAreaOnADifferentDrawing()
+    [Then(@"the estimator copy and pastes the area on a different drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheAreaOnADifferentDrawing()
     {
       PointCoords[] selectPolygonCoords = { new(540, 515) };
       PointCoords[] deSelectPolygonCoords = { new(85, 85) };
@@ -228,8 +228,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
     }
 
-    [When(@"the estimator resizes the unlinked area annotation")]
-    public void WhenTheEstimatorResizesTheUnlinkedAreaAnnotation()
+    [When(@"the estimator resizes the area annotation")]
+    public void WhenTheEstimatorResizesTheAreaAnnotation()
     {
       RectangleCoords moveStartEndCoords = new(200, 250, 300, 300);
       PointCoords[] deSelectPolyCoords = { new(500, 500) };
@@ -245,10 +245,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #endregion Scenario: Draw a Unlinked Area Annotation with on custom layer and style, resize and copy paste
 
-    #region Update Unlinked Area Annotation Layer, Move and Delete Annotation
+    #region Scenario : Update Unlinked Area Annotation Layer, Move and Delete Annotation
 
-    [Then(@"the estimator deletes the unlinked area annotation")]
-    public void ThenTheEstimatorDeletesTheUnlinkedAreaAnnotation()
+    [Then(@"the estimator deletes the area annotation")]
+    public void ThenTheEstimatorDeletesTheAreaAnnotation()
     {
       int[] xyCoords = { -775, -255 };
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords);
@@ -256,8 +256,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
-    [Then(@"the estimator moves the unlinked area to a new location")]
-    public void ThenTheEstimatorMovesTheUnlinkedAreaToANewLocation()
+    [Then(@"the estimator moves the area to a new location")]
+    public void ThenTheEstimatorMovesTheAreaToANewLocation()
     {
       RectangleCoords moveStartEndCoords = new(150, 150, 300, 300);
       PointCoords[] deSelectPolyCoords = { new(500, 500) };
@@ -271,8 +271,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
     }
 
-    [When(@"the estimator updates the unlinked area layer")]
-    public void WhenTheEstimatorUpdatesTheUnlinkedAreaLayer()
+    [Then(@"the estimator moves the unlinked area to a new location")]
+    public void ThenTheEstimatorMovesTheUnlinkedAreaToANewLocation()
+    {
+    }
+
+    [When(@"the estimator updates the area layer")]
+    public void WhenTheEstimatorUpdatesTheAreaLayer()
     {
       PointCoords[] selectPolyCoords = { new(150, 150) };
       PointCoords[] deselectPolyCoords = { new(500, 500) };
@@ -286,12 +291,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 
-    #endregion Update Unlinked Area Annotation Layer, Move and Delete Annotation
+    #endregion Scenario : Update Unlinked Area Annotation Layer, Move and Delete Annotation
 
-    #region Draw Unlinked Area with polar mode and update drawing scale
+    #region Scenario : Draw Unlinked Area with polar mode and update drawing scale
 
-    [Then(@"estimator calibrates the drawings scale for the unlinked area annotation")]
-    public void ThenEstimatorCalibratesTheDrawingsScaleForTheUnlinkedAreaAnnotation()
+    [Then(@"estimator calibrates the drawings scale for the area annotation")]
+    public void ThenEstimatorCalibratesTheDrawingsScaleForTheAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
@@ -302,8 +307,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterCalibratedScale);
     }
 
-    [Then(@"the estimator updates the drawing page scale for the unlinked area annotation")]
-    public void ThenTheEstimatorUpdatesTheDrawingPageScaleForTheUnlinkedAreaAnnotation()
+    [Then(@"the estimator updates the drawing page scale for the area annotation")]
+    public void ThenTheEstimatorUpdatesTheDrawingPageScaleForTheAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
       PointCoords[] deselectAreaCoords = { new(350, 350) };
@@ -333,8 +338,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterImperialPolar);
     }
 
-    [When(@"the estimator updates the canvas drawing scale for the unlinked area annotation")]
-    public void WhenTheEstimatorUpdatesTheCanvasDrawingScaleForTheUnlinkedAreaAnnotation()
+    [When(@"the estimator updates the canvas drawing scale for the area annotation")]
+    public void WhenTheEstimatorUpdatesTheCanvasDrawingScaleForTheAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
       PointCoords[] deselectAreaCoords = { new(350, 350) };
@@ -346,6 +351,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterScaleUpdateCanvas);
     }
 
-    #endregion Draw Unlinked Area with polar mode and update drawing scale
+    #endregion Scenario : Draw Unlinked Area with polar mode and update drawing scale
   }
 }
