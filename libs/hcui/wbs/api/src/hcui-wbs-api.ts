@@ -13,7 +13,6 @@ export abstract class HcuiWbsApi {
   wbsNodesList: Signal<WbsNode[]>;
   allWbsNodesList$: Observable<WbsNode[]>;
   customerForestId$: Observable<string>;
-  createNodeSuccess: Signal<boolean>;
   lastCreatedNode: Signal<WbsNode>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   nodesLoaded$: Observable<boolean>;
