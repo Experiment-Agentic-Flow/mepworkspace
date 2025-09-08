@@ -7,10 +7,6 @@ export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI S
 
 export const drawingSelected = createAction('[AISchedules] Drawing Selected', props<{ drawing: Drawing }>());
 
-
-//AI Designations
-//Temoprary actions to get AISchedules these will be replaced with a more specific action later
-export const getAiDesignations = createAction('[AISchedules] Get AISchedules', props<{ drawingUrl: string }>());
 export const getAiDesignationsSuccess = createAction('[AISchedules] Get AISchedules Success', props<{ aiSchedules: AISchedule[] }>());
 
 export const orchestrateGetAiDesignations = createAction(
