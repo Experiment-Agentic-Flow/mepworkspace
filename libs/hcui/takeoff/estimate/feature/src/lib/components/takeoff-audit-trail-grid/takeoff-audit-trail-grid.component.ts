@@ -181,13 +181,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.createGridOptions();
     });
 
-     this.hcuiWbsApi.createNodeSuccess$
+    this.hcuiWbsApi.createNodeSuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         const lastCreatedNode = this.hcuiWbsApi.lastCreatedNode();
         if (lastCreatedNode) {
           setTimeout(() => {
-          this.updateWbsFilterDataSource(lastCreatedNode.treeId);
+            this.updateWbsFilterDataSource(lastCreatedNode.treeId);
           }, 500);
         }
       });

@@ -18,7 +18,6 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   readonly allWbsNodesList$: Observable<WbsNode[]>;
   readonly selectedTags: Signal<WbsNodeExtended[]>;
   readonly suggestedTags: Signal<WbsNodeExtended[]>;
-  readonly createNodeSuccess: Signal<boolean>;
   readonly lastCreatedNode: Signal<WbsNode>;
   readonly nodesLoaded$: Observable<boolean>;
   readonly createNodeSuccess$: Observable<void>;
@@ -35,7 +34,6 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.customerForestId$ = this.wbsFacade.customerForestId$;
     this.selectedTags = this.wbsFacade.selectedTags;
     this.suggestedTags = this.wbsFacade.suggestedTags;
-    this.createNodeSuccess = toSignal(this.wbsFacade.createNodeSuccess$.pipe(map(() => true)), { initialValue: false });
     this.lastCreatedNode = toSignal(this.wbsFacade.lastCreatedNode$);
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.createNodeSuccess$ = this.wbsFacade.createNodeSuccess$;
