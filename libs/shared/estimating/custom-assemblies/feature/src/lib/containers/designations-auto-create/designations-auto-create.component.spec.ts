@@ -300,8 +300,6 @@ describe('DesignationsAutoCreateComponent ', () => {
 
       // Spy on the facade method
       jest.spyOn(aiDesignationsFacade, 'getAiDesignations');
-      // Spy on console.log
-      const consoleSpy = jest.spyOn(console, 'log');
 
       // Call the method with a mock event
       component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
@@ -312,11 +310,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         snapshotImageUrl: 'mock-drawing-snapshot-url',
         estimateId: '456',
       });
-      expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-drawing-snapshot-url');
       expect(component.getAiSchedulesSuccess).toBe(false);
-
-      // Clean up
-      consoleSpy.mockRestore();
     });
   });
 
