@@ -8,7 +8,7 @@
     [ngClass]="{
       'cell-value-manually-changed': cell.data[cell.column.name]?.isManuallyEdited === true,
       'read-only-cell': cell.data[cell.column.name]?.hasAnnotation,
-      'highlight-text': cell.row.isExpanded
+      'highlight-text': cell.row.isExpanded,
     }"
   >
     <ng-container
@@ -20,7 +20,7 @@
       <div
         [ngClass]="{
           row: cell.data[cell.column.name]?.hasAnnotation,
-          modelBasedEditedQuantity: cell.data[cell.column.name]?.isManuallyEdited
+          modelBasedEditedQuantity: cell.data[cell.column.name]?.isManuallyEdited,
         }"
       >
         <div
@@ -54,31 +54,31 @@
         <!-- Manually edited cell with undo button -->
         <div class="model-based-edited-quantity-cell" *ngIf="cell.data[cell.column.name]?.isManuallyEdited">
           <div
-            #restoreIconContainer
-            id="restoreIconContainer"
-            class="restore-icon-container"
+            #undoIconContainer
+            id="undoIconContainer"
+            class="undo-icon-container"
             *ngIf="cell.data[cell.column.name]?.isManuallyEdited"
           >
             <button
               type="button"
-              id="restore-button-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
-              class="col-auto btn btn-icon-only restore-button"
+              id="undo-button-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
+              class="col-auto btn btn-icon-only undo-button"
               aria-label="Undo"
-              (click)="onRestoreClick(cell)"
+              (click)="onUndoButtonClick(cell)"
               #undoButton
             >
               <i class="modus-icons undo-icon" aria-hidden="true">undo</i>
             </button>
             <dx-tooltip
-              id="restoreButtonTooltip"
+              id="undoButtonTooltip"
               [target]="undoButton"
               position="top"
               showEvent="dxhoverstart"
               hideEvent="dxhoverend"
             >
               <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
-                  {{ cell.data.parentId ? t('restoreQuantities') : t('recalculateQuantities') }}
-                </div>
+                {{ t('undoProperty') }}
+              </div>
             </dx-tooltip>
           </div>
           <div class="model-based-edited-quantity-value-container">

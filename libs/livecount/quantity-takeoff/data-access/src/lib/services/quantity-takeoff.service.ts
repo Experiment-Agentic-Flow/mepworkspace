@@ -63,12 +63,12 @@ export class QuantityTakeoffService {
     );
   }
 
-  restoreTakeoffQuantity(restoreRequest: RestoreTakeoffQuantity) {
-    return this.httpClient.put<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
-      restoreRequest
-    );
-  }
+  // restoreTakeoffQuantity(restoreRequest: RestoreTakeoffQuantity) {
+  //   return this.httpClient.put<boolean>(
+  //     `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
+  //     restoreRequest
+  //   );
+  // }
 
   private getHeaders(): HttpHeaders {
     let header: HttpHeaders;

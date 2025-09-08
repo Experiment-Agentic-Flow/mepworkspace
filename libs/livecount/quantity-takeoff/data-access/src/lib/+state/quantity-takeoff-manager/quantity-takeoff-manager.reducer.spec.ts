@@ -126,10 +126,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('restoreQuantity', () => {
     it('should restore quantity', () => {
-      const restoreRequest: RestoreTakeoffQuantity = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+      const restoreRequest: any = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.restoreQuantity({ restoreRequest })
+        quantityTakeoffManagerAction.resetProperty({ cellData: restoreRequest })
       );
 
       expect(result.isQuantityRestored).toBeUndefined();
@@ -141,7 +141,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const restoreStatus = true;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus })
+        quantityTakeoffManagerAction.resetPropertyStatus({ resetStatus: restoreStatus })
       );
       expect(result.isQuantityRestored).toBe(restoreStatus);
     });
