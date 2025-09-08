@@ -81,7 +81,6 @@ export class DesignationsAutoCreateComponent {
 
   onSelectionRectangleSubmit(e) {
     this.getAiSchedulesSuccess = false;
-    console.log('snapshotUrl', e.drawingSnapshotUrl);
 
     this.aiDesignationsFacade.getAiDesignations({
       drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
@@ -91,6 +90,6 @@ export class DesignationsAutoCreateComponent {
   }
 
   ngOnDestroy() {
-    this.aiDesignationsFacade.disconnectAiDesignationsHub(this.estimatesApi.selectedEstimateId(), this.userId);
+    this.aiDesignationsFacade.disconnectAiDesignationsHub(this.estimatesApi.selectedEstimateId(), this.authenticateApi.userId());
   }
 }
