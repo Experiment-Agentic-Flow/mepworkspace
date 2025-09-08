@@ -13,11 +13,6 @@ export const drawingSelected = createAction('[AISchedules] Drawing Selected', pr
 export const getAiDesignations = createAction('[AISchedules] Get AISchedules', props<{ drawingUrl: string }>());
 export const getAiDesignationsSuccess = createAction('[AISchedules] Get AISchedules Success', props<{ aiSchedules: AISchedule[] }>());
 
-export const startGetAiDesignations = createAction(
-  '[Designations AI Orchestrator] Start Get AI Designations',
-  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
-);
-
 export const orchestrateGetAiDesignations = createAction(
   '[Designations AI Orchestrator] Get AI Designations',
   props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
