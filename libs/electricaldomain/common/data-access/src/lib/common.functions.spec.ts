@@ -120,6 +120,6 @@ describe('getDeviceName', () => {
             isAutoRating: true
         } as ProtectiveDevice;
         const deviceName = getDeviceName(device, auto, 123.45);
-        expect(deviceName).toBe("M1 F1 T1 P1 Auto [123.45 A]");
+        expect(deviceName).toBe("M1 F1 T1 P1 Auto (123.45 A)");
     });
 });
