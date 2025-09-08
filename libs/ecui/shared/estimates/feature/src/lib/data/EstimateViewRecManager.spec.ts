@@ -228,14 +228,42 @@ describe('estimateViewRecManager', () => {
     const child2 = new EstimateItem(estimateViewRecManager.estimate, 'ei4');
     const item5 = new EstimateItem(estimateViewRecManager.estimate, 'ei5');
 
-    combineTotalItem.grossTotal = 50;
+    combineTotalItem.takeoffQuantity = 10;
+    combineTotalItem.takeoffQuantityAdjusted = 10;
+
+    let costType = estimate.costTypes.find(ct => ct.costCategory === CostCategory.Labor);
+    let costItem1 = new CostItem(estimate, "1");
+    costItem1.costType = costType;
+
+    child1.costItemsByCode[costItem1.costType.code] = costItem1;
+    costItem1.total = 100;
+    costItem1.grossTotal = 100;
+    child1.total = 100;
     child1.grossTotal = 100;
+    
+    let costItem2 = new CostItem(estimate, "2");
+    costItem2.costType = costType;
+
+    child2.costItemsByCode[costItem2.costType.code] = costItem2;
+    costItem2.total = 200;
+    costItem2.grossTotal = 200;
+    child2.total = 200;
     child2.grossTotal = 200;
+
+    let costItemCombineItem = new CostItem(estimate, "3");
+    costItemCombineItem.total = 300;
+    costItemCombineItem.grossTotal = 0;
+    costItemCombineItem.costType = estimate.costTypes.find(ct => ct.costCategory === CostCategory.Labor);
+    combineTotalItem.costItemsByCode[costItem2.costType.code] = costItemCombineItem;
+
+    combineTotalItem.total = 300;
+    combineTotalItem.grossTotal = 0;
 
     combineTotalItem.groupType = ViewRecGroupType.CombinedTotal;
 
     const rows = [item1, combineTotalItem, item5].map(item => new ViewRow(item));
     combineTotalItem.childItems = [child1, child2];
+
     rows[1].combinedLikeItems = combineTotalItem.childItems.map(child => new ViewRow(child));
 
     spyOn(estimateViewRecManager.viewState, 'getRowCount').and.returnValue(rows.length);
@@ -243,7 +271,7 @@ describe('estimateViewRecManager', () => {
       return rows[index];
     });
 
-    const grossFieldNames = [EstimateItem.nameof("grossTotal")];
+    const grossFieldNames = [EstimateItem.nameof("grossTotal"), EstimateItem.composeCostItemFieldName(costType, "grossTotal")];
 
     estimateViewRecManager.loadCombineItemsGrossTotals(estimateViewRecManager.estimate, estimateViewRecManager.viewState, grossFieldNames);
     expect(combineTotalItem.grossTotal).toEqual(300);

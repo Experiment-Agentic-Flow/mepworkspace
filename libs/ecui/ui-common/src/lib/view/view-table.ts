@@ -1226,7 +1226,7 @@ export class ViewTable {
             this._objectTotalsAddSubtractZero(toRec, undefined, AddSubtractZero.Zero);
         
         if (totalingFieldNames)
-            this.addSubtractZeroTotals(this.totalingFieldNames, toRec, undefined, AddSubtractZero.Zero);
+            this.addSubtractZeroTotals(totalingFieldNames, toRec, undefined, AddSubtractZero.Zero);
     }
 
     private copyTotals(toRec: object, fromRec: object, totalingFieldNames: string[]): void {
