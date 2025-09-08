@@ -352,5 +352,61 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     }
 
     #endregion Scenario : Draw Unlinked Area with polar mode and update drawing scale
+
+    #region Scenario : Draw Linked Area Annotation
+
+    [Then(@"the estimator deletes the linked area annotation")]
+    public void ThenTheEstimatorDeletesTheLinkedAreaAnnotation()
+    {
+      int[] xyCoords = { -775, -255 };
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords);
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal("Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating", _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [When(@"the estimator draws a Linked area annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+    {
+      PointCoords[] selectAreaCoords = { new(150, 150) };
+
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _areaHelper.DrawLinkedAreaOnLayerStyle("custom");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _waitHelper.PowerNap("large");
+      _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
+    }
+
+    [When(@"the estimator draws a Linked area annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      PointCoords[] selectAreaCoords = { new(150, 150) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _areaHelper.DrawLinkedAreaOnLayerStyle("default");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _waitHelper.PowerNap("large");
+      _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
+    }
+
+    [When(@"the estimator draws a Linked area annotation on default layer with default style using polar mode")]
+    public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyleUsingPolarMode()
+    {
+      PointCoords[] selectAreaCoords = { new(150, 150) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _areaHelper.DrawLinkedAreaWithPolarMode();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _waitHelper.PowerNap("medium");
+      _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.AreaAssertHelper(_areaPerimeterImperialPolar);
+    }
+
+    #endregion Scenario : Draw Linked Area Annotation
   }
 }
