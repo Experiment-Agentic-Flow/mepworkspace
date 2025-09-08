@@ -482,7 +482,7 @@ function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNo
   const AMPERE_UNIT = 'A';
   if (device.isAutoRating) {
     if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {
-      return `${auto} [${calculatedNominalRating.toLocaleString(undefined, { useGrouping: true })} ${AMPERE_UNIT}]`;
+      return `${auto} (${calculatedNominalRating.toLocaleString(undefined, { useGrouping: true })} ${AMPERE_UNIT})`;
     } else {
       return auto;
     }
