@@ -964,7 +964,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     active3DProperties.forEach((property) => {
       if (property.modelId) {
-        const [propertyName, pSetName] = property.id.split(',');
+        // First split by the dash to remove the model ID if present, then split by comma
+        const propertyWithoutModelId = property.id.replace(`_${property.modelId}`, '');
+        const [propertyName, pSetName] = propertyWithoutModelId.split(',');
 
         // Initialize array for this model if it doesn't exist
         if (!modelPropertiesMap[property.modelId]) {
@@ -1290,7 +1292,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   createPropertyInfoFromDefinition(definition: PsetDefinition, model?: Model3D): PropertyInfo {
-    const id = `${definition.propertyName},${definition.pSetName}`;
+    const id = `${definition.propertyName},${definition.pSetName}${model?.id ? `_${model.id}` : ''}`;
     return {
       id: id,
       name: definition.propertyName,
