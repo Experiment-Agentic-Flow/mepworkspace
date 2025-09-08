@@ -31,7 +31,7 @@ Given the estimator for LcSelenium has logged in
 When the estimator draws a Linked area annotation on custom layer with custom style 
 And the estimator updates the area layer
 Then the estimator moves the area to a new location
-And the estimator deletes the area annotation
+And the estimator deletes the linked area annotation
 
   Examples: 
     | unitOfMeasure                | 
