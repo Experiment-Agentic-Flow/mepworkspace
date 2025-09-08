@@ -110,8 +110,13 @@ describe('DesignationsAutoCreateComponent ', () => {
   });
 
   describe('Constructor effect', () => {
-    it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes', () => {
+    it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes and is for the current drawing', () => {
       const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSelectedDrawing = signal({
+        id: 'drawing1',
+        name: 'Test Drawing',
+        isDigitalDrawing: true,
+      } as Drawing);
       const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
       const component = fixture.componentInstance;
 
