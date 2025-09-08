@@ -181,12 +181,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.createGridOptions();
     });
 
-    effect(() => {
-      const node = this.hcuiWbsApi.lastCreatedNode();
-      if (this.hcuiWbsApi.createNodeSuccess() && node) {
-        this.updateWbsFilterDataSource(node.treeId);
-      }
-    });
+     this.hcuiWbsApi.createNodeSuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        const lastCreatedNode = this.hcuiWbsApi.lastCreatedNode();
+        if (lastCreatedNode) {
+          setTimeout(() => {
+          this.updateWbsFilterDataSource(lastCreatedNode.treeId);
+          }, 500);
+        }
+      });
 
     this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
       // Refresh the audit trail when an estimate item is updated
