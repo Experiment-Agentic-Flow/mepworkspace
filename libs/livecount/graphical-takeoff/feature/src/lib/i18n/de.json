@@ -1,7 +1,6 @@
 {
   "linkTakeoff": {
-    "cancel": "[Cancel]",
-    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
-    "linkToEstimating": "[Link to Estimating]"
+    "drawNewAnnotation": "[Draw new]",
+    "selectExistingAnnotation": "[Select existing]"
   }
 }
