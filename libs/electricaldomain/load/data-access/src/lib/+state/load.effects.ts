@@ -198,9 +198,9 @@ export class LoadEffects {
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
           mergeMap((response: number | undefined) => {
             //console.log('New true power will be ' + response);
-            if(this.applyService.applyAfterChangeState())
+            if(this.applyService.applyAfterChangeState)
             {
-              this.applyService.applyAfterChangeState.set(false);
+              this.applyService.applyAfterChangeState = false;
             return [
               LoadActions.calculateTruePowerSuccess({ truePower: response! }),
               LoadActions.applyLoadChanges({
@@ -278,8 +278,8 @@ export class LoadEffects {
         return this.loadService$.calculateCurrent(calculateCurrentRequest).pipe(
           mergeMap((response: number | undefined) => {
             //console.log('New current will be ' + response);
-            if (this.applyService.applyAfterChangeState()) {
-              this.applyService.applyAfterChangeState.set(false);
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
               return [
                 LoadActions.calculateCurrentSuccess({ current: response! }),
                 LoadActions.applyLoadChanges({
