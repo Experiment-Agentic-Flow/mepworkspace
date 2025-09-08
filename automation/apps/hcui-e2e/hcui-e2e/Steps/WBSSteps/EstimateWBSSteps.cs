@@ -108,7 +108,6 @@ namespace hcui_e2e.Steps.WBSSteps
     [Then(@"estimate item displayed with right estimate level wbs in audit trail")]
     public void ThenEstimateItemDisplayedWithRightEstimateLevelWbsInAuditTrail()
     {
-      _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _waitHelper.PowerNap("large");
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0, true, takeoffItemWithWbsTag);

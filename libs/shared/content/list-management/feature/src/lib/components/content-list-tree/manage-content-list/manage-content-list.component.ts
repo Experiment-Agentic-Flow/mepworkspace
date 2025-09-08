@@ -3,12 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, Validators } from '@angular/forms';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-manage-content-list',
   templateUrl: './manage-content-list.component.html',
   styleUrls: ['./manage-content-list.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageContentListComponent implements OnInit {
   @Input() isEditModeEnabled: boolean;
@@ -23,10 +24,11 @@ export class ManageContentListComponent implements OnInit {
     addTopLevelList: [false],
   });
   isSubmitted = false;
-
+  selectedListName = '';
   constructor(
     private formBuilder: FormBuilder,
-    private contentListFacade: ContentListFacade
+    private contentListFacade: ContentListFacade,
+    private translocoService: TranslocoService
   ) {
     this.contentListFacade.isListNotUnique$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.manageListForm.controls.listDescription.setErrors({ listExists: true });
@@ -37,6 +39,7 @@ export class ManageContentListComponent implements OnInit {
     const description = this.isEditModeEnabled ? this.selectedList.description : '';
     this.manageListForm.controls.listDescription.setValue(description);
     this.setAddTopLevelListValue();
+    this.selectedListName = this.selectedList?.description;
   }
 
   onShown() {
@@ -108,5 +111,18 @@ export class ManageContentListComponent implements OnInit {
       this.manageListForm.controls.addTopLevelList.setValue(true);
       this.manageListForm.controls.addTopLevelList.disable();
     }
+  }
+
+  getListLocation(): string {
+    const isTopLevel = !this.selectedListName || this.manageListForm.controls.addTopLevelList.value;
+
+    if (isTopLevel) {
+      return this.translocoService.translate('listManagement.contentListManagement.topLevel');
+    }
+    if (this.selectedListName && this.selectedList?.parentId === null) {
+      return `${this.selectedListName}/`;
+    }
+    
+    return `../${this.selectedListName}/`;
   }
 }
