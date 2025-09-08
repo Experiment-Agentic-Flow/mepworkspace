@@ -20,6 +20,7 @@ import { loader } from '../../transloco.scope';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 defineCustomElements();
 @Component({
@@ -74,7 +75,8 @@ export class LoadComponent {
     private loadFacade: LoadFacade,
     private readonly store: Store<LoadEntity>,
     route: ActivatedRoute,
-    translocoService: TranslocoService) {
+    translocoService: TranslocoService,
+    private applyService: ApplyStateService) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
@@ -118,5 +120,13 @@ export class LoadComponent {
   saveLoad(projectId: string, loadId: string, load: ViewLoad): void {
     this.store.dispatch(applyLoadChanges({ projectId: projectId, loadId: loadId, load: load }));
     console.log(load);
+  }
+  
+  onMouseOverApply() {
+    this.applyService.mouseOverApplyState = true;
+  }
+
+  onMouseOutApply() {
+    this.applyService.mouseOverApplyState = false;
   }
 }

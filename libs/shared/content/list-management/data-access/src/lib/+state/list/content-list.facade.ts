@@ -51,9 +51,7 @@ export class ContentListFacade {
   }
 
   listMoved(sourceListId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string) {
-    this.store.dispatch(
-      ContentListActions.listMoved({ sourceListId, lowerBoundId, upperBoundId, destinationListId })
-    );
+    this.store.dispatch(ContentListActions.listMoved({ sourceListId, lowerBoundId, upperBoundId, destinationListId }));
   }
 
   listRenamed(listId: string, newName: string) {
