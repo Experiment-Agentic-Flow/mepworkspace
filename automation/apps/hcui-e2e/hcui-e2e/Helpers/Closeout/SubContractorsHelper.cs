@@ -75,7 +75,7 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.Markup, _subContractorsPage.ReturnMarkup(0));
       Assert.Equal(calculatedTotalValues.Lumpsum, _subContractorsPage.ReturnLumpsum(0));
       Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
-      Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
+      Assert.Equal(calculatedTotalValues.ProjectTotal, _subContractorsPage.ReturnSubGroupTotalCost());
     }
   }
 }
