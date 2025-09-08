@@ -27,26 +27,23 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
        AiDesignationsPreviewPanelComponent
 
     ],
-    providers: [
-        
-    ]
 })
 export class DesignationsAutoCreateComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
-  
+
   //this may need to be implemented once the lasso is working.
   //If not can be removed from here and the html
   readonly activeAnnotations$ = of([]);
   readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
-  
+
   userId: string = null;
   userName: string = null;
   defaultUserSettings = {
     userId: this.authenticateApi.userId(),
     userName: this.authenticateApi.userName(),
   }
-  
+
   aiScheduleTitle: string = '';
   createDesignationsButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
@@ -65,6 +62,8 @@ export class DesignationsAutoCreateComponent {
       this.getAiSchedulesSuccess = success;
       this.createDesignationsButtonDisabled = !success;
     });
+
+    this.aiDesignationsFacade.createAiDesignationsHub(this.estimatesApi.selectedEstimateId(), authenticateApi.userId());
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
@@ -76,7 +75,7 @@ export class DesignationsAutoCreateComponent {
     this.cancelButtonClicked.emit();
   }
 
-  onCloseSchedulesPanel() {    
+  onCloseSchedulesPanel() {
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
@@ -84,10 +83,14 @@ export class DesignationsAutoCreateComponent {
     this.getAiSchedulesSuccess = false;
     console.log('snapshotUrl', e.drawingSnapshotUrl);
 
-    this.aiDesignationsFacade.onScheduleSelected({
+    this.aiDesignationsFacade.getAiDesignations({
       drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
-  } 
+  }
+
+  ngOnDestroy() {
+    this.aiDesignationsFacade.disconnectAiDesignationsHub(this.estimatesApi.selectedEstimateId(), this.userId);
+  }
 }

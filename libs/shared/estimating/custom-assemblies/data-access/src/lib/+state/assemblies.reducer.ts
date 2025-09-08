@@ -36,7 +36,6 @@ export interface AssembliesState {
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
-  aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
   selectedDesignationUsageCount: number;
 }
 
@@ -62,7 +61,6 @@ export const initialState: AssembliesState = {
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
-  aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
   selectedDesignationUsageCount: undefined,
 };
 
@@ -123,13 +121,6 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AiDesignationsActions.startGetAiDesignations, (state, action) => {
-    return {
-      ...state,
-      aiDesignationsOrchestrationRequest: { ...action.aiDesignationsRequest },
-    };
-  }),
-
   on(
     AssembliesOrchestratorActions.startUpdateAssembly,
     AssembliesOrchestratorActions.startCreateAssembly,
@@ -141,7 +132,6 @@ const assembliesReducer = createReducer(
       };
     }
   ),
-
   on(
     AssembliesOrchestratorActions.updateAssemblyFailed,
     AssembliesOrchestratorActions.createAssemblyFailed,
