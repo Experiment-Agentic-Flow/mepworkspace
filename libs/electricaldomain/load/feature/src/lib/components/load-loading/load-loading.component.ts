@@ -242,8 +242,8 @@ export class LoadLoadingComponent implements OnInit {
 
     this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
     
-    if(this.applyService.mouseOverApplyState()) {
-      this.applyService.applyAfterChangeState.set(true);
+    if(this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
     }
 
     if (this.isValidDesignCurrent) {
@@ -283,8 +283,8 @@ export class LoadLoadingComponent implements OnInit {
 
     this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
-    if(this.applyService.mouseOverApplyState()) {
-      this.applyService.applyAfterChangeState.set(true);
+    if(this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
     }
 
     if (this.isValidTruePower) {
@@ -313,8 +313,8 @@ export class LoadLoadingComponent implements OnInit {
 
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
     
-    if(this.applyService.mouseOverApplyState()) {
-      this.applyService.applyAfterChangeState.set(true);
+    if(this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
     }
 
     if (this.isValidPowerFactor) {

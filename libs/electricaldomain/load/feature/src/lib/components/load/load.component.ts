@@ -123,10 +123,10 @@ export class LoadComponent {
   }
   
   onMouseOverApply() {
-    this.applyService.mouseOverApplyState.set(true);
+    this.applyService.mouseOverApplyState = true;
   }
 
   onMouseOutApply() {
-    this.applyService.mouseOverApplyState.set(false);
+    this.applyService.mouseOverApplyState = false;
   }
 }

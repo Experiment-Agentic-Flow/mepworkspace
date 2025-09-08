@@ -117,8 +117,8 @@ export class CableTemperatureUi implements OnInit {
  
     const isValid = this.checkIfTempValid(temperature, opts);
     
-    if(this.applyService.mouseOverApplyState()) {
-      this.applyService.applyAfterChangeState.set(true);
+    if(this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
     }
  
     if ((temperature !== null) && isValid) {

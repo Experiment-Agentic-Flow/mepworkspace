@@ -335,8 +335,8 @@ getCalculatedCa$ = createEffect(() =>
         } else {
           return this.cableService$.getCalculatedCa(request).pipe(
           mergeMap((response: number | undefined) => {
-            if (this.applyService.applyAfterChangeState()) {
-              this.applyService.applyAfterChangeState.set(false);
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
               return [
                 CableActions.getCalculatedCaSuccess({ calculatedCa: response }),
                 CableActions.applyCableChanges({
