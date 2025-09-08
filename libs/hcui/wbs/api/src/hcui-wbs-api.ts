@@ -17,6 +17,7 @@ export abstract class HcuiWbsApi {
   lastCreatedNode: Signal<WbsNode>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   nodesLoaded$: Observable<boolean>;
+  createNodeSuccess$: Observable<void>;
   abstract selectedTags: Signal<WbsNodeExtended[]>;
   abstract setSelectedTags(wbsNodesExtended: WbsNodeExtended[]): void;
   abstract suggestedTags: Signal<WbsNodeExtended[]>;
