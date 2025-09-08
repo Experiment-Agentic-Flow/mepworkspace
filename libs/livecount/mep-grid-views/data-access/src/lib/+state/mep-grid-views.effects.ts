@@ -12,7 +12,7 @@ import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/
 import { Store } from '@ngrx/store';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { MEP_GRID_VIEWS_FEATURE_KEY } from './mep-grid-views.reducer';
+import { MEP_GRID_VIEWS_FEATURE_KEY } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -33,11 +33,13 @@ export class MepGridViewsEffects {
     this.estimateApi.selectedEstimateId$
       .pipe(
         withLatestFrom(this.authenticateApi.userId$, this.licenseApi.licenseAccountId$),
-        map(([estimateId, userId, customerId, ,]) => {
+        map(([estimateId, userId, customerId]) => {
           if (customerId && userId && estimateId) {
             return `${customerId}.${this.applicationId}.${userId}.${estimateId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
           }
-        })
+          return undefined;
+        }),
+        filter(Boolean)
       )
       .subscribe((viewSettingsGroupKey) => {
         this.viewSettingsGroupKey = viewSettingsGroupKey;
