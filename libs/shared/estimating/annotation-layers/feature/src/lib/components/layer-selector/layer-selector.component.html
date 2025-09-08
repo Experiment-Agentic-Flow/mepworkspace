@@ -9,10 +9,10 @@
   (close)="onLayerClosed()"
   bindLabel="nodeName"
   bindValue="id"
-  [loading]="true"
   [closeOnSelect]="true"
   [dropdownPosition]="dropdownPosition"
   *transloco="let t; read: 'layersFeature.layerSection'"
+  notFoundText="{{ t('noItemsFound') }}"
 >
   <ng-template ng-loadingspinner-tmp>
     <span></span>
