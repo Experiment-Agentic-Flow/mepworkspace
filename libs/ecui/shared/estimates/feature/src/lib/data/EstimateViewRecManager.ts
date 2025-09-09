@@ -205,22 +205,19 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
   private getConversionUnitText(dataItem: EstimateItem, value: string, fieldName: string): string {
     let text = "";
-    const cifn = dataItem.getCostItemAndFieldName(fieldName);
-    if (
-      value != undefined &&
-      cifn &&
-      cifn.costItem &&
-      cifn.costItem.costType?.hasHours &&
-      cifn.costItem.conversion
-    )
-      text = cifn.costItem.conversionUnitText(
-        value,
-        dataItem.takeoffUnit,
-        this.prodUnitHourText,
-        this.prodUnitUnitText
-      );
-    else 
-      text = "";
+    if (value !== undefined) {
+      const cifn = dataItem.getCostItemAndFieldName(fieldName);
+      if (cifn?.costItem?.costType?.hasHours && cifn.costItem.conversion) {
+        text = cifn.costItem.conversionUnitText(
+          value,
+          dataItem.takeoffUnit,
+          this.prodUnitHourText,
+          this.prodUnitUnitText
+        );
+      } else {
+        text = "";
+      }
+    }
 
     return text;
   }

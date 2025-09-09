@@ -61,16 +61,16 @@ export class ViewState {
 
     private insertColumnIndex = -1;
 
-    public selectionChangedSubject = new Subject<ViewSelection>();
+    private selectionChangedSubject = new Subject<ViewSelection>();
     public selectionChanged$ = this.selectionChangedSubject.asObservable();
 
-    public selectedItemChangedSubject = new Subject<void>();
+    private selectedItemChangedSubject = new Subject<void>();
     public selectedItemChanged$ = this.selectedItemChangedSubject.asObservable();
 
-    public itemFieldChangedSubject = new Subject<{id: string; fieldName: string; method: ChangeMethod}>();
+    private itemFieldChangedSubject = new Subject<{id: string; fieldName: string; method: ChangeMethod}>();
     public itemFieldChanged$ = this.itemFieldChangedSubject.asObservable();
 
-    public viewTableCriteriaChangedSubject = new Subject<ViewTableRowsChangedReason>();
+    private viewTableCriteriaChangedSubject = new Subject<ViewTableRowsChangedReason>();
     public viewTableCriteria$ = this.viewTableCriteriaChangedSubject.asObservable();
 
     public showInsertColumnModal = (): void => { };
@@ -492,6 +492,11 @@ export class ViewState {
         this.refreshGrid(ViewTableRowsChangedReason.condition);
         this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.condition);        
     }
+
+    combinedLikeItemsInfoChanged() {
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.combinedLikeItems);
+    }
+
 
     filterChanged(data: {fieldName: string, changeType: FilterChangeTypes, changedByUser?: boolean}) {
         /**

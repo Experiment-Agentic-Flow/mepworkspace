@@ -212,6 +212,7 @@ import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ModalAdapterIds } from './modal-adapter-ids';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -233,10 +234,6 @@ export enum PtbItemNames {
 export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   estimate: Estimate;
   private unsubscribe = new Subject<void>();
-  private _selectionChangedSubscription: Subscription;
-  private _selectedItemChangedSubscription: Subscription;
-  private _itemFieldChangedSubscription: Subscription;
-  private _viewTableCriteriaChangedSubscription: Subscription;
   private changeSubject: Subscription;
   private sidePanelHeight = signal(800);
 
@@ -693,21 +690,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
     // assume EstimateItems to start with
     this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
-    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => {
+    this.viewState.selectionChanged$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.spreadSheetSelectionChanged();
     });
 
-    this._selectedItemChangedSubscription = this.viewState.selectedItemChanged$.subscribe(() => {
+    this.viewState.selectedItemChanged$.pipe(takeUntilDestroyed()).subscribe(() => {
       const row = this.viewState.getActiveRow();
       this.spreadSheetSelectedItemChanged(row);
       this.changeHistorySelectionChanged();
     });
 
-    this._itemFieldChangedSubscription = this.viewState.itemFieldChanged$.subscribe((change) =>
+    this.viewState.itemFieldChanged$.pipe(takeUntilDestroyed()).subscribe((change) =>
       this.itemFieldChanged(change.id, change.fieldName, change.method)
     );
 
-    this._viewTableCriteriaChangedSubscription = this.viewState.viewTableCriteria$.subscribe((reason) => {
+    this.viewState.viewTableCriteria$.pipe(takeUntilDestroyed()).subscribe((reason) => {
       this.viewTableCriteriaChanged(reason);
     });
 
@@ -1848,26 +1845,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.transition.translationLanguageChanged) {
       this.transition.translationLanguageChanged.destroy();
       this.transition.translationLanguageChanged = undefined;
-    }
- 
-    if (this._selectionChangedSubscription) {
-      this._selectionChangedSubscription.unsubscribe();
-      this._selectionChangedSubscription = undefined;
-    }
-
-    if (this._selectedItemChangedSubscription) {
-      this._selectedItemChangedSubscription.unsubscribe();
-      this._selectedItemChangedSubscription = undefined;
-    }
-
-    if (this._itemFieldChangedSubscription) {
-      this._itemFieldChangedSubscription.unsubscribe();
-      this._itemFieldChangedSubscription = undefined;
-    }
-
-    if (this._viewTableCriteriaChangedSubscription) {
-      this._viewTableCriteriaChangedSubscription.unsubscribe();
-      this._viewTableCriteriaChangedSubscription = undefined;
     }
 
     if (this.changeSubject) {
