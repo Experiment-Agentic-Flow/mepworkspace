@@ -548,7 +548,7 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'ProfileName,IfcRectangleProfile',
+              id: 'ProfileName,IfcRectangleProfile_model1',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
@@ -556,7 +556,7 @@ describe(TakeoffItemGridComponent.name, () => {
               modelId: 'model1',
             },
             {
-              id: 'XDim,IfcRectangleProfile',
+              id: 'XDim,IfcRectangleProfile_model1',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
@@ -613,7 +613,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'Material,IfcMaterial_model1',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
@@ -623,7 +623,7 @@ describe(TakeoffItemGridComponent.name, () => {
           ]);
         });
         it('should handle connect file definitions with undefined pSetDefinitions', () => {
-          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
+          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -643,16 +643,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
 
-          expect(result).toEqual([
-            {
-              id: 'Material,IfcMaterial',
-              name: 'Material',
-              setName: 'IfcMaterial',
-              type: PropertyType.StringValue,
-              modelName: 'Model 1',
-              modelId: 'model1',
-            },
-          ]);
+          expect(result).toEqual([]);
         });
 
         it('should handle different property types (string and number)', () => {
@@ -679,7 +670,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'Material,IfcMaterial_model1',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
@@ -687,7 +678,7 @@ describe(TakeoffItemGridComponent.name, () => {
               modelId: 'model1',
             },
             {
-              id: 'Width,IfcDimensions',
+              id: 'Width,IfcDimensions_model1',
               name: 'Width',
               setName: 'IfcDimensions',
               type: PropertyType.IntValue,
@@ -733,7 +724,7 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'ProfileName,IfcRectangleProfile',
+              id: 'ProfileName,IfcRectangleProfile_model1',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
@@ -741,7 +732,7 @@ describe(TakeoffItemGridComponent.name, () => {
               modelId: 'model1',
             },
             {
-              id: 'XDim,IfcRectangleProfile',
+              id: 'XDim,IfcRectangleProfile_model1',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
