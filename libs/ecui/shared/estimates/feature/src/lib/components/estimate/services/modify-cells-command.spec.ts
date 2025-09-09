@@ -81,8 +81,7 @@ describe('ModifyCellsCommand', () => {
 
 
     describe("query and execute", () => {
-
-      it ("should allow disallow rows", () => {
+      it ("should disallow rows", () => {
         let state: CommandState = new CommandState();
         let selection = new ViewSelection();
         let viewInfo =  new ViewInfo();
@@ -94,7 +93,7 @@ describe('ModifyCellsCommand', () => {
         expect(subject.executeCommand()).toBeFalse();
       });
 
-      it ("should allow allow cells", () => {
+      it ("should allow cells", () => {
         let state: CommandState = new CommandState();
         let selection = new ViewSelection();
         let viewInfo =  new ViewInfo();

@@ -21,7 +21,6 @@ describe('CreateViewComponent', () => {
   });
 
   const stateServiceStub = MockService(StateService, {
-    viewSettingsGroupKey$: EMPTY,
     setGridEdited: () => {},
   });
 
@@ -75,16 +74,6 @@ describe('CreateViewComponent', () => {
     expect(component.views).toEqual(views);
   });
 
-  it('should set viewSettingsGroupKey from stateService', () => {
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.viewSettingsGroupKey$ = of('test-key');
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.viewSettingsGroupKey).toEqual('test-key');
-  });
-
   it('should showCreateViewDialog with false when cancel button is clicked', () => {
     const showCreateViewDialogSpy = jest.spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
     component.onClose();
@@ -103,12 +92,11 @@ describe('CreateViewComponent', () => {
     });
 
     component.gridState = {};
-    component.viewSettingsGroupKey = 'test-key';
 
     const expectedView = { id: null, name: 'test', gridConfig: {}, inactiveColumnsInfo: undefined };
 
     component.onSaveView();
-    expect(saveMepGridViewSpy).toHaveBeenCalledWith(component.viewSettingsGroupKey, expectedView);
+    expect(saveMepGridViewSpy).toHaveBeenCalledWith(expectedView);
     expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
