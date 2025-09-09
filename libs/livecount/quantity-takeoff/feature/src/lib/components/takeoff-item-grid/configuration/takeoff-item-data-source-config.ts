@@ -610,27 +610,33 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
-    const fieldsToLoad = this.fieldsToProject;
+    parentItem[prop].originalValue = parentItem[prop].value;
+    let newParentValue: string | null | undefined = await this.getDescriptivePropertyAggregatedValue(parentItem, prop);
+    if (newParentValue === undefined) {
+      // No change needed if undefined
+      return;
+    }
+    // Ensure the value is a string, defaulting to empty if newParentValue is null/undefined
+    parentItem[prop].value = newParentValue ?? '';
+  }
 
+  private async getDescriptivePropertyAggregatedValue(
+    parentItem: ConnectFileItem,
+    prop: string
+  ): Promise<string | null | undefined> {
     const childElementsOfParent = await firstValueFrom(
-      this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentItem.id, fieldsToLoad)
+      this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentItem.id, this.fieldsToProject)
     );
     if (!childElementsOfParent.length) {
       // No children to aggregate, do not update parent
       return;
     }
-
-    parentItem[prop].originalValue = parentItem[prop].value;
-
     const childPropertyValues = childElementsOfParent.map((child) => child[prop]?.value);
     // Determine the new value for the parent property.
     const firstVal = childPropertyValues[0];
     const allSame = childPropertyValues.every((v) => v === firstVal);
 
-    let newParentValue: string | null | undefined = allSame ? firstVal : this.varies;
-
-    // Ensure the value is a string, defaulting to empty if newParentValue is null/undefined
-    parentItem[prop].value = newParentValue ?? '';
+    return allSame ? firstVal : this.varies;
   }
 
   /**
@@ -731,35 +737,45 @@ export class TakeoffItemDataSourceConfig {
   private async updateOPFSAfterReset(cellData: any): Promise<void> {
     const fieldName = cellData.fieldName;
     const takeoffEntry = { ...cellData.takeoffData };
+    // for now only handled for parent items
+    if (!takeoffEntry.parentId) {
+      takeoffEntry[fieldName] = await this.resetPropertyValueForTakeoff(takeoffEntry, fieldName);
+      const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(
+        takeoffEntry,
+        fieldName,
+        !!takeoffEntry.parentId // isElementUpdate is true if parentId exists
+      );
+      if (!resetSuccess) {
+        // Handle update failure (e.g., show error message)
+        console.error('Failed to reset the data for field:', fieldName);
+        return;
+      }
+    }
+    return;
+  }
+
+  private async resetPropertyValueForTakeoff(takeoffEntry, fieldName) {
     const propertyDetail: PropertyDetail = { ...takeoffEntry[fieldName] };
     const isQuantitative = this.isQuantitativeProperty(propertyDetail, fieldName);
 
     if (isQuantitative) {
-      if (!takeoffEntry.parentId) {
-        const originalValue = propertyDetail.originalValue;
-
-        // Update the property detail object with the specified structure
-        propertyDetail.originalValue = null;
-        propertyDetail.value = originalValue; // Reset to the original calculated value
-        propertyDetail.isManuallyEdited = false;
-        takeoffEntry[fieldName] = propertyDetail;
-      }
+      const originalValue = propertyDetail.originalValue;
+      // Update the property detail object with the specified structure
+      propertyDetail.value = originalValue; // Reset to the original calculated value
     } else {
-      if (!takeoffEntry.parentId) {
-        this.updateDescriptiveProperty(takeoffEntry, fieldName);
+      let newParentValue: string | null | undefined = await this.getDescriptivePropertyAggregatedValue(
+        takeoffEntry,
+        fieldName
+      );
+      if (newParentValue === undefined) {
+        // No change needed if undefined
+        return propertyDetail;
       }
+      propertyDetail.value = newParentValue;
     }
-
-    const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(
-      takeoffEntry,
-      fieldName,
-      !!takeoffEntry.parentId // isElementUpdate is true if parentId exists
-    );
-    if (!resetSuccess) {
-      // Handle update failure (e.g., show error message)
-      console.error('Failed to reset the data for field:', fieldName);
-      return;
-    }
+    propertyDetail.originalValue = null;
+    propertyDetail.isManuallyEdited = false;
+    return propertyDetail;
   }
 
   ngOnDestroy() {
