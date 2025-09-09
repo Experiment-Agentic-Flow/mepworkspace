@@ -65,6 +65,14 @@
     <lcs-paginated-request [initialRequest]="jobsInitialRequest"></lcs-paginated-request>
   </dialog>
 
+  <h5>Models</h5>
+  <button (click)="showModelsDialog()">Get Models</button>
+
+  <dialog #jsonModelsDialog>
+    <button type="button" (click)="jsonModelsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="modelsInitialRequest"></lcs-paginated-request>
+  </dialog>
+
   <h5>Measurements</h5>
   <button (click)="getMeasurements()" [disabled]="getMeasurementsRequest().status === 'pending'">
     Get Measurements for selected JobId
@@ -82,6 +90,15 @@
         <h3>Getting measurements...</h3>
       }
     }
+  </dialog>
+
+  <h5>Takeoff Items</h5>
+  <input type="text" [(ngModel)]="modelId" placeholder="Model ID" name="modelId" autocomplete="on" />
+  <button (click)="showTakeoffItemsDialog()">Get Takeoff Items</button>
+
+  <dialog #jsonTakeoffItemsDialog>
+    <button type="button" (click)="jsonTakeoffItemsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="takeoffItemsInitialRequest"></lcs-paginated-request>
   </dialog>
 
   <hr />

@@ -4,7 +4,6 @@ import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/es
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import jsPDF from 'jspdf';
-import { svg2pdf } from 'svg2pdf.js';
 import ActiveCanvas from '../+state/active-canvas';
 import { LegendProcessor } from '../legend/legend.processor';
 import { AnnotationObjectLoader } from './annotation-object.loader';
@@ -13,7 +12,6 @@ import Decoration from './decoration';
 
 export const libs = {
   jsPDF,
-  svg2pdf,
 };
 
 @Injectable({
