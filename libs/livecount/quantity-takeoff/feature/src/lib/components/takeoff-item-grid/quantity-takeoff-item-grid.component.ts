@@ -372,10 +372,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         filter((isPropertyResetted) => isPropertyResetted !== undefined)
       )
       .subscribe(() => {
-        this.endCustomLoading();
-        this.takeoffItems.reload().then(() => {
-          this.mepGrid.dxGrid?.instance.refresh(); // Ensures UI is updated
-        });
+        setTimeout(() => {
+          this.endCustomLoading();
+          this.takeoffItems.reload().then(() => {
+            this.mepGrid.dxGrid?.instance.refresh(); // Ensures UI is updated
+          });
+        }, 100);
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
