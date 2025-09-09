@@ -5,9 +5,10 @@ import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -54,7 +55,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -193,7 +193,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       get takeoffInProgress$() {
         return of(undefined);
@@ -1497,7 +1497,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
-    it('should call commitTakeoff on coreTakeoffFacade there is only 1 group to create', () => {
+    it('should call commitTakeoff on coreTakeoffFacade when takeoffInProgress is true', () => {
       const annotationGroup = {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
@@ -1513,6 +1513,9 @@ describe('GraphicalTakeoffComponent', () => {
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
+        takeoffId: 'takeoff-id',
+      } as TakeoffInProgress);
 
       createComponent();
 
@@ -1521,24 +1524,17 @@ describe('GraphicalTakeoffComponent', () => {
       );
 
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
     });
 
-    it('should call commitTakeoff on coreTakeoffFacade there is a multi page run', () => {
-      const annotationGroups: AnnotationGroup[] = [
-        {
-          id: 'annotationGroupId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup,
-        {
-          id: 'annotationGroupId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup,
-      ];
-
+    it('should not call commitTakeoff when takeoffInProgress is false', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: annotationGroups,
+        groupsToCreate: [annotationGroup],
         groupsToUpdate: [],
         groupIdsToDelete: [],
       };
@@ -1547,6 +1543,7 @@ describe('GraphicalTakeoffComponent', () => {
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue(undefined);
 
       createComponent();
 
@@ -1554,10 +1551,10 @@ describe('GraphicalTakeoffComponent', () => {
         annotationGroupPersistenceData as AnnotationGroupPersistenceData
       );
 
-      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenLastCalledWith(annotationGroups);
+      expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
     });
 
-    describe('when there is more than 1 group to create', () => {
+    describe('when there is more than 1 group to create/to update that should not be committed', () => {
       it('should update line items for linked annotations groups and should persist any unlinked annotations when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
         const linkedAnnotationGroupToCreate = {
           id: 'annotationGroup1Id',
@@ -1604,7 +1601,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
         createComponent();
 
@@ -1643,6 +1640,93 @@ describe('GraphicalTakeoffComponent', () => {
           takeoffIdsToDelete: [],
         });
       });
+      it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
+        const linkedAnnotationGroupToCreate = [
+          {
+            id: 'annotationGroup2Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          },
+          {
+            id: 'annotationGroup3Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          },
+        ] as AnnotationGroup[];
+
+        const linkedAnnotationGroupToUpdate = [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          },
+        ] as AnnotationGroup[];
+
+        const annotationGroupPersistenceData = {
+          groupsToCreate: linkedAnnotationGroupToCreate,
+          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        } as AnnotationGroupPersistenceData;
+
+        const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
+        const quantities2 = { countedCount: 5, countedLength: 6 } as Quantities;
+        const quantities3 = { countedCount: 3, countedLength: 4 } as Quantities;
+
+        jest
+          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+          .mockReturnValueOnce(quantities1)
+          .mockReturnValueOnce(quantities2)
+          .mockReturnValueOnce(quantities3);
+        jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+            return signal(false);
+          }
+          return signal(true);
+        });
+
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+        createComponent();
+
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+        const calls = (graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups as jest.Mock).mock.calls;
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(3);
+
+        expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
+        expect(calls[0]).toEqual([
+          [
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToCreate[0],
+                countedCount: quantities1.countedCount,
+                countedLength: quantities1.countedLength,
+              },
+            },
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToCreate[1],
+                countedCount: quantities2.countedCount,
+                countedLength: quantities2.countedLength,
+              },
+            },
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToUpdate[0],
+                countedCount: quantities3.countedCount,
+                countedLength: quantities3.countedLength,
+              },
+            },
+          ],
+        ]);
+      });
 
       it('should update line items for linked annotations groups when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
         const linkedAnnotationGroupToUpdate = {
@@ -1652,6 +1736,7 @@ describe('GraphicalTakeoffComponent', () => {
         } as AnnotationGroup;
 
         const actionType = ActionType.addToRun;
+
         const annotationGroupPersistenceData = {
           groupsToCreate: [],
           groupsToUpdate: [linkedAnnotationGroupToUpdate],
@@ -1673,7 +1758,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
         createComponent();
 
@@ -1688,6 +1773,82 @@ describe('GraphicalTakeoffComponent', () => {
             estimateId: 'estimate1Id',
             estimateLineItemQuantityUpdates: [{ estimateLineItemId: 'estimateLineItemId', length: 2, count: 1 }],
             annotationGroups: [linkedAnnotationGroupToUpdate],
+          },
+          actionType,
+        ]);
+      });
+      it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
+        const linkedAnnotationGroupToUpdate = [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId1',
+          },
+        ] as AnnotationGroup[];
+
+        const linkedAnnotationGroupToCreate = [
+          {
+            id: 'annotationGroup2Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId1',
+          },
+          {
+            id: 'annotationGroup3Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId1',
+          },
+        ] as AnnotationGroup[];
+
+        // The action type is createGroup because this operation is triggered by final commit after you AddToRun + MultiPageRun
+        const actionType = ActionType.createGroup;
+
+        const annotationGroupPersistenceData = {
+          groupsToCreate: linkedAnnotationGroupToCreate,
+          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+          actionType: actionType,
+        } as AnnotationGroupPersistenceData;
+
+        const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
+        const quantities2 = { countedCount: 3, countedLength: 4 } as Quantities;
+        const quantities3 = { countedCount: 5, countedLength: 6 } as Quantities;
+
+        jest
+          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+          .mockReturnValueOnce(quantities1)
+          .mockReturnValueOnce(quantities2)
+          .mockReturnValueOnce(quantities3);
+        jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+        createComponent();
+
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+        const calls = (graphicalTakeoffFacade.updateTakeoff as jest.Mock).mock.calls;
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(3);
+        expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledTimes(1);
+        expect(calls[0]).toEqual([
+          {
+            estimateId: 'estimate1Id',
+            estimateLineItemQuantityUpdates: [
+              {
+                estimateLineItemId: 'estimateLineItemId1',
+                length: quantities3.countedLength,
+                count: quantities3.countedCount,
+              },
+            ],
+            annotationGroups: [...linkedAnnotationGroupToCreate, ...linkedAnnotationGroupToUpdate],
           },
           actionType,
         ]);

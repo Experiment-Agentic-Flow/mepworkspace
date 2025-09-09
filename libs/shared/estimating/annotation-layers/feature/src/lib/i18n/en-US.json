@@ -2,7 +2,8 @@
   "layerSection": {
     "manageLayer": "Manage Layers",
     "selectLayer": "Select layer",
-    "noItemsFound": "No items found"
+    "noItemsFound": "No items found",
+    "filterLayers": "Filter layers"
   },
   "manageLayer": {
     "name": "Name",
