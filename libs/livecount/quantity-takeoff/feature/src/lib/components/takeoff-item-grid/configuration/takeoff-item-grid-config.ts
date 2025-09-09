@@ -7,7 +7,7 @@ import {
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, OriginType, OriginTypeTranslated, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -178,7 +178,7 @@ export class TakeoffItemGridConfig {
 
   getUnitFor3DPropertyColumn(columnName: string): string {
     const propertyInfo = this.findPropertyInfoByColumnName(columnName);
-    if (!propertyInfo || propertyInfo.propertyType === undefined) {
+    if (!propertyInfo || propertyInfo?.propertyType === undefined) {
       return '';
     }
 
@@ -189,11 +189,11 @@ export class TakeoffItemGridConfig {
     return unitSymbol ? ` (${unitSymbol})` : '';
   }
 
-  private findPropertyInfoByColumnName(columnName: string): any {
+  private findPropertyInfoByColumnName(columnName: string): PsetDefinition {
     for (const model of this.modelsList || []) {
       if (model?.activeProperties?.length) {
         const propertyInfo = model.activeProperties.find(
-          (prop) => `${prop.propertyName},${prop.pSetName}` === columnName
+          (prop) => `${prop.propertyName},${prop.pSetName}` === columnName.split(`_${model.id}`)[0]
         );
         if (propertyInfo) {
           return propertyInfo;
