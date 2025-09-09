@@ -1,10 +1,12 @@
 
 import { createSelector } from '@ngrx/store';
-import { RouterReducerState } from '@ngrx/router-store';
+import { RouterReducerState, SerializedRouterStateSnapshot } from '@ngrx/router-store';
 
-export const selectRouterState = (state: { router: RouterReducerState<any> }): RouterReducerState<any> | undefined => state.router;
+export const selectRouterState = (
+    state: { router: RouterReducerState<SerializedRouterStateSnapshot> }
+): RouterReducerState<SerializedRouterStateSnapshot> | undefined => state.router;
 
 export const selectRouterStateUrl = createSelector(
     selectRouterState,
-    (router: any) => router?.state?.url ?? ''
+    (router: RouterReducerState<SerializedRouterStateSnapshot> | undefined) => router?.state?.url ?? ''
 );

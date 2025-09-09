@@ -296,75 +296,48 @@ export class ProtectivedeviceEffects {
     )
   );
 
-  // This effect will be triggered on every route change
   clearProtectiveDeviceStateOnNavigation$ = createEffect(() =>
     this.router.events.pipe(
+      // Listen for NavigationStart events only:
       filter((event): event is NavigationStart => event instanceof NavigationStart),
 
-      // You need to get the previous URL and navigation action from the store, so use withLatestFrom
+      // Get the previous URL from the store and combine it with the navigation event:
       withLatestFrom(
-        this.store.select(selectRouterState),
         this.store.select(selectRouterStateUrl)
       ),
-      filter(([event, routerState, previousUrl]: [NavigationStart, any, string]) => {
 
-        console.log('%cevent: %o', 'background: darkblue; color: lightblue', event);
-        console.log('%crouterState: %o', 'background: darkblue; color: lightblue', routerState);
-        console.log('%cpreviousUrl: %o', 'background: darkblue; color: lightblue', previousUrl);
-
-        // Condition 1: Navigation was triggered by the browser back/forward buttons
+      filter(([event, previousUrl]: [NavigationStart, string]) => {
+        // Condition 1: Navigation was triggered by the browser back/forward buttons:
         const isPopState = 'navigationTrigger' in event && event.navigationTrigger === 'popstate';
+
+        if (!isPopState) { return false; }
 
         console.log('%cisPopState: %o', 'background: darkblue; color: lightblue', isPopState);
 
-        return isPopState;
+        // Condition 2: The user was previously on a protection page:
+
+        // [componentType]/:projectId/:componentId/[*]protection
+        let isProtectionPageMatch = previousUrl.match(/^\/([\w-]+)\/([\w-]+)\/([\w-]+)\/.*protection$/) !== null;
+
+        console.log('%cisProtectionPageMatch(1): %o', 'background: darkblue; color: lightblue', isProtectionPageMatch);
+
+        if (isProtectionPageMatch) { return true; }
+
+        // pd/[pdType]/:projectId/:ownerId/:locationId
+        isProtectionPageMatch = previousUrl.match(/^\/pd\/([\w-]+)\/([\w-]+)\/([\w-]+)\/([\w-]+)$/) !== null;
+
+        console.log('%cisProtectionPageMatch(2): %o', 'background: darkblue; color: lightblue', isProtectionPageMatch);
+
+        return isProtectionPageMatch;
       }),
 
-      // If the filter passes, dispatch an action to reinitialise the state
-      map(([event, routerState, previousUrl]: [NavigationStart, any, string]) => {
+      // If the filter passes, dispatch an action to reinitialise the state:
+      map(() => {
+        // Reset the navigation action to 'Reload' to force a reload of the protective device if
+        // the user navigates back to the protection page:
+        this.navigationService.action = NavigationServiceAction.Reload;
 
-        // Condition 2: The user was previously on the protection page
-        // const wasOnProtectionPage = /^\/supply\/[\w-]+\/[\w-]+\/protection$/.test(previousUrl);
-
-        // console.log('%cwasOnProtectionPage: %o', 'background: darkblue; color: lightblue', wasOnProtectionPage);
-
-        // if (wasOnProtectionPage) {
-        // console.log('Navigated away from protection page via back button. Clearing protective device state.');
-        // return  ProtectivedeviceActions.reinitialiseProtectiveDeviceState();
-        // }
-
-        const protectionPageMatch = previousUrl.match(/^\/([\w-]+)\/([\w-]+)\/([\w-]+)\/protection$/);
-
-        console.log('%cprotectionPageMatch: %o', 'background: darkblue; color: lightblue', protectionPageMatch !== null);
-
-        if (protectionPageMatch) {
-          // Extract parameters from the URL
-          
-          const projectId = protectionPageMatch[2];
-          console.log('%cprojectId: %o', 'background: darkblue; color: lightblue', projectId);
-
-          const ownerId = protectionPageMatch[3];
-          console.log('%cownerId: %o', 'background: darkblue; color: lightblue', ownerId);
-
-          const ownerType = protectionPageMatch[1];
-          console.log('%cownerType: %o', 'background: darkblue; color: lightblue', ownerType);
-
-          console.log('Navigated to protection page via back button. Re-establishing protective device state.');
-          console.log('Navigated to protection page via back button. Re-establishing protective device state.');
-
-          const locationId = 'OUTPUT';
-
-          this.navigationService.action = NavigationServiceAction.NoAction;
-
-          // return ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId });
-
-          return ProtectivedeviceActions.reinitialiseProtectiveDeviceState();
-
-          // return { type: 'NO_ACTION' };
-        }
-
-        // If conditions are not met, return a no-op action
-        return { type: 'NO_ACTION' };
+        return ProtectivedeviceActions.reinitialiseProtectiveDeviceState();
       })
     )
   );
