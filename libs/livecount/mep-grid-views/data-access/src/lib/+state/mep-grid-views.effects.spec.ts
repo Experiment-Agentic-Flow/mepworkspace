@@ -325,20 +325,20 @@ describe('MepGridViewsEffects', () => {
   describe('checkIsApplicationSettingsGroupExists$', () => {
     it('should return checkIsApplicationSettingsGroupExistsSuccess action with true value on success', () => {
       const groupKey = 'testGroupKey';
-      const action = MepGridViewsActions.checkIsApplicationSettingsGroupExists();
-      const completion = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: true });
+      const action = MepGridViewsActions.checkAppSettingsGroupExists();
+      const completion = MepGridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: true });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
       jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(of(true));
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
 
-      expect(effects.checkIsApplicationSettingsGroupExists$).toBeObservable(expected);
+      expect(effects.checkAppSettingsGroupExists$).toBeObservable(expected);
     });
 
-    it('should return checkIsApplicationSettingsGroupExistsSuccess action with false value on success', () => {
+    it('should return checkAppSettingsGroupExistsSuccess action with false value on success', () => {
       const groupKey = 'testGroupKey';
-      const action = MepGridViewsActions.checkIsApplicationSettingsGroupExists();
-      const completion = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: false });
+      const action = MepGridViewsActions.checkAppSettingsGroupExists();
+      const completion = MepGridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: false });
 
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
       jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(of(false));
@@ -346,21 +346,21 @@ describe('MepGridViewsEffects', () => {
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
 
-      expect(effects.checkIsApplicationSettingsGroupExists$).toBeObservable(expected);
+      expect(effects.checkAppSettingsGroupExists$).toBeObservable(expected);
     });
 
-    it('should return checkIsApplicationSettingsGroupExistsFailure action on error', () => {
+    it('should return checkAppSettingsGroupExistsFailure action on error', () => {
       const groupKey = 'testGroupKey';
-      const action = MepGridViewsActions.checkIsApplicationSettingsGroupExists();
+      const action = MepGridViewsActions.checkAppSettingsGroupExists();
       const error = new Error('Error');
-      const completion = MepGridViewsActions.checkIsApplicationSettingsGroupExistsFailure({ error });
+      const completion = MepGridViewsActions.applicationSettingsGroupCheckFailure({ error });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
       jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(throwError(error));
 
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
 
-      expect(effects.checkIsApplicationSettingsGroupExists$).toBeObservable(expected);
+      expect(effects.checkAppSettingsGroupExists$).toBeObservable(expected);
     });
   });
 

@@ -65,11 +65,11 @@ const reducer = createReducer(
     ...state,
     selectedViewId: action.view.id,
   })),
-  on(MepGridViewsActions.checkIsApplicationSettingsGroupExists, (state, action) => ({
+  on(MepGridViewsActions.checkAppSettingsGroupExists, (state, action) => ({
     ...state,
     isApplicationSettingsGroupExists: undefined,
   })),
-  on(MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess, (state, action) => ({
+  on(MepGridViewsActions.applicationSettingsGroupCheckSuccess, (state, action) => ({
     ...state,
     isApplicationSettingsGroupExists: action.isExists,
     // If the application settings group does not exist for the current context

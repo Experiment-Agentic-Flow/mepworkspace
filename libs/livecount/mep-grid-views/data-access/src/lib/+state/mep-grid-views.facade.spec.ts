@@ -85,11 +85,11 @@ describe('MepGridViewsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.setSelectedView({ view }));
   });
 
-  it('should dispatch checkIsApplicationSettingsGroupExists action', () => {
+  it('should dispatch checkAppSettingsGroupExists action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
     facade.checkApplicationSettingsGroupExists();
     expect(store.dispatch).toHaveBeenCalledWith(
-      MepGridViewsActions.checkIsApplicationSettingsGroupExists()
+      MepGridViewsActions.checkAppSettingsGroupExists()
     );
   });
 
