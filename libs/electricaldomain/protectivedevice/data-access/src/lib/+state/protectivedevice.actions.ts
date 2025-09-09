@@ -42,5 +42,4 @@ export const getBulkCombinationOptions = createAction('[Protective Device Get Bu
 export const getBulkCombinationOptionsSuccess = createAction('[Protective Device Get Bulk Combination Options] Success', props<{ getBulkCombinationOptionsResponse: DeviceCombinationEntityByLocationId }>());
 export const getBulkCombinationOptionsFailure = createAction('[Protective Device Get Bulk Combination Options] Failure', props<{ error: any }>());
 
-// This action is dispatched to clear the temporary order details
 export const reinitialiseProtectiveDeviceState = createAction('[Protective Device] Reinitialise Protective Device State');

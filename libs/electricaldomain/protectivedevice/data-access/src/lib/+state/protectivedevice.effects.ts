@@ -1,14 +1,14 @@
+
 import { Injectable, inject } from '@angular/core';
+import { Router, NavigationStart } from '@angular/router';
+
+import { Store } from '@ngrx/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+
 import { of } from 'rxjs';
 import { map, switchMap, filter, withLatestFrom, catchError } from 'rxjs/operators';
 
-import { Store } from '@ngrx/store';
-import { ROUTER_NAVIGATION, RouterNavigationAction } from '@ngrx/router-store';
-
-import { Router, NavigationStart } from '@angular/router'; // Import Angular Router classes
-import { selectRouterStateUrl, selectRouterState } from '../../../../../common/data-access/src/lib/+state/common.selectors';
-
+import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
@@ -25,7 +25,6 @@ export class ProtectivedeviceEffects {
   private facade$ = inject(ProtectivedeviceFacade);
   private webViewService = inject(WebViewService);
   private router = inject(Router);
-  //private navigationService: ProtectivedeviceSelectorNavigationService,
   private navigationService = inject(ProtectivedeviceSelectorNavigationService);
 
   getFiltered$ = createEffect(() =>
@@ -302,9 +301,7 @@ export class ProtectivedeviceEffects {
       filter((event): event is NavigationStart => event instanceof NavigationStart),
 
       // Get the previous URL from the store and combine it with the navigation event:
-      withLatestFrom(
-        this.store.select(selectRouterStateUrl)
-      ),
+      withLatestFrom(this.store.select(selectRouterStateUrl)),
 
       filter(([event, previousUrl]: [NavigationStart, string]) => {
         // Condition 1: Navigation was triggered by the browser back/forward buttons:
