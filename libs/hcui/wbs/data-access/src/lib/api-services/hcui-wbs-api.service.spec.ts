@@ -12,9 +12,7 @@ describe('HcuiWbsApiService', () => {
   let wbsFacade: WbsFacade;
   let createNodeSuccessSubject: Subject<void>;
 
-  const mockNodes = [
-    { forestId: 'forest1', treeId: 'tree1', nodeName: 'Node 1' } as WbsNode
-  ];
+  const mockNodes = [{ forestId: 'forest1', treeId: 'tree1', nodeName: 'Node 1' } as WbsNode];
 
   const mockTags = [
     {
@@ -22,8 +20,8 @@ describe('HcuiWbsApiService', () => {
       treeId: 'tree1',
       nodeName: 'Tag 1',
       id: 'tag1',
-      treeName: 'Test Tree'
-    } as WbsNodeExtended
+      treeName: 'Test Tree',
+    } as WbsNodeExtended,
   ];
 
   const mockSuggestedTags = [
@@ -32,8 +30,8 @@ describe('HcuiWbsApiService', () => {
       treeId: 'tree1',
       nodeName: 'Suggested 1',
       id: 'suggest1',
-      treeName: 'Test Tree'
-    } as WbsNodeExtended
+      treeName: 'Test Tree',
+    } as WbsNodeExtended,
   ];
 
   beforeEach(() => {
@@ -58,12 +56,8 @@ describe('HcuiWbsApiService', () => {
       getRegionalWbsReferenceData: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<WbsFacade>;
 
-
     TestBed.configureTestingModule({
-      providers: [
-        HcuiWbsApiService,
-        { provide: WbsFacade, useValue: wbsFacade }
-      ]
+      providers: [HcuiWbsApiService, { provide: WbsFacade, useValue: wbsFacade }],
     });
 
     service = TestBed.inject(HcuiWbsApiService);
@@ -76,7 +70,7 @@ describe('HcuiWbsApiService', () => {
 
   describe('wbsNodesList$', () => {
     it('should provide wbsNodes$ from facade', (done) => {
-      service.wbsNodesList$.subscribe(nodes => {
+      service.wbsNodesList$.subscribe((nodes) => {
         expect(nodes).toEqual(mockNodes);
         done();
       });
@@ -92,7 +86,7 @@ describe('HcuiWbsApiService', () => {
 
   describe('allWbsNodesList$', () => {
     it('should provide allWbsNodes$ from facade', (done) => {
-      service.allWbsNodesList$.subscribe(nodes => {
+      service.allWbsNodesList$.subscribe((nodes) => {
         expect(nodes).toEqual(mockNodes);
         done();
       });
@@ -101,7 +95,7 @@ describe('HcuiWbsApiService', () => {
 
   describe('customerForestId$', () => {
     it('should provide customerForestId$ from facade', (done) => {
-      service.customerForestId$.subscribe(id => {
+      service.customerForestId$.subscribe((id) => {
         expect(id).toEqual('test-forest');
         done();
       });
@@ -155,7 +149,7 @@ describe('HcuiWbsApiService', () => {
 
       jest.spyOn(wbsFacade, 'getRegionalWbsReferenceData').mockReturnValue(of(mockReferenceData));
 
-      service.getRegionalWbsReferenceData(region).subscribe(data => {
+      service.getRegionalWbsReferenceData(region).subscribe((data) => {
         expect(data).toEqual(mockReferenceData);
         expect(wbsFacade.getRegionalWbsReferenceData).toHaveBeenCalledWith(region);
         done();
@@ -173,9 +167,7 @@ describe('HcuiWbsApiService', () => {
 
   describe('loadNodes', () => {
     it('should load the nodes for the given trees information', () => {
-      const treesInformation = [
-        { forestId: 'testForestId', treeId: 'testTreeId', deletedNodes: false },
-      ];
+      const treesInformation = [{ forestId: 'testForestId', treeId: 'testTreeId', deletedNodes: false }];
 
       const subject = TestBed.inject(HcuiWbsApiService);
       subject.loadNodes(treesInformation);
@@ -186,7 +178,6 @@ describe('HcuiWbsApiService', () => {
 
   describe('lastCreatedNode', () => {
     it('should provide the last created node', () => {
-
       const expectedNode: WbsNode = {
         id: 'testId',
         forestId: 'testForestId',
@@ -206,14 +197,11 @@ describe('HcuiWbsApiService', () => {
 
   describe('createNodeSuccess$', () => {
     it('should provide createNodeSuccess$ from facade', (done) => {
-      const subscription = service.createNodeSuccess$.subscribe(() => {
-        expect(true).toBeTruthy();
+      service.createNodeSuccess$.subscribe(() => {
         done();
       });
-
       createNodeSuccessSubject.next();
-
-      subscription.unsubscribe();
+      expect(service.createNodeSuccess$).toBe(wbsFacade.createNodeSuccess$);
     });
   });
 });
