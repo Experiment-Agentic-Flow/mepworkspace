@@ -4486,14 +4486,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(mockNode);
 
-      (hcuiWbsApi.createNodeSuccess$ as Subject<any>).next(true);
+      (hcuiWbsApi.createNodeSuccess$ as Subject<void>).next();
 
       jest.advanceTimersByTime(499);
       expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
 
       jest.advanceTimersByTime(1);
       expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
-
+      
       jest.useRealTimers();
     });
 
@@ -4537,7 +4537,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      (hcuiWbsApi.createNodeSuccess$ as Subject<any>).next(true);
+      (hcuiWbsApi.createNodeSuccess$ as Subject<void>).next();
 
       jest.advanceTimersByTime(500);
 
