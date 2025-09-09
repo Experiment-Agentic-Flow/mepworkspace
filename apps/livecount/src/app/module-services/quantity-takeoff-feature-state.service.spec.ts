@@ -116,15 +116,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
     expect(result).toEqual('userId');
   });
 
-  it('should set viewSettingsGroupKey with the userId$ from MepAuthenticateFacade and customer id from customer facade', () => {
-    mepAuthenticateFacadeStub.userId$ = of('userId');
-
-    customerFacade.selectedCustomerId$ = of('123');
-
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    expect(service.viewSettingsGroupKey).toEqual('123.livecount-next.userId.mepGridViews');
-  });
-
   it('should save annotation groups for quantity takeoff item', () => {
     const annotationGroups: AnnotationGroupSaveObject[] = [
       {
@@ -221,56 +212,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.annotationsSaved$.subscribe((saved) => (result = saved));
 
     expect(result).toEqual(annotationsSaved);
-  });
-
-  it('should get All Mep Grid Views from facade', () => {
-    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    service.viewSettingsGroupKey = viewSettingsGroupKey;
-
-    service.getAllMepGridViews();
-
-    expect(mepGridViewsFacadeStub.getAllMepGridViews).toHaveBeenCalledWith(viewSettingsGroupKey);
-  });
-
-  it('should save Mep Grid View', () => {
-    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    service.viewSettingsGroupKey = viewSettingsGroupKey;
-    const view = { id: '1', name: 'new view', gridConfig: [] };
-
-    service.saveMepGridView(view);
-
-    expect(mepGridViewsFacadeStub.saveMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, view);
-  });
-
-  it('should update Mep Grid View', () => {
-    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    service.viewSettingsGroupKey = viewSettingsGroupKey;
-
-    service.updateMepGridView('1', '', '');
-
-    expect(mepGridViewsFacadeStub.updateMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, '1', '', '');
-  });
-
-  it('should set Selected View', () => {
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    const view = { id: '1', name: 'new view', gridConfig: [] };
-
-    service.setSelectedView(view);
-
-    expect(mepGridViewsFacadeStub.setSelectedView).toHaveBeenCalledWith(view);
-  });
-
-  it('should check Application Settings whether the Group Exists', () => {
-    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    service.viewSettingsGroupKey = viewSettingsGroupKey;
-
-    service.checkApplicationSettingsGroupExists();
-
-    expect(mepGridViewsFacadeStub.checkApplicationSettingsGroupExists).toHaveBeenCalledWith(viewSettingsGroupKey);
   });
 
   it('should set Is Grid Updated Flag', () => {

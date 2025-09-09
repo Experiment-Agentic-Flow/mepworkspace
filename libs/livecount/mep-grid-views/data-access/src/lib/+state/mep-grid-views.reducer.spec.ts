@@ -56,21 +56,56 @@ describe('mepGridViewsReducer', () => {
   });
 
   it('should check if application settings group exists', () => {
-    const action = MepGridViewsActions.checkIsApplicationSettingsGroupExists({groupKey:'groupKey'});
+    const action = MepGridViewsActions.checkAppSettingsGroupExists();
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.isApplicationSettingsGroupExists).toBe(undefined);
   });
 
-  it('should check if application settings group exists success', () => {
-    const action = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: true });
-    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+  describe('applicationSettingsGroupCheckSuccess action', () => {
+    it('should update isApplicationSettingsGroupExists when exists is true', () => {
+      // Arrange
+      const initialState: ViewsState = {
+        ...initialMepGridViewsState,
+        views: [{ id: 'view1', name: 'Test View' }],
+        isApplicationSettingsGroupExists: undefined,
+      };
 
-    expect(state.isApplicationSettingsGroupExists).toBe(true);
+      const action = MepGridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: true });
+
+      // Act
+      const resultState = mepGridViewsReducer(initialState, action);
+
+      // Assert
+      expect(resultState.isApplicationSettingsGroupExists).toBe(true);
+      expect(resultState.views).toEqual([{ id: 'view1', name: 'Test View' }]);
+      expect(resultState.views).toBe(initialState.views); // Should preserve reference if exists is true
+    });
+
+    it('should update isApplicationSettingsGroupExists and clear views when exists is false', () => {
+      // Arrange
+      const initialState: ViewsState = {
+        ...initialMepGridViewsState,
+        views: [
+          { id: 'view1', name: 'First View' },
+          { id: 'view2', name: 'Second View' },
+        ],
+        isApplicationSettingsGroupExists: undefined,
+      };
+
+      const action = MepGridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: false });
+
+      // Act
+      const resultState = mepGridViewsReducer(initialState, action);
+
+      // Assert
+      expect(resultState.isApplicationSettingsGroupExists).toBe(false);
+      expect(resultState.views).toEqual([]);
+    });
   });
 
   it('should set view updated flag on updateMepGridView action', () => {
-    const action = MepGridViewsActions.updateMepGridView({groupKey: 'groupKey', id: '1', propertyPath: '', value: {}});
+    const action = MepGridViewsActions.updateMepGridView({id: '1', propertyPath: '', value: {}});
     const state = mepGridViewsReducer({ ...initialMepGridViewsState }, action);
 
     expect(state.gridViewUpdated).toEqual(false);

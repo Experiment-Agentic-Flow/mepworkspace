@@ -143,7 +143,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   setActiveLayerAndStyle(layer: LayerNode) {
     this.stateService.setActiveLayer(layer.id);
 
-    if (layer.metadata.styleReferenceId) {
+    if (layer.metadata?.styleReferenceId) {
       this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }
