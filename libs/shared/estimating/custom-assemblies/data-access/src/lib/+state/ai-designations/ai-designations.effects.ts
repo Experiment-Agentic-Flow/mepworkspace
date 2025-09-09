@@ -88,16 +88,21 @@ export class AiDesignationsOrchestratorEffects {
           map(successAction => ({
             createRequest: action,
             contentListSuccess: successAction
-          }))       
-          // ESSENTIAL: ensures this part of the stream completes after one emission. 
+          }))
+          // ESSENTIAL: ensures this part of the stream completes after one emission.
           // Without this, the effect could be re-triggered by old success actions.
         )
       ),
       switchMap((nextAction) => {
-        return this.aiDesignationsService.orchestrateCreateAiDesignations({
+        return this.aiDesignationsService.createAiDesignations({
           estimateId: nextAction.createRequest.estimateId,
           designations: nextAction.createRequest.designations,
-        })
+          listId: nextAction.contentListSuccess.list.id
+        }).pipe(
+          map(() => {
+            return AiDesignationsActions.createAiDesignationsSuccess({drawingId: nextAction.createRequest.drawingId});
+          }),
+        )
       })
   ));
 
