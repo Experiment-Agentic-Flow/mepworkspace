@@ -149,16 +149,46 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('restoreQuantity', () => {
-    it('should dispatch restoreQuantity action', () => {
+  describe('resetProperty', () => {
+    it('should dispatch resetProperty action with cellData', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const restoreRequest = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+      const cellData = { 
+        column: { name: 'count' }, 
+        data: { 
+          id: '1', 
+          count: { 
+            value: '10', 
+            originalValue: '5',
+            isManuallyEdited: true
+          } 
+        } 
+      };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.restoreQuantity(restoreRequest);
+      subject.resetProperty(cellData);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.restoreQuantity({ restoreRequest }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetProperty({ cellData }));
+    });
+  });
+
+  describe('updateResetChangeset', () => {
+    it('should dispatch updateResetChangeset action with updateResetRequest', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const updateResetRequest: ChangeSetUpdateRequest = {
+        id: '1',
+        estimateId: 'est1',
+        changeset: {
+          fieldName: 'count',
+          value: null
+        }
+      };
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.updateResetChangeset(updateResetRequest);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.updateResetChangeset({ updateResetRequest }));
     });
   });
 

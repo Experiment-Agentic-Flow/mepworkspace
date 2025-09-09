@@ -124,26 +124,37 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('restoreQuantity', () => {
-    it('should restore quantity', () => {
-      const restoreRequest: any = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+  describe('resetProperty', () => {
+    it('should set the reset property cell data', () => {
+      const cellData = { 
+        column: { name: 'count' }, 
+        data: { 
+          id: '1', 
+          count: { 
+            value: '10', 
+            originalValue: '5',
+            isManuallyEdited: true
+          } 
+        } 
+      };
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.resetProperty({ cellData: restoreRequest })
+        quantityTakeoffManagerAction.resetProperty({ cellData })
       );
 
-      expect(result.isQuantityRestored).toBeUndefined();
+      expect(result.resetPropertyCellData).toEqual(cellData);
+      expect(result.isPropertyResetted).toBeUndefined();
     });
   });
 
-  describe('restoreQuantitySuccess', () => {
-    it('should restore quantity success', () => {
+  describe('resetPropertyStatus', () => {
+    it('should update property reset status', () => {
       const restoreStatus = true;
       const result = quantityTakeoffManagerReducer(
         state,
         quantityTakeoffManagerAction.resetPropertyStatus({ resetStatus: restoreStatus })
       );
-      expect(result.isQuantityRestored).toBe(restoreStatus);
+      expect(result.isPropertyResetted).toBe(restoreStatus);
     });
   });
 
