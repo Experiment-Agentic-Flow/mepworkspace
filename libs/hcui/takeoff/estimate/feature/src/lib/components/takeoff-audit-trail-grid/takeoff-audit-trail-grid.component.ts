@@ -61,7 +61,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { catchError, delay, filter, map, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
@@ -182,15 +182,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
 
     this.hcuiWbsApi.createNodeSuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        const lastCreatedNode = this.hcuiWbsApi.lastCreatedNode();
-        if (lastCreatedNode) {
-          setTimeout(() => {
-            this.updateWbsFilterDataSource(lastCreatedNode.treeId);
-          }, 500);
-        }
-      });
+      .pipe(
+        takeUntilDestroyed(),
+        delay(500),
+        map(() => this.hcuiWbsApi.lastCreatedNode()),
+        filter((lastCreatedNode) => !!lastCreatedNode),
+        tap((lastCreatedNode) => {
+          this.updateWbsFilterDataSource(lastCreatedNode.treeId);
+        })
+      )
+      .subscribe();
 
     this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
       // Refresh the audit trail when an estimate item is updated
