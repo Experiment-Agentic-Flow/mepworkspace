@@ -68,16 +68,16 @@ export const deleteMepGridViewFailure = createAction(
 
 export const setSelectedView = createAction('[MepGridViews] Set Selected View', props<{ view: View }>());
 
-export const checkIsApplicationSettingsGroupExists = createAction(
-  '[MepGridViews] Check Is Application Settings Group Exists'
+export const checkAppSettingsGroupExists = createAction(
+  '[MepGridViews] Check Application Settings Group Exists'
 );
 
-export const checkIsApplicationSettingsGroupExistsSuccess = createAction(
-  '[MepGridViews] Check Is Application Settings Group Exists Success',
+export const applicationSettingsGroupCheckSuccess = createAction(
+  '[MepGridViews] Application Settings Group Check Success',
   props<{ isExists: boolean }>()
 );
-export const checkIsApplicationSettingsGroupExistsFailure = createAction(
-  '[MepGridViews] Check Is Application Settings Group Exists Failure',
+export const applicationSettingsGroupCheckFailure = createAction(
+  '[MepGridViews] Application Settings Group Check Failure',
   props<{ error: any }>()
 );
 

@@ -56,13 +56,13 @@ describe('mepGridViewsReducer', () => {
   });
 
   it('should check if application settings group exists', () => {
-    const action = MepGridViewsActions.checkIsApplicationSettingsGroupExists();
+    const action = MepGridViewsActions.checkAppSettingsGroupExists();
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.isApplicationSettingsGroupExists).toBe(undefined);
   });
 
-  describe('checkIsApplicationSettingsGroupExistsSuccess action', () => {
+  describe('applicationSettingsGroupCheckSuccess action', () => {
     it('should update isApplicationSettingsGroupExists when exists is true', () => {
       // Arrange
       const initialState: ViewsState = {
@@ -71,7 +71,7 @@ describe('mepGridViewsReducer', () => {
         isApplicationSettingsGroupExists: undefined,
       };
 
-      const action = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: true });
+      const action = MepGridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: true });
 
       // Act
       const resultState = mepGridViewsReducer(initialState, action);
@@ -93,7 +93,7 @@ describe('mepGridViewsReducer', () => {
         isApplicationSettingsGroupExists: undefined,
       };
 
-      const action = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: false });
+      const action = MepGridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: false });
 
       // Act
       const resultState = mepGridViewsReducer(initialState, action);

@@ -62,7 +62,7 @@ export class MepGridViewsFacade {
   }
 
   checkApplicationSettingsGroupExists() {
-    this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists());
+    this.store.dispatch(MepGridViewsActions.checkAppSettingsGroupExists());
   }
 
   setIsGridUpdated(isUpdated: boolean){

@@ -149,16 +149,16 @@ export class MepGridViewsEffects {
     )
   );
 
-  checkIsApplicationSettingsGroupExists$ = createEffect(() =>
+  checkAppSettingsGroupExists$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MepGridViewsActions.checkIsApplicationSettingsGroupExists),
+      ofType(MepGridViewsActions.checkAppSettingsGroupExists),
       switchMap((action) => {
         return this.applicationSettingsGroupService.isApplicationSettingsGroupExists(this.viewSettingsGroupKey).pipe(
-          switchMap((data) => {
-            return of(MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: data }));
+          switchMap((result) => {
+            return of(MepGridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: result }));
           }),
           catchError((error) => {
-            return of(MepGridViewsActions.checkIsApplicationSettingsGroupExistsFailure({ error }));
+            return of(MepGridViewsActions.applicationSettingsGroupCheckFailure({ error }));
           })
         );
       })
