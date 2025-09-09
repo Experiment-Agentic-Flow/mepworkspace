@@ -300,4 +300,80 @@ describe('QuantityTakeoffManagerFacade', () => {
       );
     });
   });
+
+  describe('createTakeoffItem', () => {
+  describe('createTakeoffItem', () => {
+    it('should dispatch addTakeoffEntry action with provided data', () => {
+      // Arrange
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const manualTakeoffEntries = [
+        {
+          id: 'mock-guid-123',
+          itemDescription: 'Test Item',
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 2 },
+          estimateId: 'mock-estimate-id'
+        },
+        {
+          id: 'mock-guid-456',
+          itemDescription: 'Test Item (1)',
+          parentId: 'mock-guid-123',
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 2 },
+          estimateId: 'mock-estimate-id'
+        }
+      ];
+
+      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
+
+      // Act
+      facade.addTakeoffEntry(manualTakeoffEntries);
+
+      // Assert
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries })
+      );
+    });
+  });
+  
+  describe('createTakeoffItemResponse$', () => {
+    it('should emit true when addTakeoffEntrySuccess action is dispatched', (done) => {
+      // Arrange
+      facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      const action = QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ 
+        result: true
+      });
+      
+      // Act & Assert
+      facade.addTakeoffEntryResponse$.subscribe(response => {
+        expect(response).toEqual({ isSuccess: true });
+        done();
+      });
+      
+      // Dispatch the action
+      actions$.next(action);
+    });
+
+    it('should emit false when addTakeoffEntryFailure action is dispatched', (done) => {
+      // Arrange
+      facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      const action = QuantityTakeoffManagerAction.addTakeoffEntryFailure({ 
+        error: new Error('Failed to create takeoff item') 
+      });
+      
+      // Act & Assert
+      facade.addTakeoffEntryResponse$.subscribe(response => {
+        expect(response).toEqual({ isSuccess: false });
+        done();
+      });
+      
+      // Dispatch the action
+      actions$.next(action);
+    });
+    
+  });
+});
 });
