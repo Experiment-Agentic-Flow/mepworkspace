@@ -5,6 +5,7 @@ import {
   ContentListFacade,
   ContentListItemFacade,
   ContextFacade,
+  ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -103,7 +104,7 @@ describe('ContentListTreeComponent', () => {
         {
           provide: ContextFacade,
           useFactory: () => contextFacade,
-        },
+        }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -112,6 +113,7 @@ describe('ContentListTreeComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(ContentListTreeComponent);
     component = fixture.componentInstance;
+    component.scope = 'TestScope';
     fixture.detectChanges();
   }
 
@@ -280,6 +282,7 @@ describe('ContentListTreeComponent', () => {
           it('should show / hide the import items button based on the import items configuration option', () => {
             fixture = TestBed.createComponent(ContentListTreeComponent);
             component = fixture.componentInstance;
+            component.scope = 'TestScope';
             fixture.componentRef.setInput('isImportEnabled', testCase.isImportEnabled);
             fixture.detectChanges();
 
@@ -600,6 +603,17 @@ describe('ContentListTreeComponent', () => {
           expect(addButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
         });
       });
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should set scope for scopeService', () => {
+      const scopeService = TestBed.inject(ScopeService);
+      jest.spyOn(scopeService, 'setScope');
+
+      initComponent();
+
+      expect(scopeService.setScope).toHaveBeenCalledWith('TestScope');
     });
   });
 

@@ -9,6 +9,7 @@ using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using System.Runtime.CompilerServices;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -183,6 +184,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _takeoffCustomItemSliderPage.EnterQuantity(quantity);
       _takeoffCustomItemSliderPage.ClickCommitButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void UpdateEstimateItem(EstimateLineItemData editEstimateItemData)
