@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
+  createEditingOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -180,6 +181,7 @@ export class TakeoffItemGridConfig {
     if (!propertyInfo || propertyInfo.propertyType === undefined) {
       return '';
     }
+
     const unitSymbol = getUnitForPropertyType(
       propertyInfo.propertyType,
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale

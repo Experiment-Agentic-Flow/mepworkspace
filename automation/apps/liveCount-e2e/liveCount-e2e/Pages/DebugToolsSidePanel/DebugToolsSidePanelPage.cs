@@ -1,3 +1,5 @@
+using DocumentFormat.OpenXml.Office.CoverPageProps;
+using DocumentFormat.OpenXml.Wordprocessing;
 using MEP.automation.core;
 using OpenQA.Selenium;
 using TechTalk.SpecFlow;
@@ -17,9 +19,11 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     private By _byCanvasDisabledAlert = By.CssSelector("[class=\"canvas-alert-text\"]");
     private By _byDebugToolsButton = By.CssSelector("button[data-test-id='canvasDebugTool']");
     private By _byDisableTakeoffEditingButton = By.XPath("//button[.='disableTakeoffEditing']");
+    private By _byDrawNewlinkedButton = By.CssSelector("div#toggle-draw-new-annotation > button:nth-child(1)");
     private By _byEnableTakeoffEditingButton = By.XPath("//button[.='enableTakeoffEditing']");
     private By _byFilterAnnotationsByIdButton = By.XPath("//button[.='filterAnnotationsByTakeoffIds']");
     private By _byLinkExistingTakeoffAnnotationButton = By.ClassName("theme-button-primary");
+    private By _bySelecExistingButton = By.CssSelector("div#toggle-draw-new-annotation > button:nth-child(2)");
     private By _bySelectTakeoffButton = By.XPath("//button[.='selectTakeoffs']");
     private By _byTakeoffDescriptionTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'description:')]//input");
     private By _byTakeoffIdTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'takeoffId:')]//input");
@@ -40,11 +44,15 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickDisableTakeoffEditingButton() => ActionsHelper.Click(_byDisableTakeoffEditingButton);
 
+    public void ClickDrawNewButton() => ActionsHelper.Click(_byDrawNewlinkedButton);
+
     public void ClickEnableTakeoffEditingButton() => ActionsHelper.Click(_byEnableTakeoffEditingButton);
 
     public void ClickFilterAnnotationsByIdButton() => ActionsHelper.Click(_byFilterAnnotationsByIdButton);
 
     public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 0);
+
+    public void ClickSelectExistingButton() => ActionsHelper.Click(_bySelecExistingButton);
 
     public void ClickSelectTakeoffButton() => ActionsHelper.Click(_bySelectTakeoffButton);
 
