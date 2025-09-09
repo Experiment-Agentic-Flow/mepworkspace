@@ -57,6 +57,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     },
     titleClass: '',
     contentClass: '',
+    enableBodyScroll: false,
   };
 
   constructor(
