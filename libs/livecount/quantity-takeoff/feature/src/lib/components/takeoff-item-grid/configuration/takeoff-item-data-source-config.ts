@@ -74,7 +74,7 @@ export class TakeoffItemDataSourceConfig {
         this.updateOPFSAfterReset(this.lastResetCellData);
         this.lastResetCellData = null; //clear after use
       } else {
-        console.error('Failed to reset the data for field:', this.lastResetCellData.column.name);
+        console.error('Failed to reset the data for field');
         return;
       }
     });
@@ -541,14 +541,8 @@ export class TakeoffItemDataSourceConfig {
    * @param propertyName The name of the property
    * @returns True if the property is quantitative, false otherwise
    */
-  isQuantitativeProperty(propertyDetail: PropertyDetail, propertyName: string): boolean {
-    // If property detail is not available, check by name
-    if (!propertyDetail) {
-      return propertyName === 'count';
-    }
-
+  isQuantitativeProperty(propertyType: PropertyType, propertyName: string): boolean {
     // Check the property type
-    const propertyType = propertyDetail.propertyType;
     return (
       propertyType === PropertyType.LengthMeasure ||
       propertyType === PropertyType.AreaMeasure ||
@@ -570,7 +564,7 @@ export class TakeoffItemDataSourceConfig {
     prevValue: number | string
   ): Promise<void> {
     const propertyType = this.getPropertyTypeForItemProperty(parentItem, prop);
-    const isQuantitative = this.isQuantitativeProperty(parentItem[prop], prop);
+    const isQuantitative = this.isQuantitativeProperty(propertyType, prop);
 
     // Branch 1: Property does not exist
     if (!parentItem[prop]) {
@@ -610,12 +604,12 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
-    parentItem[prop].originalValue = parentItem[prop].value;
     let newParentValue: string | null | undefined = await this.getDescriptivePropertyAggregatedValue(parentItem, prop);
     if (newParentValue === undefined) {
       // No change needed if undefined
       return;
     }
+    parentItem[prop].originalValue = parentItem[prop].value;
     // Ensure the value is a string, defaulting to empty if newParentValue is null/undefined
     parentItem[prop].value = newParentValue ?? '';
   }
@@ -720,7 +714,7 @@ export class TakeoffItemDataSourceConfig {
   private handleResetProperty(cellData: any): void {
     const takeoffEntry = cellData.takeoffData;
 
-    const resetChangesetRequest = {
+    const resetChangesetRequest: ChangeSetUpdateRequest = {
       id: takeoffEntry.id,
       estimateId: this.selectedEstimateId,
       parentId: takeoffEntry.parentId ?? null,
@@ -756,7 +750,7 @@ export class TakeoffItemDataSourceConfig {
 
   private async resetPropertyValueForTakeoff(takeoffEntry, fieldName) {
     const propertyDetail: PropertyDetail = { ...takeoffEntry[fieldName] };
-    const isQuantitative = this.isQuantitativeProperty(propertyDetail, fieldName);
+    const isQuantitative = this.isQuantitativeProperty(propertyDetail.propertyType, fieldName);
 
     if (isQuantitative) {
       const originalValue = propertyDetail.originalValue;

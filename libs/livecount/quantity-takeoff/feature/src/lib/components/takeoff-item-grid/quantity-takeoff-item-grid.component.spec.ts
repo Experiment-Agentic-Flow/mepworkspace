@@ -88,7 +88,7 @@ describe(TakeoffItemGridComponent.name, () => {
       quantityTakeoffIdsForDeletion$: new Subject<string[]>(),
       isTakeoffManagerLoaded$: new Subject<boolean>(),
       isGridEdited$: new Subject<boolean>(),
-      isQuantityRestored$: new Subject<boolean>(),
+      isPropertyResetted$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
       publishTakeoffDataResponse$: new Subject<{
         isSuccess: boolean;
@@ -96,6 +96,7 @@ describe(TakeoffItemGridComponent.name, () => {
       addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
+      getResetPropertyCellData$: new Subject<{ fieldname: string; data: any } | null>(),
       setGridEdited: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
@@ -163,7 +164,6 @@ describe(TakeoffItemGridComponent.name, () => {
       updateMepGridView: jest.fn(),
       getAllMepGridViews: jest.fn(),
       isApplicationSettingsGroupExists$: new Subject<boolean>(),
-
     };
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
     changeDetectorRef = { detectChanges: jest.fn() };
@@ -2115,17 +2115,50 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
         });
 
-        it('should reload the dataSource when the quantity is restored', () => {
-          (quantityTakeoffManagerFacade.isQuantityRestored$ as Subject<boolean>).next(true);
+        it('should begin loader on the property reset click', () => {
+          const beginLoadingSpy = jest.fn();
+          (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+            beginCustomLoading: beginLoadingSpy,
+          } as any);
+          (quantityTakeoffManagerFacade.getResetPropertyCellData$ as Subject<boolean>).next({
+            fieldname: 'count',
+            data: { count: '1' },
+          } as any);
 
-          expect((component.mepGrid.dxGrid.dataSource as DataSource).reload).toHaveBeenCalled();
+          expect(beginLoadingSpy).toHaveBeenCalled();
+          expect(component.loaderEnabled).toBeTruthy();
         });
 
-        it('should not reload the dataSource when the quantity is not restored', () => {
-          (quantityTakeoffManagerFacade.isQuantityRestored$ as Subject<boolean>).next(undefined);
+        it('should end loader and reload the grid when the property is resetted', fakeAsync(() => {
+          const endLoadingSpy = jest.fn();
+         component.mepGrid = {
+            dxGrid: {
+              instance: {
+                refresh: jest.fn(),
+                instance: jest.fn().mockReturnValue({
+                  endCustomLoading: endLoadingSpy,
+                } as any),
+              },
+            },
+          } as any;
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+          (quantityTakeoffManagerFacade.isPropertyResetted$ as Subject<boolean>).next(true);
+
+          tick(100);
+          expect(endLoadingSpy).toHaveBeenCalled();
+          expect(dataSource.reload).toHaveBeenCalledTimes(1);
+          expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+        }));
+
+        it('should not reload the dataSource when the property is not resetted', fakeAsync(() => {
+          (quantityTakeoffManagerFacade.isPropertyResetted$ as Subject<boolean>).next(undefined);
+          tick(100);
 
           expect((component.mepGrid.dxGrid.dataSource as DataSource).reload).not.toHaveBeenCalled();
-        });
+        }));
 
         it('should end custom loading when takeoff manager is loaded', () => {
           const endLoadingSpy = jest.fn();
