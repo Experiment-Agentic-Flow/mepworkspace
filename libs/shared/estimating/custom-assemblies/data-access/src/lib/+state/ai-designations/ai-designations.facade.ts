@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -58,5 +59,9 @@ export class AiDesignationsFacade {
     };
 
     this.store.dispatch(stopSignalRHub(hub));
+  }
+
+  createAiDesignations(estimateId: string, designations: any[], contentList: ContentList, listCategories: string) {
+    this.store.dispatch(AiDesignationsActions.createAiDesignations({ estimateId, designations, contentList, listCategories }));
   }
 }

@@ -7,4 +7,5 @@ export abstract class ContentListManagementApi {
   abstract selectedList$: Observable<ContentList>;
   abstract lists$: Observable<ContentList[]>;
   abstract showOrderedContent(): void;
+  abstract listAdded(categories: string[], list: ContentList): void;
 }

@@ -26,4 +26,8 @@ export class ContentListManagementApiService implements ContentListManagementApi
   public showOrderedContent(): void {
       this.contextFacade.showOrderedContent();
   }
+
+  public listAdded(categories: string[], list: ContentList): void {
+    this.contentListFacade.listAdded(categories, list);
+  }
 }
