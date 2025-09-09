@@ -1,8 +1,6 @@
 import {
   ViewState,
   ModalAdapter,
-  SnackbarEntryMessageType,
-  SnackbarEntryActionType,
   CommandState,
   ViewInfoKeys,
   BaseModalData,

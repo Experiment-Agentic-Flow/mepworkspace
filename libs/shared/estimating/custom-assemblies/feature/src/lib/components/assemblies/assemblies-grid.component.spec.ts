@@ -72,7 +72,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.assembliesLoaded$ = of(false);
     assembliesFacade.isSpinnerVisible$ = of(false);
     assembliesFacade.assemblyMovedSuccess$ = EMPTY;
-    assembliesFacade.selectedDesignationUsageCount$ = of(0);
+    assembliesFacade.selectedDesignationInUse$ = of(false);
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -555,26 +555,26 @@ describe('AssembliesGridComponent', () => {
         {
           tooltip: 'assemblies.assembliesGrid.deleteButtonTooltip',
           assemblyCategory: AssemblyCategory.Assembly,
-          usageCount: -1,
+          designationInUse: false,
         },
         {
           tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonTooltip',
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: -1,
+          designationInUse: false,
         },
         {
           tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip',
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: 1,
+          designationInUse: true,
         },
       ].forEach((testCase) => {
-        it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, () => {
+        it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and designationInUse is ${testCase.designationInUse}`, () => {
           const translateService = TestBed.inject(TranslocoService);
           const translateSpy = jest.spyOn(translateService, 'translate');
 
           const assembly = { id: '1' } as Assembly;
           assembliesFacade.selectedAssembly$ = of(assembly);
-          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+          assembliesFacade.selectedDesignationInUse$ = of(testCase.designationInUse);
 
           initializeComponent();
           component.assemblyCategory = testCase.assemblyCategory;
@@ -606,7 +606,7 @@ describe('AssembliesGridComponent', () => {
           const translateSpy = jest.spyOn(translateService, 'translate');
 
           assembliesFacade.selectedAssembly$ = of(null);
-          assembliesFacade.selectedDesignationUsageCount$ = of(-1);
+          assembliesFacade.selectedDesignationInUse$ = of(false);
 
           initializeComponent();
           component.assemblyCategory = testCase.assemblyCategory;
@@ -624,24 +624,24 @@ describe('AssembliesGridComponent', () => {
       [
         {
           assemblyCategory: AssemblyCategory.Assembly,
-          usageCount: -1,
+          designationInUse: false,
           disabled: false,
         },
         {
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: -1,
+          designationInUse: false,
           disabled: false,
         },
         {
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: 1,
+          designationInUse: true,
           disabled: true,
         },
       ].forEach((testCase) => {
-        it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, (done) => {
+        it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and designationInUse is ${testCase.designationInUse}`, (done) => {
           const assembly = { id: '1' } as Assembly;
           assembliesFacade.selectedAssembly$ = of(assembly);
-          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+          assembliesFacade.selectedDesignationInUse$ = of(testCase.designationInUse);
 
           initializeComponent();
           component.assemblyCategory = testCase.assemblyCategory;

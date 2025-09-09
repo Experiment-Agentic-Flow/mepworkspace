@@ -37,7 +37,7 @@ export interface AssembliesState {
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
-  selectedDesignationUsageCount: number;
+  selectedDesignationInUse: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -63,7 +63,7 @@ export const initialState: AssembliesState = {
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
-  selectedDesignationUsageCount: undefined,
+  selectedDesignationInUse: undefined,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -241,7 +241,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
-    selectedDesignationUsageCount: action.assembly ? state.selectedDesignationUsageCount : undefined,
+    selectedDesignationInUse: action.assembly ? state.selectedDesignationInUse : undefined,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);
@@ -469,9 +469,9 @@ const assembliesReducer = createReducer(
     ...state,
     showOrderedContent: true,
   })),
-  on(AssembliesActions.getDesignationUsageCountSuccess, (state, action) => ({
+  on(AssembliesActions.isDesignationInUseSuccess, (state, action) => ({
     ...state,
-    selectedDesignationUsageCount: action.usageCount,
+    selectedDesignationInUse: action.inUse,
   }))
 );
 
