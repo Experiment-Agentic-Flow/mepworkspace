@@ -1263,6 +1263,41 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
+    // This test scenario is for the combination of AddToRun + MultiPageRun operations
+    it('should dispatch addToRun when there the ActionType is createGroup', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const actionType = ActionType.createGroup;
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation }),
+        })
+      );
+    });
+
     it('should dispatch addPoint when there the ActionType is addPoint', () => {
       const updateTakeoffInformation = {
         estimateId: 'estimateId',

@@ -89,6 +89,7 @@
   },
   "styleSelector": {
     "manageStyles": "Manage Styles",
-    "filterStyles": "Filter styles"
+    "filterStyles": "Filter styles",
+    "noItemsFound": "No items found"
   }
 }
