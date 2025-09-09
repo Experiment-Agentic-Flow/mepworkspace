@@ -8,6 +8,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 
 @Injectable({
   providedIn: 'root',
@@ -37,8 +38,8 @@ export class TypicalsService {
     );
   }
 
-  editTypical(typicalData: TypicalDefinition): Observable<any> {
-    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
+  editTypical(editTypicalRequest: EditTypicalRequest): Observable<any> {
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', editTypicalRequest);
   }
 
   addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] }): Observable<any> {

@@ -1,6 +1,7 @@
 export * from './lib/shared-estimates-feature.module';
 export * from './lib/components/estimate/estimate.component';
 export * from './lib/components/create/create-estimate.component';
+export * from './lib/components/estimate/modal-adapter-ids';
 export * from './lib/components/estimate/view/transition';
 export * from './lib/components/estimate/view/UpdatableGrid';
 export * from './lib/components/estimate/view/formulaengine-manager';

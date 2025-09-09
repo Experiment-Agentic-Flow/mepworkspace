@@ -2,32 +2,33 @@ import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ContentListManagerService } from '../services/content-list-manager.service';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 import { AssembliesFacade } from '../+state/assemblies.facade';
-import { AiDesignationsFacade } from '../+state/ai-designations/ai-designations.facade';
+import { AiDesignationsFacade, AssembliesService, ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;
   let contentListManagerService: ContentListManagerService;
+  let assembliesService: AssembliesService;
   let assembliesFacade: AssembliesFacade;
   let aiDesignationsFacade: AiDesignationsFacade;
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
+    assembliesService = MockService(AssembliesService);
     assembliesFacade = MockService(AssembliesFacade);
 
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       onShowHideAISChedulesPreviewPanelClicked: jest.fn(),
     });
 
-
     TestBed.configureTestingModule({
       providers: [
         CustomAssembliesApiService,
         { provide: DiscoverySearchService, useValue: discoverySearchService },
         { provide: ContentListManagerService, useValue: contentListManagerService },
+        { provide: AssembliesService, useValue: assembliesService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
       ],
@@ -49,6 +50,7 @@ describe('CustomAssembliesApiService', () => {
       expect(discoverySearchService.getMultipleItemsDetails).toHaveBeenCalledWith(itemIds);
     });
   });
+
   describe('getContentListItemsDetails', () => {
     it('should call getItem from ContentListManagerService', () => {
       let item = {
@@ -106,11 +108,11 @@ describe('CustomAssembliesApiService', () => {
     });
   });
 
-   describe('onShowHideAISChedulesPreviewPanelClicked', () => {
-      it('should call onShowHideAISChedulesPreviewPanelClicked from AssembliesFacade', () => {
-        const subject = TestBed.inject(CustomAssembliesApiService);
-        subject.onShowHideAISChedulesPreviewPanelClicked();
-        expect(aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
-      });
+  describe('onShowHideAISChedulesPreviewPanelClicked', () => {
+    it('should call onShowHideAISChedulesPreviewPanelClicked from AssembliesFacade', () => {
+      const subject = TestBed.inject(CustomAssembliesApiService);
+      subject.onShowHideAISChedulesPreviewPanelClicked();
+      expect(aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
     });
+  });
 });
