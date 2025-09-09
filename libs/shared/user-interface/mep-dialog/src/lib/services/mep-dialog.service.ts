@@ -33,7 +33,10 @@ export class MepDialogService {
     return this.showDialog(mepDialogOptions);
   }
 
-  deleteConfirmation() {
+  deleteConfirmation(options?: MEPDialogOptions) {
+    if (options) {
+      return this.showDialog(options);
+    }
     const mepDialogOptions = this.translateDialogOptions(defaultDeleteConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }

@@ -86,6 +86,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public prodUnitHourText: string;
   public prodUnitUnitText: string;
 
+  public calculateTotalsPageOnBatchEnd = false;
+  public batchLevel = 0;
+
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
   // Subject is derived from Observable, so why convert it to latter?
   public trackableChangeHappened$ = this.trackableChangeHappenedSubject.asObservable();
@@ -277,6 +280,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
+    this.batchLevel++;
+    this.calculateTotalsPageOnBatchEnd = false;
+
     if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
       this.undoRedoStack.startBlock(this.uiContext, type, method);
 
@@ -323,6 +329,13 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
           break;
         }
       }
+    }
+
+    this.batchLevel--;
+
+    if (this.calculateTotalsPageOnBatchEnd && this.batchLevel === 0) {
+      this.calculateTotalsPageOnBatchEnd = false;
+      this.calculateTotalsPage();
     }
   }
 
@@ -554,8 +567,12 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       }
     }
 
-    if (calculateTotalsPage) 
+    if (calculateTotalsPage)  {
+      if (this.batchLevel)
+        this.calculateTotalsPageOnBatchEnd = true;
+      else
         this.calculateTotalsPage();
+    }
 
     return true;
   }
@@ -621,8 +638,11 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       }
     }
 
-    if (calculateTotalsPage) {
-      this.calculateTotalsPage();
+    if (calculateTotalsPage)  {
+      if (this.batchLevel)
+        this.calculateTotalsPageOnBatchEnd = true;
+      else
+        this.calculateTotalsPage();
     }
 
     return true;

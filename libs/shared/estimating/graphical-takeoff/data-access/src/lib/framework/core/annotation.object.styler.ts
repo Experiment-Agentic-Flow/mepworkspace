@@ -99,6 +99,10 @@ export class AnnotationObjectStyler {
       } else {
         objectStyles.fill = null;
       }
+    } else if (obj.groupType === MiscFabricGroupType.selectionRectangle) {
+        objectStyles.fill = StyleConstants.SELECTION_RECTANGLE_STYLE.fill;
+        objectStyles.stroke = StyleConstants.SELECTION_RECTANGLE_STYLE.stroke;
+        objectStyles.strokeDashArray = StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray;
     } else if (
       (obj.type === AnnotationType.circle && obj.groupType !== AnnotationGroupType.arrow) ||
       obj.type === AnnotationType.rectangularWorkspace ||

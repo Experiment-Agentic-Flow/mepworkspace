@@ -56,6 +56,12 @@
           </label>
         </div>
 
+        @if (!isEditModeEnabled) {
+          <div class="form-group">
+            <label class="theme-input-label">{{ t('listLocation') }}</label>
+            <p>{{ getListLocation() }}</p>
+          </div>
+        }
         <div class="form-group theme-checkbox-input" *ngIf="!isEditModeEnabled">
           <input
             #addTopLevelList
@@ -65,11 +71,15 @@
             type="checkbox"
             (change)="onAddTopLevelListChange()"
           />
-          <label class="theme-checkbox-label" data-test-label="addTopLevelList" (click)="onAddTopLevelListLabelClicked()">
+          <label
+            class="theme-checkbox-label"
+            data-test-label="addTopLevelList"
+            (click)="onAddTopLevelListLabelClicked()"
+          >
             {{ t('addTopLevelListLabel') }}
           </label>
           <dx-tooltip
-           *ngIf="selectedList?.isSeeded"
+            *ngIf="selectedList?.isSeeded"
             [target]="addTopLevelList"
             position="top"
             showEvent="dxhoverstart"
