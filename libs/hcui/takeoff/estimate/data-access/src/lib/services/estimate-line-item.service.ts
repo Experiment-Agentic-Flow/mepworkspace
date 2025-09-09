@@ -183,12 +183,14 @@ export class EstimateLineItemService {
     );
   }
 
-  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[], estimateId: string): Observable<EstimateLineItem[]> {
     let params = new HttpParams();
 
     annotationGroupIds.forEach((id: string) => {
       params = params.append('AnnotationGroupIds', id);
     });
+
+    params = params.append('EstimateId', estimateId);
 
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/annotationGroupIds`,

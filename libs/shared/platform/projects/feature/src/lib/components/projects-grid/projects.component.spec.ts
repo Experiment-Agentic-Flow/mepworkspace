@@ -73,9 +73,9 @@ describe('ProjectsComponent', () => {
   ];
 
   @Directive({
-  selector: '[mepSpinner]',
-  standalone: false
-})
+    selector: '[mepSpinner]',
+    standalone: false,
+  })
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
@@ -104,8 +104,8 @@ describe('ProjectsComponent', () => {
         wordWrapEnabled: false,
         hoverStateEnabled: false,
         sorting: {
-          mode: ''
-        }
+          mode: '',
+        },
       };
     },
   };
@@ -161,8 +161,8 @@ describe('ProjectsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [
         ProjectsComponent,
@@ -323,7 +323,7 @@ describe('ProjectsComponent', () => {
           pageIndex: 0,
           pageSize: 25,
         },
-        columns: []
+        columns: [],
       };
 
       fixture.detectChanges();
@@ -410,17 +410,26 @@ describe('ProjectsComponent', () => {
   });
 
   describe('deleteProject', () => {
-    it('should call deleteConfirmation', async () => {
+    it('should call deleteConfirmation with expected dialog options', async () => {
       const dialogService = TestBed.inject(MepDialogService);
-      const deleteSpy = jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({
-        afterClosed$: of(false),
-      });
+      const dialogSpy = jest
+        .spyOn(dialogService, 'deleteConfirmation')
+        .mockReturnValue({ afterClosed$: of(false) } as any);
 
       component.deleteProject({ id: 'test' } as ProjectModel);
 
       await fixture.whenStable();
 
-      expect(deleteSpy).toHaveBeenCalled();
+      expect(dialogSpy).toHaveBeenCalled();
+      const dialogOptions = (dialogSpy as jest.Mock).mock.calls[0][0];
+
+      expect(dialogOptions.title).toEqual('projects.deleteProjectsConfirmationTitle');
+      expect(dialogOptions.message).toEqual('projects.deleteProjectsConfirmationMessage');
+      expect(dialogOptions.primaryButtonText).toEqual('projects.deleteProjectsConfirmationButton');
+      expect(dialogOptions.secondaryButtonText).toEqual('projects.deleteProjectsCancelButton');
+      expect(dialogOptions.dialogWidth).toEqual('380px');
+      expect(dialogOptions.useInnerHTML).toEqual(true);
+      expect(dialogOptions.wrapperClass).toEqual('delete-projects-dialog');
     });
 
     it('should call deleteProject on the facade passing the project id if confirmation is true and set isDataLoaded to false and projectIdDeleting to the project id', async () => {
@@ -463,15 +472,16 @@ describe('ProjectsComponent', () => {
 
       component.selectedProject = {
         description: '',
-        endDate: '', licenseId: '',
+        endDate: '',
+        licenseId: '',
         name: '',
         startDate: '',
         id: 'testId',
         address: {
           geometry: '',
           text: 'addressId',
-        }
-      }
+        },
+      };
 
       component.addressUuid = '1';
       component.isDataLoaded = component.isProjectAddressVisible = true;
@@ -669,7 +679,7 @@ describe('ProjectsComponent', () => {
 
     it('should call setLoadingDone() if there are no projects', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      jest.spyOn(projectsFacade, 'allUserProjects$','get').mockReturnValue(of([]));
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of([]));
       jest.spyOn(component, 'clearSelectedItem');
       const setSpy = jest.spyOn(component, 'setLoadingDone');
 
@@ -700,7 +710,7 @@ describe('ProjectsComponent', () => {
 
     it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      jest.spyOn(projectsFacade, 'allUserProjects$','get').mockReturnValue(of([]));
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of([]));
       const clearSpy = jest.spyOn(component, 'clearSelectedItem').mockReturnValue();
       component.hasProjects = false;
 
@@ -713,7 +723,7 @@ describe('ProjectsComponent', () => {
 
     it('should not set hasProjects to true if projects is null', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      jest.spyOn(projectsFacade, 'allUserProjects$','get').mockReturnValue(of(null));
+      jest.spyOn(projectsFacade, 'allUserProjects$', 'get').mockReturnValue(of(null));
       component.hasProjects = false;
 
       fixture.detectChanges();
@@ -772,7 +782,7 @@ describe('ProjectsComponent', () => {
         },
       };
       const gridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-      component.selectedProject = { id: 'test' } as ProjectModel
+      component.selectedProject = { id: 'test' } as ProjectModel;
       component.toolbarItemDisabled$.next(false);
 
       component.clearSelectedItem();

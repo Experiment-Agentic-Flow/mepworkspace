@@ -22,6 +22,8 @@
         <mep-selection-rectangle-buttons
           (onSubmit)="onSelectionRectangleSubmit($event)"
           [drawingPngPath]="selectedDrawing()?.pngPath"
+          [getAiSchedulesSuccess]="getAiSchedulesSuccess"
+          [aiScheduleTitle]="aiScheduleTitle"
         ></mep-selection-rectangle-buttons>
         <mep-canvas
           *ngIf="selectedDrawing()"

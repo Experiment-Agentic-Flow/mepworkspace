@@ -882,7 +882,7 @@ describe('EstimateLineItemService', () => {
 
       // Assert - respond with error to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);      
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
       request.flush({ message: 'Network error' }, { status: 500, statusText: 'Server Error' });
 
       // Assert - verify the notification was not triggered
@@ -941,12 +941,13 @@ describe('EstimateLineItemService', () => {
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const annotationGroupIds = ['1', '2'];
+      const estimateId = 'estimate-id-1';
 
-      subject.getItemsByAnnotationGroupIds(annotationGroupIds).subscribe();
+      subject.getItemsByAnnotationGroupIds(annotationGroupIds, estimateId).subscribe();
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const req = httpTestingController.expectOne(
-        `${estimateLineItemURI}/v2/estimatelineitem/records/annotationGroupIds?AnnotationGroupIds=${annotationGroupIds[0]}&AnnotationGroupIds=${annotationGroupIds[1]}`
+        `${estimateLineItemURI}/v2/estimatelineitem/records/annotationGroupIds?AnnotationGroupIds=${annotationGroupIds[0]}&AnnotationGroupIds=${annotationGroupIds[1]}&EstimateId=${estimateId}`
       );
       expect(req.request.method).toEqual('GET');
     });

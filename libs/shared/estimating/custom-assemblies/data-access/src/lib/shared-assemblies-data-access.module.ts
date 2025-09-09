@@ -28,7 +28,7 @@ import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-d
     EffectsModule.forFeature([AssembliesEffects, AssembliesOrchestratorEffects, SignalREffects, AiDesignationsOrchestratorEffects]),
   ],
   providers: [
-    AssembliesService, 
+    AssembliesService,
     AssembliesFacade,
     AiDesignationsFacade,
     ContentListManagerService,
@@ -37,7 +37,7 @@ import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-d
     TopazLibraryConverterService,
     TopazAssemblyItemConverterService,
     WorkbenchAssemblyItemConverterService,
-    AssembliesContentSearchProviders
+    AssembliesContentSearchProviders,
   ],
 })
 export class SharedAssembliesDataAccessModule {}

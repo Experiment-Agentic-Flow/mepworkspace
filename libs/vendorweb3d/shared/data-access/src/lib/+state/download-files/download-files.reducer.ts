@@ -85,13 +85,14 @@ export const downloadFilesReducer = createReducer(
     ...state,
     ...restoredState,
   })),
-  on(downloadFilesActions.addDownloads, (state, { productFiles, screenType }) => ({
+  on(downloadFilesActions.addDownloads, (state, { productFiles, screenType, previousDownloadsListLength }) => ({
     ...state,
     downloadsList: {
       ...state.downloadsList,
       items: uniqBy([...state.downloadsList.items, ...productFiles], 'id'),
       screenType: screenType,
       addedItemsCount: productFiles.length,
+      previousDownloadsListLength: previousDownloadsListLength,
     },
   })),
   on(downloadFilesActions.removeDownload, (state, { productFileId }) => ({

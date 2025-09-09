@@ -139,9 +139,12 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _contentSearchPage.ClickHowOftenCell();
     }
 
-    public void OpenAssemblyInSlider(int index)
+    public void OpenAssemblyInSlider(int index, bool inGraphical = false)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      if (inGraphical)
+      {
+        _contentSearchPage.ClickAuditTrailLink();
+      }
 
       _auditTrailHelper.SelectAnAssemblyToEdit(index);
 

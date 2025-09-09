@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { CLOSEOUT_HUB_HOST_URI_BASE } from "@hcworkspace/hcui/closeout/tokens";
 import { merge, of } from "rxjs";
-import { catchError, filter, map, switchMap } from "rxjs/operators";
+import { catchError, filter, map, mergeMap, switchMap } from "rxjs/operators";
 import { CloseoutQuote } from "../../models";
 import * as CloseoutActions from './closeout-quotes.actions';
 import {
@@ -165,6 +165,22 @@ export class CloseoutQuotesEffects {
     )
   );
 
+  updateQuoteMarkup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteMarkup),
+      switchMap(({ quoteId, markup }) =>
+        this.closeoutQuotesService.updateQuoteMarkup(quoteId, markup).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteMarkupSent({ quoteId, markup })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteMarkupFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -182,7 +198,7 @@ export class CloseoutQuotesEffects {
             quoteTotal: number;
           }>('QuoteCostUpdated')
           .pipe(
-            map((payload) =>
+            map((payload) => 
               CloseoutActions.updateQuoteCostSuccess({
                 quoteId: payload.quoteId,
                 cost: payload.cost,
@@ -210,7 +226,7 @@ export class CloseoutQuotesEffects {
                 costAdjAmount: payload.costAdjAmount,
                 netCost: payload.netCost,
                 quoteTotal: payload.quoteTotal,
-              })
+              }),
             )
           );
 
@@ -221,6 +237,19 @@ export class CloseoutQuotesEffects {
               CloseoutActions.updateQuoteTaxSuccess({
                 quoteId: payload.quoteId,
                 tax: payload.tax,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
+          
+          const onQuoteMarkupUpdated$ = hub
+          .on<{ quoteId: string; markup: number; netCost: number; quoteTotal: number }>('QuoteMarkupUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteMarkupSuccess({
+                quoteId: payload.quoteId,
+                markup: payload.markup,
                 netCost: payload.netCost,
                 quoteTotal: payload.quoteTotal,
               })
@@ -240,6 +269,7 @@ export class CloseoutQuotesEffects {
           onQuoteCostUpdated$,
           onQuoteCostAdjustmentUpdated$,
           onQuoteTaxUpdated$,
+          onQuoteMarkupUpdated$,
           onQuoteUpdateError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );

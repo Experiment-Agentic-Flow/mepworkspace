@@ -30,7 +30,7 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
-import { FindCommandExecuter, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { FindCommandExecuter, ModifyCellsComponent, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   GridOptionsPopupComponent, ContextMenu
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -210,6 +210,7 @@ import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ModalAdapterIds } from './modal-adapter-ids';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -255,6 +256,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   wbsCreateCaller: string;
 
   modalAdapters: ModalAdapter[] = [];
+  modifyCellsModalAdapter: ModalAdapter;
   costLibraries: CostLibraryDto[] = [];
   userAppData: UserAppDataViewModel = new UserAppDataViewModel();
   selectedFields: string[];
@@ -315,6 +317,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("estimateAddItem") estimateAddItem: AddEstimateItemComponent;
   @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
   @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
+  @ViewChild("modifyCellsModal") modifyCellsModal: BsComponentModalComponent;
+  @ViewChild("modifyCellsComponent") modifyCellsComponent: ModifyCellsComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
   @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
@@ -502,7 +506,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.findState = new FindState(this.translation, this.snackbarService);
     this.viewState.loadFindState(this.findState);
-
     this.stateService.userSettings$.subscribe((userAppDataDto) => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
@@ -928,7 +931,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       typeId = estimateItem.typeId;
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
 
-      if ( ! this.selectedRowIsQuantifiable) {
+      if (!this.selectedRowIsQuantifiable) {
         this.setTakeoffCalculatorEstimateItem(undefined);
       } else {
         if (forceRefresh) {
@@ -998,6 +1001,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.toolbarHelper.updateTooltips(selection, this.clipboard, this.undoRedoStack); //, this.clipboard.entryOnBrowser);
   }
 
+  get modifyCellsModalStyle(): { [key: string]: string } {
+    return this.modifyCellsModalAdapter?.cssStyle ?? {};
+  }
+
   get gridOptionsModalStyle(): { [key: string]: string } {
     let width = 464;
     let height = 272;
@@ -1054,7 +1061,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const row = this.viewState.getActiveRow();
     this.spreadSheetSelectedItemChanged(row);
     this.changeHistorySelectionChanged(selection);
-    this.estimateCommands.spreadSheetSelectionChanged()
+    this.estimateCommands.spreadSheetSelectionChanged();
   }
 
   setFocusOnItem() {
@@ -1188,6 +1195,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       } else if (value.event === "graphicalTakeoffInitialized") {
         const row = this.viewState.getActiveRow();
         this.spreadSheetSelectedItemChanged(row, true);
+      } else if (value.event === "showLinkedItems") {
+        const annotationId = value.data.annotationId;
+        if (annotationId) {
+          this.selectLinkedItemsInSpreadsheet(annotationId);
+        }
       }
     });
 
@@ -1231,19 +1243,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private selectedEstimateLoading = false;
-
-  public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
-    const passes = Object.values(estimateItem.passesByNumber);
-    for (let pass of passes) {
-      for (let passValue of pass.values) {
-        if (passValue.annotationId === annotationId) {
-          return true;
-        }
-      }
-    }
-
-    return false;
-  }
 
   resetForEstimate() {
     if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
@@ -1521,6 +1520,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.routerUrlIncludes("wbs")) {
       this.selectPanelTooblarItem(PtbItemNames.estimateWbs);
     }
+
 
     if (this.selectedEstimateLoading) {
       this.onOpenSidePanel();
@@ -1862,11 +1862,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngAfterViewInit(): void {
+    this.modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, this.modifyCellsModal, this.modifyCellsComponent);
+
     this.modalAdapters.push(new ModalAdapter("totalsPage", this.totalsPageConfirmModal));
     this.modalAdapters.push(new ModalAdapter("repriceModal", this.repriceDialog, this.repriceComponent));
     this.modalAdapters.push(
       new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent)
     );
+    this.modalAdapters.push(this.modifyCellsModalAdapter); 
     this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent)
@@ -1874,14 +1877,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
-    this.modalAdapters.push(new ModalAdapter("simpleModal", this.simpleModal));
+    this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.SimpleModal, this.simpleModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
   }
 
   simplePopupOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "simpleModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.SimpleModal);
     if (modalAdapter) {
       modalAdapter.confirmClicked();
     }
@@ -2434,7 +2437,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   confirmSaveViewCancel() {
     const view = this.viewState.getViewInfo();
-
     if (this.deactivating) {
       // For TakeoffView Save As
       this.restoreView(view);
@@ -3211,8 +3213,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
-    // for now, the only reason we send item data to the other window is to do takeoff.  If that changes, then maybe this code will too
-    if ( ! estimateItem) {
+    if (!estimateItem) {
       this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem"); // no item sent
     } else {
       if (estimateItem.isAssemblyHeader || estimateItem.isNormalItem) {
@@ -3560,5 +3561,102 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     return of(inUse);
+  }
+
+  private selectLinkedItemsInSpreadsheet(annotationId: string): void {
+    const visibleItems = this.getVisibleEstimateItems();
+    let linkedItems: EstimateItem[] = [];
+    for (const item of visibleItems) {
+      if (this.estItemIsLinkedToAnnotationId(item, annotationId)) {
+        linkedItems.push(item);
+      }
+    }
+
+    if (linkedItems.length > 0) {
+      const rowIndexes = this.getRowIndexesForItems(linkedItems);
+
+      if (rowIndexes.length > 0) {
+        //Set the selection twice in order to ensure proper spreadsheet rendering
+        this.viewState.setSelectionToRowsByIndexes(rowIndexes);
+        this.spreadSheetSelectionChanged();
+      }
+    } else {
+      // Check if any items in the estimate, including non-visible ones, are linked to the annotation
+      const allLinkedItems = this.getAllItemsLinkedToAnnotation(annotationId);
+      if (allLinkedItems.length > 0) {
+        // Items linked but are not in the current view
+        this.multiWindowManager.sendMessageToChild("showLinkedItemsMessage", { messageKey: 'noLinkedItemsInView' });
+      } else {
+        // No items in the entire estimate are linked to this annotation
+        this.multiWindowManager.sendMessageToChild("showLinkedItemsMessage", { messageKey: 'annotationNotLinked' });
+      }
+    }
+  }
+
+  private estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
+    const passes = Object.values(estimateItem.passesByNumber);
+    for (let pass of passes) {
+      for (let passValue of pass.values) {
+        if (passValue.annotationId === annotationId) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  private getRowIndexesForItems(items: EstimateItem[]): number[] {
+    const rowIndexes: number[] = [];
+    const rowCount = this.viewState.getRowCount();
+    
+    // Collect all the row indexes we need to select
+    for (let i = 0; i < rowCount; i++) {
+      const row = this.viewState.getRowAtIndex(i);
+      if (row && row.dataItem instanceof EstimateItem) {
+        for (const item of items) {
+          if (row.dataItem.id === item.id) {
+            rowIndexes.push(i);
+            break;
+          }
+        }
+      }
+    }
+    
+    return rowIndexes;
+  }
+
+  private getVisibleEstimateItems(): EstimateItem[] {
+    // Get visible rows from the current view
+    const estimateItems = [];
+    const rowCount = this.viewState.getRowCount();
+
+    // Only collect items if in estimate item view
+    if (this.viewTypeIsEstimateItem) {
+      // Process each visible row in the current view
+      for (let i = 0; i < rowCount; i++) {
+        const row = this.viewState.getRowAtIndex(i);
+        if (row && row.dataItem instanceof EstimateItem) {
+          const estimateItem = row.dataItem as EstimateItem;
+          estimateItems.push(estimateItem);
+        }
+      }
+    }
+    return estimateItems;
+  }
+  
+  private getAllItemsLinkedToAnnotation(annotationId: string): EstimateItem[] {
+    // Check all estimate items (not just visible ones) to find any linked to this annotation
+    const linkedItems: EstimateItem[] = [];
+    
+    if (this.estimate && this.estimate.estimateItems) {
+      for (const item of this.estimate.estimateItems.getAll()) {
+        if (this.estItemIsLinkedToAnnotationId(item, annotationId)) {
+          linkedItems.push(item);
+        }
+      }
+    }
+    
+    return linkedItems;
   }
 }
