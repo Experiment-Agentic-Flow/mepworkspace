@@ -1339,8 +1339,8 @@ describe('EstimateComponent', () => {
 
     component.itemFieldChanged('id1', 'takeoffUnit', ChangeMethod.CellEdit);
     const selection = component.viewState.getSelection();
-    component.viewState.selectionChangedSubject.next(selection);
-    component.viewState.selectedItemChangedSubject.next();
+    component.viewState.gridSelectionChangedHandler(selection);
+    component.viewState.gridSelectedItemChangedHandler();
 
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
