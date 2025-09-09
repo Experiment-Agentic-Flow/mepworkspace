@@ -8,13 +8,15 @@ import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { Store } from '@ngrx/store';
 import { ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
+import { ListDeletionHandlerProvider } from '../../services/list-deletion-handler-provider.service';
 
 @Injectable()
 export class ContentListEffects {
   constructor(
     private readonly actions$: Actions,
     private store: Store,
-    private contentListManagementService: ContentListManagementService
+    private contentListManagementService: ContentListManagementService,
+    private listDeletionHandlerProvider: ListDeletionHandlerProvider
   ) {}
 
   loadLists$ = createEffect(() =>
@@ -117,16 +119,24 @@ export class ContentListEffects {
       switchMap((action) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.deleteList(action.listId).pipe(
-            map(() => {
-              return ContentListActions.listDeletedSuccess({
-                listId: action.listId,
-              });
-            }),
-            catchError(() => {
-              return of(ContentListActions.listDeletedFailure());
-            })
-          )
+          this.listDeletionHandlerProvider.getCurrentHandler()
+            ? this.contentListManagementService.getDescendantsListIds(action.listId).pipe(
+                switchMap((descendantListIds) =>
+                  this.listDeletionHandlerProvider
+                    .getCurrentHandler()
+                    .canDelete([action.listId, ...descendantListIds])
+                    .pipe(
+                      switchMap((canDelete) => {
+                        if (canDelete) {
+                          return this.deleteList(action.listId);
+                        } else {
+                          return of(ContentListActions.listDeletedRejected());
+                        }
+                      })
+                    )
+                )
+              )
+            : this.deleteList(action.listId)
         )
       )
     )
@@ -182,4 +192,11 @@ export class ContentListEffects {
       )
     )
   );
+
+  private deleteList(listId: string): Observable<any> {
+    return this.contentListManagementService.deleteList(listId).pipe(
+      map(() => ContentListActions.listDeletedSuccess({ listId })),
+      catchError(() => of(ContentListActions.listDeletedFailure()))
+    );
+  }
 }
