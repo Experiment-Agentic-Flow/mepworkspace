@@ -9,7 +9,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -74,7 +74,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   filtersData: Filters;
   selectedProducts: ProductDetails[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
-  productsGlobalSelectionState: boolean | null; 
+  productsGlobalSelectionState: boolean | null;
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -87,6 +87,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
   isRequestStatusPopupVisible$: Observable<boolean>;
   isDownloadInProgressPopupVisible$: Observable<boolean>;
+  isThereAPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
@@ -259,14 +260,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       // This detemines the checkbox state of the mep-multi-select-checkbox
       if (this.productsPageSelectionState) {
         // checked (when all items on the page are selected)
-        this.productsGlobalSelectionState = this.productsPageSelectionState
-      }
-      else if (this.areTherePagesWithItems()) {
+        this.productsGlobalSelectionState = this.productsPageSelectionState;
+      } else if (this.areTherePagesWithItems()) {
         // indeterminate/null (there are items still selected on other pages)
         this.productsGlobalSelectionState = null;
-      }
-      else {
-        // unchecked (no items selected on page) 
+      } else {
+        // unchecked (no items selected on page)
         this.productsGlobalSelectionState = false;
       }
     });
@@ -299,14 +298,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   areTherePagesWithItems() {
     const selectedItemsStateOnAllPages = [];
     Object.keys(this.previousSelectedIndex).forEach((page) => {
-      selectedItemsStateOnAllPages.push(this.selectionService.getProductsPageSelectionState(this.items, +page)); 
-    })
+      selectedItemsStateOnAllPages.push(this.selectionService.getProductsPageSelectionState(this.items, +page));
+    });
 
-    for(let pageState = 0; pageState < selectedItemsStateOnAllPages.length; pageState++) {
+    for (let pageState = 0; pageState < selectedItemsStateOnAllPages.length; pageState++) {
       if (selectedItemsStateOnAllPages[pageState] === null || selectedItemsStateOnAllPages[pageState] === true) {
         return true; // there are still items selected on pages
       }
-    } 
+    }
     return false;
   }
 
@@ -450,7 +449,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.productsViewType === viewType) {
       return;
     }
-    
+
     this.searchFacade.setProductViewType(viewType);
 
     const scrollProductId =
@@ -585,6 +584,18 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onTreeViewChanged() {
     this.searchFacade.loadTreeData(this.isBasicTreeStructure);
+  }
+
+  isPopupVisible(): Observable<boolean> {
+    this.isThereAPopupVisible$ = combineLatest([
+      this.isProductPopupVisible$,
+      this.isDownloadsPopupVisible$,
+      this.isRequestStatusPopupVisible$,
+    ]).pipe(
+      map(([productPopup, downloadsPopup, requestStatusPopup]) => productPopup || downloadsPopup || requestStatusPopup)
+    );
+
+    return this.isThereAPopupVisible$;
   }
 
   getFirstSelectedProductId() {
