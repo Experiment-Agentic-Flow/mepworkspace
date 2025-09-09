@@ -665,38 +665,47 @@ describe('Data Processor Worker', () => {
       
       expect(responsePayload.payload).toMatchObject({
         parentItems: [
+          { id: 'manual-item1'},
           { id: 'model1_A' },
           { id: 'model1_B' },
-          { id: 'model2_C' }
+          { id: 'model2_C' },
         ],
         childItems: [
+          { id: 'manual-item2', parentId: 'manual-item1' },
           { id: 'model1_item1', parentId: 'model1_A' },
           { id: 'model1_item2', parentId: 'model1_B' },
-          { id: 'model2_item3', parentId: 'model2_C' }
+          { id: 'model2_item3', parentId: 'model2_C' },
         ]
       });
       
       // Verify parent items contain expected IDs and length
       const parentItems = responsePayload.payload.parentItems;
-      expect(parentItems.length).toBe(3); // We have 3 parent items (one for each distinct value)
-      expect(parentItems[0].id).toBe('model1_A');
-      expect(parentItems[1].id).toBe('model1_B');
-      expect(parentItems[2].id).toBe('model2_C');
+      expect(parentItems.length).toBe(4); // We have 4 parent items including manual item(one for each distinct value)
+      expect(parentItems[0].id).toBe('manual-item1');
+      expect(parentItems[1].id).toBe('model1_A');
+      expect(parentItems[2].id).toBe('model1_B');
+      expect(parentItems[3].id).toBe('model2_C');
       
       // Verify parent items have correct property values
-      expect(parentItems[0]['Product Name,Product_model1'].value).toBe('A');
-      expect(parentItems[1]['Product Name,Product_model1'].value).toBe('B');
-      expect(parentItems[2]['Product Name,Product_model2'].value).toBe('C');
+      expect(parentItems[0].count.value).toBe(5); // Manual item count
+      expect(parentItems[0].itemDescription).toBe('Manual Item 1');
+      expect(parentItems[0].itemType).toBe('Object');
+      expect(parentItems[0].origin).toBe('Manual');
+      expect(parentItems[1]['Product Name,Product_model1'].value).toBe('A');
+      expect(parentItems[2]['Product Name,Product_model1'].value).toBe('B');
+      expect(parentItems[3]['Product Name,Product_model2'].value).toBe('C');
       
       // Verify child items array has the right structure and length
       const childItems = responsePayload.payload.childItems;
-      expect(childItems.length).toBe(3); // We have 3 child items
-      expect(childItems[0].id).toBe('model1_item1');
-      expect(childItems[0].parentId).toBe('model1_A');
-      expect(childItems[1].id).toBe('model1_item2');
-      expect(childItems[1].parentId).toBe('model1_B');
-      expect(childItems[2].id).toBe('model2_item3');
-      expect(childItems[2].parentId).toBe('model2_C');
+      expect(childItems.length).toBe(4); // We have 4 child items including manual item
+      expect(childItems[0].id).toBe('manual-item2');
+      expect(childItems[0].parentId).toBe('manual-item1');
+      expect(childItems[1].id).toBe('model1_item1');
+      expect(childItems[1].parentId).toBe('model1_A');
+      expect(childItems[2].id).toBe('model1_item2');
+      expect(childItems[2].parentId).toBe('model1_B');
+      expect(childItems[3].id).toBe('model2_item3');
+      expect(childItems[3].parentId).toBe('model2_C');
     });
 
     it('should handle empty connectFilesData or modelsList gracefully', async () => {
