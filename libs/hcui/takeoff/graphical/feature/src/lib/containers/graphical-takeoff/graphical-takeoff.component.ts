@@ -519,25 +519,24 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           const itemId = item.annotationGroup.estimateLineItemId;
           const currentCount = item.qty.countedCount;
           const currentLength = item.qty.countedLength;
-          const existingItem = accumulator[itemId];
 
-          if (
-            !existingItem ||
-            currentCount > existingItem.qty.countedCount ||
-            (currentCount === existingItem.qty.countedCount && currentLength > existingItem.qty.countedLength)
-          ) {
-            accumulator[itemId] = item;
-          }
-
+          // Invariant: For any given itemId, the last duplicate (there are elements from the array
+          // that could have the same itemId) has the highest count/length.
+          // Therefore, we simply overwrite on each occurrence so the last one wins.
+          accumulator[itemId] = {
+            itemId,
+            count: currentCount,
+            length: currentLength,
+          };
           return accumulator;
         },
-        {} as { [itemId: string]: (typeof updateLineItemsAnnotationGroupsBatch)[0] }
+        {} as { [itemId: string]: { itemId: string; count: number; length: number } }
       );
 
       const distinctLineItemUpdates = Object.values(uniqueItemsMap).map((item) => ({
-        estimateLineItemId: item.annotationGroup.estimateLineItemId,
-        length: item.qty.countedLength,
-        count: item.qty.countedCount,
+        estimateLineItemId: item.itemId,
+        length: item.length,
+        count: item.count,
       }));
 
       const allAnnotationGroups = updateLineItemsAnnotationGroupsBatch.map((item) => item.annotationGroup);

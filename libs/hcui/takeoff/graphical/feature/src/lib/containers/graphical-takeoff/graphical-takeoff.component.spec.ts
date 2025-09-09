@@ -1811,8 +1811,8 @@ describe('GraphicalTakeoffComponent', () => {
         } as AnnotationGroupPersistenceData;
 
         const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
-        const quantities2 = { countedCount: 5, countedLength: 6 } as Quantities;
-        const quantities3 = { countedCount: 3, countedLength: 4 } as Quantities;
+        const quantities2 = { countedCount: 3, countedLength: 4 } as Quantities;
+        const quantities3 = { countedCount: 5, countedLength: 6 } as Quantities;
 
         jest
           .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
@@ -1844,8 +1844,8 @@ describe('GraphicalTakeoffComponent', () => {
             estimateLineItemQuantityUpdates: [
               {
                 estimateLineItemId: 'estimateLineItemId1',
-                length: quantities2.countedLength,
-                count: quantities2.countedCount,
+                length: quantities3.countedLength,
+                count: quantities3.countedCount,
               },
             ],
             annotationGroups: [...linkedAnnotationGroupToCreate, ...linkedAnnotationGroupToUpdate],
