@@ -32,7 +32,12 @@ export const aiDesignationDescriptionChanged = createAction(
 
 export const createAiDesignations = createAction(
   '[Designations AI Orchestrator] Create AI Designations',
-  props<{ estimateId: string, designations: Designation[], contentList: ContentList, listCategories: string }>()
+  props<{ estimateId: string, designations: Designation[], contentList: ContentList, listCategories: string, drawingId: string }>()
+);
+
+export const createAiDesignationsSuccess = createAction(
+  '[Designations AI Orchestrator] Create AI Designations Success',
+  props<{ drawingId: string }>()
 );
 
 

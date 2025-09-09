@@ -114,7 +114,7 @@ export class DesignationsAutoCreateComponent {
       parentId: null,
     } as ContentList;
     this.aiDesignationsFacade.createAiDesignations(
-      this.estimatesApi.selectedEstimateId(), this.currentSchedule?.designations, contentList, listCategories);
+      this.estimatesApi.selectedEstimateId(), this.currentSchedule?.designations, contentList, listCategories, this.currentSchedule?.drawingId);
   }
 
   ngOnDestroy() {
