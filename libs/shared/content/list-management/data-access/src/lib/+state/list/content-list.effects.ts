@@ -9,6 +9,7 @@ import { ContentListManagementService } from '../../services/content-list-manage
 import { Store } from '@ngrx/store';
 import { ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
 import { ListDeletionHandlerProvider } from '../../services/list-deletion-handler-provider.service';
+import {PublicEvents} from '@hcworkspace/shared/content/list-management/api';
 
 @Injectable()
 export class ContentListEffects {
@@ -112,6 +113,14 @@ export class ContentListEffects {
       )
     )
   );
+
+  listAddedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.listAddedSuccess),
+      map((action) => {
+        return PublicEvents.contentListAddedSuccess({ list: action.list });
+      })
+    ));
 
   listDeleted$ = createEffect(() =>
     this.actions$.pipe(

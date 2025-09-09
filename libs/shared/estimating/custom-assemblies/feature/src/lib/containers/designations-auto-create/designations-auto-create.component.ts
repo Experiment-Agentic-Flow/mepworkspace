@@ -12,6 +12,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 
 @Component({
@@ -25,7 +26,6 @@ import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/mod
        TranslocoDirective,
        SharedEstimatingGraphicalTakeoffFeatureModule,
        AiDesignationsPreviewPanelComponent
-
     ],
 })
 export class DesignationsAutoCreateComponent {
@@ -105,6 +105,16 @@ export class DesignationsAutoCreateComponent {
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
+  }
+
+  onCreateDesignationsButtonClicked(e) {
+    const listCategories = 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId();
+    const contentList = {
+      description: this.currentSchedule?.name,
+      parentId: null,
+    } as ContentList;
+    this.aiDesignationsFacade.createAiDesignations(
+      this.estimatesApi.selectedEstimateId(), this.currentSchedule?.designations, contentList, listCategories);
   }
 
   ngOnDestroy() {
