@@ -838,8 +838,8 @@ export function annotationsReducer(
       const annotationGroups = state.annotationGroups.filter(
         (group) =>
           !(
-            action.deletedAnnotationGroupIds.includes(group.id) ||
-            (group.multiPageId && action.deletedAnnotationGroupIds.includes(group.multiPageId))
+            action.deletedMeasurementIds.includes(group.id) ||
+            (group.multiPageId && action.deletedMeasurementIds.includes(group.multiPageId))
           )
       );
 
