@@ -503,12 +503,19 @@ export class TakeoffItemDataSourceConfig {
 
   private getPropertyTypeForItemProperty(item: ConnectFileItem, propKey: string): PropertyType | undefined {
     // Find the ActivePropertiesInfo for the parent item's jobModelId
-    const activePropsInfo = this.modelsList.find((info) => info.id === item.jobModelId);
+    const activePropsInfo = this.modelsList.find((info) => info.id === item?.jobModelId);
     if (!activePropsInfo) return undefined;
 
+    // Handle potential suffix in propKey based on jobModelId
+    const jobModelId = item?.jobModelId;
+    const suffix = `_${jobModelId}`;
+
+    // Strip suffix if present
+    const strippedPropKey = propKey.endsWith(suffix) ? propKey.split(suffix)[0] : propKey;
+
     // Try to match by propertyName,pSetName format if prop contains a comma
-    if (propKey.includes(',')) {
-      const [propertyName, pSetName] = propKey.split(',');
+    if (strippedPropKey.includes(',')) {
+      const [propertyName, pSetName] = strippedPropKey.split(',');
       const psetDef = activePropsInfo.activeProperties.find(
         (def) => def.propertyName === propertyName && def.pSetName === pSetName
       );

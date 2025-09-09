@@ -654,6 +654,15 @@ describe('TakeoffItemGridConfig', () => {
       config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
       expect(config.getUnitFor3DPropertyColumn('Volume,Dims')).toBe(' (m³)');
     });
+    it('should handle columnName with trailing _{modelId} suffix', () => {
+      // suffix form used by code: "propertyName,pSetName_model1"
+      expect(config.getUnitFor3DPropertyColumn('Length,Dims_model1')).toBe(' (ft)');
+    });
+
+    it('should not match when modelId appears earlier in the columnName (unexpected format)', () => {
+      // split(`_${model.id}`)[0] will truncate at first occurrence — this malformed format should not match
+      expect(config.getUnitFor3DPropertyColumn('Length_model1,Dims')).toBe('');
+    });
   });
 
   describe('updateActivePropertiesInModelsList', () => {
