@@ -79,6 +79,6 @@ export class CombineLikeItemsCommand  {
         this.viewState.combineLikeItemsInfo = new CombineLikeItemsInfo(combineLikeItemFieldInfos, combinedTotalPrefixTemplate, EstimateItem.nameof("description"));
       }
 
-      this.viewState.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.combinedLikeItems);
+      this.viewState.combinedLikeItemsInfoChanged();
     }
   }

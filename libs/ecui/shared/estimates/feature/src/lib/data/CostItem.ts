@@ -553,7 +553,7 @@ export class CostItem extends CostItemBase {
             costItem.grossUnitCost = takeoffQuantityAdjusted ? (costItem.grossTotal / takeoffQuantityAdjusted) : 0;
         }
 
-        const setGrossValues = ! preserveGrossValues && (costItem.unitCostAdjusted !== this.unitCostAdjusted) || (costItem.totalAdjusted !== this.totalAdjusted);
+        const setGrossValues = !preserveGrossValues && (costItem.unitCostAdjusted !== this.unitCostAdjusted) || (costItem.totalAdjusted !== this.totalAdjusted);
 
         const trackableChangeUpdate = this.getChanges("", "", "", costItem);
         

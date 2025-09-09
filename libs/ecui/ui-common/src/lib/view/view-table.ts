@@ -349,7 +349,7 @@ export class ViewTable {
         let rowIndex = 0;
         let rowIndexStopAt = -1;
 
-        if ( ! totalingFieldNames)
+        if (!totalingFieldNames)
             totalingFieldNames = this.totalingFieldNames;
 
         if (!this._groupRowFactory)
@@ -487,13 +487,13 @@ export class ViewTable {
         if (!totalsOut)
             return false;
 
-        if ( ! totalingFieldNames)
+        if (!totalingFieldNames)
             totalingFieldNames = this.totalingFieldNames;
 
         let success = true;
 
-        if ( ! viewRecs) {
-            const dataRows = this._rows.filter(row => ! (row instanceof ViewGroupRow));
+        if (!viewRecs) {
+            const dataRows = this._rows.filter(row => !(row instanceof ViewGroupRow));
             viewRecs = dataRows.map(row => row.dataItem);
         }
 
@@ -1056,7 +1056,7 @@ export class ViewTable {
         if (sortedRows.length === 0)
             return newRows;
 
-        if ( ! totalingFieldNames)
+        if (!totalingFieldNames)
             totalingFieldNames = this.totalingFieldNames;        
 
         let sortedRowsIndex = 0;
@@ -1208,7 +1208,7 @@ export class ViewTable {
     }
 
     private addToTotals(toRec: object, fromRec: object, totalingFieldNames: string[]): void {
-        if ( ! totalingFieldNames)
+        if (!totalingFieldNames)
             totalingFieldNames = this.totalingFieldNames;
 
         if (this._objectTotalsAddSubtractZero)
@@ -1219,7 +1219,7 @@ export class ViewTable {
     }
 
     private zeroOutTotals(toRec: object, totalingFieldNames: string[]): void {
-        if ( ! totalingFieldNames)
+        if (!totalingFieldNames)
             totalingFieldNames = this.totalingFieldNames;
 
         if (this._objectTotalsAddSubtractZero)
@@ -1230,7 +1230,7 @@ export class ViewTable {
     }
 
     private copyTotals(toRec: object, fromRec: object, totalingFieldNames: string[]): void {
-        if ( ! totalingFieldNames)
+        if (!totalingFieldNames)
             totalingFieldNames = this.totalingFieldNames;
                 
         this.zeroOutTotals(toRec, totalingFieldNames);

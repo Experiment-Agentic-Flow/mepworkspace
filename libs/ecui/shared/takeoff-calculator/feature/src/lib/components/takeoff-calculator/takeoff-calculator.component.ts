@@ -392,6 +392,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return this.takeoffCalculatorEstimateItem ? this.takeoffCalculatorEstimateItem.isCombinedTotalItem : false;
   }
 
+  get emptyStateTitleTranslocoKey(): string  {
+    return this.isCombinedTotalEstimateItem ? 'takeoffCalculator.emptyStateCombinedTotalItemTitle' : 'takeoffCalculator.emptyStateNoItemTitle';
+  }
+
+  get emptyStateInnerTextTranslocoKey(): string  {
+    return this.isCombinedTotalEstimateItem ? 'takeoffCalculator.emptyStateCombinedTotalItemInnerText' : 'takeoffCalculator.emptyStateNoItemInnerText';
+  }
+
   get disableFormulaSelect(): boolean {
     const passType = this.passTable?.currentPass?.type;
 
