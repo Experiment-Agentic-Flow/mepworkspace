@@ -62,7 +62,7 @@ export class TakeoffItemDataSourceConfig {
     this.quantityTakeoffManagerFacade.getResetPropertyCellData$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((cellData) => !!cellData)
+        filter((cellData) => !!cellData) // Only proceed if cellData is truthy
       )
       .subscribe((cellData) => {
         this.lastResetCellData = cellData;
@@ -714,16 +714,15 @@ export class TakeoffItemDataSourceConfig {
   private handleResetProperty(cellData: any): void {
     const takeoffEntry = cellData.takeoffData;
 
-    const resetChangesetRequest = this.createChangeSetRequest(
-      takeoffEntry.id,
-      takeoffEntry.parentId,
-      cellData.fieldName,
-      {
-        [cellData.fieldName]: {
-          value: null,
-        },
-      }
-    );
+    const resetChangesetRequest = {
+      id: takeoffEntry.id,
+      estimateId: this.selectedEstimateId,
+      parentId: takeoffEntry.parentId ?? null,
+      changeset: {
+        fieldName: cellData.fieldName,
+        value: null,
+      },
+    };
 
     // Dispatch the action to reset the quantity
     this.quantityTakeoffManagerFacade.updateResetChangeset(resetChangesetRequest);
@@ -731,21 +730,18 @@ export class TakeoffItemDataSourceConfig {
 
   private async updateOPFSAfterReset(cellData: any): Promise<void> {
     const fieldName = cellData.fieldName;
-    const takeoffEntry = cellData.takeoffData;
-    const propertyDetail: PropertyDetail = takeoffEntry[fieldName];
-
+    const takeoffEntry = { ...cellData.takeoffData };
+    const propertyDetail: PropertyDetail = { ...takeoffEntry[fieldName] };
     const isQuantitative = this.isQuantitativeProperty(propertyDetail, fieldName);
 
     if (isQuantitative) {
       if (!takeoffEntry.parentId) {
-        // For quantitative properties, explicitly update the property detail
         const originalValue = propertyDetail.originalValue;
 
         // Update the property detail object with the specified structure
         propertyDetail.originalValue = null;
         propertyDetail.value = originalValue; // Reset to the original calculated value
         propertyDetail.isManuallyEdited = false;
-
         takeoffEntry[fieldName] = propertyDetail;
       }
     } else {

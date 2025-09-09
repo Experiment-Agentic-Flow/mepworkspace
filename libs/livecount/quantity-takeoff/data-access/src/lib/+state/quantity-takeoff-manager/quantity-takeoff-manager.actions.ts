@@ -91,7 +91,7 @@ export const resetProperty = createAction(
   props<{ cellData: any }>()
 );
 export const updateResetChangeset = createAction(
-  QuantityTakeoffManagerActionTypes.ResetPropertyStatus,
+  QuantityTakeoffManagerActionTypes.UpdateResetChangeset,
   props<{ updateResetRequest: ChangeSetUpdateRequest }>()
 );
 export const resetPropertyStatus = createAction(
