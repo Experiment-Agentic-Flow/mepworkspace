@@ -391,7 +391,7 @@ export class ViewTable {
                 if (rowIndexStopAt === rowIndex)
                     rowIndexStopAt = -1; // set a breakpoint here
 
-                if (groupType === ViewRecGroupType.None) {
+                if (groupType === ViewRecGroupType.None || groupType === ViewRecGroupType.CombinedTotal) {
                     for (let ixWork = 0; ixWork < numberOfGroupLevels; ++ixWork) {
                         if (workingRecs[ixWork]) {
                             this.addToTotals(workingRecs[ixWork], item, totalingFieldNames);
