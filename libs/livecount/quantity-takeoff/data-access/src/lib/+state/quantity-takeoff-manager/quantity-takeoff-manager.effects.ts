@@ -24,7 +24,7 @@ export class QuantityTakeoffManagerEffects {
       concatMap((action) =>
         this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
           map(() => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds : [action.deleteRequest.id] });
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: [action.deleteRequest.id] });
           }),
           catchError(() => {
             return of(QuantityTakeoffManagerAction.itemDeleteFailed());
@@ -61,10 +61,13 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.updateResetChangeset),
       switchMap((action) => {
         return this.quantityTakeoffService.updateTakeoffItem(action.updateResetRequest).pipe(
-          map((result) => {
-            return QuantityTakeoffManagerAction.resetPropertyStatus({ resetStatus: result });
-          })
-        );
+        if (action.updateResetRequest) {
+          return this.quantityTakeoffService.updateTakeoffItem(action.updateResetRequest).pipe(
+            map((result) => {
+              return QuantityTakeoffManagerAction.resetPropertyStatus({ resetStatus: result });
+            })
+          );
+        }
       })
     )
   );
@@ -106,8 +109,8 @@ export class QuantityTakeoffManagerEffects {
         return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
           map((result) => {
             if (!result) {
-              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({ 
-                error: new Error('Connect files processing failed') 
+              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({
+                error: new Error('Connect files processing failed'),
               });
             }
             return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
@@ -122,21 +125,21 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.publishTakeoffData),
       exhaustMap(({ takeoffDataPublishRequest }) =>
-        this.quantityTakeoffOPFSService.loadEstimateItems(
-          takeoffDataPublishRequest.activeColumns
-        ).pipe(
+        this.quantityTakeoffOPFSService.loadEstimateItems(takeoffDataPublishRequest.activeColumns).pipe(
           switchMap((connectFileItems) =>
-            this.quantityTakeoffService.publishTakeoffData(connectFileItems).pipe(
-              map((result) => 
-                result 
-                  ? QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result }) 
-                  : QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error: new Error('Failed to publish takeoff data') })
+            this.quantityTakeoffService
+              .publishTakeoffData(connectFileItems)
+              .pipe(
+                map((result) =>
+                  result
+                    ? QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result })
+                    : QuantityTakeoffManagerAction.publishTakeoffDataFailure({
+                        error: new Error('Failed to publish takeoff data'),
+                      })
+                )
               )
-            )
           ),
-          catchError((error) =>
-            of(QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error }))
-          )
+          catchError((error) => of(QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error })))
         )
       )
     )
