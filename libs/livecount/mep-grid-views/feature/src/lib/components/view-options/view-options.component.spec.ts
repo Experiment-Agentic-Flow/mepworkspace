@@ -28,7 +28,6 @@ describe('ViewOptionsComponent', () => {
 
     stateService = MockService(StateService, {
       isGridEdited$: EMPTY,
-      viewSettingsGroupKey$: EMPTY,
       setGridEdited: () => {},
     });
     spyOnAllFunctions(stateService);
@@ -138,14 +137,6 @@ describe('ViewOptionsComponent', () => {
     expect(saveViewChangesSpy).toHaveBeenCalled();
   });
 
-  it('should set viewSettingsGroupKey from stateService', () => {
-    stateService.viewSettingsGroupKey$ = of('test-key');
-
-    createComponent();
-
-    expect(component.viewSettingsGroupKey).toEqual('test-key');
-  });
-
   it('deletedView$ should remove edited tag from views selector and display success toast message', () => {
     const deletedView = { id: 'view-id', name: 'view-name' };
     mepGridViewsFacade.deleteMepGridViewSuccessEvent$ = of(deletedView);
@@ -158,14 +149,12 @@ describe('ViewOptionsComponent', () => {
 
   it('should delete view when user click delete view option', () => {
     (mepDialogService.customDialog as jest.Mock).mockReturnValue({ afterClosed$: of(true) });
-    stateService.viewSettingsGroupKey$ = of('test-key');
-
     createComponent();
 
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
     component.onItemClick({ itemData: { id: component.optionsIds.deleteView } });
 
-    expect(mepGridViewsFacade.deleteMepGridView).toHaveBeenCalledWith('test-key', component.currentView.id);
+    expect(mepGridViewsFacade.deleteMepGridView).toHaveBeenCalledWith(component.currentView.id);
   });
 
   describe('Save view event', () => {

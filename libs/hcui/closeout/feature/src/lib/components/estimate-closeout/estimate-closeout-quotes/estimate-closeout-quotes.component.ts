@@ -5,7 +5,9 @@ import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace
 import { TranslocoService } from '@jsverse/transloco';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import CustomStore from 'devextreme/data/custom_store';
+import { EstimateCloseoutQuotesGridColumnDefinition } from './configuration/estimate-closeout-quotes-grid-column-definition';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
@@ -23,7 +25,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('quotesContactsPanel') contactsPanel: ContactsPanelComponent;
   gridOptions: MEPGridOptions;
-  
+
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
   selectedContactForPanel: Contact;
@@ -31,19 +33,35 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
+    private columnDefinitions: EstimateCloseoutQuotesGridColumnDefinition,
     private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService,
     private closeoutQuotesFacade: CloseoutQuotesFacade,
     private contactsApi: ContactsApi
   ) {
     this.gridOptions = this.gridConfig.options;
-    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
+    this.gridOptions.dataSource = new DataSource({
+      store: this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId()),
+      reshapeOnPush: true
+    });
     this.subscribeToQuoteUpdates();
 
     effect(() => {
       this.gridDisabled = this.contactsApi.isPanelOpen();
     });
+
+    this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(
+      takeUntilDestroyed())
+      .subscribe(() => {
+        //get the count of items on the grid
+        const count = (this.gridOptions?.dataSource as DataSource)?.items().length ?? 0;
+        //Only refresh the grid if the its the first quote being added. This is to hide the noDataInfoGraphic
+        if (count === 0) {
+          (this.gridOptions?.dataSource as DataSource)?.reload();
+        }
+      });
   }
 
   ngOnInit() {
@@ -51,7 +69,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.closeoutQuotesFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
     this.initContactsPanel();
   }
-  
+
   private configureGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
@@ -63,6 +81,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
+    this.gridOptions.summary = this.setupSummaryTotals();
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -105,7 +124,6 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   private initContactsPanel(): void {
     this.isContactsPanelVisible$ = this.contactsApi.isPanelOpen$;
     this.isContactsSpinnerVisible$ = this.contactsApi.isBusy$;
-
     this.selectedContactForPanel = {
       id: '',
       firstName: '',
@@ -124,70 +142,84 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
   private subscribeToQuoteUpdates() {
     this.closeoutQuotesFacade.quoteCostUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
-      (this.gridOptions.dataSource as CustomStore).push([{ 
-        type: 'update', 
-        key: updatedQuoteValues.quoteId, 
+      (this.gridOptions.dataSource as DataSource).store().push([{
+        type: 'update',
+        key: updatedQuoteValues.quoteId,
         data: {
           cost: updatedQuoteValues.cost,
-          costAdjPercent: updatedQuoteValues.costAdjPercent,
-          costAdjAmount: updatedQuoteValues.costAdjAmount,
           netCost: updatedQuoteValues.netCost,
           total: updatedQuoteValues.quoteTotal
-        } 
+        }
       }]);
     });
 
     this.closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
-      (this.gridOptions.dataSource as CustomStore).push([{ 
-        type: 'update', 
-        key: updatedQuoteValues.quoteId, 
+      (this.gridOptions.dataSource as DataSource).store().push([{
+        type: 'update',
+        key: updatedQuoteValues.quoteId,
         data: {
           costAdjPercent: updatedQuoteValues.costAdjPercent,
           costAdjAmount: updatedQuoteValues.costAdjAmount,
           netCost: updatedQuoteValues.netCost,
           total: updatedQuoteValues.quoteTotal
-        } 
+        }
       }]);
     });
 
     this.closeoutQuotesFacade.quoteTaxUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
-      (this.gridOptions.dataSource as CustomStore).push([{ 
-        type: 'update', 
-        key: updatedQuoteValues.quoteId, 
+      (this.gridOptions.dataSource as DataSource).store().push([{
+        type: 'update',
+        key: updatedQuoteValues.quoteId,
         data: {
           tax: updatedQuoteValues.tax,
           netCost: updatedQuoteValues.netCost,
           total: updatedQuoteValues.quoteTotal
-        } 
+        }
       }]);
     });
-    
+
     this.closeoutQuotesFacade.quoteMarkupUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
-      (this.gridOptions.dataSource as CustomStore).push([{ 
-        type: 'update', 
-        key: updatedQuoteValues.quoteId, 
+      (this.gridOptions.dataSource as DataSource).store().push([{
+        type: 'update',
+        key: updatedQuoteValues.quoteId,
         data: {
           markup: updatedQuoteValues.markup,
           netCost: updatedQuoteValues.netCost,
           total: updatedQuoteValues.quoteTotal
-        } 
+        }
       }]);
     });
+  }
+
+  private setupSummaryTotals() {
+    return {
+      totalsLabelText: this.translocoService.translate('closeoutFeature.quotesGrid.quoteGridTotal'),
+      totalItems: [
+        {
+          column: this.columnDefinitions.total.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.translocoLocaleService.localizeNumber(e.value, 'currency', undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }),
+        },
+      ],
+    };
   }
 
   onCloseContactsPanel(): void {
     this.contactsApi.closePanel();
   }
-  
+
   onSaveContact(contact: Contact): void {
     this.contactsApi.saveContact(contact);
-    
+
     // Reset the contacts panel
     setTimeout(() => {
       if (this.contactsPanel) {
         this.contactsPanel.reset();
       }
-      
+
       this.selectedContactForPanel = {
         id: '',
         firstName: '',
@@ -204,8 +236,8 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       };
     }, 100);
   }
-  
+
   ngOnDestroy(): void {
-    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());    
+    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());
   }
 }
