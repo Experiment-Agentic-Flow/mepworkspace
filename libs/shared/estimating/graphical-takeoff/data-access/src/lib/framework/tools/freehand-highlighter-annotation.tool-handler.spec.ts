@@ -106,6 +106,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       expect(defaultOptions).toEqual({
         groupId: '',
         groupType: AnnotationGroupType.freehandHighlighter,
+        opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
       });
     });
   });
@@ -180,7 +181,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         unCount: false,
         notify: false,
         context: null,
-        actionType: ActionType.createGroup
+        actionType: ActionType.createGroup,
       });
       expect(dataSerializer.saveObjects).toHaveBeenCalledBefore(
         ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
@@ -227,35 +228,14 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         );
       });
 
-      it('should set the color as style.lineColor on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(
-          signal({
-            highlighterColor: null,
-            lineColor: 'abc',
-          } as Style)
-        );
+      it('should set the width as style.highlighterWidth on canvas.freeDrawingBrush', () => {
+        jest
+          .spyOn(annotationStylesApi, 'activeStyle')
+          .mockImplementation(signal({ strokeWidth: 15, highlighterWidth: 20 } as Style));
 
         tool.onMouseMove();
 
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
-          `rgba(abc,${StyleConstants.STYLE_OPTIONS.highlighterOpacity})`
-        );
-      });
-
-      it('should set the width as style.strokeWidth on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ strokeWidth: 15 } as Style));
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(15);
-      });
-
-      it('should set the width = 10 on canvas.freeDrawingBrush when style.strokeWidth < 10', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ strokeWidth: 5 } as Style));
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(10);
+        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(20);
       });
     });
 
@@ -284,6 +264,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       expect(objectFactory.buildHighlighterPath).toHaveBeenCalledWith(pathObject, {
         groupId: 'newTestGuid',
         groupType: AnnotationGroupType.freehandHighlighter,
+        opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
       });
     });
   });

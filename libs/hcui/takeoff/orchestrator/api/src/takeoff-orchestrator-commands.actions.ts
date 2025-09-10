@@ -1,8 +1,7 @@
-import { createAction, props, union } from '@ngrx/store';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { createAction, props, union } from '@ngrx/store';
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator API] Update Takeoff',

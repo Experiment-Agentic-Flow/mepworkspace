@@ -11,9 +11,12 @@ export const updateTakeoffByScaleChangeFailed  = createAction(
   props<{ drawingId: any }>()
 );
 
+export const selectDrawing = createAction('[Drawings API] Select Drawing', props<{ drawingId: string }>());
+
 export const DrawingCommands = {
   updateTakeoffByScaleChangeSuccess ,
-  updateTakeoffByScaleChangeFailed 
+  updateTakeoffByScaleChangeFailed ,
+  selectDrawing
 };
 
 const allDrawingsCommands = union(DrawingCommands);

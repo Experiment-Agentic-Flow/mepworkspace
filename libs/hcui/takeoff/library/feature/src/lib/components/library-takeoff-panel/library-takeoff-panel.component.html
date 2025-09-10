@@ -10,11 +10,7 @@
     <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
 
     <div class="panel-bottom-spacing"></div>
-    @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
-      <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
-    } @else {
-      <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
-    }
+    <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
 
     <div class="panel-bottom-spacing"></div>
     <mep-takeoff-pricing-and-labor [currency]="currency$ | async"></mep-takeoff-pricing-and-labor>

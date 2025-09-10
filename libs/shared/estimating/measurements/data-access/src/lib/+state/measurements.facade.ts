@@ -1,5 +1,6 @@
 import { effect, Injectable, signal } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
 import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
@@ -78,67 +79,76 @@ export class MeasurementsFacade {
 
   private fetchMeasurementsOnEstimateChange() {
     const getMeasurementsRequest$ = new Subject<void>();
-    effect(
-      async () => {
-        getMeasurementsRequest$.next(); // ensures any pending request is cancelled
+    effect(async () => {
+      getMeasurementsRequest$.next(); // ensures any pending request is cancelled
 
-        if (!this.trackingMeasurements()) {
-          return;
-        }
+      if (!this.trackingMeasurements()) {
+        return;
+      }
 
-        const selectedEstimateId = this.estimatesApi.selectedEstimateId();
-        if (!selectedEstimateId) {
-          return;
-        }
+      const selectedEstimateId = this.estimatesApi.selectedEstimateId();
+      if (!selectedEstimateId) {
+        return;
+      }
 
-        this._selectedEstimateMeasurements.set([]);
+      this._selectedEstimateMeasurements.set([]);
 
-        try {
-          const measurements = await firstValueFrom(
-            this.measurementService
-              .getMeasurementsByEstimateId(selectedEstimateId)
-              .pipe(takeUntil(getMeasurementsRequest$))
-          );
-          this._selectedEstimateMeasurements.set(measurements);
-        } catch (err) {
-          console.debug(
-            'Failed to get measurements (possible reason: request cancelled because a different estimate was selected or server returned a failure response).',
-            err
-          );
-        }
-      },
-    );
+      try {
+        const measurements = await firstValueFrom(
+          this.measurementService
+            .getMeasurementsByEstimateId(selectedEstimateId)
+            .pipe(takeUntil(getMeasurementsRequest$))
+        );
+        this._selectedEstimateMeasurements.set(measurements);
+      } catch (err) {
+        console.debug(
+          'Failed to get measurements (possible reason: request cancelled because a different estimate was selected or server returned a failure response).',
+          err
+        );
+      }
+    });
   }
 
   private updateMeasurementsOnAnnotationChanges() {
-    effect(
-      () => {
-        if (!this.trackingMeasurements()) {
-          return;
+    effect(() => {
+      if (!this.trackingMeasurements()) {
+        return;
+      }
+
+      const annotationLoadData = this.annotationsApi.annotationLoadData();
+      if (!annotationLoadData.loaded) {
+        return;
+      }
+
+      const visibleAnnotationGroups = annotationLoadData.annotationGroups.filter(
+        (group) => group.annotations[0].visible
+      );
+      const workspaceNamesById: Record<string, string> = {};
+      visibleAnnotationGroups.forEach((group) => {
+        const annotation = group.annotations[0];
+        if (
+          annotation.groupType === AnnotationGroupType.rectangularWorkspace ||
+          annotation.groupType === AnnotationGroupType.polygonWorkspace
+        ) {
+          workspaceNamesById[annotation.id] = annotation.label;
         }
+      });
+      const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(
+        visibleAnnotationGroups,
+        workspaceNamesById
+      );
 
-        const annotationLoadData = this.annotationsApi.annotationLoadData();
-        if (!annotationLoadData.loaded) {
-          return;
-        }
-
-        const visibleAnnotationGroups = annotationLoadData.annotationGroups.filter(
-          (group) => group.annotations[0].visible
-        );
-        const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(visibleAnnotationGroups);
-
-        this._selectedEstimateMeasurements.update((selectedEstimateMeasurements) =>
-          selectedEstimateMeasurements
-            .filter(
-              (existingMeasurement) =>
-                !existingMeasurement.drawingIds.includes(annotationLoadData.drawingId) &&
-                !selectedDrawingMeasurements.find(
-                  (currentMeasurement) => existingMeasurement.id === currentMeasurement.id
-                )
-            )
-            .concat(selectedDrawingMeasurements)
-        );
-      },
-    );
+      this._selectedEstimateMeasurements.update((selectedEstimateMeasurements) =>
+        selectedEstimateMeasurements
+          .filter(
+            (existingMeasurement) =>
+              !existingMeasurement.drawingIds.includes(annotationLoadData.drawingId) &&
+              !selectedDrawingMeasurements.find(
+                (currentMeasurement) => existingMeasurement.id === currentMeasurement.id
+              )
+          )
+          .concat(selectedDrawingMeasurements)
+      );
+    });
   }
 }

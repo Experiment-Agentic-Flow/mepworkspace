@@ -89,6 +89,8 @@ export const updateTakeoffByScaleChange = createAction(
 
 export const endRunThroughCanvasManager = createAction('[Split Window Drawing] End Run Through Canvas Manager');
 
+export const selectDrawing = createAction('[Split Window Drawing] Select Drawing', props<{ drawingId: string }>());
+
 export const SplitWindowActions = {
   splitWindowDrawing,
   combineWindowDrawing,
@@ -107,5 +109,6 @@ export const SplitWindowActions = {
   setIsWindowDrawingDisabled,
   selectAnnotationByEstimateLineItemId,
   updateTakeoffByScaleChange,
-  endRunThroughCanvasManager
+  endRunThroughCanvasManager,
+  selectDrawing
 };

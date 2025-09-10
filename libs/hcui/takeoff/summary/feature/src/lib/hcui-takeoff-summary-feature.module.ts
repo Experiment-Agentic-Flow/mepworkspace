@@ -54,6 +54,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { SharedUserInterfaceMepNotificationCardModule } from '@hcworkspace/shared/user-interface/mep-notification-card';
+import { SummaryItemTypeGroupingTemplateComponent } from './components/summary-grid/templates/summary-item-type-grouping-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -154,6 +155,7 @@ export const summaryRoutes: Route[] = [
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
     SummaryDescriptionCellTemplateComponent,
+    SummaryItemTypeGroupingTemplateComponent,
   ],
   exports: [
     SummaryComponent,

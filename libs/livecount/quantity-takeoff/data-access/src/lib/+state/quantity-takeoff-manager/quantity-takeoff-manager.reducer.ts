@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
@@ -15,6 +16,7 @@ export interface QuantityTakeoffManagerState {
   show3DView: boolean;
   connectModelsDataDownloaded: boolean;
   connectModelsDataProcessed: boolean;
+  fieldsToProject?: (keyof ConnectFileItem)[];
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -30,6 +32,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   show3DView: true,
   connectModelsDataDownloaded: false,
   connectModelsDataProcessed: false,
+  fieldsToProject: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -126,5 +129,9 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.processModelUpdates, (state) => ({
     ...state,
     connectModelsDataProcessed: false,
-  }))
+  })),
+  on(quantityTakeoffManagerAction.setFieldsToProject, (state, action) => ({
+    ...state,
+    fieldsToProject: action.value,
+  })),
 );

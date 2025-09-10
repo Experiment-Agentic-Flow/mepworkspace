@@ -15,6 +15,7 @@ export interface Measurement {
   layerId: string;
   length: number;
   userName: string;
+  workspaceNames: string[];
 }
 
 /**

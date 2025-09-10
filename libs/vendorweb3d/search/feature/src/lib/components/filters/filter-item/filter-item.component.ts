@@ -9,7 +9,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-filter-item',
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class FilterItemComponent implements OnInit, OnDestroy {
   @ViewChild('selectBox', { static: false }) selectBox: any;
@@ -21,7 +21,8 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   isManufProductLineActive = false;
   activeValue: string;
   previousValue: string;
-  width: number;
+  width: number | undefined;
+  noDataText: string;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -31,8 +32,15 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     private searchControlService: SearchControlService
   ) {}
 
-  getDisplayExpr(item: FilterItem | null): string  {
-    return item?.value;
+  displayExprFn = (item: FilterItem | null) => {
+    if (item) {
+      return item.value;
+    }
+    // Fallback: if the value is not found in the filtered list, try to find it in the full list
+    if (this.previousValue) {
+      const fallbackItem = this.filters.find((f) => f.key === this.previousValue);
+      return fallbackItem ? fallbackItem.value : this.previousValue;
+    }
   };
 
   ngOnInit() {
@@ -49,11 +57,24 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   }
 
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
-    if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE ) {
+    if (selectEvent.event) {
+      setTimeout(() => {
+        const element = this.selectBox?.element?.nativeElement as HTMLElement;
+        const input: HTMLInputElement | null = element?.querySelector('input.dx-texteditor-input');
+        input?.blur();
+      }, 200);
+    }
+
+    if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE) {
       return;
     }
+
+    this.width = undefined;
     this.searchControlService.setIgnoreToggle(false);
+
     if (!this.isManufProductLineActive || selectEvent.event) {
+      this.activeValue = selectEvent.value;
+      this.previousValue = selectEvent.value;
       selectEvent.event?.stopPropagation();
       this.queryParamsService.setFilterQuery(
         this.filterType,
@@ -67,21 +88,27 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     if (element) {
       this.width = element.offsetWidth;
     }
-
     this.isExpanded = true;
-
-    if (this.activeValue !== null) {
-      this.previousValue = this.activeValue;
-    }
-
-    this.activeValue = null;     
+    this.previousValue = this.activeValue;
+    this.activeValue = null;
   }
 
   onClosed(): void {
     this.isExpanded = false;
-    if (!this.activeValue) {
+    if (this.activeValue === null || this.activeValue === undefined) {
       this.activeValue = this.previousValue ?? DEFAULT_FILTER_VALUE;
     }
+
+    setTimeout(() => {
+      this.noDataText = ''; 
+      this.selectBox.instance.option('searchValue', '');
+      this.selectBox.instance.option('dataSource', this.filters);
+    }, 0);
+  }
+
+  onSearch(e: { event: Event }) {
+    const value = (e.event.target as HTMLInputElement).value;
+    this.noDataText = value ? `No results found for ${value}` : 'No results found';
   }
 
   ngOnDestroy(): void {

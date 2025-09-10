@@ -7,7 +7,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { SelectionCellRange, StateService, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
+import { FindCommandNames, SelectionCellRange, StateService, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -36,6 +36,9 @@ import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard
 import { EffectsModule } from '@ngrx/effects';
 import { GridOptions, RowHeight, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { AutoCompleteCustomEditor } from './spreadsheet.component';
+import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
+import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheetcolumn-commandnames';
+import { EstimateItemCommandNames } from './estimate/estimateitem-commandnames';
 
 class TestItem {
   typeId: string;
@@ -1026,6 +1029,59 @@ describe(SpreadsheetComponent.name, () => {
     expect(result.rowIndex).toBe(-1);
     expect(result.columnIndex).toBe(-1);
   });     
+
+  describe('menu commands', () => {
+    const menuCommands = [
+      SpreadsheetColumnCommandNames.EditColumnFormat, 
+      SpreadsheetColumnCommandNames.EditColumnLabel,
+      SpreadsheetColumnCommandNames.InsertColumnLeft,
+      SpreadsheetColumnCommandNames.InsertColumnRight,
+      SpreadsheetColumnCommandNames.HideColumn,
+      SpreadsheetColumnCommandNames.RemoveColumn,
+      SpreadsheetColumnCommandNames.SetFrozenColumn,
+      SpreadsheetColumnCommandNames.ClearFrozenColumn,
+      SpreadsheetRowCellCommandNames.ClipboardCopy,
+      SpreadsheetRowCellCommandNames.ClipboardCut,
+      SpreadsheetRowCellCommandNames.ClipboardPaste,
+      SpreadsheetRowCellCommandNames.Delete,
+      SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
+      SpreadsheetRowCellCommandNames.Filldown,
+      SpreadsheetRowCellCommandNames.ModifyCells,
+      EstimateItemCommandNames.EstimateItemExplorer,
+      EstimateItemCommandNames.RepriceEstimateItem,
+      EstimateItemCommandNames.RepriceCostLibraryItem,
+      SpreadsheetRowCellCommandNames.ExpandAllRows,
+      SpreadsheetRowCellCommandNames.CollapseAllRows,
+      SpreadsheetRowCellCommandNames.ExpandRow,
+      SpreadsheetRowCellCommandNames.CollapseRow,
+    ];
+
+    const nonMenuCommands = [
+      EstimateItemCommandNames.ChooseBox,
+      EstimateItemCommandNames.ChooseCrew,
+      EstimateItemCommandNames.ChooseWbsItem,
+      FindCommandNames.ToggleFind,
+      FindCommandNames.FindNext,
+      FindCommandNames.FindPrevious,
+      FindCommandNames.MatchCase,
+      FindCommandNames.MatchWholeWord,               
+    ];
+
+    menuCommands.forEach((command) => {
+      it('should check menu: ' + command, ()=> {
+        let item = component.menu.menuItems.find((item) => item.name === command);
+        expect(item).toBeDefined();
+        expect(item.caption).toBeDefined();
+      });
+    });
+    
+    nonMenuCommands.forEach((command) => {
+      it('should check menu for things not one: ' + command, ()=> {
+        let item = component.menu.menuItems.find((item) => item.name === command);
+        expect(item).not.toBeDefined();
+      });
+    });    
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

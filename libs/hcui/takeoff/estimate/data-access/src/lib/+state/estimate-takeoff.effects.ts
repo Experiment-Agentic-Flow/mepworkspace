@@ -271,7 +271,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIds),
       switchMap((action) =>
-        this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds).pipe(
+        this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds, action.estimateId).pipe(
           map((lineItemsFromServer) => {
             const selectedItemsFromMemory = this.selectedItemsSignalService.getSelectedItems();
             const allSelectedItems = selectedItemsFromMemory.concat(lineItemsFromServer);
@@ -301,7 +301,8 @@ export class EstimateTakeoffEffects {
         );
 
         if (validAnnotationGroupIds.length > 0) {
-          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds });
+          const estimateId = action.selectedItems[0].estimateId;
+          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds, estimateId });
         }
         return EstimateTakeoffActions.typicalItemsLoadedSuccess();
       }),

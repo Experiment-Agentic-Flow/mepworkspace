@@ -205,8 +205,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the count based custom item is displayed in audit trail grid")]
     public void ThenTheCountBasedCustomItemIsDisplayedInAuditTrailGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
@@ -214,8 +212,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item is committed again in audit trail")]
     public void ThenTheCustomItemIsCommittedAgainInAuditTrail()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCountBasedCustomItemAsCountBased, 0);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
@@ -256,8 +252,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item values are updated in audit trail page grid")]
     public void ThenTheCustomItemValuesAreUpdatedInAuditTrailPageGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
@@ -284,8 +278,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the length based custom item is displayed in audit trail grid")]
     public void ThenTheLengthBasedCustomItemIsDisplayedInAuditTrailGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
@@ -319,8 +311,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator navigates to audit trail")]
     public void WhenTheEstimatorNavigatesToAuditTrail()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
 
     [When(@"the estimator selects a custom item and click on takeoff button enters quantity to retakeoff item")]

@@ -4,4 +4,5 @@ export interface AssemblyResponse {
   created: string;
   modified: string;
   assemblyType?: string;
+  assemblyCategory?: string;
 }

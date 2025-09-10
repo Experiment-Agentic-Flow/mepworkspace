@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade, estimatesQuery } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import * as HcuiEstimateActions from './estimates.actions';

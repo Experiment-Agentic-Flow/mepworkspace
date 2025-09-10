@@ -7,7 +7,6 @@ import {
   LayerToImport,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { select, Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
@@ -51,53 +50,51 @@ export class LayersFacade {
   }
 
   private createDefaultLayerTemplates() {
-    effect(
-      async () => {
-        const licenseAccountId = this.licenseApi.licenseAccountId();
-        const region = this.applicationSettingsApi.region();
-        const companyStyles = this.annotationStylesApi.companyStyles();
-        if (!(licenseAccountId && region && companyStyles.length > 0)) {
-          return;
-        }
+    effect(async () => {
+      const licenseAccountId = this.licenseApi.licenseAccountId();
+      const region = this.applicationSettingsApi.region();
+      const companyStyles = this.annotationStylesApi.companyStyles();
+      if (!(licenseAccountId && region && companyStyles.length > 0)) {
+        return;
+      }
 
-        const layerTemplates = (await firstValueFrom(this.layerTemplates$)) || [];
-        if (layerTemplates.length > 0) {
-          return;
-        }
+      const layerTemplates = (await firstValueFrom(this.layerTemplates$)) || [];
+      if (layerTemplates.length > 0) {
+        return;
+      }
 
-        const isLayerTemplateSaveInProgress = await firstValueFrom(this.isLayerTemplateSaveInProgress$);
-        if (isLayerTemplateSaveInProgress) {
-          return;
-        }
+      const isLayerTemplateSaveInProgress = await firstValueFrom(this.isLayerTemplateSaveInProgress$);
+      if (isLayerTemplateSaveInProgress) {
+        return;
+      }
 
-        const defaultLayerTemplates = this.defaultLayersProvider.getDefaultLayerTemplatesByRegion(region);
+      const defaultLayerTemplates = this.defaultLayersProvider.getDefaultLayerTemplatesByRegion(region);
 
-        const everyDefaultStyleExists = defaultLayerTemplates.every((template) =>
-          template.layers.every((layer) => companyStyles.some((style) => style.name === layer.nodeName))
-        );
-        if (!everyDefaultStyleExists) {
-          return;
-        }
+      const everyDefaultStyleExists = defaultLayerTemplates.every((template) =>
+        template.layers.every((layer) => companyStyles.some((style) => style.name === layer.nodeName))
+      );
+      if (!everyDefaultStyleExists) {
+        return;
+      }
 
-        defaultLayerTemplates.forEach((template) => {
-          const layerTemplateToCreate = {
-            ...template,
-            layers: template.layers.map((layer) => {
-              const style = companyStyles.find((style) => style.name === layer.nodeName);
-              return {
-                ...layer,
-                metadata: {
-                  ...layer.metadata,
-                  styleReferenceId: style.id,
-                },
-              };
-            }),
-          };
+      defaultLayerTemplates.forEach((template) => {
+        const layerTemplateToCreate = {
+          ...template,
+          layers: template.layers.map((layer) => {
+            const style = companyStyles.find((style) => style.name === layer.nodeName);
+            return {
+              ...layer,
+              metadata: {
+                ...layer.metadata,
+                styleReferenceId: style.id,
+              },
+            };
+          }),
+        };
 
-          this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate }));
-        });
-      },
-    );
+        this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate }));
+      });
+    });
   }
 
   createLayer(layerName: string, styleId: string) {
@@ -120,8 +117,9 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
   }
 
-  toggleManageLayerSlider = (toggleSlider: boolean) =>
+  toggleManageLayerSlider(toggleSlider: boolean) {
     this.store.dispatch(LayersActions.toggleManageLayerSlider({ state: toggleSlider }));
+  }
 
   setSelectedLayer(layerId: string) {
     this.store.dispatch(LayersActions.setSelectedLayer({ layerId }));

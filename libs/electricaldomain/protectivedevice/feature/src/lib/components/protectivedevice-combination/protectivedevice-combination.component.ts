@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router } from '@angular/router';
@@ -11,14 +11,17 @@ import { ProtectivedeviceSelectorNavigationService } from '../../../../../../com
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
+import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
+import { Store } from '@ngrx/store';
+import { ProtectivedeviceEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-protectivedevice-combination',
   imports: [CommonModule, FormsModule, MatToolbarModule, ProtectionComponent, TranslocoDirective],
   templateUrl: './protectivedevice-combination.component.html',
   styleUrl: './protectivedevice-combination.component.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideTranslocoScope({
       scope: 'pd',
@@ -34,6 +37,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
 
   isInputEnabledSignal: Signal<boolean>;
+  isApplyEnabledSignal: Signal<boolean> = this.protectivedeviceFacade.isApplyEnabledSignal;
+  isApplyingSignal: Signal<boolean> = this.protectivedeviceFacade.isApplyingSignal;
 
   private noExternalNavRequired: boolean = false;
   private router = inject(Router);
@@ -43,7 +48,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     private protectivedeviceFacade: ProtectivedeviceFacade,
     private route: ActivatedRoute,
     translocoService: TranslocoService,
-    private navigationService: ProtectivedeviceSelectorNavigationService
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private readonly store: Store<ProtectivedeviceEntity>
   ) {
     this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -98,5 +104,9 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
 
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.removeDevice(deviceType);
+  }
+  
+  saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {
+    this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId }));
   }
 }

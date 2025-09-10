@@ -215,24 +215,20 @@ describe('EditAssemblyPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    it('should have the takeoffForm set', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
-
+    it('should use WbsSelectComponent and have title on true and useSuggestedTags on false', () => {
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
-      component.editItem = { assemblyCategory: 'Assembly' } as any;
+      component.editItem = { assemblyCategory: 'Designation' } as any;
       fixture.detectChanges();
-      const expectedForm = new FormGroup({});
-
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
+      ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
 
-      const wbsComponent = fixture.debugElement
-        .query(By.directive(WbsExtendedSelectionComponent))
-        .injector.get(WbsExtendedSelectionComponent);
+      let wbsComponent = fixture.debugElement
+        .query(By.directive(MockWbsSelectComponent))
+        .injector.get(MockWbsSelectComponent);
 
-      expect(wbsComponent.form).toBe(expectedForm);
+      expect(wbsComponent.isTitleVisible).toBe(true);
+      expect(wbsComponent.useSuggestedTags).toBe(false);
     });
 
     it('should load WBS data when slider opens', () => {
@@ -387,27 +383,4 @@ describe('EditAssemblyPanelComponent', () => {
     expect(hcuiWbsApi.setSelectedTags).toHaveBeenCalledWith(selectedTags);
   });
 
-  describe('TruEst_DEV_ImproveWBS_TakeoffPanel enabled', () => {
-    it('should use WbsSelectComponent and have title and useSuggestedTags on false when TruEst_DEV_ImproveWBS_TakeoffPanel is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_ImproveWBS_TakeoffPanel') {
-          return signal(true);
-        }
-      });
-
-      const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-      const component = fixture.componentInstance;
-      component.editItem = { assemblyCategory: 'Designation' } as any;
-      fixture.detectChanges();
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
-
-      let wbsComponent = fixture.debugElement
-        .query(By.directive(MockWbsSelectComponent))
-        .injector.get(MockWbsSelectComponent);
-
-      expect(wbsComponent.isTitleVisible).toBe(true);
-      expect(wbsComponent.useSuggestedTags).toBe(false);
-    });
-  });
 });

@@ -13,11 +13,11 @@
     "Price": "39.99",
     "DiscountMultiplier": "1.000",
     "NetPrice": "39.99",
-    "Labor": "6.000",
+    "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "4.00",
-    "TotalLabor": "0.600",
+    "TotalLabor": "0.800",
     "Notification": "Net Price set by Supplier Pricing"
   },
   // 2
