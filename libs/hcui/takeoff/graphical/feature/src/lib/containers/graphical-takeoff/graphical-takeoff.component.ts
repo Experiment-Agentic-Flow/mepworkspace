@@ -670,7 +670,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      annotationGroupId: this.selectedAnnotationGroup.id,
+      annotationGroupId: this.selectedAnnotationGroup.multipageId ? this.selectedAnnotationGroup.multipageId : this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
