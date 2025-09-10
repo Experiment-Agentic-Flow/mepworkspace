@@ -105,15 +105,6 @@ export class AiDesignationsOrchestratorEffects {
       })
   ));
 
-   addList$ = createEffect(() => {
-      return this.actions$.pipe(
-        ofType(ContentListManagementCommands.addList),
-        map((action) => {
-          return AiDesignationsActions.createAiDesignationsSuccess({drawingId: 'test'});
-        })
-      );
-    });
-
   listenToAiDesignationsEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
