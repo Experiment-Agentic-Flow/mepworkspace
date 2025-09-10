@@ -96,10 +96,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private mepAuthenticationApi = inject(AuthenticateApi);
   private gridRefreshService = inject(GridRefreshService);
 
-  readonly DEFAULT_CANVAS_SIZE = 60;
-  readonly DEFAULT_BOTTOM_PANEL_SIZE = 40;
-  readonly BOTTOM_PANEL_MIN_SIZE = 5.5;
-  readonly BOTTOM_PANEL_MAX_SIZE = 92;
+  // Pixel values for split panel sizes
+  readonly DEFAULT_CANVAS_SIZE = 700;
+  readonly DEFAULT_BOTTOM_PANEL_SIZE = 350;
+  readonly BOTTOM_PANEL_MIN_SIZE = 46;
+  readonly MIN_CANVAS_SIZE = 180; // Minimum size in pixels for the canvas area
+  readonly BREADCRUMB_HEIGHT = 36; // Height of the breadcrumb component in pixels
 
   activeContainer: TakeoffContainerType;
   activeDrawing: any = {}; //Needed here
@@ -155,6 +157,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       };
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
+
+    // Handle window resize to adjust the split sizes
+    window.addEventListener('resize', this.handleWindowResize.bind(this));
 
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -661,6 +666,11 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     return !this.activeDrawing?.isDigitalDrawing;
   }
 
+  get maxBottomPanelSize(): number {
+    // Maximum size is window height minus minimum canvas size
+    return window.innerHeight - this.MIN_CANVAS_SIZE;
+  }
+
   onAnnotationLinkBtnClicked() {
     this.onToggleSpinner(true);
 
@@ -735,7 +745,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private collapseBottomPanel() {
     if (this.splitArea && this.splitComponent) {
-      this.canvasSplitSize = 100 - this.BOTTOM_PANEL_MIN_SIZE;
+      this.canvasSplitSize = window.innerHeight - this.BOTTOM_PANEL_MIN_SIZE;
       this.bottomPanelSplitSize = this.BOTTOM_PANEL_MIN_SIZE;
       this.bottomContainerConfig.isContainerVisible = false;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
@@ -751,23 +761,42 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private applyLatestSplitSize() {
-    this.canvasSplitSize = this.bottomContainerConfig?.size
-      ? 100 - this.bottomContainerConfig.size
-      : this.DEFAULT_CANVAS_SIZE;
-    this.bottomPanelSplitSize = this.bottomContainerConfig?.size
+    // Get available height of the container
+    const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT; // Subtract the breadcrumb height
+
+    // If we have a saved size, use it, otherwise use default
+    let bottomPanelSize = this.bottomContainerConfig?.size
       ? this.bottomContainerConfig.size
       : this.DEFAULT_BOTTOM_PANEL_SIZE;
+
+    // Ensure bottom panel doesn't exceed maximum size (window height minus minimum canvas size)
+    const maxBottomSize = this.maxBottomPanelSize;
+    if (bottomPanelSize > maxBottomSize) {
+      bottomPanelSize = maxBottomSize;
+      // Update the stored config with the adjusted size
+      this.bottomContainerConfig.size = bottomPanelSize;
+      this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+    }
+
+    // Calculate canvas size as available height minus bottom panel size
+    this.canvasSplitSize = availableHeight - bottomPanelSize;
+    this.bottomPanelSplitSize = bottomPanelSize;
   }
 
   onDragEnd(e: { sizes: number[] }) {
     const bottomPanelSize = e.sizes[1];
     const isMinimized = bottomPanelSize === this.BOTTOM_PANEL_MIN_SIZE;
     this.bottomContainerConfig.isContainerVisible = !isMinimized;
+
     if (!isMinimized) {
-      this.bottomContainerConfig.size = bottomPanelSize;
+      // Make sure we respect the minimum canvas size constraint
+      const maxAllowedBottomPanelSize = this.maxBottomPanelSize;
+      this.bottomContainerConfig.size = Math.min(bottomPanelSize, maxAllowedBottomPanelSize);
     }
+
     this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
+
     if (!isMinimized && this.activeContainer === TakeoffContainerType.AuditTrail) {
       this.refreshGridWithoutDataReload();
     }
@@ -860,5 +889,17 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
     this.coreTakeoffFacade.setGraphicalTakeoff(false);
     this.unsubscribe$.next();
+
+    // Remove window resize listener
+    window.removeEventListener('resize', this.handleWindowResize.bind(this));
+  }
+
+  /**
+   * Handle window resize events to adjust split areas
+   */
+  private handleWindowResize(): void {
+    if (this.isBottomPanelOpen && this.bottomContainerConfig.isContainerVisible) {
+      this.applyLatestSplitSize();
+    }
   }
 }
