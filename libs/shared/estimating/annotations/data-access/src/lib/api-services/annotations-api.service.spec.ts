@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -30,6 +32,7 @@ describe('AnnotationsApiService', () => {
         return of([]);
       },
     });
+    spyOnAllFunctions(annotationsFacade);
 
     actions$ = new Subject();
 
@@ -182,9 +185,8 @@ describe('AnnotationsApiService', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
         takeoffIdsToDelete: [],
         actionType: ActionType.merge,
@@ -236,6 +238,27 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('scheduleAnnotationGroupUpdate', () => {
+    it('should schedule annotation group update', () => {
+      const update = () => {};
+
+      TestBed.inject(AnnotationsApiService).scheduleAnnotationGroupUpdate('test-group-id', update);
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('test-group-id', update);
+    });
+  });
+
+  describe('scheduleAnnotationGroupsUpdate', () => {
+    it('should schedule annotation groups update', () => {
+      const groups = [{ id: 'test-group-id' }] as AnnotationGroup[];
+      const update = () => {};
+
+      TestBed.inject(AnnotationsApiService).scheduleAnnotationGroupsUpdate(groups, update);
+
+      expect(annotationsFacade.scheduleAnnotationGroupsUpdate).toHaveBeenCalledWith(groups, update);
+    });
+  });
+
   describe('handleGroupPersistence', () => {
     it('should handle the persistence state of a group of annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -246,9 +269,8 @@ describe('AnnotationsApiService', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
         takeoffIdsToDelete: [],
         actionType: ActionType.merge,
@@ -270,9 +292,8 @@ describe('AnnotationsApiService', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
         takeoffIdsToDelete: [],
         actionType: ActionType.merge,

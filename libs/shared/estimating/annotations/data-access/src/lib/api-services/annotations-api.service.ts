@@ -6,6 +6,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -39,6 +40,7 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly currentAdderOrElevationValue = this.annotationsFacade.currentAdderOrElevationValue;
 
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
+  readonly selectedAnnotationGroups = this.annotationsFacade.selectedAnnotationGroups;
 
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
@@ -55,6 +57,8 @@ export class AnnotationsApiService implements AnnotationsApi {
     ofType(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling),
     map((action) => action.data)
   );
+
+  readonly updateHelper = this.annotationsFacade.updateHelper;
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
@@ -110,6 +114,14 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
+  }
+
+  scheduleAnnotationGroupUpdate(groupId: string, update: (group: AnnotationGroup) => void): void {
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(groupId, update);
+  }
+
+  scheduleAnnotationGroupsUpdate(groups: AnnotationGroup[], update: (group: AnnotationGroup) => void): void {
+    this.annotationsFacade.scheduleAnnotationGroupsUpdate(groups, update);
   }
 
   setPendingAnnotationGroups(groups: AnnotationGroup[]): void {

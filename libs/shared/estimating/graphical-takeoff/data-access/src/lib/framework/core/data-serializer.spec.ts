@@ -459,9 +459,8 @@ describe('DataSerializer', () => {
 
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         actionType: ActionType.split,
-        groupsToUpdate: [{ annotations: [{ id: 'testAnnotationsId' }] }],
+        groupsToSave: [{ annotations: [{ id: 'testAnnotationsId' }] }],
         groupIdsToDelete: [],
-        groupsToCreate: [],
         takeoffIdsToDelete: undefined,
       });
       expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
@@ -525,9 +524,8 @@ describe('DataSerializer', () => {
 
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToUpdate: [{ annotations: [{ id: 'testAnnotationsId' }] }],
+        groupsToSave: [{ annotations: [{ id: 'testAnnotationsId' }] }],
         groupIdsToDelete: [],
-        groupsToCreate: [],
         takeoffIdsToDelete: undefined,
       });
     });
@@ -560,13 +558,12 @@ describe('DataSerializer', () => {
 
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToUpdate: [
+        groupsToSave: [
           { annotations: [{ id: 'testAnnotationsId' }] },
           { annotations: [{ id: 'testAnnotationsId' }] },
           { annotations: [{ id: 'testAnnotationsId' }] },
         ],
         groupIdsToDelete: [],
-        groupsToCreate: [],
         takeoffIdsToDelete: undefined,
       });
     });
@@ -637,14 +634,13 @@ describe('DataSerializer', () => {
       const multiPageInfo = { multiPageId: 'test-multipage-id' } as MultiPageRunInfo;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(multiPageInfo));
 
-      const groupsToCreate = [
+      const groupsToSave = [
         { id: 'group1', annotations: [] } as AnnotationGroup,
         { id: 'group2', annotations: [] } as AnnotationGroup,
       ];
 
       jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
-        groupsToCreate,
-        groupsToUpdate: [],
+        groupsToSave,
         groupIdsToDelete: [],
       });
 
@@ -663,7 +659,7 @@ describe('DataSerializer', () => {
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
-      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToCreate);
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToSave);
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
@@ -673,14 +669,13 @@ describe('DataSerializer', () => {
       const multiPageInfo = { multiPageId: 'test-multipage-id' } as MultiPageRunInfo;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(multiPageInfo));
 
-      const groupsToUpdate = [
+      const groupsToSave = [
         { id: 'group1', annotations: [] } as AnnotationGroup,
         { id: 'group2', annotations: [] } as AnnotationGroup,
       ];
 
       jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
-        groupsToCreate: [],
-        groupsToUpdate: groupsToUpdate,
+        groupsToSave,
         groupIdsToDelete: [],
       });
 
@@ -699,7 +694,7 @@ describe('DataSerializer', () => {
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
-      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToUpdate);
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToSave);
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
@@ -709,13 +704,13 @@ describe('DataSerializer', () => {
       const multiPageInfo = { multiPageId: 'test-multipage-id' } as MultiPageRunInfo;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(multiPageInfo));
 
-      const groupsToCreate = [
+      const groupsToSave = [
         { id: 'group1', annotations: [] } as AnnotationGroup,
         { id: 'group2', annotations: [] } as AnnotationGroup,
       ];
 
       jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
-        groupsToCreate,
+        groupsToSave,
         groupsToUpdate: [],
         groupIdsToDelete: [],
       });
@@ -735,7 +730,7 @@ describe('DataSerializer', () => {
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
-      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToCreate);
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToSave);
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledWith('test-multipage-id');
       expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
@@ -744,12 +739,13 @@ describe('DataSerializer', () => {
     it('should not enter multiPageRunInfo branch when multiPageRunInfo is falsy', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(null));
 
-      const groupsToCreate = [{ id: 'group1', annotations: [] } as AnnotationGroup];
-      const groupsToUpdate = [{ id: 'group2', annotations: [] } as AnnotationGroup];
+      const groupsToSave = [
+        { id: 'group1', annotations: [] } as AnnotationGroup,
+        { id: 'group2', annotations: [] } as AnnotationGroup,
+      ];
 
       jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
-        groupsToCreate,
-        groupsToUpdate,
+        groupsToSave,
         groupIdsToDelete: [],
       });
 
@@ -772,8 +768,7 @@ describe('DataSerializer', () => {
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToCreate,
-        groupsToUpdate,
+        groupsToSave,
         groupIdsToDelete: [],
         takeoffIdsToDelete: undefined,
         actionType: ActionType.addToRun,

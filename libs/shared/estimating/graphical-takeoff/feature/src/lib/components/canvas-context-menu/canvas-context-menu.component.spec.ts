@@ -38,6 +38,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
+import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -75,6 +77,10 @@ describe('CanvasContextMenuComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       setOrderAndSaveAnnotationGroups: jest.fn(),
+      scheduleAnnotationGroupUpdate: jest.fn(),
+      updateHelper: MockService(AnnotationUpdateHelper, {
+        updateGroup_setCircleCounted: jest.fn(),
+      }),
     });
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
@@ -707,6 +713,12 @@ describe('CanvasContextMenuComponent', () => {
               contextInfo.selectedObject.counted = false;
               (contextProcessor.canToggleIncludeInCount as any).mockReturnValue(true);
 
+              const group = { id: 'test-group-id' } as AnnotationGroup;
+              jest.spyOn(annotationsApi, 'scheduleAnnotationGroupUpdate').mockImplementationOnce((groupId, update) => {
+                expect(groupId).toBe('test-group-id');
+                update(group);
+              });
+
               createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
@@ -714,11 +726,11 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.includeInCount');
 
               item.callback();
-              expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
-                groupId: 'test-group-id',
-                id: 'test-id',
-                counted: true,
-              });
+              expect(annotationsApi.updateHelper.updateGroup_setCircleCounted).toHaveBeenCalledWith(
+                group,
+                ['test-id'],
+                true
+              );
             });
 
             it('should show the "Exclude from Count" item if the selected object supports exclude from count and the count state is true', () => {
@@ -727,6 +739,12 @@ describe('CanvasContextMenuComponent', () => {
               contextInfo.selectedObject.counted = true;
               (contextProcessor.canToggleIncludeInCount as any).mockReturnValue(true);
 
+              const group = { id: 'test-group-id' } as AnnotationGroup;
+              jest.spyOn(annotationsApi, 'scheduleAnnotationGroupUpdate').mockImplementationOnce((groupId, update) => {
+                expect(groupId).toBe('test-group-id');
+                update(group);
+              });
+
               createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
@@ -734,11 +752,11 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.excludeFromCount');
 
               item.callback();
-              expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
-                groupId: 'test-group-id',
-                id: 'test-id',
-                counted: false,
-              });
+              expect(annotationsApi.updateHelper.updateGroup_setCircleCounted).toHaveBeenCalledWith(
+                group,
+                ['test-id'],
+                false
+              );
             });
           });
 

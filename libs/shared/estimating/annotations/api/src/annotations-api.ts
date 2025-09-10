@@ -1,11 +1,11 @@
 import { Signal } from '@angular/core';
 import { ActionType, AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
 export interface AnnotationGroupPersistenceData {
-  groupsToCreate: AnnotationGroup[];
-  groupsToUpdate: AnnotationGroup[];
+  groupsToSave: AnnotationGroup[];
   groupIdsToDelete: string[];
   takeoffIdsToDelete: string[];
   actionType: ActionType;
@@ -62,6 +62,7 @@ export abstract class AnnotationsApi {
   readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
 
   readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
+  readonly selectedAnnotationGroups: Signal<AnnotationGroup[]>;
 
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
@@ -102,6 +103,8 @@ export abstract class AnnotationsApi {
    * The current adder or elevation value shown in the adder or elevation pane.
    */
   currentAdderOrElevationValue: Signal<number>;
+
+  readonly updateHelper: AnnotationUpdateHelper;
 
   abstract loadAnnotationsForDrawing(drawingId: string);
 
@@ -164,6 +167,20 @@ export abstract class AnnotationsApi {
   abstract toggleAnnotationDetailsPanel(): void;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
+
+  /**
+   * Optimistically updates the state and schedules the annotation group to be saved to the server after a fixed
+   * 1 second debounce period. Calling this function multiple times for the same annotation group will reset the
+   * debounce timer.
+   */
+  abstract scheduleAnnotationGroupUpdate(groupId: string, update: (group: AnnotationGroup) => void): void;
+
+  /**
+   * Optimistically updates the state and schedules the annotation groups to be saved to the server after a fixed
+   * 1 second debounce period. Calling this function multiple times for the same annotation groups will reset the
+   * debounce timer.
+   */
+  abstract scheduleAnnotationGroupsUpdate(groups: AnnotationGroup[], update: (group: AnnotationGroup) => void): void;
 
   abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
 
