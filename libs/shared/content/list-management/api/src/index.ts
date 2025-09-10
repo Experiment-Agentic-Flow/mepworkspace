@@ -1,2 +1,3 @@
 export * from './content-list-management-api';
-export * from './content-list-management-public-events';
+export * as ContentListManagementEvents from './content-list-management-events.actions';
+export * as ContentListManagementCommands from './content-list-management-commands.actions';

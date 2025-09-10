@@ -20,7 +20,7 @@ import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@jsverse/transloco';
-import {ContentListManagementApi, PublicEvents} from '@hcworkspace/shared/content/list-management/api';
+import {ContentListManagementEvents, ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
 
 
 export const ngrxSignalr = {
@@ -43,7 +43,6 @@ export class AiDesignationsOrchestratorEffects {
     private toastService: MepToastService,
     private aiDesignationsService: AiDesignationsService,
     private translocoService: TranslocoService,
-    private contentListManagementApi: ContentListManagementApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -79,11 +78,11 @@ export class AiDesignationsOrchestratorEffects {
       //dispatch an action to create the content list first
       //'tap' is used because we don't want to change the observable stream.
       tap((action) => {
-          this.contentListManagementApi.listAdded([action.listCategories], action.contentList);
+          ContentListManagementCommands.addList({categories: [action.listCategories], list: action.contentList});
       }),
       switchMap((action) =>
         this.actions$.pipe(
-          ofType(PublicEvents.contentListAddedSuccess),
+          ofType(ContentListManagementEvents.listAddedSuccess),
           take(1),
           map(successAction => ({
             createRequest: action,
@@ -105,6 +104,15 @@ export class AiDesignationsOrchestratorEffects {
         )
       })
   ));
+
+   addList$ = createEffect(() => {
+      return this.actions$.pipe(
+        ofType(ContentListManagementCommands.addList),
+        map((action) => {
+          return AiDesignationsActions.createAiDesignationsSuccess({drawingId: 'test'});
+        })
+      );
+    });
 
   listenToAiDesignationsEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
