@@ -325,8 +325,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    console.log(`${new Date().toLocaleTimeString()}`, 'AddEstimateItemComponent.ngOnInit');
-
     // Need to use the service directly to get all the wbs types.
     // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
     //this.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
@@ -337,24 +335,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.initializeEmptyState();
 
     forkJoin({
-      costLibraries: allCostlibraries$.pipe(
-        tap(libs => console.log(`${new Date().toLocaleTimeString()}`, 'ngOnInit', 'Cost Libraries emitted:', libs))
-      ),
-      wbsHierarchies: this.wbsLoadSave.getWbsHierarchies().pipe(
-        tap(hierarchies => console.log(`${new Date().toLocaleTimeString()}`, 'ngOnInit', 'WBS Hierarchies emitted:', hierarchies))
-      ),
-      costTypes: allCostTypes$.pipe(
-        tap(types => console.log(`${new Date().toLocaleTimeString()}`, 'ngOnInit', 'Cost Types emitted:', types))
-      ),
-      userDataModelValue: this.userAppSettingManager.getSettings().pipe(
-        tap(settings => console.log(`${new Date().toLocaleTimeString()}`, 'ngOnInit', 'User Settings emitted:', settings))
-      ),
+      costLibraries: allCostlibraries$,
+      wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
+      costTypes: allCostTypes$,
+      userDataModelValue: this.userAppSettingManager.getSettings(),
       })
       .pipe(take(1))
       .subscribe({
         next: ({costLibraries, wbsHierarchies, costTypes, userDataModelValue}) => {
-          console.log(`${new Date().toLocaleTimeString()}`, 'AddEstimateItemComponent.ngOnInit.forkJoin.subscribe.next');
-
           this.initializeFromWbsHierarchies(wbsHierarchies);
           this.initializeFromDtos(costLibraries, costTypes, userDataModelValue);
         },
@@ -481,8 +469,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   initializeFromDtos(costLibraries: CostLibrary[], allCostTypeDtos: CostTypeDto[], userDataModelValue: UserDataModelValue) {
-    console.log(`${new Date().toLocaleTimeString()}`, 'AddEstimateItemComponent.initializeFromDtos');
-
     this.costLibraries = this.singleSelectFromItemsOnly
       ? costLibraries
           .filter((oc) => oc.id === this.libraryId)
@@ -513,8 +499,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   loadAppDataSettings(userDataModelValue: UserDataModelValue) {
-    console.log(`${new Date().toLocaleTimeString()}`, 'AddEstimateItemComponent.loadAppDataSettings');
-
     const appData = userDataModelValue?.addItemsToEstimateBrowser ?? {} as UserAppSettingsAddItemsToEstimateBrowser;
 
     this.selectedCostCenterId = appData.selectedCostCenterId ?? "";
@@ -654,8 +638,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    console.log(`${new Date().toLocaleTimeString()}`, 'AddEstimateItemComponent.ngOnDestroy');
-
     this.unsubscribe.next();
     this.unsubscribe.complete();
     if (this.translationLanguageChanged)
@@ -1860,11 +1842,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     return this.browsingForItemsOrAssemblies == AddEstimateBrowseType.Assembly;
   }
   set browsingForItems(value: boolean) {
-    console.log(`${new Date().toLocaleTimeString()}`, 'AddEstimateItemComponent.browsingForItems.setter');
     this.browsingForItemsOrAssemblies = value ? AddEstimateBrowseType.Item : AddEstimateBrowseType.Assembly;
   }
   set browsingForAssemblies(value: boolean) {
-    console.log(`${new Date().toLocaleTimeString()}`, 'AddEstimateItemComponent.browsingForAssemblies.setter');
     this.browsingForItemsOrAssemblies = value ? AddEstimateBrowseType.Assembly : AddEstimateBrowseType.Item;
   }
 
