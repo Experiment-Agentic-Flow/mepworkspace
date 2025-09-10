@@ -497,7 +497,6 @@ export class ViewState {
         this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.combinedLikeItems);
     }
 
-
     filterChanged(data: {fieldName: string, changeType: FilterChangeTypes, changedByUser?: boolean}) {
         /**
          * MEPTW-3033

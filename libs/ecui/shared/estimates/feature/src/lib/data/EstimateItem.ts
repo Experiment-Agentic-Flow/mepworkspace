@@ -129,12 +129,6 @@ export class EstimateItemBase extends EstimatingEntity {
   takeoffId: string;
 }
 
-export class CostHistoryItem {
-  percentage: number;
-  amount: number;
-  recommendation: number;
-}
-
 export class PassAndPassNumberKey {
   pass: Pass | undefined;
   key: string;
@@ -195,11 +189,6 @@ export class WbsItemAndFieldName {
     this.fieldName = fieldName;
   }
 }
-
-export class CostHistory {
-  items: { [key: string]: CostHistoryItem };
-}
-
 export class EstimateItem extends EstimateItemBase {
   static typeId = TypeId.EstimateItem;
   static nameof = (name: keyof EstimateItem) => name;
@@ -253,8 +242,6 @@ export class EstimateItem extends EstimateItemBase {
 
   childItems: EstimateItem[];
   parentItems: EstimateItem[];
-
-  costHistory: CostHistory;
 
   public isActive: boolean = true;
 

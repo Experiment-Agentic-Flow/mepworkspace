@@ -228,7 +228,14 @@ describe('ViewTable', () => {
     beforeEach(() => {
       recs = [...recsList];
     });
-  
+
+    it('should work with no rows data', () => {
+      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+      viewTable.totalingFieldNames = ["quantity"];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      expect(viewTable.combineLikeItems([], combineLikeItemsInfo).length).toBe(0);
+    });
+
     it('should work with unsorted data', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
 
@@ -253,6 +260,20 @@ describe('ViewTable', () => {
       expect(rows[4].dataItem.quantity).toEqual(13);
       expect(rows[5].dataItem.name).toEqual('(x 2) hello2');
       expect(rows[5].dataItem.quantity).toEqual(17);
+    });
+
+    it('should not fill in name if not requested', () => {
+      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+
+      viewTable.totalingFieldNames = ["quantity"];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "");
+      viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
+      let rows = viewTable.createSortedAndGroupedRows([], [], [], combineLikeItemsInfo);
+      
+      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      
+      expect(rows.length).toEqual(6);
+      expect(rows[0].dataItem.name).toEqual('');
     });
 
     it('should work with sorted data', () => {

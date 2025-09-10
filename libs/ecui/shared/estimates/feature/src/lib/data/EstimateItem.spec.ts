@@ -14,7 +14,7 @@ import { of } from 'rxjs';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Formula, FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
-import { AddSubtractZero, CombineLikeItemsInfo, ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import { AddSubtractZero, CombineLikeItemsInfo, ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewRow, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsType } from './WbsType';
@@ -855,75 +855,78 @@ describe(EstimateItemGroupRow.name, () => {
 
     });
 
-    it('should addSubtractZeroTakeoffQuantity for normal items',()=>{
-      const keyQuantityType = new KeyQuantityType();
-      keyQuantityType.id = "123";
-      keyQuantityType.name = "hello";
+    describe('addSubtractZeroTakeoffQuantity', () => {
 
-      estimate.keyQuantityTypes.add(keyQuantityType);
+        it('should work with normal items', () => {
+        const keyQuantityType = new KeyQuantityType();
+        keyQuantityType.id = "123";
+        keyQuantityType.name = "hello";
 
-      const wbsItem = new WbsItem(record.estimate, "123");
-      wbsItem.unit = "ft";
-      
-      const estimateItem = new EstimateItem(record.estimate, "abc");
+        estimate.keyQuantityTypes.add(keyQuantityType);
 
-      estimateItem.takeoffQuantity = 3;
-      estimateItem.takeoffQuantityAdjusted = 3;
-      estimateItem.takeoffQuantityMultiplier = 1;
-      estimateItem.takeoffUnit = "ft";
+        const wbsItem = new WbsItem(record.estimate, "123");
+        wbsItem.unit = "ft";
+        
+        const estimateItem = new EstimateItem(record.estimate, "abc");
 
-      record.getSortWbsItem = () => { return wbsItem};
+        estimateItem.takeoffQuantity = 3;
+        estimateItem.takeoffQuantityAdjusted = 3;
+        estimateItem.takeoffQuantityMultiplier = 1;
+        estimateItem.takeoffUnit = "ft";
 
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
-      expect(record.takeoffQuantity).toBe(0);
+        record.getSortWbsItem = () => { return wbsItem};
 
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
-      expect(record.takeoffQuantity).toBe(0);
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
+        expect(record.takeoffQuantity).toBe(0);
 
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
-      expect(record.takeoffQuantity).toBe(0);
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+        expect(record.takeoffQuantity).toBe(0);
 
-      wbsItem.keyQuantityType = "hello";
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
-      expect(record.takeoffQuantity).toBe(0);
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+        expect(record.takeoffQuantity).toBe(0);
 
-      record.groupType = ViewRecGroupType.HeadTotal;
-      estimateItem.keyQuantityType = "hello";
-      record.keyQuantityType = "hello";
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
-      expect(record.takeoffQuantity).toBe(3);
+        wbsItem.keyQuantityType = "hello";
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+        expect(record.takeoffQuantity).toBe(0);
 
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
-      estimate.keyQuantityTypes.removeById(keyQuantityType.id);
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
-      expect(record.takeoffQuantity).toBe(0);
-    });
+        record.groupType = ViewRecGroupType.HeadTotal;
+        estimateItem.keyQuantityType = "hello";
+        record.keyQuantityType = "hello";
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+        expect(record.takeoffQuantity).toBe(3);
 
-    it('should addSubtractZeroTakeoffQuantity for CombinedTotalItems',() => {
-        const combinedTotalItem = new EstimateItemGroupRow(estimate, "abc");
-        combinedTotalItem.groupType = ViewRecGroupType.CombinedTotal;
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
+        estimate.keyQuantityTypes.removeById(keyQuantityType.id);
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+        expect(record.takeoffQuantity).toBe(0);
+        });
 
-        combinedTotalItem.takeoffQuantity = 0;
-        combinedTotalItem.takeoffQuantityAdjusted = 0;
-        combinedTotalItem.takeoffQuantityMultiplier = 1;
-        combinedTotalItem.takeoffUnit = "ft";
+        it('should work with CombinedTotalItems', () => {
+            const combinedTotalItem = new EstimateItemGroupRow(estimate, "abc");
+            combinedTotalItem.groupType = ViewRecGroupType.CombinedTotal;
 
-        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, undefined, AddSubtractZero.Zero);
-        expect(combinedTotalItem.takeoffQuantity).toBe(0);
+            combinedTotalItem.takeoffQuantity = 0;
+            combinedTotalItem.takeoffQuantityAdjusted = 0;
+            combinedTotalItem.takeoffQuantityMultiplier = 1;
+            combinedTotalItem.takeoffUnit = "ft";
 
-        const normalItem = new EstimateItem(estimate, "abc");
-        normalItem.takeoffQuantity = 10;
-        normalItem.takeoffQuantityAdjusted = 10;
-        normalItem.takeoffQuantityMultiplier = 1;
-        normalItem.takeoffUnit = "ft";
+            EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, undefined, AddSubtractZero.Zero);
+            expect(combinedTotalItem.takeoffQuantity).toBe(0);
 
-        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
-        expect(combinedTotalItem.takeoffQuantity).toBe(10);  
+            const normalItem = new EstimateItem(estimate, "abc");
+            normalItem.takeoffQuantity = 10;
+            normalItem.takeoffQuantityAdjusted = 10;
+            normalItem.takeoffQuantityMultiplier = 1;
+            normalItem.takeoffUnit = "ft";
 
-        // don't add when the unit is different
-        normalItem.takeoffUnit = "yd";
-        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
-        expect(combinedTotalItem.takeoffQuantity).toBe(10);          
+            EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
+            expect(combinedTotalItem.takeoffQuantity).toBe(10);  
+
+            // don't add when the unit is different
+            normalItem.takeoffUnit = "yd";
+            EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
+            expect(combinedTotalItem.takeoffQuantity).toBe(10);          
+        });
     });
   
     it('set and get items',()=>{
@@ -1008,7 +1011,92 @@ describe(EstimateItemParentHeader.name, () => {
         ci.conversion = 0;
         ci.unitCost = 0;
         ci.quantity = 0;
+        ci.rate = 0;
+        ci.rateAdjusted = 0;
 
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.rate`)).toBeUndefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.rateAdjusted`)).toBeUndefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionInverted`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionByUnit`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversion`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.unitCost`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.quantity`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.isCostItemPopulated`)).toBeUndefined();
+
+        // else path
+        record.getFieldValue(`costItemsByCode.none.quantity`);
+
+        record.takeoffQuantityAdjusted = 1;
+        record.costItemsByCode['Labor'].quantity = 1
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionInverted`)).toBeDefined();
+
+        record.costItemsByCode['Labor'].conversionByUnitIsInverted = true;
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionByUnit`)).toBeDefined();
+
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversion`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.unitCost`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.quantity`)).toBeDefined();
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.isCostItemPopulated`)).toBeUndefined();
+    });
+});
+
+describe('CombinedTotalItem', () => {
+    let estimate: Estimate;
+    let record: EstimateItemGroupRow;
+    let costType: CostType;
+    let costType2: CostType;
+
+    beforeEach(() => {
+        estimate = new Estimate("", "");
+        EstimateDataSource.buildMockEstimate(estimate);
+        record = new EstimateItemGroupRow(estimate, '1');
+        record.groupType = ViewRecGroupType.CombinedTotal;
+        record.takeoffQuantity = 10;
+        record.takeoffQuantityAdjusted = 10;
+        
+        costType = estimate.costTypes.getAll()[0];
+        costType2 = estimate.costTypes.getAll()[1];
+
+        let ci = record.createCostItem(costType);
+        ci.conversion = 1;
+        ci.unitCost = 0;
+        ci.quantity = 0;
+        ci.rate = 20;
+        ci.rateAdjusted = 20;
+        let ci2 = record.createCostItem(costType2);
+        ci2.conversion = 0;
+        ci2.unitCost = 0;
+        ci2.quantity = 0;
+        ci2.rate = 0;
+        ci2.rateAdjusted = 0;
+    });
+
+    it('should totalsComplete', () => {
+        const viewRowCombineLikeItem = new ViewRow();
+        const viewRowChild1 = new ViewRow(new EstimateItem(estimate, 'child1'));
+        const viewRowChild2 = new ViewRow(new EstimateItem(estimate, 'child2'));
+        
+        viewRowCombineLikeItem.combinedLikeItems = [viewRowChild1, viewRowChild2];
+        expect(record.getCostItemsAsArray().length).toBe(2);
+        
+        const ci = record.getCostItemsAsArray()[0];
+        ci.total = 1000;
+        ci.totalAdjusted = 1000;
+
+        record.totalsComplete(viewRowCombineLikeItem);
+        expect(record.getCostItemsAsArray().length).toBe(1);
+        expect(ci.unitCost).toBe(ci.total / record.takeoffQuantityAdjusted);
+        expect(ci.unitCostAdjusted).toBe(ci.totalAdjusted / record.takeoffQuantityAdjusted);
+        expect(record.totalUnitCost).toBe(ci.total / record.takeoffQuantityAdjusted);
+        expect(record.childItems.length).toBe(2);
+        expect(record.childItems[0].id).toBe(viewRowChild1.dataItem.id);
+        expect(record.childItems[1].id).toBe(viewRowChild2.dataItem.id);
+    });
+
+    it('should getFieldValue', () => {
+
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.rate`)).toBeDefined();        
+        expect(record.getFieldValue(`costItemsByCode.${costType.code}.rateAdjusted`)).toBeDefined();        
         expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionInverted`)).toBeDefined();
         expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionByUnit`)).toBeDefined();
         expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversion`)).toBeDefined();
