@@ -61,6 +61,11 @@ export const reducer = createReducer(
     isTypicalSuccessfullyUpdated: true,
     isExistingTypical: undefined,
   })),
+  on(TakeoffOrchestratorEvents.editTypicalFailed, (state) => ({
+    ...state,
+    isTypicalSuccessfullyUpdated: false,
+    isErrorOnTypical: true,
+  })),
   on(TypicalsActions.getTypicalDefinitionSuccess, (state, action) => ({
     ...state,
     typicalDefinition: action.response,

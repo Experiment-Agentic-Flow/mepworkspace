@@ -1,6 +1,7 @@
 import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props, union } from '@ngrx/store';
+import { editTypical } from './takeoff-orchestrator-commands.actions';
 
 export const updateTakeoffSuccess = createAction(
   '[TakeoffOrchestrator API] Update Takeoff Success',
@@ -27,12 +28,18 @@ export const editTypicalSuccess = createAction(
   props<{ typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
 );
 
+export const editTypicalFailed = createAction(
+  '[TakeoffOrchestrator API] Edit Typical Failed',
+  props<{ errorMessage: string }>()
+);
+
 export const TakeoffOrchestratorEvents = {
   updateTakeoffSuccess,
   updateTakeoffFailed,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
   editTypicalSuccess,
+  editTypicalFailed,
 };
 
 const allTakeoffOrchestratorEvents = union(TakeoffOrchestratorEvents);
