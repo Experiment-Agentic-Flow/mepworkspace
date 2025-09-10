@@ -15,7 +15,7 @@ import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 
 @Injectable()
 export class ProtectivedeviceEffects {
