@@ -36,8 +36,7 @@ export interface AssembliesState {
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
-  aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
-  selectedDesignationUsageCount: number;
+  selectedDesignationInUse: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -62,8 +61,7 @@ export const initialState: AssembliesState = {
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
-  aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
-  selectedDesignationUsageCount: undefined,
+  selectedDesignationInUse: undefined,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -123,13 +121,6 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AiDesignationsActions.startGetAiDesignations, (state, action) => {
-    return {
-      ...state,
-      aiDesignationsOrchestrationRequest: { ...action.aiDesignationsRequest },
-    };
-  }),
-
   on(
     AssembliesOrchestratorActions.startUpdateAssembly,
     AssembliesOrchestratorActions.startCreateAssembly,
@@ -141,7 +132,6 @@ const assembliesReducer = createReducer(
       };
     }
   ),
-
   on(
     AssembliesOrchestratorActions.updateAssemblyFailed,
     AssembliesOrchestratorActions.createAssemblyFailed,
@@ -241,7 +231,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
-    selectedDesignationUsageCount: action.assembly ? state.selectedDesignationUsageCount : undefined,
+    selectedDesignationInUse: action.assembly ? state.selectedDesignationInUse : undefined,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);
@@ -469,9 +459,9 @@ const assembliesReducer = createReducer(
     ...state,
     showOrderedContent: true,
   })),
-  on(AssembliesActions.getDesignationUsageCountSuccess, (state, action) => ({
+  on(AssembliesActions.isDesignationInUseSuccess, (state, action) => ({
     ...state,
-    selectedDesignationUsageCount: action.usageCount,
+    selectedDesignationInUse: action.inUse,
   }))
 );
 

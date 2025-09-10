@@ -101,6 +101,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
           _canvasContextMenuPage.ClickFindInMeasurementSummaryContextMenu();
           break;
 
+        case "linkToEstimating":
+          _canvasContextMenuPage.ClickLinkToEstimatingContextMenu();
+          break;
+
         default:
           break;
       }

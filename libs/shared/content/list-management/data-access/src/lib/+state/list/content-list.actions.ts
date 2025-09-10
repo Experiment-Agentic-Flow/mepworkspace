@@ -56,6 +56,8 @@ export const listDeletedSuccess = createAction(
 
 export const listDeletedFailure = createAction('[Content List Management] List Deleted Failure');
 
+export const listDeletedRejected = createAction('[Content List Management] List Deleted Rejected');
+
 export const listMoved = createAction(
   '[Content List Management] List Moved',
   props<{ sourceListId: string; lowerBoundId?: string; upperBoundId?: string; destinationListId?: string }>()

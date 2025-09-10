@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
+  createEditingOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, OriginType, OriginTypeTranslated, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -16,7 +17,7 @@ import {
   QuantityTakeoffPartialState,
   getUnitForPropertyType,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '../../../constants/constants';
@@ -76,14 +77,17 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.documentName.name,
       this.takeoffItemGridColumnDefinition.count.name,
     ];
-    this.getSelectedMeasurementSystem();
+    this.estimatesApi.selectedEstimateMeasurementSystem$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((measurementSystem) => measurementSystem !== undefined)
+      )
+      .subscribe((measurementSystem) => {
+        this.selectedEstimateMeasurementSystem = measurementSystem;
+      });
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       this.modelsList = models || [];
     });
-  }
-
-  private async getSelectedMeasurementSystem() {
-    this.selectedEstimateMeasurementSystem = await firstValueFrom(this.estimatesApi.selectedEstimateMeasurementSystem$);
   }
   /*
    * Initializes the grid configurations with basic columns and toolbar options
@@ -177,9 +181,10 @@ export class TakeoffItemGridConfig {
 
   getUnitFor3DPropertyColumn(columnName: string): string {
     const propertyInfo = this.findPropertyInfoByColumnName(columnName);
-    if (!propertyInfo || propertyInfo.propertyType === undefined) {
+    if (!propertyInfo || propertyInfo?.propertyType === undefined) {
       return '';
     }
+
     const unitSymbol = getUnitForPropertyType(
       propertyInfo.propertyType,
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
@@ -187,16 +192,26 @@ export class TakeoffItemGridConfig {
     return unitSymbol ? ` (${unitSymbol})` : '';
   }
 
-  private findPropertyInfoByColumnName(columnName: string): any {
-    for (const model of this.modelsList || []) {
-      if (model?.activeProperties?.length) {
-        const propertyInfo = model.activeProperties.find(
-          (prop) => `${prop.propertyName},${prop.pSetName}` === columnName
-        );
-        if (propertyInfo) {
-          return propertyInfo;
-        }
+  private findPropertyInfoByColumnName(columnName: string): PsetDefinition {
+    if(!this.modelsList?.length) {
+      return undefined;
+    }
+
+    let basePropertyKey = columnName;
+    let targetModel: Model3D | undefined;
+
+    for (const model of this.modelsList) {
+      if (model?.id && columnName.endsWith(`_${model.id}`)) {
+        basePropertyKey = columnName.replace(`_${model.id}`, '');
+        targetModel = model;
+        break;
       }
+    }
+
+    if (targetModel?.activeProperties?.length) {
+      return targetModel.activeProperties.find(
+        (prop) => `${prop.propertyName},${prop.pSetName}` === basePropertyKey
+      );
     }
     return undefined;
   }
