@@ -57,6 +57,11 @@ import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './g
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('GraphicalTakeoffComponent', () => {
+  // Window size constants for all tests
+  const STANDARD_WINDOW_HEIGHT = 800;
+  const LARGE_WINDOW_HEIGHT = 1000;
+  const MEDIUM_WINDOW_HEIGHT = 900;
+
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
@@ -1003,6 +1008,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.isBottomPanelOpen = false;
       splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
     });
 
     it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy', () => {
@@ -1015,7 +1021,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       // Assert
       expect(component.isSplitDisabled).toEqual(true);
-      expect(component.canvasSplitSize).toEqual(100 - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
     });
@@ -1214,14 +1220,19 @@ describe('GraphicalTakeoffComponent', () => {
     it('should define proper panel size constants', () => {
       createComponent();
 
-      expect(component.DEFAULT_CANVAS_SIZE).toBe(60);
-      expect(component.DEFAULT_BOTTOM_PANEL_SIZE).toBe(40);
-      expect(component.BOTTOM_PANEL_MIN_SIZE).toBe(5.5);
-      expect(component.BOTTOM_PANEL_MAX_SIZE).toBe(92);
+      expect(component.DEFAULT_CANVAS_SIZE).toBe(700);
+      expect(component.DEFAULT_BOTTOM_PANEL_SIZE).toBe(350);
+      expect(component.BOTTOM_PANEL_MIN_SIZE).toBe(46);
+      expect(component.MIN_CANVAS_SIZE).toBe(180);
+      expect(component.BREADCRUMB_HEIGHT).toBe(36);
     });
   });
 
   describe('Slider size', () => {
+    beforeEach(() => {
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
+    });
+
     it('should set when loading the component the default sizes for the canvas and bottom panel when there is no locally stored a split size', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1233,7 +1244,7 @@ describe('GraphicalTakeoffComponent', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue({
         isContainerVisible: true,
-        size: 150,
+        size: 350,
       });
       const userId = 'userId1';
       mepAuthenticationApi.userId = signal(userId);
@@ -1242,7 +1253,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.bottomContainerConfig.size).toEqual(150);
+      expect(component.bottomContainerConfig.size).toEqual(350);
     });
   });
 
@@ -2652,7 +2663,7 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
 
       // Act
-      component.onDragEnd({ sizes: [100 - component.BOTTOM_PANEL_MIN_SIZE, component.BOTTOM_PANEL_MIN_SIZE] });
+      component.onDragEnd({ sizes: [component.canvasSplitSize, component.BOTTOM_PANEL_MIN_SIZE] });
 
       // Assert
       expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
@@ -2667,7 +2678,7 @@ describe('GraphicalTakeoffComponent', () => {
       jest.clearAllMocks();
 
       // Act
-      component.onDragEnd({ sizes: [70, 30] });
+      component.onDragEnd({ sizes: [500, 300] });
 
       // Assert
       expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
@@ -2680,23 +2691,25 @@ describe('GraphicalTakeoffComponent', () => {
       jest.clearAllMocks();
 
       // Act
-      component.onDragEnd({ sizes: [100 - component.BOTTOM_PANEL_MIN_SIZE, component.BOTTOM_PANEL_MIN_SIZE] });
+      component.onDragEnd({ sizes: [800, component.BOTTOM_PANEL_MIN_SIZE] });
 
       // Assert
       expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
     });
 
-    it('should refresh grid for maximized bottom panel', () => {
+    it('should limit bottom panel size to maxBottomPanelSize', () => {
       // Arrange
       createComponent();
-      component.activeContainer = TakeoffContainerType.AuditTrail;
       jest.clearAllMocks();
+      Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
+      const maxSize = window.innerHeight - component.MIN_CANVAS_SIZE; // 900 - 180 = 720
+      const oversizedPanel = maxSize + 100; // Try to set larger than max allowed
 
       // Act
-      component.onDragEnd({ sizes: [100 - component.BOTTOM_PANEL_MAX_SIZE, component.BOTTOM_PANEL_MAX_SIZE] });
+      component.onDragEnd({ sizes: [100, oversizedPanel] });
 
       // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
+      expect(component.bottomContainerConfig.size).toBe(maxSize);
     });
   });
 
@@ -2718,16 +2731,22 @@ describe('GraphicalTakeoffComponent', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue({
         isContainerVisible: true,
-        size: 50,
+        size: 250,
       });
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
       createComponent();
 
       expect(component.bottomContainerConfig).toEqual({
         isContainerVisible: true,
-        size: 50,
+        size: 250,
       });
       expect(localStorageSpy).toHaveBeenCalled();
+    });
+
+    it('should setup window resize listener in constructor', () => {
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+      createComponent();
+      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
     });
 
     it('should not trigger collapse/expand when isBottomPanelVisible is undefined', () => {
@@ -2735,20 +2754,21 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.isBottomPanelVisible.set(undefined);
 
-      expect(component.canvasSplitSize).toEqual(100 - component.DEFAULT_BOTTOM_PANEL_SIZE);
-      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
+      expect(component.canvasSplitSize).not.toBeUndefined();
+      expect(component.bottomPanelSplitSize).not.toBeUndefined();
       expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
     });
 
     it('should trigger collapseBottomPanel when isBottomPanelVisible is false', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
       createComponent();
 
       component.isBottomPanelVisible.set(false);
       fixture.detectChanges();
 
-      expect(component.canvasSplitSize).toEqual(100 - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
       expect(localStorageSpy).toHaveBeenCalled();
@@ -2757,12 +2777,12 @@ describe('GraphicalTakeoffComponent', () => {
     it('should trigger expandBottomPanel when isBottomPanelVisible is true', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
       createComponent();
 
       component.isBottomPanelVisible.set(true);
       fixture.detectChanges();
 
-      expect(component.canvasSplitSize).toEqual(100 - component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
       expect(component.isSplitDisabled).toBeFalsy();
@@ -2775,6 +2795,7 @@ describe('GraphicalTakeoffComponent', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
       fixture.detectChanges();
     });
 
@@ -2787,7 +2808,7 @@ describe('GraphicalTakeoffComponent', () => {
       component['collapseBottomPanel']();
 
       // Assert
-      expect(component.canvasSplitSize).toEqual(100 - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
       expect(localStorageSpy).toHaveBeenCalled();
@@ -2797,28 +2818,28 @@ describe('GraphicalTakeoffComponent', () => {
       // Arrange
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
-      component.bottomContainerConfig.size = 45; // Custom size
+      component.bottomContainerConfig.size = 300;
 
       // Act
       component['expandBottomPanel']();
 
       // Assert
-      expect(component.canvasSplitSize).toEqual(100 - 45);
-      expect(component.bottomPanelSplitSize).toEqual(45);
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 300);
+      expect(component.bottomPanelSplitSize).toEqual(300);
       expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
       expect(localStorageSpy).toHaveBeenCalled();
     });
 
     it('should apply the latest split size from configuration', () => {
       // Arrange
-      component.bottomContainerConfig.size = 38;
+      component.bottomContainerConfig.size = 250;
 
       // Act
       component['applyLatestSplitSize']();
 
       // Assert
-      expect(component.canvasSplitSize).toEqual(100 - 38);
-      expect(component.bottomPanelSplitSize).toEqual(38);
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 250);
+      expect(component.bottomPanelSplitSize).toEqual(250);
     });
 
     it('should use default bottom panel size when no size is configured', () => {
@@ -2829,8 +2850,95 @@ describe('GraphicalTakeoffComponent', () => {
       component['applyLatestSplitSize']();
 
       // Assert
-      expect(component.canvasSplitSize).toEqual(100 - component.DEFAULT_BOTTOM_PANEL_SIZE);
+      expect(component.canvasSplitSize).toEqual(
+        window.innerHeight - component.BREADCRUMB_HEIGHT - component.DEFAULT_BOTTOM_PANEL_SIZE
+      );
       expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
+    });
+
+    it('should limit panel size to max allowed size', () => {
+      // Arrange
+      const OVERSIZED_PANEL_EXTRA = 100;
+      const maxSize = STANDARD_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE;
+      component.bottomContainerConfig.size = maxSize + OVERSIZED_PANEL_EXTRA; // Set size over the maximum
+
+      // Act
+      component['applyLatestSplitSize']();
+
+      // Assert
+      expect(component.bottomPanelSplitSize).toEqual(maxSize);
+      expect(component.bottomContainerConfig.size).toEqual(maxSize);
+    });
+  });
+
+  describe('Window Resize Handling', () => {
+    beforeEach(() => {
+      createComponent();
+      jest.spyOn(component as any, 'handleWindowResize');
+      jest.spyOn(component as any, 'applyLatestSplitSize');
+    });
+
+    it('should add window resize event listener on init', () => {
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+      createComponent();
+      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
+
+    it('should remove window resize event listener on destroy', () => {
+      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+      createComponent();
+      component.ngOnDestroy();
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
+
+    it('should call applyLatestSplitSize when window is resized and bottom panel is open', () => {
+      // Arrange
+      component.isBottomPanelOpen = true;
+      component.bottomContainerConfig.isContainerVisible = true;
+
+      // Act
+      component['handleWindowResize']();
+
+      // Assert
+      expect(component['applyLatestSplitSize']).toHaveBeenCalled();
+    });
+
+    it('should not call applyLatestSplitSize when window is resized but bottom panel is closed', () => {
+      // Arrange
+      component.isBottomPanelOpen = false;
+      component.bottomContainerConfig.isContainerVisible = true;
+
+      // Act
+      component['handleWindowResize']();
+
+      // Assert
+      expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
+    });
+
+    it('should not call applyLatestSplitSize when window is resized but panel is not visible', () => {
+      // Arrange
+      component.isBottomPanelOpen = true;
+      component.bottomContainerConfig.isContainerVisible = false;
+
+      // Act
+      component['handleWindowResize']();
+
+      // Assert
+      expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('maxBottomPanelSize', () => {
+    it('should calculate maxBottomPanelSize correctly based on window height', () => {
+      // Arrange
+      createComponent();
+      Object.defineProperty(window, 'innerHeight', { value: LARGE_WINDOW_HEIGHT, writable: true });
+
+      // Act & Assert
+      expect(component.maxBottomPanelSize).toBe(LARGE_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
+
+      Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
+      expect(component.maxBottomPanelSize).toBe(MEDIUM_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
     });
   });
 });

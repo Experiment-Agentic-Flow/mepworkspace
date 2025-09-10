@@ -10,7 +10,13 @@
   class="hasBreadcrumbs"
 >
   @if (!isDrawingCompareAlignmentInProgress()) {
-    <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
+    <as-split
+      direction="vertical"
+      unit="pixel"
+      [useTransition]="true"
+      [disabled]="isSplitDisabled"
+      (dragEnd)="onDragEnd($event)"
+    >
       <as-split-area
         id="takeoffCanvasSplitArea"
         [size]="canvasSplitSize"
@@ -37,7 +43,7 @@
         id="takeoffBottomPanelSplit"
         [size]="bottomPanelSplitSize"
         [minSize]="BOTTOM_PANEL_MIN_SIZE"
-        [maxSize]="BOTTOM_PANEL_MAX_SIZE"
+        [maxSize]="maxBottomPanelSize"
         [order]="2"
       >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
