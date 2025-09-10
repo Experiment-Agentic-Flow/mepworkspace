@@ -19,6 +19,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { CanvasToolHandler } from './tool.handler';
 
 /**
@@ -42,7 +43,8 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private utilities: Utilities
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
@@ -141,6 +143,9 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
         point.showDecorations(Config.showPointText);
       }
     }
+
+    const { workspaceId } = this.workspaceUtil.getDetailScale(point);
+    point.workspaceId = workspaceId;
 
     this.objectsToSave.push(point);
 
@@ -304,7 +309,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       unCount: false,
       notify: true,
       context: null,
-      runEnded: !args.continueRun,  // Set runEnded=true only when we're not continuing on another drawing
+      runEnded: !args.continueRun, // Set runEnded=true only when we're not continuing on another drawing
       actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
     });
     this.resetToolState();

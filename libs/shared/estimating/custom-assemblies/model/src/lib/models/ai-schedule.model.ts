@@ -4,5 +4,5 @@ export interface AISchedule {
   id: string;
   drawingId: string;
   designations: Designation[]
-  scheduleName: string;
+  name: string;
 }

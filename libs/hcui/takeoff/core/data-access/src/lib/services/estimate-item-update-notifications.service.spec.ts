@@ -9,31 +9,64 @@ describe('EstimateItemUpdateNotificationsService', () => {
       providers: [EstimateItemUpdateNotificationsService],
     });
     service = TestBed.inject(EstimateItemUpdateNotificationsService);
-    jest.useFakeTimers(); // Use fake timers for testing time-based functionality
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should update timestamp when notified multiple times', () => {
-    // First notification
+  it('should notify estimate item update', () => {
+    // Arrange
+    const notificationSpy = jest.fn();
+    service.getEstimateItemUpdates$().subscribe(notificationSpy);
+
+    // Act
     service.notifyEstimateItemUpdate();
-    const firstTimestamp = service.getEstimateItemUpdates()();
 
-    // Advance timer by 10ms
-    jest.advanceTimersByTime(10);
+    // Assert
+    expect(notificationSpy).toHaveBeenCalledTimes(1);
+  });
 
-    // Second notification
+  it('should notify multiple subscribers when an update occurs', () => {
+    // Arrange
+    const subscriber1 = jest.fn();
+    const subscriber2 = jest.fn();
+
+    service.getEstimateItemUpdates$().subscribe(subscriber1);
+    service.getEstimateItemUpdates$().subscribe(subscriber2);
+
+    // Act
     service.notifyEstimateItemUpdate();
-    const secondTimestamp = service.getEstimateItemUpdates()();
 
-    // Timestamps should be different
-    expect(secondTimestamp).not.toEqual(firstTimestamp);
-    expect(secondTimestamp).toBeGreaterThan(firstTimestamp as number);
+    // Assert
+    expect(subscriber1).toHaveBeenCalledTimes(1);
+    expect(subscriber2).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not notify unsubscribed observers', () => {
+    // Arrange
+    const notificationSpy = jest.fn();
+    const subscription = service.getEstimateItemUpdates$().subscribe(notificationSpy);
+
+    // Act - unsubscribe before notification
+    subscription.unsubscribe();
+    service.notifyEstimateItemUpdate();
+
+    // Assert
+    expect(notificationSpy).not.toHaveBeenCalled();
+  });
+
+  it('should allow multiple notifications to be sent', () => {
+    // Arrange
+    const notificationSpy = jest.fn();
+    service.getEstimateItemUpdates$().subscribe(notificationSpy);
+
+    // Act
+    service.notifyEstimateItemUpdate();
+    service.notifyEstimateItemUpdate();
+    service.notifyEstimateItemUpdate();
+
+    // Assert
+    expect(notificationSpy).toHaveBeenCalledTimes(3);
   });
 });

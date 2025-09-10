@@ -18,6 +18,8 @@ export abstract class SpreadsheetRowCellCommandExecuter extends CommandExecuter 
     abstract executeClipboardPasteInsert(arg?: any): boolean;
     abstract queryFilldown(state: CommandState, arg?: any): boolean;
     abstract executeFilldown(arg?: any): boolean;
+    abstract queryModifyCells(state: CommandState, arg?: any): boolean;
+    abstract executeModifyCells(arg?: any): boolean;
     abstract queryRefresh(state: CommandState, arg?: any): boolean;
     abstract executeRefresh(arg?: any): boolean;
   }

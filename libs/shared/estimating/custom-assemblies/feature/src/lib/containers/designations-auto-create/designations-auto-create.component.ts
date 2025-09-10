@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output} from '@angular/core';
+import { Component, effect, EventEmitter, Output} from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
@@ -9,6 +9,10 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -19,15 +23,14 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
        CommonModule,
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
-       SharedEstimatingGraphicalTakeoffFeatureModule
+       SharedEstimatingGraphicalTakeoffFeatureModule,
+       AiDesignationsPreviewPanelComponent
+
     ],
-    providers: [
-        
-    ]
 })
 export class DesignationsAutoCreateComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
-  
+
   //this may need to be implemented once the lasso is working.
   //If not can be removed from here and the html
   readonly activeAnnotations$ = of([]);
@@ -41,13 +44,45 @@ export class DesignationsAutoCreateComponent {
     userName: this.authenticateApi.userName(),
   }
 
-  createDesignationsButtonDisabled = true;
+  aiScheduleTitle: string = '';
+  createDesignationsButtonDisabled: boolean = true;
+  getAiSchedulesSuccess: boolean = false;
+  scheduleLoaded: boolean = false;
+  currentSchedule: AISchedule = null;
 
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-  ) { }
+    private estimatesApi: EstimatesApi,
+  ) {
+
+    effect(() => {
+      const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
+      const aiSchedules = this.aiDesignationsFacade.aiSchedules();
+
+      this.scheduleLoaded = false;
+      this.aiScheduleTitle = "";
+      this.createDesignationsButtonDisabled = true;
+      this.getAiSchedulesSuccess = false;
+      this.currentSchedule = null;
+
+      if (selectedDrawing && aiSchedules && aiSchedules.length > 0) {
+        //At the moment we are only expecting one schedule back from the AI so this will always be the first item in the array
+        const schedule = aiSchedules.find(s => s.drawingId == selectedDrawing.id);
+        if (schedule) {
+          this.currentSchedule = {...schedule};
+          this.scheduleLoaded = true;
+          this.aiScheduleTitle = this.currentSchedule.name;
+          this.createDesignationsButtonDisabled = false;
+          this.getAiSchedulesSuccess = true;
+        }
+      }
+
+    });
+
+    this.aiDesignationsFacade.createAiDesignationsHub(this.estimatesApi.selectedEstimateId(), authenticateApi.userId());
+  }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.aiDesignationsFacade.aiDrawingSelected(drawing);
@@ -58,11 +93,21 @@ export class DesignationsAutoCreateComponent {
     this.cancelButtonClicked.emit();
   }
 
-  onImportMockDataButtonClicked(e: Event) {
-    this.aiDesignationsFacade.onDrawingThumbnailSelected(this.selectedDrawing()?.id);   
+  onCloseSchedulesPanel() {
+    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
-  onCloseSchedulesPanel() {    
-    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
+  onSelectionRectangleSubmit(e) {
+    this.getAiSchedulesSuccess = false;
+
+    this.aiDesignationsFacade.getAiDesignations({
+      drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
+      snapshotImageUrl: e.drawingSnapshotUrl,
+      estimateId: this.estimatesApi.selectedEstimateId(),
+    });
+  }
+
+  ngOnDestroy() {
+    this.aiDesignationsFacade.disconnectAiDesignationsHub(this.estimatesApi.selectedEstimateId(), this.authenticateApi.userId());
   }
 }

@@ -12,6 +12,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EditTypicalRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/edit-typical-request';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => ({
   createStore: jest.fn(),
@@ -159,7 +160,12 @@ describe('TypicalsService', () => {
       items: [] as EstimateLineItem[],
       tags: [] as WbsTagForTypical[],
     };
-    subject.editTypical(typicalData).subscribe((r) => response.push(r));
+    const editTypicalRequest: EditTypicalRequest = {
+      editTypicalData: typicalData,
+      estimateId: '123',
+    }
+    
+    subject.editTypical(editTypicalRequest).subscribe((r) => response.push(r));
 
     const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/edit`);
     req.flush(true);

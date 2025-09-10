@@ -1,0 +1,19 @@
+.modify-cells-frame {
+  padding: 20px;
+}
+
+.modal-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #363545;
+}
+
+.modify-cells-content {
+  height: 180px;
+}
+
+.modify-cells-content-error {
+  height: 90px;
+  color: red;
+  font-size: 14px;
+}

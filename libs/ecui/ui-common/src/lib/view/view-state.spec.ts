@@ -265,6 +265,21 @@ describe('ViewState', () => {
     expect(result).toBeTruthy();
   });
 
+  it('should call setSelectionToRowsByIndexes on grid when provided with row indexes', () => {
+    // Using Jest's mock function instead of Jasmine spy
+    const setSelectionToRowsByIndexes = jest.fn();
+    const mockGrid = {
+      setSelectionToRowsByIndexes
+    };
+    
+    viewState.initialize(mockGrid as any);
+    
+    const rowIndexes = [1, 3, 5];
+    viewState.setSelectionToRowsByIndexes(rowIndexes);
+    
+    expect(setSelectionToRowsByIndexes).toHaveBeenCalledWith(rowIndexes);
+  });
+
   it('invoke column', () => {
     viewState.invokeEditColumnFormat(1);
     viewState.invokeEditColumnLabel(1);
@@ -332,7 +347,7 @@ describe('ViewState', () => {
     //viewState.deleteSelection();
 
   });
-
+  
   it('should updateCssStyleForCell',()=>{
     let viewRow = new ViewRow({});
     let column = new ViewColumnInfo("name", "Name", DataType.String);

@@ -13,7 +13,7 @@
     <mep-layer-selector
       #layerSelector
       data-product-id="activeLayerSelector"
-      [selectedLayer]="this.stateService.activeLayerId$ | async"
+      [selectedLayerId]="this.stateService.activeLayerId$ | async"
       (layerSelectionChanged)="setActiveLayerAndStyle($event)"
     ></mep-layer-selector>
   </div>

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
 import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { delay, map, merge } from 'rxjs';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
+import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +17,6 @@ export class TakeoffOrchestratorFacade {
   deleteTakeoffInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffInformation);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
-  updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
   //use this observable to determine if the scale change is in progress in split window takeoff because drawing api is available only in split window drawing
   isChangeScaleInProgress$ = merge(
     this.actions$.pipe(
