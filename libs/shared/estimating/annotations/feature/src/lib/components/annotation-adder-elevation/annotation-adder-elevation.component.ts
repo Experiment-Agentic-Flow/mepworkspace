@@ -1,115 +1,82 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { Component, computed, effect, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@jsverse/transloco';
-import { fromEvent, Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
+
 @Component({
   selector: 'mep-annotation-adder-elevation',
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
   standalone: false,
 })
-export class AnnotationAdderElevationComponent implements AfterViewInit, OnDestroy {
-  updateAdderElevationForm: FormGroup;
-  showAdderElevationForm = false;
-  adderElevationMode = '';
-  selectedAnnotationAdderElevationString: string;
-  hasDifferentAddersOrElevations = false;
-  unsubscribe = new Subject<void>();
-
-  @ViewChild('editAdderElevation') public editAdderElevation: ElementRef;
-  @ViewChild('adderLabel') public adderLabel;
-
-  get adderElevationControl() {
-    return this.updateAdderElevationForm.get('editAdderOrElevationValue');
+export class AnnotationAdderElevationComponent {
+  readonly form = new FormGroup({
+    adderElevation: new FormControl<number>(undefined),
+  });
+  get formControl() {
+    return this.form.controls.adderElevation;
   }
+
+  private readonly formValue = toSignal(this.formControl.valueChanges);
+  private readonly formStatus = toSignal(this.formControl.statusChanges);
+
+  private readonly verticalLengthSetting = computed(
+    () => this.graphicalTakeoffSettingsApi.canvasSettings().verticalLength
+  );
+
+  readonly mode = computed(() => {
+    const value =
+      this.annotationsFacade.selectedAnnotationHasAdderOrElevation() || this.verticalLengthSetting().toLowerCase();
+    return value === 'adder' ? verticalLength.adder : verticalLength.elevation;
+  });
+
+  readonly inputPlaceholder = computed(() => {
+    return this.annotationsFacade.selectedAnnotationsAdderElevation().length > 1
+      ? this.translocoService.translate('stylesFeature.style.multipleValues')
+      : '';
+  });
+
+  readonly minValue = computed(() => (this.mode() === verticalLength.adder ? 0 : -9999));
 
   constructor(
     private translocoService: TranslocoService,
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
   ) {
-    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((settings) => {
-      this.adderElevationMode = settings.verticalLength;
+    effect(() => {
+      this.formControl.setValidators([Validators.required, Validators.min(this.minValue()), Validators.max(9999)]);
     });
 
-    this.updateAdderElevationForm = new FormGroup({
-      editAdderOrElevationValue: new FormControl(''),
+    effect(() => {
+      const values = this.annotationsFacade.selectedAnnotationsAdderElevation();
+      const value = values.length === 1 ? values[0] : undefined;
+      if (this.formControl.value !== value) {
+        this.formControl.setValue(value, { emitEvent: false });
+      }
     });
-  }
 
-  ngAfterViewInit() {
-    this.annotationsFacade.selectedAnnotationsAdderElevation$
-      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged())
-      .subscribe((selectedAddersOrElevations) => {
-        if (!selectedAddersOrElevations.length) {
-          this.showAdderElevationForm = false;
-          return;
-        }
-        this.showAdderElevationForm = true;
-        this.hasDifferentAddersOrElevations = selectedAddersOrElevations.length > 1;
+    effect(() => {
+      if (this.formStatus() !== 'VALID') {
+        return;
+      }
 
-        if (!this.hasDifferentAddersOrElevations) {
-          this.adderElevationControl.setValue(selectedAddersOrElevations[0]);
-          this.editAdderElevation.nativeElement.placeholder = '';
-        } else {
-          this.adderElevationControl.setValue('');
-          this.editAdderElevation.nativeElement.placeholder = this.translocoService.translate(
-            'stylesFeature.style.multipleValues'
+      const value = this.formValue();
+
+      untracked(() => {
+        const groups = this.annotationsFacade.selectedAnnotationGroups();
+        const annotationIds = this.annotationsFacade.selectedAnnotationIds();
+        this.annotationsFacade.scheduleAnnotationGroupsUpdate(groups, (group) => {
+          this.annotationsFacade.updateHelper.updateGroup_setAdderOrElevation(
+            group,
+            annotationIds,
+            this.mode() === verticalLength.adder ? 'adder' : 'elevation',
+            value
           );
-        }
+        });
       });
-
-    this.annotationsFacade.selectedAnnotationHasAdderOrElevation$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((adderOrElevation) => {
-        this.selectedAnnotationAdderElevationString = adderOrElevation;
-        switch (adderOrElevation || this.adderElevationMode.toLowerCase()) {
-          case 'adder':
-            this.adderElevationControl.setValidators([Validators.required, Validators.min(0), Validators.max(9999)]);
-            this.editAdderElevation.nativeElement.min = 0;
-            break;
-          case 'elevation':
-            this.adderElevationControl.setValidators([
-              Validators.required,
-              Validators.min(-9999),
-              Validators.max(9999),
-            ]);
-            this.editAdderElevation.nativeElement.min = -9999;
-            break;
-        }
-        this.adderLabel.nativeElement.innerText = this.adderElevationLabel;
-      });
-
-    fromEvent<any>(this.editAdderElevation.nativeElement, 'keyup')
-      .pipe(
-        takeUntil(this.unsubscribe),
-        map((event) => parseFloat(event.target.value)),
-        debounceTime(1000),
-        distinctUntilChanged()
-      )
-      .subscribe((value) => {
-        if (this.updateAdderElevationForm.controls['editAdderOrElevationValue'].valid) {
-          this.annotationsFacade.selectedAnnotationAdderElevationChanged(
-            value,
-            this.selectedAnnotationAdderElevationString || this.adderElevationMode.toLowerCase()
-          );
-        }
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
-  }
-
-  get adderElevationLabel(): string {
-    const key =
-      this.selectedAnnotationAdderElevationString === 'adder' ||
-      (!this.selectedAnnotationAdderElevationString && this.adderElevationMode === 'Adder')
-        ? 'adderLabel'
-        : 'elevationLabel';
-    return this.translocoService.translate('sharedAnnotations.annotationDetails.' + key);
+    });
   }
 }

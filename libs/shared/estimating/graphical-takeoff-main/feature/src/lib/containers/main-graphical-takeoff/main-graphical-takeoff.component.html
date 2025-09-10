@@ -135,7 +135,7 @@
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
 
   <mep-annotation-properties
-    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && enableAddersElevation()"
+    [showAddersElevation]="selectedAddersElevation()?.length > 0 && enableAddersElevation()"
     [showPointText]="showPointText$ | async"
     [isIsometric]="isIsometric"
     [customPanel]="customAnnotationPropertiesPanel()"

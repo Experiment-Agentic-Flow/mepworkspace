@@ -88,13 +88,6 @@ describe('SharedLayerStateService', () => {
     expect(result).toEqual('layer-id');
   });
 
-  it('should call selectedAnnotationLayerChanged on the annotationsFacade', () => {
-    const subject = TestBed.inject(SharedLayerStateService);
-    subject.selectedAnnotationLayerChanged(<any>{});
-
-    expect(annotationsFacade.selectedAnnotationLayerChanged).toHaveBeenCalled();
-  });
-
   it('should return job and company styles', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);

@@ -159,12 +159,13 @@ export class CanvasContextMenuComponent {
           ? this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.excludeFromCount')
           : this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.includeInCount'),
         callback: () => {
-          const objectProperties = {
-            groupId: contextInfo.selectedObject.groupId,
-            id: contextInfo.selectedObject.id,
-            counted: !contextInfo.selectedObject.counted,
-          };
-          this.canvasManager.updateObjectCountById(objectProperties);
+          this.annotationsApi.scheduleAnnotationGroupUpdate(contextInfo.selectedObject.groupId, (group) => {
+            this.annotationsApi.updateHelper.updateGroup_setCircleCounted(
+              group,
+              [contextInfo.selectedObject.id],
+              !contextInfo.selectedObject.counted
+            );
+          });
         },
       });
     }

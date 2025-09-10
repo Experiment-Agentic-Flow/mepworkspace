@@ -4,7 +4,6 @@ import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
@@ -44,7 +43,6 @@ export class TakeoffOrchestratorEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private takeoffOrchestratorService: TakeoffOrchestratorService,
-    private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private authenticateApi: AuthenticateApi,
@@ -479,11 +477,7 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.updateTakeoff),
       map((action) => {
         switch (action.actionType) {
-          // The case of createGroup will go to the addToRun flow because createGroup
-          // could only came here if we AddToRun + MultiPageRun operation that is an Update Flow Operation
-          // that implies to update the first annotation group + create new groups that will be link to the first annotation group
           case ActionType.addToRun:
-          case ActionType.createGroup:
             return TakeoffOrchestratorActions.addToRun({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
@@ -492,16 +486,15 @@ export class TakeoffOrchestratorEffects {
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.modifyAnnotations:
+          case ActionType.commitPendingAnnotations:
             return TakeoffOrchestratorActions.modifyAnnotations({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.includeCount:
-          case ActionType.includeLength:
             return TakeoffOrchestratorActions.includeAnnotation({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.excludeCount:
-          case ActionType.excludeLength:
             return TakeoffOrchestratorActions.excludeAnnotation({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });

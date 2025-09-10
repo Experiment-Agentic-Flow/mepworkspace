@@ -1,5 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -12,18 +16,25 @@ import { AnnotationLayerComponent } from './annotation-layer.component';
 describe('AnnotationLayerComponent', () => {
   let component: AnnotationLayerComponent;
   let fixture: ComponentFixture<AnnotationLayerComponent>;
+
+  let annotationsApi: AnnotationsApi;
   let stateService: StateService;
+  let layersFacade: LayersFacade;
 
   beforeEach(async () => {
-    stateService = MockService(StateService, {
-      selectedAnnotationLayerId$: EMPTY,
-      selectedAnnotationLayerChanged() {},
+    annotationsApi = MockService(AnnotationsApi, {
+      scheduleAnnotationGroupsUpdate: jest.fn(),
+      selectedAnnotationGroups: signal([]),
     });
 
-    const layersFacadeStub = {
-      toggleManageLayerSlider() {},
+    stateService = MockService(StateService, {
+      selectedAnnotationLayerId$: EMPTY,
+    });
+
+    layersFacade = MockService(LayersFacade, {
+      toggleManageLayerSlider: jest.fn(),
       isManageLayersVisible$: of(),
-    };
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -42,42 +53,55 @@ describe('AnnotationLayerComponent', () => {
         MockDirective(DxTemplateDirective),
       ],
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: StateService, useValue: stateService },
-        { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: LayersFacade, useValue: layersFacade },
       ],
     }).compileComponents();
+
+    fixture = undefined;
+    component = undefined;
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(AnnotationLayerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+    return component;
+  }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('onManageLayerClicked', () => {
+    it('should open layers side panel', () => {
+      createComponent().onManageLayerClicked();
 
-  it('should call toggleManageLayerSlider with true on onManageLayerClicked()', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = jest.spyOn(layersFacade, 'toggleManageLayerSlider');
-
-    component.onManageLayerClicked();
-    fixture.detectChanges();
-
-    expect(facadeSpy).toHaveBeenCalledWith(true);
+      expect(layersFacade.toggleManageLayerSlider).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('onSelectedAnnotationLayerChanged', () => {
-    it('should call onSelectedAnnotationLayerChanged', () => {
-      const stateService = TestBed.inject(StateService);
-      const stateServiceSpy = jest.spyOn(stateService, 'selectedAnnotationLayerChanged');
-      const layerNode = <any>{ id: 'test', metadata: { styleReferenceId: 'id' } };
+    it('should update layer id of selected annotation groups', () => {
+      const selectedAnnotationGroups = signal([{ id: 'group-id1' }, { id: 'group-id2' }] as AnnotationGroup[]);
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(selectedAnnotationGroups);
 
-      component.onSelectedAnnotationLayerChanged(layerNode);
-      fixture.detectChanges();
+      createComponent().onSelectedAnnotationLayerChanged({
+        id: 'new-layer-id',
+        metadata: { styleReferenceId: 'new-style-id' },
+      } as LayerNode);
 
-      expect(stateServiceSpy).toHaveBeenCalled();
+      expect(annotationsApi.scheduleAnnotationGroupsUpdate).toHaveBeenCalledWith(
+        selectedAnnotationGroups(),
+        expect.any(Function)
+      );
+      const updateFn = (annotationsApi.scheduleAnnotationGroupsUpdate as jest.Mock).mock.calls[0][1];
+      const group = {
+        id: 'group-id',
+        annotations: [{ layerId: 'old-layer-id' }],
+      } as AnnotationGroup;
+      updateFn(group);
+      expect(group).toEqual({
+        id: 'group-id',
+        annotations: [{ layerId: 'new-layer-id' }],
+      });
     });
   });
 });
