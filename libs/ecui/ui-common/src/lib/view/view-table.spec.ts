@@ -16,7 +16,7 @@ import { TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';
 
 class SimpleGroupRec implements ViewGroupRec {
-  constructor(public id: string, public name: string, public quantity: number) {}
+  constructor(public id: string, public name: string, public quantity: number, public quantity2 = 0) {}
 
   level: number;
   groupType: ViewRecGroupType;
@@ -32,7 +32,7 @@ class SimpleGroupRec implements ViewGroupRec {
   }
 }
 class SimpleRec implements ViewRec {
-  constructor(public id: string, public name?: string, public quantity?: number, public hasCost?: boolean) {
+  constructor(public id: string, public name?: string, public quantity?: number, public quantity2 = 0) {
     this.total = this.quantity;
   }
   total?: number;
@@ -241,9 +241,13 @@ describe('ViewTable', () => {
 
       viewTable.totalingFieldNames = ["quantity"];
       let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
-      
-      viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
+
+      viewTable.setViewRecs('dummy', [], SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([], [], [], combineLikeItemsInfo);
+      expect(rows.length).toEqual(0);
+
+      viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
+      rows = viewTable.createSortedAndGroupedRows([], [], [], combineLikeItemsInfo);
       
       expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
       
@@ -467,6 +471,32 @@ describe('ViewTable', () => {
     const t2 = new ViewTable('dummy', undefined, undefined, '');
     expect(t2.getRowCount()).toEqual(0);
     expect(t2.totalizeViewRecs(undefined)).toBeFalsy();
+  });
+
+  describe('totalizeViewRecs two ways', () => {
+    const item1 = new SimpleRec("1", "name1", 100, 10);
+    const item2 = new SimpleRec("2", "name2", 200, 20);
+    const item3 = new SimpleRec("2", "name3", 300, 30);
+    const itemOut = new SimpleGroupRec("2", "nameOut", 0);
+
+    beforeEach(() => {
+      itemOut.quantity = 0;
+      itemOut.quantity2 = 0;
+      viewTable.totalingFieldNames = ["quantity"];
+    });
+ 
+    it('should use totalingFieldNames assigned to viewTable', () => {
+      viewTable.totalizeViewRecs(itemOut, [item1, item2, item3]);
+      expect(itemOut.quantity).toBe(600);
+      expect(itemOut.quantity2).toBe(0);
+    });
+
+    it('should use totalingFieldNames passed in', () => {
+      let totalingFieldNames = ["quantity2"];
+      viewTable.totalizeViewRecs(itemOut, [item1, item2, item3], totalingFieldNames);
+      expect(itemOut.quantity).toBe(0);
+      expect(itemOut.quantity2).toBe(60);
+    });
   });
 
   it('totalizeViewRecs', () => {
