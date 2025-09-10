@@ -554,6 +554,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deselectCoords = { new(500, 500) };
 
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_note);
       Assert.Equal("LCN 2ndDrawing", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
@@ -692,7 +695,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [Then(@"the estimator selects and verifies the freehand highlighter on the primary drawing")]
     public void ThenTheEstimatorSelectsAndVerifiesTheFreehandHighlighterOnThePrimaryDrawing()
     {
-      PointCoords[] selectCoords = { new(300, 400) };
+      PointCoords[] selectCoords = { new(300, 300) };
       PointCoords[] deselectCoords = { new(500, 500) };
 
       SwitchToPrimaryDrawingWindow();
@@ -700,7 +703,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_freehandHighlighter);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 400, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "delete");
       _waitHelper.PowerNap("xlarge");
     }
 

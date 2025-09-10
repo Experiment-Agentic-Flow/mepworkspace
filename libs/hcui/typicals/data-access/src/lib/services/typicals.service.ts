@@ -8,6 +8,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 
 @Injectable({
   providedIn: 'root',
@@ -32,16 +33,16 @@ export class TypicalsService {
   checkIsExistingTypical(typicalData: { estimateId: string; name: string }): Observable<boolean> {
     return this.httpClient.get<boolean>(
       `${this.estimateLineItemURI}/typicals/exists` +
-      `?name=${typicalData.name}` +
-      `&estimateId=${typicalData.estimateId}`
+        `?name=${typicalData.name}` +
+        `&estimateId=${typicalData.estimateId}`
     );
   }
 
-  editTypical(typicalData: TypicalDefinition): Observable<any> {
-    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
+  editTypical(editTypicalRequest: EditTypicalRequest): Observable<any> {
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', editTypicalRequest);
   }
 
-  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[]  }): Observable<any> {
+  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] }): Observable<any> {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/addItems', typicalInfo);
   }
 
@@ -65,7 +66,7 @@ export class TypicalsService {
       loadUrl: loadUrl,
       loadParams: {
         estimateId: this.selectedEstimateId,
-      }
+      },
     };
 
     const store = AspNetData.createStore(options);
@@ -73,8 +74,10 @@ export class TypicalsService {
     dataSource = new DataSource({
       store: store,
       filter: this.buildFilter(),
-      sort: {selector: 'ItemDescription', desc: false },
       reshapeOnPush: true,
+      postProcess: (data) => {
+        return data.sort((a, b) => a.itemDescription.localeCompare(b.itemDescription, undefined, { numeric: true }));
+      },
     });
 
     return dataSource;

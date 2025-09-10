@@ -1,12 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
 
 @Injectable({
   providedIn: 'root',
@@ -17,15 +16,15 @@ export class TakeoffOrchestratorService {
     private httpClient: HttpClient
   ) {}
 
-  createAssemblyLineItemAnnotation(
+  createAssemblyLineItemAnnotations(
     lineItem: EstimateLineItem,
-    annotationGroup: AnnotationGroup,
+    annotationGroups: AnnotationGroup[],
     transactionId: string
   ) {
     const request = {
       correlationId: Guid.create().toString(),
       assemblyLineItemView: lineItem,
-      annotationDomain: annotationGroup,
+      annotationGroups: annotationGroups,
       transactionId: transactionId,
     };
 
@@ -101,6 +100,15 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-to-run`, request);
   }
 
+  addPoint(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-point`, request);
+  }
+
   deleteAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
     const request = {
       ...updateTakeoffInformation,
@@ -152,5 +160,14 @@ export class TakeoffOrchestratorService {
       transactionId: transactionId,
     };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/include-annotation`, request);
+  }
+
+  modifyAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/modify-annotations`, request);
   }
 }

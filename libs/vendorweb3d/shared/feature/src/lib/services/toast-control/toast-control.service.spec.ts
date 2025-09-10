@@ -27,9 +27,11 @@ describe('ToastControlService', () => {
         width,
         mode: ToastMode.Success,
         linkMessage: LinkMessage.ReviewDownloadHistory,
+        itemLengthDiff: null,
         filesCount: downloadedFilesCount,
         message: 'items have been downloaded',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -46,9 +48,11 @@ describe('ToastControlService', () => {
         width,
         mode: ToastMode.Success,
         linkMessage: null,
+        itemLengthDiff: null,
         filesCount: downloadedFilesCount,
         message: 'item has been downloaded',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -61,16 +65,28 @@ describe('ToastControlService', () => {
       const isUserAuthenticated = true;
       const width = '560px';
 
+      const previousDownloadsListLength = 1;
+      const currentDownloadsListLength = 4;
+
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Success,
         linkMessage: LinkMessage.ReviewDownloadList,
+        itemLengthDiff: null,
         filesCount: downloadedFilesCount,
         message: 'items have been added to the Download List',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
-      const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
+      const result = service.getSuccessToastConfig(
+        actionType,
+        downloadedFilesCount,
+        width,
+        isUserAuthenticated,
+        previousDownloadsListLength,
+        currentDownloadsListLength
+      );
       expect(result).toEqual(expectedConfig);
     });
 
@@ -79,18 +95,275 @@ describe('ToastControlService', () => {
       const downloadedFilesCount = 1;
       const isUserAuthenticated = false;
       const width = '560px';
+      const previousDownloadsListLength = 1;
+      const currentDownloadsListLength = 2;
 
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Success,
         linkMessage: null,
+        itemLengthDiff: null,
         filesCount: downloadedFilesCount,
         message: 'item has been added to the Download List',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
-      const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
+      const result = service.getSuccessToastConfig(
+        actionType,
+        downloadedFilesCount,
+        width,
+        isUserAuthenticated,
+        previousDownloadsListLength,
+        currentDownloadsListLength
+      );
       expect(result).toEqual(expectedConfig);
+    });
+
+    describe('getSuccessToastConfig with AddToDownload variations', () => {
+      it('should handle plural items added to the Download List', () => {
+        const actionType = ActionType.AddToDownload;
+        const downloadedFilesCount = 3;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 2;
+        const currentDownloadsListLength = 5;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: null,
+          filesCount: downloadedFilesCount,
+          message: 'items have been added to the Download List',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
+
+      it('should handle single item added to the Download List', () => {
+        const actionType = ActionType.AddToDownload;
+        const downloadedFilesCount = 1;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 2;
+        const currentDownloadsListLength = 3;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: null,
+          filesCount: downloadedFilesCount,
+          message: 'item has been added to the Download List',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
+    });
+
+    describe('getSuccessToastConfig with AddToDownload2 variations', () => {
+      it('should handle plural items added and plural item already in list', () => {
+        const actionType = ActionType.AddToDownload; // turns into AddToDownload2 in getToastMessage()
+        const downloadedFilesCount = 4;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 2;
+        const currentDownloadsListLength = 4;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: 2,
+          filesCount: downloadedFilesCount,
+          message: 'items have been added to the Download List, | items were already in the list',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
+
+      it('should handle singular item added and singular item already in list', () => {
+        const actionType = ActionType.AddToDownload;
+        const downloadedFilesCount = 2;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 1;
+        const currentDownloadsListLength = 2;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: 1,
+          filesCount: downloadedFilesCount,
+          message: 'item has been added to the Download List, | item was already in the list',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
+
+      it('should handle plural items added and singular item already in list', () => {
+        const actionType = ActionType.AddToDownload;
+        const downloadedFilesCount = 3;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 1;
+        const currentDownloadsListLength = 3;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: 2,
+          filesCount: downloadedFilesCount,
+          message: 'items have been added to the Download List, | item was already in the list',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
+
+      it('should handle singular item added and plural items already in list', () => {
+        const actionType = ActionType.AddToDownload;
+        const downloadedFilesCount = 5;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 4;
+        const currentDownloadsListLength = 5;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: 1,
+          filesCount: downloadedFilesCount,
+          message: 'item has been added to the Download List, | items were already in the list',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
+    });
+
+    describe('getSuccessToastConfig with AddToDownload3 variations', () => {
+      it('should handle plural items already in Download List', () => {
+        const actionType = ActionType.AddToDownload; // turns into AddToDownload3 in getToastMessage()
+        const downloadedFilesCount = 4;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 4;
+        const currentDownloadsListLength = 4;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: null,
+          filesCount: downloadedFilesCount,
+          message: 'items were already added to the Download List',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
+
+      it('should handle single item already in Download List', () => {
+        const actionType = ActionType.AddToDownload; // turns into AddToDownload3 in getToastMessage()
+        const downloadedFilesCount = 1;
+        const isUserAuthenticated = true;
+        const width = '560px';
+        const previousDownloadsListLength = 4;
+        const currentDownloadsListLength = 4;
+
+        const expectedConfig: ToastConfig = {
+          width,
+          mode: ToastMode.Success,
+          linkMessage: LinkMessage.ReviewDownloadList,
+          itemLengthDiff: null,
+          filesCount: downloadedFilesCount,
+          message: 'item was already added to the Download List',
+          icon: '/assets/images/icons/icon-check.svg',
+          altText: 'success icon',
+        };
+
+        const result = service.getSuccessToastConfig(
+          actionType,
+          downloadedFilesCount,
+          width,
+          isUserAuthenticated,
+          previousDownloadsListLength,
+          currentDownloadsListLength
+        );
+        expect(result).toEqual(expectedConfig);
+      });
     });
 
     it('should return success toast config for ReportFittingIssue action when user is authenticated', () => {
@@ -98,14 +371,17 @@ describe('ToastControlService', () => {
       const downloadedFilesCount = null;
       const isUserAuthenticated = true;
       const width = '560px';
+      const itemLengthDiff = null;
 
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Success,
         linkMessage: LinkMessage.ReviewRequestStatus,
+        itemLengthDiff: itemLengthDiff,
         filesCount: downloadedFilesCount,
         message: 'Issue report submitted successfully',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -121,6 +397,7 @@ describe('ToastControlService', () => {
         mode: ToastMode.Error,
         message: ToastMessage.BrowserNotSupport,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getBrowserNotSupportToastConfig(width);
@@ -140,6 +417,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -157,6 +435,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'item has ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -174,6 +453,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'Items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -191,6 +471,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -208,6 +489,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'Items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -225,6 +507,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);

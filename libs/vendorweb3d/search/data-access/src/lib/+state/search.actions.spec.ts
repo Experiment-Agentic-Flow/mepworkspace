@@ -15,7 +15,7 @@ describe('Search Actions', () => {
   });
 
   it('should create loadTreeData action', () => {
-    const action = SearchActions.loadTreeData({ isBasicTreeStructure : false });
+    const action = SearchActions.loadTreeData({ isBasicTreeStructure: false });
     expect(action.type).toBe('[TreeView] Load Tree Data');
   });
 
@@ -104,6 +104,13 @@ describe('Search Actions', () => {
     const action = SearchActions.loadProductsFailure({ errorMessage });
     expect(action.type).toBe('[Search] Load Products Failure');
     expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create setProductViewType action with payload', () => {
+    const viewType = 'Grid View';
+    const action = SearchActions.setProductViewType({ viewType });
+    expect(action.type).toBe('[Search] Set Product View Type');
+    expect(action.viewType).toBe(viewType);
   });
 
   it('should create clearSearchResults action', () => {

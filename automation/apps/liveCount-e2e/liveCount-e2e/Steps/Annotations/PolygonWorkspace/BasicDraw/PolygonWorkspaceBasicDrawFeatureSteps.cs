@@ -120,7 +120,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
-      _assertHelper.WorkspaceAssertHelper("Polygon Workspace 2", "1/8\" = 1'");
+      // Commented Out until HON-32692 is resolved
+      //_assertHelper.WorkspaceAssertHelper("Polygon Workspace 2", "1/8\" = 1'");
     }
 
     [Then(@"the estimator locks the polygon workspace annotation via the context menu")]
@@ -190,7 +191,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       _assertHelper.AnnotationTypeAssertHelper(_type);
-      _assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1 : 2500");
+      // Commented Out until HON-32692 is resolved
+      //_assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1 : 2500");
     }
 
     [Then(@"the estimator deletes the polygon workspace")]

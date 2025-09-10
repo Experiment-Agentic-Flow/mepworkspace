@@ -5,8 +5,10 @@ import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -53,7 +55,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -80,6 +81,7 @@ describe('GraphicalTakeoffComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
   let mepAuthenticationApi: AuthenticateApi;
+  let gridRefreshService: GridRefreshService;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -191,7 +193,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       get takeoffInProgress$() {
         return of(undefined);
@@ -233,8 +235,12 @@ describe('GraphicalTakeoffComponent', () => {
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress$: of(false),
       showSpinnerDuringScaleChange: true,
+      selectedDrawing$: of({} as Drawing),
     });
     spyOnAllFunctions(drawingsApi);
+
+    gridRefreshService = MockService(GridRefreshService);
+    spyOnAllFunctions(gridRefreshService);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -282,6 +288,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
+        { provide: GridRefreshService, useValue: gridRefreshService },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -739,12 +746,38 @@ describe('GraphicalTakeoffComponent', () => {
         isDigitalDrawing: false,
         name: 'name',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
+    });
+
+    it('should only react to changes when isDrawingEquivalent returns false', () => {
+      //Arrange
+      const drawingSubject = new Subject<Drawing>();
+      drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
+      createComponent();
+
+      const drawing1 = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const drawing2 = { id: 'drawing1', scaleId: 'scale1' } as Drawing; // Same drawing
+      const drawing3 = { id: 'drawing2', scaleId: 'scale1' } as Drawing; // Different drawing
+
+      let callCount = 0;
+      jest.spyOn(component as any, 'openAndEnableBottomPanel').mockImplementation(() => {
+        callCount++;
+      });
+
+      // Act & Assert
+      drawingSubject.next(drawing1);
+      expect(callCount).toBe(1);
+
+      drawingSubject.next(drawing2);
+      expect(callCount).toBe(1);
+
+      drawingSubject.next(drawing3);
+      expect(callCount).toBe(2);
     });
 
     it('should set isScaleSet on true if the drawing has a scale', () => {
@@ -754,7 +787,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -768,7 +801,7 @@ describe('GraphicalTakeoffComponent', () => {
           scaleId: 'scaleId',
           isDigitalDrawing: true,
         } as Drawing);
-        stateService.selectedDrawing$ = selectedDrawingSubject;
+        drawingsApi.selectedDrawing$ = selectedDrawingSubject;
         jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
         createComponent();
@@ -795,7 +828,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -811,7 +844,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
 
       createComponent();
 
@@ -820,7 +853,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -882,7 +915,7 @@ describe('GraphicalTakeoffComponent', () => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
         const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-        stateService.selectedDrawing$ = selectedDrawingSubject;
+        drawingsApi.selectedDrawing$ = selectedDrawingSubject;
         jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(testCase.linkingProgress));
 
         createComponent();
@@ -918,6 +951,32 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
       component.isBottomPanelOpen = true;
 
+      expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
+    });
+
+    it('should not affect panels when multiPageRunInfo is not null', () => {
+      // Arrange
+      const drawingSubject = new Subject<Drawing>();
+      drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          multiPageId: 'multiPageId',
+        } as MultiPageRunInfo)
+      );
+      jest.spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
+
+      createComponent();
+
+      jest.spyOn(component as any, 'closeAndDisableBottomPanel');
+      jest.spyOn(component as any, 'openAndEnableBottomPanel');
+      const drawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      // Act
+      drawingSubject.next(drawing);
+
+      // Assert
+      expect(component['openAndEnableBottomPanel']).not.toHaveBeenCalled();
+      expect(component['closeAndDisableBottomPanel']).not.toHaveBeenCalled();
       expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
     });
   });
@@ -1192,6 +1251,36 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('refreshGridWithoutDataReload', () => {
+    it('should call gridRefreshService.triggerGridRefreshWithoutDataReload when activeContainer is AuditTrail', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      fixture.detectChanges();
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [60, 40] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
+    });
+
+    it('should not call gridRefreshService.triggerGridRefreshWithoutDataReload when activeContainer is not AuditTrail', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.Library;
+      fixture.detectChanges();
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [60, 40] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Auto Rename Panel', () => {
     it('should close the bottom panel when the auto rename panel is open', () => {
       const autoRenameApi = TestBed.inject(AutoRenameApi);
@@ -1408,7 +1497,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
-    it('should call commitTakeoff on coreTakeoffFacade there is only 1 group to create', () => {
+    it('should call commitTakeoff on coreTakeoffFacade when takeoffInProgress is true', () => {
       const annotationGroup = {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
@@ -1424,6 +1513,9 @@ describe('GraphicalTakeoffComponent', () => {
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
+        takeoffId: 'takeoff-id',
+      } as TakeoffInProgress);
 
       createComponent();
 
@@ -1432,24 +1524,17 @@ describe('GraphicalTakeoffComponent', () => {
       );
 
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
     });
 
-    it('should call commitTakeoff on coreTakeoffFacade there is a multi page run', () => {
-      const annotationGroups: AnnotationGroup[] = [
-        {
-          id: 'annotationGroupId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup,
-        {
-          id: 'annotationGroupId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup,
-      ];
-
+    it('should not call commitTakeoff when takeoffInProgress is false', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: annotationGroups,
+        groupsToCreate: [annotationGroup],
         groupsToUpdate: [],
         groupIdsToDelete: [],
       };
@@ -1458,6 +1543,7 @@ describe('GraphicalTakeoffComponent', () => {
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue(undefined);
 
       createComponent();
 
@@ -1465,10 +1551,10 @@ describe('GraphicalTakeoffComponent', () => {
         annotationGroupPersistenceData as AnnotationGroupPersistenceData
       );
 
-      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenLastCalledWith(annotationGroups);
+      expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
     });
 
-    describe('when there is more than 1 group to create', () => {
+    describe('when there is more than 1 group to create/to update that should not be committed', () => {
       it('should update line items for linked annotations groups and should persist any unlinked annotations when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
         const linkedAnnotationGroupToCreate = {
           id: 'annotationGroup1Id',
@@ -1515,7 +1601,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
         createComponent();
 
@@ -1554,6 +1640,93 @@ describe('GraphicalTakeoffComponent', () => {
           takeoffIdsToDelete: [],
         });
       });
+      it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
+        const linkedAnnotationGroupToCreate = [
+          {
+            id: 'annotationGroup2Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          },
+          {
+            id: 'annotationGroup3Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          },
+        ] as AnnotationGroup[];
+
+        const linkedAnnotationGroupToUpdate = [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          },
+        ] as AnnotationGroup[];
+
+        const annotationGroupPersistenceData = {
+          groupsToCreate: linkedAnnotationGroupToCreate,
+          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        } as AnnotationGroupPersistenceData;
+
+        const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
+        const quantities2 = { countedCount: 5, countedLength: 6 } as Quantities;
+        const quantities3 = { countedCount: 3, countedLength: 4 } as Quantities;
+
+        jest
+          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+          .mockReturnValueOnce(quantities1)
+          .mockReturnValueOnce(quantities2)
+          .mockReturnValueOnce(quantities3);
+        jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+            return signal(false);
+          }
+          return signal(true);
+        });
+
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+        createComponent();
+
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+        const calls = (graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups as jest.Mock).mock.calls;
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(3);
+
+        expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
+        expect(calls[0]).toEqual([
+          [
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToCreate[0],
+                countedCount: quantities1.countedCount,
+                countedLength: quantities1.countedLength,
+              },
+            },
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToCreate[1],
+                countedCount: quantities2.countedCount,
+                countedLength: quantities2.countedLength,
+              },
+            },
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToUpdate[0],
+                countedCount: quantities3.countedCount,
+                countedLength: quantities3.countedLength,
+              },
+            },
+          ],
+        ]);
+      });
 
       it('should update line items for linked annotations groups when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
         const linkedAnnotationGroupToUpdate = {
@@ -1563,6 +1736,7 @@ describe('GraphicalTakeoffComponent', () => {
         } as AnnotationGroup;
 
         const actionType = ActionType.addToRun;
+
         const annotationGroupPersistenceData = {
           groupsToCreate: [],
           groupsToUpdate: [linkedAnnotationGroupToUpdate],
@@ -1584,7 +1758,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
         createComponent();
 
@@ -1599,6 +1773,82 @@ describe('GraphicalTakeoffComponent', () => {
             estimateId: 'estimate1Id',
             estimateLineItemQuantityUpdates: [{ estimateLineItemId: 'estimateLineItemId', length: 2, count: 1 }],
             annotationGroups: [linkedAnnotationGroupToUpdate],
+          },
+          actionType,
+        ]);
+      });
+      it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
+        const linkedAnnotationGroupToUpdate = [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId1',
+          },
+        ] as AnnotationGroup[];
+
+        const linkedAnnotationGroupToCreate = [
+          {
+            id: 'annotationGroup2Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId1',
+          },
+          {
+            id: 'annotationGroup3Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId1',
+          },
+        ] as AnnotationGroup[];
+
+        // The action type is createGroup because this operation is triggered by final commit after you AddToRun + MultiPageRun
+        const actionType = ActionType.createGroup;
+
+        const annotationGroupPersistenceData = {
+          groupsToCreate: linkedAnnotationGroupToCreate,
+          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+          actionType: actionType,
+        } as AnnotationGroupPersistenceData;
+
+        const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
+        const quantities2 = { countedCount: 3, countedLength: 4 } as Quantities;
+        const quantities3 = { countedCount: 5, countedLength: 6 } as Quantities;
+
+        jest
+          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+          .mockReturnValueOnce(quantities1)
+          .mockReturnValueOnce(quantities2)
+          .mockReturnValueOnce(quantities3);
+        jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+        createComponent();
+
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+        const calls = (graphicalTakeoffFacade.updateTakeoff as jest.Mock).mock.calls;
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(3);
+        expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledTimes(1);
+        expect(calls[0]).toEqual([
+          {
+            estimateId: 'estimate1Id',
+            estimateLineItemQuantityUpdates: [
+              {
+                estimateLineItemId: 'estimateLineItemId1',
+                length: quantities3.countedLength,
+                count: quantities3.countedCount,
+              },
+            ],
+            annotationGroups: [...linkedAnnotationGroupToCreate, ...linkedAnnotationGroupToUpdate],
           },
           actionType,
         ]);
@@ -1821,6 +2071,16 @@ describe('GraphicalTakeoffComponent', () => {
       component.onAnnotationLinkCancelled();
 
       expect(canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call clear takeoffInProgress API', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onAnnotationLinkCancelled();
+
+      expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -2198,6 +2458,12 @@ describe('GraphicalTakeoffComponent', () => {
       jest.spyOn(router, 'createUrlTree').mockReturnValue(expectedUrlTree);
       jest.spyOn(router, 'serializeUrl').mockReturnValue('mockSerializeUrl');
 
+      const testDrawingId = 'test-drawing-123';
+      drawingsApi.selectedDrawing = signal({ id: testDrawingId } as Drawing);
+      const mockWindow = { stateOptions: {} };
+
+      jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
+
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2210,6 +2476,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(window.open).toHaveBeenCalledWith('mockSerializeUrl', '_blank');
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
+      expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
     });
   });
 
@@ -2351,6 +2618,75 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeContainer).toBe(testCase);
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
+    });
+  });
+
+  describe('isDrawingEquivalent', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should return false when drawing IDs are different', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing2', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when drawings are identical', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when scale status changes from not set to set', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when scale status changes from set to not set', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when scale is removed', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when both drawings have no scale', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(true);
+    });
+
+    it('should handle undefined drawings gracefully', () => {
+      const prevDrawing = undefined;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
     });
   });
 

@@ -1,3 +1,5 @@
+
+
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TypicalsService } from './typicals.service';
@@ -10,10 +12,22 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EditTypicalRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/edit-typical-request';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => ({
   createStore: jest.fn(),
 }));
+
+jest.mock('devextreme/data/data_source', () => {
+  return jest.fn().mockImplementation((config) => {
+    // Return a mock DataSource instance that exposes the config
+    return {
+      filter: () => config.filter,
+      // Store the config for testing
+      _config: config,
+    };
+  });
+});
 
 describe('TypicalsService', () => {
   const accessTokenValue = 'accessToken';
@@ -90,15 +104,25 @@ describe('TypicalsService', () => {
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
-    expect(result.sort()).toEqual({ selector: 'ItemDescription', desc: false });
   });
 
-    it('getDataSourceConfiguration should set the sort on itemDescription', () => {
+  it('getDataSourceConfiguration should sort on itemDescription', () => {
+    // Setup
     const typicalsService = TestBed.inject(TypicalsService);
     const result = typicalsService.getDataSourceConfiguration(null);
 
     expect(result).toBeDefined();
-    expect(result.sort()).toEqual({ selector: 'ItemDescription', desc: false });
+
+    // Access the postProcess function from the stored config
+    const postProcessFn = result._config.postProcess;
+    expect(postProcessFn).toBeDefined();
+
+    // Test the sorting functionality
+    const testData = [{ itemDescription: 'C' }, { itemDescription: 'A' }, { itemDescription: 'B' }];
+
+    const sortedData = postProcessFn(testData);
+
+    expect(sortedData).toEqual([{ itemDescription: 'A' }, { itemDescription: 'B' }, { itemDescription: 'C' }]);
   });
 
   it('should emit a true response when a typical exists', fakeAsync(() => {
@@ -136,7 +160,12 @@ describe('TypicalsService', () => {
       items: [] as EstimateLineItem[],
       tags: [] as WbsTagForTypical[],
     };
-    subject.editTypical(typicalData).subscribe((r) => response.push(r));
+    const editTypicalRequest: EditTypicalRequest = {
+      editTypicalData: typicalData,
+      estimateId: '123',
+    }
+    
+    subject.editTypical(editTypicalRequest).subscribe((r) => response.push(r));
 
     const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/edit`);
     req.flush(true);

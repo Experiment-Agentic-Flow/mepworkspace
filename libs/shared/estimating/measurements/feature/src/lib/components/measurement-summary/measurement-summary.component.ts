@@ -43,6 +43,7 @@ export type MeasurementRowData = {
   drawingName: string;
   userName: string;
   drawingId: string;
+  workspaceName: string;
 };
 
 @Component({
@@ -166,6 +167,7 @@ export class MeasurementSummaryComponent {
           drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
           userName: measurement.userName,
           drawingId: measurement.drawingIds[0],
+          workspaceName: measurement.workspaceNames[0],
         };
         return rowData;
       });
@@ -307,6 +309,12 @@ export class MeasurementSummaryComponent {
         allowFiltering: true,
       }),
       createColumnOptions({
+        dataField: 'workspaceName',
+        caption: this.translate('workspace'),
+        allowSorting: true,
+        allowFiltering: true,
+      }),
+      createColumnOptions({
         dataField: 'userName',
         caption: this.translate('user'),
         allowSorting: true,
@@ -363,6 +371,7 @@ export class MeasurementSummaryComponent {
     'uom',
     'drawingName',
     'userName',
+    'workspace',
   ];
   private readonly linkedColumnsDataFields = ['itemDescription', 'isLinked'];
 

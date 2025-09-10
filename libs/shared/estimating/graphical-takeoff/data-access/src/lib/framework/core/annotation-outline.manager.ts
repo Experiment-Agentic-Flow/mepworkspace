@@ -2,6 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { AnnotationOutline } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
@@ -41,7 +42,7 @@ export default class AnnotationOutlineManager implements OnDestroy {
     this.outlines = [];
   }
 
-  create(objectArrays: any[][]) {
+  create(objectArrays: FabricObject[][]) {
     this.clear();
 
     if (!Array.isArray(objectArrays) || !this.showOutline) {
@@ -56,50 +57,31 @@ export default class AnnotationOutlineManager implements OnDestroy {
 
       const objectsToOutline = [] as any;
 
-      objects.forEach((obj, index) => {
-        if (obj.type === AnnotationType.circle && obj.groupType === AnnotationGroupType.lengthTakeoff) {
-          const outlinable = this.coordsFromObject(obj) as any;
-          outlinable.width = obj.radius + obj.strokeWidth / 2;
-          objectsToOutline.push(outlinable);
-
-          // should create outline for the latest counted segments
-          // O------O     O      O------O-------O
-          // OR                  ^--------------^
-          // should create outline for the latest counted circle
-          // O------O       O
-          //                ^
-          if (index === objects.length - 1) {
-            const outline =
-              objectsToOutline.length > 1
-                ? this.annotationOutlineBuilder.build(objectsToOutline, canvas)
-                : this.annotationOutlineBuilder.buildOutlineForAnnotation(objects[index], canvas);
-
-            if (outline) {
-              this.outlines.push(outline);
-            }
-          }
+      const outlineObjectsToOutline = () => {
+        if (objectsToOutline.length < 1) {
+          return;
         }
-        // if the segment is un-counted then we should create an outline for segments until to it
-        // O------O     O      O------O
-        // ^------^
-        else if (
-          !obj.counted &&
-          obj.type === AnnotationType.line &&
-          obj.groupType === AnnotationGroupType.lengthTakeoff
-        ) {
-          const outline =
-            objectsToOutline.length > 1
-              ? this.annotationOutlineBuilder.build(objectsToOutline, canvas)
-              : this.annotationOutlineBuilder.buildOutlineForAnnotation(objects[index - 1], canvas);
 
-          if (outline) {
-            this.outlines.push(outline);
+        const outline = this.annotationOutlineBuilder.build(objectsToOutline, canvas);
+        if (outline) {
+          this.outlines.push(outline);
+        }
+
+        objectsToOutline.length = 0;
+      };
+
+      objects.forEach((obj) => {
+        if ('groupType' in obj && obj.groupType === AnnotationGroupType.lengthTakeoff) {
+          if (obj.type === AnnotationType.circle) {
+            const outlinable = this.coordsFromObject(obj) as any;
+            outlinable.width = obj.radius + obj.strokeWidth / 2;
+            objectsToOutline.push(outlinable);
+          } else if (!obj.counted) {
+            outlineObjectsToOutline();
           }
-
-          // reset the collection
-          objectsToOutline.length = 0;
         }
       });
+      outlineObjectsToOutline();
     });
   }
 

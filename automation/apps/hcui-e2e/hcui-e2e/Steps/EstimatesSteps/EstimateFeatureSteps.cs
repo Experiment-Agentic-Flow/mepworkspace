@@ -116,7 +116,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenEstimateIsOpenedAndAuditTrailPageGridIsDisplayed()
     {
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
-      Assert.True(_auditTrailPage.IsAuditTrailLinkDisplayed());
+      Assert.True(_auditTrailPage.IsFavoritesLinkDisplayed());
       _projectHelper.DeleteAllProjects();
     }
 

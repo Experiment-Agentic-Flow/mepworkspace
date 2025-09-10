@@ -1,24 +1,32 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { AssembliesPartialState } from '../assemblies.reducer';
 import { aiDesignationsQuery } from './ai-designations.selectors';
-import { Actions } from '@ngrx/effects';
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
+import {
+  AiDesignationsOrchestrationRequest,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AiDesignationsFacade {
-  constructor(protected store: Store<AssembliesPartialState>, private actions$: Actions,) {}
+  constructor(
+    protected store: Store<AssembliesPartialState>,
+    @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
+  ) {}
 
-  aiSchedules$ = this.store.select(aiDesignationsQuery.getAISchedules);
+  aiSchedules$ = this.store.select(aiDesignationsQuery.getAiSchedules);
   showAISchedulesPreviewPanel = this.store.selectSignal(aiDesignationsQuery.getShowAISchedulesPreviewPanel);
   aiSelectedDrawing = this.store.selectSignal(aiDesignationsQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
+  aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
 
-  onDrawingThumbnailSelected(drawingId: string) {
-    this.store.dispatch(AiDesignationsActions.getAISchedules({ drawingId }));
+  getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
+    this.store.dispatch(AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest }));
   }
 
   onShowHideAISChedulesPreviewPanelClicked() {
@@ -27,5 +35,28 @@ export class AiDesignationsFacade {
 
   aiDrawingSelected(drawing: Drawing | null) {
     this.store.dispatch(AiDesignationsActions.drawingSelected({ drawing }));
+  }
+
+  aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
+    this.store.dispatch(AiDesignationsActions.aiDesignationDescriptionChanged({ scheduleId, designationId, newDescription }));
+  }
+
+  createAiDesignationsHub(estimateId: string, userId: string) {
+    const hub = {
+      url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      hubName: this.aiDesignationsSagaHub.hubName,
+      automaticReconnect: true,
+    }
+
+     this.store.dispatch(createSignalRHub(hub));
+  }
+
+   disconnectAiDesignationsHub(estimateId: string, userId: string) {
+    const hub = {
+      url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+          hubName: this.aiDesignationsSagaHub.hubName,
+    };
+
+    this.store.dispatch(stopSignalRHub(hub));
   }
 }

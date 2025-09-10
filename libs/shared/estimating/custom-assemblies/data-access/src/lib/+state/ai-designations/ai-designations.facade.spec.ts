@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AiDesignationsOrchestrationRequest,
   ListCategories,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -10,6 +11,8 @@ import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { aiDesignationsQuery } from './ai-designations.selectors';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 
 describe('AiDesignationsFacade', () => {
   const initialState: AssembliesState = {
@@ -28,21 +31,28 @@ describe('AiDesignationsFacade', () => {
     showOrderedContent: false,
     showAISchedulesPreviewPanel: false,
     aiSchedules: [],
-    aiSelectedDrawing: null
+    aiSelectedDrawing: null,
+    selectedDesignationUsageCount: 0,
   };
 
   let store: MockStore<AssembliesPartialState>;
 
   let actions$: ReplaySubject<any>;
 
+  const aiDesignationsSagaHub = {
+    hubName: 'aiDesignationsHub',
+    url: 'http://assembly.service',
+  };
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
-        AiDesignationsFacade, 
-        provideMockStore({ initialState }), 
-        provideMockActions(() => actions$)
-       ],
+        AiDesignationsFacade,
+        provideMockStore({ initialState }),
+        provideMockActions(() => actions$),
+        { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
+      ],
     });
 
     store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
@@ -59,12 +69,9 @@ describe('AiDesignationsFacade', () => {
   });
 
   it('aiSchedules$ should return a list of schedules', () => {
-     const expectedValue = [
-      { id: '422875'},
-      { id: '741292' },
-    ];
+    const expectedValue = [{ id: '422875' }, { id: '741292' }];
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getAISchedules, <any>expectedValue);
+    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedules, <any>expectedValue);
 
     const subject = TestBed.inject(AiDesignationsFacade);
 
@@ -87,6 +94,16 @@ describe('AiDesignationsFacade', () => {
     expect(emits[0]).toEqual(expectedValue);
   });
 
+  it('aiSchedules should return a list of schedules', () => {
+    const expectedValue = <any>[{ id: 'schedule-1' }, { id: 'schedule-2' }];
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedules, expectedValue);
+
+    const subject = TestBed.inject(AiDesignationsFacade);
+
+    expect(subject.aiSchedules()).toEqual(expectedValue);
+  });
+
   it('showAISchedulesPreviewPanel should true if the panel should be shown', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
     storeMock.overrideSelector(aiDesignationsQuery.getShowAISchedulesPreviewPanel, true);
@@ -105,14 +122,33 @@ describe('AiDesignationsFacade', () => {
     expect(subject.aiSelectedDrawing()).toEqual({ id: 'drawing-123' });
   });
 
-  it('onDrawingThumbnailSelected should dispatch getAISchedules action', () => {
+  it('getAiDesignations should dispatch orchestrateGetAiDesignations action', () => {
     const subject = TestBed.inject(AiDesignationsFacade);
-    const drawingId = 'drawing-123';
+    const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
+      snapshotImageUrl: 'testurl',
+      correlationId: '',
+      drawingId: 'Test 1234',
+      estimateId: '1098765',
+    };
 
-    subject.onDrawingThumbnailSelected(drawingId);
+    subject.getAiDesignations(aiDesignationsRequest);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AiDesignationsActions.getAISchedules({ drawingId })
+      AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest })
+    );
+  });
+
+  it('onaiDesignationsDescriptionChanged should dispatch aiDesignationDescriptionChanged action', () => {
+    const subject = TestBed.inject(AiDesignationsFacade);
+
+    subject.aiDesignationsDescriptionChanged('schedule-1', 'designation-1', 'New Description');
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AiDesignationsActions.aiDesignationDescriptionChanged({
+        scheduleId: 'schedule-1',
+        designationId: 'designation-1',
+        newDescription: 'New Description',
+      })
     );
   });
 
@@ -121,28 +157,54 @@ describe('AiDesignationsFacade', () => {
 
     subject.onShowHideAISChedulesPreviewPanelClicked();
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AiDesignationsActions.showAISchedulesPreviewPanel()
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.showAISchedulesPreviewPanel());
   });
 
-   it('aiDrawingSelected should dispatch drawingSelected action', () => {
+  it('aiDrawingSelected should dispatch drawingSelected action', () => {
     const expectedDrawing = <any>{ id: 'drawing-123' };
     const subject = TestBed.inject(AiDesignationsFacade);
 
     subject.aiDrawingSelected(expectedDrawing);
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AiDesignationsActions.drawingSelected({drawing: expectedDrawing})
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.drawingSelected({ drawing: expectedDrawing }));
   });
 
   it('showAISchedulesPreviewPanel signal should return value from getShowAISchedulesPreviewPanel', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
     storeMock.overrideSelector(aiDesignationsQuery.getShowAISchedulesPreviewPanel, true);
-    
+
     const subject = TestBed.inject(AiDesignationsFacade);
     expect(subject.showAISchedulesPreviewPanel()).toEqual(true);
   });
 
+  describe('createAiDesignationsHub', () => {
+    it('should create the ai designations hub if not already created', () => {
+      const subject = TestBed.inject(AiDesignationsFacade);
+
+      subject.createAiDesignationsHub('12345', 'user_6789');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        createSignalRHub({
+          hubName: 'aiDesignationsHub',
+          url: 'http://assembly.service?userId=user_6789&estimateId=12345',
+          automaticReconnect: true,
+        })
+      );
+    });
+  });
+
+  describe('createAiDesignationsHub', () => {
+    it('should disconnect the ai designations hub', () => {
+      const subject = TestBed.inject(AiDesignationsFacade);
+
+      subject.disconnectAiDesignationsHub('12345', 'user_6789');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        stopSignalRHub({
+          hubName: 'aiDesignationsHub',
+          url: 'http://assembly.service?userId=user_6789&estimateId=12345',
+        })
+      );
+    });
+  });
 });

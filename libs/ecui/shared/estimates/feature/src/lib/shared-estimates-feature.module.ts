@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ModifyCellsComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
@@ -87,6 +87,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     EcuiSharedTakeoffCalculatorFeatureModule,
     SharedLabEqDbDataAccessModule,
     SharedLabEqDbFeatureModule,
+    ModifyCellsComponent
   ],
   declarations: [
     EstimatesComponent,

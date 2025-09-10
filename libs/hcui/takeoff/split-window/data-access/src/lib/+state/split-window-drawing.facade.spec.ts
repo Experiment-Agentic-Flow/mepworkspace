@@ -476,4 +476,14 @@ describe('WindowDrawingFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.endRunThroughCanvasManager());
   });
+
+  it('should dispatch selectDrawing action with the correct drawingId', () => {
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+    const drawingId = 'test-drawing-id';
+
+    facade.selectDrawing(drawingId);
+
+    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.selectDrawing({ drawingId }));
+  });
 });

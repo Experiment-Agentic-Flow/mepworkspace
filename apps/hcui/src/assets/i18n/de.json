@@ -563,21 +563,6 @@
     "ductwork": "Rohrleitungen",
     "recommendedItems": "[Recommended Items (Beta)]"
   },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "Anmerkung wurde erfolgreich aufgeteilt",
-      "failure": "Anmerkung wurde nicht erfolgreich aufgeteilt"
-    },
-    "merge": {
-      "success": "Anmerkungen wurden erfolgreich zusammengeführt",
-      "failure": "Anmerkungen wurden nicht erfolgreich zusammengeführt"
-    },
-    "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
-    "failedToSaveAnnotations": "Fehler beim Speichern der Anmerkungen",
-    "drawingCompare": {
-      "drawingCompareFailed": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
-    }
-  },
   "graphicalTakeoff": {
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"

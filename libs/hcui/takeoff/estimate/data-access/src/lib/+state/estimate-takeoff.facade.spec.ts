@@ -7,7 +7,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
@@ -315,34 +314,6 @@ describe('EstimateTakeoffFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         EstimateTakeoffActions.linkAnnotation({ selectedLineItemId, itemDescription, lineItemType })
       );
-    });
-  });
-  describe('broadcastRefreshAuditTrailGrid$', () => {
-    it('should dispatch an action to refresh audit trail grid', () => {
-      const emits = [];
-
-      subject.broadcastRefreshAuditTrailGrid$.subscribe((emit) => emits.push(emit));
-
-      actions$.next(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid());
-
-      expect(emits[0]).toEqual({ type: '[EstimateTakeoff Broadcast] Refresh Audit Trail Grid' });
-    });
-  });
-
-  describe('broadcastRefreshDetailedAuditTrailGrid$', () => {
-    it('should emit success and drawingId when broadcastRefreshDetailedAuditTrailGrid action is dispatched', () => {
-      const emits = [];
-      const drawingId = 'drawing-123';
-
-      subject.broadcastRefreshDetailedAuditTrailGrid$.subscribe((emit) => emits.push(emit));
-
-      actions$.next(EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({ drawingId }));
-
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toEqual({
-        success: true,
-        drawingId: 'drawing-123',
-      });
     });
   });
 

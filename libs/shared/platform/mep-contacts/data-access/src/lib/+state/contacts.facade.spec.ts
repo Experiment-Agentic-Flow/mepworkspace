@@ -17,6 +17,7 @@ describe('ContactsFacade', () => {
     beforeEach(() => {
         const initialState: ContactsState = {
             contacts: [],
+            contactSaved: null,
             loadedContactsStatus: false,
             isBusy: false,
             isPanelOpen: false,
@@ -116,6 +117,55 @@ describe('ContactsFacade', () => {
       expect(facade.contacts()).toEqual(dummyContacts);
     });
 
+    it('contactSaved$ is updated with the contact saved status from the store', () => {
+        const contact: Contact = {
+            id: '2000',
+            firstName: 'Errata',
+            lastName: 'Impex',
+            email: 'errataImpex@ei.ro',
+            phoneNumber: '',
+            company: null,
+            addressLine1: '',
+            addressLine2: '',
+            city: '',
+            stateProvince: '',
+            postalCode: '',
+            country: '',
+        };
+        jest.spyOn(store, 'select').mockImplementation((selector) => {
+            if (selector === contactsQuery.getContactSaved) {
+                return of(contact);
+            }
+            return EMPTY;
+        });
+        const facade = new ContactsFacade(store);
+        let contactSaved;
+        facade.contactSaved$.subscribe((receivedContact) => (contactSaved = receivedContact));
+        expect(contactSaved).toEqual(contact);
+    });
+
+    it('contactSaved signal should provide the contact', () => {
+        const contact: Contact = {
+            id: '2000',
+            firstName: 'Errata',
+            lastName: 'Impex',
+            email: 'errataImpex@ei.ro',
+            phoneNumber: '',
+            company: null,
+            addressLine1: '',
+            addressLine2: '',
+            city: '',
+            stateProvince: '',
+            postalCode: '',
+            country: '',
+        };
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(contactsQuery.getContactSaved, contact);
+        const facade = new ContactsFacade(store);
+
+        expect(facade.contactSaved()).toEqual(contact);
+    });
+
     it('loadedContacts$ should return true if contacts are loaded', () => {
         jest.spyOn(store, 'select').mockImplementation((selector) => {
             if (selector === contactsQuery.getLoadedContactsStatus) {
@@ -201,6 +251,13 @@ describe('ContactsFacade', () => {
         let isPanelOpen;
         facade.isPanelOpen$.subscribe((receivedStatus) => (isPanelOpen = receivedStatus));
         expect(isPanelOpen).toEqual(true);
+    });
+
+    it('isPanelOpen signal should provide the panel open status', () => {
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(contactsQuery.getStatusPanel, true);
+        const facade = new ContactsFacade(store);
+        expect(facade.isPanelOpen()).toEqual(true);
     });
 
     it('openPanel() shoud dispatch a open panel action', () => {

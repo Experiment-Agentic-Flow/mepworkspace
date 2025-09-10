@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 })
 export default class AnnotationOutlineBuilder {
   build(objects: [{ x: number; y: number; width: number }], canvas: fabric.Canvas): fabric.AnnotationOutline {
-    if (!Array.isArray(objects) || objects.length < 2 || !canvas) {
+    if (!Array.isArray(objects) || objects.length < 1 || !canvas) {
       return null;
     }
 
@@ -19,28 +19,18 @@ export default class AnnotationOutlineBuilder {
     return outline;
   }
 
-  buildOutlineForAnnotation(annotation: fabric.Object, canvas: fabric.Canvas): fabric.AnnotationOutline {
-    if (!canvas) {
-      return null;
+  buildOutlinePoints(objects: { x: number; y: number; width: number }[]): { x: number; y: number }[] {
+    if (objects.length === 1) {
+      const obj = objects[0];
+      const w = obj.width;
+      return [
+        { x: obj.x - w, y: obj.y - w },
+        { x: obj.x + w, y: obj.y - w },
+        { x: obj.x + w, y: obj.y + w },
+        { x: obj.x - w, y: obj.y + w },
+      ];
     }
 
-    const aCoords = annotation?.calcACoords();
-
-    if (!aCoords) {
-      return null;
-    }
-
-    const points = [aCoords.tl, aCoords.tr, aCoords.br, aCoords.bl];
-    const outline = new fabric.AnnotationOutline();
-    outline.initialize(points);
-
-    canvas.add(outline);
-    canvas.requestRenderAll();
-
-    return outline;
-  }
-
-  buildOutlinePoints(objects: { x: number; y: number; width: number }[]) {
     const pointsRight = [];
     const pointsLeft = [];
     const parseInputPoints = (previousPoint, centerPoint, nextPoint?, flip?) => {

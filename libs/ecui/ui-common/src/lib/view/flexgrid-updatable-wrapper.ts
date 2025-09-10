@@ -628,6 +628,53 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid.scrollIntoView(-1, 0);
   }
 
+  public setSelectionToRowsByIndexes(rowIndexes: number[]): void {
+    if (!this._flexGrid || !rowIndexes || rowIndexes.length === 0) {
+      return;
+    }
+
+    const columnCount = this._flexGrid.columns.length;
+    const ranges: CellRange[] = [];
+    
+    const sortedIndexes = [...rowIndexes].sort((a, b) => a - b);
+  
+    let rangeStart = sortedIndexes[0];
+    let rangeEnd = rangeStart;
+    
+    // Consolidate adjacent indexes into single ranges
+    for (let i = 1; i < sortedIndexes.length; i++) {
+      const currentIndex = sortedIndexes[i];
+      
+      if (currentIndex === rangeEnd + 1) {
+        rangeEnd = currentIndex;
+      } else {
+        // Current index is not adjacent, create range for previous sequence
+        const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
+        ranges.push(range);
+          
+        // Start a new range
+        rangeStart = rangeEnd = currentIndex;
+      }
+    }
+    
+    // Add the final range
+    const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
+    ranges.push(range);
+
+    if (ranges.length > 0) {
+      this._flexGrid.selectedRanges = ranges;
+
+      //Manually set the new selection to the view state
+      const newSelection = new ViewSelection();
+      newSelection.fromWijmoCellRanges(this._flexGrid, ranges);
+      this.currentSelection = newSelection;
+      this._viewState.gridSelectionChangedHandler(this.currentSelection);
+      
+      this._flexGrid.scrollIntoView(ranges[0].row, 0);
+      this._flexGrid.scrollIntoView(-1, 0);
+    }
+  }
+
   public setSelectionToColumn(colIndex: number, scrollIntoView = true): void {
     this.setSelectionToColumnRange(colIndex, colIndex, scrollIntoView);
   }
