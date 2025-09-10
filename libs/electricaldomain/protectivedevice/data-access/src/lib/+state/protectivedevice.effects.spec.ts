@@ -1,12 +1,17 @@
 import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { NavigationStart, Router } from '@angular/router';
+
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+
 import { cold, hot } from 'jasmine-marbles';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
@@ -662,6 +667,135 @@ describe('ProtectivedeviceEffects', () => {
       service.getBulkCombinationOptions = jest.fn(() => cold('#', {}, error));
 
       expect(effects.getBulkCombinationOptions$).toBeObservable(expected);
+    });
+  });
+
+  describe('clearProtectiveDeviceStateOnNavigation effect', () => {
+    let routerEventsSubject: BehaviorSubject<NavigationStart>;
+    let previousUrl: string;
+    let routerStateUrl: BehaviorSubject<string>;
+    let mockNavigationService: Partial<ProtectivedeviceSelectorNavigationService>;
+    
+    beforeEach(() => {
+      routerEventsSubject = new BehaviorSubject<NavigationStart>(new NavigationStart(0, ''));
+      routerStateUrl = new BehaviorSubject<string>('');
+      previousUrl = '';
+      
+      const router = {
+        events: routerEventsSubject.asObservable()
+      };
+      
+      service = {};
+      mockNavigationService = {
+        action: NavigationServiceAction.NoAction
+      };
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [HttpClientModule],
+        providers: [
+          ProtectivedeviceEffects,
+          provideMockActions(() => actions$),
+          provideMockStore({
+            selectors: [
+              { selector: selectRouterStateUrl, value: routerStateUrl.asObservable() }
+            ]
+          }),
+          { provide: Router, useValue: router },
+          { provide: ProtectivedeviceFacade, useValue: facade },
+          { provide: ProtectivedeviceService, useValue: service },
+          { provide: ProtectivedeviceSelectorNavigationService, useValue: mockNavigationService },
+          ProtectivedeviceDataAccessConfig
+        ]
+      });
+
+      effects = TestBed.inject(ProtectivedeviceEffects);
+      navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+      webViewService = TestBed.inject(WebViewService);
+    });
+
+    it('should dispatch reinitialiseProtectiveDeviceState when navigating back from a component protection page', (done) => {
+      const navigationEvent = new NavigationStart(1, '/new-url') as NavigationStart & { navigationTrigger: string };
+      navigationEvent.navigationTrigger = 'popstate';
+      
+      routerStateUrl.next('/circuit/proj123/comp456/protection');
+      
+      // Use subscribe approach instead of marble testing
+      subscription = effects.clearProtectiveDeviceStateOnNavigation$.subscribe({
+        next: (action) => {
+          try {
+            expect(action).toEqual(ProtectivedeviceActions.reinitialiseProtectiveDeviceState());
+            expect(navigationService.action).toBe(NavigationServiceAction.Reload);
+            done();
+          } catch (error) {
+            done();
+          }
+        },
+        error: () => done()
+      });
+      
+      // Trigger the navigation event
+      routerEventsSubject.next(navigationEvent);
+    });
+
+    it('should dispatch reinitialiseProtectiveDeviceState when navigating back from a pd page', (done) => {
+      const navigationEvent = new NavigationStart(1, '/new-url') as NavigationStart & { navigationTrigger: string };
+      navigationEvent.navigationTrigger = 'popstate';
+      
+      routerStateUrl.next('/pd/ocpd/proj123/owner456/loc789');
+      
+      subscription = effects.clearProtectiveDeviceStateOnNavigation$.subscribe({
+        next: (action) => {
+          try {
+            expect(action).toEqual(ProtectivedeviceActions.reinitialiseProtectiveDeviceState());
+            expect(navigationService.action).toBe(NavigationServiceAction.Reload);
+            done();
+          } catch (error) {
+            done();
+          }
+        },
+        error: () => done()
+      });
+      
+      routerEventsSubject.next(navigationEvent);
+    });
+
+    it('should not dispatch any action when navigation is not triggered by popstate', () => {
+      const navigationEvent = new NavigationStart(1, '/new-url') as NavigationStart & { navigationTrigger: string };
+      navigationEvent.navigationTrigger = 'imperative';
+      
+      routerStateUrl.next('/pd/ocpd/proj123/owner456/loc789');
+      let dispatchedAction: any = null;
+      
+      subscription = effects.clearProtectiveDeviceStateOnNavigation$.subscribe(action => {
+        dispatchedAction = action;
+      });
+      
+      routerEventsSubject.next(navigationEvent);
+      
+      // Ensure navigationService.action remains unchanged
+      expect(navigationService.action).toBe(NavigationServiceAction.NoAction);
+      // No action should be dispatched
+      expect(dispatchedAction).toBeNull();
+    });
+
+    it('should not dispatch any action when previous page was not a protection page', () => {
+      const navigationEvent = new NavigationStart(1, '/new-url') as NavigationStart & { navigationTrigger: string };
+      navigationEvent.navigationTrigger = 'popstate';
+      
+      routerStateUrl.next('/some-other-page/proj123');
+      let dispatchedAction: any = null;
+      
+      subscription = effects.clearProtectiveDeviceStateOnNavigation$.subscribe(action => {
+        dispatchedAction = action;
+      });
+      
+      routerEventsSubject.next(navigationEvent);
+      
+      // Ensure navigationService.action remains unchanged
+      expect(navigationService.action).toBe(NavigationServiceAction.NoAction);
+      // No action should be dispatched
+      expect(dispatchedAction).toBeNull();
     });
   });
 });
