@@ -229,7 +229,19 @@ namespace hcui_e2e.Helpers.Common
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void CommonStepsAfterTakeoffItemLibraryTradeServiceDynamic(EstimateLineItemData itemDetails)
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(itemDetails, "RevertNetPriceAndLabor", index, true, true);
+      _projectHelper.DeleteAllProjects();
+    }
+
     public void CommonStepsAfterTakeoffItemLibraryTradeService()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem[45], "RevertNetPriceAndLabor", index, true, true);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    public void CommonStepsAfterTakeoffItemLengthLibraryTradeService()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem[45], "RevertNetPriceAndLabor", index, true, true);
       _projectHelper.DeleteAllProjects();
