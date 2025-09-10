@@ -21,6 +21,8 @@ import { AiDesignationsService } from '../../services/ai-designations.service';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {ContentListManagementEvents, ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
+import { Store } from '@ngrx/store';
+import { AssembliesPartialState } from '../assemblies.reducer';
 
 
 export const ngrxSignalr = {
@@ -43,6 +45,7 @@ export class AiDesignationsOrchestratorEffects {
     private toastService: MepToastService,
     private aiDesignationsService: AiDesignationsService,
     private translocoService: TranslocoService,
+    protected store: Store<AssembliesPartialState>,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -78,7 +81,7 @@ export class AiDesignationsOrchestratorEffects {
       //dispatch an action to create the content list first
       //'tap' is used because we don't want to change the observable stream.
       tap((action) => {
-          ContentListManagementCommands.addList({categories: [action.listCategories], list: action.contentList});
+          this.store.dispatch(ContentListManagementCommands.addList({categories: [action.listCategories], list: action.contentList}));
       }),
       switchMap((action) =>
         this.actions$.pipe(
