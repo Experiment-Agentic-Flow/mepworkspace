@@ -18,7 +18,7 @@ import {
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, SpinnerComponent, TextInputLogic, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -86,6 +86,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     //sharedTakeoffCalulatorFeatureStateService.annotationCount$ = EMPTY;
     sharedTakeoffCalulatorFeatureStateService.annotationsSaved$ = EMPTY;
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = EMPTY;
+    sharedTakeoffCalulatorFeatureStateService.currentAnnotation$ = EMPTY;
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
@@ -103,7 +104,22 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       selectAnnotationsByGroupIds: jasmine.createSpy('selectAnnotationsByGroupIds'),
       selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+      canvasTool$: EMPTY,
+      cancelRunSuccess$: EMPTY,
+      setCanvasTool: jasmine.createSpy('setCanvasTool'),
     });
+
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key) {
+        return of();
+      },
+
+      setSettingByKeys(value, key) {},
+
+      getSettings() {
+        return of({});
+      },
+    };
 
     snackbarService = jasmine.createSpyObj('SnackbarService', ['show']);
 
@@ -142,6 +158,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },        
         { provide: SnackbarService, useValue: snackbarService },
       ],
     }).compileComponents();
@@ -335,6 +352,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         ],
       } as AnnotationGroup,
     ];
+
     const mockAnnotationsSaved = {
       annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
       correlationId: '1',
@@ -342,6 +360,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = of(mockAnnotationGroups);
     sharedTakeoffCalulatorFeatureStateService.annotationsSaved$ = of(mockAnnotationsSaved);
+    sharedTakeoffCalulatorFeatureStateService.currentAnnotation$ = of(mockAnnotationGroups[0]);
 
     component.takeoffCalculator = new TakeoffCalculatorComponent(
       translocoService,
@@ -350,6 +369,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       null,
       null,
       sharedTakeoffCalulatorFeatureStateService,
+      graphicalTakeoffApi,
       unitRepositoryStub
     );
     component.selectedAnnotationGroup = { id: '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;

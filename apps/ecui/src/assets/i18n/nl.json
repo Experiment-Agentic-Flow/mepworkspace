@@ -894,6 +894,7 @@
     "cellFillUp": "nl - by filling up",
     "cellDelete": "nl - by deleting",
     "cellCut": "nl - by cutting",
+    "cellModify": "nl - by modifying",
     "rowPaste": "nl - by pasting",
     "rowPasteInsert": "nl - by paste inserting",
     "rowAdd": "nl - by adding",
@@ -948,6 +949,12 @@
     "clickToLink": "nl - Click to link",
     "clickToUnlink": "nl - Click to unlink",
     "showLink": "nl - Show linked Annotation",
+    "autoLinkCountVariablePlaceholder": "nl - Auto-Link Count... ",
+    "autoLinkLengthVariablePlaceholder": "nl - Auto-Link Length... ",
+    "autoLinkAreaVariablePlaceholder": "nl - Auto-Link Area... ",
+    "autoLinkVariableMismatchToolPlaceholder": "nl - Choose other Tool... ",
+    "autoLinkVariableNoToolPlaceholder": "nl - Choose a Tool... ",    
+    "autoLinkCheckboxLabel": "Auto-Link",
     "linked": "nl - Linked",
     "emptyStateNoItemTitle": "nl - No Estimate Item is selected",
     "emptyStateNoItemInnerText": "nl - The Takeoff Calculator has nothing to display",
@@ -1908,6 +1915,33 @@
     }
   },
   "spreadsheet": {
+    "modifyCells": {
+      "title": "nl - Modify Selected Cells",
+      "valueLabel": "nl - Value",
+      "operationsLabel": "nl - Modify Method",
+      "operations": {
+        "replace": "nl - Replace",
+        "addValue": "nl - Add Amount",
+        "addPercentage": "nl - Add Percentage",
+        "multiplyBy": "nl - Multiply By Amount",
+        "prefixText": "nl - Insert text at start",
+        "postfixText": "nl - Append text at end"
+      },
+      "messages": {
+        "notAllowedTitle": "nl - Modify cells is not allowed",
+        "notAllowedForSelectedCells": "nl - Modify cells is not allowed for the currently selected cells.",
+        "disallowedCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not changeable by Modify Cells.",
+        "mixedDataTypes1": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
+        "mixedDataTypes2": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",        
+        "readonlyCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
+        "nonEditableCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
+        "lockedColumn": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
+        "textIsTooLong": "The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",        
+        "isNanResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become an invalid number if the specified change were applied.  Enter a new Value.",
+        "greaterThanMaxResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too large (greater than {{limitValue}}) if the specified change were applied.  Enter a new Value.",
+        "lessThanMinResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too small (less than {{limitValue}}) if the specified change were applied.  Enter a new Value."
+      }
+    },    
     "columnPopup": {
       "formatDateType": "nl - Date Format",
       "formatTimeType": "nl - Time Format",

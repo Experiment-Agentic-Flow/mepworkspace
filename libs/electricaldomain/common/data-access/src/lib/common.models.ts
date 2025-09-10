@@ -540,8 +540,26 @@ export interface DeviceCombinationOptions {
     // The OCPD options.
     ocpd?: OcpdOptions | null;
 
-    // The OCPD options.
+    // The AFDD options.
+    afddOptions?: AfddOptions | null;
+
+    // The RCD options.
+    rcdOptions?: RcdOptions | null;
+
+    // The OCPD conductor options.
     conductor?: DeviceCombinationConductorOptions | null;
+}
+
+// The AFDD options.
+export interface AfddOptions {
+    // The calculated nominal rating for the AFDD device (if available)
+    calculatedNominalRating?: number;
+}
+
+// The RCD options.
+export interface RcdOptions {
+    // The calculated nominal rating for the RCD device (if available)
+    calculatedNominalRating?: number;
 }
 
 // The OCPD options.
@@ -554,6 +572,9 @@ export interface OcpdOptions {
 
     // Specifies whether the OCPD has AFDD.
     hasAfdd?: boolean;
+
+    // The calculated nominal rating for the device (if available)
+    calculatedNominalRating?: number;
 }
 
 // The OCPD options.

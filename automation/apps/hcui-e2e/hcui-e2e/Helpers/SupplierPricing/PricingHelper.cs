@@ -78,7 +78,6 @@ namespace hcui_e2e.Helpers.SupplierPricing
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResult.IsSelectedPriceCountVisible();
       _pricingResult.ClickApplySelectionsButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }
