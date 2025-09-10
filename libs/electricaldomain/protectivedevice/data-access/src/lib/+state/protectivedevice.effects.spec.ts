@@ -2,6 +2,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
@@ -27,6 +28,7 @@ describe('ProtectivedeviceEffects', () => {
   let deviceCombinationSubject: BehaviorSubject<DeviceCombination | undefined>;
 
   beforeEach(() => {
+    actions$ = new Observable<Action>();
     deviceCombination = undefined;
     deviceCombinationSubject = new BehaviorSubject<DeviceCombination | undefined>(deviceCombination);
 
@@ -37,12 +39,12 @@ describe('ProtectivedeviceEffects', () => {
     service = {};
 
     window.alert = jest.fn();
-
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
       providers: [
         ProtectivedeviceEffects,
         provideMockActions(() => actions$),
+        provideMockStore(),
         { provide: ProtectivedeviceFacade, useValue: facade },
         { provide: ProtectivedeviceService, useValue: service },
         ProtectivedeviceDataAccessConfig
