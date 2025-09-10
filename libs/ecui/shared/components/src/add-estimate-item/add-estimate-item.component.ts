@@ -1,7 +1,7 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { Subject, forkJoin } from 'rxjs';
-import { takeUntil, take, tap } from 'rxjs/operators';
+import { takeUntil, take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import {
   BrowserListItem,
