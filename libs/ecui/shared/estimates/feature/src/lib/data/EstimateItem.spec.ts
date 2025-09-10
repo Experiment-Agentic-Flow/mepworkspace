@@ -946,13 +946,21 @@ describe(EstimateItemGroupRow.name, () => {
       expect(record.takeoffQuantity).toEqual(10);
     });
 
-    it('should check isCombinedTotalItem', () => {
-      record.groupType = ViewRecGroupType.CombinedTotal;
+    describe('hasTakeoffQuantity', () => {
+        it('should check isCombinedTotalItem', () => {
+            record.groupType = ViewRecGroupType.CombinedTotal;
 
-      expect(record.isCombinedTotalItem).toBeTrue();
-      expect(record.hasTakeoffQuantity).toBe(true);
+            expect(record.isCombinedTotalItem).toBeTrue();
+            expect(record.hasTakeoffQuantity).toBe(true);
+        });
+
+        it('should check not isCombinedTotalItem', () => {
+            record.groupType = ViewRecGroupType.HeadTotal;
+
+            expect(record.hasTakeoffQuantity).toBe(false);
+        });
     });
-
+  
     it('should call factory for CombinedTotalItem', () => {
         let template = new EstimateItem(estimate, "1");
         let costItem = new CostItem(estimate, "1");
