@@ -507,8 +507,7 @@ export class TakeoffItemDataSourceConfig {
     if (!activePropsInfo) return undefined;
 
     // Handle potential suffix in propKey based on jobModelId
-    const jobModelId = item?.jobModelId;
-    const suffix = `_${jobModelId}`;
+    const suffix = `_${item?.jobModelId}`;
 
     // Strip suffix if present
     const strippedPropKey = propKey.endsWith(suffix) ? propKey.split(suffix)[0] : propKey;
