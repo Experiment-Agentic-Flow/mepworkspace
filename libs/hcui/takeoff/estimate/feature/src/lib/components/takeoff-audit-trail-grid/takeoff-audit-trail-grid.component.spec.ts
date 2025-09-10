@@ -4539,7 +4539,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       (hcuiWbsApi.createNodeSuccess$ as Subject<void>).next();
 
-      jest.advanceTimersByTime(500);
+      jest.advanceTimersByTime(50);
 
       expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
 
