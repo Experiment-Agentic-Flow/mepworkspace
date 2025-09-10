@@ -13,6 +13,8 @@ import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designa
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 
 @Component({
@@ -20,13 +22,14 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
     templateUrl: './designations-auto-create.component.html',
     styleUrls: ['./designations-auto-create.component.scss'],
     imports: [
-       DxListModule,
-       CommonModule,
-       DesignationsDrawingThumbnailsListComponent,
-       TranslocoDirective,
-       SharedEstimatingGraphicalTakeoffFeatureModule,
-       AiDesignationsPreviewPanelComponent
-    ],
+    DxListModule,
+    CommonModule,
+    DesignationsDrawingThumbnailsListComponent,
+    TranslocoDirective,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    AiDesignationsPreviewPanelComponent,
+    SharedUserInterfaceMepSpinnerModule
+],
 })
 export class DesignationsAutoCreateComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
@@ -49,6 +52,7 @@ export class DesignationsAutoCreateComponent {
   getAiSchedulesSuccess: boolean = false;
   scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
+  createAiDesignationsInProgress: boolean = false;
 
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
@@ -82,6 +86,12 @@ export class DesignationsAutoCreateComponent {
     });
 
     this.aiDesignationsFacade.createAiDesignationsHub(this.estimatesApi.selectedEstimateId(), authenticateApi.userId());
+
+    aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.createAiDesignationsInProgress = false;
+    });
+
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
@@ -108,6 +118,7 @@ export class DesignationsAutoCreateComponent {
   }
 
   onCreateDesignationsButtonClicked(e) {
+    this.createAiDesignationsInProgress = true;
     const listCategories = 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId();
     const contentList = {
       description: this.currentSchedule?.name,
