@@ -30,7 +30,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   isContactsSpinnerVisible$: Observable<boolean>;
   selectedContactForPanel: Contact;
   gridDisabled: boolean = false;
-  private shouldEditCell: boolean = false;
+  private repainting: boolean = false;
   private focusedCell: { rowKey: string; dataField: string };
 
   constructor(
@@ -244,8 +244,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
         // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
         this.mepGrid.dxGrid.instance.saveEditData().then(() => {
-          this.shouldEditCell = true;
-          this.mepGrid.dxGrid.instance.refresh();
+          this.mepGrid.dxGrid.instance.repaint();
         });
       };
     }
@@ -254,8 +253,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   onContentReady(e: any): void {
     // after content is ready, restore focus to the previously focused cell
     if (this.focusedCell) {
-      // Re-open the editor after the content is ready
-      console.log('Restoring focus to cell:', this.focusedCell);
+      // Re-open the editor after the content is ready if necessary
       this.resetFocusedEditCell();
     }
   }
@@ -265,14 +263,13 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
     const focusedRow = (this.gridOptions.dataSource as DataSource).items().find(item => item.id === this.focusedCell.rowKey);
     if (!focusedRow) return;
+    
     const focusedRowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(focusedRow.id)
     if(focusedRowIndex < 0 ) return;
+    
     const field = this.focusedCell.dataField;
-    setTimeout(() => {
     this.focusedCell = null;
-      this.mepGrid.dxGrid.instance.editCell(0, field); // Refocus on first row cell being edited
-      this.shouldEditCell = false;
-    }, 0);
+    this.mepGrid.dxGrid.instance.editCell(focusedRowIndex, field); // Refocus on cell being edited
   }
   
   ngOnDestroy(): void {

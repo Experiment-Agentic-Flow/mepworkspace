@@ -20,10 +20,7 @@ export class CustomStoreProviderService {
       insert: (newQuote: CloseoutQuote) => {
         newQuote.id = Guid.create().toString();
         this.closeoutQuotesFacade.quoteCreated(newQuote);
-        const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => {
-          console.log("quote created", quote);
-          return !!quote;
-        }));
+        const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
         const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
 
         return this.convertToPromise(success$, failure$);
