@@ -980,7 +980,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return estimateItemJson;
   }
 
-  viewTableCriteriaChanged(reason: ViewTableRowsChangedReason) {
+  private viewTableCriteriaChanged(reason: ViewTableRowsChangedReason) {
     if (reason === ViewTableRowsChangedReason.combinedLikeItems) {
       this.queryCommand(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
     }

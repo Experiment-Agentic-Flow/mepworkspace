@@ -416,24 +416,6 @@ describe('TakeoffCalculatorComponent', () => {
     group.groupType = ViewRecGroupType.CombinedTotal;
     expect(component.noCalculatorFormulaLoaded).toBe(true);
   });
-
-  it('should noCalculatorFormulaLoaded', () => {
-    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
-    expect(component.noCalculatorFormulaLoaded).toBe(false);
-
-    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-    component.formula = undefined;
-    component.takeoffCalculatorEstimateItem = undefined;
-    expect(component.noCalculatorFormulaLoaded).toBe(true);
-    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
-    expect(component.noCalculatorFormulaLoaded).toBe(false);
-
-    const group = new EstimateItemGroupRow("1", "2");
-    component.takeoffCalculatorEstimateItem = group;
-    expect(component.noCalculatorFormulaLoaded).toBe(false);
-    group.groupType = ViewRecGroupType.CombinedTotal;
-    expect(component.noCalculatorFormulaLoaded).toBe(true);
-  });
  
   it('should disableFormulaSelect', () => {
     component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");

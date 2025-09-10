@@ -1375,13 +1375,9 @@ describe('EstimateComponent', () => {
     expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
   });
 
-  it('should query combined like items on viewTableCriteriaChanged', () => {
+  it('should query combined like items on combinedLikeItemsInfoChanged via viewTableCriteriaChanged', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
-
-    component.viewTableCriteriaChanged(ViewTableRowsChangedReason.sorts);
-    expect(spy).not.toHaveBeenCalled();
-
-    component.viewTableCriteriaChanged(ViewTableRowsChangedReason.combinedLikeItems);
+    component.viewState.combinedLikeItemsInfoChanged();
     expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 
