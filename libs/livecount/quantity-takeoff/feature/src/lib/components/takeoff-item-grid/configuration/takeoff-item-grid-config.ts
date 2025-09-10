@@ -193,7 +193,11 @@ export class TakeoffItemGridConfig {
     let basePropertyKey = columnName;
     let targetModel: Model3D | undefined;
 
-    for (const model of this.modelsList || []) {
+    if(!this.modelsList?.length) {
+      return undefined;
+    }
+
+    for (const model of this.modelsList) {
       if (model?.id && columnName.endsWith(`_${model.id}`)) {
         basePropertyKey = columnName.replace(`_${model.id}`, '');
         targetModel = model;
