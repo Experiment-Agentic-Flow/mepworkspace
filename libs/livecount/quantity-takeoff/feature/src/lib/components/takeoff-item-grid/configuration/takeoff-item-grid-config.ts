@@ -190,12 +190,12 @@ export class TakeoffItemGridConfig {
   }
 
   private findPropertyInfoByColumnName(columnName: string): PsetDefinition {
-    let basePropertyKey = columnName;
-    let targetModel: Model3D | undefined;
-
     if(!this.modelsList?.length) {
       return undefined;
     }
+
+    let basePropertyKey = columnName;
+    let targetModel: Model3D | undefined;
 
     for (const model of this.modelsList) {
       if (model?.id && columnName.endsWith(`_${model.id}`)) {
@@ -206,12 +206,9 @@ export class TakeoffItemGridConfig {
     }
 
     if (targetModel?.activeProperties?.length) {
-      const propertyInfo = targetModel.activeProperties.find(
+      return targetModel.activeProperties.find(
         (prop) => `${prop.propertyName},${prop.pSetName}` === basePropertyKey
       );
-      if (propertyInfo) {
-        return propertyInfo;
-      }
     }
     return undefined;
   }
