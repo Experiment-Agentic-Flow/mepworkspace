@@ -235,6 +235,7 @@ function processAllModels(
 
     allItems = allItems.concat(groupedItems);
   });
+  allItems = [...request.manualTakeoffData, ...allItems];
 
   return allItems;
 }

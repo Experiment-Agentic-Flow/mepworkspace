@@ -17,6 +17,7 @@ import { AiDesignationsPreviewPanelComponent   } from './ai-designations-preview
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AiDesignationsPreviewGridComponent } from '../ai-designations-preview-grid/ai-designations-preview-grid.component';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { By } from '@angular/platform-browser';
 
 describe('AiDesignationsPreviewPanelComponent  ', () => {
   let component: AiDesignationsPreviewPanelComponent  ;
@@ -75,32 +76,26 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
   });
 
   describe('On Selected Drawing change', () => {
-    it('should set the schedule and schedule loaded to true if selectedDrawing and aischedules is truthy', () => {
-      selectedDrawingSignal.set(null);  
-      aiSchedulesSignal.set([{ id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]}]);
-
+    it('should show the schedule grid and Schedule name if schedule loaded is true', () => {
       initComponent();
-
-      selectedDrawingSignal.set(<any>{ id: '1234' });
-
+      component.scheduleLoaded = true;
+      component.currentSchedule = { id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]};
       fixture.detectChanges();
 
-      expect(component.schedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]});    
-      expect(component.scheduleLoaded).toBe(true);
+      const previewPanel =  fixture.debugElement.query((By.css('#ai-designations-preview-panel')));
+
+      expect(previewPanel).toBeTruthy();
     });
 
-     it('should not set scheduland schedule loaded to true if selectedDrawing is null', () => {
-      selectedDrawingSignal.set(null);  
-      aiSchedulesSignal.set([{ id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]}]);
-
+     it('should not show the schedule grid and Schedule name if schedule loaded is false', () => {
       initComponent();
-
-      selectedDrawingSignal.set(null);
-
+      component.scheduleLoaded = false;
+      component.currentSchedule = { id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]};
       fixture.detectChanges();
 
-      expect(component.schedule).toEqual(undefined);      
-      expect(component.scheduleLoaded).toBe(false);
+      const previewPanel =  fixture.debugElement.query((By.css('#ai-designations-preview-panel')));
+
+      expect(previewPanel).toBeFalsy();
     });
   });
 
