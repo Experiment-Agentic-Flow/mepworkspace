@@ -17,7 +17,7 @@ import {
   QuantityTakeoffPartialState,
   getUnitForPropertyType,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '../../../constants/constants';
@@ -77,14 +77,17 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.documentName.name,
       this.takeoffItemGridColumnDefinition.count.name,
     ];
-    this.getSelectedMeasurementSystem();
+    this.estimatesApi.selectedEstimateMeasurementSystem$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((measurementSystem) => measurementSystem !== undefined)
+      )
+      .subscribe((measurementSystem) => {
+        this.selectedEstimateMeasurementSystem = measurementSystem;
+      });
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       this.modelsList = models || [];
     });
-  }
-
-  private async getSelectedMeasurementSystem() {
-    this.selectedEstimateMeasurementSystem = await firstValueFrom(this.estimatesApi.selectedEstimateMeasurementSystem$);
   }
   /*
    * Initializes the grid configurations with basic columns and toolbar options
