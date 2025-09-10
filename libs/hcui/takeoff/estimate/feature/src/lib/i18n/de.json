@@ -106,6 +106,9 @@
     "successLink": "Artikel erfolgreich mit Anmerkung verknüpft",
     "failedLink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
   },
+  "editTypical": {
+    "failedEditTypical": "[Failed to save typical]"
+  },
   "takeoffItemBasicDetail": {
     "description": "Artikel Bezeichnung",
     "catalogNumber": "Katalognummer",

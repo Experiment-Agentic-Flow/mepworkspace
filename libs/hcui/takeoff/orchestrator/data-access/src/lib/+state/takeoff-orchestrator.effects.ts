@@ -694,6 +694,9 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.editTypicalFailed),
       switchMap((action) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoffFeature.editTypical.failedEditTypical')
+        );
         return of(TakeoffOrchestratorEvents.editTypicalFailed({ errorMessage: action.errorMessage }));
       })
     )
