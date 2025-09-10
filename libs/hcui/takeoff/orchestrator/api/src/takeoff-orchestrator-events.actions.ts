@@ -1,7 +1,6 @@
 import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props, union } from '@ngrx/store';
-import { editTypical } from './takeoff-orchestrator-commands.actions';
 
 export const updateTakeoffSuccess = createAction(
   '[TakeoffOrchestrator API] Update Takeoff Success',
