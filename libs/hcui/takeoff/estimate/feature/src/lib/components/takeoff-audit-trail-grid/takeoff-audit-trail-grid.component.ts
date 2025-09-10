@@ -184,7 +184,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.hcuiWbsApi.createNodeSuccess$
       .pipe(
         takeUntilDestroyed(),
-        delay(500),
+        delay(50),
         map(() => this.hcuiWbsApi.lastCreatedNode()),
         filter((lastCreatedNode) => !!lastCreatedNode),
         tap((lastCreatedNode) => {
