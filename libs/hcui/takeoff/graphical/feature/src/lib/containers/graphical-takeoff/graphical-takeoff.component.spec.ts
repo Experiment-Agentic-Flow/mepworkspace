@@ -5,9 +5,10 @@ import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -54,7 +55,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -1856,7 +1856,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalled();
     });
 
-    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
+    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked for a non-MPR item', () => {
       let groupQuantities: Quantities = {
         countedCount: 3,
         countedLength: 3.5,
@@ -1865,8 +1865,10 @@ describe('GraphicalTakeoffComponent', () => {
       jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
       const selectedAnnotationGroup = {
         id: 'annotationGroupId',
+        multiPageId: null,
         estimateId: 'estimateId',
         sourceName: 'recepticle',
+        drawingId: 'drawing-1',
       } as AnnotationGroup;
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -1888,7 +1890,44 @@ describe('GraphicalTakeoffComponent', () => {
         length: groupQuantities.countedLength,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: selectedAnnotationGroup.drawingId,
+      });
+    });
+    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked for an MPR item', () => {
+      let groupQuantities: Quantities = {
+        countedCount: 3,
+        countedLength: 3.5,
+      } as Quantities;
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        multiPageId: 'multiPageId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
         drawingId: 'drawing-1',
+      } as AnnotationGroup;
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.activeDrawing = { id: 'drawing-1' } as any;
+      component.selectedLineItemId = 'estimateLineItemId';
+      component.itemDescription = 'itemDescription';
+      stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+      const linkLineItemAnnotationSpy = jest.spyOn(stateService, 'linkLineItemAnnotation');
+
+      fixture.detectChanges();
+      component.onAnnotationLinkBtnClicked();
+
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledTimes(1);
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
+        estimateLineItemId: 'estimateLineItemId',
+        annotationGroupId: selectedAnnotationGroup.multiPageId,
+        estimateId: selectedAnnotationGroup.estimateId,
+        count: groupQuantities.countedCount,
+        length: groupQuantities.countedLength,
+        itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle',
+        drawingId: selectedAnnotationGroup.drawingId,
       });
     });
   });

@@ -21,17 +21,17 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { Action } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Action } from '@ngrx/store';
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -199,13 +199,12 @@ describe('SplitWindowDrawingComponent', () => {
       delete window['stateOptions'];
     });
 
-    it('should not call drawingsApi.selectDrawing when window.stateOptions is undefined', () => {      
+    it('should not call drawingsApi.selectDrawing when window.stateOptions is undefined', () => {
       initComponent();
 
       expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
 
       delete window['stateOptions'];
-
     });
 
     it('should not call drawingsApi.selectDrawing when window.stateOptions does not contain drawingId', () => {
@@ -1088,6 +1087,7 @@ describe('SplitWindowDrawingComponent', () => {
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
         sourceName: 'recepticle',
+        multiPageId: null,
       } as AnnotationGroup;
 
       selectedLineItemToBeLinked = {
@@ -1123,7 +1123,7 @@ describe('SplitWindowDrawingComponent', () => {
       expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(annotationGroup);
     });
 
-    it('should call linkLineItemAnnotation from splitWindowDrawingFacade', () => {
+    it('should call linkLineItemAnnotation from splitWindowDrawingFacade for a non-MPR item', () => {
       component.onAnnotationLinkBtnClicked();
 
       expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
@@ -1134,6 +1134,29 @@ describe('SplitWindowDrawingComponent', () => {
         length: groupQuantities.countedLength,
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
         annotationSourceName: annotationGroup.sourceName,
+      });
+    });
+
+    it('should call linkLineItemAnnotation from splitWindowDrawingFacade for an MPR item', () => {
+      const mprAnnotationGroup = {
+        ...annotationGroup,
+        multiPageId: 'multiPage123',
+      };
+
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(
+        mprAnnotationGroup
+      );
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
+        estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
+        annotationGroupId: mprAnnotationGroup.multiPageId,
+        estimateId: mprAnnotationGroup.estimateId,
+        count: groupQuantities.countedCount,
+        length: groupQuantities.countedLength,
+        itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+        annotationSourceName: mprAnnotationGroup.sourceName,
       });
     });
   });

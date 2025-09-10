@@ -10,6 +10,7 @@ import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/sha
 import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -17,7 +18,6 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -303,7 +303,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
     this.splitWindowDrawingFacade.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      annotationGroupId: this.selectedAnnotationGroup.id,
+      annotationGroupId: this.selectedAnnotationGroup.multiPageId
+        ? this.selectedAnnotationGroup.multiPageId
+        : this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
@@ -317,7 +319,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.splitWindowDrawingFacade.cancelLinkAnnotation();
-}
+  }
 
   private updateLineItemsAnnotationGroups(
     updateLineItemsAnnotationGroupsBatch: {

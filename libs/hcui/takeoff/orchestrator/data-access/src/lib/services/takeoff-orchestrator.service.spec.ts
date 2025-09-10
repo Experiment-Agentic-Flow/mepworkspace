@@ -1,12 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
 import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 
 describe('TakeoffOrchestratorService', () => {
@@ -147,6 +146,7 @@ describe('TakeoffOrchestratorService', () => {
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawing-1',
       };
 
       const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
@@ -164,6 +164,7 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
       expect(requestResult.request.body.count).toEqual(item.count);
       expect(requestResult.request.body.length).toEqual(item.length);
+      expect(requestResult.request.body.drawingId).toEqual(item.drawingId);
     });
   });
 
