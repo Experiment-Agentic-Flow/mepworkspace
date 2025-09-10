@@ -1,24 +1,29 @@
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { of } from 'rxjs';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { DxTemplateDirective } from 'devextreme-angular';
+import { MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { LayerSelectorComponent } from './layer-selector.component';
 
 describe('LayerSelectorComponent', () => {
   let component: LayerSelectorComponent;
   let fixture: ComponentFixture<LayerSelectorComponent>;
-
-  const layersFacadeStub = {
-    layers$: of(),
-    activeLayerId$: of(),
-    toggleManageLayerSlider: () => {},
-  };
+  let layersFacade: LayersFacade;
 
   beforeEach(async () => {
+    layersFacade = MockService(LayersFacade, {
+      layers$: EMPTY,
+    });
+    spyOnAllFunctions(layersFacade);
+
     await TestBed.configureTestingModule({
       imports: [
         NgSelectModule,
@@ -31,9 +36,10 @@ describe('LayerSelectorComponent', () => {
           },
         }),
         TranslocoLocaleModule,
+        DevextremeTestDoublesModule,
       ],
-      declarations: [LayerSelectorComponent],
-      providers: [{ provide: LayersFacade, useFactory: () => layersFacadeStub }],
+      declarations: [LayerSelectorComponent, MockDirective(DxTemplateDirective)],
+      providers: [{ provide: LayersFacade, useValue: layersFacade }],
     }).compileComponents();
   });
 
@@ -47,92 +53,91 @@ describe('LayerSelectorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('layers$ should return all layers from the state', () => {
-    const forestId = 'testForest';
-    const treeId = 'testtreeId';
-    const mockLayerNode: LayerNode = {
-      forestId: forestId,
-      treeId: treeId,
-      nodeName: 'testNodeName',
-      id: null,
-      metadata: {
-        styleReferenceId: 'style-id',
-      },
-    };
+  describe('allLayers', () => {
+    it('should return all layers from the state', () => {
+      const forestId = 'testForest';
+      const treeId = 'testTreeId';
+      const mockLayerNode: LayerNode = {
+        forestId: forestId,
+        treeId: treeId,
+        nodeName: 'testNodeName',
+        id: null,
+        metadata: {
+          styleReferenceId: 'style-id',
+        },
+      };
 
-    const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.layers$ = of([mockLayerNode]);
+      const layersFacade = TestBed.inject(LayersFacade);
+      layersFacade.layers$ = of([mockLayerNode]);
 
-    const fixture = TestBed.createComponent(LayerSelectorComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      component.ngOnInit();
 
-    component.layers$.subscribe((layers) => {
-      expect(layers).toEqual([mockLayerNode]);
+      expect(component.allLayers).toEqual([mockLayerNode]);
+    });
+
+    it('should return layers from the state with deleted layer', () => {
+      const forestId = 'testForest';
+      const treeId = 'testTreeId';
+      const deletedLayerNode: LayerNode = {
+        forestId: forestId,
+        treeId: treeId,
+        nodeName: 'testNodeName',
+        id: '1',
+        metadata: {
+          styleReferenceId: 'style-id',
+        },
+        deleted: true,
+      };
+
+      const layersFacade = TestBed.inject(LayersFacade);
+      layersFacade.layers$ = of([deletedLayerNode]);
+
+      component._selectedLayerId = '1';
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.allLayers).toEqual([deletedLayerNode]);
     });
   });
 
-  it('layers$ should return layers from the state with deleted layer', () => {
-    const forestId = 'testForest';
-    const treeId = 'testtreeId';
-    const mockLayerNode: LayerNode = {
-      forestId: forestId,
-      treeId: treeId,
-      nodeName: 'testNodeName',
-      id: '1',
-      metadata: {
-        styleReferenceId: 'style-id',
-      },
-      deleted: true,
-    };
+  describe('ngOnChanges()', () => {
+    it('should set _selectedLayerId for the input selectedLayerId', () => {
+      component._selectedLayerId = null;
+      component.ngOnChanges({ selectedLayerId: new SimpleChange(null, 'test-layer-Id', true) });
 
-    const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.layers$ = of([mockLayerNode]);
+      expect(component._selectedLayerId).toEqual('test-layer-Id');
+    });
 
-    const fixture = TestBed.createComponent(LayerSelectorComponent);
-    const component = fixture.componentInstance;
-    component._selectedLayerId = null;
-    component.selectedLayer = '1';
-    fixture.detectChanges();
+    it('should set _selectedLayerId for the input selectedLayerId is empty', () => {
+      component._selectedLayerId = null;
+      component.selectedLayerId = null;
+      component.ngOnChanges({ selectedLayerId: new SimpleChange(null, null, true) });
 
-    component.layers$.subscribe((layers) => {
-      expect(layers).toEqual([mockLayerNode]);
+      expect(component._selectedLayerId).toEqual('default');
     });
   });
 
-  it('should set given _selectedLayerId for the input selectedLayer', () => {
-    component._selectedLayerId = null;
-    component.selectedLayer = 'test-layer';
-    fixture.detectChanges();
-    expect(component._selectedLayerId).toEqual('test-layer');
-    component.selectedLayerId$.subscribe((selectedLayerId) => {
-      expect(selectedLayerId).toBe('test-layer');
+  describe('onLayerSelectionChanged', () => {
+    it('should emit layerSelectionChanged event', () => {
+      jest.spyOn(component.layerSelectionChanged, 'emit').mockImplementation();
+      component.onLayerSelectionChanged({ id: 'layer1' } as LayerNode);
+      expect(component.layerSelectionChanged.emit).toHaveBeenCalledWith({ id: 'layer1' } as LayerNode);
     });
-  });
 
-  it('should set empty string _selectedLayerId for the input selectedLayer is empty', () => {
-    component._selectedLayerId = null;
-    component.selectedLayer = null;
-    fixture.detectChanges();
-    expect(component._selectedLayerId).toEqual('');
-    component.selectedLayerId$.subscribe((selectedLayerId) => {
-      expect(selectedLayerId).toBe('');
+    it('should lose focus from the input when layer selected', () => {
+      component.searchField = { nativeElement: { blur: jest.fn() } };
+      component.onLayerSelectionChanged({ id: 'layer1' } as LayerNode);
+
+      expect(component.searchField.nativeElement.blur).toHaveBeenCalled();
     });
-  });
-
-  it('onLayerSelectionChanged should emit layerSelectionChanged event', () => {
-    jest.spyOn(component.layerSelectionChanged, 'emit').mockImplementation();
-    component.onLayerSelectionChanged(<any>{ id: 'layer1' });
-    expect(component.layerSelectionChanged.emit).toHaveBeenCalledWith(<any>{ id: 'layer1' });
   });
 
   it('onManageLayerClicked should call toggleManageLayerSlider on facade to open manage layer slider', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    const toggleManageLayerSliderSpy = jest.spyOn(layersFacade, 'toggleManageLayerSlider');
     const selectCloseSpy = jest.spyOn(component.selectComponent, 'close');
 
     component.onManageLayerClicked();
-    expect(toggleManageLayerSliderSpy).toHaveBeenCalled();
+
+    expect(layersFacade.toggleManageLayerSlider).toHaveBeenCalledExactlyOnceWith(true);
     expect(selectCloseSpy).toHaveBeenCalled();
   });
 
@@ -150,5 +155,60 @@ describe('LayerSelectorComponent', () => {
     fixture.detectChanges();
 
     expect(layerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('filterLayers()', () => {
+    it('should filter layers based on filter text and return filtered list', () => {
+      component.allLayers = [
+        { id: 'layerId1', nodeName: 'layer1' },
+        { id: 'layerId2', nodeName: 'layer2' },
+        { id: 'layerId3', nodeName: 'layer3' },
+      ] as LayerNode[];
+
+      component.filterLayers('layer3');
+
+      expect(component.filteredLayers).toEqual([{ id: 'layerId3', nodeName: 'layer3' }]);
+      expect(component.searchValue).toEqual('layer3');
+    });
+
+    [null, undefined, ''].forEach((value) => {
+      it(`should not filter layers if filter text is ${value === '' ? 'empty string' : value}`, () => {
+        const layersArray = [
+          { id: 'layerId1', nodeName: 'layer1' },
+          { id: 'layerId2', nodeName: 'layer2' },
+          { id: 'layerId3', nodeName: 'layer3' },
+          { id: 'layerId4', nodeName: 'layer4' },
+        ] as LayerNode[];
+        component.allLayers = layersArray;
+
+        component.filterLayers(value);
+
+        expect(component.filteredLayers).toEqual(layersArray);
+        expect(component.searchValue).toEqual(value);
+      });
+    });
+  });
+
+  describe('changeFilter', () => {
+    it('should call stopPropagation (filter input)', () => {
+      const event = { stopPropagation: () => {} } as MouseEvent;
+      jest.spyOn(event, 'stopPropagation');
+
+      component.changeFilter(event);
+      fixture.detectChanges();
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+  });
+
+  describe('clearLayerSearch', () => {
+    it('should clear searchValue and set filterLayers', () => {
+      component.searchValue = 'test';
+      jest.spyOn(component, 'filterLayers').mockImplementation();
+      component.clearLayerSearch();
+
+      expect(component.searchValue).toEqual('');
+      expect(component.filterLayers).toHaveBeenCalledWith('');
+    });
   });
 });

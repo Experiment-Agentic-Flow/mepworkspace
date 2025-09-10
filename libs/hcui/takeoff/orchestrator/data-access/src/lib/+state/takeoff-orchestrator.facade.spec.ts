@@ -1,31 +1,23 @@
-import { TakeoffOrchestratorFacade } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
 import { Actions } from '@ngrx/effects';
-import { ActionsSubject, ScannedActionsSubject } from '@ngrx/store';
-import { EMPTY, of } from 'rxjs';
+import { ScannedActionsSubject, Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of, Subject } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { TakeoffOrchestratorFacade } from './takeoff-orchestrator.facade';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
-import { ofType } from '@ngrx/effects';
-
-const MockTakeoffOrchestratorEvents = {
-  updateTakeoffByScaleChangeSuccess: '[TakeoffOrchestrator] Update Takeoff By Scale Change Success',
-  updateTakeoffByScaleChangeFailed: '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed'
-};
 
 describe('Service: TakeoffOrchestrator', () => {
-  let actionsSubject: any;
+  let actionsSubject: Subject<any>;
 
   beforeEach(() => {
-    const { ActionsSubject } = require('@ngrx/store');
-    actionsSubject = new ActionsSubject();
+    actionsSubject = new Subject<any>();
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorFacade,
         provideMockStore(),
-        { provide: Actions, useValue: actionsSubject },
-        { provide: ScannedActionsSubject, useValue: new ScannedActionsSubject() }
+        { provide: Actions, useFactory: () => new Actions(actionsSubject) },
+        { provide: ScannedActionsSubject, useValue: new ScannedActionsSubject() },
       ],
     });
   });
@@ -162,23 +154,6 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  it('updateScaleInformation$ should return the update scale success value from state', () => {
-    const storeMock = TestBed.inject(Store);
-
-    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
-      if (selector === TakeoffOrchestratorSelectors.getUpdateScaleInformation) {
-        return of(true);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-
-    const emits = [];
-    subject.updateScaleInformation$.subscribe((result) => emits.push(result));
-    expect(emits[0]).toEqual(true);
-  });
-
   describe('isChangeScaleInProgress$', () => {
     let facade: TakeoffOrchestratorFacade;
 
@@ -190,7 +165,7 @@ describe('Service: TakeoffOrchestrator', () => {
       jest.useFakeTimers();
 
       const emittedValues: boolean[] = [];
-      const subscription = facade.isChangeScaleInProgress$.subscribe(value => {
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
         emittedValues.push(value);
         if (value === true) {
           expect(emittedValues).toEqual([true]);
@@ -205,8 +180,8 @@ describe('Service: TakeoffOrchestrator', () => {
             estimateId: 'test-estimate',
             newScale: { id: 'scale-id' } as any,
             drawingId: 'drawing-123',
-            scaleMultiplierRatio: 1.5
-          }
+            scaleMultiplierRatio: 1.5,
+          },
         })
       );
 
@@ -222,8 +197,8 @@ describe('Service: TakeoffOrchestrator', () => {
         TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
           updateInformation: {
             drawingId: 'drawing-123',
-            newScale: { id: 'scale-id' } as any
-          }
+            newScale: { id: 'scale-id' } as any,
+          },
         })
       );
 
@@ -235,7 +210,7 @@ describe('Service: TakeoffOrchestrator', () => {
     });
 
     it('should emit false when updateTakeoffByScaleChangeFailed action is dispatched', (done) => {
-      const subscription = facade.isChangeScaleInProgress$.subscribe(value => {
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
         if (value === false) {
           expect(value).toBe(false);
           subscription.unsubscribe();
@@ -246,57 +221,9 @@ describe('Service: TakeoffOrchestrator', () => {
       actionsSubject.next(
         TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
           errorMessage: 'Scale change failed',
-          drawingId: 'drawing-123'
+          drawingId: 'drawing-123',
         })
       );
     });
-
-    it('should emit updateTakeoffByScaleChangeSuccess event when updateTakeoffByScaleChangeSuccess action is dispatched', (done) => {
-      const actionsSubject = TestBed.inject(ActionsSubject);
-      const eventAction = {
-        drawingId: 'drawing-123',
-        newScale: { id: 'scale-id' } as any
-      };
-
-      const effectOutput = {
-        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess,
-        drawingId: eventAction.drawingId,
-        newScale: eventAction.newScale
-      };
-
-      const subscription = actionsSubject.pipe(
-        ofType(MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess)
-      ).subscribe((action) => {
-        expect(action.drawingId).toBe(eventAction.drawingId);
-        expect(action.newScale).toEqual(eventAction.newScale);
-        subscription.unsubscribe();
-        done();
-      });
-
-      actionsSubject.next(effectOutput);
-    });
-
-    it('should emit updateTakeoffByScaleChangeFailed event when updateTakeoffByScaleChangeFailed action is dispatched', (done) => {
-      const actionsSubject = TestBed.inject(ActionsSubject);
-      const eventAction = {
-        drawingId: 'drawing-123'
-      };
-
-      const effectOutput = {
-        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed,
-        drawingId: eventAction.drawingId
-      };
-
-      const subscription = actionsSubject.pipe(
-        ofType(MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed)
-      ).subscribe((action) => {
-        expect(action.drawingId).toBe(eventAction.drawingId);
-        subscription.unsubscribe();
-        done();
-      });
-
-      actionsSubject.next(effectOutput);
-    });
   });
-
 });

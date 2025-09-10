@@ -689,7 +689,9 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
       effects.selectDrawing$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId));
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId)
+        );
       });
     });
   });

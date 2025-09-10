@@ -18,6 +18,7 @@ import { BehaviorSubject } from 'rxjs';
 import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 describe('SplitWindowUpdateOrchestratorEffects', () => {
   let actions$;
@@ -195,6 +196,8 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess via broadcastService when isWindowDrawingDetached
       and updateTakeoffSuccess is dispatched`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      
+      const estimateLineItemIds = ['test-line-item-id'];
 
       const annotationGroup = {
         id: 'test-group-id',
@@ -215,7 +218,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects, estimateLineItemIds }),
       });
 
       effects.updateTakeoffSuccess$.subscribe();
@@ -230,6 +233,8 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       isWindowDrawingDetached is false and updateTakeoffSuccess is dispatched`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
+      const estimateLineItemIds = ['test-line-item-id'];
+
       const annotationGroup = {
         id: 'test-group-id',
         annotations: [],
@@ -249,7 +254,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects, estimateLineItemIds }),
       });
 
       effects.updateTakeoffSuccess$.subscribe();
@@ -263,7 +268,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     [
       { action: EstimateTakeoffActions.estimateTakeoffError },
       { action: GraphicalTakeoffActions.updateAnnotationGroupsFailure },
-      { action: GraphicalTakeoffActions.updateTakeoffFailed },
+      { action: TakeoffOrchestratorEvents.updateTakeoffFailed },
     ].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);

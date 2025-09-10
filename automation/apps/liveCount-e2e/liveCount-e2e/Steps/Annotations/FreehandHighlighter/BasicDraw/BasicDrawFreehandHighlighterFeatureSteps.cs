@@ -125,7 +125,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
-      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "10", "60%");
+      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "20", "60%");
     }
 
     [When(@"the estimator updates the freehand highlighter style properties")]
@@ -164,7 +164,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
-      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "60%");
+      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "5", "60%");
     }
 
     [When(@"the estimator draws a freehand highlighter annotation on custom layer with custom style")]
@@ -176,7 +176,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
-      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "60%");
+      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "5", "60%");
     }
 
     #endregion Scenario: Draw a freehand highlighter Annotation with on custom layer and style and copy paste

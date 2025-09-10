@@ -11,6 +11,8 @@ import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-dr
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
+import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
+import { featureScopeName } from '../../../transloco.scope';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -73,6 +75,10 @@ describe('SummaryGridColumnDefinition', () => {
           sortOrder: 'asc',
           allowFiltering: true,
           allowGrouping: true,
+          customGroupCellTemplate: {
+            templateName: 'summaryItemTypeGroupingTemplate',
+            component: SummaryItemTypeGroupingTemplateComponent,
+          },
         },
       },
       {
@@ -598,6 +604,33 @@ describe('SummaryGridColumnDefinition', () => {
         const result = definitions.laborUnit.calculateCellValue(data);
 
         expect(result).toEqual(200);
+      });
+    });
+
+    describe('itemType column', () => {
+      it('should return designation translation when itemType is designation', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+          if (key === `${featureScopeName}.grid.designation`) {
+            return 'designation';
+          }
+          return key;
+        });
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { itemType: 'designation', isDesignation: true };
+
+        const result = definitions.itemType.calculateCellValue(data);
+
+        expect(result).toBe('designation');
+      });
+
+      it('should return the value when itemType is not designation', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { itemType: 'someItemType', isDesignation: false };
+
+        const result = definitions.itemType.calculateCellValue(data);
+
+        expect(result).toBe('someItemType');
       });
     });
   });

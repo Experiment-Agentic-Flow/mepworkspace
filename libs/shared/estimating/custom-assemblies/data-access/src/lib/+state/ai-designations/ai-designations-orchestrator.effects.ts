@@ -1,0 +1,98 @@
+import { Inject, Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import {
+  HubAction,
+  createSignalRHub,
+  findHub,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  signalrHubUnstarted,
+  startSignalRHub,
+  stopSignalRHub,
+  switchMapHubToAction,
+} from 'ngrx-signalr-core';
+import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { Guid } from 'guid-typescript';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import * as AiDesignationsActions from './ai-designations.actions';
+import { AiDesignationsService } from '../../services/ai-designations.service';
+import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { TranslocoService } from '@jsverse/transloco';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrHubUnstarted,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  findHub,
+};
+
+@Injectable()
+export class AiDesignationsOrchestratorEffects {
+  constructor(
+    private actions$: Actions,
+    private actionsHub$: Actions<HubAction>,
+    private toastService: MepToastService,
+    private aiDesignationsService: AiDesignationsService,
+    private translocoService: TranslocoService,
+    @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
+  ) {}
+
+  orchestrateGetAiDesignations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.orchestrateGetAiDesignations),
+      switchMap((action) => {
+        const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
+          correlationId: Guid.create().toString(),
+          snapshotImageUrl: action.aiDesignationsRequest.snapshotImageUrl,
+          drawingId: action.aiDesignationsRequest.drawingId,
+          estimateId: action.aiDesignationsRequest.estimateId,
+        };
+
+        return this.aiDesignationsService.orchestrateGetAiDesignations(aiDesignationsRequest).pipe(
+          map((_) => {
+            return AiDesignationsActions.getAiDesignationsStarted();
+          }),
+          catchError((error) => {
+              this.toastService.error(`Failed to get designations: ${error.message}`);
+            return of(
+             AiDesignationsActions.getAiDesignationsFailed({ errorMessage: error.message})
+            );
+          })
+        );
+      })
+    )
+  );
+
+  listenToAiDesignationsEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.aiDesignationsSagaHub.hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onGetAiDesignationsSuccess$ = hub
+          .on<{
+            schedules;
+          }>('GetAIDesignationsSuccess')
+          .pipe(
+              map((result) => {
+                this.toastService.success(
+                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                );
+                return AiDesignationsActions.getAiDesignationsSuccess({
+                  aiSchedules: result.schedules
+              })
+          }));
+        return merge(
+          onGetAiDesignationsSuccess$,
+          of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
+        );
+      })
+    )
+  );
+}

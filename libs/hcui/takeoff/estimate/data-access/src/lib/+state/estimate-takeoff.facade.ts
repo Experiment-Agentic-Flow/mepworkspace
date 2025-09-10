@@ -5,8 +5,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { map, Observable } from 'rxjs';
-import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
+import { Observable } from 'rxjs';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
@@ -38,30 +37,12 @@ export class EstimateTakeoffFacade {
     ofType(EstimateTakeoffActions.toggleTakeoff)
   );
 
-  // TO DO:
-  // After TruEst_DEV_ScaleChange is deleted, the broadcastRefreshAuditTrailGrid$ and broadcastRefreshDetailedAuditTrailGrid$ observables needs to be removed.
-  broadcastRefreshAuditTrailGrid$: Observable<void>;
-  broadcastRefreshDetailedAuditTrailGrid$: Observable<{
-    success: boolean;
-    drawingId: string;
-  }>;
-
   constructor(
     private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
     private actions$: Actions
   ) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
-
-    // TO DO:
-    // After TruEst_DEV_ScaleChange is deleted, the broadcastRefreshAuditTrailGrid$ and broadcastRefreshDetailedAuditTrailGrid$ observables needs to be removed.
-    this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
-      ofType(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid)
-    );
-    this.broadcastRefreshDetailedAuditTrailGrid$ = this.actions$.pipe(
-      ofType(EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid),
-      map((action) => ({ success: true, drawingId: action.drawingId }))
-    );
   }
 
   clearSelectedLineItem() {

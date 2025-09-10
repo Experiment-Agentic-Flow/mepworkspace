@@ -70,6 +70,7 @@ import { EquipmentResolverService } from './services/equipment-resolver.service'
 import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
 import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
 import { LaborResolverService } from './services/labor-resolver.service';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -260,7 +261,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepGridModule,
-    MepNoDataPlaceholderComponent
+    MepNoDataPlaceholderComponent,
+    SharedContactsFeatureModule
   ],
   declarations: [
     LaborComponent,

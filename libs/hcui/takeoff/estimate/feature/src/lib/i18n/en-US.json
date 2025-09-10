@@ -73,7 +73,7 @@
     "drawing": "Drawing",
     "noDrawing": "No drawing",
     "origin": "Origin",
-    "blank" : "(Blank)",
+    "blank": "(Blank)",
     "quotedItem": "Quoted?"
   },
   "deleteItem": {
@@ -116,6 +116,10 @@
     "successUnlink": "Successfully unlinked item from annotation",
     "failedUnlink": "Failed to unlink item from annotation"
   },
+  "update": {
+    "successUpdate": "Takeoff successfully updated",
+    "failedUpdate": "Failed to commit annotations and estimate item to takeoff"
+  },
   "linkAnnotation": {
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
@@ -135,9 +139,9 @@
     "title": "Duplicate",
     "duplicateItems": "Duplicate",
     "cancel": "Cancel",
-    "successDuplicate":"Successfully duplicated items",
+    "successDuplicate": "Successfully duplicated items",
     "drawing": "Drawing",
-    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "explanationText": "Specify the new values or make no changes to retain the original values.",
     "duplicationFailure": "Failed to duplicate items"
   },
   "changeWorkBreakdowns": {

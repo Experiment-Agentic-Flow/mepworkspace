@@ -17,6 +17,7 @@
     "yes": "Yes",
     "no": "No",
     "drawing": "Drawing",
+    "workspace": "Workspace",
     "user": "User",
     "downloadMeasurementSummary": "Download Measurement Summary",
     "noDataWithFilters": "There are no items to display. Clear the filters.",

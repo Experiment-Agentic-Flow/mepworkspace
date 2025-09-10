@@ -67,3 +67,8 @@
     background-color: $col_gray_light;
   }
 }
+::ng-deep .delete-projects-dialog {
+  #modalSubmit {
+    background-color: $col_red;
+  }
+}

@@ -19,7 +19,7 @@
       <label id="layerLabel">{{ t('layerLabel') }}</label>
       <mep-layer-selector
         data-product-id="autoCountLayerSelector"
-        [selectedLayer]="selectedAutoCountLayerId"
+        [selectedLayerId]="selectedAutoCountLayerId"
         (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
         [dropdownPosition]="'top'"
       ></mep-layer-selector>

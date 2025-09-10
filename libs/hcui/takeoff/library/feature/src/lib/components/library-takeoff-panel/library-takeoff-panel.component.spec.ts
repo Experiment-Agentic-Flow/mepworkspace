@@ -15,7 +15,7 @@ import { of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { LibraryTakeoffDetailComponent } from '../library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component';
-import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -55,7 +55,6 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(LibraryTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
-        MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(WbsSelectComponent),
       ],
@@ -171,19 +170,19 @@ describe('LibraryTakeoffPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    it('should have the takeoffForm set', () => {
+    it('should use WbsSelectComponent and have title and suggested tags', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
       fixture.detectChanges();
-      const expectedForm = new FormGroup({});
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName === 'details');
+      ngMocks.render(mockDirective, mockDirective, {});
+      fixture.detectChanges();
 
-      const wbsComponent = fixture.debugElement
-        .query(By.directive(WbsExtendedSelectionComponent))
-        .injector.get(WbsExtendedSelectionComponent);
+      const wbsSelect = fixture.debugElement.query(By.directive(WbsSelectComponent)).componentInstance;
 
-      expect(wbsComponent.form).toBe(expectedForm);
+      expect(wbsSelect).toBeTruthy();
+      expect(wbsSelect.isTitleVisible).toBe(true);
+      expect(wbsSelect.useSuggestedTags).toBe(true);
     });
   });
 

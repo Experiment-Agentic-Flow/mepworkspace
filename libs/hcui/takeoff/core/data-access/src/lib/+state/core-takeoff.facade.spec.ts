@@ -201,6 +201,30 @@ describe('CoreTakeoffFacade', () => {
     });
   });
 
+  describe('takeoffSaveSuccess$', () => {
+    it('should emit when the takeoff commit was successful', () => {
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+
+      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
+
+      expect(emits.length).toEqual(1);
+    });
+
+    it('should emit when the takeoff edit was successful', () => {
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+
+      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess());
+
+      expect(emits.length).toEqual(1);
+    });
+  });
+
   describe('updateTakeoffCount', () => {
     it('should dispatch an action to update the takeoff count', () => {
       const storeMock = TestBed.inject(MockStore);

@@ -330,7 +330,6 @@ export default class DataSerializer {
       unCount: false,
       notify: true,
       context: null,
-      recalcOrdinal: true,
       actionType,
     });
   }

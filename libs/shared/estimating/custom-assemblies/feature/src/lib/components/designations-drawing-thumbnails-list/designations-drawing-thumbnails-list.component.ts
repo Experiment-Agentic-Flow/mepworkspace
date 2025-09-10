@@ -73,7 +73,7 @@ export class DesignationsDrawingThumbnailsListComponent {
             ...drawing,
             aiSchedule: aiSchedule ? aiSchedule : null,
             hasAiSchedule: !!aiSchedule,
-            disabled: true, // This can be set based on your logic
+            disabled: false,
           };
         });
       });
@@ -89,13 +89,19 @@ export class DesignationsDrawingThumbnailsListComponent {
   }
 
   enableAllDrawings() {
-    this.drawings.forEach((drawing) => {
-      drawing.disabled = false;
-    })
+
+    this.drawings = this.drawings.map((drawing) => {
+      return {
+        ...drawing,
+        disabled: false
+      }
+    });
   }
 
   onDrawingSelected(e: any) {
-    const selectedDrawing = e.itemData as Drawing;
-    this.selectedDrawingChanged.emit(selectedDrawing);
+    if (e.itemData.id !== this.aiDesignationsFacade.aiSelectedDrawing()?.id) {
+      const selectedDrawing = e.itemData as Drawing;
+      this.selectedDrawingChanged.emit(selectedDrawing);
+    }
   }
 }
