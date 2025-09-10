@@ -17,7 +17,7 @@ import { WorkbenchAssemblyItemConverterService } from './services/workbbench-ass
 import { AssembliesOrchestratorEffects } from './+state/assemblies-orchestrator.effects';
 import { SignalREffects } from 'ngrx-signalr-core';
 import { AiDesignationsFacade } from './+state/ai-designations/ai-designations.facade';
-import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-designations.effects';
+import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-designations-orchestrator.effects';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
