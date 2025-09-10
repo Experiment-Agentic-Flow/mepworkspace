@@ -92,6 +92,7 @@ describe('TakeoffOrchestrator Reducer', () => {
       estimateLineItemId: 'lineItem_id1',
       annotationGroupId: 'annotationGroup_id1',
       itemDescription: 'itemDescription',
+      drawingId: 'drawing-1',
     };
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: linkInformation });
 

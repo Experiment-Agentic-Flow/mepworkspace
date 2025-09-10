@@ -6,8 +6,8 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';

@@ -85,6 +85,7 @@ describe('Service: TakeoffOrchestrator', () => {
       length: 0,
       itemDescription: 'itemDescription',
       annotationSourceName: 'recepticle',
+      drawingId: 'drawing-1',
     };
 
     subject.linkLineItemAnnotation(item);

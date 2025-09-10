@@ -490,7 +490,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
   }
 
-    private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
+  private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
     if (prev?.id !== curr?.id) {
       return false;
     }
@@ -670,13 +670,15 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      annotationGroupId: this.selectedAnnotationGroup.multipageId ? this.selectedAnnotationGroup.multipageId : this.selectedAnnotationGroup.id,
+      annotationGroupId: this.selectedAnnotationGroup.multiPageId
+        ? this.selectedAnnotationGroup.multiPageId
+        : this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
       annotationSourceName: this.selectedAnnotationGroup.sourceName,
-      drawingId: this.selectedAnnotationGroup.drawingId
+      drawingId: this.selectedAnnotationGroup.drawingId,
     });
   }
 
