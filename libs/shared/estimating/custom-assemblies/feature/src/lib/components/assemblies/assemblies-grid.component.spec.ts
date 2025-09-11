@@ -952,6 +952,24 @@ describe('AssembliesGridComponent', () => {
 
       expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly);
     });
+
+    it('should enable delete button when an assembly is selected', fakeAsync(() => {
+     const selectedAssemblySubject = new BehaviorSubject<Assembly | null>(null);
+      assembliesFacade.selectedAssembly$ = selectedAssemblySubject.asObservable();
+
+      initializeComponent();
+
+      let disableState: boolean;
+      component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((state) => {
+        disableState = state;
+      });
+      expect(disableState).toBe(true);
+
+      selectedAssemblySubject.next({ id: '1' } as Assembly);
+      tick();
+
+      expect(disableState).toBe(false);
+    }));
   });
 
   describe('createAssembly', () => {
