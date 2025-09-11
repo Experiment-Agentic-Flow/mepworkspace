@@ -42,58 +42,60 @@ describe('SelectionRectangleButtonsComponent', () => {
 
     it ('should show the buttons if the selectionRectangle is not null', () => {
       const testRectangle = {
-        id: 'test-id', 
-        groupId: 'test-group-id', 
+        id: 'test-id',
+        groupId: 'test-group-id',
         groupType: MiscFabricGroupType.selectionRectangle,
         rectCoords: {
           tr: { x: 300, y: 100 },
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
           br: { x: 300, y: 300 }
-        } 
+        }
       };
-      
+
       const mockSelectionRectangleSignal = signal(testRectangle).asReadonly();
       Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
         get: jest.fn().mockReturnValue(mockSelectionRectangleSignal),
       });
 
       jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'showPanel');
-      
+
       initComponent();
-       
+
       expect(component.showPanel).toHaveBeenCalledWith(testRectangle);
     });
 
     it ('should hide the buttons if selectionRectangle is falsy', () => {
       const testRectangle = null
-      
+
       const mockSelectionRectangleSignal = signal(testRectangle).asReadonly();
       Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
         get: jest.fn().mockReturnValue(mockSelectionRectangleSignal),
       });
 
       jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'hidePanel');
-      
+
       initComponent();
-       
+
       expect(component.hidePanel).toHaveBeenCalled();
     });
   });
 
-  describe('onCancelButtonClicked', () => {    
+  describe('onCancelButtonClicked', () => {
     it('should call cancelSelectionRectangle on Cancel button click', () => {
       initComponent();
       component.displayButtonPanel = true; // Ensure the panel is displayed
 
       fixture.detectChanges();
       jest.spyOn(selectionRectangleService, 'cancelSelectionRectangle');
+      jest.spyOn(component.onCancel, 'emit');
       const cancelButton = fixture.nativeElement.querySelector('#delete-check-box');
-      
+
       cancelButton.click();
 
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
+      expect(component.onCancel.emit).toHaveBeenCalled();
     });
 
   });
@@ -203,9 +205,9 @@ describe('SelectionRectangleButtonsComponent', () => {
     it('should call updateSelectionRectangleStyle with the default selection rectangle style', () => {
       initComponent();
       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      
+
       component.resetSelectionRectangleColor();
-      
+
       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
     });
   });
@@ -216,7 +218,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       initComponent();
       component.isLoading = true;
       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      
+
       const changes = {
         getAiSchedulesSuccess: {
           currentValue: true,
@@ -225,22 +227,22 @@ describe('SelectionRectangleButtonsComponent', () => {
           isFirstChange: () => false
         }
       };
-      
+
       // Act
       component.ngOnChanges(changes);
-      
+
       // Assert
       expect(component.isLoading).toBe(false);
       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
       expect(component.isDesignationCreated).toBe(true);
     });
-    
+
     it('should not update component state when getAiSchedulesSuccess is true but isLoading is false', () => {
       // Arrange
       initComponent();
       component.isLoading = false;
       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      
+
       const changes = {
         getAiSchedulesSuccess: {
           currentValue: true,
@@ -249,21 +251,21 @@ describe('SelectionRectangleButtonsComponent', () => {
           isFirstChange: () => false
         }
       };
-      
+
       // Act
       component.ngOnChanges(changes);
-      
+
       // Assert
       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
     });
-    
+
     it('should not update component state when getAiSchedulesSuccess is false', () => {
       // Arrange
       initComponent();
       component.isLoading = true;
       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      
+
       const changes = {
         getAiSchedulesSuccess: {
           currentValue: false,
@@ -272,10 +274,10 @@ describe('SelectionRectangleButtonsComponent', () => {
           isFirstChange: () => false
         }
       };
-      
+
       // Act
       component.ngOnChanges(changes);
-      
+
       // Assert
       expect(component.isLoading).toBe(true);
       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
@@ -287,7 +289,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       initComponent();
       component.isLoading = true;
       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      
+
       const changes = {
         someOtherProperty: {
           currentValue: true,
@@ -296,10 +298,10 @@ describe('SelectionRectangleButtonsComponent', () => {
           isFirstChange: () => false
         }
       };
-      
+
       // Act
       component.ngOnChanges(changes);
-      
+
       // Assert
       expect(component.isLoading).toBe(true);
       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();

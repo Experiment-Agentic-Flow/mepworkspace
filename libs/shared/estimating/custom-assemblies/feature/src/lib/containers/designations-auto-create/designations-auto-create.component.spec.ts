@@ -299,6 +299,23 @@ describe('DesignationsAutoCreateComponent ', () => {
     });
   });
 
+  describe('onSelectionRectangleCancel', () => {
+    it('should call createAiDesignationsCancelled', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSelectedDrawing = signal({
+        id: '123',
+        name: 'Test Drawing',
+        isDigitalDrawing: true,
+      } as Drawing);
+      jest.spyOn(aiDesignationsFacade, 'createAiDesignationsCancelled');
+      initComponent();
+
+      component.onSelectionRectangleCancel();
+
+      expect(aiDesignationsFacade.createAiDesignationsCancelled).toHaveBeenCalledWith('123');
+    });
+  });
+
   describe('Cancel button', () => {
     it('should have cancelButtonClicked output defined', () => {
       initComponent();
