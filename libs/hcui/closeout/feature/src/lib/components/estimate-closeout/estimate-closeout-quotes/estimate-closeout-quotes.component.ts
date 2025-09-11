@@ -30,8 +30,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   isContactsSpinnerVisible$: Observable<boolean>;
   selectedContactForPanel: Contact;
   gridDisabled: boolean = false;
-  private repainting: boolean = false;
-  private focusedCell: { rowKey: string; dataField: string };
+  focusedCell: { rowKey: string; dataField: string };
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
