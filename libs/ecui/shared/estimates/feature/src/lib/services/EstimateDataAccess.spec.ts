@@ -463,7 +463,7 @@ describe(EstimateDataAccess.name, () => {
         
         expect(trackableChangeAddRecordSpy).toHaveBeenCalledTimes(2);
         expect(trackableChangeAddRecordSpy.calls.argsFor(0)[0]).toEqual(estimateItem.toDto());
-        expect(trackableChangeAddRecordSpy.calls.argsFor(1)[0]).toBeDefined();
+        expect(trackableChangeAddRecordSpy.calls.argsFor(1)[0]).toEqual(estimateItem2.toDto());
         expect(subject.estimate.estimateItems.getAll().length).toBe(2);
         
         // Verify the estimate items were updated correctly
