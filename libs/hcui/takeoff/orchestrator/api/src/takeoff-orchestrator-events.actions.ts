@@ -27,12 +27,18 @@ export const editTypicalSuccess = createAction(
   props<{ typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
 );
 
+export const editTypicalFailed = createAction(
+  '[TakeoffOrchestrator API] Edit Typical Failed',
+  props<{ errorMessage: string }>()
+);
+
 export const TakeoffOrchestratorEvents = {
   updateTakeoffSuccess,
   updateTakeoffFailed,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
   editTypicalSuccess,
+  editTypicalFailed,
 };
 
 const allTakeoffOrchestratorEvents = union(TakeoffOrchestratorEvents);

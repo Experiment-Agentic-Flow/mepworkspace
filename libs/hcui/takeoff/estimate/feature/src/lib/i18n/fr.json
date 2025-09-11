@@ -124,6 +124,9 @@
     "successLink": "L'article a bien été associé à l'annotation",
     "failedLink": "Erreur lors de l'association de l'article à l'annotation"
   },
+  "editTypical": {
+    "failedEditTypical": "[Failed to save typical]"
+  },
   "takeoffItemBasicDetail": {
     "description": "Description de l'article",
     "catalogNumber": "Référence catalogue",

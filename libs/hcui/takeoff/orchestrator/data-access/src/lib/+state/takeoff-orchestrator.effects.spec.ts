@@ -2505,4 +2505,33 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.error).toHaveBeenCalledWith(message);
     });
   });
+
+  describe('editTypicalFailed$', () => {
+    it('should show error toast and dispatch editTypicalFailed event', () => {
+      const message = 'Edit Typical Failed';
+      const errorMessage = 'test error';
+
+      const toastService = TestBed.inject(MepToastService);
+      toastService.error = jest.fn(() => 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.editTypicalFailed({ errorMessage }),
+      });
+
+      const expected = hot('a', {
+        a: TakeoffOrchestratorEvents.editTypicalFailed({ errorMessage }),
+      });
+
+      const effects = TestBed.inject(TakeoffOrchestratorEffects);
+      expect(effects.editTypicalFailed$).toBeObservable(expected);
+      getTestScheduler().flush();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('estimateTakeoffFeature.editTypical.failedEditTypical');
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(message);
+    });
+  });
 });
