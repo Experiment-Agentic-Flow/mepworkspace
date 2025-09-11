@@ -35,7 +35,7 @@ export const createAiDesignations = createAction(
 );
 
 export const createAiDesignationsCancelled = createAction(
-  '[Designations AI Orchestrator] Create AI Designations cancelled',
+  '[Designations AI Orchestrator] Create AI Designations Cancelled',
   props<{ drawingId: string }>()
 );
 
