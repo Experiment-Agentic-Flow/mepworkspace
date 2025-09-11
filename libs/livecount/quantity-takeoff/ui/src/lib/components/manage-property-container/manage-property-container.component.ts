@@ -103,7 +103,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   toggleColumnVisibility(property: PropertyInfo) {
-    this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
+    this.activeColumnsList.find((col) => col.id === property.id).isHidden = property.isHidden;
   }
 
   filterInactiveColumnsBySelectedModels(models) {

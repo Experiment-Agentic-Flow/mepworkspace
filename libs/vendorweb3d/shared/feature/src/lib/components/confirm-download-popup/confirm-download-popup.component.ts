@@ -20,6 +20,7 @@ export class ConfirmDownloadPopupComponent implements OnInit {
       at: 'center',
       offset: '0',
     },
+    enableBodyScroll: false,
   };
 
   description: string;

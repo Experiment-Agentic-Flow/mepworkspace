@@ -4,11 +4,11 @@
 
 ## Angular Version & Modern Practices
 
-![Angular](https://img.shields.io/badge/Angular-18+-DD0031?style=flat&logo=angular&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-20+-DD0031?style=flat&logo=angular&logoColor=white)
 ![RxJS](https://img.shields.io/badge/RxJS-7.8+-B7178C?style=flat&logo=reactivex&logoColor=white)
-![NX](https://img.shields.io/badge/NX-20+-143055?style=flat&logo=nx&logoColor=white)
+![NX](https://img.shields.io/badge/NX-21+-143055?style=flat&logo=nx&logoColor=white)
 
-All code must follow **Angular 18+** practices:
+All code must follow **Angular 20+** practices:
 
 | Feature | Implementation Approach |
 |---------|-------------------------|
@@ -21,6 +21,7 @@ All code must follow **Angular 18+** practices:
 | Component Templates | Self-closing tags for components without content |
 | Optimization | Defer blocks for lazy loading |
 | Routing | Lazy loading with standalone component routes |
+| Control Flow | Always use the new built-in control flow syntax: `@if`, `@for`, `@switch`, `@defer`. Do not use legacy `*ngIf`, `*ngFor`, `*ngSwitch*` unless maintaining backwards compatibility in legacy-only code. Prefer `@for (...; track item.id)` with explicit tracking. |
 
 ## Configuration Structure
 

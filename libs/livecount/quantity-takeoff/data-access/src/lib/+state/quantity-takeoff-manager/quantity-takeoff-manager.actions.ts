@@ -38,7 +38,10 @@ export enum QuantityTakeoffManagerActionTypes {
   PublishTakeoffData = '[Quantity Takeoff Manager] Publish Takeoff Data',
   PublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Publish Takeoff Data Success',
   PublishTakeoffDataFailure = '[Quantity Takeoff Manager] Publish Takeoff Data Failure',
-  SetFieldsToProject = '[Quantity Takeoff Manager] Set the Fields To Project on the Grid'
+  SetFieldsToProject = '[Quantity Takeoff Manager] Set the Fields To Project on the Grid',
+  AddTakeoffEntry = '[Quantity Takeoff Manager] Add Takeoff Entry',
+  AddTakeoffEntrySuccess = '[Quantity Takeoff Manager] Add Takeoff Entry Success',
+  AddTakeoffEntryFailure = '[Quantity Takeoff Manager] Add Takeoff Entry Failure'
 }
 
 export const rowSelected = createAction(
@@ -171,4 +174,19 @@ export const publishTakeoffDataFailure = createAction(
 export const setFieldsToProject = createAction(
   QuantityTakeoffManagerActionTypes.SetFieldsToProject,
   props<{ value: (keyof ConnectFileItem)[] }>()
+);
+
+export const addTakeoffEntry = createAction(
+  QuantityTakeoffManagerActionTypes.AddTakeoffEntry,
+  props<{ manualTakeoffEntries: ConnectFileItem[] }>()
+);
+
+export const addTakeoffEntrySuccess = createAction(
+  QuantityTakeoffManagerActionTypes.AddTakeoffEntrySuccess,
+  props<{ result: boolean }>()
+);
+
+export const addTakeoffEntryFailure = createAction(
+  QuantityTakeoffManagerActionTypes.AddTakeoffEntryFailure,
+  props<{ error: any }>()
 );

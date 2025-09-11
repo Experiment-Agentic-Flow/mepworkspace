@@ -1,0 +1,17 @@
+<button
+  class="btn btn-primary generate-analytics-button"
+  id="analyticsBtn"
+  [disabled]="!hasSelectedReports"
+>
+  <img src="/assets/images/icons/generate-analytics-icon.svg" />
+  <span class="generate-analytics-button-text">Generate Analytics</span>
+</button>
+<dx-tooltip
+  *ngIf="!hasSelectedReports"
+  target="#analyticsBtn"
+  showEvent="mouseenter"
+  hideEvent="mouseleave"
+  position="bottom"
+>
+  <div>Select at least 2 files to generate analytics</div>
+</dx-tooltip>
