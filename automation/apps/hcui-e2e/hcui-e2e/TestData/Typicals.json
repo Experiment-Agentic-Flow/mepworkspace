@@ -236,10 +236,10 @@
     "DiscountMultiplier": "",
     "NetPrice": "9,313.23",
     "PriceUnit": "1",
-    "Labor": "20.787",
+    "Labor": "21.427",
     "LaborUnit": "1",
     "TotalPrice": "37,252.93",
-    "TotalLabor": "83.149",
+    "TotalLabor": "85.709",
     "Origin": "Manual",
     "Source": "Typicals"
   },
@@ -278,7 +278,7 @@
     "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "161.16",
+    "TotalPrice": "161.14",
     "TotalLabor": "1.360"
   },
   // [11] Assembly item in summary - To verify after adding assembly item to existing typical
@@ -297,8 +297,8 @@
     "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "18.16",
-    "TotalLabor": "0.188"
+    "TotalPrice": "18.17",
+    "TotalLabor": "0.189"
   },
   // [12] Assembly item in summary - To verify after adding assembly item to existing typical
   {
@@ -316,7 +316,7 @@
     "Labor": "3.600",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "57.00",
+    "TotalPrice": "57.01",
     "TotalLabor": "1.440"
   },
   // [13] Assembly item in summary - To verify after adding assembly item to existing typical
@@ -351,11 +351,11 @@
     "Price": "0.00",
     "DiscountMultiplier": "",
     "NetPrice": "0.00",
-    "Labor": "0.000",
-    "PriceUnit": "1",
-    "LaborUnit": "1",
+    "Labor": "1.600",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
     "TotalPrice": "0.00",
-    "TotalLabor": "0.000"
+    "TotalLabor": "2.560"
   },
   // [15] Assembly item in summary - To verify after adding assembly item to existing typical
   {
@@ -373,7 +373,7 @@
     "Labor": "3.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "112.28",
+    "TotalPrice": "112.30",
     "TotalLabor": "0.480"
   },
   // [16] Assembly item in summary - To verify after adding assembly item to existing typical
@@ -392,7 +392,7 @@
     "Labor": "19.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "333.20",
+    "TotalPrice": "333.18",
     "TotalLabor": "15.200"
   },
   // [17] Assembly item in summary - To verify after adding assembly item to existing typical
@@ -510,10 +510,10 @@
     "DiscountMultiplier": "",
     "NetPrice": "8.90",
     "PriceUnit": "1",
-    "Labor": "1,007.393",
+    "Labor": "1,016.550",
     "LaborUnit": "1",
     "TotalPrice": "35.61",
-    "TotalLabor": "4,029.570",
+    "TotalLabor": "4,066.200",
     "Origin": "Manual",
     "Source": "Typicals"
   },

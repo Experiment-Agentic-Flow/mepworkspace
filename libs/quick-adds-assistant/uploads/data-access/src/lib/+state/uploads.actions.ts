@@ -1,44 +1,69 @@
 import { createAction, props } from '@ngrx/store';
 import { UploadsState } from './uploads.reducer';
-import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import { PaginatedFileUploads, PaginatedResultUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 export const uploadsEffectsInit = createAction('[Uploads] Init');
 export const updateUploadsState = createAction('[Uploads] Update State', props<{ restoredState: UploadsState }>());
 export const resetState = createAction('[Uploads] Reset Uploads State');
 
-export const uploadCSVFile = createAction('[Uploads] Upload CSV File', props<{ file: File }>());
-export const uploadCSVFileSuccess = createAction('[Uploads] Upload CSV File Success');
-export const uploadCSVFileFailure = createAction(
-  '[Uploads]  Upload CSV File Failure',
+export const uploadFile = createAction('[Uploads] Upload File', props<{ file: File }>());
+export const uploadFileSuccess = createAction('[Uploads] Upload File Success');
+export const uploadFileFailure = createAction(
+  '[Uploads]  Upload File Failure',
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   props<{ errorMessage: any }>()
 );
 
-export const clearCSVUploaded = createAction('[Uploads] Clear CSV Uploaded');
+export const clearFileUploaded = createAction('[Uploads] Clear File Uploaded');
 
-export const loadUploads = createAction('[Uploads] Load Uploads', props<{ pageSize: number; pageNumber: number }>());
-export const loadUploadsSuccess = createAction(
-  '[Uploads] Load Uploads Success',
-  props<{ uploads: PaginatedUploads }>()
+export const uploadResult = createAction('[Uploads] Upload Result File', props<{ files: File[] }>());
+export const uploadResultSuccess = createAction('[Uploads] Upload Result File Success');
+export const uploadResultFailure = createAction(
+  '[Uploads]  Upload Result File Failure',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  props<{ errorMessage: any }>()
+);
+
+export const loadResultUploads = createAction('[Uploads] Load Result Uploads', props<{ pageSize: number; pageNumber: number }>());
+export const loadResultUploadsSuccess = createAction(
+  '[Uploads] Load Result Uploads Success',
+  props<{ uploads: PaginatedResultUploads }>()
 );
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const loadUploadsFailure = createAction('[Uploads] Load Uploads Failure', props<{ errorMessage: any }>());
-export const clearUploads = createAction('[Uploads] Clear Uploads');
+export const loadResultUploadsFailure = createAction('[Uploads] Load Result Uploads Failure', props<{ errorMessage: any }>());
+export const clearResultUploads = createAction('[Uploads] Clear Result Uploads');
 
-export const reloadUploads = createAction('[Uploads] Reload Uploads');
-export const resetReloadUploads = createAction('[Uploads] Reset Reload Uploads');
-
-export const pause = createAction('[Uploads] Pause', props<{ fileUploadId: number, fileName: string }>());
-export const pauseSuccess = createAction('[Uploads] Pause Success');
+export const loadFileUploads = createAction('[Uploads] Load File Uploads', props<{ pageSize: number; pageNumber: number }>());
+export const loadFileUploadsSuccess = createAction(
+  '[Uploads] Load File Uploads Success',
+  props<{ uploads: PaginatedFileUploads }>()
+);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const pauseFailure = createAction('[Uploads] Pause Failure', props<{ errorMessage: any }>());
+export const loadFileUploadsFailure = createAction('[Uploads] Load File Uploads Failure', props<{ errorMessage: any }>());
+export const clearFileUploads = createAction('[Uploads] Clear File Uploads');
 
-export const resume = createAction('[Uploads] Resume', props<{ fileUploadId: number }>());
-export const resumeSuccess = createAction('[Uploads] Resume Success');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const resumeFailure = createAction('[Uploads] Resume Failure', props<{ errorMessage: any }>());
+export const reloadFileUploadsGrid = createAction('[Uploads] Reload File Uploads Grid');
+export const resetReloadFileUploads = createAction('[Uploads] Reset Reload File Uploads');
 
-export const cancel = createAction('[Uploads] Cancel', props<{ fileUploadId: number, fileName: string }>());
-export const cancelSuccess = createAction('[Uploads] Cancel Success');
+export const reloadResultUploadsGrid = createAction('[Uploads] Reload Result Uploads Grid');
+export const resetReloadResultUploads = createAction('[Uploads] Reset Reload Result Uploads');
+
+export const pauseFileUpload = createAction('[Uploads] Pause File', props<{ fileUploadId: number, fileName: string }>());
+export const pauseFileUploadSuccess = createAction('[Uploads] Pause File Success');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const cancelFailure = createAction('[Uploads] Cancel Failure', props<{ errorMessage: any }>());
+export const pauseFileUploadFailure = createAction('[Uploads] Pause File Failure', props<{ errorMessage: any }>());
+
+export const resumeFileUpload = createAction('[Uploads] Resume File', props<{ fileUploadId: number }>());
+export const resumeFileUploadSuccess = createAction('[Uploads] Resume File Success');
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const resumeFileUploadFailure = createAction('[Uploads] Resume File Failure', props<{ errorMessage: any }>());
+
+export const cancelFileUpload = createAction('[Uploads] Cancel File', props<{ fileUploadId: number, fileName: string }>());
+export const cancelFileUploadSuccess = createAction('[Uploads] Cancel File Success');
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const cancelFileUploadFailure = createAction('[Uploads] Cancel File Failure', props<{ errorMessage: any }>());
+
+export const cancelResultUpload = createAction('[Uploads] Cancel Result', props<{ resultUploadId: number, fileName: string }>());
+export const cancelResultUploadSuccess = createAction('[Uploads] Cancel Result Success');
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const cancelResultUploadFailure = createAction('[Uploads] Cancel Result Failure', props<{ errorMessage: any }>());

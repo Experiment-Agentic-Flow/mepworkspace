@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 
 import { of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as CableActions from './cable.actions';
 
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
@@ -12,6 +12,7 @@ import { CableFacade } from './cable.facade';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';
 import { convertRegulationToRegAuth } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Injectable()
 export class CableEffects {
@@ -20,6 +21,7 @@ export class CableEffects {
   private cableFacade$ = inject(CableFacade);
   private webViewService = inject(WebViewService);
   private aptrinsicService = inject(AptrinsicService);
+  private applyService = inject(ApplyStateService);
 
 getCableOptions$ = createEffect(() =>
 this.actions$.pipe(
@@ -299,13 +301,15 @@ callCableActionsGetCalculatedCa$ = createEffect(() =>
 getCalculatedCa$ = createEffect(() =>
   this.actions$.pipe(
     ofType(CableActions.getCalculatedCa),
-    withLatestFrom(this.cableFacade$.fetchedCable$),
-    withLatestFrom(this.cableFacade$.fetchedCableThermalSettingsOptions$),
-    withLatestFrom(this.cableFacade$.regulation$),
+    withLatestFrom(
+      this.cableFacade$.fetchedCable$,
+      this.cableFacade$.fetchedProjectId$,
+      this.cableFacade$.fetchedCableThermalSettingsOptions$,
+      this.cableFacade$.regulation$
+    ),
     switchMap(
-      ([[[action, cable], options], reg]) => {
+      ([, cable, projectId, options, reg]) => {
         let request: any;
-       
         request =
         {
           regulatoryAuthority: convertRegulationToRegAuth(reg),
@@ -330,12 +334,26 @@ getCalculatedCa$ = createEffect(() =>
           )
         } else {
           return this.cableService$.getCalculatedCa(request).pipe(
-            map(
-              (response: number | undefined) => {
-
-                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
-              }
-            ),
+          mergeMap((response: number | undefined) => {
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
+              return [
+                CableActions.getCalculatedCaSuccess({ calculatedCa: response }),
+                CableActions.applyCableChanges({
+                  projectId: projectId,
+                  cableId: cable.id,
+                  cable: {
+                    ...cable,
+                    cableThermalSettings: {
+                      ...cable?.cableThermalSettings,
+                      temperature: request.temperature,
+                    }
+                  }
+                })
+              ];
+            }
+            return [CableActions.getCalculatedCaSuccess({ calculatedCa: response })];
+          }),
             catchError((error) => {
               console.log(error.error.errors);
               alert(error.message);
@@ -347,5 +365,4 @@ getCalculatedCa$ = createEffect(() =>
     )
   )
 );
-
 }
