@@ -546,7 +546,7 @@ export class EstimateDataAccess {
       this.estimate.estimateItems.add(estimateItem);
 
       const tcus: TrackableChange[] = [];
-      const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem.toDto(), addMethod, typeId);
+      const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem, addMethod, typeId);
       tcus.push(trackableChangeAdd);
 
       this.applyEstimateItemChanges(tcus, createdOn);
