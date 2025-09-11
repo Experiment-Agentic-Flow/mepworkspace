@@ -235,7 +235,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     hcuiWbsApi = MockService(HcuiWbsApi, <any>{
       setSelectedTags: jest.fn(),
-      createNodeSuccess: createNodeSuccessSignal,
+      createNodeSuccess$: new Subject(),
       lastCreatedNode: lastCreatedNodeSignal,
       wbsNodesList$: of(),
     });
@@ -4465,8 +4465,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('updateWbsFilterDataSource', () => {
     it('should call updateWbsFilterDataSource when a new WBS node is created successfully', () => {
+      jest.useFakeTimers();
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
       const updateWbsFilterDataSourceSpy = jest
         .spyOn(component as any, 'updateWbsFilterDataSource')
         .mockImplementation();
@@ -4481,12 +4484,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nodeName: 'Test WBS Node',
       };
 
-      lastCreatedNodeSignal.set(mockNode);
-      createNodeSuccessSignal.set(true);
+      jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(mockNode);
 
-      fixture.detectChanges();
+      (hcuiWbsApi.createNodeSuccess$ as Subject<void>).next();
 
+      jest.advanceTimersByTime(49);
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(1);
       expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
+      
+      jest.useRealTimers();
     });
 
     it('should not call updateWbsFilterDataSource when createNodeSuccess is false', () => {
@@ -4515,12 +4523,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
     });
     it('should not call updateWbsFilterDataSource when lastCreatedNode returns null', () => {
+      jest.useFakeTimers();
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
 
       jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(null);
-      jest.spyOn(hcuiWbsApi, 'createNodeSuccess').mockReturnValue(true);
 
       const updateWbsFilterDataSourceSpy = jest
         .spyOn(component as any, 'updateWbsFilterDataSource')
@@ -4528,7 +4537,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
+      (hcuiWbsApi.createNodeSuccess$ as Subject<void>).next();
+
+      jest.advanceTimersByTime(50);
+
       expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+
+      jest.useRealTimers();
     });
 
     it('should update column options when updateWbsFilterDataSource is called', () => {

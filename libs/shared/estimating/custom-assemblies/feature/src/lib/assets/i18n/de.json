@@ -142,5 +142,6 @@
   },
   "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
   "deleteConfirmButtonText": "Löschen",
-  "deleteCancelButtonText": "Abbrechen"
+  "deleteCancelButtonText": "Abbrechen",
+  "listDeletionRejected": "Die ausgewählte Liste (oder Unterliste) enthält Bezeichnungen und kann daher nicht gelöscht werden"
 }

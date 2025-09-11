@@ -1,22 +1,14 @@
-<div *ngIf="takeoffInProgress$ | async">
-  <div class="buttons" *transloco="let t; read: 'livecountGraphical.linkTakeoff'">
-    <button class="theme-button-secondary" (click)="cancel()">
-      {{ t('cancel') }}
-    </button>
-    <button
-      class="theme-button-primary"
-      *ngIf="!(takeoffInProgress$ | async).isLinkToEstimatingStep"
-      (click)="goToLinkToEstimatingStep()"
-    >
-      {{ t('linkExistingTakeoffAnnotation') }}
-    </button>
-    <button
-      class="theme-button-primary"
-      *ngIf="(takeoffInProgress$ | async).isLinkToEstimatingStep"
-      [disabled]="!(canLinkSelectedAnnotationGroup$ | async)"
-      (click)="linkSelectedAnnotationGroup()"
-    >
-      {{ t('linkToEstimating') }}
-    </button>
-  </div>
-</div>
+<ng-container *transloco="let t; read: 'livecountGraphical.linkTakeoff'">
+  @if (takeoffInProgress()) {
+    <div class="buttons-container">
+      <div id="toggle-draw-new-annotation">
+        <button [disabled]="!takeoffInProgress().isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(false)">
+          {{ t('drawNewAnnotation') }}
+        </button>
+        <button [disabled]="takeoffInProgress().isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(true)">
+          {{ t('selectExistingAnnotation') }}
+        </button>
+      </div>
+    </div>
+  }
+</ng-container>

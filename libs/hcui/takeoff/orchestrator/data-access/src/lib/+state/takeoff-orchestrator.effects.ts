@@ -10,7 +10,6 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
-  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -28,7 +27,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, tap } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
@@ -480,9 +479,16 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.updateTakeoff),
       map((action) => {
         switch (action.actionType) {
+          // The case of createGroup will go to the addToRun flow because createGroup
+          // could only came here if we AddToRun + MultiPageRun operation that is an Update Flow Operation
+          // that implies to update the first annotation group + create new groups that will be link to the first annotation group
           case ActionType.addToRun:
-          case ActionType.addPoint:
+          case ActionType.createGroup:
             return TakeoffOrchestratorActions.addToRun({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.addPoint:
+            return TakeoffOrchestratorActions.addPoint({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.modifyAnnotations:
@@ -529,6 +535,33 @@ export class TakeoffOrchestratorEffects {
   addToRunFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  addPoint$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addPoint),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .addPoint(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.addPointFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  addPointFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addPointFailed),
       switchMap((action) => {
         return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })
@@ -654,6 +687,18 @@ export class TakeoffOrchestratorEffects {
             })
           )
       )
+    )
+  );
+
+  editTypicalFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.editTypicalFailed),
+      switchMap((action) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoffFeature.editTypical.failedEditTypical')
+        );
+        return of(TakeoffOrchestratorEvents.editTypicalFailed({ errorMessage: action.errorMessage }));
+      })
     )
   );
 
