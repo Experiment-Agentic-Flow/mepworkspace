@@ -333,6 +333,63 @@ describe('EstimateCloseoutQuotesComponent', () => {
     });
   });
 
+  describe('onEditorPreparing', () => {
+    it('should set focusedCell and onValueChanged in editorOptions', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+      component.gridDisabled = true;
+
+      const editorPreparingEvent = {
+        dataField: 'cost',
+        parentType: 'dataRow',
+        row: { 
+          isNewRow: true,
+          data: { id: 'id' }
+        },
+        editorOptions: {
+          onValueChanged: jest.fn()
+        }
+      };
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.mepGrid.dxGrid.instance.saveEditData = jest.fn();
+      component.mepGrid.dxGrid.instance.repaint = jest.fn();
+      component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'saveEditData').mockResolvedValue();
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'repaint');
+
+      editorPreparingEvent.editorOptions.onValueChanged({ value: 100 });
+
+      expect(component.focusedCell).toEqual({ rowKey: 'id', dataField: 'cost' });
+      expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+      //expect(component.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
+    });
+  });
+
+  describe('onContentReady', () => {
+    it('should call editCell on grid instance if focusedCell is defined', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+      jest.spyOn(component.gridOptions.dataSource as DataSource, 'items').mockReturnValue([{ id: 'key' }]);
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.mepGrid.dxGrid.instance.getRowIndexByKey = jest.fn();
+      component.mepGrid.dxGrid.instance.editCell = jest.fn();
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').mockReturnValue(5);
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'editCell');
+
+      component.focusedCell = { rowKey: 'key', dataField: 'costAdjPercent' };
+      component.gridOptions.onContentReady(<any>{});
+
+      expect(component.mepGrid.dxGrid.instance.editCell).toHaveBeenCalledWith(5, 'costAdjPercent');
+    });
+  });
+
   describe('No data infographic', () => {
     it('should be configured within gridOptions', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
