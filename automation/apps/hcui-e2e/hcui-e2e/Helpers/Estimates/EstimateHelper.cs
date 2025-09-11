@@ -141,7 +141,8 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectCreatNewProject();
       _estimatePopUpPage.ClickCreateButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.WaitUntilUrlContains("takeoff-options");
     }
 
     public void CreateEstimateFromProjectPageSelectExistingProject(string projectName)
@@ -150,7 +151,8 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectProject(projectName);
       _estimatePopUpPage.ClickCreateButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.WaitUntilUrlContains("takeoff-options");
     }
 
     #endregion Create Methods

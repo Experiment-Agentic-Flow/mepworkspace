@@ -1,7 +1,7 @@
 import { Injectable, Signal } from '@angular/core';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -34,13 +34,28 @@ export class GraphicalTakeoffEffects {
         const { isLineItemsQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
         const { isAnnotationGroupsUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
 
-        this.estimateTakeoffFacade.updateLineItemsQuantities(
-          action.updateLineItemsBatch.map((data) => ({
-            itemId: data.annotationDetails.annotationGroup.estimateLineItemId,
-            count: data.annotationDetails.countedCount,
-            length: data.annotationDetails.countedLength,
-          }))
+        const updateLineItemsQuantities = Object.values(
+          action.updateLineItemsBatch.reduce(
+            (accumulator: { [itemId: string]: { itemId: string; count: number; length: number } }, data) => {
+              const itemId = data.annotationDetails.annotationGroup.estimateLineItemId;
+              const currentCount = data.annotationDetails.countedCount;
+              const currentLength = data.annotationDetails.countedLength;
+
+              // Invariant: For any given itemId, the last duplicate (there are elements from the array
+              // that could have the same itemId) has the highest count/length.
+              // Therefore, we simply overwrite on each occurrence so the last one wins.
+              accumulator[itemId] = {
+                itemId,
+                count: currentCount,
+                length: currentLength,
+              };
+              return accumulator;
+            },
+            {} as { [itemId: string]: { itemId: string; count: number; length: number } }
+          )
         );
+
+        this.estimateTakeoffFacade.updateLineItemsQuantities(updateLineItemsQuantities);
 
         const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemsQuantitiesUpdated$]).pipe(
           filter(([error, success]) => error || success),

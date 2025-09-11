@@ -20,6 +20,7 @@ import {
   QuantityTakeoffItem,
   ConnectFilePsetDefinition,
   PsetDefinition,
+  OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -29,6 +30,7 @@ import {
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
+  ConnectFileItem,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
@@ -40,7 +42,7 @@ import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CellClickEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, DataChange, FocusedCellChangingEvent } from 'devextreme/ui/data_grid';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
@@ -62,6 +64,7 @@ import {
 } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffDataPublishRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/takeoff-publish-data-request';
+import { Guid } from 'guid-typescript';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -116,6 +119,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   excelExporter: excelExporterType = { exportDataGrid };
   private isAddNewTakeoffItemRowVisibleSubject = new BehaviorSubject<boolean>(false);
   isAddNewTakeoffItemRowVisible$ = this.isAddNewTakeoffItemRowVisibleSubject.asObservable();
+  private isAddRowInvalidSubject = new BehaviorSubject<boolean>(true);
+  isAddRowInvalid$ = this.isAddRowInvalidSubject.asObservable();
 
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -286,16 +291,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.endCustomLoading();
       });
 
-    this.stateService.isApplicationSettingsGroupExists$
+    this.mepGridViewsApiService.isApplicationSettingsGroupExists$
       .pipe(
         filter((exists) => exists !== undefined),
         take(1)
       )
       .subscribe((exists) => {
         if (exists) {
-          this.stateService.getAllMepGridViews();
+          this.mepGridViewsApiService.getAllMepGridViews();
         } else {
-          this.stateService.setSelectedView(this.defaultView);
+          this.mepGridViewsApiService.setSelectedView(this.defaultView);
         }
       });
 
@@ -390,6 +395,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.updatePreviousActiveColumnsList(this.activeColumnsList);
           this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
         }
+      });
+
+    this.quantityTakeoffManagerFacade.addTakeoffEntryResponse$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((response) => response !== undefined)
+      )
+      .subscribe((response) => {
+        if (response.isSuccess) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
+          this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+          this.takeoffItems.reload().then(() => {
+            this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+            this.toastService.success(
+              this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntrySuccessMessage')
+            );
+          });
+        } else {
+          this.handleAddTakeoffEntryFailure();
+        }
+        this.endCustomLoading();
       });
   }
 
@@ -570,6 +596,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onInitNewRow = (e) => {
+      e.data.itemType = 'other';
+      e.data.origin = OriginType.manual;
+    };
+    this.gridOptions.onFocusedCellChanging = (e) => {
+      if (this.isAddNewTakeoffItemRowVisibleSubject.getValue()) {
+        this.validateAddRow(e);
+      }
+    };
+
     this.setUpToolbarOptions();
   }
 
@@ -786,6 +822,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         id: 'commitAddTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.commit'),
+        disableItem$: combineLatest([this.isAddNewTakeoffItemRowVisible$, this.isAddRowInvalid$]).pipe(
+          map(([isVisible, isInvalid]) => isVisible && isInvalid)
+        ),
         itemClicked: (_) => this.onAddTakeoffItemCommit(),
         hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
@@ -801,7 +840,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     const response = await firstValueFrom(this.quantityTakeoffManagerFacade.publishTakeoffDataResponse$);
 
-    this.mepGrid.dxGrid.instance.instance().endCustomLoading();
+    this.endCustomLoading();
 
     this.handlePublishResponse(response);
   }
@@ -882,7 +921,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private addNewRowToGrid(): void {
-    if (!this.mepGrid?.dxGrid?.instance) return;
+    if (!this.hasValidGridInstance()) return;
 
     const gridInstance = this.mepGrid.dxGrid.instance;
     const scrollable = gridInstance.getScrollable();
@@ -899,6 +938,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       gridInstance.addRow();
       gridInstance.refresh();
+      this.isAddRowInvalidSubject.next(true);
     }, 100);
   }
 
@@ -910,8 +950,69 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
+    if (this.hasValidGridInstance()) {
+      this.beginCustomLoading();
+      // Get the grid instance
+      const insertedRow = this.extractInsertedRowData();
+      if (!insertedRow) {
+        this.handleAddTakeoffEntryFailure();
+        this.endCustomLoading();
+        return;
+      }
+      const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
+      this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
+    }
+  }
+
+  private extractInsertedRowData(): Partial<ConnectFileItem> | null {
+    // Find the inserted row (DevExtreme keeps inserted rows in editData)
+    const editingChanges = this.mepGrid.dxGrid.instance.option('editing')?.changes;
+    const insertedRow = editingChanges?.find((e) => e.type === 'insert');
+    return insertedRow?.data ? insertedRow.data : null;
+  }
+
+  handleAddTakeoffEntryFailure() {
     this.mepGrid?.dxGrid?.instance?.cancelEditData();
-    this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+    this.toastService.error(
+      this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
+    );
+  }
+
+  private validateAddRow(event: FocusedCellChangingEvent<any, any>) {
+    if (!event) return;
+    const focusedOutColumn = event.columns[event.prevColumnIndex] as any;
+    const isItemDescriptionCell = focusedOutColumn.dataField === 'itemDescription';
+    if (isItemDescriptionCell) {
+      setTimeout(() => {
+        const data = this.extractInsertedRowData();
+        const hasError = !data || !data.itemDescription || data.itemDescription.trim() === '';
+        this.isAddRowInvalidSubject.next(hasError);
+      }, 100);
+    }
+  }
+
+  private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
+    // Create the item with only necessary properties
+    const takeoffItem: ConnectFileItem = {
+      // Preserve specific properties from rowData
+      ...rowData,
+      // Override with new values
+      id: Guid.create().toString(),
+      estimateId: this.selectedEstimateId,
+    };
+
+    // Create the element with relation to the parent
+    const takeoffElement: ConnectFileItem = {
+      // Preserve specific properties from rowData, except itemDescription
+      ...rowData,
+      // Override with new values
+      id: Guid.create().toString(),
+      parentId: takeoffItem.id,
+      estimateId: this.selectedEstimateId,
+      itemDescription: rowData.itemDescription ? `${rowData.itemDescription} (1)` : '',
+    };
+
+    return [takeoffItem, takeoffElement];
   }
 
   selectedElementTakeoffId(takeoffId: string) {
@@ -944,7 +1045,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   saveCurrentGridState() {
-    this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
+    this.mepGridViewsApiService.updateMepGridView(this.selectedView.id, 'Value', {
       gridConfig: this.currentGridStateInfo,
       inactiveColumnsInfo: this.inactiveColumnsList?.map((col) => col.id),
     });
@@ -964,7 +1065,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     active3DProperties.forEach((property) => {
       if (property.modelId) {
-        const [propertyName, pSetName] = property.id.split(',');
+        // First split by the dash to remove the model ID if present, then split by comma
+        const propertyWithoutModelId = property.id.replace(`_${property.modelId}`, '');
+        const [propertyName, pSetName] = propertyWithoutModelId.split(',');
 
         // Initialize array for this model if it doesn't exist
         if (!modelPropertiesMap[property.modelId]) {
@@ -1241,7 +1344,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
    * @param takeoffItemId item ID to delete
    */
   deleteRowFromGrid(takeoffItemId: string) {
-    if (!takeoffItemId || !this.mepGrid?.dxGrid?.instance) {
+    if (!this.hasValidGridInstance()) {
       console.warn('No valid IDs provided for deletion or grid not initialized');
       return;
     }
@@ -1290,7 +1393,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   createPropertyInfoFromDefinition(definition: PsetDefinition, model?: Model3D): PropertyInfo {
-    const id = `${definition.propertyName},${definition.pSetName}`;
+    const id = `${definition.propertyName},${definition.pSetName}${model?.id ? `_${model.id}` : ''}`;
     return {
       id: id,
       name: definition.propertyName,
@@ -1340,10 +1443,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   beginCustomLoading() {
     this.mepGrid.dxGrid?.instance?.instance().beginCustomLoading('');
+    this.loaderEnabled = true;
   }
 
   endCustomLoading() {
     this.mepGrid.dxGrid?.instance?.instance().endCustomLoading();
+    this.loaderEnabled = false;
+  }
+
+  private hasValidGridInstance(): boolean {
+    return !!this.mepGrid?.dxGrid?.instance;
   }
 
   resetGridRowSelectionData() {

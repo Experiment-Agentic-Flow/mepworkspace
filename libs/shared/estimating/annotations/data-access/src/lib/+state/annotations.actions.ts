@@ -397,7 +397,7 @@ export const updateCurrentAdderOrElevationValue = createAction(
 
 export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
-  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+  (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
 );
 
 export const unlinkAnnotationSuccess = createAction(

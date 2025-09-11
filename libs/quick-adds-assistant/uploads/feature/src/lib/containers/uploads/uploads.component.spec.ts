@@ -4,16 +4,19 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { QuickAddsAssistantUploadsFacade } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
+import { UploadTypesTab } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 describe('UploadsComponent', () => {
   let component: UploadsComponent;
   let fixture: ComponentFixture<UploadsComponent>;
-  let storeStub: Partial<jest.Mocked<Store>>;
-  let uoloadsFacade: jest.Mocked<QuickAddsAssistantUploadsFacade>;
+  let storeStub: Partial<jest.Mocked<Store<any>>>;
+  let uploadsFacade: any;
 
   beforeEach(async () => {
-    const uploadsFacadeStub = {
-      reloadUploads: jest.fn(),
+    uploadsFacade = {
+      reloadFileUploadsGrid: jest.fn(),
+      reloadResultUploadsGrid: jest.fn(),
+      clearFileUploaded: jest.fn(),
     };
 
     storeStub = {
@@ -24,41 +27,63 @@ describe('UploadsComponent', () => {
       declarations: [UploadsComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },
-        { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacadeStub },
+        { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
-    uoloadsFacade = TestBed.inject(QuickAddsAssistantUploadsFacade) as jest.Mocked<QuickAddsAssistantUploadsFacade>;
-  });
-
-  beforeEach(() => {
     fixture = TestBed.createComponent(UploadsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call reloadUploads on reloadUploads()', () => {
+  it('should set loading true and allowMultiple false when selectedTabIndex is Uploads', () => {
+    component.selectedTabIndex = UploadTypesTab.Uploads;
+    component.loading = false;
+    component.allowMultiple = true;
+    component.onTabSelect();
+    expect(component.loading).toBe(true);
+    expect(component.allowMultiple).toBe(false);
+  });
+
+  it('should set loading true and allowMultiple true when selectedTabIndex is Reports', () => {
+    component.selectedTabIndex = UploadTypesTab.Reports;
+    component.loading = false;
+    component.allowMultiple = false;
+    component.onTabSelect();
+    expect(component.loading).toBe(true);
+    expect(component.allowMultiple).toBe(true);
+  });
+
+  it('should call reloadFileUploadsGrid when selectedTabIndex is Uploads', () => {
+    component.selectedTabIndex = UploadTypesTab.Uploads;
     component.reloadUploads();
-    expect(uoloadsFacade.reloadUploads).toHaveBeenCalled();
+    expect(uploadsFacade.reloadFileUploadsGrid).toHaveBeenCalled();
+    expect(uploadsFacade.reloadResultUploadsGrid).not.toHaveBeenCalled();
+  });
+
+  it('should call reloadResultUploadsGrid when selectedTabIndex is Reports', () => {
+    component.selectedTabIndex = UploadTypesTab.Reports;
+    jest.clearAllMocks();
+    component.reloadUploads();
+    expect(uploadsFacade.reloadResultUploadsGrid).toHaveBeenCalled();
+    expect(uploadsFacade.reloadFileUploadsGrid).not.toHaveBeenCalled();
   });
 
   it('showToastNotificationChange should update showToastNotification to false', () => {
     component.showToastNotification = true;
-
     component.showToastNotificationChange(false);
-
     expect(component.showToastNotification).toBe(false);
   });
 
   it('setTotalResultCount should set totalResultCount', () => {
     const totalResultCount = 22;
     component.setTotalResultCount(totalResultCount);
-
     expect(component.totalResultCount).toBe(totalResultCount);
   });
 });
