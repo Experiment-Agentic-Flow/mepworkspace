@@ -436,22 +436,29 @@ describe(EstimateDataAccess.name, () => {
     it('should apply estimateItems from trackableChanges in batchAddEnd', () => {
         let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
         let estimateItem = new EstimateItem(estimate, 'item1');
+        let estimateItem2 = new EstimateItem(estimate, 'item2');
         let trackableChangesApplied = false;
         
         spyOn(subject, 'applyEstimateItemChanges').and.callFake((trackableChanges, _, successCallback) => {
-            expect(trackableChanges.length).toBe(1);
+            expect(trackableChanges.length).toBe(2);
             expect(trackableChanges[0]).toBeInstanceOf(TrackableChangeAddRecord);
+            let addChanges = trackableChanges[0] as TrackableChangeAddRecord;
+            expect(addChanges.addedRecord).toBe(estimateItem);
+            expect(addChanges.addedRecord).toBe(estimateItem);
             trackableChangesApplied = true;
         });
         
         subject.batchAddBegin();
         subject.addItem(TypeId.EstimateItem, estimateItem, ChangeMethod.RowAdd);
+        subject.addItem(TypeId.EstimateItem, estimateItem2, ChangeMethod.RowAdd);
         subject.batchAddEnd();
         
         expect(trackableChangesApplied).toBe(true);
-        expect(subject.estimate.estimateItems.getAll().length).toBe(1);
+        expect(subject.estimate.estimateItems.getAll().length).toBe(2);
         expect(estimateItem.createdBy).toBe(subject.userName);
         expect(estimateItem.createdById).toBe(subject.userEmail);
+        expect(estimateItem2.createdBy).toBe(subject.userName);
+        expect(estimateItem2.createdById).toBe(subject.userEmail);
     });
 
     it('should batch add - service errors', () => {
