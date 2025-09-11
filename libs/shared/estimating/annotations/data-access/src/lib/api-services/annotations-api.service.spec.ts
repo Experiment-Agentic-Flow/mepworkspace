@@ -464,4 +464,14 @@ describe('AnnotationsApiService', () => {
       expect(discardPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
     });
   });
+
+  describe('linkAnnotationGroup', () => {
+    it('should link the annotation group based on group id and takeoff id', () => {
+      jest.spyOn(annotationsFacade, 'linkAnnotationGroup').mockImplementation();
+
+      TestBed.inject(AnnotationsApiService).linkAnnotationGroup('annotation-group-id', 'takeoff-id');
+
+      expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('annotation-group-id', 'takeoff-id');
+    });
+  });
 });
