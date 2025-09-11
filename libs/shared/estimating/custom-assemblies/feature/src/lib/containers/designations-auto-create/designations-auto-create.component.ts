@@ -90,6 +90,7 @@ export class DesignationsAutoCreateComponent {
   }
 
   onCancelButtonClicked(e){
+    this.aiDesignationsFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
     this.cancelButtonClicked.emit();
   }
 
@@ -105,6 +106,10 @@ export class DesignationsAutoCreateComponent {
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
+  }
+
+  onSelectionRectangleCancel() {
+   this.aiDesignationsFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
   }
 
   ngOnDestroy() {
