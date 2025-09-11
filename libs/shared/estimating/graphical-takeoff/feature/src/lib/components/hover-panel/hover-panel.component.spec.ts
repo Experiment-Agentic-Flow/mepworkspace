@@ -10,6 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasTool, CanvasTooltipInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { HoverPanelComponent } from './hover-panel.component';
@@ -87,8 +88,8 @@ describe('HoverPanelComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
       canvasTooltip: signal<CanvasTooltipInfo>(null),
-      setNextDrawingViewport: jest.fn(),
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     annotationsApi = MockService(AnnotationsApi, {
       get annotationGroups() {
@@ -115,6 +116,7 @@ describe('HoverPanelComponent', () => {
     it('should call changeDrawing with the correct drawingId', () => {
       const linkData = {
         drawingId: 'mockDrawingId1',
+        groupId: 'mockGroupId',
         viewport: null,
       };
       const hoverInfo = [
@@ -127,7 +129,11 @@ describe('HoverPanelComponent', () => {
 
       component.followLink(linkData);
 
-      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('mockDrawingId1');
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing).toHaveBeenCalledWith(
+        [linkData.groupId],
+        linkData.drawingId,
+        false
+      );
     });
 
     it('should not call changeDrawing if the drawingId is not found', () => {
@@ -143,7 +149,7 @@ describe('HoverPanelComponent', () => {
       ];
       createComponent(hoverInfo['linkData']);
       component.followLink(linkData);
-      expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing).not.toHaveBeenCalled();
     });
 
     it('should set displayHoverPanel to false and hoverInfo to null after following a link', () => {
@@ -216,7 +222,9 @@ describe('HoverPanelComponent', () => {
       canvasTooltip.set(canvasTooltipInfo);
       fixture.detectChanges();
 
-      expect(component.hoverInfoList).toEqual([{ linkData: { drawingId: 'drawingId' }, title: 'drawing name' }]);
+      expect(component.hoverInfoList).toEqual([
+        { linkData: { drawingId: 'drawingId', groupId: 'groupId' }, title: 'drawing name' },
+      ]);
       expect(component.displayHoverPanel).toBeTruthy();
     }));
 
@@ -329,7 +337,7 @@ describe('HoverPanelComponent', () => {
       expect(component.displayHoverPanel).toBeFalsy();
     });
 
-    it('should set secondary multidrawing link hover info when intermediary point exists', () => {
+    it('should set secondary multi-drawing link hover info when intermediary point exists', () => {
       drawingsApi.allActiveDrawings$ = <any>of([
         { id: 'drawingId1', name: 'drawing name 1' },
         { id: 'drawingId2', name: 'drawing name 2' },
@@ -408,12 +416,12 @@ describe('HoverPanelComponent', () => {
       fixture.detectChanges();
 
       expect(component.hoverInfoList).toEqual([
-        { linkData: { drawingId: 'drawingId1' }, title: 'drawing name 1' },
-        { linkData: { drawingId: 'drawingId3' }, title: 'drawing name 3' },
+        { linkData: { drawingId: 'drawingId1', groupId: 'groupId' }, title: 'drawing name 1' },
+        { linkData: { drawingId: 'drawingId3', groupId: 'groupId3' }, title: 'drawing name 3' },
       ]);
     });
 
-    it('should not set secondary multidrawing link hover info when currentAnnotationGroup has more than one annotation', () => {
+    it('should not set secondary multi-drawing link hover info when currentAnnotationGroup has more than one annotation', () => {
       drawingsApi.allActiveDrawings$ = of([
         { id: 'drawingId1', name: 'drawing name 1' },
         { id: 'drawingId2', name: 'drawing name 2' },
@@ -483,7 +491,9 @@ describe('HoverPanelComponent', () => {
       fixture.detectChanges();
 
       // Only the primary hover info should be present, not the secondary
-      expect(component.hoverInfoList).toEqual([{ linkData: { drawingId: 'drawingId1' }, title: 'drawing name 1' }]);
+      expect(component.hoverInfoList).toEqual([
+        { linkData: { drawingId: 'drawingId1', groupId: 'groupId' }, title: 'drawing name 1' },
+      ]);
     });
 
     it('should set title to empty string if target drawing name is not available', () => {
@@ -561,8 +571,8 @@ describe('HoverPanelComponent', () => {
       fixture.detectChanges();
 
       expect(component.hoverInfoList).toEqual([
-        { linkData: { drawingId: 'drawingId1' }, title: '' },
-        { linkData: { drawingId: 'drawingId3' }, title: '' },
+        { linkData: { drawingId: 'drawingId1', groupId: 'groupId' }, title: '' },
+        { linkData: { drawingId: 'drawingId3', groupId: 'groupId3' }, title: '' },
       ]);
     });
   });
