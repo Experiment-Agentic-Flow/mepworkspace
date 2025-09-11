@@ -63,6 +63,8 @@ export abstract class AnnotationsApi {
 
   readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
 
+  readonly selectedAnnotationGroups: Signal<AnnotationGroup[]>;
+
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
   readonly isAnnotationGroupsUpdated$: Observable<boolean>;
@@ -169,4 +171,6 @@ export abstract class AnnotationsApi {
 
   abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
   abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
+
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
 }

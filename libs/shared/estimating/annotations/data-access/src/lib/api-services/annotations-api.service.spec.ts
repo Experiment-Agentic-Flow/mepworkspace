@@ -29,6 +29,9 @@ describe('AnnotationsApiService', () => {
       get selectedAnnotationGroups$() {
         return of([]);
       },
+      get selectedAnnotationGroups() {
+        return signal([]);
+      },
     });
 
     actions$ = new Subject();
@@ -324,6 +327,19 @@ describe('AnnotationsApiService', () => {
 
       expect(emits).toBeDefined();
       expect(emits).toEqual([{ id: '123' }]);
+    });
+  });
+
+  describe('selectedAnnotationGroups', () => {
+    it('should return selectedAnnotationGroups from annotationsFacade', () => {
+      jest
+        .spyOn(annotationsFacade, 'selectedAnnotationGroups')
+        .mockImplementation(signal([{ id: '123' } as AnnotationGroup]));
+
+      const api = TestBed.inject(AnnotationsApiService);
+
+      expect(api.selectedAnnotationGroups()).toBeDefined();
+      expect(api.selectedAnnotationGroups()).toEqual([{ id: '123' }]);
     });
   });
 
