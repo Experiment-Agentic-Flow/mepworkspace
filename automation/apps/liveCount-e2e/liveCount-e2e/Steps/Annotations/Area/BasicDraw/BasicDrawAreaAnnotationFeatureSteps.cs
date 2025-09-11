@@ -148,9 +148,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      // small sleep needed to allow annotation to be pasted and saved before selection
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
@@ -172,7 +172,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _areaHelper.DrawUnlinkedAreaOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
@@ -201,13 +200,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      // Sleep needed to allow drawing change to complete and canvas display
       _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      // sleep needed to allow canvas to update to Actual Size before pasting
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_resizedAreaMetric);
@@ -222,7 +222,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _areaHelper.DrawUnlinkedAreaOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
@@ -271,11 +270,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
     }
 
-    [Then(@"the estimator moves the unlinked area to a new location")]
-    public void ThenTheEstimatorMovesTheUnlinkedAreaToANewLocation()
-    {
-    }
-
     [When(@"the estimator updates the area layer")]
     public void WhenTheEstimatorUpdatesTheAreaLayer()
     {
@@ -283,8 +277,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       PointCoords[] deselectPolyCoords = { new(500, 500) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
-      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      // small sleep needed to allow updated style properties to be updated and saved.
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPolyCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
@@ -302,8 +296,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
+      // small sleep needed to allow updated scale to be applied and updated value present in the side panel
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("medium");
       _assertHelper.AreaAssertHelper(_areaPerimeterCalibratedScale);
     }
 
@@ -320,7 +315,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
+
       _assertHelper.AreaAssertHelper(_updatedDrawingPageScale);
     }
 
@@ -332,7 +327,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _areaHelper.DrawUnlinkedAreaWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperialPolar);
@@ -373,7 +367,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _areaHelper.DrawLinkedAreaOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
@@ -387,7 +380,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _areaHelper.DrawLinkedAreaOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
@@ -401,7 +393,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _areaHelper.DrawLinkedAreaWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperialPolar);
