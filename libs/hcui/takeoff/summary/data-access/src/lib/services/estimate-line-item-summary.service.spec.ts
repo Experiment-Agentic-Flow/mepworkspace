@@ -366,7 +366,7 @@ describe('Estimate Line Item Summary Service', () => {
       );
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual(
-        `${estimateLineItemURI}/summary/` + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
+        `${estimateLineItemURI}/summary/` + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` + `&sort=[{"selector":"isDesignation","desc":true}]`
       );
     });
   });
