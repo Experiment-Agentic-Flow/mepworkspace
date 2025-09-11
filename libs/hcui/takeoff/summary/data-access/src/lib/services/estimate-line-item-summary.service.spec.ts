@@ -146,6 +146,7 @@ describe('Estimate Line Item Summary Service', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(new SummaryGridLoadSuccess());
     });
+  });
 
   describe('getNotifications', () => {
     it('should succesfully retrieve notifications from the EstimateLineItem API', () => {
@@ -362,7 +363,7 @@ describe('Estimate Line Item Summary Service', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne(
-        `${estimateLineItemURI}/summary/` + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}`
+        `${estimateLineItemURI}/summary/` + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` + `&sort=[{"selector":"isDesignation","desc":true}]`
       );
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual(
@@ -416,4 +417,5 @@ describe('Estimate Line Item Summary Service', () => {
       expect(data).toEqual(resultToReturn);
     });
   });
+
 });
