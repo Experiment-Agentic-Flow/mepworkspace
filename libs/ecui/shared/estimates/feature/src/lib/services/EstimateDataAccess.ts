@@ -545,9 +545,8 @@ export class EstimateDataAccess {
       // send to service
       this.estimate.estimateItems.add(estimateItem);
 
-
       const tcus: TrackableChange[] = [];
-      const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem, addMethod, typeId);
+      const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem.toDto(), addMethod, typeId);
       tcus.push(trackableChangeAdd);
 
       this.applyEstimateItemChanges(tcus, createdOn);
@@ -678,7 +677,7 @@ export class EstimateDataAccess {
           );
           const method = pa ? pa.addMethod : ChangeMethod.Unknown;
 
-          const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem, method, typeId);
+          const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem.toDto(), method, typeId);
           trackableChanges.push(trackableChangeAdd);
         });
 
