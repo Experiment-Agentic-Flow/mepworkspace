@@ -75,13 +75,15 @@ export class AiDesignationsOrchestratorEffects {
     )
   );
 
+  //Do not copy this pattern.
+  //This is a stop gap solution and will be moved to the service to use mass transit in a future ticket
   createAiDesignations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AiDesignationsActions.createAiDesignations),
       //dispatch an action to create the content list first
       //'tap' is used because we don't want to change the observable stream.
       tap((action) => {
-          this.store.dispatch(ContentListManagementCommands.addList({categories: [action.listCategories], list: action.contentList}));
+        this.store.dispatch(ContentListManagementCommands.addList({categories: [action.listCategories], list: action.contentList}));
       }),
       switchMap((action) =>
         this.actions$.pipe(
