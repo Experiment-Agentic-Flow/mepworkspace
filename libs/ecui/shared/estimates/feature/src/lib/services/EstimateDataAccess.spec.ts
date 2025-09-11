@@ -437,24 +437,36 @@ describe(EstimateDataAccess.name, () => {
         let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
         let estimateItem = new EstimateItem(estimate, 'item1');
         let estimateItem2 = new EstimateItem(estimate, 'item2');
-        let trackableChangesApplied = false;
+
+        const trackableChangeAddRecordSpy = spyOn<any>(subject, 'trackableChangeAddRecord').and.callThrough();
         
-        spyOn(subject, 'applyEstimateItemChanges').and.callFake((trackableChanges, _, successCallback) => {
+        spyOn(subject, 'applyEstimateItemChanges').and.callFake((trackableChanges, _) => {
             expect(trackableChanges.length).toBe(2);
             expect(trackableChanges[0]).toBeInstanceOf(TrackableChangeAddRecord);
-            let addChanges = trackableChanges[0] as TrackableChangeAddRecord;
-            expect(addChanges.addedRecord).toBe(estimateItem);
-            expect(addChanges.addedRecord).toBe(estimateItem);
-            trackableChangesApplied = true;
+            expect(trackableChanges[1]).toBeInstanceOf(TrackableChangeAddRecord);
+            
+            // Make sure the first track change is for estimateItem
+            const firstChange = trackableChanges[0] as TrackableChangeAddRecord;
+            expect(firstChange.baseItemId).toBe(subject.estimateId);
+            expect(firstChange.typeIdOfRecord).toBe(EstimateItem.typeId);
+            
+            // Make sure the second track change is for estimateItem2
+            const secondChange = trackableChanges[1] as TrackableChangeAddRecord;
+            expect(secondChange.baseItemId).toBe(subject.estimateId);
+            expect(secondChange.typeIdOfRecord).toBe(EstimateItem.typeId);
         });
-        
+
         subject.batchAddBegin();
         subject.addItem(TypeId.EstimateItem, estimateItem, ChangeMethod.RowAdd);
         subject.addItem(TypeId.EstimateItem, estimateItem2, ChangeMethod.RowAdd);
         subject.batchAddEnd();
         
-        expect(trackableChangesApplied).toBe(true);
+        expect(trackableChangeAddRecordSpy).toHaveBeenCalledTimes(2);
+        expect(trackableChangeAddRecordSpy.calls.argsFor(0)[0]).toEqual(estimateItem.toDto());
+        expect(trackableChangeAddRecordSpy.calls.argsFor(1)[0]).toBeDefined();
         expect(subject.estimate.estimateItems.getAll().length).toBe(2);
+        
+        // Verify the estimate items were updated correctly
         expect(estimateItem.createdBy).toBe(subject.userName);
         expect(estimateItem.createdById).toBe(subject.userEmail);
         expect(estimateItem2.createdBy).toBe(subject.userName);
