@@ -7,7 +7,7 @@ import {
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
@@ -56,7 +56,9 @@ describe('AssembliesComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade);
+    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+      createAiDesignationsSuccess$: EMPTY,
+    });
 
     const defaultAssembliesConfig: SplitterConfig = {
       name: 'Assemblies',
@@ -138,6 +140,22 @@ describe('AssembliesComponent', () => {
     initComponent();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('createAiDesignationsSuccess$', () => {
+    it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
+      const aiDesignationsFacade: AiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const createAiDesignationsSubject = new Subject<any>();
+      aiDesignationsFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
+      initComponent();
+      jest.spyOn(component, 'closePopUp');
+      component.showDesignationsAutoCreate = true;
+
+      expect(component.closePopUp).not.toHaveBeenCalled();
+      createAiDesignationsSubject.next({drawingId: '123456'});
+
+      expect(component.closePopUp).toHaveBeenCalled();
+    });
   });
 
   describe('ngOnInit', () => {
