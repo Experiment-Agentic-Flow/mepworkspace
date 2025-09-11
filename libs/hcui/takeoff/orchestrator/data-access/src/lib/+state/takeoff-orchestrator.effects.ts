@@ -690,6 +690,18 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
+  editTypicalFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.editTypicalFailed),
+      switchMap((action) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoffFeature.editTypical.failedEditTypical')
+        );
+        return of(TakeoffOrchestratorEvents.editTypicalFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
   editTypicalSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.editTypicalSuccess),
