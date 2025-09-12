@@ -12,7 +12,7 @@ export class PublishContentListManagementEventsEffects {
     this.actions$.pipe(
       ofType(ContentListActions.checkListExistsSuccess),
       map((action) => {
-        return ContentListManagementEvents.checkListExistsSuccess({
+        return ContentListManagementEvents.checkListExistsComplete({
           exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId
         });
       })
