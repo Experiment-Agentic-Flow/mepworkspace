@@ -41,7 +41,7 @@ export const syncDeletedAnnotationGroups = createAction(
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations API] Delete Annotation Groups By Item Ids From Typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
 );
 
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(

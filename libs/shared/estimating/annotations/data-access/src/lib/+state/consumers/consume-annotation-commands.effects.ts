@@ -56,7 +56,8 @@ export class ConsumeAnnotationCommandsEffects {
       ofType(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical),
       map((action) => {
         return AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(
-          action.deletedLineItemIdsWithLinkedAnnotations
+          action.deletedLineItemIdsWithLinkedAnnotations,
+          action.typicalHeaderId
         );
       })
     );
