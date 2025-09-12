@@ -37,6 +37,7 @@ import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('DataSerializer', () => {
   let annotationsApi: AnnotationsApi;
@@ -173,24 +174,85 @@ describe('DataSerializer', () => {
     it('should call getQuantities', () => {
       annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{});
 
-      dataSerializer.getSaveAnnotationsCommandData([{ id: '1234' }], [{ id: '5678' }], {
-        actionType: ActionType.addPoint,
-      });
+      const mockGroupedAnnotations = [{ id: 'anno1', drawingId: 'd1', groupId: 'g1' }] as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group1: [
+          {
+            id: 'a1',
+            groupId: 'group1',
+            drawingId: 'd1',
+            groupType: AnnotationGroupType.lengthTakeoff,
+          } as FabricObjectWith<'groupId'>,
+        ],
+        group2: [
+          {
+            id: 'a2',
+            groupId: 'group2',
+            drawingId: 'd1',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+          } as FabricObjectWith<'groupId'>,
+        ],
+      };
+      const mockObjectsToSave = [{ id: 'obj1' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { actionType: ActionType.addPoint };
 
-      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalled();
+      dataSerializer.getSaveAnnotationsCommandData(
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
+      );
+
+      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalledTimes(1);
+      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalledWith(mockGroupedAnnotations);
     });
 
     it('should call setObjectSpecialStyle passing in the annotation and setting counted to false and reducing countedCount by one if uncount is true', () => {
       annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{ countedCount: 5 });
       jest.spyOn(dataSerializer, 'serializeObject').mockReturnValue(<any>[]);
 
+      const mockGroupedAnnotations = [
+        {
+          id: '1234',
+          counted: true,
+          groupId: '1234',
+          groupType: AnnotationGroupType.lengthTakeoff,
+        } as FabricAnnotation,
+      ];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group1: [
+          {
+            id: 'a1',
+            groupId: 'group1',
+            drawingId: 'd1',
+            groupType: AnnotationGroupType.lengthTakeoff,
+          } as FabricObjectWith<'groupId'>,
+        ],
+        group2: [
+          {
+            id: 'a2',
+            groupId: 'group2',
+            drawingId: 'd1',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+          } as FabricObjectWith<'groupId'>,
+        ],
+      };
+      const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { unCount: true, actionType: ActionType.includeLength };
+
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
-        [{ id: '1234', counted: true, groupId: '1234' }],
-        [{ id: '5678' }, { id: '1234' }],
-        { unCount: true, actionType: ActionType.includeLength }
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
       );
 
-      expect(dataSerializer.serializeObject).toHaveBeenCalledWith({ id: '1234', counted: false, groupId: '1234' });
+      expect(dataSerializer.serializeObject).toHaveBeenCalledWith({
+        id: '1234',
+        counted: false,
+        groupId: '1234',
+        groupType: AnnotationGroupType.lengthTakeoff,
+      });
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
       expect(returnedCommand.groupCount.countedCount).toEqual(4);
     });
@@ -202,10 +264,18 @@ describe('DataSerializer', () => {
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set(param1, param2) {} };
       jest.spyOn(annotation1, 'set');
 
+      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
+      };
+      const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { unCount: true, actionType: ActionType.includeLength };
+
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
-        [annotation1],
-        [{ id: '5678' }, { id: '1234' }],
-        { unCount: true, actionType: ActionType.includeLength }
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
       );
 
       expect(annotation1.set).toHaveBeenCalledWith('shadow', null);
@@ -218,10 +288,18 @@ describe('DataSerializer', () => {
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {}, ordinal: 0 };
       jest.spyOn(annotation1, 'set');
 
+      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
+      };
+      const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { actionType: ActionType.includeLength, unCount: true, recalcOrdinal: true };
+
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
-        [annotation1],
-        [{ id: '5678' }, { id: '1234' }],
-        { actionType: ActionType.includeLength, unCount: true, recalcOrdinal: true }
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
       );
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
@@ -258,10 +336,18 @@ describe('DataSerializer', () => {
       };
       jest.spyOn(annotation1, 'set');
 
+      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
+      };
+      const mockObjectsToSave = [{ id: '5678' }, { id: '1234', groupId: '1234' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
+
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
-        [annotation1],
-        [{ id: '5678' }, { id: '1234', groupId: '1234' }],
-        { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength }
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
       );
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
@@ -270,7 +356,7 @@ describe('DataSerializer', () => {
           {
             revisionId: 'draw_1',
             length: 10.1,
-            count: 4,
+            count: 5,
             segment: 8,
             groupId: '1234',
           },
@@ -307,10 +393,18 @@ describe('DataSerializer', () => {
       };
       jest.spyOn(annotation1, 'set');
 
+      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
+      };
+      const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
+
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
-        [annotation1],
-        [{ id: '5678' }, { id: '1234' }],
-        { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength }
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
       );
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
@@ -356,13 +450,22 @@ describe('DataSerializer', () => {
             },
           ],
         },
+        groupType: AnnotationGroupType.lengthTakeoff,
       };
       jest.spyOn(annotation1, 'set');
 
+      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
+      };
+      const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
+
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
-        [annotation1],
-        [{ id: '5678' }, { id: '1234', groupId: '1234' }],
-        { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength }
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
       );
 
       expect(returnedCommand.objects[0]).toEqual(
@@ -416,10 +519,18 @@ describe('DataSerializer', () => {
       };
       jest.spyOn(annotation1, 'set');
 
+      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
+      };
+      const mockObjectsToSave = [{ id: '5678' }, { id: '1234', groupId: '1234' }] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
+
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
-        [annotation1],
-        [{ id: '5678' }, { id: '1234', groupId: '1234' }],
-        { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength }
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
       );
 
       expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
