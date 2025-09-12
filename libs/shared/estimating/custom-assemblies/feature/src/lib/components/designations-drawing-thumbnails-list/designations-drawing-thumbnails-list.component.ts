@@ -47,9 +47,9 @@ export class DesignationsDrawingThumbnailsListComponent {
       }
     });
 
-    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedule$]).pipe(
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$]).pipe(
       takeUntilDestroyed())
-      .subscribe(([activeDrawings, aiSchedule]) => {
+      .subscribe(([activeDrawings, aiSchedules]) => {
         const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
           // If both have numberText, compare by numberText
           if (a.numberText && b.numberText) {
@@ -68,11 +68,12 @@ export class DesignationsDrawingThumbnailsListComponent {
         });
 
         this.drawings = filteredResults.map((drawing) => {
+          const aiSchedule = aiSchedules?.find((schedule) => schedule.drawingId === drawing.id);
           return {
             ...drawing,
             aiSchedule: aiSchedule ? aiSchedule : null,
             hasAiSchedule: !!aiSchedule,
-            disabled: false,
+            disabled: true, // This can be set based on your logic
           };
         });
       });
@@ -88,19 +89,13 @@ export class DesignationsDrawingThumbnailsListComponent {
   }
 
   enableAllDrawings() {
-
-    this.drawings = this.drawings.map((drawing) => {
-      return {
-        ...drawing,
-        disabled: false
-      }
-    });
+    this.drawings.forEach((drawing) => {
+      drawing.disabled = false;
+    })
   }
 
   onDrawingSelected(e: any) {
-    if (e.itemData.id !== this.aiDesignationsFacade.aiSelectedDrawing()?.id) {
-      const selectedDrawing = e.itemData as Drawing;
-      this.selectedDrawingChanged.emit(selectedDrawing);
-    }
+    const selectedDrawing = e.itemData as Drawing;
+    this.selectedDrawingChanged.emit(selectedDrawing);
   }
 }
