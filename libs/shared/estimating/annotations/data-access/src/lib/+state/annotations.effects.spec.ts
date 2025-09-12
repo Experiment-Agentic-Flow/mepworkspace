@@ -2478,7 +2478,9 @@ describe('AnnotationsEffects', () => {
   });
   describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
     it('should call deleteAnnotationGroupsByItemIds and dispatch both success action and event when service call succeeds', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
+      const lineItemId = 'lineItemId';
+      const typicalHeaderId = 'typicalHeaderId';
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([ lineItemId ], typicalHeaderId));
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
@@ -2490,14 +2492,16 @@ describe('AnnotationsEffects', () => {
         annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray())
       );
       expect(results).toEqual([
-        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
-        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
+        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
+        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
       ]);
       expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
     });
 
     it('should call deleteAnnotationGroupsByItemIds and dispatch both error action and event when service call fails', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
+      const lineItemId = 'lineItemId';
+      const typicalHeaderId = 'typicalHeaderId';
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
@@ -2512,7 +2516,7 @@ describe('AnnotationsEffects', () => {
         AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
         AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
       ]);
-      expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
+      expect(serviceSpy).toHaveBeenCalledWith([lineItemId]);
     });
   });
 
