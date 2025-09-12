@@ -333,7 +333,7 @@ describe('ContextProcessor', () => {
         } as ContextInfo);
         expect(result).toBe(testCase.expected);
       });
-    });      
+    });
   });
 
   describe('canToggleAddersAndElevations', () => {
@@ -1178,119 +1178,6 @@ describe('ContextProcessor', () => {
         expect(result).toBe(true);
       })
     );
-  });
-
-  describe('canLinkToEstimating()', () => {
-    it('should return true if selected object can be linked to estimating and can draw takeoff in progress', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.areaTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' } as Annotation,
-        AnnotationGroupType.areaTakeoff
-      );
-      expect(result).toBe(true);
-    });
-
-    it('should return false if selected object CANNOT be linked to estimating', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(false);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.areaTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' } as Annotation,
-        AnnotationGroupType.areaTakeoff
-      );
-      expect(result).toBe(false);
-    });
-
-    it('should return false if not linking to estimating', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: false,
-        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false if multiple groups are selected', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.areaTakeoff,
-        selectedObject,
-        groups: [[selectedObject], [{}]],
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false if CANNOT draw takeoff in progress', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-        canDrawTakeoffInProgress: false,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(result).toBe(false);
-      expect(annotationObjectInfo.canBeLinkedWithEstimating).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('canCancelLinkToEstimating()', () => {
-    it('should return true if can draw and is linking to estimating', () => {
-      const result = contextProcessor.canCancelLinkToEstimating({
-        isLinkToEstimatingStep: true,
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
-    [
-      { canDraw: true, isLinkToEstimating: false },
-      { canDraw: false, isLinkToEstimating: true },
-    ].forEach((testCase) => {
-      it(`should return false if canDraw is ${testCase.canDraw} and isLinkToEstimatingStep is ${testCase.isLinkToEstimating} `, () => {
-        const result = contextProcessor.canCancelLinkToEstimating({
-          isLinkToEstimatingStep: testCase.isLinkToEstimating,
-          canDrawTakeoffInProgress: testCase.canDraw,
-        } as ContextInfo);
-        expect(result).toBe(false);
-      });
-    });
   });
 
   describe('canToggleIncludeInCount', () => {
