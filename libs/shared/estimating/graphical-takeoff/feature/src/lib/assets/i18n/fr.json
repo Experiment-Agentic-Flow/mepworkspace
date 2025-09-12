@@ -179,5 +179,8 @@
         "splitSelectADifferentPoint": "Pour terminer l'opération de division, veuillez sélectionner un autre point que celui utilisé pour initier l'opération de division"
       }
     }
+  },
+   "selectionRectangleButtons": {
+    "removeSelectionTootlip": "Supprimer la zone de sélection et effacer les résultats associés"
   }
 }
