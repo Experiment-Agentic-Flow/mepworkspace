@@ -3,7 +3,6 @@ import {
   ContentListFacade,
   ContentListManagementFacade,
   ContextFacade,
-  ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { Subject, takeUntil } from 'rxjs';
@@ -24,7 +23,6 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(
-    private scopeService: ScopeService,
     private contentListFacade: ContentListFacade,
     private contentListManagementFacade: ContentListManagementFacade,
     private contextFacade: ContextFacade
@@ -39,8 +37,6 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
       throw new Error("Specified content list item options is missing property 'columnOptions'");
 
     this.contextFacade.showOrderedContent();
-
-    this.scopeService.setScope(this.options.scope);
 
     this.options.refresh?.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.contentListFacade.loadLists(this.options.categories);

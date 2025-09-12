@@ -11,6 +11,7 @@ interface HoverInfo {
   title: string;
   linkData: {
     drawingId: string;
+    groupId?: string;
     viewport?: Viewport;
   };
 }
@@ -56,7 +57,11 @@ export class HoverPanelComponent {
         if (drawing) {
           this.displayHoverPanel = false;
           this.hoverInfoList = null;
-          this.drawingsApi.selectDrawing(data.drawingId);
+          this.sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing(
+            [data.groupId],
+            data.drawingId,
+            false
+          );
         }
       });
     }
@@ -100,7 +105,7 @@ export class HoverPanelComponent {
     const hoverInfoArray: HoverInfo[] = [
       {
         title: targetDrawing?.name ?? '',
-        linkData: { drawingId: info.multiDrawingLink.linkRevisionId },
+        linkData: { drawingId: info.multiDrawingLink.linkRevisionId, groupId: info.multiDrawingLink.linkGroupId },
       },
     ];
 
@@ -143,7 +148,7 @@ export class HoverPanelComponent {
 
     return {
       title: targetDrawing?.name ?? '',
-      linkData: { drawingId: targetDrawing.id },
+      linkData: { drawingId: targetDrawing.id, groupId: info.multiDrawingLink.allCounts[hoverPointIndex + 1].groupId },
     };
   }
 }
