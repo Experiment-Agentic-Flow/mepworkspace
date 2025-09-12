@@ -981,7 +981,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private validateAddRow(event: FocusedCellChangingEvent<any, any>) {
     if (!event) return;
     const focusedOutColumn = event.columns[event.prevColumnIndex] as any;
-    const isItemDescriptionCell = focusedOutColumn.dataField === 'itemDescription';
+    const isItemDescriptionCell = focusedOutColumn?.dataField === 'itemDescription';
     if (isItemDescriptionCell) {
       setTimeout(() => {
         const data = this.extractInsertedRowData();
