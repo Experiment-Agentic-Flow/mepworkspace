@@ -9,9 +9,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
+  Assembly,
   AssemblyItemUi,
   AssemblyItemUpdate,
   CalculationBaseType,
@@ -24,7 +25,8 @@ import {
   CalculationBaseTypeCombination,
 } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import DataSource from 'devextreme/data/data_source';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -41,7 +43,10 @@ describe('AssemblyDetailsGridComponent', () => {
   } as MEPGridOptions;
   const gridConfigStub = MockService(AssemblyDetailsGridConfig, {
     getGridOptions: () => mockGridOptions,
-    columnDefinitions: { registerBaseValuesCallback: (options: { data?: any; key?: any }) => {} } as any,
+    columnDefinitions: {
+      registerBaseValuesCallback: (options: { data?: any; key?: any }) => {},
+      registerBaseValidationCallback: (options: { data?: any; key?: any }) => {},
+    } as any,
   });
 
   const assemblyDetailsGridColumnDefinitionMock = {
@@ -61,6 +66,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
   beforeEach(() => {
     assembliesFacade = MockService(AssembliesFacade);
+    assembliesFacade.selectedAssembly$ = of({ assemblyType: AssemblyType.Count } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
     assembliesFacade.searchForItemsFailed$ = of(false);
@@ -114,7 +120,7 @@ describe('AssemblyDetailsGridComponent', () => {
       initComponent();
 
       jest.spyOn(component, 'setupGridOptions').mockImplementation(() => {});
-      
+
       component.ngOnInit();
 
       expect(component.setupGridOptions).toHaveBeenCalled();
@@ -189,7 +195,6 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
     });
-
 
     it.each([
       {
@@ -300,6 +305,19 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(expected).toEqual(true);
     });
+
+    [
+      { assemblyType: AssemblyType.Count, calculationBaseType: CalculationBaseType.Count },
+      { assemblyType: AssemblyType.Length, calculationBaseType: CalculationBaseType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, calculationBaseType: null },
+    ].forEach((testCase) => {
+      it(`should set selectedAssemblyType with the correct mapped value for ${testCase.assemblyType}`, () => {
+        assembliesFacade.selectedAssembly$ = of({ assemblyType: testCase.assemblyType } as Assembly);
+        initComponent();
+
+        expect(component.selectedAssemblyType).toBe(testCase.calculationBaseType);
+      });
+    });
   });
 
   describe('setupGridOptions', () => {
@@ -318,6 +336,70 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(component.gridOptions.editing.mode).toEqual('cell');
       expect(component.gridOptions.selection.showRowSelector).toEqual(true);
       expect(component.gridOptions.onRowValidating).toBeDefined();
+    });
+  });
+
+  describe('validateBaseCallback', () => {
+    [
+      {
+        selectedAssemblyType: null,
+        editedItemOriginalBaseValue: CalculationBaseType.Count,
+        editedItemCurrentBaseValue: CalculationBaseType.Count,
+        expectedResult: true,
+      },
+      {
+        selectedAssemblyType: null,
+        editedItemOriginalBaseValue: CalculationBaseType.Length,
+        editedItemCurrentBaseValue: CalculationBaseType.Count,
+        expectedResult: true,
+      },
+      {
+        selectedAssemblyType: CalculationBaseType.Length,
+        editedItemOriginalBaseValue: CalculationBaseType.Length,
+        editedItemCurrentBaseValue: CalculationBaseType.Count,
+        expectedResult: false,
+      },
+      {
+        selectedAssemblyType: CalculationBaseType.Length,
+        editedItemOriginalBaseValue: CalculationBaseType.Count,
+        editedItemCurrentBaseValue: CalculationBaseType.Length,
+        expectedResult: true,
+      },
+      {
+        selectedAssemblyType: CalculationBaseType.Length,
+        editedItemOriginalBaseValue: CalculationBaseType.Length,
+        editedItemCurrentBaseValue: CalculationBaseType.Length,
+        expectedResult: true,
+      },
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expectedResult} when changing base value to ${testCase.editedItemCurrentBaseValue} from ${testCase.editedItemOriginalBaseValue} in a ${testCase.selectedAssemblyType} designation`, () => {
+        initComponent();
+        component.selectedAssemblyType = testCase.selectedAssemblyType as CalculationBaseType;
+        const itemId = 'id';
+        const mockDataSource = {
+          items: () => [
+            { id: itemId, calculationBase: testCase.editedItemOriginalBaseValue },
+            { id: "id2", calculationBase: testCase.editedItemCurrentBaseValue },
+          ],
+        } as unknown as DataSource;
+
+        component.mepGrid = {
+          dxGrid: {
+            instance: {
+              getDataSource: () => mockDataSource,
+            } as any,
+          },
+        } as any;
+
+        const result = component.validateBaseCallback({
+          data: {
+            id: itemId,
+          },
+          value: testCase.editedItemCurrentBaseValue,
+        });
+
+        expect(result).toBe(testCase.expectedResult);
+      });
     });
   });
 
