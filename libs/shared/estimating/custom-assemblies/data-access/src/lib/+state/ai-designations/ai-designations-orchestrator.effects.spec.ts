@@ -20,11 +20,14 @@ import { AiDesignationsFacade } from './ai-designations.facade';
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { signal } from '@angular/core';
+import { ContentListManagementCommands } from '@hcworkspace/shared/content/list-management/api';
 
 describe('AiDesignationsOrchestratorEffects', () => {
   let actions$;
   let aiDesignationsService: AiDesignationsService;
   let toastService: MepToastService;
+  let estimatesApi: EstimatesApi;
 
   const aiDesignationsSagaHub = {
       hubName: 'updateAssemblyHub',
@@ -33,6 +36,11 @@ describe('AiDesignationsOrchestratorEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal(null),
+    });
+
 
     toastService = MockService(MepToastService);
 
@@ -52,10 +60,10 @@ describe('AiDesignationsOrchestratorEffects', () => {
       providers: [
         AiDesignationsOrchestratorEffects,
         provideMockActions(() => actions$),
-        provideMockStore(),
         { provide: AiDesignationsService, useValue: aiDesignationsService },
         { provide: MepToastService, useValue: toastService },
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });
@@ -183,7 +191,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
 
        expect(emits).toEqual([
         AiDesignationsOrchestratorActions.getAiDesignationsReturned({
-          aiSchedules: <any>schedules
+          aiSchedule: <any>{ id: '1', name: 'Schedule 1' }
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
@@ -192,7 +200,24 @@ describe('AiDesignationsOrchestratorEffects', () => {
     });
   });
 
+  describe('getAiDesignationsReturned$', () => {
+    it('should dispatch a command to check if the list already exists', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1' };
 
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({ aiSchedule });
+      actions$ = of(action);
 
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
+      expect(emits).toEqual([ContentListManagementCommands.checkListExists({
+        description: 'Schedule 1',
+        categories: ['Estimating:Designations_1098765'],
+        parentId: null,
+      })]);
+    });
+  });
 });

@@ -20,8 +20,6 @@ import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { Store } from '@ngrx/store';
-import { AssembliesPartialState } from '../assemblies.reducer';
 import {ContentListManagementEvents, ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -46,7 +44,6 @@ export class AiDesignationsOrchestratorEffects {
     private aiDesignationsService: AiDesignationsService,
     private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi,
-    protected store: Store<AssembliesPartialState>,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
