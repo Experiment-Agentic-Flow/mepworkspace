@@ -657,7 +657,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         takeUntil(this.unsubscribe$),
         filter(
           ([isUnlinkedSuccessfully, linkSuccessResult]) =>
-            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.annotationGroupId != null)
+            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.measurementId != null)
         )
       )
       .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
@@ -673,7 +673,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (linkSuccessResult?.success) {
           const linkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
-            annotationGroupId: linkSuccessResult.annotationGroupId,
+            annotationGroupId: linkSuccessResult.measurementId,
           };
           this.selectedRows.next([linkedLineItem]);
         }

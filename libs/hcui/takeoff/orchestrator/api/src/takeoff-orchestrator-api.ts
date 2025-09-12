@@ -7,7 +7,7 @@ export abstract class TakeoffOrchestratorApi {
   abstract linkSuccessResult$: Observable<{
     success: boolean;
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     itemDescription: string;
   }>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;

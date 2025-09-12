@@ -13,8 +13,7 @@ export interface TakeoffOrchestratorState {
   linkInformation: {
     success: boolean;
     estimateLineItemId: string;
-    measurementId?: string;
-    annotationGroupId?: string;
+    measurementId: string;
     itemDescription: string;
   };
   linkErrorInformation: { errorMessage?: string };

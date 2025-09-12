@@ -126,7 +126,7 @@ export const linkLineItemAnnotationSuccess = createAction(
     linkInformation: {
       success: boolean;
       estimateLineItemId: string;
-      annotationGroupId: string;
+      measurementId: string;
       itemDescription: string;
     };
   }>()

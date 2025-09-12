@@ -16,7 +16,7 @@ export const linkLineItemAnnotation = createAction(
   '[Split Window Drawing] Link LineItem Annotation',
   (payload: {
     linkItem: {
-      annotationGroupId: string;
+      measurementId: string;
       count: number;
       estimateId: string;
       estimateLineItemId: string;

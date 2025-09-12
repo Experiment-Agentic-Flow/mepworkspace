@@ -44,7 +44,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   describe('broadcastLinkLineItemAnnotation$', () => {
     it('should return linkLineItemAnnotation', () => {
       const linkItem = {
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
@@ -155,7 +155,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       const linkInformation = {
         success: true,
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: 'annotationGroupId',
+        measurementId: 'measurementId',
         itemDescription: 'itemDescription',
       };
 
@@ -168,7 +168,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
             estimateLineItemId: linkInformation.estimateLineItemId,
-            annotationGroupId: linkInformation.annotationGroupId,
+            measurementId: linkInformation.measurementId,
             itemDescription: linkInformation.itemDescription,
           })
         );
@@ -181,7 +181,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       const linkInformation = {
         success: true,
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: 'annotationGroupId',
+        measurementId: 'measurementId',
         itemDescription: 'itemDescription',
       };
 
