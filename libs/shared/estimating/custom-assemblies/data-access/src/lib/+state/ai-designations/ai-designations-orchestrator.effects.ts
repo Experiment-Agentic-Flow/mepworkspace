@@ -106,7 +106,7 @@ export class AiDesignationsOrchestratorEffects {
     this.actions$.pipe(
       ofType(AiDesignationsActions.getAiDesignationsReturned),
       map((action) => {
-        return ContentListManagementCommands.checkContentListExists({
+        return ContentListManagementCommands.checkListExists({
             description: action.aiSchedule.name,
             categories: ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()],
             parentId: null
@@ -114,7 +114,7 @@ export class AiDesignationsOrchestratorEffects {
       })
     ));
 
-  checkListExistsSuccess$ = createEffect(() =>
+  checkListExistsComplete$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementEvents.checkListExistsComplete),
       filter(action => action.categories[0] == 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId()),
