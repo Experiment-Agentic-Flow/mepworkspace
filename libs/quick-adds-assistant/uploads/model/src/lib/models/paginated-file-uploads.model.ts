@@ -1,6 +1,6 @@
 import { UploadFile } from './upload-file.model';
 
-export interface PaginatedUploads {
+export interface PaginatedFileUploads {
     pageNumber: number;
     pageSize: number;
     itemCount: number;
