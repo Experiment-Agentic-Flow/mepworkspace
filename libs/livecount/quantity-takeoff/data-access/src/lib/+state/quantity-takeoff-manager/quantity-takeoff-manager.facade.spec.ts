@@ -168,7 +168,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.resetProperty(cellData);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetProperty({ cellData }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData }));
     });
   });
 
@@ -186,9 +186,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.updateResetChangeset(updateResetRequest);
+      subject.removePropertyChangeset(updateResetRequest);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.updateResetChangeset({ updateResetRequest }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.removePropertyChangeset ({ updateResetRequest }));
     });
   });
 

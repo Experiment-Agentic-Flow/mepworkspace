@@ -3,6 +3,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffFacade,
   QuantityTakeoffService,
+  ConnectFileItem,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -88,7 +89,7 @@ describe(TakeoffItemGridComponent.name, () => {
       quantityTakeoffIdsForDeletion$: new Subject<string[]>(),
       isTakeoffManagerLoaded$: new Subject<boolean>(),
       isGridEdited$: new Subject<boolean>(),
-      isPropertyResetted$: new Subject<boolean>(),
+      isPropertyChangesetRemoved$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
       publishTakeoffDataResponse$: new Subject<{
         isSuccess: boolean;
@@ -96,7 +97,7 @@ describe(TakeoffItemGridComponent.name, () => {
       addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
-      getResetPropertyCellData$: new Subject<{ fieldname: string; data: any } | null>(),
+      getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
       setGridEdited: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
@@ -2120,7 +2121,7 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             beginCustomLoading: beginLoadingSpy,
           } as any);
-          (quantityTakeoffManagerFacade.getResetPropertyCellData$ as Subject<boolean>).next({
+          (quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<boolean>).next({
             fieldname: 'count',
             data: { count: '1' },
           } as any);
@@ -2145,7 +2146,7 @@ describe(TakeoffItemGridComponent.name, () => {
             reload: jest.fn().mockReturnValue(Promise.resolve()),
           } as any;
           component.takeoffItems = dataSource;
-          (quantityTakeoffManagerFacade.isPropertyResetted$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
 
           tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
@@ -2154,7 +2155,7 @@ describe(TakeoffItemGridComponent.name, () => {
         }));
 
         it('should not reload the dataSource when the property is not resetted', fakeAsync(() => {
-          (quantityTakeoffManagerFacade.isPropertyResetted$ as Subject<boolean>).next(undefined);
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(undefined);
           tick(100);
 
           expect((component.mepGrid.dxGrid.dataSource as DataSource).reload).not.toHaveBeenCalled();

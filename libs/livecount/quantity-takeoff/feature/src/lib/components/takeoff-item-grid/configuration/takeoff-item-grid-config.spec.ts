@@ -49,11 +49,11 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
-    deleteQuantityTakeoffItem: jest.fn(),
-    getFieldsToProject$: of([]),
-    getResetPropertyCellData$: new Subject<{ fieldname: string; data: any } | null>(),
-    isPropertyResetted$: new Subject<boolean>(),
-  });
+  deleteQuantityTakeoffItem: jest.fn(),
+  getFieldsToProject$: of([]),
+  isPropertyChangesetRemoved$: new Subject<{ fieldname: string; data: ConnectFileItem } | null>(),
+  getPropertyCellDataToReset$: of(null),
+});
 
   const storeMock = {
     dispatch: jest.fn(),

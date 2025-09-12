@@ -105,10 +105,10 @@ describe('Takeoff Labor Selectors', () => {
       });
     });
   });
-  describe('getResetPropertyCellData', () => {
+  describe('getPropertyCellDataToReset', () => {
     it('should return reset property cell data from state', () => {
-      quantityTakeoffManagerState.resetPropertyCellData = true;
-      const result = quantityTakeoffManagerQuery.getResetPropertyCellData(storeState);
+      quantityTakeoffManagerState.propertyCellDataToReset = true;
+      const result = quantityTakeoffManagerQuery.getPropertyCellDataToReset(storeState);
 
       expect(result).toEqual(true);
     });
@@ -116,8 +116,8 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getRestorePropertyStatus', () => {
     it('should return property restore status from state', () => {
-      quantityTakeoffManagerState.isPropertyResetted = true;
-      const result = quantityTakeoffManagerQuery.getRestorePropertyStatus(storeState);
+      quantityTakeoffManagerState.isPropertyChangesetRemoved = true;
+      const result = quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult(storeState);
 
       expect(result).toEqual(true);
     });

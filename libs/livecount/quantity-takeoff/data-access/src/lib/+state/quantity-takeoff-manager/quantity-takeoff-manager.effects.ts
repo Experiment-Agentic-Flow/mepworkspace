@@ -56,21 +56,21 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  resetProperty$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.updateResetChangeset),
-      switchMap((action) =>
-        this.quantityTakeoffService.updateTakeoffItem(action.updateResetRequest).pipe(
-          map((result) =>
-            QuantityTakeoffManagerAction.resetPropertyStatus({ resetStatus: result })
-          ),
-          catchError((error) =>
-            of(QuantityTakeoffManagerAction.resetPropertyStatus({ resetStatus: false }))
-          )
+  removePropertyChangeset$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(QuantityTakeoffManagerAction.removePropertyChangeset ),
+    switchMap((action) =>
+      this.quantityTakeoffService.updateTakeoffItem(action.updateResetRequest).pipe(
+        map((result) =>
+          QuantityTakeoffManagerAction.resetPropertyStatus({ isSuccess: result })
+        ),
+        catchError(() => // Removed unused error parameter
+          of(QuantityTakeoffManagerAction.resetPropertyStatus({ isSuccess: false }))
         )
       )
     )
-  );
+  )
+);
 
   drawingSelected$ = createEffect(() =>
     this.actions$.pipe(

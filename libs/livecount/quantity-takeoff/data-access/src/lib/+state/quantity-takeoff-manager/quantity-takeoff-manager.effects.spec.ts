@@ -305,7 +305,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  describe('resetProperty$', () => {
+  describe('removePropertyChangeset$', () => {
     it('should reset property successfully', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
@@ -321,10 +321,10 @@ describe('QuantityTakeoffManagerEffects', () => {
       let service = TestBed.inject(QuantityTakeoffService);
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
 
-      effect.resetProperty$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.updateResetChangeset({ updateResetRequest }));
+      effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset ({ updateResetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyStatus({ resetStatus: true }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyStatus({ isSuccess: true }));
     });
 
     it('should handle error when updating takeoff item fails', () => {
@@ -342,10 +342,10 @@ describe('QuantityTakeoffManagerEffects', () => {
       let service = TestBed.inject(QuantityTakeoffService);
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError('Update failed'));
 
-      effect.resetProperty$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.updateResetChangeset({ updateResetRequest }));
+      effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset ({ updateResetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyStatus({ resetStatus: false }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyStatus({ isSuccess: false }));
     });
   });
 

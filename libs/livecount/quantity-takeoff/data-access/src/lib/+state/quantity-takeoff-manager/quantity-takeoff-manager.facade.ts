@@ -22,8 +22,8 @@ export class QuantityTakeoffManagerFacade {
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
-  getResetPropertyCellData$ = this.store.select(quantityTakeoffManagerQuery.getResetPropertyCellData);
-  isPropertyResetted$ = this.store.select(quantityTakeoffManagerQuery.getRestorePropertyStatus);
+  getPropertyCellDataToReset$ = this.store.select(quantityTakeoffManagerQuery.getPropertyCellDataToReset);
+  isPropertyChangesetRemoved$ = this.store.select(quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
@@ -87,12 +87,12 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.clear3DObjectsToHighlight());
   }
 
-  resetProperty(cellData: any) {
-    this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ cellData }));
+  resetProperty(propertyResetRequest: any) {
+    this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest: propertyResetRequest }));
   }
 
-  updateResetChangeset(updateResetRequest: ChangeSetUpdateRequest) {
-    this.store.dispatch(quantityTakeoffManagerAction.updateResetChangeset({ updateResetRequest }));
+  removePropertyChangeset(removePropertyChangesetRequest: ChangeSetUpdateRequest) {
+    this.store.dispatch(quantityTakeoffManagerAction.removePropertyChangeset ({ updateResetRequest: removePropertyChangesetRequest }));
   }
 
   clearDrawingSelection() {

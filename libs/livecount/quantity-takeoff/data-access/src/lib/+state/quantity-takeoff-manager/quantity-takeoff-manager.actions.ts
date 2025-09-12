@@ -21,8 +21,8 @@ export enum QuantityTakeoffManagerActionTypes {
   Set3DObjectsToHighlight = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
   Clear3DObjectsToHighlight = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
   ResetProperty = '[Quantity Takeoff] Property Reset',
-  UpdateResetChangeset = '[Quantity Takeoff] Update Reset Changeset',
-  ResetPropertyStatus = '[Quantity Takeoff] Property Reset Status',
+  removePropertyChangeset  = '[Quantity Takeoff] Update Reset Changeset',
+  SetPropertyChangesetRemovalResult  = '[Quantity Takeoff] Property Reset Status',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
   ClearDrawingSelected = '[Quantity Takeoff] Clear Drawing Selection',
   Set3DView = '[Quantity Takeoff Manager] Set 3D View',
@@ -91,15 +91,15 @@ export const clear3DObjectsToHighlight = createAction(
 
 export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,
-  props<{ cellData: any }>()
+  props<{ propertyResetRequest: any }>()
 );
-export const updateResetChangeset = createAction(
-  QuantityTakeoffManagerActionTypes.UpdateResetChangeset,
+export const removePropertyChangeset  = createAction(
+  QuantityTakeoffManagerActionTypes.removePropertyChangeset ,
   props<{ updateResetRequest: ChangeSetUpdateRequest }>()
 );
 export const resetPropertyStatus = createAction(
-  QuantityTakeoffManagerActionTypes.ResetPropertyStatus,
-  props<{ resetStatus: boolean }>()
+  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalResult ,
+  props<{ isSuccess: boolean }>()
 );
 export const setDrawingSelected = createAction(
   QuantityTakeoffManagerActionTypes.SetDrawingSelected,

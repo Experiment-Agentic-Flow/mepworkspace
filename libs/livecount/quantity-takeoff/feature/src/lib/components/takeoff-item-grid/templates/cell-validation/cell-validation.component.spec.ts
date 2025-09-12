@@ -353,7 +353,7 @@ describe('CellValidationComponent', () => {
         count: { originalValue: '10' },
       },
     };
-    cellValidationComponent.onUndoButtonClick(cellData);
+    cellValidationComponent.onRestoreButtonClick(cellData);
     expect(quantityTakeoffManagerFacade.resetProperty).toHaveBeenCalled();
   });
 
