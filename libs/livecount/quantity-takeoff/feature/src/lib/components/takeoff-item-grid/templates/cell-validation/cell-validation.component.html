@@ -113,20 +113,26 @@
         </div>
       </div>
     </ng-container>
-   <ng-template #unlinkedCellContent>
-      <div *ngIf="cell.column.dataType === 'number'">
-        <span id="unlinkedCellText"
-          >{{
-            cell.data[cell.column.name]?.value
-              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          }}</span
-        >
-      </div>
-      <div *ngIf="cell.column.dataType === 'string'">
-        <span id="unlinkedCellText"
-          > {{ extensionMethods.customCellDisplayValue(cell) }}</span
-        >
-      </div>
-    </ng-template>
+  <ng-template #unlinkedCellContent>
+    <div *ngIf="cell.column.dataType === 'number'" (click)="logCell(cell)">
+      <svg-icon *ngIf="!cell.data?.id" id="takeoffQuantityAnnotationIcon" class="svg-icon-link"
+        src="/assets/estimation/images/quantitativelink.svg">
+      </svg-icon>
+      <dx-tooltip *ngIf="!cell.data?.id" [target]="'#takeoffQuantityAnnotationIcon'" position="top" showEvent="dxhoverstart"
+        hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
+          Link to annotation
+        </div>
+      </dx-tooltip>
+  
+      <span id="unlinkedCellText">{{
+        cell.data[cell.column.name]?.value
+        | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        }}</span>
+    </div>
+    <div *ngIf="cell.column.dataType === 'string'">
+      <span id="unlinkedCellText"> {{ extensionMethods.customCellDisplayValue(cell) }}</span>
+    </div>
+  </ng-template>
   </div>
 </div>
