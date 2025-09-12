@@ -193,6 +193,20 @@ export class ContentListEffects {
     )
   );
 
+  checkListExists$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.checkListExists),
+      switchMap((action) =>
+        this.contentListManagementService.checkListExists(action.description, action.categories, action.parentId).pipe(
+          map((exists) => {
+            return ContentListActions.checkListExistsSuccess({ exists, description: action.description, categories: action.categories, parentId: action.parentId });
+          }),
+          catchError(() => of(ContentListActions.checkListExistsFailure({ description: action.description, categories: action.categories, parentId: action.parentId })))
+        )
+      )
+    )
+  );
+
   private deleteList(listId: string): Observable<any> {
     return this.contentListManagementService.deleteList(listId).pipe(
       map(() => ContentListActions.listDeletedSuccess({ listId })),

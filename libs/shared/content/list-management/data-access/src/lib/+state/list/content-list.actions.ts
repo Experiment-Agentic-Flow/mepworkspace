@@ -13,6 +13,21 @@ export const listSelected = createAction(
   props<{ selectedList: ContentList }>()
 );
 
+export const checkListExists = createAction(
+  '[Content List Management API] Check List Exists',
+  props<{ description: string, categories: string[], parentId: string }>()
+);
+
+export const checkListExistsSuccess = createAction(
+    '[Content List Management API] Check List Exists Success',
+    props<{ exists: boolean, description: string, categories: string[], parentId: string }>()
+);
+
+export const checkListExistsFailure = createAction(
+    '[Content List Management API] Check List Exists Failure',
+    props<{ description: string, categories: string[], parentId: string }>()
+);
+
 export const listCollapsed = createAction('[Content List Management] List Collapsed', props<{ listId: string }>());
 
 export const listExpanded = createAction('[Content List Management] List Expanded', props<{ listId: string }>());
@@ -25,6 +40,11 @@ export const expandedListsLoadedSuccess = createAction(
 export const listExpandedSuccess = createAction(
   '[Content List Management] List Expanded Success',
   props<{ loadedLists: ContentList[] }>()
+);
+
+export const getListNameExists = createAction(
+  '[Content List Management] Get List Name Exists',
+    props<{ listName: string }>()
 );
 
 export const listExpandedFailure = createAction('[Content List Management] List Expanded Failure');

@@ -19,11 +19,11 @@ export class AiDesignationsFacade {
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
-  aiSchedules$ = this.store.select(aiDesignationsQuery.getAiSchedules);
+  aiSchedule$ = this.store.select(aiDesignationsQuery.getCurrentAiSchedule);
   showAISchedulesPreviewPanel = this.store.selectSignal(aiDesignationsQuery.getShowAISchedulesPreviewPanel);
   aiSelectedDrawing = this.store.selectSignal(aiDesignationsQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
-  aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
+  aiSchedule = this.store.selectSignal(aiDesignationsQuery.getCurrentAiSchedule);
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest }));
