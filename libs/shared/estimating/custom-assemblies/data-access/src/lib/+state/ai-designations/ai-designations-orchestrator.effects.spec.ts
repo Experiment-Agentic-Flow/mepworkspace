@@ -182,7 +182,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
       subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
 
        expect(emits).toEqual([
-        AiDesignationsOrchestratorActions.getAiDesignationsSuccess({
+        AiDesignationsOrchestratorActions.getAiDesignationsReturned({
           aiSchedules: <any>schedules
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),

@@ -177,7 +177,7 @@ describe('Assemblies Reducer', () => {
         { id: '3', scheduleName: 'Schedule 3', drawingId: 'drawing-789' },
       ];
 
-      const action = AiDesignationsActions.getAiDesignationsSuccess({ aiSchedules: <any>newSchedules });
+      const action = AiDesignationsActions.getAiDesignationsReturned({ aiSchedules: <any>newSchedules });
       const result: AssembliesState = reducer(initialState, action);
 
       expect(result.aiSchedules.length).toBe(3);
@@ -194,7 +194,7 @@ describe('Assemblies Reducer', () => {
       ];
       const newSchedules = [{ id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-123' }];
 
-      const action = AiDesignationsActions.getAiDesignationsSuccess({ aiSchedules: <any>newSchedules });
+      const action = AiDesignationsActions.getAiDesignationsReturned({ aiSchedules: <any>newSchedules });
       const result: AssembliesState = reducer(initialState, action);
 
       expect(result.aiSchedules.length).toBe(2);

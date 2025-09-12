@@ -33,10 +33,10 @@ export interface AssembliesState {
   selectedList: ContentList;
   showOrderedContent: boolean;
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest;
-  aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   selectedDesignationInUse: boolean;
+  currentAiSchedule: AISchedule;
 }
 
 export interface AssembliesPartialState {
@@ -58,10 +58,10 @@ export const initialState: AssembliesState = {
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
   assemblyOrchestrationRequest: undefined,
-  aiSchedules: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   selectedDesignationInUse: undefined,
+  currentAiSchedule: null,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -162,38 +162,30 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter(
-      (schedule) => schedule.drawingId !== action.aiSchedules[0]?.drawingId
-    );
-
     return {
       ...state,
-      aiSchedules: [...aiSchedulesFiltered, ...action.aiSchedules],
+      currentAiSchedule: {...action.aiSchedule},
       showAISchedulesPreviewPanel: true,
     };
   }),
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
-    const updatedSchedules = state.aiSchedules.map((schedule) => {
-      if (schedule.id === action.scheduleId) {
-        return {
-          ...schedule,
-          designations: schedule.designations.map((designation) => {
-            if (designation.id === action.designationId) {
-              return {
-                ...designation,
-                description: action.newDescription,
-              };
-            }
-            return designation;
-          }),
-        };
-      }
-      return schedule;
-    });
+    const currentSchedule = {...state.currentAiSchedule};
+    const updatedSchedule = {
+      ...currentSchedule,
+      designations: currentSchedule.designations.map((designation) => {
+        if (designation.id === action.designationId) {
+          return {
+            ...designation,
+            description: action.newDescription,
+          };
+        }
+        return designation;
+      }),
+    };
 
     return {
       ...state,
-      aiSchedules: [...updatedSchedules],
+      currentAiSchedule: updatedSchedule,
     };
   }),
   on(AssembliesActions.resetError, (state) => ({
