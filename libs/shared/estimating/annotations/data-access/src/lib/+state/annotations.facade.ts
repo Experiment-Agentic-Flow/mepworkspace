@@ -164,6 +164,7 @@ export class AnnotationsFacade {
   selectionFromExternal$ = this.store.select(this.annotationsSelectors.getSelectionFromExternal);
 
   selectedAnnotationGroups$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroups);
+  selectedAnnotationGroups = toSignal(this.selectedAnnotationGroups$);
   selectedAnnotationStyleId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationLayerId);
   /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
