@@ -127,6 +127,15 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/exclude-annotation`, request);
   }
 
+  updateWorkspaceScale(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/update-workspace-scale`, request);
+  }
+
   updateTakeoffByScaleChange(
     updateByScaleChange: {
       estimateId: string;
