@@ -47,9 +47,9 @@ export class DesignationsDrawingThumbnailsListComponent {
       }
     });
 
-    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$]).pipe(
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedule$]).pipe(
       takeUntilDestroyed())
-      .subscribe(([activeDrawings, aiSchedules]) => {
+      .subscribe(([activeDrawings, aiSchedule]) => {
         const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
           // If both have numberText, compare by numberText
           if (a.numberText && b.numberText) {
@@ -68,7 +68,6 @@ export class DesignationsDrawingThumbnailsListComponent {
         });
 
         this.drawings = filteredResults.map((drawing) => {
-          const aiSchedule = aiSchedules?.find((schedule) => schedule.drawingId === drawing.id);
           return {
             ...drawing,
             aiSchedule: aiSchedule ? aiSchedule : null,
