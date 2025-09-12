@@ -86,7 +86,7 @@ export class GraphicalTakeoffStateService extends StateService {
 
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     estimateId: string;
     count: number;
     length: number;

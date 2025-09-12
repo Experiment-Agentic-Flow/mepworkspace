@@ -21,7 +21,7 @@ export abstract class StateService {
   abstract linkSuccessResult$: Observable<{
     success: boolean;
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     itemDescription: string;
   }>;
   abstract linkErrorInformation$: Observable<{ errorMessage?: string }>;
@@ -45,7 +45,7 @@ export abstract class StateService {
   }>;
   abstract linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     estimateId: string;
     count: number;
     length: number;

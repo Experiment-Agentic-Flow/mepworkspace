@@ -45,7 +45,7 @@ export class TakeoffOrchestratorFacade {
 
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     count: number;
     length: number;
     estimateId: string;

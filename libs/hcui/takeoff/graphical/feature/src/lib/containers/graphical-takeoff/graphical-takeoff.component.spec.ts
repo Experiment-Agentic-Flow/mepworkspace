@@ -1814,7 +1814,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     [
       {
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' },
         linkErrorInformation: undefined,
       },
       {
