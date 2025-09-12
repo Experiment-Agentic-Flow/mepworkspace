@@ -10,12 +10,12 @@ export const drawingSelected = createAction('[AISchedules] Drawing Selected', pr
 
 export const getAiDesignationsReturned = createAction(
   '[AISchedules] Get AISchedules Returned', 
-  props<{ aiSchedules: AISchedule[] }>()
+  props<{ aiSchedule: AISchedule }>()
 );
 
 export const getAiDesignationsSuccess = createAction(
   '[AISchedules] Get AISchedules Success', 
-  props<{ listName: string, drawingId: string }>()
+  props<{ listName: string}>()
 );
 
 export const orchestrateGetAiDesignations = createAction(
