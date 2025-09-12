@@ -255,6 +255,20 @@ describe('AnnotationAddPointProcessor', () => {
       expect(addedPoint.multiDrawingLink).toBeNull();
       expect(addedPoint.supportHover).toBeFalse();
     });
+
+    it('should always add a counted point', () => {
+      const previousCircle = clone(annotationCircle1);
+      previousCircle.counted = false;
+      const nextCircle = clone(annotationCircle2);
+      nextCircle.counted = false;
+      const group = [previousCircle, annotationLine1, nextCircle];
+      const selectedObject = annotationLine1;
+      const canvasClickPoint = { x: 5, y: 5 };
+
+      const { addedPoint } = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
+
+      expect(addedPoint.counted).toBeTrue();
+    });
   });
 
   describe('moveToLine', () => {

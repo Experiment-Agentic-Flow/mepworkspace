@@ -188,7 +188,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-        if (data.groupsToCreate.length >= 1 && data.groupsToUpdate.length === 0 && data.groupIdsToDelete.length === 0) {
+        if (this.sharedGraphicalTakeoffApi.takeoffInProgress()) {
           this.coreTakeoffFacade.commitTakeoff(data.groupsToCreate);
         } else {
           this.saveAnnotationGroups(data);
@@ -514,21 +514,39 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     }[]
   ) {
     if (this.isUpdateFaultToleranceEnabled()) {
+      const uniqueItemsMap = updateLineItemsAnnotationGroupsBatch.reduce(
+        (accumulator, item) => {
+          const itemId = item.annotationGroup.estimateLineItemId;
+          const currentCount = item.qty.countedCount;
+          const currentLength = item.qty.countedLength;
+
+          // Invariant: For any given itemId, the last duplicate (there are elements from the array
+          // that could have the same itemId) has the highest count/length.
+          // Therefore, we simply overwrite on each occurrence so the last one wins.
+          accumulator[itemId] = {
+            itemId,
+            count: currentCount,
+            length: currentLength,
+          };
+          return accumulator;
+        },
+        {} as { [itemId: string]: { itemId: string; count: number; length: number } }
+      );
+
+      const distinctLineItemUpdates = Object.values(uniqueItemsMap).map((item) => ({
+        estimateLineItemId: item.itemId,
+        length: item.length,
+        count: item.count,
+      }));
+
+      const allAnnotationGroups = updateLineItemsAnnotationGroupsBatch.map((item) => item.annotationGroup);
+
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: updateLineItemsAnnotationGroupsBatch[0].annotationGroup.estimateId,
-        ...updateLineItemsAnnotationGroupsBatch.reduce(
-          (result, item) => {
-            result.estimateLineItemQuantityUpdates.push({
-              estimateLineItemId: item.annotationGroup.estimateLineItemId,
-              length: item.qty.countedLength,
-              count: item.qty.countedCount,
-            });
-            result.annotationGroups.push(item.annotationGroup);
-            return result;
-          },
-          { estimateLineItemQuantityUpdates: [], annotationGroups: [] }
-        ),
+        estimateLineItemQuantityUpdates: distinctLineItemUpdates,
+        annotationGroups: allAnnotationGroups,
       };
+
       this.graphicalTakeoffFacade.updateTakeoff(
         updateTakeoffInformation,
         updateLineItemsAnnotationGroupsBatch[0].actionType

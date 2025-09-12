@@ -16,7 +16,7 @@ using Xunit;
 namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 {
   [Binding]
-  internal class BasicDrawUnlinkedAreaAnnotationFeatureSteps
+  internal class BasicDrawAreaAnnotationFeatureSteps
   {
     #region Common Annotation Data
 
@@ -79,7 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Constructor
 
-    public BasicDrawUnlinkedAreaAnnotationFeatureSteps
+    public BasicDrawAreaAnnotationFeatureSteps
      (
      AreaHelper areaHelper,
      CanvasAnnotationHelper canvasAnnotationHelper,
@@ -139,8 +139,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Scenario: Draw a Unlinked Area Annotation on default layer and style, update style, copy paste and lock annotation
 
-    [Then(@"the estimator copy and pastes the unlinked area on the same drawing")]
-    public void ThenTheEstimatorCopyAndPastesTheUnlinkedAreaOnTheSameDrawing()
+    [Then(@"the estimator copy and pastes the area on the same drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheAreaOnTheSameDrawing()
     {
       PointCoords[] deSelectAreaCoords = { new(500, 500) };
       PointCoords[] selectAreaCoords = { new(540, 515) };
@@ -148,16 +148,16 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      // small sleep needed to allow annotation to be pasted and saved before selection
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
     }
 
-    [Then(@"the estimator locks the unlinked area annotation via the context menu")]
-    public void ThenTheEstimatorLocksTheUnlinkedAreaAnnotationViaTheContextMenu()
+    [Then(@"the estimator locks the area annotation via the context menu")]
+    public void ThenTheEstimatorLocksTheAreaAnnotationViaTheContextMenu()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
       _canvasContextMenuHelper.LaunchContextMenu(85, 85);
@@ -172,14 +172,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _areaHelper.DrawUnlinkedAreaOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
     }
 
-    [When(@"the estimator updates the unlinked area style properties")]
-    public void WhenTheEstimatorUpdatesTheUnlinkedAreaStyleProperties()
+    [When(@"the estimator updates the area style properties")]
+    public void WhenTheEstimatorUpdatesTheAreaStyleProperties()
     {
       _areaHelper.UpdateAreaStyleProperties();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
@@ -191,8 +190,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Scenario: Draw a Unlinked Area Annotation with on custom layer and style, resize and copy paste
 
-    [Then(@"the estimator copy and pastes the unlinked area on a different drawing")]
-    public void ThenTheEstimatorCopyAndPastesTheUnlinkedAreaOnADifferentDrawing()
+    [Then(@"the estimator copy and pastes the area on a different drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheAreaOnADifferentDrawing()
     {
       PointCoords[] selectPolygonCoords = { new(540, 515) };
       PointCoords[] deSelectPolygonCoords = { new(85, 85) };
@@ -201,13 +200,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      // Sleep needed to allow drawing change to complete and canvas display
       _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      // sleep needed to allow canvas to update to Actual Size before pasting
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_resizedAreaMetric);
@@ -222,14 +222,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _areaHelper.DrawUnlinkedAreaOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
     }
 
-    [When(@"the estimator resizes the unlinked area annotation")]
-    public void WhenTheEstimatorResizesTheUnlinkedAreaAnnotation()
+    [When(@"the estimator resizes the area annotation")]
+    public void WhenTheEstimatorResizesTheAreaAnnotation()
     {
       RectangleCoords moveStartEndCoords = new(200, 250, 300, 300);
       PointCoords[] deSelectPolyCoords = { new(500, 500) };
@@ -245,10 +244,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #endregion Scenario: Draw a Unlinked Area Annotation with on custom layer and style, resize and copy paste
 
-    #region Update Unlinked Area Annotation Layer, Move and Delete Annotation
+    #region Scenario : Update Unlinked Area Annotation Layer, Move and Delete Annotation
 
-    [Then(@"the estimator deletes the unlinked area annotation")]
-    public void ThenTheEstimatorDeletesTheUnlinkedAreaAnnotation()
+    [Then(@"the estimator deletes the area annotation")]
+    public void ThenTheEstimatorDeletesTheAreaAnnotation()
     {
       int[] xyCoords = { -775, -255 };
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords);
@@ -256,8 +255,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
-    [Then(@"the estimator moves the unlinked area to a new location")]
-    public void ThenTheEstimatorMovesTheUnlinkedAreaToANewLocation()
+    [Then(@"the estimator moves the area to a new location")]
+    public void ThenTheEstimatorMovesTheAreaToANewLocation()
     {
       RectangleCoords moveStartEndCoords = new(150, 150, 300, 300);
       PointCoords[] deSelectPolyCoords = { new(500, 500) };
@@ -271,39 +270,40 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
     }
 
-    [When(@"the estimator updates the unlinked area layer")]
-    public void WhenTheEstimatorUpdatesTheUnlinkedAreaLayer()
+    [When(@"the estimator updates the area layer")]
+    public void WhenTheEstimatorUpdatesTheAreaLayer()
     {
       PointCoords[] selectPolyCoords = { new(150, 150) };
       PointCoords[] deselectPolyCoords = { new(500, 500) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
-      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      // small sleep needed to allow updated style properties to be updated and saved.
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPolyCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 
-    #endregion Update Unlinked Area Annotation Layer, Move and Delete Annotation
+    #endregion Scenario : Update Unlinked Area Annotation Layer, Move and Delete Annotation
 
-    #region Draw Unlinked Area with polar mode and update drawing scale
+    #region Scenario : Draw Unlinked Area with polar mode and update drawing scale
 
-    [Then(@"estimator calibrates the drawings scale for the unlinked area annotation")]
-    public void ThenEstimatorCalibratesTheDrawingsScaleForTheUnlinkedAreaAnnotation()
+    [Then(@"estimator calibrates the drawings scale for the area annotation")]
+    public void ThenEstimatorCalibratesTheDrawingsScaleForTheAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
+      // small sleep needed to allow updated scale to be applied and updated value present in the side panel
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("medium");
       _assertHelper.AreaAssertHelper(_areaPerimeterCalibratedScale);
     }
 
-    [Then(@"the estimator updates the drawing page scale for the unlinked area annotation")]
-    public void ThenTheEstimatorUpdatesTheDrawingPageScaleForTheUnlinkedAreaAnnotation()
+    [Then(@"the estimator updates the drawing page scale for the area annotation")]
+    public void ThenTheEstimatorUpdatesTheDrawingPageScaleForTheAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
       PointCoords[] deselectAreaCoords = { new(350, 350) };
@@ -315,7 +315,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("large");
+
       _assertHelper.AreaAssertHelper(_updatedDrawingPageScale);
     }
 
@@ -327,14 +327,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _areaHelper.DrawUnlinkedAreaWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.AreaAssertHelper(_areaPerimeterImperialPolar);
     }
 
-    [When(@"the estimator updates the canvas drawing scale for the unlinked area annotation")]
-    public void WhenTheEstimatorUpdatesTheCanvasDrawingScaleForTheUnlinkedAreaAnnotation()
+    [When(@"the estimator updates the canvas drawing scale for the area annotation")]
+    public void WhenTheEstimatorUpdatesTheCanvasDrawingScaleForTheAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
       PointCoords[] deselectAreaCoords = { new(350, 350) };
@@ -346,6 +345,59 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_areaPerimeterScaleUpdateCanvas);
     }
 
-    #endregion Draw Unlinked Area with polar mode and update drawing scale
+    #endregion Scenario : Draw Unlinked Area with polar mode and update drawing scale
+
+    #region Scenario : Draw Linked Area Annotation
+
+    [Then(@"the estimator deletes the linked area annotation")]
+    public void ThenTheEstimatorDeletesTheLinkedAreaAnnotation()
+    {
+      int[] xyCoords = { -775, -255 };
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords);
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal("Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating", _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [When(@"the estimator draws a Linked area annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+    {
+      PointCoords[] selectAreaCoords = { new(150, 150) };
+
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _areaHelper.DrawLinkedAreaOnLayerStyle("custom");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.AreaAssertHelper(_areaPerimeterMetric);
+    }
+
+    [When(@"the estimator draws a Linked area annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      PointCoords[] selectAreaCoords = { new(150, 150) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _areaHelper.DrawLinkedAreaOnLayerStyle("default");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.AreaAssertHelper(_areaPerimeterImperial);
+    }
+
+    [When(@"the estimator draws a Linked area annotation on default layer with default style using polar mode")]
+    public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyleUsingPolarMode()
+    {
+      PointCoords[] selectAreaCoords = { new(150, 150) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _areaHelper.DrawLinkedAreaWithPolarMode();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.AreaAssertHelper(_areaPerimeterImperialPolar);
+    }
+
+    #endregion Scenario : Draw Linked Area Annotation
   }
 }

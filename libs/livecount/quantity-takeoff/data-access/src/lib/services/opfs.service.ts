@@ -469,4 +469,59 @@ export class OPFSService {
 
     return estimates;
   }
+
+  /**
+   * Adds a takeoff entry (item or element) to the estimate's storage
+   * @param estimateId The ID of the estimate
+   * @param entry The item or element to add
+   * @param isElement Whether this is an element (true) or item (false)
+   * @returns Promise<boolean> indicating success or failure
+   */
+  private async addTakeoffEntry(estimateId: string, entry: ConnectFileItem, isElement: boolean): Promise<boolean> {
+    if (!estimateId || !entry?.id) {
+      console.error(`Cannot add takeoff ${isElement ? 'element' : 'item'}: missing required fields`);
+      return false;
+    }
+
+    try {
+      // Load existing entries
+      const existingEntries = isElement
+        ? await this.loadEstimateElements(estimateId)
+        : await this.loadEstimateItems(estimateId);
+
+      // Add the new entry at the beginning of the array
+      existingEntries.unshift(entry);
+
+      // Write back the updated entries
+      return isElement
+        ? await this.saveEstimateElements(estimateId, existingEntries)
+        : await this.saveEstimateItems(estimateId, existingEntries);
+    } catch (err) {
+      console.error(
+        `Failed to add takeoff ${isElement ? 'element' : 'item'} for estimate ${estimateId}:`,
+        err instanceof Error ? err.message : String(err)
+      );
+      return false;
+    }
+  }
+
+  /**
+   * Adds a takeoff item to the estimate's storage
+   * @param estimateId The ID of the estimate
+   * @param takeoffItem The item to add
+   * @returns Promise<boolean> indicating success or failure
+   */
+  async addTakeoffItem(estimateId: string, takeoffItem: ConnectFileItem): Promise<boolean> {
+    return this.addTakeoffEntry(estimateId, takeoffItem, false);
+  }
+
+  /**
+   * Adds a takeoff element to the estimate's storage
+   * @param estimateId The ID of the estimate
+   * @param takeoffElement The element to add
+   * @returns Promise<boolean> indicating success or failure
+   */
+  async addTakeoffElement(estimateId: string, takeoffElement: ConnectFileItem): Promise<boolean> {
+    return this.addTakeoffEntry(estimateId, takeoffElement, true);
+  }
 }
