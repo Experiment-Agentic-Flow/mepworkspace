@@ -119,7 +119,7 @@ export class AiDesignationsOrchestratorEffects {
       ofType(ContentListManagementEvents.checkListExistsComplete),
       filter(action => action.categories[0] == 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId()),
       map((action) => {
-        const listName = action.exists ? `${action.description}'_' ${this.getDateTimeString()}` : action.description;
+        const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return  AiDesignationsActions.getAiDesignationsSuccess({ listName });
       })
     ));

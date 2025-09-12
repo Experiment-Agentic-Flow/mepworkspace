@@ -14,17 +14,17 @@ export const listSelected = createAction(
 );
 
 export const checkListExists = createAction(
-  '[Content List Management API] Check List Exists',
+  '[Content List Management] Check List Exists',
   props<{ description: string, categories: string[], parentId: string }>()
 );
 
-export const checkListExistsSuccess = createAction(
-    '[Content List Management API] Check List Exists Success',
+export const checkListExistsComplete = createAction(
+    '[Content List Management] Check List Exists Complete',
     props<{ exists: boolean, description: string, categories: string[], parentId: string }>()
 );
 
 export const checkListExistsFailure = createAction(
-    '[Content List Management API] Check List Exists Failure',
+    '[Content List Management] Check List Exists Failure',
     props<{ description: string, categories: string[], parentId: string }>()
 );
 
