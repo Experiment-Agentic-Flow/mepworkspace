@@ -303,7 +303,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
     this.splitWindowDrawingFacade.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      annotationGroupId: this.selectedAnnotationGroup.multiPageId
+      measurementId: this.selectedAnnotationGroup.multiPageId
         ? this.selectedAnnotationGroup.multiPageId
         : this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,

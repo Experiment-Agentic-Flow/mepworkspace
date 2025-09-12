@@ -100,7 +100,7 @@ export class TakeoffOrchestratorEffects {
           .on<{
             success: boolean;
             estimateLineItemId: string;
-            annotationGroupId: string;
+            measurementId: string;
             itemDescription: string;
           }>('LinkLineItemAnnotationCompleted')
           .pipe(

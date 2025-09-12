@@ -78,7 +78,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('linkLineItemAnnotation$', () => {
     it('should publish broadcastLinkLineItemAnnotation action when linkLineItemAnnotation action has been dispatched', () => {
       const linkItem = {
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',

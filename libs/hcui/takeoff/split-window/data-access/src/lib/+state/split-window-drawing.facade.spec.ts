@@ -178,7 +178,7 @@ describe('WindowDrawingFacade', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
     const linkItem = {
-      annotationGroupId: 'annotationGroupId1',
+      measurementId: 'measurementId1',
       count: 3,
       estimateId: 'estId1',
       estimateLineItemId: 'estimateLineItemId1',

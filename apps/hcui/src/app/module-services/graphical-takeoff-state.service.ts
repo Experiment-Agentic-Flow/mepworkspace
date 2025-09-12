@@ -31,7 +31,7 @@ export class GraphicalTakeoffStateService extends StateService {
   linkSuccessResult$: Observable<{
     success: boolean;
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     itemDescription: string;
   }>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
