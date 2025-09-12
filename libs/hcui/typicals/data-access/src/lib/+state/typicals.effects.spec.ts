@@ -208,7 +208,8 @@ describe('TypicalsEffects', () => {
         }
       });
 
-      const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
+      const typicalHeaderId = '111';
+      const typicalData: TypicalDefinition = <any>{ typicalHeaderId: typicalHeaderId, typicalHeaderName: 'typi' };
       const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
       const annotationGroupIdsToDelete = ['g1', 'g2', 'g3'];
       const estimateId = '123';
@@ -231,7 +232,7 @@ describe('TypicalsEffects', () => {
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(resultData[0]).toEqual(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(['1', '2', '3']));
+      expect(resultData[0]).toEqual(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(['1', '2', '3'], typicalHeaderId));
     });
 
     it('should call editTypical() method and dispatch typicalError action when service result is not Ok on edit and TruEst_DEV_FaultToleranceUpdate FF is false', () => {
@@ -333,12 +334,13 @@ describe('TypicalsEffects', () => {
 
   describe('deleteTypicalLinkedAnnotationSuccess$', () => {
     it('should dispatch editTypicalSuccess when receiving deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
+      const typicalHeaderId = 'typicalHeaderId';
       actions$ = hot('-a-', {
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['1', '2', '3']),
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['1', '2', '3'], typicalHeaderId),
       });
 
       const expected = cold('-b-', {
-        b: TypicalsActions.editTypicalSuccess({ typicalHeaderId: '' }),
+        b: TypicalsActions.editTypicalSuccess({ typicalHeaderId: typicalHeaderId }),
       });
 
       effects = TestBed.inject(TypicalsEffects);
