@@ -12,7 +12,7 @@ export class ConsumeContentListManagementCommandsEffects {
 
   checkListExists$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(ContentListManagementCommands.checkContentListExists),
+      ofType(ContentListManagementCommands.checkListExists),
       map((action) => {
         return ContentListActions.checkListExists({description: action.description, categories: action.categories, parentId: action.parentId});
       })

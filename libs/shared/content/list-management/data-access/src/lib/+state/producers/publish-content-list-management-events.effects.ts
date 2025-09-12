@@ -8,7 +8,7 @@ import * as ContentListActions from '../list/content-list.actions';
 export class PublishContentListManagementEventsEffects {
   constructor(private actions$: Actions) {}
 
-  checkListExistsSuccess$ = createEffect(() =>
+  checkListExistsComplete$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.checkListExistsComplete),
       map((action) => {
