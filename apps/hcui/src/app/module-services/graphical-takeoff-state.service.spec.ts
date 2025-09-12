@@ -244,7 +244,7 @@ describe('GraphicalTakeoffStateService', () => {
     const linkSuccessResult = {
       success: true,
       estimateLineItemId: '',
-      annotationGroupId: 'annotationGroupId',
+      measurementId: 'measurementId1',
       itemDescription: '',
     };
 
@@ -264,7 +264,7 @@ describe('GraphicalTakeoffStateService', () => {
     const linkInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
+      measurementId: 'measurementId1',
       count: 3,
       length: 0,
       itemDescription: 'itemDescription',
