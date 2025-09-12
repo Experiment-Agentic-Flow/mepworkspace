@@ -123,17 +123,26 @@ export class AiDesignationsOrchestratorEffects {
     this.actions$.pipe(
       ofType(ContentListManagementEvents.checkListExistsSuccess),
       filter(action => action.categories[0] == 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId()),
-      switchMap((action) => {
-        if (action.exists) {
-          return [
-            AiDesignationsActions.getAiDesignationsSuccess({ listName: action.description })
-          ];
-        } else {
-          return [
-            AiDesignationsActions.createListAndAddAiDesignations({ listName: action.description })
-          ];
-        }
+      map((action) => {
+        const listName = action.exists ? `${action.description}'_' ${this.getDateTimeString()}` : action.description;
+        return  AiDesignationsActions.getAiDesignationsSuccess({ listName });
       })
     ));
+
+    private getDateTimeString() {
+      const now = new Date();
+
+      const year = now.getFullYear();
+      // getMonth() is 0-indexed (0=January), so we add 1
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      const formattedDateTime = `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
+      return formattedDateTime
+    }
 
 }

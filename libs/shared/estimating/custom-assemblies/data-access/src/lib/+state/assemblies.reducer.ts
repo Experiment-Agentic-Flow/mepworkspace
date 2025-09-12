@@ -161,10 +161,17 @@ const assembliesReducer = createReducer(
       aiSelectedDrawing: action.drawing,
     };
   }),
-  on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+   on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
     return {
       ...state,
       currentAiSchedule: {...action.aiSchedule},
+      showAISchedulesPreviewPanel: true,
+    };
+  }),
+  on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+    return {
+      ...state,
+      currentAiSchedule: {...state.currentAiSchedule, name: action.listName},
       showAISchedulesPreviewPanel: true,
     };
   }),
