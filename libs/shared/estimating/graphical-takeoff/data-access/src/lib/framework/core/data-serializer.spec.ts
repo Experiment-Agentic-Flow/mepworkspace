@@ -288,7 +288,7 @@ describe('DataSerializer', () => {
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {}, ordinal: 0 };
       jest.spyOn(annotation1, 'set');
 
-      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockGroupedAnnotations = [annotation1] as any as FabricAnnotation[];
       const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
         group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
       };
@@ -336,7 +336,7 @@ describe('DataSerializer', () => {
       };
       jest.spyOn(annotation1, 'set');
 
-      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockGroupedAnnotations = [annotation1] as any as FabricAnnotation[];
       const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
         group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
       };
@@ -393,7 +393,7 @@ describe('DataSerializer', () => {
       };
       jest.spyOn(annotation1, 'set');
 
-      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockGroupedAnnotations = [annotation1] as any as FabricAnnotation[];
       const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
         group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
       };
@@ -454,7 +454,7 @@ describe('DataSerializer', () => {
       };
       jest.spyOn(annotation1, 'set');
 
-      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockGroupedAnnotations = [annotation1] as any as FabricAnnotation[];
       const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
         group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
       };
@@ -519,7 +519,7 @@ describe('DataSerializer', () => {
       };
       jest.spyOn(annotation1, 'set');
 
-      const mockGroupedAnnotations = [annotation1] as any[] as FabricAnnotation[];
+      const mockGroupedAnnotations = [annotation1] as any as FabricAnnotation[];
       const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
         group2: [{ id: 'anno2', groupId: 'g2', drawingId: 'd1' }] as FabricObjectWith<'groupId'>[],
       };
@@ -538,6 +538,134 @@ describe('DataSerializer', () => {
         zoomValue: 1.2,
         absolutePanX: 159.36,
         absolutePanY: -256.78,
+      });
+    });
+
+    it('should set the multiDrawingLink properties for all of the annotations group if multiDrawingLink is true and related', () => {
+      annotationQuantityProcessor.getQuantities = jest
+        .fn()
+        .mockReturnValueOnce(<any>{
+          countedCount: 5,
+          countedLength: 10.1,
+          countedSegments: 8,
+        })
+        .mockReturnValueOnce(<any>{
+          countedCount: 10,
+          countedLength: 20,
+          countedSegments: 16,
+        });
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+
+      const annotation1 = {
+        id: '1234',
+        counted: true,
+        groupId: '1234',
+        shadow: true,
+        drawingId: 'draw_1',
+        set() {},
+        ordinal: 0,
+        multiDrawingLink: {
+          allCounts: [
+            {
+              revisionId: 'draw_1',
+              length: 0,
+              count: 0,
+              segment: 0,
+              groupId: '1234',
+            },
+            {
+              revisionId: 'draw_2',
+              length: 0,
+              count: 0,
+              segment: 0,
+              groupId: '5678',
+            },
+          ],
+        },
+      };
+      jest.spyOn(annotation1, 'set');
+
+      const mockGroupedAnnotations = [annotation1] as any as FabricAnnotation[];
+      const mockOtherGroups: Record<string, FabricObjectWith<'groupId'>[]> = {
+        group2: [
+          {
+            id: '5678',
+            counted: true,
+            groupId: '5678',
+            shadow: true,
+            drawingId: 'draw_1',
+            set() {},
+            ordinal: 0,
+            multiDrawingLink: {
+              allCounts: [
+                {
+                  revisionId: 'draw_1',
+                  length: 0,
+                  count: 0,
+                  segment: 0,
+                  groupId: '1234',
+                },
+                {
+                  revisionId: 'draw_2',
+                  length: 0,
+                  count: 0,
+                  segment: 0,
+                  groupId: '5678',
+                },
+              ],
+            },
+          },
+        ] as any as FabricObjectWith<'groupId'>[],
+      };
+      const mockObjectsToSave = [
+        { id: '5678', groupId: '5678' },
+        { id: '1234', groupId: '1234' },
+      ] as FabricObjectWith<'groupId'>[];
+      const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
+
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        mockGroupedAnnotations,
+        mockOtherGroups,
+        mockObjectsToSave,
+        mockOptions
+      );
+
+      const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
+      expect(serialized.multiDrawingLink).toEqual({
+        allCounts: [
+          {
+            revisionId: 'draw_1',
+            length: 10.1,
+            count: 5,
+            segment: 8,
+            groupId: '1234',
+          },
+          {
+            revisionId: 'draw_2',
+            length: 0,
+            count: 0,
+            segment: 0,
+            groupId: '5678',
+          },
+        ],
+      });
+      expect((mockOtherGroups.group2[0] as any).multiDrawingLink ).toEqual({
+        allCounts: [
+          {
+            revisionId: 'draw_1',
+            length: 10.1,
+            count: 5,
+            segment: 8,
+            groupId: '1234',
+          },
+          {
+            revisionId: 'draw_2',
+            length: 0,
+            count: 0,
+            segment: 0,
+            groupId: '5678',
+          },
+        ],
       });
     });
   });
