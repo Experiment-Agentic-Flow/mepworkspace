@@ -438,6 +438,12 @@ describe(EstimateDataAccess.name, () => {
         let estimateItem = new EstimateItem(estimate, 'item1');
         let estimateItem2 = new EstimateItem(estimate, 'item2');
 
+        // Clear any existing items to ensure clean state
+        const existingItems = subject.estimate.estimateItems.getAll();
+        existingItems.forEach(item => {
+            subject.estimate.estimateItems.removeById(item.id);
+        });
+
         const trackableChangeAddRecordSpy = spyOn<any>(subject, 'trackableChangeAddRecord').and.callThrough();
         
         spyOn(subject, 'applyEstimateItemChanges').and.callFake((trackableChanges, _) => {
