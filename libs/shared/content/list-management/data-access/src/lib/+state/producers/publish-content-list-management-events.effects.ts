@@ -10,7 +10,7 @@ export class PublishContentListManagementEventsEffects {
 
   checkListExistsSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListActions.checkListExistsSuccess),
+      ofType(ContentListActions.checkListExistsComplete),
       map((action) => {
         return ContentListManagementEvents.checkListExistsComplete({
           exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId
