@@ -30,9 +30,9 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
@@ -43,6 +43,7 @@ import { AddImageWithoutConnectComponent } from './components/add-image-without-
 import { AddImageComponent } from './components/add-image/add-image.component';
 import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
+import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasWorkflowToolbarComponent } from './components/canvas-workflow-toolbar/canvas-workflow-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
@@ -53,13 +54,13 @@ import { DrawingsListPanelComponent } from './components/drawings-list-panel/dra
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { IsoQuantityPopupComponent } from './components/iso-quantity-popup/iso-quantity-pop.component';
 import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyboard-shortcuts.component';
+import { LinkToEstimatingComponent } from './components/link-to-estimating/link-to-estimating.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { SelectionRectangleButtonsComponent } from './components/selection-rectangle-buttons/selection-rectangle-buttons.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
-import { SelectionRectangleButtonsComponent } from './components/selection-rectangle-buttons/selection-rectangle-buttons.component';
-import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
 
 @NgModule({
   imports: [
@@ -107,6 +108,7 @@ import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/c
     SharedPlatformProjectFilesFeatureModule,
     DrawingScaleSelectComponent,
     DrawingFullNamePipe,
+    LinkToEstimatingComponent,
   ],
   declarations: [
     AddImageComponent,
@@ -128,7 +130,7 @@ import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/c
     ToolbarButtonsComponent,
     IsoQuantityPopupComponent,
     UpperCaseKeyboardShortcutPipe,
-    CanvasLassoToolbarComponent
+    CanvasLassoToolbarComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
@@ -144,7 +146,8 @@ import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/c
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,
     IsoQuantityPopupComponent,
-    CanvasLassoToolbarComponent
+    CanvasLassoToolbarComponent,
+    LinkToEstimatingComponent,
   ],
   providers: [
     {
