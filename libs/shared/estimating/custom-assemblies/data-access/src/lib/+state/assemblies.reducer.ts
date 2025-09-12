@@ -180,6 +180,7 @@ const assembliesReducer = createReducer(
       ...state,
       aiSchedules: [...aiSchedulesFiltered, currentSchedule],
       showAISchedulesPreviewPanel: true,
+      currentSchedule: null,
     };
   }),
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
