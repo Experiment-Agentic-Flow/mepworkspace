@@ -97,3 +97,12 @@
 .hide-product-file-image {
   display: none;
 }
+
+::ng-deep .dx-datagrid-checkbox-size.dx-checkbox-indeterminate .dx-checkbox-icon::before {
+  width: 10px;
+  height: 2.5px;
+  top: 90%;
+  margin-top: -6px;
+  inset-inline-start: 57%;
+  margin-inline-start: -6px;
+}
