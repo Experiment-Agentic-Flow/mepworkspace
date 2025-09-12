@@ -13,7 +13,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, take } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
@@ -78,6 +78,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false } as ContentList);
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
+    assembliesFacade.selectedDesignationInUse$ = of(false);
 
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
       lists$: of([]),
@@ -158,7 +159,7 @@ describe('AssemblyBuilderComponent', () => {
     { assemblyCategory: AssemblyCategory.Assembly, expected: false, assemblyName: 'test', onValidateAssembly: false },
     { assemblyCategory: AssemblyCategory.Assembly, expected: false, assemblyName: '', onValidateAssembly: false },
   ].forEach((testCase) =>
-    it(`should set isAssemblyValid to ${testCase.expected} when onValidateAssembly is triggered and assemblyCategory is not a designation 
+    it(`should set isAssemblyValid to ${testCase.expected} when onValidateAssembly is triggered and assemblyCategory is not a designation
       and assembly name ${testCase.assemblyName.length > 0 ? 'is' : 'is not'} valid`, () => {
       initComponent();
       component.assemblyCategory = testCase.assemblyCategory;
@@ -184,7 +185,7 @@ describe('AssemblyBuilderComponent', () => {
     })
   );
 
-  it(`should set isAssemblyValid to false when onValidateAssembly is triggered and assembly is a designation 
+  it(`should set isAssemblyValid to false when onValidateAssembly is triggered and assembly is a designation
       and assembly assembly type is not set`, () => {
     initComponent();
     component.assemblyCategory = AssemblyCategory.Designation;
@@ -210,6 +211,15 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should set isDesignationInUse', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedDesignationInUse$ = of(true);
+
+      initComponent();
+
+      expect(component.isDesignationInUse).toEqual(true);
+    });
+
     it('selectedCustomerId', () => {
       const customerApi = TestBed.inject(CustomerApi);
       jest.spyOn(customerApi, 'selectedCustomerId').mockImplementation(signal('12345'));
@@ -250,44 +260,8 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.isAssemblyValid).toBeTruthy();
     });
 
-    it('should set hasItems to true and calculate the takeofftype and then set the assembly type to the calculated takeofftype if items array is greater than 0', () => {
-      const expectedSelectedAssembly = {
-        id: '123456',
-        description: 'name',
-      } as Assembly;
-      const assemblyItems = [
-        {
-          id: '1',
-          quantity: 2,
-          source: ItemSourceType.Topaz,
-          sourceId: '23',
-          labor: 1,
-          price: 3,
-          size: '1/2',
-          itemDescription: 'description',
-          calculationBase: CalculationBaseType.Count,
-        } as AssemblyItemUi,
-      ];
-      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
-      assembliesFacade.assemblyItems$ = of(assemblyItems);
-
-      initComponent();
-
-      expect(component.isAssemblyValid).toBeTruthy();
-      expect(component.hasItems).toBeTruthy();
-      expect(component.takeoffType).toEqual(AssemblyType.Count);
-      expect(component.assemblyType).toEqual(AssemblyType.Count);
-    });
-
-    it('should set hasItems to false and takeofftype to the assembly assemblyType if items array is 0', () => {
-      const expectedSelectedAssembly = {
-        id: '123456',
-        description: 'name',
-        assemblyType: AssemblyType.LengthAndCount,
-      } as Assembly;
-      const assemblyItems = [];
-      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
-      assembliesFacade.assemblyItems$ = of(assemblyItems);
+    it('should set hasItems to false if items array is 0', () => {
+      assembliesFacade.assemblyItems$ = of([]);
 
       initComponent();
       component.hasItems = true;
@@ -295,7 +269,6 @@ describe('AssemblyBuilderComponent', () => {
       component.ngOnInit();
 
       expect(component.hasItems).toEqual(false);
-      expect(component.takeoffType).toEqual(AssemblyType.LengthAndCount);
     });
 
     it('should set the items array to an empty array if null', () => {
@@ -468,27 +441,25 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('getTakeoffTypeFromAssemblyItems', () => {
     it('should return undefined if there are not items in the assembly', () => {
-      const assemblyItems = [];
-
       initComponent();
 
-      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+      const result = component.getTakeoffTypeFromAssemblyItems();
 
       expect(result).toBeUndefined();
     });
 
     it('should return undefined if the items array is null', () => {
-      const assemblyItems = null;
+      assembliesFacade.assemblyItems$ = of(null);
 
       initComponent();
 
-      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+      const result = component.getTakeoffTypeFromAssemblyItems();
 
       expect(result).toBeUndefined();
     });
 
     it('should return Count if all the items in the Assembly have a calculationbase type of count', () => {
-      const assemblyItems = [
+      assembliesFacade.assemblyItems$ = of([
         {
           id: '1',
           calculationBase: CalculationBaseType.Count,
@@ -497,17 +468,17 @@ describe('AssemblyBuilderComponent', () => {
           id: '2',
           calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
-      ];
+      ]);
 
       initComponent();
 
-      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+      const result = component.getTakeoffTypeFromAssemblyItems();
 
       expect(result).toEqual(AssemblyType.Count);
     });
 
     it('should return Length if all the items in the Assembly have a calculationbase type of length', () => {
-      const assemblyItems = [
+      assembliesFacade.assemblyItems$ = of([
         {
           id: '1',
           calculationBase: CalculationBaseType.Length,
@@ -516,17 +487,17 @@ describe('AssemblyBuilderComponent', () => {
           id: '2',
           calculationBase: CalculationBaseType.Length,
         } as AssemblyItemUi,
-      ];
+      ]);
 
       initComponent();
 
-      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+      const result = component.getTakeoffTypeFromAssemblyItems();
 
       expect(result).toEqual(AssemblyType.Length);
     });
 
     it('should return LengthAndCount if the items in the Assembly have calculationbase types of both length and count', () => {
-      const assemblyItems = [
+      assembliesFacade.assemblyItems$ = of([
         {
           id: '1',
           calculationBase: CalculationBaseType.Length,
@@ -535,11 +506,11 @@ describe('AssemblyBuilderComponent', () => {
           id: '2',
           calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
-      ];
+      ]);
 
       initComponent();
 
-      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+      const result = component.getTakeoffTypeFromAssemblyItems();
 
       expect(result).toEqual(AssemblyType.LengthAndCount);
     });
@@ -838,7 +809,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it(`should call createAssemblyUsingOrchestration with pending data if isTruEst_Designations is true and is a new assembly`, async () => {
-       const guid = Guid.create()
+      const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_Designations') {
@@ -878,7 +849,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       component.assemblyName = 'Dummy name';
       component.assemblyCategory = AssemblyCategory.Designation;
-      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -895,8 +866,8 @@ describe('AssemblyBuilderComponent', () => {
         assemblyItems: assemblyItems,
         assemblyCategory: AssemblyCategory.Designation,
         assemblyType: AssemblyType.LengthAndCount,
-        transactionId: guid.toString(),       
-      }
+        transactionId: guid.toString(),
+      };
 
       await component.onSaveAssembly();
 
@@ -905,7 +876,6 @@ describe('AssemblyBuilderComponent', () => {
       expect(toastService.error).toBeCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
     });
-
 
     it('should call saveAssembly with pending data', async () => {
       const assembly = { description: 'AssemblyName' } as Assembly;
@@ -1750,6 +1720,156 @@ describe('AssemblyBuilderComponent', () => {
       component.collapseArea();
 
       expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expectedSpliterConfig);
+    });
+  });
+
+  describe('handleTakeOffType', () => {
+    it('should automatically update takeoff type for assembly', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+      component.hasItems = true;
+      component.assemblyItems = [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi];
+      component.takeoffType = AssemblyType.Length;
+      component.assemblyType = AssemblyType.Length;
+
+      component.handleTakeOffType(null);
+
+      expect(component.takeoffType).toBe(AssemblyType.Count);
+      expect(component.assemblyType).toBe(AssemblyType.Count);
+    });
+
+    it('should automatically update takeoff type for empty assembly', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+      component.hasItems = false;
+      component.takeoffType = AssemblyType.Length;
+
+      component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
+
+      expect(component.takeoffType).toBe(AssemblyType.Count);
+    });
+
+    it('should automatically update takeoff type for designation that has not been taken off', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = false;
+      component.hasItems = true;
+      component.assemblyItems = [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi];
+      component.takeoffType = AssemblyType.Length;
+      component.assemblyType = AssemblyType.Length;
+
+      component.handleTakeOffType(null);
+
+      expect(component.takeoffType).toBe(AssemblyType.Count);
+      expect(component.assemblyType).toBe(AssemblyType.Count);
+    });
+
+    it('should automatically update takeoff type for empty designation that has not been taken off', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = false;
+      component.hasItems = false;
+      component.takeoffType = AssemblyType.Length;
+
+      component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
+
+      expect(component.takeoffType).toBe(AssemblyType.Count);
+    });
+
+    it('should display takeoff type changes dialog for designation that has not been taken off', () => {
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: of(true),
+      });
+
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = false;
+      component.hasItems = false;
+      component.takeoffType = AssemblyType.Length;
+
+      component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
+
+      expect(mepDialogService.customDialog).toHaveBeenCalled();
+    });
+
+    it('should not automatically update takeoff type for designation that has been taken off', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = true;
+      component.hasItems = true;
+      component.takeoffType = AssemblyType.Length;
+
+      component.handleTakeOffType(null);
+
+      expect(component.takeoffType).toBe(AssemblyType.Length);
+    });
+
+    [
+      {
+        takeoffType: AssemblyType.Count,
+        assemblyItems: [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi],
+        takeOffTypeValidationError: null,
+      },
+      {
+        takeoffType: AssemblyType.Count,
+        assemblyItems: [],
+        takeOffTypeValidationError: 'takeoffTypeCountValidationMessage',
+      },
+      {
+        takeoffType: AssemblyType.Length,
+        assemblyItems: [{ calculationBase: CalculationBaseType.Length } as AssemblyItemUi],
+        takeOffTypeValidationError: null,
+      },
+      {
+        takeoffType: AssemblyType.Length,
+        assemblyItems: [],
+        takeOffTypeValidationError: 'takeoffTypeLengthValidationMessage',
+      },
+      {
+        takeoffType: AssemblyType.LengthAndCount,
+        assemblyItems: [{ calculationBase: CalculationBaseType.Length } as AssemblyItemUi],
+        takeOffTypeValidationError: null,
+      },
+      {
+        takeoffType: AssemblyType.LengthAndCount,
+        assemblyItems: [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi],
+        takeOffTypeValidationError: null,
+      },
+      {
+        takeoffType: AssemblyType.LengthAndCount,
+        assemblyItems: [],
+        takeOffTypeValidationError: 'takeoffTypeCountLengthValidationMessage',
+      },
+      {
+        takeoffType: null,
+        assemblyItems: [],
+        takeOffTypeValidationError: null,
+      },
+    ].forEach((testCase) => {
+      it(`should set takeOffTypeValidationError to ${testCase.takeOffTypeValidationError} when takeoff type is ${testCase.takeoffType}`, () => {
+        initComponent();
+        component.assemblyCategory = AssemblyCategory.Designation;
+        component.isDesignationInUse = true;
+        component.hasItems = true;
+        component.takeoffType = testCase.takeoffType;
+        component.assemblyItems = testCase.assemblyItems;
+
+        component.handleTakeOffType(null);
+
+        expect(component.takeOffTypeValidationError).toBe(testCase.takeOffTypeValidationError);
+      });
+    });
+
+    it('should automatically update takeoff type for empty designation that has been taken off', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = true;
+      component.hasItems = false;
+      component.takeoffType = AssemblyType.Length;
+
+      component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
+
+      expect(component.takeoffType).toBe(AssemblyType.Count);
     });
   });
 });
