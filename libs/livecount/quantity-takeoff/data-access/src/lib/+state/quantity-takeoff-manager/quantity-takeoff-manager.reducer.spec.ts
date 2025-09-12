@@ -139,11 +139,11 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       };
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.resetProperty({ cellData })
+        quantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData })
       );
 
-      expect(result.resetPropertyCellData).toEqual(cellData);
-      expect(result.isPropertyResetted).toBeUndefined();
+      expect(result.propertyCellDataToReset).toEqual(cellData);
+      expect(result.isPropertyChangesetRemoved).toBeUndefined();
     });
   });
 
@@ -152,9 +152,9 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const restoreStatus = true;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.resetPropertyStatus({ resetStatus: restoreStatus })
+        quantityTakeoffManagerAction.resetPropertyStatus({ isSuccess: restoreStatus })
       );
-      expect(result.isPropertyResetted).toBe(restoreStatus);
+      expect(result.isPropertyChangesetRemoved).toBe(restoreStatus);
     });
   });
 

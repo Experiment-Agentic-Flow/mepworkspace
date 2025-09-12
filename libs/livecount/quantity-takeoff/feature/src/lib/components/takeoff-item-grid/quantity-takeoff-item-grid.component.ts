@@ -207,6 +207,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.endCustomLoading();
         }
       });
+       
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
@@ -357,7 +358,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.quantityTakeoffManagerFacade.getResetPropertyCellData$
+    this.quantityTakeoffManagerFacade.getPropertyCellDataToReset$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((cellData) => !!cellData) // Only proceed if cellData is truthy
@@ -366,10 +367,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.beginCustomLoading();
       });
 
-    this.quantityTakeoffManagerFacade.isPropertyResetted$
+    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((isPropertyResetted) => isPropertyResetted !== undefined)
+        filter((isPropertyChangesetRemoved) => isPropertyChangesetRemoved !== undefined)
       )
       .subscribe(() => {
         setTimeout(() => {

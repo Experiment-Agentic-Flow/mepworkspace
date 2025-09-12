@@ -13,10 +13,11 @@
   >
     <ng-container
       *ngIf="
-        cell.data[cell.column.name]?.hasAnnotation || cell.data[cell.column.name]?.isManuallyEdited;
+        cell.data[cell.column.name]?.hasAnnotation || (cell.data[cell.column.name]?.isManuallyEdited && 
+         cell.data.origin !== 'Manual');
         else unlinkedCellContent
       "
-    >
+    > 
       <div
         [ngClass]="{
           row: cell.data[cell.column.name]?.hasAnnotation,
@@ -64,7 +65,7 @@
               id="undo-button-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
               class="col-auto btn btn-icon-only undo-button"
               aria-label="Undo"
-              (click)="onUndoButtonClick(cell)"
+              (click)="onRestoreButtonClick(cell)"
               #undoButton
             >
               <i class="modus-icons undo-icon" aria-hidden="true">undo</i>
@@ -77,7 +78,7 @@
               hideEvent="dxhoverend"
             >
               <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
-                {{ t('undoProperty') }}
+                 {{ cell.data.parentId ? t('restoreQuantities') : t('recalculateQuantities') }}
               </div>
             </dx-tooltip>
           </div>

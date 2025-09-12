@@ -20,7 +20,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-
+import { PropertyResetRequest } from '../../../../../../model/src/lib/property-reset-request';
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -29,7 +29,7 @@ export class TakeoffItemDataSourceConfig {
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
-  private lastResetCellData: any = null;
+  private cellDataToRestore : PropertyResetRequest = null;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
@@ -59,20 +59,20 @@ export class TakeoffItemDataSourceConfig {
       }
     });
 
-    this.quantityTakeoffManagerFacade.getResetPropertyCellData$
+    this.quantityTakeoffManagerFacade.getPropertyCellDataToReset$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((cellData) => !!cellData) // Only proceed if cellData is truthy
       )
       .subscribe((cellData) => {
-        this.lastResetCellData = cellData;
-        this.handleResetProperty(cellData);
+        this.cellDataToRestore  = cellData;
+        this.removePropertyChangeset(cellData);
       });
 
-    this.quantityTakeoffManagerFacade.isPropertyResetted$.pipe(takeUntil(this.unsubscribe$)).subscribe((isResetted) => {
-      if (isResetted && this.lastResetCellData) {
-        this.updateOPFSAfterReset(this.lastResetCellData);
-        this.lastResetCellData = null; //clear after use
+    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$.pipe(takeUntil(this.unsubscribe$)).subscribe((isResetted) => {
+      if (isResetted && this.cellDataToRestore ) {
+        this.resetCellDataInOPFS(this.cellDataToRestore );
+        this.cellDataToRestore  = null; //clear after use
       } else {
         console.error('Failed to reset the data for field');
         return;
@@ -537,7 +537,7 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Determines if a property is quantitative (numeric) based on its type
-   * @param propertyDetail The property detail object
+   * @param propertyType The property type to check
    * @param propertyName The name of the property
    * @returns True if the property is quantitative, false otherwise
    */
@@ -604,7 +604,7 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
-    let newParentValue: string | null | undefined = await this.getDescriptivePropertyAggregatedValue(parentItem, prop);
+    let newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(parentItem, prop);
     if (newParentValue === undefined) {
       // No change needed if undefined
       return;
@@ -614,7 +614,7 @@ export class TakeoffItemDataSourceConfig {
     parentItem[prop].value = newParentValue ?? '';
   }
 
-  private async getDescriptivePropertyAggregatedValue(
+  private async resolveDescriptiveParentPropertyValueFromChildren(
     parentItem: ConnectFileItem,
     prop: string
   ): Promise<string | null | undefined> {
@@ -711,33 +711,33 @@ export class TakeoffItemDataSourceConfig {
     }
   }
 
-  private handleResetProperty(cellData: any): void {
-    const takeoffEntry = cellData.takeoffData;
+  private removePropertyChangeset(propertyResetRequest: PropertyResetRequest): void {
+    const takeoffEntry = propertyResetRequest.takeoffData;
 
-    const resetChangesetRequest: ChangeSetUpdateRequest = {
+    const removeChangesetRequest: ChangeSetUpdateRequest = {
       id: takeoffEntry.id,
       estimateId: this.selectedEstimateId,
       parentId: takeoffEntry.parentId ?? null,
       changeset: {
-        fieldName: cellData.fieldName,
+        fieldName: propertyResetRequest.fieldName,
         value: null,
       },
     };
 
     // Dispatch the action to reset the quantity
-    this.quantityTakeoffManagerFacade.updateResetChangeset(resetChangesetRequest);
+    this.quantityTakeoffManagerFacade.removePropertyChangeset(removeChangesetRequest);
   }
 
-  private async updateOPFSAfterReset(cellData: any): Promise<void> {
-    const fieldName = cellData.fieldName;
-    const takeoffEntry = { ...cellData.takeoffData };
+  private async resetCellDataInOPFS(propertyCellDataToReset: PropertyResetRequest): Promise<void> {
+    const fieldName = propertyCellDataToReset.fieldName;
+    const takeoffEntry = { ...propertyCellDataToReset.takeoffData };
     // for now only handled for parent items
     if (!takeoffEntry.parentId) {
-      takeoffEntry[fieldName] = await this.resetPropertyValueForTakeoff(takeoffEntry, fieldName);
+      takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
       const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(
         takeoffEntry,
         fieldName,
-        !!takeoffEntry.parentId // isElementUpdate is true if parentId exists
+        false// isElementUpdate is true if parentId exists
       );
       if (!resetSuccess) {
         // Handle update failure (e.g., show error message)
@@ -748,16 +748,15 @@ export class TakeoffItemDataSourceConfig {
     return;
   }
 
-  private async resetPropertyValueForTakeoff(takeoffEntry, fieldName) {
+  private async resetTakeoffPropertyValue(takeoffEntry, fieldName) {
     const propertyDetail: PropertyDetail = { ...takeoffEntry[fieldName] };
     const isQuantitative = this.isQuantitativeProperty(propertyDetail.propertyType, fieldName);
 
     if (isQuantitative) {
-      const originalValue = propertyDetail.originalValue;
       // Update the property detail object with the specified structure
-      propertyDetail.value = originalValue; // Reset to the original calculated value
+      propertyDetail.value = propertyDetail.originalValue; // Reset to the original calculated value
     } else {
-      let newParentValue: string | null | undefined = await this.getDescriptivePropertyAggregatedValue(
+      const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
         takeoffEntry,
         fieldName
       );

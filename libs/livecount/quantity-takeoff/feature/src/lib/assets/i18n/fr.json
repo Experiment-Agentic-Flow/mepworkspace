@@ -72,7 +72,8 @@
     "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
   },
   "linkedAnnotation": "Cette valeur est liée à une annotation et ne peut être modifiée que sur le dessin.",
-  "undoProperty": "Annuler la modification manuelle",
+  "restoreQuantities": "Restaurer les quantités basées sur le modèle",
+  "recalculateQuantities": "Annuler la modification manuelle",
   "manualOverwrittenValue": "La valeur a été écrasée manuellement",
   "views": {
     "defaultView": "Par défaut",
