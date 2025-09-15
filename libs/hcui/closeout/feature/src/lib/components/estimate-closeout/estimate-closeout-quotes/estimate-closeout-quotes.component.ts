@@ -1,7 +1,7 @@
-import { Component, effect, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, computed, effect, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { MepGridApi, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
-import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCreateToolbarItem, getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -13,6 +13,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { ContactsPanelComponent } from 'libs/shared/platform/mep-contacts/feature/src/lib/contacts-panel/contacts-panel.component';
+import { createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -25,6 +26,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('quotesContactsPanel') contactsPanel: ContactsPanelComponent;
   gridOptions: MEPGridOptions;
+
+  private readonly selectedQuoteId = signal(null);
+  private mepGridApi: MepGridApi;
 
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
@@ -70,6 +74,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.initContactsPanel();
   }
 
+  onGridApiReady(gridApi) {
+    this.mepGridApi = gridApi;
+  }
+
   private configureGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
@@ -83,10 +91,20 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
     this.gridOptions.summary = this.setupSummaryTotals();
     this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultDeleteToolbarItem,
+      getDeleteToolbarItem({
         id: 'deleteQuote',
-      },
+        isDisabled: computed(() => {
+          return !this.selectedQuoteId() && !this.mepGridApi.isNewRowActive();
+        }),
+        tooltip: computed(() => {
+          if (!this.selectedQuoteId() && !this.mepGridApi.isNewRowActive()) {
+            return this.translocoService.translate('closeoutFeature.quotesGrid.deleteQuoteDisabled');
+          } else {
+            return this.translocoService.translate('closeoutFeature.quotesGrid.deleteQuote');
+          }
+        }),
+        itemClicked: () => this.onDeleteQuoteClicked(),
+      }),
       {
         ...defaultCreateToolbarItem,
         id: 'createQuote',
@@ -101,6 +119,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       message: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`, {
       }),
       showOnlyOnInitialLoad: false,
+    };
+
+    this.gridOptions.onSelectionChanged = (e) => {
+      this.selectedQuoteId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
     };
 
     this.gridOptions.onInitNewRow = (e) => {
@@ -119,6 +141,18 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         total: null
       } as CloseoutQuote;
     };
+
+    this.gridOptions.selection = createSelectionOptions({
+      showRowSelector: true,
+    });
+  }
+
+  private onDeleteQuoteClicked() {
+    if (this.mepGridApi.isNewRowActive()) {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    } else {
+      this.mepGrid.dxGrid.instance.deleteRow(this.mepGrid.dxGrid.instance.getRowIndexByKey(this.selectedQuoteId()));
+    }
   }
 
   private initContactsPanel(): void {
@@ -187,6 +221,13 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
           netCost: updatedQuoteValues.netCost,
           total: updatedQuoteValues.quoteTotal
         }
+      }]);
+    });
+
+    this.closeoutQuotesFacade.quoteDeletedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as DataSource).store().push([{ 
+        type: 'remove', 
+        key: updatedQuoteValues.quoteId, 
       }]);
     });
   }
