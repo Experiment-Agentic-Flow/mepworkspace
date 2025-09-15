@@ -392,12 +392,12 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations] Delete Annotation Groups By Item ids from typical',
-  (payload: string[]) => ({ payload })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
   '[Annotations] Delete Annotation Groups By Item ids from typical Success',
-  (payload: string[]) => ({ payload })
+  (payload: string[], typicalHeaderId: string) => ({ payload, typicalHeaderId })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(

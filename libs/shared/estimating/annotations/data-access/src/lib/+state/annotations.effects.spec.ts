@@ -24,7 +24,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take, toArray } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
@@ -759,6 +759,35 @@ describe('AnnotationsEffects', () => {
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
+    it('should show successfullyLinkedAnnotation toaster if action type is linkGroup and saveAnnotationGroups was successfully', async () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'test-id',
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            order: 1,
+            annotations: [{ id: 'test-annotation' } as Annotation] as Annotation[],
+          } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.linkGroup,
+        },
+      ];
+
+      actions$ = of(AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects));
+      annotationsService = TestBed.inject(AnnotationsService);
+      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      await firstValueFrom(annotationsEffects.saveNonPendingAnnotationGroups$);
+
+      expect(toastService.success).toHaveBeenCalledWith(
+        'sharedAnnotationsDataAccess.successfullyLinkedAnnotation',
+        'success'
+      );
+    });
+
     it('should handle errors when saveAnnotationGroups fails', fakeAsync(() => {
       const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
@@ -860,6 +889,35 @@ describe('AnnotationsEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
     });
+
+    it('should show failedToLinkAnnotation toaster if action type is linkGroup and saveAnnotationGroups failed', fakeAsync(() => {
+      const actionsSubject = new Subject<any>();
+      actions$ = actionsSubject.asObservable();
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'test-id',
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            order: 1,
+            annotations: [{ id: 'test-annotation' } as Annotation] as Annotation[],
+          } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.linkGroup,
+        },
+      ];
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(throwError(() => 'save error'));
+
+      TestBed.inject(AnnotationsEffects).saveNonPendingAnnotationGroups$.subscribe();
+      actionsSubject.next(AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects));
+
+      tick(8000);
+
+      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToLinkAnnotation', 'error');
+    }));
 
     it('should use hot marble testing to verify multiple actions are emitted', () => {
       const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
@@ -2072,24 +2130,6 @@ describe('AnnotationsEffects', () => {
       );
     });
 
-    it('should dispatch annotationsError and show toast on failure', async () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.annotationGroups$ = of([
-        {
-          id: 'group-id',
-          annotations: [{}],
-        },
-      ] as AnnotationGroup[]);
-      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(throwError(() => 'save error'));
-
-      actions$ = of(AnnotationsActions.linkAnnotationGroup({ groupId: 'group-id', takeoffId: 'payload-takeoff-id' }));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.linkAnnotationGroup$);
-      expect(result.type).toEqual(AnnotationsActions.annotationsError.type);
-      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToLinkAnnotation', 'error');
-    });
-
     it('should update takeoffId on a found group and its annotations', async () => {
       const existingGroup = {
         id: 'payload-group-id',
@@ -2108,17 +2148,17 @@ describe('AnnotationsEffects', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.annotationGroups$ = of([existingGroup]);
 
-      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
-
       actions$ = of(
         AnnotationsActions.linkAnnotationGroup({ groupId: 'payload-group-id', takeoffId: 'payload-takeoff-id' })
       );
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       const result = await firstValueFrom(annotationsEffects.linkAnnotationGroup$);
-      expect((result as any).payload).toEqual([
-        {
-          annotationGroup: {
+      expect(result.type).toEqual(AnnotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling.type);
+      expect((result as any).data).toEqual({
+        actionType: ActionType.linkGroup,
+        groupsToSave: [
+          {
             id: 'payload-group-id',
             estimateLineItemId: 'payload-takeoff-id',
             annotations: [
@@ -2126,14 +2166,10 @@ describe('AnnotationsEffects', () => {
               { id: 'id1', takeoffId: 'payload-takeoff-id' },
             ],
           },
-          crudOperation: CrudOperation.save,
-          actionType: null,
-        },
-      ]);
-      expect(toastService.success).toHaveBeenCalledWith(
-        'sharedAnnotationsDataAccess.successfullyLinkedAnnotation',
-        'success'
-      );
+        ],
+        groupIdsToDelete: [],
+        takeoffIdsToDelete: [],
+      });
 
       // it should not modify existing reference because that would be mutating state
       expect(existingGroup.estimateLineItemId).toBeFalsy();
@@ -2367,7 +2403,9 @@ describe('AnnotationsEffects', () => {
   });
   describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
     it('should call deleteAnnotationGroupsByItemIds and dispatch both success action and event when service call succeeds', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
+      const lineItemId = 'lineItemId';
+      const typicalHeaderId = 'typicalHeaderId';
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
@@ -2379,14 +2417,16 @@ describe('AnnotationsEffects', () => {
         annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray())
       );
       expect(results).toEqual([
-        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
-        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
+        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
+        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
       ]);
       expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
     });
 
     it('should call deleteAnnotationGroupsByItemIds and dispatch both error action and event when service call fails', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
+      const lineItemId = 'lineItemId';
+      const typicalHeaderId = 'typicalHeaderId';
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
@@ -2401,7 +2441,7 @@ describe('AnnotationsEffects', () => {
         AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
         AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
       ]);
-      expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
+      expect(serviceSpy).toHaveBeenCalledWith([lineItemId]);
     });
   });
 

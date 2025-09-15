@@ -188,18 +188,6 @@
 
   <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
-  <mep-snackbar
-    *ngIf="snackbarService.drawNewAnnotationAndCommitConfig"
-    [config]="snackbarService.drawNewAnnotationAndCommitConfig"
-    (snackbarCancel)="cancelRun()"
-  ></mep-snackbar>
-
-  <mep-snackbar
-    *ngIf="snackbarService.linkToEstimatingConfig"
-    [config]="snackbarService.linkToEstimatingConfig"
-    (snackbarCancel)="cancelRun()"
-  ></mep-snackbar>
-
   <dx-popup
     *ngIf="isCreateStylePopupVisible$ | async"
     [width]="450"

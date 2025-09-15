@@ -186,4 +186,6 @@ export abstract class AnnotationsApi {
 
   abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
   abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
+
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
 }

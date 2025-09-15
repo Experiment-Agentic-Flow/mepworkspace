@@ -115,11 +115,6 @@ export class CanvasContextMenuComponent {
     });
 
     this.addItemsSection(() => {
-      this.addItem_linkToEstimating(contextInfo);
-      this.addItem_cancelLinkToEstimating(contextInfo);
-    });
-
-    this.addItemsSection(() => {
       this.addItem_commitRun(contextInfo);
       this.addItem_multiPageRun(contextInfo);
       this.addItem_toggleAdderOrElevation(contextInfo);
@@ -247,34 +242,6 @@ export class CanvasContextMenuComponent {
         text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.deleteAnnotation'),
         callback: () => {
           this.annotationDeleteProcessor.deleteActiveObjects();
-        },
-      });
-    }
-  }
-
-  private addItem_linkToEstimating(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canLinkToEstimating(contextInfo)) {
-      this.items.push({
-        id: 'contextLinkToEstimating',
-        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.linkToEstimating'),
-        callback: () => {
-          this.canvasManager.clearSelection();
-          this.stateService.linkAnnotationGroup(
-            contextInfo.selectedObject.groupId,
-            this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId
-          );
-        },
-      });
-    }
-  }
-
-  private addItem_cancelLinkToEstimating(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canCancelLinkToEstimating(contextInfo)) {
-      this.items.push({
-        id: 'cancelLinkToEstimating',
-        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.cancel'),
-        callback: () => {
-          this.canvasManager.cancelLinkToEstimatingStep();
         },
       });
     }

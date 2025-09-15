@@ -28,6 +28,7 @@ export enum ActionType {
   setOrder = 'setOrder',
   deleteWorkspace = 'deleteWorkspace',
   createGroup = 'createGroup',
+  linkGroup = 'linkGroup',
   paste = 'paste',
   lock = 'lock',
   unlock = 'unlock',
