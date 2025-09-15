@@ -40,6 +40,8 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
 
+  readonly selectedAnnotationGroups = this.annotationsFacade.selectedAnnotationGroups;
+
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
   readonly isAnnotationGroupsUpdated$ = this.annotationsFacade.isAnnotationGroupsUpdated$;
@@ -128,5 +130,9 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void {
     this.annotationsFacade.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
+  }
+
+  linkAnnotationGroup(groupId: string, takeoffId: string): void {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
   }
 }
