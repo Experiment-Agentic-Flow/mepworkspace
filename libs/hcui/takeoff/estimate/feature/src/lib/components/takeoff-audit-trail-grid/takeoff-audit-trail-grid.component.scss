@@ -45,3 +45,9 @@
   border-left: 0px;
   border-right: 0px;
 }
+
+::ng-deep .delete-items-dialog {
+  #modalSubmit {
+    background-color: $col_red;
+  }
+}
