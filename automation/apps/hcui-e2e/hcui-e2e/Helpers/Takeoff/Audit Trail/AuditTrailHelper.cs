@@ -5,8 +5,6 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
-using OpenQA.Selenium;
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
