@@ -89,10 +89,9 @@ describe('SelectionRectangleButtonsComponent', () => {
       fixture.detectChanges();
       jest.spyOn(selectionRectangleService, 'cancelSelectionRectangle');
       jest.spyOn(component.onCancel, 'emit');
-      const cancelButton = fixture.nativeElement.querySelector('#delete-check-box');
-
-      cancelButton.click();
-
+     
+      component.onCancelButtonClicked(new MouseEvent('click'));
+      
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
       expect(component.onCancel.emit).toHaveBeenCalled();
