@@ -1,30 +1,27 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { LinkTakeoffComponent } from './link-takeoff.component';
+import { LinkToEstimatingComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 describe('LinkTakeoffComponent', () => {
   let component: LinkTakeoffComponent;
   let fixture: ComponentFixture<LinkTakeoffComponent>;
 
-  let canvasManager: CanvasManager;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let userSettingsApi: UserSettingsApi;
 
   beforeEach(async () => {
-    canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
-
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffInProgress() {
         return signal(undefined);
       },
       startTakeoff: jest.fn().mockName('startTakeoff'),
+      cancelRun: jest.fn().mockName('cancelRun'),
     });
 
     userSettingsApi = MockService(UserSettingsApi, {
@@ -44,9 +41,8 @@ describe('LinkTakeoffComponent', () => {
           },
         }),
       ],
-      declarations: [LinkTakeoffComponent],
+      declarations: [LinkTakeoffComponent, MockComponent(SnackbarComponent), MockComponent(LinkToEstimatingComponent)],
       providers: [
-        { provide: CanvasManager, useValue: canvasManager },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
@@ -65,27 +61,59 @@ describe('LinkTakeoffComponent', () => {
     return component;
   }
 
-  it('takeoffInProgress should be graphicalTakeoffApi.takeoffInProgress', () => {
-    const takeoffInProgress = {
-      isLinkToEstimatingStep: false,
-      takeoffId: 'test-takeoffId',
-    } as TakeoffInProgress;
-    jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
-    expect(createComponent().takeoffInProgress()).toBe(sharedGraphicalTakeoffApi.takeoffInProgress());
+  describe('takeoffInProgress', () => {
+    it('should be graphicalTakeoffApi.takeoffInProgress', () => {
+      const takeoffInProgress = {
+        isLinkToEstimatingStep: false,
+        takeoffId: 'test-takeoffId',
+      } as TakeoffInProgress;
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
+      expect(createComponent().takeoffInProgress()).toBe(sharedGraphicalTakeoffApi.takeoffInProgress());
+    });
+  });
+
+  describe('snackbarConfig', () => {
+    [false, true].forEach((isLinkToEstimatingStep) => {
+      it('should set the snackbar config if takeoff in progress', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(
+          signal({
+            isLinkToEstimatingStep,
+            takeoffId: 'test-takeoffId',
+          } as TakeoffInProgress)
+        );
+
+        expect(createComponent().snackbarConfig()).toEqual({
+          id: 'takeoffInProgressSnackbar',
+          content: isLinkToEstimatingStep
+            ? 'sharedAnnotations.linkTakeoff.linkToEstimatingToast'
+            : 'sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit',
+          type: 'snack-info' as const,
+          cancelBtnText: 'sharedAnnotations.linkTakeoff.cancel',
+        });
+      });
+    });
+
+    it('should NOT set the snackbar config if takeoff in NOT progress', () => {
+      jest
+        .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress')
+        .mockImplementation(signal(undefined as TakeoffInProgress));
+
+      expect(createComponent().snackbarConfig()).toEqual(undefined);
+    });
   });
 
   describe('isLinkedToEstimatingStep', () => {
     it('should be undefined if userSettings is undefined', () => {
       jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(undefined));
-      expect(createComponent().isLinkedToEstimatingStep()).toBeUndefined();
+      expect(createComponent().isLinkedToEstimatingStepSetting()).toBeUndefined();
     });
     it('should be undefined if userSettings does not have isLinkToEstimatingStep key', () => {
       jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal({ someOtherKey: true }));
-      expect(createComponent().isLinkedToEstimatingStep()).toBeUndefined();
+      expect(createComponent().isLinkedToEstimatingStepSetting()).toBeUndefined();
     });
     it('should be the value of isLinkToEstimatingStep in userSettings', () => {
       jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal({ isLinkToEstimatingStep: true }));
-      expect(createComponent().isLinkedToEstimatingStep()).toBeTrue();
+      expect(createComponent().isLinkedToEstimatingStepSetting()).toBeTrue();
     });
   });
 
@@ -93,7 +121,7 @@ describe('LinkTakeoffComponent', () => {
     describe('takeoffInProgress effect', () => {
       it('should do nothing if takeoffInProgress is undefined', () => {
         createComponent();
-        expect(canvasManager.cancelRun).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
 
@@ -106,7 +134,7 @@ describe('LinkTakeoffComponent', () => {
         jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
         createComponent();
-        expect(canvasManager.cancelRun).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
 
@@ -122,9 +150,9 @@ describe('LinkTakeoffComponent', () => {
 
         createComponent();
 
-        expect(component.isLinkedToEstimatingStep()).toBeTrue();
+        expect(component.isLinkedToEstimatingStepSetting()).toBeTrue();
         expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('isLinkToEstimatingStep', true);
-        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
         expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
           ...takeoffInProgress,
           isLinkToEstimatingStep: true,
@@ -144,13 +172,21 @@ describe('LinkTakeoffComponent', () => {
 
         createComponent().setIsLinkToEstimatingStep(value);
 
-        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
         expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('isLinkToEstimatingStep', value);
         expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
           ...takeoffInProgress,
           isLinkToEstimatingStep: value,
         });
       });
+    });
+  });
+
+  describe('cancelRun()', () => {
+    it('should cancel run with false', () => {
+      createComponent().cancelRun();
+
+      expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(false);
     });
   });
 });
