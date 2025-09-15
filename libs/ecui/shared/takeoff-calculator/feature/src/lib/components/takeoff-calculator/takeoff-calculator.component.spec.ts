@@ -399,22 +399,41 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
-  it('should noCalculatorFormulaLoaded', () => {
-    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
-    expect(component.noCalculatorFormulaLoaded).toBe(false);
+  describe('noCalculatorFormulaLoaded', () => {
 
-    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-    component.formula = undefined;
-    component.takeoffCalculatorEstimateItem = undefined;
-    expect(component.noCalculatorFormulaLoaded).toBe(true);
-    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
-    expect(component.noCalculatorFormulaLoaded).toBe(false);
+    it('should disable noCalculatorFormulaLoaded when loading', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
+      expect(component.noCalculatorFormulaLoaded).toBe(false);
+    });
 
-    const group = new EstimateItemGroupRow("1", "2");
-    component.takeoffCalculatorEstimateItem = group;
-    expect(component.noCalculatorFormulaLoaded).toBe(false);
-    group.groupType = ViewRecGroupType.CombinedTotal;
-    expect(component.noCalculatorFormulaLoaded).toBe(true);
+    it('should enable noCalculatorFormulaLoaded when not loading and no formula and no estimateIItem', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.formula = undefined;
+      component.takeoffCalculatorEstimateItem = undefined;
+      expect(component.noCalculatorFormulaLoaded).toBe(true);
+    });
+
+    it('should disable noCalculatorFormulaLoaded when not loading but there is a formula', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.formula = { id: '1' } as Formula;
+      component.takeoffCalculatorEstimateItem = undefined;
+      expect(component.noCalculatorFormulaLoaded).toBe(false);
+    });
+
+    it('should disable noCalculatorFormulaLoaded when not loading but there is a normal estimateIItem', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.formula = undefined;
+      component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+      expect(component.noCalculatorFormulaLoaded).toBe(false);
+    });
+
+    it('should enable noCalculatorFormulaLoaded when we have a Combine Total Item', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      const group = new EstimateItemGroupRow("1", "2");
+      group.groupType = ViewRecGroupType.CombinedTotal;
+      component.takeoffCalculatorEstimateItem = group;
+      expect(component.noCalculatorFormulaLoaded).toBe(true);
+    });
   });
  
   it('should disableFormulaSelect', () => {
