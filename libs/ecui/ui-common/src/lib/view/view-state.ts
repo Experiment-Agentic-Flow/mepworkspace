@@ -340,7 +340,6 @@ export class ViewState {
 
     set viewRecManager(value: ViewRecManager) {
         this._viewRecManager = value;
-        this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
         this._viewTable.orderFieldName = this._viewRecManager.orderFieldName;
         this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
         this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
@@ -703,7 +702,7 @@ export class ViewState {
       --this._batchForRefresh.count;
       if (this._batchForRefresh.count === 0) {
           this.refreshGrid(this._batchForRefresh.reason, () => this.gridSelectedItemChangedHandler());
-          this._viewTable.totalizeTable(this.sorts);
+          this._viewTable.totalizeTable(this.sorts, this.viewRecManager.totalingFieldNames);
           if (this._batchForRefresh.selectedId) {
               if (this._batchForRefresh.selectedFieldName == undefined)
                 this.setSelectionByRow(this._batchForRefresh.selectedId);
@@ -768,6 +767,7 @@ export class ViewState {
                     this._viewTable.createSortedAndGroupedRows(this.sorts,
                         this.nonViewInfoConditions,
                         this.conditions,
+                        this.viewRecManager.totalingFieldNames,
                         this.combineLikeItemsInfo,
                         this.grandTotalRowInfo);
 
@@ -795,6 +795,7 @@ export class ViewState {
                 this._viewTable.createSortedAndGroupedRows(this.sorts,
                     this.nonViewInfoConditions,
                     this.conditions,
+                    this.viewRecManager.totalingFieldNames,
                     this.combineLikeItemsInfo,                    
                     this.grandTotalRowInfo);
 
@@ -827,21 +828,20 @@ export class ViewState {
 
     public refreshGridAfterAddOrRemove(sychronous = false) {
         if ( ! this.batchGridOpActive())
-            this._viewTable.totalizeTable(this.sorts);
+            this._viewTable.totalizeTable(this.sorts, this.viewRecManager.totalingFieldNames);
 
         // Refresh grid to add dummies if needed
         this.refreshGrid(sychronous ? ViewTableRowsChangedReason.synchronous : ViewTableRowsChangedReason.rows, () => this.gridSelectedItemChangedHandler());
     }
 
-    public totalizeTable(totalingFieldNames?: string[]) {
+    public totalizeTable(totalingFieldNames: string[]) {
         this._viewTable.totalizeTable(this.sorts, totalingFieldNames);
     }
 
-    public totalizeViewRecs(viewRecOut: ViewGroupRec, viewRecs: ViewRec[], totalingFieldNames?: string[], groupRowFactory?: GroupRowFactory, groupRowFactoryParams?: any) {
-        this._viewTable.totalizeViewRecs(viewRecOut, viewRecs, totalingFieldNames, groupRowFactory, groupRowFactoryParams);
+    public totalizeViewRecs(viewRecOut: ViewGroupRec, viewRecs: ViewRec[], totalingFieldNames: string[]) {
+        this._viewTable.totalizeViewRecs(viewRecOut, viewRecs, totalingFieldNames);
     }
     
-
     /* TODO: Uncomment if needed
     private dumpRowStatsToConsole(rows: ViewRow[]) {
         return;
@@ -1160,12 +1160,13 @@ export class ViewState {
 
         if (updateTotals) {
             setTimeout(() => {
-                this._viewTable.totalizeTable(this.sorts);
+                this._viewTable.totalizeTable(this.sorts, this.viewRecManager.totalingFieldNames);
             });
 
             if (this._viewTable.viewRecTotals) {
+                // the Footer row of the spreadsheet shows the totals of the current set of viewRecs being displayed
                 setTimeout(() => {
-                    this._viewTable.totalizeViewRecs(this._viewTable.viewRecTotals);
+                    this._viewTable.totalizeViewRecs(this._viewTable.viewRecTotals, this._viewTable.getViewRecs(), this.viewRecManager.totalingFieldNames);
                 });
             }
         }
