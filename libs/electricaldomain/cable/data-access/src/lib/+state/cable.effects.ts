@@ -165,11 +165,13 @@ this.actions$.pipe(
 getCalculatedCd$ = createEffect(() =>
   this.actions$.pipe(
     ofType(CableActions.getCalculatedCd),
-    withLatestFrom(this.cableFacade$.fetchedCable$),
-    withLatestFrom(this.cableFacade$.regulation$),
-    withLatestFrom(this.cableFacade$.fetchedProjectId$),
-    withLatestFrom(this.cableFacade$.fetchedCableId$),
-    switchMap(([[[[action, cable], reg], projectId], cableId]) => {
+    withLatestFrom(
+      this.cableFacade$.fetchedCable$,
+      this.cableFacade$.regulation$,
+      this.cableFacade$.fetchedProjectId$,
+      this.cableFacade$.fetchedCableId$,
+    ),
+    switchMap(([,cable, reg, projectId, cableId]) => {
 
       let cdCalculationRequest: CdCalculationRequest = {
         depthOfLay: cable?.inGroundProperties?.depthOfLay!,
