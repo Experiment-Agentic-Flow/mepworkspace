@@ -5,6 +5,8 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using OpenQA.Selenium;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -220,9 +222,53 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditWbsFromAuditTrail(string newWbs)
     {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailPage.SelectWbs(newWbs);
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      const int maxRetries = 2;
+      int retryCount = 0;
+
+      while (retryCount < maxRetries)
+      {
+        try
+        {
+          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+          _auditTrailPage.SelectWbs(newWbs);
+          _waitHelper.PowerNap("medium");
+          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+          _waitHelper.PowerNap("small");
+          break;
+        }
+        catch (StaleElementReferenceException ex)
+        {
+          retryCount++;
+
+          if (retryCount >= maxRetries)
+          {
+            Console.WriteLine($"StaleElementReferenceException after {maxRetries} attempts: {ex.Message}");
+            throw;
+          }
+          _waitHelper.PowerNap("medium");
+        }
+      }
+      EnsureGridStability();
+    }
+
+    private void EnsureGridStability()
+    {
+      try
+      {
+        _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      }
+      catch (Exception)
+      {
+        _waitHelper.PowerNap("medium");
+        try
+        {
+          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+        }
+        catch
+        {
+          _waitHelper.PowerNap("large");
+        }
+      }
     }
 
     public void NavigateToAuditTrailAndWait()
