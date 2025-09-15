@@ -35,6 +35,8 @@
     "addTakeoffButtonText": "Add Takeoff",
     "cancel": "Cancel",
     "commit": "Commit",
+    "addTakeoffEntrySuccessMessage": "Successfully created",
+    "addTakeoffEntryFailureMessage": "Failed to create",
     "addTakeoffPanel": {
       "panelHeader": "New Takeoff Item",
       "itemDescription": "Item Description",

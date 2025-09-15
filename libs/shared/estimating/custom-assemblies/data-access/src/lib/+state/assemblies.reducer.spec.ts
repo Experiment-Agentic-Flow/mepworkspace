@@ -37,7 +37,7 @@ describe('Assemblies Reducer', () => {
       showAISchedulesPreviewPanel: false,
       aiSchedules: [],
       aiSelectedDrawing: null,
-      selectedDesignationUsageCount: undefined,
+      selectedDesignationInUse: undefined,
     };
   });
 
@@ -169,6 +169,22 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('createAiDesignationsCancelled', () => {
+    it('should remove the schedule with the passed drawing id', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const action = AiDesignationsActions.createAiDesignationsCancelled({ drawingId: 'drawing-456' });
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(1);
+      expect(result.aiSchedules).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+  });
+
   describe('getAiDesignationsSuccess', () => {
     it('should add aiSchedules and set showAISchedulesPreviewPanel to true', () => {
       initialState.aiSchedules = [<any>{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }];
@@ -281,25 +297,6 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         assemblyOrchestrationRequest: undefined,
-      });
-    });
-  });
-
-  describe('startGetAiDesignations', () => {
-    it('should set the aiDesignationsOrchestrationRequest', () => {
-      initialState.aiDesignationsOrchestrationRequest = null;
-      const aiDesignationsRequest = {
-        drawingSnapshotUrl: 'testurl',
-        correlationId: '',
-        drawingId: 'Test 1234',
-        estimateId: '1098765',
-      };
-
-      const newState = reducer(initialState, AiDesignationsActions.startGetAiDesignations({ aiDesignationsRequest }));
-
-      expect(newState).toEqual({
-        ...initialState,
-        aiDesignationsOrchestrationRequest: aiDesignationsRequest,
       });
     });
   });
@@ -624,14 +621,14 @@ describe('Assemblies Reducer', () => {
         modified: new Date('01.02.2024'),
       } as Assembly;
       initialState.selectedAssembly = {} as Assembly;
-      initialState.selectedDesignationUsageCount = 1;
+      initialState.selectedDesignationInUse = false;
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
         assembly: selectedAssembly,
       });
 
       const newState = reducer(state, selectAssemblyAction);
-      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly, selectedDesignationUsageCount: 1 });
+      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly, selectedDesignationInUse: false });
     });
   });
 
@@ -1365,14 +1362,14 @@ describe('Assemblies Reducer', () => {
       });
     });
 
-    describe('getDesignationUsageCountSuccess', () => {
-      it('should set selected designation usage count', () => {
-        const state = Object.freeze({ ...initialState, selectedDesignationUsageCount: 0 });
+    describe('isDesignationInUseSuccess', () => {
+      it('should set selected designation in use', () => {
+        const state = Object.freeze({ ...initialState, selectedDesignationInUse: false });
 
-        const newState = reducer(state, AssembliesActions.getDesignationUsageCountSuccess({ usageCount: 5 }));
+        const newState = reducer(state, AssembliesActions.isDesignationInUseSuccess({ inUse: true }));
         expect(newState).toEqual({
           ...state,
-          selectedDesignationUsageCount: 5,
+          selectedDesignationInUse: true,
         });
       });
     });

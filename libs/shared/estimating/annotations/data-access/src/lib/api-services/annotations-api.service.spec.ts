@@ -29,6 +29,9 @@ describe('AnnotationsApiService', () => {
       get selectedAnnotationGroups$() {
         return of([]);
       },
+      get selectedAnnotationGroups() {
+        return signal([]);
+      },
     });
 
     actions$ = new Subject();
@@ -327,6 +330,19 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('selectedAnnotationGroups', () => {
+    it('should return selectedAnnotationGroups from annotationsFacade', () => {
+      jest
+        .spyOn(annotationsFacade, 'selectedAnnotationGroups')
+        .mockImplementation(signal([{ id: '123' } as AnnotationGroup]));
+
+      const api = TestBed.inject(AnnotationsApiService);
+
+      expect(api.selectedAnnotationGroups()).toBeDefined();
+      expect(api.selectedAnnotationGroups()).toEqual([{ id: '123' }]);
+    });
+  });
+
   describe('clearSelectedAnnotations', () => {
     it('should clear the selected annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -446,6 +462,16 @@ describe('AnnotationsApiService', () => {
       annotationsApi.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
 
       expect(discardPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
+    });
+  });
+
+  describe('linkAnnotationGroup', () => {
+    it('should link the annotation group based on group id and takeoff id', () => {
+      jest.spyOn(annotationsFacade, 'linkAnnotationGroup').mockImplementation();
+
+      TestBed.inject(AnnotationsApiService).linkAnnotationGroup('annotation-group-id', 'takeoff-id');
+
+      expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('annotation-group-id', 'takeoff-id');
     });
   });
 });

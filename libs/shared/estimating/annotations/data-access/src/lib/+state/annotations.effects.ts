@@ -334,17 +334,36 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
   saveNonPendingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveNonPendingAnnotationGroups),
-      concatMap((action) => {
+      map((action) => {
+        const isLinkGroupActionType = action.payload.some(
+          (annotationGroupSaveObject) => annotationGroupSaveObject.actionType === ActionType.linkGroup
+        );
+        return { action, isLinkGroupActionType };
+      }),
+      concatMap(({ action, isLinkGroupActionType }) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
           mergeMap((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
+
+            if (isLinkGroupActionType) {
+              this.toastService.success(
+                this.translocoService.translate('sharedAnnotationsDataAccess.successfullyLinkedAnnotation'),
+                'success'
+              );
+            }
             return [
               AnnotationActions.saveAnnotationGroupsSuccess(action.payload),
               AnnotationEvents.saveAnnotationGroupsSuccess(action.payload),
             ];
           }),
           catchError((_) => {
+            if (isLinkGroupActionType) {
+              this.toastService.error(
+                this.translocoService.translate('sharedAnnotationsDataAccess.failedToLinkAnnotation'),
+                'error'
+              );
+            }
             return of(AnnotationActions.saveAnnotationGroupsError());
           })
         );
@@ -612,30 +631,14 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           annotation.takeoffId = action.takeoffId;
         });
 
-        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
-          {
-            annotationGroup: group,
-            crudOperation: CrudOperation.save,
-            actionType: null,
-          },
-        ];
-        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            this.toastService.success(
-              this.translocoService.translate('sharedAnnotationsDataAccess.successfullyLinkedAnnotation'),
-              'success'
-            );
-            return AnnotationActions.updateAnnotationGroupsSuccess(annotationGroupSaveObjects);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.failedToLinkAnnotation'),
-              'error'
-            );
-            return of(AnnotationActions.annotationsError());
-          })
-        );
+        const payload: AnnotationGroupPersistenceData = {
+          groupsToCreate: [],
+          actionType: ActionType.linkGroup,
+          groupsToUpdate: [group],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        };
+        return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
       })
     )
   );
@@ -726,10 +729,10 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
       concatMap((action) => {
-        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.deletedLineItemIdsWithLinkedAnnotations).pipe(
           mergeMap(() => [
-            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
-            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.deletedLineItemIdsWithLinkedAnnotations, action.typicalHeaderId ),
+            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.deletedLineItemIdsWithLinkedAnnotations, action.typicalHeaderId ),
           ]),
           catchError((_) => {
             return of(

@@ -13,7 +13,7 @@ import {
 import { Router } from '@angular/router';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { DropdownPosition, NgSelectComponent } from '@ng-select/ng-select';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -21,7 +21,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-style-selector',
   templateUrl: './style-selector.component.html',
   styleUrls: ['./style-selector.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   @ViewChild('styleComponent') styleComponent: NgSelectComponent;
@@ -34,11 +34,14 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   @Input() selectedStyle: string;
-  @Input() dropdownPosition: string = 'auto';
+  @Input() dropdownPosition: DropdownPosition = 'auto';
 
   @Output() styleSelectionChanged = new EventEmitter<string>();
 
-  constructor(public stylesFacade: StylesFacade, private router: Router) {}
+  constructor(
+    public stylesFacade: StylesFacade,
+    private router: Router
+  ) {}
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
@@ -109,7 +112,7 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
     this.styleComponent.blur();
   }
 
-  public openStyleSelector() {
+  openStyleSelector() {
     this.styleComponent.open();
   }
 }

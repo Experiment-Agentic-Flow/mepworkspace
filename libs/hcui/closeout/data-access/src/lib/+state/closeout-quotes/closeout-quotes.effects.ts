@@ -181,6 +181,22 @@ export class CloseoutQuotesEffects {
     )
   );
 
+  quoteDeleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.quoteDeleted),
+      switchMap(({ estimateId, quoteId }) =>
+        this.closeoutQuotesService.deleteQuote(estimateId, quoteId).pipe(
+          map(() => 
+            CloseoutActions.quoteDeletedSent({ quoteId })
+          ),
+          catchError((error) => 
+            of(CloseoutActions.quoteDeletedFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
   updateQuoteOverhead$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteOverhead),
@@ -285,6 +301,18 @@ export class CloseoutQuotesEffects {
             )
           );
           
+        const onQuoteDeleted$ = hub
+          .on<{ 
+            quoteId: string;
+          }>('QuoteDeleted')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.quoteDeletedSuccess({
+                quoteId: payload.quoteId
+              }),
+            )
+          );
+
         // Listen for errors (optional, if server emits a QuoteCostUpdateError event)
         const onQuoteUpdateError$ = hub
           .on<{ quoteId: string; error: any }>('QuoteCostUpdateError')
@@ -294,13 +322,23 @@ export class CloseoutQuotesEffects {
             )
           );
 
+        const onQuoteDeleteError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteDeleteError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.quoteDeletedFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+
         return merge(
           onQuoteCostUpdated$,
           onQuoteCostAdjustmentUpdated$,
           onQuoteTaxUpdated$,
           onQuoteMarkupUpdated$,
+          onQuoteDeleted$,
           onQuoteOverheadUpdated$,
           onQuoteUpdateError$,
+          onQuoteDeleteError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })

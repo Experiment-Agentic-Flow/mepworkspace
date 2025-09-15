@@ -81,9 +81,9 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       remove: (key) => {
-        // Add delete functionality HON-32002
-        const success$ = of(true);
-        const failure$ = of(false);
+        this.closeoutQuotesFacade.quoteDeleted(estimateId, key);
+        const success$ = this.closeoutQuotesFacade.quoteDeletedSuccess$.pipe(filter((quote) => quote.quoteId === key));
+        const failure$ = this.closeoutQuotesFacade.quoteDeletedFailure$.pipe(filter((quoteId) => quoteId === key));
         return this.convertToPromise(success$, failure$);
       },
     });

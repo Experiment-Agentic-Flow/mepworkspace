@@ -3,7 +3,7 @@
     <div class="form-group">
       <mep-layer-selector
         data-product-id="annotationDetailsLayerSelector"
-        [selectedLayer]="selectedAnnotationLayerId$ | async"
+        [selectedLayerId]="selectedAnnotationLayerId$ | async"
         (layerSelectionChanged)="onSelectedAnnotationLayerChanged($event)"
       ></mep-layer-selector>
     </div>
