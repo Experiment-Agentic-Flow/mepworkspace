@@ -169,6 +169,22 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('createAiDesignationsCancelled', () => {
+    it('should remove the schedule with the passed drawing id', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const action = AiDesignationsActions.createAiDesignationsCancelled({ drawingId: 'drawing-456' });
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(1);
+      expect(result.aiSchedules).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+  });
+
   describe('getAiDesignationsSuccess', () => {
     it('should add aiSchedules and set showAISchedulesPreviewPanel to true', () => {
       initialState.aiSchedules = [<any>{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }];

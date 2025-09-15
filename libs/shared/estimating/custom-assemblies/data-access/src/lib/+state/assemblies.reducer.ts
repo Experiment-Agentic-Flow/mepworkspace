@@ -172,6 +172,16 @@ const assembliesReducer = createReducer(
       showAISchedulesPreviewPanel: true,
     };
   }),
+  on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
+    };
+  }),
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
     const updatedSchedules = state.aiSchedules.map((schedule) => {
       if (schedule.id === action.scheduleId) {
