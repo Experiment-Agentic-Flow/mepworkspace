@@ -124,7 +124,8 @@ export class EstimateLineItemSummaryService {
 
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
-      this.estimateLineItemBaseURI + '/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
+      this.estimateLineItemBaseURI + '/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}` + `&sort=[{"selector":"isDesignation","desc":true}]`,
+
     );
   }
 }

@@ -1,7 +1,7 @@
-import { Component, effect, linkedSignal } from '@angular/core';
+import { Component, computed, effect, linkedSignal } from '@angular/core';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-link-takeoff',
@@ -14,14 +14,30 @@ export class LinkTakeoffComponent {
 
   readonly takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress;
 
-  isLinkedToEstimatingStep = linkedSignal(
+  isLinkedToEstimatingStepSetting = linkedSignal(
     () => this.userSettingsApi.userSettings()?.[this.IS_LINK_TO_ESTIMATE_STEP_KEY]
   );
+  readonly snackbarConfig = computed(() => {
+    const takeoffInProgress = this.takeoffInProgress();
+
+    return takeoffInProgress
+      ? {
+          id: 'takeoffInProgressSnackbar',
+          content: this.translocoService.translate(
+            takeoffInProgress.isLinkToEstimatingStep
+              ? 'sharedAnnotations.linkTakeoff.linkToEstimatingToast'
+              : 'sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit'
+          ),
+          type: 'snack-info' as const,
+          cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
+        }
+      : undefined;
+  });
 
   constructor(
-    private canvasManager: CanvasManager,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private userSettingsApi: UserSettingsApi
+    private userSettingsApi: UserSettingsApi,
+    private translocoService: TranslocoService
   ) {
     effect(() => {
       const takeoffInProgress = this.takeoffInProgress();
@@ -30,10 +46,10 @@ export class LinkTakeoffComponent {
       }
 
       if (
-        this.isLinkedToEstimatingStep() !== undefined &&
-        this.isLinkedToEstimatingStep() !== takeoffInProgress.isLinkToEstimatingStep
+        this.isLinkedToEstimatingStepSetting() !== undefined &&
+        this.isLinkedToEstimatingStepSetting() !== takeoffInProgress.isLinkToEstimatingStep
       ) {
-        this.setIsLinkToEstimatingStep(this.isLinkedToEstimatingStep());
+        this.setIsLinkToEstimatingStep(this.isLinkedToEstimatingStepSetting());
       }
     });
   }
@@ -42,11 +58,15 @@ export class LinkTakeoffComponent {
     const takeoffInProgress = { ...this.sharedGraphicalTakeoffApi.takeoffInProgress() };
     takeoffInProgress.isLinkToEstimatingStep = value;
 
-    this.isLinkedToEstimatingStep.set(value);
+    this.isLinkedToEstimatingStepSetting.set(value);
     this.userSettingsApi.updateUserSettings(this.IS_LINK_TO_ESTIMATE_STEP_KEY, value);
 
-    this.canvasManager.cancelRun(true);
+    this.sharedGraphicalTakeoffApi.cancelRun(true);
 
     this.sharedGraphicalTakeoffApi.startTakeoff(takeoffInProgress);
+  }
+
+  cancelRun() {
+    this.sharedGraphicalTakeoffApi.cancelRun(false);
   }
 }

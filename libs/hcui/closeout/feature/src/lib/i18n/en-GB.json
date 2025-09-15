@@ -35,6 +35,8 @@
     "noQuotesPlaceholderTitle": "No Quotes",
     "noQuotesPlaceholderMessage": "Click \"Add Quote\" to add a new quote.",
     "addQuote": "Add Quote",
+    "deleteQuote": "Delete Quote",
+    "deleteQuoteDisabled": "A Quote must be selected to delete it",
     "quoteGridTotal": "Total"
   }
 }

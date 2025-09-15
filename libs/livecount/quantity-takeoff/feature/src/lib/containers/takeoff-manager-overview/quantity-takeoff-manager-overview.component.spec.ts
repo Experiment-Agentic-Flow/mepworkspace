@@ -22,6 +22,7 @@ import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-t
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SimpleChange } from '@angular/core';
+import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -53,7 +54,10 @@ describe('TakeoffManagerOverviewComponent', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      showCreateViewDialog: () => {},
+      showCreateViewDialog: () => {}
+    });
+
+    const mepGridViewsApiServiceStub = MockService(MepGridViewsApi, {
       checkApplicationSettingsGroupExists: () => {},
     });
 
@@ -91,6 +95,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: MepGridViewsApi, useFactory: () => mepGridViewsApiServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
         { provide: Router, useValue: router },
       ],

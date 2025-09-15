@@ -84,4 +84,8 @@ export class CloseoutQuotesService {
       { Id: quoteId, Overhead: overhead }
     );
   }
+
+  deleteQuote(estimateId: string, quoteId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.closeoutBaseUri}/quotes/${estimateId}/${quoteId}`);
+  }
 }

@@ -399,6 +399,18 @@ describe('ContentList Reducer', () => {
     });
   });
 
+  describe('listDeletedRejected', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = contentListReducer(state, ContentListActions.listDeletedRejected());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
   describe('listMoved', () => {
     it('should set isSpinnerVisible to true', () => {
       const state = Object.freeze({ ...initialState });
