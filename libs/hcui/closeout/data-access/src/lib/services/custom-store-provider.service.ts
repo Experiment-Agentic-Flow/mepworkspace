@@ -38,6 +38,11 @@ export class CustomStoreProviderService {
           this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
         }
 
+        if (key && values.overhead !== undefined) {
+          if (values.overhead === null) values.overhead = 0;
+          this.closeoutQuotesFacade.updateQuoteOverhead(estimateId, key, values.overhead);
+        }
+
         if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
           if (values.costAdjPercent === null) values.costAdjPercent = 0;
           if (values.costAdjAmount === null) values.costAdjAmount = 0;

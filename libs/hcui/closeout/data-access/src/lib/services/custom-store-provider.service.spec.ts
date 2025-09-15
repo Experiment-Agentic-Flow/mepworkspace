@@ -347,7 +347,43 @@ describe('CustomStoreProviderService', () => {
           expect(closeoutQuotesFacade.updateQuoteMarkup).toHaveBeenCalledWith('estimateId', 'quoteId', 0);
           expect(result).resolves.toEqual({ id: 'quoteId', markup: null });
         });
+      });
 
+      describe('Overhead', () => {
+        it('should update overhead for the given quote if overhead is not undefined and return promise with user updated values', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuoteOverhead');
+
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+          subject.cachedItems = [<any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            overhead: 10
+          }];
+
+          // Act
+          const result = customStore.update('quoteId', { overhead: 100 });
+
+          // Quotes loaded, promise should resolve
+          expect(closeoutQuotesFacade.updateQuoteOverhead).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
+          expect(result).resolves.toEqual({ id: 'quoteId', overhead: 100 }); // Returns id and updated values
+        });
+
+        it('should convert null overhead to 0 when updating quote', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuoteOverhead');
+
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+
+          // Act
+          const result = customStore.update('quoteId', { overhead: null });
+
+          // Assert
+          expect(closeoutQuotesFacade.updateQuoteOverhead).toHaveBeenCalledWith('estimateId', 'quoteId', 0);
+          expect(result).resolves.toEqual({ id: 'quoteId', overhead: null });
+        });
       });
 
       it('should update costAdjPercent for the given quote if costAdjPercent is provided and return promise with user updated values', () => {
