@@ -434,7 +434,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimateItemGroupRow && row.dataItem.isCombinedTotalItem) {
         const combinedTotaltem = row.dataItem;
         const childItems = row.combinedLikeItems.map((cli) => cli.dataItem);
-        viewState.totalizeViewRecs(temp, childItems, grossFieldNames, this.viewGroupRecFactory, this.viewGroupRecFactoryParams);
+        viewState.totalizeViewRecs(temp, childItems, grossFieldNames);
         grossFieldNames.forEach((fieldName) => {
           combinedTotaltem.copyFieldValue(temp, fieldName);
         });
