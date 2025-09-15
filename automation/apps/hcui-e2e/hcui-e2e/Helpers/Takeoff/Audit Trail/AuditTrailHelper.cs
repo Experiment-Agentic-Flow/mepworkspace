@@ -222,53 +222,10 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditWbsFromAuditTrail(string newWbs)
     {
-      const int maxRetries = 2;
-      int retryCount = 0;
-
-      while (retryCount < maxRetries)
-      {
-        try
-        {
-          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-          _auditTrailPage.SelectWbs(newWbs);
-          _waitHelper.PowerNap("medium");
-          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-          _waitHelper.PowerNap("small");
-          break;
-        }
-        catch (StaleElementReferenceException ex)
-        {
-          retryCount++;
-
-          if (retryCount >= maxRetries)
-          {
-            Console.WriteLine($"StaleElementReferenceException after {maxRetries} attempts: {ex.Message}");
-            throw;
-          }
-          _waitHelper.PowerNap("medium");
-        }
-      }
-      EnsureGridStability();
-    }
-
-    private void EnsureGridStability()
-    {
-      try
-      {
-        _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      }
-      catch (Exception)
-      {
-        _waitHelper.PowerNap("medium");
-        try
-        {
-          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-        }
-        catch
-        {
-          _waitHelper.PowerNap("large");
-        }
-      }
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.SelectWbs(newWbs);
+      _waitHelper.PowerNap("small");
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
 
     public void NavigateToAuditTrailAndWait()
