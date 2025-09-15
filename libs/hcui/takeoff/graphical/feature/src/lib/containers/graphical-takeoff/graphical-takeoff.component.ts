@@ -209,6 +209,16 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         this.collapseBottomPanel();
       }
     });
+
+    effect(() => {
+      const activeMergeMode = this.sharedGraphicalTakeoffApi.mergeMode();
+      const activeSplitMode = this.sharedGraphicalTakeoffApi.splitMode();
+      if (activeMergeMode || activeSplitMode) {
+        this.closeAndDisableBottomPanel();
+      } else {
+        this.openAndEnableBottomPanel();
+      }
+    });
   }
 
   ngAfterViewInit(): void {
