@@ -1,21 +1,23 @@
-import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable } from '@angular/core';
 import { AddressRequest, AddressResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Observable } from 'rxjs';
 import { PROFILES_BASE_URI } from '@hcworkspace/shared/platform/projects/tokens';
-import { SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProfilesService {
-  constructor(@Inject(PROFILES_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(PROFILES_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   createAddress(address: AddressRequest, projectId: string) {
     const payload = {
       address,
       reference: {
-        source: SourceEnum.Project,
+        source: 'Project',
         identifier: projectId,
       },
     };
@@ -33,7 +35,7 @@ export class ProfilesService {
     const payload = {
       address: updateAddressRequest,
       reference: {
-        source: SourceEnum.Project,
+        source: 'Project',
         identifier: projectId,
       },
     };
