@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -83,13 +84,16 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     })
   );
 
+  readonly enableAutoBranching = this.sharedGraphicalTakeoffFeatures.autoBranching();
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     formBuilder: FormBuilder,
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],

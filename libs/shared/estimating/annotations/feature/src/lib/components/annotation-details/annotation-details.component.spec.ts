@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -11,9 +12,10 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -26,6 +28,7 @@ describe('AnnotationDetailsComponent', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationsFacade: AnnotationsFacade;
   let stateService: StateService;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   const scalesServiceStub: Partial<ScalesService> = {
     scales$: of([<Scale>{ id: 'test' }, <Scale>{ id: 'noScale', scaleType: ScaleType.NoScale }]),
@@ -58,6 +61,10 @@ describe('AnnotationDetailsComponent', () => {
       featureShowSourceName$: EMPTY,
     });
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      autoBranching: signal(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -79,6 +86,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -107,6 +115,20 @@ describe('AnnotationDetailsComponent', () => {
       component.ngOnDestroy();
 
       expect(component.unsubscribe.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('autoBranching feature', () => {
+    it('should have autoBranching disabled by default', () => {
+      createComponent();
+      expect(component.enableAutoBranching).toBe(false);
+    });
+
+    it('should have autoBranching enabled when FF is enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+
+      createComponent();
+      expect(component.enableAutoBranching).toBe(true);
     });
   });
 
