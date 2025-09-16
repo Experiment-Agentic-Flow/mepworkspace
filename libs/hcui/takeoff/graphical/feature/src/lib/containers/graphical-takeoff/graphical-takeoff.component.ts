@@ -230,6 +230,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.endRun();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.handleAddToRunToolActivation();
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
@@ -488,6 +489,15 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           }
         }
       });
+  }
+
+  private handleAddToRunToolActivation() {
+    this.sharedGraphicalTakeoffApi.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasTool) => {
+      if (canvasTool && 'addToGroupId' in canvasTool && canvasTool.addToGroupId) {
+        this.collapseBottomPanel();
+        this.isBottomPanelVisible.set(false);
+      }
+    });
   }
 
   private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
