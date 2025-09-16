@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './cell-validation.component.html',
   styleUrls: ['./cell-validation.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class CellValidationComponent extends BaseCellTemplateComponent implements OnInit {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;
@@ -21,9 +21,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent implement
     super();
     
     // Subscribe to 3D view state from the facade
-    this.quantityTakeoffManagerFacade.show3DView$.pipe(
-      takeUntilDestroyed()
-    ).subscribe(show3DView => {
+    this.quantityTakeoffManagerFacade.show3DView$.pipe(takeUntilDestroyed()).subscribe((show3DView) => {
       this.show3DView = show3DView;
     });
   }
@@ -31,12 +29,12 @@ export class CellValidationComponent extends BaseCellTemplateComponent implement
   ngOnInit(): void {
     // Component initialization logic
   }
-  
-    // Debug helper to log the cell object from the template
-    logCell(cell: any): void {
-      console.log('Cell data:', cell);
-    }
-  
+
+  // Debug helper to log the cell object from the template
+  logCell(cell: any): void {
+    console.log('Cell data:', cell);
+  }
+
   onRestoreClick(cellData: any) {
     let fieldName = cellData.column.name;
     const revertRequest: RestoreTakeoffQuantity = {

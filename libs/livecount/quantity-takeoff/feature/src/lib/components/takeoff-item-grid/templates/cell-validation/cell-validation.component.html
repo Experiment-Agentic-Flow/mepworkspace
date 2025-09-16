@@ -11,7 +11,7 @@
       'highlight-text': cell.row.isExpanded,
     }"
   >
-    <ng-container
+  <ng-container
       *ngIf="
         cell.data[cell.column.name]?.hasAnnotation ||
           (cell.data[cell.column.name]?.isManuallyEdited &&
@@ -112,18 +112,20 @@
           </div>
         </div>
       </div>
-    </ng-container>
+  </ng-container>
   <ng-template #unlinkedCellContent>
-    <div *ngIf="cell.column.dataType === 'number'" (click)="logCell(cell)">
-      <svg-icon *ngIf="!cell.data?.id" id="takeoffQuantityAnnotationIcon" class="svg-icon-link"
-        src="/assets/estimation/images/quantitativelink.svg">
-      </svg-icon>
-      <dx-tooltip *ngIf="!cell.data?.id" [target]="'#takeoffQuantityAnnotationIcon'" position="top" showEvent="dxhoverstart"
-        hideEvent="dxhoverend">
-        <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
-          Link to annotation
-        </div>
-      </dx-tooltip>
+    <div *ngIf="cell.column.dataType === 'number'" class="number-cell-container" (click)="logCell(cell)">
+      <div class="annotation-icon-container" *ngIf="!cell.data?.id">
+        <svg-icon [id]="'quantitative-link-' + cell.rowIndex + '-' + cell.columnIndex" class="svg-icon-link"
+          src="/assets/estimation/images/quantitativelink.svg">
+        </svg-icon>
+        <dx-tooltip [target]="'#quantitative-link-' + cell.rowIndex + '-' + cell.columnIndex" position="top"
+          showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
+            {{ t('linkToAnnotation') }}
+          </div>
+        </dx-tooltip>
+      </div>
   
       <span id="unlinkedCellText">{{
         cell.data[cell.column.name]?.value

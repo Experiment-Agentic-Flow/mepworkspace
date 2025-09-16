@@ -75,6 +75,7 @@
   "restoreQuantities": "Modelgebaseerde hoeveelheden herstellen",
   "recalculateQuantities": "Handmatig overschreven ongedaan maken",
   "manualOverwrittenValue": "Waarde is handmatig overschreven",
+  "linkToAnnotation": "Link to annotation",
   "views": {
     "defaultView": "Standaard",
     "viewUpdatedSuccessfully": "Wijzigingen zijn opgeslagen in \"{{viewName}}\" weergave."

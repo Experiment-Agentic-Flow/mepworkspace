@@ -75,6 +75,7 @@
   "restoreQuantities": "Restore model-based quantities",
   "recalculateQuantities": "Undo manual override",
   "manualOverwrittenValue": "Value has been manually overwritten",
+  "linkToAnnotation": "Link to annotation",
   "views": {
     "defaultView": "Default",
     "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."
