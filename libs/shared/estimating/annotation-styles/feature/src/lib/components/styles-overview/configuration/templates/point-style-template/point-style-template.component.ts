@@ -1,17 +1,12 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-point-style-template',
   template: `
-    <div
-      *dxTemplate="let cell of 'pointStyleTemplate'"
-      style="display: flex; align-items: center; justify-content: center;"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-    >
+    <ng-container *dxTemplate="let cell of 'pointStyleTemplate'">
       <mep-point-style-viewer
-        *ngIf="cell.value"
-        style="display: inherit;"
+        style="display: flex; justify-content: center;"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
         [circleStyle]="cell.data['pointStyle']"
         [symbolPointId]="cell.data['symbolPointId']"
         [radius]="cell.data['pointSize']"
@@ -21,8 +16,8 @@ import { Component } from '@angular/core';
         [width]="38"
         [height]="38"
       ></mep-point-style-viewer>
-    </div>
+    </ng-container>
   `,
-  standalone: false
+  standalone: false,
 })
 export class PointStyleTemplateComponent {}

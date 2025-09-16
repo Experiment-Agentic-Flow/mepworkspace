@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
@@ -48,7 +48,7 @@ import { featureScopeFactory } from './transloco.scope';
     ReactiveFormsModule,
     SharedLayersFeatureModule,
     SharedLegacyUiModule,
-    SharedStylesFeatureModule,
+    StyleSelectorComponent,
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
