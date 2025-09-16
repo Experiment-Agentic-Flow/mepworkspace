@@ -50,7 +50,7 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -1209,6 +1209,12 @@ describe('EstimateComponent', () => {
     });
   });
 
+  it('should refresh combineLikeItems toolbar button on changeView', () => {
+    const spy = spyOn(component.estimateCommands, "queryCommand");
+    component.changeView(ViewInfoKeys.TotalsPage);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
+  });
+
   xit('should double click row header/cell and F2', () => {
     setupGrid(component);
     setupRows(1, component);
@@ -1333,8 +1339,8 @@ describe('EstimateComponent', () => {
 
     component.itemFieldChanged('id1', 'takeoffUnit', ChangeMethod.CellEdit);
     const selection = component.viewState.getSelection();
-    component.viewState.selectionChangedSubject.next(selection);
-    component.viewState.selectedItemChangedSubject.next();
+    component.viewState.gridSelectionChangedHandler(selection);
+    component.viewState.gridSelectedItemChangedHandler();
 
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
@@ -1367,6 +1373,12 @@ describe('EstimateComponent', () => {
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
     expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
+  });
+
+  it('should query combined like items on combinedLikeItemsInfoChanged via viewTableCriteriaChanged', () => {
+    const spy = spyOn(component.estimateCommands, 'queryCommand');
+    component.viewState.combinedLikeItemsInfoChanged();
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 
   describe('setupTakeoffCalculatorOnEstimateItem', () => {
@@ -1962,7 +1974,7 @@ describe('EstimateComponent', () => {
   it('should queryCommand', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
     component.queryCommand(SpreadsheetRowCellCommandNames.Refresh);
-    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh, false);
   });
 
   it('should showChooseWbsItemDialog', () => {
