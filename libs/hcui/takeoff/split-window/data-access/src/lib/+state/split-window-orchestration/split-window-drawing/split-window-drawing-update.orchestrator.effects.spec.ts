@@ -61,9 +61,11 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         drawingId: 'test-drawing-id',
       } as AnnotationGroup;
 
+      const idsToDelete = ['id1', 'id2', 'id3'];
+
       const batchToSend = [
         {
-          itemIds: ['test-item-id-1'],
+          itemIds: idsToDelete,
           annotationDetails: {
             annotationGroup: annotationGroup1,
             countedCount: 5,
@@ -72,7 +74,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
           actionType: actionType,
         },
         {
-          itemIds: ['test-item-id-2'],
+          itemIds: idsToDelete,
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 8,
@@ -82,7 +84,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         },
         ,
         {
-          itemIds: ['test-item-id-2'],
+          itemIds: idsToDelete,
           annotationDetails: {
             annotationGroup: annotationGroup3,
             countedCount: 20,
@@ -134,9 +136,11 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         drawingId: 'test-drawing-id',
       } as AnnotationGroup;
 
+      const idsToDelete = ['test-item-id-1', 'test-item-id-2', 'test-item-id-3'];
+
       const batchToSend = [
         {
-          itemIds: ['test-item-id-1'],
+          itemIds: idsToDelete,
           annotationDetails: {
             annotationGroup: annotationGroup1,
             countedCount: 10,
@@ -145,7 +149,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
           actionType: ActionType.addToRun,
         },
         {
-          itemIds: ['test-item-id-2'],
+          itemIds: idsToDelete,
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 15,
@@ -154,7 +158,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
           actionType: ActionType.addToRun,
         },
         {
-          itemIds: ['test-item-id-2'],
+          itemIds: idsToDelete,
           annotationDetails: {
             annotationGroup: annotationGroup3,
             countedCount: 20,
@@ -175,6 +179,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
           a: GraphicalTakeoffActions.updateTakeoff({
             updateTakeoffInformation: {
               estimateId: 'test-estimate-id',
+              automaticFittingsToDelete: idsToDelete,
               estimateLineItemQuantityUpdates: [
                 {
                   estimateLineItemId: 'test-line-item-id-1',

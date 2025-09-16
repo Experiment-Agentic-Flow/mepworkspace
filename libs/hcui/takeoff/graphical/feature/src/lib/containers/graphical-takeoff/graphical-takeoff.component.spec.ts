@@ -1530,9 +1530,11 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
+      const idsToDelete = ['id1', 'id2', 'id3'];
       const annotationGroupPersistenceData = {
         groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
+        takeoffIdsToDelete: idsToDelete
       } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
@@ -1571,6 +1573,8 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'annotationGroup1Id',
           estimateId: 'estimate1Id',
         } as AnnotationGroup;
+        
+        const idsToDelete = ['id1', 'id2', 'id3'];
 
         const annotationGroupPersistenceData = {
           groupsToSave: [
@@ -1580,7 +1584,7 @@ describe('GraphicalTakeoffComponent', () => {
             unlinkedAnnotationGroupToUpdate,
           ],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          takeoffIdsToDelete: idsToDelete,
         } as AnnotationGroupPersistenceData;
 
         const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
@@ -1613,7 +1617,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(calls[0]).toEqual([
           [
             {
-              itemIds: [],
+              itemIds: idsToDelete,
               annotationDetails: {
                 annotationGroup: linkedAnnotationGroupToCreate,
                 countedCount: quantities1.countedCount,
@@ -1621,7 +1625,7 @@ describe('GraphicalTakeoffComponent', () => {
               },
             },
             {
-              itemIds: [],
+              itemIds: idsToDelete,
               annotationDetails: {
                 annotationGroup: linkedAnnotationGroupToUpdate,
                 countedCount: quantities2.countedCount,
@@ -1658,11 +1662,13 @@ describe('GraphicalTakeoffComponent', () => {
             estimateLineItemId: 'estimateLineItemId',
           },
         ] as AnnotationGroup[];
+        
+        const idsToDelete = ['id1', 'id2', 'id3'];
 
         const annotationGroupPersistenceData = {
           groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          takeoffIdsToDelete: idsToDelete,
         } as AnnotationGroupPersistenceData;
 
         const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
@@ -1697,7 +1703,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(calls[0]).toEqual([
           [
             {
-              itemIds: [],
+              itemIds: idsToDelete,
               annotationDetails: {
                 annotationGroup: linkedAnnotationGroupsToCreate[0],
                 countedCount: quantities1.countedCount,
@@ -1705,7 +1711,7 @@ describe('GraphicalTakeoffComponent', () => {
               },
             },
             {
-              itemIds: [],
+              itemIds: idsToDelete,
               annotationDetails: {
                 annotationGroup: linkedAnnotationGroupsToCreate[1],
                 countedCount: quantities2.countedCount,
@@ -1713,7 +1719,7 @@ describe('GraphicalTakeoffComponent', () => {
               },
             },
             {
-              itemIds: [],
+              itemIds: idsToDelete,
               annotationDetails: {
                 annotationGroup: linkedAnnotationGroupsToUpdate[0],
                 countedCount: quantities3.countedCount,
@@ -1733,10 +1739,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         const actionType = ActionType.addToRun;
 
+        const idsToDelete = ['id1', 'id2', 'id3'];
+
         const annotationGroupPersistenceData = {
           groupsToSave: [linkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          takeoffIdsToDelete: idsToDelete,
           actionType: actionType,
         } as AnnotationGroupPersistenceData;
 
@@ -1766,6 +1774,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(calls[0]).toEqual([
           {
             estimateId: 'estimate1Id',
+            automaticFittingsToDelete: idsToDelete,
             estimateLineItemQuantityUpdates: [{ estimateLineItemId: 'estimateLineItemId', length: 2, count: 1 }],
             annotationGroups: [linkedAnnotationGroupToUpdate],
           },
@@ -1797,10 +1806,12 @@ describe('GraphicalTakeoffComponent', () => {
         // The action type is createGroup because this operation is triggered by final commit after you AddToRun + MultiPageRun
         const actionType = ActionType.createGroup;
 
+        const idsToDelete = ['id1', 'id2', 'id3'];
+
         const annotationGroupPersistenceData = {
           groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          takeoffIdsToDelete: idsToDelete,
           actionType: actionType,
         } as AnnotationGroupPersistenceData;
 
@@ -1835,6 +1846,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(calls[0]).toEqual([
           {
             estimateId: 'estimate1Id',
+            automaticFittingsToDelete: idsToDelete,
             estimateLineItemQuantityUpdates: [
               {
                 estimateLineItemId: 'estimateLineItemId1',
