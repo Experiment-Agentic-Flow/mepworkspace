@@ -1255,8 +1255,10 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
-    // This test scenario is for the combination of AddToRun + MultiPageRun operations
-    it('should dispatch addToRun when there the ActionType is createGroup', () => {
+    it('should dispatch modifyAnnotations when there the ActionType is commitPendingAnnotations', () => {
+      // This scenario currently (Sep 2025) covers AddToRun + MultiPageRun operations and updates from the annotations
+      // side panel.
+
       const updateTakeoffInformation = {
         estimateId: 'estimateId',
         estimateLineItemQuantityUpdates: [
@@ -1275,7 +1277,7 @@ describe('TakeoffOrchestratorEffects', () => {
         ],
       };
 
-      const actionType = ActionType.createGroup;
+      const actionType = ActionType.commitPendingAnnotations;
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
@@ -1285,7 +1287,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.updateTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation }),
+          a: TakeoffOrchestratorActions.modifyAnnotations({ updateTakeoffInformation }),
         })
       );
     });
@@ -1358,72 +1360,68 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
-    [ActionType.excludeCount, ActionType.excludeLength].forEach((actionType) => {
-      it(`should dispatch excludeAnnotation when there the ActionType is ${actionType}`, () => {
-        const updateTakeoffInformation = {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [
-            {
-              id: 'annotationGroup1Id',
-              estimateId: 'estimate1Id',
-              estimateLineItemId: 'estimateLineItemId',
-            } as AnnotationGroup,
-          ],
-        };
+    it(`should dispatch excludeAnnotation when the ActionType is ${ActionType.excludeCount}`, () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
 
-        actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
-        });
-
-        const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-        expect(effect.updateTakeoff$).toBeObservable(
-          hot('a', {
-            a: TakeoffOrchestratorActions.excludeAnnotation({ updateTakeoffInformation }),
-          })
-        );
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType: ActionType.excludeCount }),
       });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.excludeAnnotation({ updateTakeoffInformation }),
+        })
+      );
     });
 
-    [ActionType.includeCount, ActionType.includeLength].forEach((actionType) => {
-      it(`should dispatch includeAnnotation when there the ActionType is ${actionType}`, () => {
-        const updateTakeoffInformation = {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [
-            {
-              id: 'annotationGroup1Id',
-              estimateId: 'estimate1Id',
-              estimateLineItemId: 'estimateLineItemId',
-            } as AnnotationGroup,
-          ],
-        };
+    it(`should dispatch includeAnnotation when the ActionType is ${ActionType.includeCount}`, () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
 
-        actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
-        });
-
-        const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-        expect(effect.updateTakeoff$).toBeObservable(
-          hot('a', {
-            a: TakeoffOrchestratorActions.includeAnnotation({ updateTakeoffInformation }),
-          })
-        );
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType: ActionType.includeCount }),
       });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.includeAnnotation({ updateTakeoffInformation }),
+        })
+      );
     });
 
     it('should dispatch modifyAnnotations when there the ActionType is modifyAnnotations', () => {

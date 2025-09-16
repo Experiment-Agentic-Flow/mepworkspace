@@ -1504,10 +1504,9 @@ describe('GraphicalTakeoffComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -1519,9 +1518,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
@@ -1534,10 +1531,9 @@ describe('GraphicalTakeoffComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -1547,9 +1543,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
     });
@@ -1579,8 +1573,12 @@ describe('GraphicalTakeoffComponent', () => {
         } as AnnotationGroup;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: [linkedAnnotationGroupToCreate, unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [linkedAnnotationGroupToUpdate, unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [
+            linkedAnnotationGroupToCreate,
+            unlinkedAnnotationGroupToCreate,
+            linkedAnnotationGroupToUpdate,
+            unlinkedAnnotationGroupToUpdate,
+          ],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         } as AnnotationGroupPersistenceData;
@@ -1634,14 +1632,13 @@ describe('GraphicalTakeoffComponent', () => {
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
-          groupsToCreate: [unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         });
       });
       it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
-        const linkedAnnotationGroupToCreate = [
+        const linkedAnnotationGroupsToCreate = [
           {
             id: 'annotationGroup2Id',
             estimateId: 'estimate1Id',
@@ -1654,7 +1651,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         ] as AnnotationGroup[];
 
-        const linkedAnnotationGroupToUpdate = [
+        const linkedAnnotationGroupsToUpdate = [
           {
             id: 'annotationGroup1Id',
             estimateId: 'estimate1Id',
@@ -1663,8 +1660,7 @@ describe('GraphicalTakeoffComponent', () => {
         ] as AnnotationGroup[];
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: linkedAnnotationGroupToCreate,
-          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         } as AnnotationGroupPersistenceData;
@@ -1703,7 +1699,7 @@ describe('GraphicalTakeoffComponent', () => {
             {
               itemIds: [],
               annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToCreate[0],
+                annotationGroup: linkedAnnotationGroupsToCreate[0],
                 countedCount: quantities1.countedCount,
                 countedLength: quantities1.countedLength,
               },
@@ -1711,7 +1707,7 @@ describe('GraphicalTakeoffComponent', () => {
             {
               itemIds: [],
               annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToCreate[1],
+                annotationGroup: linkedAnnotationGroupsToCreate[1],
                 countedCount: quantities2.countedCount,
                 countedLength: quantities2.countedLength,
               },
@@ -1719,7 +1715,7 @@ describe('GraphicalTakeoffComponent', () => {
             {
               itemIds: [],
               annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToUpdate[0],
+                annotationGroup: linkedAnnotationGroupsToUpdate[0],
                 countedCount: quantities3.countedCount,
                 countedLength: quantities3.countedLength,
               },
@@ -1738,8 +1734,7 @@ describe('GraphicalTakeoffComponent', () => {
         const actionType = ActionType.addToRun;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: [],
-          groupsToUpdate: [linkedAnnotationGroupToUpdate],
+          groupsToSave: [linkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
           actionType: actionType,
@@ -1778,7 +1773,7 @@ describe('GraphicalTakeoffComponent', () => {
         ]);
       });
       it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
-        const linkedAnnotationGroupToUpdate = [
+        const linkedAnnotationGroupsToUpdate = [
           {
             id: 'annotationGroup1Id',
             estimateId: 'estimate1Id',
@@ -1786,7 +1781,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         ] as AnnotationGroup[];
 
-        const linkedAnnotationGroupToCreate = [
+        const linkedAnnotationGroupsToCreate = [
           {
             id: 'annotationGroup2Id',
             estimateId: 'estimate1Id',
@@ -1803,8 +1798,7 @@ describe('GraphicalTakeoffComponent', () => {
         const actionType = ActionType.createGroup;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: linkedAnnotationGroupToCreate,
-          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
           actionType: actionType,
@@ -1848,7 +1842,7 @@ describe('GraphicalTakeoffComponent', () => {
                 count: quantities3.countedCount,
               },
             ],
-            annotationGroups: [...linkedAnnotationGroupToCreate, ...linkedAnnotationGroupToUpdate],
+            annotationGroups: [...linkedAnnotationGroupsToCreate, ...linkedAnnotationGroupsToUpdate],
           },
           actionType,
         ]);

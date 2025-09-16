@@ -272,8 +272,7 @@ export class AnnotationDeleteProcessor {
     ObjectUtils.destroy(selectedGroup);
 
     this.annotationsApi.persistGroups({
-      groupsToCreate: [],
-      groupsToUpdate: [],
+      groupsToSave: [],
       groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
       takeoffIdsToDelete: [],
       actionType: ActionType.deleteLinkedView,

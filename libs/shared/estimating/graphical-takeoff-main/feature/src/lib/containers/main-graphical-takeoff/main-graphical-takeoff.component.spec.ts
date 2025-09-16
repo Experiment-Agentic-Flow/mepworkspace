@@ -315,7 +315,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       currentAnnotation$: EMPTY,
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationGroups$: of([]),
-      selectedAnnotationsAdderElevation$: EMPTY,
+      selectedAnnotationsAdderElevation: signal([]),
       selectedCircleAnnotations$: of([]),
     });
     spyOnAllFunctions(annotationsFacade);
