@@ -12,6 +12,8 @@ import { stylesQuery } from './styles.selectors';
 @Injectable({ providedIn: 'root' })
 export class StylesFacade {
   jobStyles$ = this.store.select(stylesQuery.getJobStyles);
+  jobStyles = toSignal(this.jobStyles$);
+
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
   activePopupType$ = this.store.select(stylesQuery.activePopupType);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
@@ -43,17 +45,15 @@ export class StylesFacade {
     private licenseApi: LicenseApi,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {
-    effect(
-      () => {
-        const licenseAccountId = this.licenseApi.licenseAccountId();
-        const region = this.applicationSettingsApi.region();
+    effect(() => {
+      const licenseAccountId = this.licenseApi.licenseAccountId();
+      const region = this.applicationSettingsApi.region();
 
-        // check for licenseAccountId updates when the user is switching companies on the same region
-        if (licenseAccountId && region) {
-          this.store.dispatch(StylesActions.loadCompanyStyles({ region }));
-        }
-      },
-    );
+      // check for licenseAccountId updates when the user is switching companies on the same region
+      if (licenseAccountId && region) {
+        this.store.dispatch(StylesActions.loadCompanyStyles({ region }));
+      }
+    });
   }
 
   loadJobStyles(jobId: string, industry: Industry) {

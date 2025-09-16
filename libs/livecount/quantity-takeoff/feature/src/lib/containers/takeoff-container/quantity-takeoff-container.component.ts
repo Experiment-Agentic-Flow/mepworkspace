@@ -73,14 +73,14 @@ export class TakeoffContainerComponent implements OnInit {
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
         if (this.isNewTakeoffInProgress) {
-          const groupToCreate = data.groupsToCreate[0];
+          const groupToSave = data.groupsToSave[0];
 
           // Update area annotation quantity takeoff state
           // TODO: Temporarily disabled - not in current scope, will be re-enabled at a later stage if area annotation functionality is implemented
           // this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
 
           // Save committed annotation group to state
-          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToCreate);
+          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToSave);
 
           this.quantitiesResolvedWithAnnotation = true;
           this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
