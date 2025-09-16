@@ -99,6 +99,10 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.renderer.listen('window', 'storage', (event) => {
+      if (event.key.startsWith('ngxmw_w')) {
+        return; // Ignore multi-window events to prevent pollution of the redux dev tools action log
+      }
+      
       // This if is a workaround for the issue where the windows storage event is triggered to sync the WBS_FEATURE state
       // of the primary drawing tab with WBS_FEATURE state of the split window tab that result with the deleting of the activeNodes
       // in the WBS_FEATURE state of the split window tab because in the primary drawing the WBS_FEATURE state is null.

@@ -630,33 +630,92 @@ describe('TakeoffItemGridConfig', () => {
     });
 
     it('should return correct unit for Length (Imperial)', () => {
-      expect(config.getUnitFor3DPropertyColumn('Length,Dims')).toBe(' (ft)');
+      expect(config.getUnitFor3DPropertyColumn('Length,Dims_model1')).toBe(' (ft)');
     });
     it('should return correct unit for Area (Imperial)', () => {
-      expect(config.getUnitFor3DPropertyColumn('Area,Dims')).toBe(' (ft²)');
+      expect(config.getUnitFor3DPropertyColumn('Area,Dims_model1')).toBe(' (ft²)');
     });
     it('should return correct unit for Volume (Imperial)', () => {
-      expect(config.getUnitFor3DPropertyColumn('Volume,Dims')).toBe(' (ft³)');
+      expect(config.getUnitFor3DPropertyColumn('Volume,Dims_model1')).toBe(' (ft³)');
     });
     it('should return empty string for unknown property type', () => {
-      expect(config.getUnitFor3DPropertyColumn('Unknown,Dims')).toBe('');
+      expect(config.getUnitFor3DPropertyColumn('Unknown,Dims_model1 ')).toBe('');
     });
     it('should return empty string for missing property', () => {
-      expect(config.getUnitFor3DPropertyColumn('NotAProperty,Dims')).toBe('');
+      expect(config.getUnitFor3DPropertyColumn('NotAProperty,Dims_model1')).toBe('');
     });
     it('should return correct unit for Length (Metric)', () => {
       config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
-      expect(config.getUnitFor3DPropertyColumn('Length,Dims')).toBe(' (m)');
+      expect(config.getUnitFor3DPropertyColumn('Length,Dims_model1')).toBe(' (m)');
+    });
+    it('should return empty string if model id in column name does not exist', () => {
+      expect(config.getUnitFor3DPropertyColumn('Length,Dims')).toBe('');
     });
     it('should return correct unit for Area (Metric)', () => {
       config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
-      expect(config.getUnitFor3DPropertyColumn('Area,Dims')).toBe(' (m²)');
+      expect(config.getUnitFor3DPropertyColumn('Area,Dims_model1')).toBe(' (m²)');
     });
     it('should return correct unit for Volume (Metric)', () => {
       config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
-      expect(config.getUnitFor3DPropertyColumn('Volume,Dims')).toBe(' (m³)');
+      expect(config.getUnitFor3DPropertyColumn('Volume,Dims_model1')).toBe(' (m³)');
     });
   });
+
+  describe('findPropertyInfoByColumnName', () => {
+  let config: TakeoffItemGridConfig;
+  
+  beforeEach(() => {
+    config = TestBed.inject(TakeoffItemGridConfig);
+    config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
+    const mockModelsInfos = [
+      {
+        id: 'model1',
+        activeProperties: [
+          { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
+          { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
+          { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
+          { propertyName: 'Unknown', pSetName: 'Dims', propertyType: 9999 },
+        ],
+      } as Model3D,
+      {
+        id: 'model2',
+        activeProperties: [
+          { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.DoubleValue },
+          { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.MassMeasure },
+          { propertyName: 'CustomProp', pSetName: 'CustomSet', propertyType: PropertyType.StringValue },
+        ],
+      } as Model3D,
+    ];
+    config['modelsList'] = mockModelsInfos;
+  });
+
+  it('resolves property from specified model when suffix is provided', () => {
+    // Model-specific lookups should return properties from the correct model
+    expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1').propertyType)
+      .toBe(PropertyType.LengthMeasure);
+    expect((config as any).findPropertyInfoByColumnName('Length,Dims_model2').propertyType)
+      .toBe(PropertyType.DoubleValue);
+    expect((config as any).findPropertyInfoByColumnName('Area,Dims_model1').propertyType)
+      .toBe(PropertyType.AreaMeasure);
+    expect((config as any).findPropertyInfoByColumnName('Area,Dims_model2').propertyType)
+      .toBe(PropertyType.MassMeasure);
+  });
+
+  it('returns undefined for various invalid cases', () => {
+    // Case 1: When no suffix is provided
+    expect((config as any).findPropertyInfoByColumnName('Length,Dims')).toBeUndefined();
+    
+    // Case 2: When property doesn't exist in any model
+    expect((config as any).findPropertyInfoByColumnName('NonExistent,NoSuchSet')).toBeUndefined();
+    
+    // Case 3: When model ID in suffix doesn't exist
+    expect((config as any).findPropertyInfoByColumnName('Length,Dims_nonexistentmodel')).toBeUndefined();
+
+    // Case 4: When modelsList is empty
+    config['modelsList'] = [];
+    expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1')).toBeUndefined();
+  });
+});
 
   describe('updateActivePropertiesInModelsList', () => {
     let config: TakeoffItemGridConfig;

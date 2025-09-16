@@ -11,6 +11,7 @@
     id="estimateQuotesGrid" 
     [gridOptions]="gridOptions" 
     [attr.inert]="gridDisabled ? true : null"
+    (gridApiReady)="onGridApiReady($event)"
   ></mep-grid>
   <div 
     class="contact-panel-container" 

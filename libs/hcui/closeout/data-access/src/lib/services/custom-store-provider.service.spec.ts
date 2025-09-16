@@ -14,6 +14,8 @@ describe('CustomStoreProviderService', () => {
       quoteCreatedFailure$: new Subject<any>(),
       quoteLoadedSuccess$: new Subject<any>(),
       quoteLoadedFailure$: new Subject<any>(),
+      quoteDeletedSuccess$: new Subject<any>(),
+      quoteDeletedFailure$: new Subject<any>(),
     });
 
     TestBed.configureTestingModule({
@@ -421,7 +423,83 @@ describe('CustomStoreProviderService', () => {
     });
 
     describe('Remove', () => {
-      //ADD tests for remove when implemented
+      it('should request to delete the quote', () => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        closeoutQuotesFacade.quoteDeleted = jest.fn();
+
+        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+        const store = customStoreProviderService.createCustomStore('estimateId');
+        store.remove('quoteId');
+
+        expect(closeoutQuotesFacade.quoteDeleted).toHaveBeenCalledWith('estimateId', 'quoteId');
+      });
+
+      it('should provide a success response when the quote has been deleted', fakeAsync(() => {
+        const deletedQuote = { quoteId: 'quoteId', estimateId: 'estimateId' };
+
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        
+        const quoteDeletedSuccessSubject = new Subject<any>();
+        closeoutQuotesFacade.quoteDeletedSuccess$ = quoteDeletedSuccessSubject.asObservable();
+        closeoutQuotesFacade.quoteDeletedFailure$ = new Subject<any>();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore('estimateId');
+
+        // Act
+        const result = customStore.remove('quoteId');
+        
+        // The state should be pending since no value has been emitted yet
+        expect((result as any).state()).toEqual('pending');
+        
+        // Emit the success value
+        quoteDeletedSuccessSubject.next(deletedQuote);
+        tick();
+
+        return result.then(resolvedValue => {
+          expect(resolvedValue).toEqual('quoteId');
+        });
+      }));
+
+      it('should provide a failure response when quote deletion failed', fakeAsync(() => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        
+        const quoteDeletedFailureSubject = new Subject<any>();
+        
+        closeoutQuotesFacade.quoteDeletedSuccess$ = new Subject<any>();
+        closeoutQuotesFacade.quoteDeletedFailure$ = quoteDeletedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore('estimateId');
+
+        // Act
+        const result = store.remove('quoteId');
+
+        // The state should be pending since no value has been emitted yet
+        expect((result as any).state()).toEqual('pending');
+
+        // Emit the failure value
+        quoteDeletedFailureSubject.next('quoteId');
+        tick();
+
+        expect(result).rejects.toThrow();
+      }));
+
+      it('should unsubscribe all streams', async () => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+
+        const quoteDeletedSuccessSubject = new BehaviorSubject({ quoteId: 'quoteId', estimateId: 'estimateId' });
+        closeoutQuotesFacade.quoteDeletedSuccess$ = quoteDeletedSuccessSubject.asObservable();
+        
+        closeoutQuotesFacade.quoteDeletedFailure$ = new Subject<any>().asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore('estimateId');
+
+        await store.remove('quoteId');
+
+        expect(quoteDeletedSuccessSubject.observed).toBe(false);
+      });
     });
   });
 });

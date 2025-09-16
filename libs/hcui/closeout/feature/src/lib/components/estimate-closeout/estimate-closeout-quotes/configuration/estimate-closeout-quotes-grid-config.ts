@@ -24,6 +24,7 @@ export class EstimateCloseoutQuotesGridConfig {
     this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntilDestroyed()).subscribe((currencySymbol) => {
       this.options = createGridOptions({
         columns: this.getGridColumns(),
+        columnAutoWidth: false,
       });
       this.options.currencySymbol = currencySymbol;
     });

@@ -5,7 +5,7 @@
 ## Version Information
 
 - Configuration version: 1
-- Angular version: ^18.0.0
+- Angular version: ^20.0.0
 
 ## Project Overview
 
