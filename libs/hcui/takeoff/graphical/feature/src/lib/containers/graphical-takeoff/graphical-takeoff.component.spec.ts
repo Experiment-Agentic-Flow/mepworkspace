@@ -204,6 +204,9 @@ describe('GraphicalTakeoffComponent', () => {
       get multiPageRunInfo$() {
         return of(null);
       },
+      get canvasTool$() {
+        return of(null);
+      },
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
@@ -2853,6 +2856,64 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isSplitDisabled).toBeFalsy();
       expect(component.isBottomPanelOpen).toBeTruthy();
       expect(localStorageSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('handleAddToRunToolActivation', () => {
+    it('should collapse the bottom panel when a canvasTool with addToGroupId is activated', () => {
+      const canvasToolSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      canvasToolSubject.next({ addToGroupId: 'some-group-id' });
+
+      expect(component['collapseBottomPanel']).toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(false);
+    });
+
+    it('should not collapse the bottom panel when a canvasTool without addToGroupId is activated', () => {
+      const canvasToolSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      canvasToolSubject.next({ someOtherProperty: 'value' });
+
+      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(true);
+    });
+
+    it('should not collapse the bottom panel when canvasTool is null', () => {
+      const canvasToolSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      canvasToolSubject.next(null);
+
+      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(true);
+    });
+
+    it('should not collapse the bottom panel when addToGroupId is falsy', () => {
+      const canvasToolSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      canvasToolSubject.next({ addToGroupId: '' });
+
+      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(true);
     });
   });
 });

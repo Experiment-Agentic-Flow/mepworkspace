@@ -931,13 +931,14 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('multipleAnnotationGroupsSelectedConfig$', () => {
-    it('should only emit snackbar config if there are 2 or more annotation groups selected', async () => {
+    it('should only emit snackbar config if there are 2 or more annotation groups selected and multiPageRunInProgress is false', async () => {
       const selectedAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
       annotationsFacade.selectedAnnotationGroups$ = selectedAnnotationGroups$;
 
       createComponent();
 
       // nothing selected, should NOT show snackbar
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result).toBeUndefined();
@@ -945,6 +946,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       // single group selected, should NOT show snackbar
       selectedAnnotationGroups$.next([{}] as AnnotationGroup[]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result).toBeUndefined();
@@ -952,6 +954,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       // 2 groups selected, should show snackbar with "2"
       selectedAnnotationGroups$.next([{}, {}] as AnnotationGroup[]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result.content).toEqual('2 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
@@ -959,6 +962,45 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       // 3 groups selected, should show snackbar with "3"
       selectedAnnotationGroups$.next([{}, {}, {}] as AnnotationGroup[]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result.content).toEqual('3 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+    });
+
+    it('should not emit snackbar config if there are less than 2 annotation groups selected or multiPageRunInProgress is true', async () => {
+      const selectedAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      annotationsFacade.selectedAnnotationGroups$ = selectedAnnotationGroups$;
+
+      createComponent();
+
+      // nothing selected, should NOT show snackbar
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // single group selected, should NOT show snackbar
+      selectedAnnotationGroups$.next([{}] as AnnotationGroup[]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // 2 groups selected, should show snackbar with "2"
+      selectedAnnotationGroups$.next([{}, {}] as AnnotationGroup[]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result.content).toEqual('2 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+
+      // 3 groups selected, should show snackbar with "3"
+      selectedAnnotationGroups$.next([{}, {}, {}] as AnnotationGroup[]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result.content).toEqual('3 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
