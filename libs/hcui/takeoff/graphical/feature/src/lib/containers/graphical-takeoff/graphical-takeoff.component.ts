@@ -22,9 +22,11 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   DescriptionByTakeoffIds,
+  CommonContinuationPointProps,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -686,6 +688,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
 
+    const drawingId = this.selectedAnnotationGroup.multiPageId ?
+        (this.selectedAnnotationGroup.annotations.find(
+            (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
+          ) as CommonContinuationPointProps
+        )?.multiDrawingLink.allCounts[0].revisionId
+      : this.selectedAnnotationGroup.drawingId;
+
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
       measurementId: this.selectedAnnotationGroup.multiPageId
@@ -696,7 +705,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
       annotationSourceName: this.selectedAnnotationGroup.sourceName,
-      drawingId: this.selectedAnnotationGroup.drawingId,
+      drawingId: drawingId,
     });
   }
 
