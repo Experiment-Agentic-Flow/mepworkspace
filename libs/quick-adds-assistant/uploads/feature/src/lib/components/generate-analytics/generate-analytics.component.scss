@@ -1,0 +1,26 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.generate-analytics-button {
+  width: 219px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  background: white;
+  border: 1px solid $col_trimble_gray;
+  color: $col_trimble_gray;
+  &:hover {
+    background-color: white !important;
+  }
+  &:disabled {
+    background: white;
+  }
+
+  img {
+    margin-right: 8px;
+  }
+
+  .generate-analytics-button-text {
+    font-size: 16px;
+  }
+}
