@@ -337,6 +337,18 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(component.gridOptions.selection.showRowSelector).toEqual(true);
       expect(component.gridOptions.onRowValidating).toBeDefined();
     });
+
+    it('should register baseValidationCallback if assemblyCategory is Designation', () => {
+      const gridConfig = TestBed.inject(AssemblyDetailsGridConfig);
+      const registerBaseValidationCallbackSpy = jest.spyOn(gridConfig.columnDefinitions, 'registerBaseValidationCallback');
+
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      component.setupGridOptions();
+
+      expect(registerBaseValidationCallbackSpy).toHaveBeenCalled();
+    });
   });
 
   describe('validateBaseCallback', () => {
@@ -371,6 +383,25 @@ describe('AssemblyDetailsGridComponent', () => {
         editedItemCurrentBaseValue: CalculationBaseType.Length,
         expectedResult: true,
       },
+      {
+        selectedAssemblyType: CalculationBaseType.Count,
+        editedItemOriginalBaseValue: CalculationBaseType.Absolute,
+        editedItemCurrentBaseValue: CalculationBaseType.Count,
+        expectedResult: true,
+      },
+      {
+        selectedAssemblyType: CalculationBaseType.Count,
+        editedItemOriginalBaseValue: CalculationBaseType.Absolute,
+        editedItemCurrentBaseValue: CalculationBaseType.Length,
+        expectedResult: false,
+      },
+      {
+        selectedAssemblyType: CalculationBaseType.Count,
+        editedItemOriginalBaseValue: CalculationBaseType.Count,
+        editedItemCurrentBaseValue: CalculationBaseType.Absolute,
+        expectedResult: true,
+      }
+
     ].forEach((testCase) => {
       it(`should return ${testCase.expectedResult} when changing base value to ${testCase.editedItemCurrentBaseValue} from ${testCase.editedItemOriginalBaseValue} in a ${testCase.selectedAssemblyType} designation`, () => {
         initComponent();
