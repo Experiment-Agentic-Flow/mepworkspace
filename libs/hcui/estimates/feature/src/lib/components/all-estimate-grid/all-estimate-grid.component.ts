@@ -12,6 +12,7 @@ import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config'
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimateLastOpenedService } from '../../services/estimate-last-openened.service';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -24,6 +25,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly estimateLastOpenedService = inject(EstimateLastOpenedService);
 
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
@@ -95,7 +97,9 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
         takeUntilDestroyed(this.destroy)
       )
       .subscribe(([allEstimates, loaded]) => {
-        this.allEstimates = allEstimates;
+        // Enrich the estimates with their last opened dates
+        this.allEstimates = this.estimateLastOpenedService.enrichEstimatesWithLastOpenedDates(allEstimates);
+        
         this.isDataLoaded = true;
       });
 
@@ -131,6 +135,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
     this.estimatesFacade.loadAndSelectEstimate(estimate.id);
+    this.estimateLastOpenedService.updateEstimateLastOpened(estimate.id);
   }
 
   onCloseCopyEstimatePopup() {

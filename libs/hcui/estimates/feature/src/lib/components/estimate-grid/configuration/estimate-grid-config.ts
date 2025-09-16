@@ -24,6 +24,7 @@ export class EstimateGridConfig {
       this.columnDefinitions.industry,
       this.columnDefinitions.createdDate,
       this.columnDefinitions.createdBy,
+      this.columnDefinitions.lastOpenedDate,
     ];
   }
 }
