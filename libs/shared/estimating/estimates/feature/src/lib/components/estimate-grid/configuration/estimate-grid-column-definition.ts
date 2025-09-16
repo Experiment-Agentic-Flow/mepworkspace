@@ -86,6 +86,18 @@ export class EstimateGridColumnDefinition {
     sortOrder: 'desc',
   });
 
+  lastOpenedDate = createColumnOptions({
+    dataField: 'lastOpenedDate',
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.lastOpenedDate'),
+    cssClass: 'read-only-cell',
+    dataType: 'date',
+    format: getDateFormatter(false, this.translocoService.getActiveLang()),
+    allowSorting: true,
+    allowFiltering: false,
+    sortOrder: 'desc',
+    width: '15%',
+  });
+
   createdBy = createColumnOptions({
     dataField: 'estimatorName',
     caption: this.translocoService.translate('mepEstimates.estimates.grid.createdBy'),

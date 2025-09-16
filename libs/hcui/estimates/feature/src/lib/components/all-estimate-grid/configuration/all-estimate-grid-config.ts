@@ -48,11 +48,15 @@ export class AllEstimateGridConfig {
     this.allowReorderingAndResizing(columnCreatedDate);
     columnCreatedDate.allowSorting = true;
     columnCreatedDate.sortOrder = 'desc';
+    
+    const columnLastOpenedDate = this.columnDefinitions.lastOpenedDate;
+    this.allowReorderingAndResizing(columnLastOpenedDate);
+    columnLastOpenedDate.allowSorting = true;
 
     const columnSubmitByDate = this.columnDefinitions.submitByDate;
     this.allowReorderingAndResizing(columnSubmitByDate);
     columnSubmitByDate.allowSorting = true;
-    return [columnName, columnProjectName, columnStatus, columnCreatedBy, columnCreatedDate, columnSubmitByDate];
+    return [columnName, columnProjectName, columnStatus, columnCreatedBy, columnCreatedDate, columnSubmitByDate, columnLastOpenedDate];
   }
 
   private allowReorderingAndResizing(column: MEPColumnOptions) {
