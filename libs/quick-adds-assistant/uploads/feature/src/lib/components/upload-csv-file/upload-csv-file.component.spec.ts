@@ -11,7 +11,8 @@ describe('UploadCsvFileComponent', () => {
 
   beforeEach(async () => {
     const uploadsFacadeMock = MockService(QuickAddsAssistantUploadsFacade, {
-      uploadCSVFile: jest.fn(),
+      uploadFile: jest.fn(),
+      uploadResult: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -47,7 +48,7 @@ describe('UploadCsvFileComponent', () => {
   });
 
   describe('onFileSelected', () => {
-    it('should set selectedFile when a file is selected', () => {
+    it('should call uploadFile when a file is selected', () => {
       const mockFile = new File(['test'], 'file.csv', { type: 'csv' });
       const event = {
         target: {
@@ -56,8 +57,51 @@ describe('UploadCsvFileComponent', () => {
       } as unknown as Event;
 
       component.onFileSelected(event);
+      expect(uploadsFacade.uploadFile).toHaveBeenCalledWith(mockFile);
+    });
 
-      expect(uploadsFacade.uploadCSVFile).toHaveBeenCalledWith(mockFile);
+    it('should call uploadResult with all files if allowMultiple is true', () => {
+      const file1 = new File(['a'], 'a.csv');
+      const file2 = new File(['b'], 'b.csv');
+      const event = {
+        target: {
+          files: [file1, file2],
+        },
+      } as unknown as Event;
+      component.allowMultiple = true;
+      component.onFileSelected(event);
+      expect(uploadsFacade.uploadResult).toHaveBeenCalledWith([file1, file2]);
+      expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
+    });
+
+    it('should not call uploadFile if no file is selected', () => {
+      const event = {
+        target: {
+          files: [],
+        },
+      } as unknown as Event;
+      component.onFileSelected(event);
+      expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
+    });
+
+    it('should call uploadFile with the first file if multiple files are selected', () => {
+      const file1 = new File(['a'], 'a.csv');
+      const file2 = new File(['b'], 'b.csv');
+      const event = {
+        target: {
+          files: [file1, file2],
+        },
+      } as unknown as Event;
+      component.onFileSelected(event);
+      expect(uploadsFacade.uploadFile).toHaveBeenCalledWith(file1);
+    });
+
+    it('should not throw if event.target.files is undefined', () => {
+      const event = {
+        target: {}
+      } as unknown as Event;
+      expect(() => component.onFileSelected(event)).not.toThrow();
+      expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();
     });
   });
 });

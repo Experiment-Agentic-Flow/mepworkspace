@@ -679,26 +679,21 @@ describe('TakeoffItemDataSourceConfig', () => {
       ];
     });
 
-    it('should return correct propertyType for propertyName,pSetName format', () => {
-      const item = {
-        jobModelId: 'model-1',
-        id: 'parent-1',
-        itemType: 'TypeA',
-        origin: 'Manual',
-      } as ConnectFileItem;
-      expect((config as any).getPropertyTypeForItemProperty(item, 'Area,Dims')).toBe(PropertyType.AreaMeasure);
-      expect((config as any).getPropertyTypeForItemProperty(item, 'Length,Dims')).toBe(PropertyType.LengthMeasure);
-    });
+    it('resolves propertyType for "propertyName,pSetName" (with optional _jobModelId suffix) and returns undefined when no match', () => {
+      const itemMatch = { jobModelId: 'model-1' } as ConnectFileItem;
+      // positive cases: plain key and suffixed key
+      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Area,Dims')).toBe(PropertyType.AreaMeasure);
+      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Length,Dims_model-1')).toBe(
+        PropertyType.LengthMeasure
+      );
 
-    it('should return undefined if no matching jobModelId', () => {
-      const item = {
-        jobModelId: 'model-2',
-        id: 'parent-2',
-        itemType: 'TypeA',
-        origin: 'Manual',
-      } as ConnectFileItem;
-      expect((config as any).getPropertyTypeForItemProperty(item, 'Length')).toBeUndefined();
+      // negative cases: different jobModelId, mismatched suffix, and keys without comma
+      const itemNoModel = { jobModelId: 'model-2' } as ConnectFileItem;
+      expect((config as any).getPropertyTypeForItemProperty(itemNoModel, 'Length,Dims')).toBeUndefined();
+      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'Length,Dims_model-2')).toBeUndefined();
+      expect((config as any).getPropertyTypeForItemProperty(itemMatch, 'NoCommaKey')).toBeUndefined();
     });
+     
   });
 
   describe('updateParentItemOnElementUpdate', () => {

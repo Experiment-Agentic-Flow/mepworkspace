@@ -19,8 +19,8 @@ import {
   SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Observable, of, Subject } from 'rxjs';
-import { map, mergeMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { map, mergeMap, takeUntil } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -240,12 +240,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
-        disableItem$: this.assembliesFacade.selectedDesignationInUse$.pipe(
-          withLatestFrom(this.assembliesFacade.selectedAssembly$),
+       disableItem$: combineLatest([this.assembliesFacade.selectedDesignationInUse$, this.assembliesFacade.selectedAssembly$]).pipe(
           map(([inUse, assembly]) => inUse || !Boolean(assembly))
         ),
-        tooltipText$: this.assembliesFacade.selectedDesignationInUse$.pipe(
-          withLatestFrom(this.assembliesFacade.selectedAssembly$),
+        tooltipText$: combineLatest([this.assembliesFacade.selectedDesignationInUse$, this.assembliesFacade.selectedAssembly$]).pipe(
           map(([inUse, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), inUse))
         ),
         itemClicked: (action: MEPToolbarItem) => {

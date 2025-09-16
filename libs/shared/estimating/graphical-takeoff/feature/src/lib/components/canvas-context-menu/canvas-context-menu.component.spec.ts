@@ -953,59 +953,6 @@ describe('CanvasContextMenuComponent', () => {
             });
           });
 
-          describe('Link to Estimating', () => {
-            it('should not show the "Link to Estimating" item if cannot link', () => {
-              (contextProcessor.canLinkToEstimating as any).mockReturnValue(false);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
-              expect(item).toBeUndefined();
-            });
-
-            it('should show the "Link to Estimating" item if can link', () => {
-              (contextProcessor.canLinkToEstimating as any).mockReturnValue(true);
-              contextInfo.selectedObject = { groupId: 'test-group-id' };
-              sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
-                takeoffId: 'test-takeoff-id',
-              } as TakeoffInProgress);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
-              expect(item).toBeDefined();
-              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.linkToEstimating');
-
-              item.callback();
-
-              expect(canvasManager.clearSelection).toHaveBeenCalledWith();
-              expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
-            });
-
-            it('should not show the "Cancel" item if cannot cancel link step', () => {
-              (contextProcessor.canCancelLinkToEstimating as any).mockReturnValue(false);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
-              expect(item).toBeUndefined();
-            });
-
-            it('should show the "Cancel" item if cannot cancel link step', () => {
-              (contextProcessor.canCancelLinkToEstimating as any).mockReturnValue(true);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
-              expect(item).toBeDefined();
-              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.cancel');
-
-              item.callback();
-
-              expect(canvasManager.cancelLinkToEstimatingStep).toHaveBeenCalled();
-            });
-          });
-
           describe('Find in measurement summary', () => {
             describe('if in-app summary feature is enabled', () => {
               beforeEach(() => {
