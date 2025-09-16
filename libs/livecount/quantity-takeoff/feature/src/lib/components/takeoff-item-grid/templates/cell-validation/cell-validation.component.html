@@ -114,8 +114,8 @@
       </div>
   </ng-container>
   <ng-template #unlinkedCellContent>
-    <div *ngIf="cell.column.dataType === 'number'" class="number-cell-container" (click)="logCell(cell)">
-      <div class="annotation-icon-container" *ngIf="!cell.data?.id">
+    <div *ngIf="cell.column.dataType === 'number'" class="number-cell-container">
+      <div class="annotation-icon-container" *ngIf="!cell.data?.id && extensionMethods.shouldDisplayAnnotationLinkIcon?.(cell)">
         <svg-icon [id]="'quantitative-link-' + cell.rowIndex + '-' + cell.columnIndex" class="svg-icon-link"
           src="/assets/estimation/images/quantitativelink.svg">
         </svg-icon>

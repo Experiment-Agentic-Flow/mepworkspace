@@ -16,6 +16,7 @@ import {
   loadTakeoffManager,
   QuantityTakeoffPartialState,
   getUnitForPropertyType,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -46,9 +47,11 @@ export class TakeoffItemGridConfig {
   );
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
+  show3DView: boolean = true;
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
@@ -87,6 +90,10 @@ export class TakeoffItemGridConfig {
       });
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       this.modelsList = models || [];
+    });
+
+    this.quantityTakeoffManagerFacade.show3DView$.pipe(takeUntil(this.unsubscribe$)).subscribe((show3DView) => {
+      this.show3DView = show3DView;
     });
   }
   /*
@@ -172,6 +179,13 @@ export class TakeoffItemGridConfig {
         }
         return cell.value;
     }
+  };
+
+  showAnnotationLinkIconForCell = (cell) => {
+    if (this.show3DView === true) return false;
+    if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return true;
+    const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
+    return [0, 1].includes(propertyInfo?.propertyType ?? -1);
   };
 
   getPropertiesColumnConfiguration(columnName: string) {
