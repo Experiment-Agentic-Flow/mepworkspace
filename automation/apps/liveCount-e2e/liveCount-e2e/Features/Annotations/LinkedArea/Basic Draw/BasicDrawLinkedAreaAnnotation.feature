@@ -1,31 +1,50 @@
 @BasicDrawLinkedAreaAnnotation 
 Feature: Basic Draw Linked Area Annotation
 
-@basicLinkedAreaAnnotation
-Scenario: Draw an linked area Annotation with default name and scale on default layer and style
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator draws a linked area annotation on default layer with default style
-  And the estimator selects the annotation
-  Then the estimator validates the linked area annotation drawn
+@basicDrawLinkedAreaAnnotation @updateStyle @copyPaste @lockAnnotation
+Scenario: Draw a Linked Area Annotation on default layer and style, update style, copy paste and lock annotation
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a Linked area annotation on default layer with default style
+  And the estimator updates the area style properties
+  Then the estimator copy and pastes the area on the same drawing
+  And the estimator locks the area annotation via the context menu
 
- Examples: 
-   | regionIndustry | unitOfMeasure                | 
-   | LcSelenium     | Imperial (feet, inches)      | 
+    Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      | 
 
-@basicLinkedAreaAnnotation
-Scenario: Draw an linked area Annotation with default name and scale on custom layer and style
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator draws a linked area annotation on custom layer with custom style 
-  And the estimator selects the annotation
-  Then the estimator validates the linked area annotation drawn
+ @basicDrawLinkedAreaAnnotation @copyPaste @resizeAnnotation 
+Scenario: Draw a Linked Area Annotation with on custom layer and style, resize and copy paste
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a Linked area annotation on custom layer with custom style 
+  And the estimator resizes the area annotation
+  Then the estimator copy and pastes the area on a different drawing
   And the estimator deletes the custom style
 
- Examples: 
-   | regionIndustry | unitOfMeasure                | 
-   | LcSelenium     | Metric (centimeters, meters) |
+    Examples: 
+    | unitOfMeasure                | 
+    | Metric (centimeters, meters) |
 
-@annotationLock @ignore
-Scenario: Lock linked area annotation via the context menu
-  Given the estimator for LcSelenium has logged in
-  When the estimator locks the linked area annotation via the context menu
-  Then the estimator validates the annotation is locked via the context menu
+@annotationLock @move @updateLayer
+Scenario: Update Linked Area Annotation Layer, Move and Delete Annotation
+Given the estimator for LcSelenium has logged in
+When the estimator draws a Linked area annotation on custom layer with custom style 
+And the estimator updates the area layer
+Then the estimator moves the area to a new location
+And the estimator deletes the linked area annotation
+
+  Examples: 
+    | unitOfMeasure                | 
+    | Metric (centimeters, meters) |
+
+@scaleChange @move @updateLayer
+Scenario: Draw Linked Area with polar mode and update drawing scale
+Given the estimator for LcSelenium has logged in
+When the estimator draws a Linked area annotation on default layer with default style using polar mode
+And the estimator updates the canvas drawing scale for the area annotation
+Then estimator calibrates the drawings scale for the area annotation
+And the estimator updates the drawing page scale for the area annotation
+
+  Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      | 

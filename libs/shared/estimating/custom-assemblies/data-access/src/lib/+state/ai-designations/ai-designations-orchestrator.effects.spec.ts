@@ -6,20 +6,22 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import * as AiDesignationsOrchestratorActions from './ai-designations.actions';
-import {  ngrxSignalr, AiDesignationsOrchestratorEffects } from './ai-designations-orchestrator.effects';
+import {  ngrxSignalr } from './ai-designations-orchestrator.effects';
 import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
+import { AiDesignationsOrchestratorEffects } from './ai-designations-orchestrator.effects';
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import * as AiDesignationsActions from './ai-designations.actions';
+import { signal } from '@angular/core';
 import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
 import { ContentListManagementCommands, ContentListManagementEvents } from '@hcworkspace/shared/content/list-management/api';
+import { MockStore } from '@ngrx/store/testing';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AiDesignationsOrchestratorEffects', () => {
   const initialState = {
@@ -45,6 +47,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
   let actions$;
   let aiDesignationsService: AiDesignationsService;
   let toastService: MepToastService;
+  let estimatesApi: EstimatesApi;
 
   const aiDesignationsSagaHub = {
       hubName: 'updateAssemblyHub',
@@ -53,6 +56,11 @@ describe('AiDesignationsOrchestratorEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal(null),
+    });
+
 
     toastService = MockService(MepToastService);
 
@@ -72,10 +80,10 @@ describe('AiDesignationsOrchestratorEffects', () => {
       providers: [
         AiDesignationsOrchestratorEffects,
         provideMockActions(() => actions$),
-        provideMockStore({initialState}),
         { provide: AiDesignationsService, useValue: aiDesignationsService },
         { provide: MepToastService, useValue: toastService },
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });
@@ -139,7 +147,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
     it('should successfully create designations and dispatch a success action', () => {
         // --- Arrange ---
         const contentList = <any>{ id: '123456', description: 'New List' };
-        const triggerAction = AiDesignationsActions.createAiDesignations({
+        const triggerAction = AiDesignationsOrchestratorActions.createAiDesignations({
             estimateId: 'est-123',
             designations: [{ id: 'd-1', description: "test designation" }, { id: 'd-2', description: "another designation" }],
             listCategories: 'cat-a',
@@ -151,7 +159,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
             list: { id: 'list-789', ...contentList }
         });
 
-        const finalSuccessAction = AiDesignationsActions.createAiDesignationsSuccess({ drawingId: 'draw-456' });
+        const finalSuccessAction = AiDesignationsOrchestratorActions.createAiDesignationsSuccess({ drawingId: 'draw-456' });
 
         // Stream of actions simulating the flow
         actions$ = hot('-a-b-', {
@@ -252,8 +260,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
       subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
 
        expect(emits).toEqual([
-        AiDesignationsOrchestratorActions.getAiDesignationsSuccess({
-          aiSchedules: <any>schedules
+        AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+          aiSchedule: <any>{ id: '1', name: 'Schedule 1' }
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
@@ -262,7 +270,87 @@ describe('AiDesignationsOrchestratorEffects', () => {
     });
   });
 
+  describe('getAiDesignationsReturned$', () => {
+    it('should dispatch a command to check if the list already exists', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1' };
 
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({ aiSchedule });
+      actions$ = of(action);
 
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
+      expect(emits).toEqual([ContentListManagementCommands.checkListExists({
+        description: 'Schedule 1',
+        categories: ['Estimating:Designations_1098765'],
+        parentId: null,
+      })]);
+    });
+  });
+
+  describe('checkListExistsComplete$', () => {
+    beforeEach(() => {
+      const MOCK_DATE_STRING = '2025-12-01T09:30:00.000';
+      const MOCK_DATE = new Date(MOCK_DATE_STRING);
+      jest.useFakeTimers();
+    
+      jest.setSystemTime(MOCK_DATE);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should filter on only designation categories and then check if the list exists and if so append the date a time to the new list', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Designations_1098765'], description: 'Schedule 1', exists: true, parentId: null });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      const expectedListName = `Schedule 1_2025-12-01_09-30-00`;
+
+      expect(emits[0].type).toEqual('[AISchedules] Get AISchedules Success');
+      expect(emits[0].listName).toEqual(expectedListName);
+    });
+
+    it('should filter on only designation categories and then check if the list exists and if not return the current list name', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Designations_1098765'], description: 'Schedule 1', exists: false, parentId: null });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      const expectedListName = `Schedule 1`;
+
+      expect(emits[0].type).toEqual('[AISchedules] Get AISchedules Success');
+      expect(emits[0].listName).toEqual(expectedListName);
+    });
+
+    it('should not emit if not a designation category list', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Test_1098765'], description: 'Schedule 1', exists: false, parentId: null });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(0);
+    });
+  });
 });

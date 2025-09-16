@@ -509,4 +509,42 @@ describe('AppComponent', () => {
       expect(component.signalRHubDisconnectedMessage()).toBe(null);
     });
   });
+  describe('disconnects are timed', () => {
+    it('should track disconnect durations via LogRocket', () => {
+      const logRocketService = TestBed.inject(LogRocketService);
+      const trackSpy = jest.spyOn(logRocketService, 'track');
+      const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValueOnce(1000).mockReturnValueOnce(3500);
+
+      notificationsFacade.disconnected.set(true);
+
+      createComponent();
+      fixture.detectChanges();
+
+      notificationsFacade.disconnected.set(false);
+      fixture.detectChanges();
+
+      expect(trackSpy).toHaveBeenCalledWith(
+        'LiveCountMessageConnectionInterrupted',
+        { durationSeconds: 2.5 } // 3500 - 1000 = 2500ms = 2.5s
+      );
+      expect(dateNowSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not track disconnect if timeStamp is null', () => {
+      const logRocketService = TestBed.inject(LogRocketService);
+      const trackSpy = jest.spyOn(logRocketService, 'track');
+      const dateNowSpy = jest.spyOn(Date, 'now').mockClear().mockReturnValue(null);
+
+      notificationsFacade.disconnected.set(true);
+
+      createComponent();
+      fixture.detectChanges();
+
+      notificationsFacade.disconnected.set(false);
+      fixture.detectChanges();
+
+      expect(trackSpy).not.toHaveBeenCalled();
+      expect(dateNowSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });

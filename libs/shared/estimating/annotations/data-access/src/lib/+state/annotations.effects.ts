@@ -6,13 +6,11 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  AnnotationPropertiesToUpdate,
   CrudOperation,
   TakeOffIdsByDrawingIdAndMultiPageId,
   TakeoffAnnotation,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -228,9 +226,8 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
         if (annotationGroupSaveObjects.some((group) => group.annotationGroup.estimateLineItemId)) {
           const payload: AnnotationGroupPersistenceData = {
-            groupsToCreate: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
-            actionType: ActionType.createGroup,
-            groupsToUpdate: [],
+            groupsToSave: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
+            actionType: ActionType.commitPendingAnnotations,
             groupIdsToDelete: [],
             takeoffIdsToDelete: [],
           };
@@ -334,17 +331,36 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
   saveNonPendingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveNonPendingAnnotationGroups),
-      concatMap((action) => {
+      map((action) => {
+        const isLinkGroupActionType = action.payload.some(
+          (annotationGroupSaveObject) => annotationGroupSaveObject.actionType === ActionType.linkGroup
+        );
+        return { action, isLinkGroupActionType };
+      }),
+      concatMap(({ action, isLinkGroupActionType }) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
           mergeMap((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
+
+            if (isLinkGroupActionType) {
+              this.toastService.success(
+                this.translocoService.translate('sharedAnnotationsDataAccess.successfullyLinkedAnnotation'),
+                'success'
+              );
+            }
             return [
               AnnotationActions.saveAnnotationGroupsSuccess(action.payload),
               AnnotationEvents.saveAnnotationGroupsSuccess(action.payload),
             ];
           }),
           catchError((_) => {
+            if (isLinkGroupActionType) {
+              this.toastService.error(
+                this.translocoService.translate('sharedAnnotationsDataAccess.failedToLinkAnnotation'),
+                'error'
+              );
+            }
             return of(AnnotationActions.saveAnnotationGroupsError());
           })
         );
@@ -448,52 +464,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       ofType(AnnotationActions.updateAnnotationScaleSuccess),
       concatMap((action) => {
         return of(AnnotationActions.loadDrawingAnnotations(action.drawingId));
-      })
-    )
-  );
-
-  annotationJobStyleChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationJobStyleChanged),
-      withLatestFrom(this.stylesFacade.jobStyles$, this.annotationsFacade.selectedAnnotationGroup$),
-      concatMap(([action, styles, selectedAnnotation]) => {
-        if (!selectedAnnotation) {
-          return EMPTY;
-        }
-
-        const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
-        const {
-          lineColor: baseStroke,
-          fillColor: baseFill,
-          strokeWidth,
-          pointStyle: circleStyle,
-          pointColor: baseVertexStroke,
-          pointSize: radius,
-          pointText,
-          annotationDescription,
-          opacity,
-        } = selectedStyle;
-
-        const baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(
-          selectedStyle.linePattern
-        );
-        const commandArgs: AnnotationPropertiesToUpdate = {
-          groupId: selectedAnnotation.id,
-          strokeWidth,
-          baseVertexStroke,
-          baseFill,
-          baseStrokeDashArray,
-          baseStroke,
-          styleId: action.selectedStyleId,
-          circleStyle,
-          radius,
-          customDescription: annotationDescription,
-          opacity,
-          pointText,
-          symbolPointId: selectedStyle.symbolPointId,
-        };
-
-        return of(AnnotationActions.updateAnnotationProperties(commandArgs));
       })
     )
   );
@@ -612,30 +582,13 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           annotation.takeoffId = action.takeoffId;
         });
 
-        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
-          {
-            annotationGroup: group,
-            crudOperation: CrudOperation.save,
-            actionType: null,
-          },
-        ];
-        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            this.toastService.success(
-              this.translocoService.translate('sharedAnnotationsDataAccess.successfullyLinkedAnnotation'),
-              'success'
-            );
-            return AnnotationActions.updateAnnotationGroupsSuccess(annotationGroupSaveObjects);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.failedToLinkAnnotation'),
-              'error'
-            );
-            return of(AnnotationActions.annotationsError());
-          })
-        );
+        const payload: AnnotationGroupPersistenceData = {
+          actionType: ActionType.linkGroup,
+          groupsToSave: [group],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        };
+        return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
       })
     )
   );
@@ -726,18 +679,26 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
       concatMap((action) => {
-        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
-          mergeMap(() => [
-            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
-            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
-          ]),
-          catchError((_) => {
-            return of(
-              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
-            );
-          })
-        );
+        return this.annotationsService
+          .deleteAnnotationGroupsByItemIds(action.deletedLineItemIdsWithLinkedAnnotations)
+          .pipe(
+            mergeMap(() => [
+              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
+                action.deletedLineItemIdsWithLinkedAnnotations,
+                action.typicalHeaderId
+              ),
+              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
+                action.deletedLineItemIdsWithLinkedAnnotations,
+                action.typicalHeaderId
+              ),
+            ]),
+            catchError((_) => {
+              return of(
+                AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+                AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+              );
+            })
+          );
       })
     )
   );
