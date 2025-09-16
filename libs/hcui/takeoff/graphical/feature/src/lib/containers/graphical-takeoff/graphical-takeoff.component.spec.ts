@@ -213,6 +213,12 @@ describe('GraphicalTakeoffComponent', () => {
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
       endRun: jest.fn(() => 'endRun'),
+      get splitMode() {
+        return signal(false);
+      },
+      get mergeMode() {
+        return signal(false);
+      },
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -1113,8 +1119,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set isBottomPanelVisible on true when toolbar item changes and isBottomPanelVisible is false', () => {
       component.isBottomPanelVisible.set(false);
+      component.closeAndDisableBottomPanel();
       component.setActiveContainer(TakeoffContainerType.Favorites);
-
       expect(component.activeContainer).toEqual(TakeoffContainerType.Favorites);
       expect(component.isBottomPanelVisible()).toBe(true);
     });
@@ -1328,7 +1334,7 @@ describe('GraphicalTakeoffComponent', () => {
       jest.spyOn(component, 'openAndEnableBottomPanel');
       fixture.detectChanges();
 
-      expect(component.openAndEnableBottomPanel).toHaveBeenCalledTimes(1);
+      expect(component.openAndEnableBottomPanel).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -2943,6 +2949,48 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isSplitDisabled).toBeFalsy();
       expect(component.isBottomPanelOpen).toBeTruthy();
       expect(localStorageSpy).toHaveBeenCalled();
+    });
+    describe('effect for merge and split mode', () => {
+      it('should close and disable bottom panel when merge mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(true);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+      });
+
+      it('should close and disable bottom panel when split mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(true);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+      });
+      it('should open and enable bottom panel when neither merge nor split mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
+      });
     });
   });
 
