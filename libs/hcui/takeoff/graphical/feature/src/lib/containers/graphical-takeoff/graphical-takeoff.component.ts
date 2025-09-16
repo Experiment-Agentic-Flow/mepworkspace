@@ -543,6 +543,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: updateLineItemsAnnotationGroupsBatch[0].annotationGroup.estimateId,
+        automaticFittingsToDelete: updateLineItemsAnnotationGroupsBatch[0].lineItemIdsToDelete,
         estimateLineItemQuantityUpdates: distinctLineItemUpdates,
         annotationGroups: allAnnotationGroups,
       };
