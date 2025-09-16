@@ -150,7 +150,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   });
 
   describe('resetProperty', () => {
-    it('should dispatch resetProperty action with cellData', () => {
+    it('should dispatch resetProperty action with propertyResetRequest', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const cellData = { 
@@ -172,8 +172,8 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('updateResetChangeset', () => {
-    it('should dispatch updateResetChangeset action with updateResetRequest', () => {
+  describe('removePropertyChangeset', () => {
+    it('should dispatch removePropertyChangeset action with updateResetRequest', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const updateResetRequest: ChangeSetUpdateRequest = {
@@ -188,7 +188,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.removePropertyChangeset(updateResetRequest);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.removePropertyChangeset ({ updateResetRequest }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.removePropertyChangeset({ updateResetRequest }));
     });
   });
 

@@ -147,12 +147,12 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('resetPropertyStatus', () => {
+  describe('setPropertyChangesetRemovalResult', () => {
     it('should update property reset status', () => {
       const restoreStatus = true;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.resetPropertyStatus({ isSuccess: restoreStatus })
+        quantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: restoreStatus })
       );
       expect(result.isPropertyChangesetRemoved).toBe(restoreStatus);
     });

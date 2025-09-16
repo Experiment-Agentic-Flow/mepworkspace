@@ -322,9 +322,9 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
 
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.removePropertyChangeset ({ updateResetRequest }));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ updateResetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyStatus({ isSuccess: true }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: true }));
     });
 
     it('should handle error when updating takeoff item fails', () => {
@@ -343,9 +343,9 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError('Update failed'));
 
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.removePropertyChangeset ({ updateResetRequest }));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ updateResetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyStatus({ isSuccess: false }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: false }));
     });
   });
 

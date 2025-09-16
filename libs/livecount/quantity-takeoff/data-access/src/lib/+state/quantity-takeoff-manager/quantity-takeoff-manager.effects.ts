@@ -58,14 +58,14 @@ export class QuantityTakeoffManagerEffects {
 
   removePropertyChangeset$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(QuantityTakeoffManagerAction.removePropertyChangeset ),
+    ofType(QuantityTakeoffManagerAction.removePropertyChangeset),
     switchMap((action) =>
       this.quantityTakeoffService.updateTakeoffItem(action.updateResetRequest).pipe(
         map((result) =>
-          QuantityTakeoffManagerAction.resetPropertyStatus({ isSuccess: result })
+          QuantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: result })
         ),
         catchError(() => // Removed unused error parameter
-          of(QuantityTakeoffManagerAction.resetPropertyStatus({ isSuccess: false }))
+          of(QuantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: false }))
         )
       )
     )
