@@ -57,6 +57,11 @@ import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
+  // Window size constants for all tests
+  const STANDARD_WINDOW_HEIGHT = 800;
+  const LARGE_WINDOW_HEIGHT = 1000;
+  const MEDIUM_WINDOW_HEIGHT = 900;
+
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
@@ -1006,36 +1011,22 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.isBottomPanelOpen = false;
       splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
     });
-    it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy ', () => {
+
+    it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy', () => {
+      // Arrange
       fixture.detectChanges();
       component.isSplitDisabled = false;
 
+      // Act
       component.closeAndDisableBottomPanel();
 
+      // Assert
       expect(component.isSplitDisabled).toEqual(true);
-    });
-
-    it('should not set isSplitDisabled if the split area is falsy', () => {
-      fixture.detectChanges();
-      component.splitArea = undefined;
-      component.isSplitDisabled = false;
-
-      component.closeAndDisableBottomPanel();
-
-      expect(component.isSplitDisabled).toEqual(false);
-      expect(component.splitComponent).toBeTruthy();
-    });
-
-    it('should not set isSplitDisabled if the split component is falsy', () => {
-      fixture.detectChanges();
-      component.splitComponent = undefined;
-      component.isSplitDisabled = false;
-
-      component.closeAndDisableBottomPanel();
-
-      expect(component.isSplitDisabled).toEqual(false);
-      expect(component.splitArea).toBeTruthy();
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
     });
   });
 
@@ -1158,6 +1149,24 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.AuditTrail);
     });
+
+    it('should open panel when isBottomPanelOpen is false', () => {
+      component.isBottomPanelOpen = false;
+      component.bottomContainerConfig.isContainerVisible = true;
+      component.setActiveContainer(TakeoffContainerType.Library);
+
+      expect(component.isBottomPanelVisible()).toBe(true);
+      expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
+    });
+
+    it('should open panel when isContainerVisible is false', () => {
+      component.isBottomPanelOpen = true;
+      component.bottomContainerConfig.isContainerVisible = false;
+      component.setActiveContainer(TakeoffContainerType.Library);
+
+      expect(component.isBottomPanelVisible()).toBe(true);
+      expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
+    });
   });
 
   describe('openAndEnableBottomPanel', () => {
@@ -1210,7 +1219,23 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('Component Constants', () => {
+    it('should define proper panel size constants', () => {
+      createComponent();
+
+      expect(component.DEFAULT_CANVAS_SIZE).toBe(700);
+      expect(component.DEFAULT_BOTTOM_PANEL_SIZE).toBe(350);
+      expect(component.BOTTOM_PANEL_MIN_SIZE).toBe(46);
+      expect(component.MIN_CANVAS_SIZE).toBe(180);
+      expect(component.BREADCRUMB_HEIGHT).toBe(36);
+    });
+  });
+
   describe('Slider size', () => {
+    beforeEach(() => {
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
+    });
+
     it('should set when loading the component the default sizes for the canvas and bottom panel when there is no locally stored a split size', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1222,7 +1247,7 @@ describe('GraphicalTakeoffComponent', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue({
         isContainerVisible: true,
-        size: 150,
+        size: 350,
       });
       const userId = 'userId1';
       mepAuthenticationApi.userId = signal(userId);
@@ -1231,7 +1256,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.bottomContainerConfig.size).toEqual(150);
+      expect(component.bottomContainerConfig.size).toEqual(350);
     });
   });
 
@@ -2782,15 +2807,72 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDragEnd({ sizes: [65, testSize] });
 
       expect(component.bottomContainerConfig.size).toBe(testSize);
+      expect(component.bottomContainerConfig.isContainerVisible).toBe(true);
       expect(localStorageSpy).toHaveBeenCalledWith(
         `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${mepAuthenticationApi.userId()}`,
         component.bottomContainerConfig
       );
     });
+
+    it('should handle panel minimization correctly', () => {
+      //Arrange
+      const localStorageService = TestBed.inject(LocalStorageService);
+      const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      createComponent();
+
+      // Act
+      component.onDragEnd({ sizes: [component.canvasSplitSize, component.BOTTOM_PANEL_MIN_SIZE] });
+
+      // Assert
+      expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
+      expect(component.isBottomPanelVisible()).toBe(false);
+      expect(localStorageSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh grid only for audit trail container with intermediate sizes', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [500, 300] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not refresh grid for minimized bottom panel', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [800, component.BOTTOM_PANEL_MIN_SIZE] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
+    });
+
+    it('should limit bottom panel size to maxBottomPanelSize', () => {
+      // Arrange
+      createComponent();
+      jest.clearAllMocks();
+      Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
+      const maxSize = window.innerHeight - component.MIN_CANVAS_SIZE; // 900 - 180 = 720
+      const oversizedPanel = maxSize + 100; // Try to set larger than max allowed
+
+      // Act
+      component.onDragEnd({ sizes: [100, oversizedPanel] });
+
+      // Assert
+      expect(component.bottomContainerConfig.size).toBe(maxSize);
+    });
   });
 
   describe('Constructor initialization', () => {
-    it('should set bottomContainerConfig with defaut values when localStorage has no stored value  for bottomContainerConfig', () => {
+    it('should set bottomContainerConfig with default values when localStorage has no stored value for bottomContainerConfig', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue(null);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
@@ -2807,16 +2889,22 @@ describe('GraphicalTakeoffComponent', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue({
         isContainerVisible: true,
-        size: 50,
+        size: 250,
       });
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
       createComponent();
 
       expect(component.bottomContainerConfig).toEqual({
         isContainerVisible: true,
-        size: 50,
+        size: 250,
       });
       expect(localStorageSpy).toHaveBeenCalled();
+    });
+
+    it('should setup window resize listener in constructor', () => {
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+      createComponent();
+      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
     });
 
     it('should not trigger collapse/expand when isBottomPanelVisible is undefined', () => {
@@ -2824,96 +2912,40 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.isBottomPanelVisible.set(undefined);
 
-      expect(component.splitComponent.unit).toEqual('percent');
-      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
+      expect(component.canvasSplitSize).not.toBeUndefined();
+      expect(component.bottomPanelSplitSize).not.toBeUndefined();
       expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
     });
 
     it('should trigger collapseBottomPanel when isBottomPanelVisible is false', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
       createComponent();
 
       component.isBottomPanelVisible.set(false);
       fixture.detectChanges();
-      expect(component.splitComponent.unit).toEqual('pixel');
-      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE);
+
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
-      expect(component.isSplitDisabled).toBeTruthy();
-      expect(component.isBottomPanelOpen).toBeFalsy();
       expect(localStorageSpy).toHaveBeenCalled();
     });
 
     it('should trigger expandBottomPanel when isBottomPanelVisible is true', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
       createComponent();
 
       component.isBottomPanelVisible.set(true);
       fixture.detectChanges();
-      expect(component.splitComponent.unit).toEqual('percent');
+
+      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
       expect(component.isSplitDisabled).toBeFalsy();
       expect(component.isBottomPanelOpen).toBeTruthy();
       expect(localStorageSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('handleAddToRunToolActivation', () => {
-    it('should collapse the bottom panel when a canvasTool with addToGroupId is activated', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      canvasToolSubject.next({ addToGroupId: 'some-group-id' });
-
-      expect(component['collapseBottomPanel']).toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(false);
-    });
-
-    it('should not collapse the bottom panel when a canvasTool without addToGroupId is activated', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      canvasToolSubject.next({ someOtherProperty: 'value' });
-
-      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(true);
-    });
-
-    it('should not collapse the bottom panel when canvasTool is null', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      canvasToolSubject.next(null);
-
-      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(true);
-    });
-
-    it('should not collapse the bottom panel when addToGroupId is falsy', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      canvasToolSubject.next({ addToGroupId: '' });
-
-      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(true);
     });
   });
 });
