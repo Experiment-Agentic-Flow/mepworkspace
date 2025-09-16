@@ -44,7 +44,7 @@ import {
   CalculationBaseTypeCombination,
 } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -182,8 +182,11 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     });
 
     this.gridConfig.columnDefinitions.registerBaseValuesCallback(this.onLookupBaseValues.bind(this));
-    this.gridConfig.columnDefinitions.registerBaseValidationCallback(this.validateBaseCallback.bind(this));
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
+      this.gridConfig.columnDefinitions.registerBaseValidationCallback(this.validateBaseCallback.bind(this));
+    }
   }
 
   validateBaseCallback(eventArg): boolean {
@@ -191,11 +194,12 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       return true;
     }
 
+    // absolute items are ignored
     const currentGridItems = this.mepGrid?.dxGrid?.instance?.getDataSource()?.items();
     const itemsWithAssemblyTakeoffType = currentGridItems?.filter((item) =>
       item.id === eventArg?.data.id
-        ? eventArg?.value === this.selectedAssemblyType
-        : item.calculationBase === this.selectedAssemblyType
+        ? eventArg?.value === this.selectedAssemblyType || eventArg?.value === CalculationBaseType.Absolute
+        : item.calculationBase === this.selectedAssemblyType || item.calculationBase === CalculationBaseType.Absolute
     );
     return itemsWithAssemblyTakeoffType.length === currentGridItems.length;
   }
