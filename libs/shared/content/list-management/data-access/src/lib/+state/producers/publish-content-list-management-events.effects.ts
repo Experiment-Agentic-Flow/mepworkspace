@@ -4,9 +4,19 @@ import { map } from 'rxjs';
 import {ContentListManagementEvents} from '@hcworkspace/shared/content/list-management/api';
 import * as ContentListActions from '../list/content-list.actions';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class PublishContentListManagementEventsEffects {
   constructor(private actions$: Actions) {}
+
+  checkListExistsComplete$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.checkListExistsComplete),
+      map((action) => {
+        return ContentListManagementEvents.checkListExistsComplete({
+          exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId
+        });
+      })
+    ));
 
   listAddedSuccess$ = createEffect(() =>
     this.actions$.pipe(

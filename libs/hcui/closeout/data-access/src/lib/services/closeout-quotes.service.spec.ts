@@ -97,4 +97,16 @@ describe('CloseoutQuotesService', () => {
     });
   });
 
+  describe('deleteQuote()', () => {
+    it('should delete the quote', () => {
+      const estimateId = 'estimateId123';
+      const quoteId = 'quoteId456';
+      
+      closeoutQuotesService.deleteQuote(estimateId, quoteId).subscribe();
+
+      const req = httpTestingController.expectOne(`http://service/closeouts/quotes/${estimateId}/${quoteId}`);
+      expect(req.request.method).toEqual('DELETE');
+    });
+  });
+
 });

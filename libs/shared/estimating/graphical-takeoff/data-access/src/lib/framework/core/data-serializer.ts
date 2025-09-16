@@ -99,17 +99,12 @@ export default class DataSerializer {
       annotationGroupSaveData[0].group[1]?.isIsometric &&
       (options.isNew || options.isAddition)
     ) {
-      const { groupsToCreate, groupsToUpdate } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
-      this.sharedGraphicalTakeoffFacade.requestIsoInput(
-        (groupsToCreate[0] || groupsToUpdate[0]) as AnnotationGroup<LengthTakeoffAnnotation>
-      );
+      const { groupsToSave } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
+      this.sharedGraphicalTakeoffFacade.requestIsoInput(groupsToSave[0] as AnnotationGroup<LengthTakeoffAnnotation>);
       return;
     }
 
-    const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
-      annotationGroupSaveData,
-      options
-    );
+    const { groupsToSave, groupIdsToDelete } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
 
     if (
       annotationGroupSaveData.length === 1 &&
@@ -128,10 +123,9 @@ export default class DataSerializer {
         ty: viewport.absolutePanY,
       };
 
-      this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
+      this.annotationsApi.updateLinkedViewAnnotation(groupsToSave[0] as AnnotationGroup, linkedViewViewport);
     } else if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
-      const pendingGroups = groupsToCreate.length > 0 ? groupsToCreate : groupsToUpdate;
-      this.annotationsApi.setPendingAnnotationGroups(pendingGroups);
+      this.annotationsApi.setPendingAnnotationGroups(groupsToSave);
       if (options.runEnded) {
         this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
           this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId
@@ -140,12 +134,11 @@ export default class DataSerializer {
       }
     } else {
       this.annotationsApi.handleGroupPersistence({
-        groupsToCreate,
-        groupsToUpdate,
+        groupsToSave,
         groupIdsToDelete,
         takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
           // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-          (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
+          (takeoffIdToDelete) => !groupsToSave.find((group) => group.estimateLineItemId === takeoffIdToDelete)
         ),
         actionType: options.actionType,
       });
@@ -156,8 +149,7 @@ export default class DataSerializer {
     annotationGroupSaveData: AnnotationGroupSaveData[],
     options: CanvasDataSaveOptions
   ) {
-    const groupsToCreate: AnnotationGroup[] = [];
-    const groupsToUpdate: AnnotationGroup[] = [];
+    const groupsToSave: AnnotationGroup[] = [];
     const groupIdsToDelete: string[] = [];
 
     annotationGroupSaveData.forEach((data) => {
@@ -183,18 +175,13 @@ export default class DataSerializer {
             this.estimatesApi.selectedEstimateId(),
             this.estimatesApi.selectedSubJob()?.id
           );
-          if (options.isNew) {
-            groupsToCreate.push(group);
-          } else {
-            groupsToUpdate.push(group);
-          }
+          groupsToSave.push(group);
         }
       });
     });
 
     return {
-      groupsToCreate,
-      groupsToUpdate,
+      groupsToSave,
       groupIdsToDelete,
     };
   }

@@ -100,6 +100,7 @@ export class DesignationsAutoCreateComponent {
   }
 
   onCancelButtonClicked(e){
+    this.aiDesignationsFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
     this.cancelButtonClicked.emit();
   }
 
@@ -117,7 +118,11 @@ export class DesignationsAutoCreateComponent {
     });
   }
 
-  onCreateDesignationsButtonClicked(e) {
+  onSelectionRectangleCancel() {
+   this.aiDesignationsFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
+  }
+
+   onCreateDesignationsButtonClicked(e) {
     this.createAiDesignationsInProgress = true;
     const listCategories = 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId();
     const contentList = {

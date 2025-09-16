@@ -23,7 +23,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import {ContentListManagementEvents, ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
 import { Store } from '@ngrx/store';
 import { AssembliesPartialState } from '../assemblies.reducer';
-
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -46,6 +46,7 @@ export class AiDesignationsOrchestratorEffects {
     private aiDesignationsService: AiDesignationsService,
     private translocoService: TranslocoService,
     protected store: Store<AssembliesPartialState>,
+    private estimatesApi: EstimatesApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -124,8 +125,8 @@ export class AiDesignationsOrchestratorEffects {
                 this.toastService.success(
                   this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
                 );
-                return AiDesignationsActions.getAiDesignationsSuccess({
-                  aiSchedules: result.schedules
+                return AiDesignationsActions.getAiDesignationsReturned({
+                  aiSchedule: result.schedules[0]
               })
           }));
         return merge(
@@ -135,4 +136,43 @@ export class AiDesignationsOrchestratorEffects {
       })
     )
   );
+
+ getAiDesignationsReturned$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.getAiDesignationsReturned),
+      map((action) => {
+        return ContentListManagementCommands.checkListExists({
+            description: action.aiSchedule.name,
+            categories: ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()],
+            parentId: null
+          })
+      })
+    ));
+
+  checkListExistsComplete$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementEvents.checkListExistsComplete),
+      filter(action => action.categories[0] == 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId()),
+      map((action) => {
+        const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
+        return  AiDesignationsActions.getAiDesignationsSuccess({ listName });
+      })
+    ));
+
+    private getDateTimeString() {
+      const now = new Date();
+
+      const year = now.getFullYear();
+      // getMonth() is 0-indexed (0=January), so we add 1
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      const formattedDateTime = `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
+      
+      return formattedDateTime
+    }
 }

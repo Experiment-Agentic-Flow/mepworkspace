@@ -10,11 +10,11 @@ import { map } from 'rxjs';
   selector: 'mep-symbol-point-selector',
   templateUrl: './symbol-point-selector.component.html',
   styleUrls: ['./symbol-point-selector.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SymbolPointSelectorComponent implements OnChanges {
   @Input() selectedAnnotations: Annotation[];
-  @Output() onPointStyleChanged: EventEmitter<{ circleStyle: string; symbolPointId: string }> = new EventEmitter();
+  @Output() onPointStyleChanged: EventEmitter<{ circleStyle: CircleStyle; symbolPointId: string }> = new EventEmitter();
 
   private readonly defaultPointStyles = [
     {
@@ -59,8 +59,8 @@ export class SymbolPointSelectorComponent implements OnChanges {
     },
   ];
 
-  allPointStyles: { label: string; circleStyle: string; symbolPointId: string }[] = [];
-  selectedPointStyle: { label: string; circleStyle: string; symbolPointId: string } = null;
+  allPointStyles: { label: string; circleStyle: CircleStyle; symbolPointId: string }[] = [];
+  selectedPointStyle: { label: string; circleStyle: CircleStyle; symbolPointId: string } = null;
   areDifferentValuesForCircleStyle = false;
 
   constructor(
@@ -98,7 +98,7 @@ export class SymbolPointSelectorComponent implements OnChanges {
             annotation.symbolPointId !== selectedAnnotation.symbolPointId)
       );
 
-      let pointStyle: { label: string; circleStyle: string; symbolPointId: string } = null;
+      let pointStyle: { label: string; circleStyle: CircleStyle; symbolPointId: string } = null;
 
       if (!this.areDifferentValuesForCircleStyle) {
         pointStyle = this.allPointStyles.find(
@@ -112,8 +112,8 @@ export class SymbolPointSelectorComponent implements OnChanges {
     }
   }
 
-  onSelectedPointStyleChanged(value: { label: string; circleStyle: string; symbolPointId: string }) {
-    const newSelectedPointStyle: { label: string; circleStyle: string; symbolPointId: string } = value;
+  onSelectedPointStyleChanged(value: { label: string; circleStyle: CircleStyle; symbolPointId: string }) {
+    const newSelectedPointStyle: { label: string; circleStyle: CircleStyle; symbolPointId: string } = value;
 
     if (newSelectedPointStyle === this.selectedPointStyle) {
       return;

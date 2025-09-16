@@ -15,8 +15,6 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class EcuiSharedTakeoffCalculatorStateService extends StateService {
-  annotationLength$: Observable<number>;
-  annotationCount$: Observable<{ counted: number; totalCount: number }>;
   annotationGroups$: Observable<AnnotationGroup[]>;
   annotationsSaved$: Observable<{ annotationGroupIds: string[]; correlationId: string }>;
   currentAnnotation$: Observable<AnnotationGroup>;
@@ -28,8 +26,6 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
   ) {
     super();
 
-    this.annotationLength$ = annotationsFacade.annotationLength$;
-    this.annotationCount$ = annotationsFacade.annotationCount$;
     this.annotationGroups$ = annotationsFacade.annotationGroups$;
     this.annotationsSaved$ = annotationsFacade.annotationsSaved$;
     this.currentAnnotation$ = annotationsFacade.currentAnnotation$;
@@ -59,8 +55,7 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
         const annotationArea = annotationGroup.annotations.firstOrDefault(
           (a) => 'area' in a && a.area && a.area !== 0
         ) as AnnotationWith<'area'>;
-        if (annotationArea) 
-          result = annotationArea.length ?? 0;
+        if (annotationArea) result = annotationArea.length ?? 0;
       }
     }
 
@@ -90,9 +85,8 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
       const annotation = annotationGroup.annotations.firstOrDefault(
         (a) => 'area' in a && a.area && a.area !== 0
       ) as AnnotationWith<'area'>;
-      
-      if (annotation) 
-        result = annotation.area;
+
+      if (annotation) result = annotation.area;
     }
 
     return result;

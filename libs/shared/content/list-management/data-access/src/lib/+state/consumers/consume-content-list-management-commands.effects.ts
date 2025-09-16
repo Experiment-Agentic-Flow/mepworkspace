@@ -4,11 +4,20 @@ import { map } from 'rxjs/operators';
 import {ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
 import * as ContentListActions from '../list/content-list.actions';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ConsumeContentListManagementCommandsEffects {
   constructor(
     private actions$: Actions,
   ) {}
+
+  checkListExists$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(ContentListManagementCommands.checkListExists),
+      map((action) => {
+        return ContentListActions.checkListExists({description: action.description, categories: action.categories, parentId: action.parentId});
+      })
+    );
+  });
 
   addList$ = createEffect(() => {
     return this.actions$.pipe(

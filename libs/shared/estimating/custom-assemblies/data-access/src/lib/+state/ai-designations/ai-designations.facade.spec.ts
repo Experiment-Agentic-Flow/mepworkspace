@@ -191,6 +191,16 @@ describe('AiDesignationsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.showAISchedulesPreviewPanel());
   });
 
+  describe('createAiDesignationsCancelled', () => {
+    it('should dispatch createAiDesignationsCancelled action', () => {
+      const subject = TestBed.inject(AiDesignationsFacade);
+
+      subject.createAiDesignationsCancelled("drawing-123");
+
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.createAiDesignationsCancelled({drawingId: "drawing-123"}));
+    });
+  });
+
   it('aiDrawingSelected should dispatch drawingSelected action', () => {
     const expectedDrawing = <any>{ id: 'drawing-123' };
     const subject = TestBed.inject(AiDesignationsFacade);

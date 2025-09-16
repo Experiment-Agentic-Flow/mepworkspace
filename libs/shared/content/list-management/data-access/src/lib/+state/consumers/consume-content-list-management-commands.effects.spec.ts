@@ -18,6 +18,27 @@ describe('ConsumeContentListManagementCommandsEffects', () => {
     });
   });
 
+  describe('checkListExists$', () => {
+    it('should dispatch listAdded on addList', () => {
+      const contentList = {
+        id: 'listId',
+      };
+      actions$ = hot('a', { a: ContentListManagementCommands.checkListExists({
+        categories: ['category1'],
+        description: 'description1',
+        parentId: 'parentId1'
+      })});
+
+      const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
+
+      expect(effects.checkListExists$).toBeObservable(
+        hot('a', {
+          a: ContentListActions.checkListExists({categories: ['category1'], description: 'description1', parentId: 'parentId1' }),
+        })
+      );
+    });
+  });
+
   describe('addList$', () => {
     it('should dispatch listAdded on addList', () => {
       const contentList = {
