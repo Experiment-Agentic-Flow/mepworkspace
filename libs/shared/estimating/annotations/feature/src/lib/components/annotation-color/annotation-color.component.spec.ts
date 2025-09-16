@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationUpdateHelper, SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -19,6 +19,10 @@ describe('AnnotationColorComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationIds$: of([]),
+      scheduleAnnotationGroupUpdate: jest.fn(),
+      updateHelper: MockService(AnnotationUpdateHelper, {
+        updateGroup_setProperties: jest.fn(),
+      }),
     });
 
     selectedAnnotationsHelper = MockService(SelectedAnnotationsHelper);
@@ -218,7 +222,6 @@ describe('AnnotationColorComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.annotationProperty = 'baseFill';
 
       component.onColorPickerChanged('#009AD9');
@@ -227,10 +230,10 @@ describe('AnnotationColorComponent', () => {
       tick(1000);
       flush();
 
-      expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalled();
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
     }));
 
-    it('should call annotationsFacade.updateAnnotationProperties when baseFill color value changes', fakeAsync(() => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when baseFill color value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -249,21 +252,27 @@ describe('AnnotationColorComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
+      selectedAnnotationIdsSubject.next(['test-annotation-id']);
       component.annotationProperty = 'baseFill';
 
-      component.onColorPickerChanged('test-color');
+      component.onColorPickerChanged('test-color1');
+      tick(5); // 5
+      component.onColorPickerChanged('test-color2');
+      tick(10); // 15
+      component.onColorPickerChanged('test-color3');
 
-      selectedAnnotationIdsSubject.next(['other_id']);
-      tick(1000);
+      tick(15); // 30
       flush();
 
       expect(component.colorPickerOpen).toEqual(false);
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
-        selectedAnnotationIds: ['id_1'],
-        baseFill: 'test-color',
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.calls[0][1];
+      const group = { annotations: [{}] } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
+        baseFill: 'test-color3',
+        selectedAnnotationIds: ['test-annotation-id'],
       });
     }));
   });

@@ -5,4 +5,7 @@ import { CommonWorkspaceAnnotationProps } from './common-annotation-props';
 export type RectangularWorkspaceAnnotation = CommonWorkspaceAnnotationProps & {
   type: AnnotationType.rectangularWorkspace;
   groupType: AnnotationGroupType.rectangularWorkspace;
+  baseVertexStroke: string;
+  baseFill: string;
+  baseStrokeDashArray: number[];
 };

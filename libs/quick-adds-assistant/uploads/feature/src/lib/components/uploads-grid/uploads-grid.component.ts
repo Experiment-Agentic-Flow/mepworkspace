@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import {
-  getReloadUploads,
+  getReloadFileUploadsGrid,
   QuickAddsAssistantUploadsFacade,
   UploadsService,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
@@ -37,17 +37,17 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
-    this.uploadsFacade.clearUploads();
+    this.uploadsFacade.clearFileUploads();
     this.dataSource = new CustomStore({
       key: 'id',
       load: (loadOptions) => {
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
 
-        this.uploadsFacade.loadUploads(pageSize, page);
+        this.uploadsFacade.loadFileUploads(pageSize, page);
 
         return firstValueFrom(
-          this.uploadsFacade.uploads$.pipe(
+          this.uploadsFacade.fileUploads$.pipe(
             filter((state) => state.pageSize === pageSize && state.pageNumber === page),
             map((state) => {
               this.totalResultCount = state.totalItems;
@@ -77,11 +77,11 @@ export class UploadsGridComponent {
   }
 
   pause(event: RowClickEvent): void {
-    this.uploadsFacade.pause(event.data.id, event.data.fileName);
+    this.uploadsFacade.pauseFileUpload(event.data.id, event.data.fileName);
   }
 
   resume(event: RowClickEvent): void {
-    this.uploadsFacade.resume(event.data.id);
+    this.uploadsFacade.resumeFileUpload(event.data.id);
   }
 
   closeConfirmationPopup(): void {
@@ -89,20 +89,20 @@ export class UploadsGridComponent {
   }
 
   cancelFileProcessing(): void {
-    this.uploadsFacade.cancel(this.cancelFileId, this.cancelFileName);
+    this.uploadsFacade.cancelFileUpload(this.cancelFileId, this.cancelFileName);
     this.showConfirmationPopup = false;
   }
 
   private subscribeToReloadUploads(): void {
     this.store
-      .select(getReloadUploads)
+      .select(getReloadFileUploadsGrid)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
-          this.uploadsFacade.clearUploads();
+          this.uploadsFacade.clearFileUploads();
           this.dataGrid.instance.pageIndex(0);
           this.dataGrid.instance.refresh();
-          this.uploadsFacade.resetReloadUploads();
+          this.uploadsFacade.resetReloadFileUploads();
         }
       });
   }

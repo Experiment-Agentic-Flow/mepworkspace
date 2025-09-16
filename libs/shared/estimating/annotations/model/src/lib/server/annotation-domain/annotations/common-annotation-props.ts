@@ -64,6 +64,9 @@ export type CommonPolygonAnnotationProps = CommonAnnotationProps & {
   length: number;
   /** unscaled perimeter in pixels */
   rawLength: number;
+  baseVertexStroke: string;
+  baseFill: string;
+  baseStrokeDashArray: number[];
 };
 
 export type CommonTakeoffAnnotationProps = CommonAnnotationProps & {

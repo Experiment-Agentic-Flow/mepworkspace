@@ -189,7 +189,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
         if (this.sharedGraphicalTakeoffApi.takeoffInProgress()) {
-          this.coreTakeoffFacade.commitTakeoff(data.groupsToCreate);
+          this.coreTakeoffFacade.commitTakeoff(data.groupsToSave);
         } else {
           this.saveAnnotationGroups(data);
         }
@@ -624,8 +624,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
     // save linked groups individually and remember unlinked groups to batch save via AnnotationsFacade
     const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
-      groupsToCreate: [],
-      groupsToUpdate: [],
+      groupsToSave: [],
       groupIdsToDelete: allData.groupIdsToDelete, // at the moment this only includes unlinked groups (linked groups are handled via prompt with confirmation)
       takeoffIdsToDelete: [],
       actionType: allData.actionType,
@@ -638,29 +637,16 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       qty: Quantities;
     }[] = [];
 
-    allData.groupsToCreate.forEach((groupToCreate) => {
-      if (groupToCreate.estimateLineItemId) {
+    allData.groupsToSave.forEach((groupToSave) => {
+      if (groupToSave.estimateLineItemId) {
         updateLineItemsAnnotationGroupsBatch.push({
-          annotationGroup: groupToCreate,
+          annotationGroup: groupToSave,
           lineItemIdsToDelete: allData.takeoffIdsToDelete,
           actionType: allData.actionType,
-          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToCreate),
+          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToSave),
         });
       } else {
-        unlinkedPersistenceData.groupsToCreate.push(groupToCreate);
-      }
-    });
-
-    allData.groupsToUpdate.forEach((groupToUpdate) => {
-      if (groupToUpdate.estimateLineItemId) {
-        updateLineItemsAnnotationGroupsBatch.push({
-          annotationGroup: groupToUpdate,
-          lineItemIdsToDelete: allData.takeoffIdsToDelete,
-          actionType: allData.actionType,
-          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToUpdate),
-        });
-      } else {
-        unlinkedPersistenceData.groupsToUpdate.push(groupToUpdate);
+        unlinkedPersistenceData.groupsToSave.push(groupToSave);
       }
     });
 

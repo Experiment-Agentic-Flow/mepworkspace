@@ -6,13 +6,13 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
   computed,
   effect,
-  untracked,
   input,
-  Signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -209,8 +209,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultUserSettings;
 
   readonly enableAddersElevation = this.sharedGraphicalTakeoffFeatures.addersElevation;
-  readonly selectedAddersElevation$ =
-    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
+  readonly selectedAddersElevation = this.annotationsFacade.selectedAnnotationsAdderElevation;
 
   adderElevationMode: '' | 'Elevation' | 'Adder' = '';
 

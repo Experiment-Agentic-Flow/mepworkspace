@@ -82,7 +82,7 @@ describe('MEPDialogOptions', () => {
     expect(item.dialogMinHeight).toEqual('120px');
     expect(item.dialogWidth).toEqual('350px');
   });
-  
+
   it('should provide default configuration for delete multiple items confirmation dialog', () => {
     const item = defaultDeleteMultipleItemsConfirmationDialog;
 
@@ -94,5 +94,6 @@ describe('MEPDialogOptions', () => {
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');
     expect(item.dialogWidth).toEqual('480px');
+    expect(item.wrapperClass).toEqual('delete-items-dialog');
   });
 });
