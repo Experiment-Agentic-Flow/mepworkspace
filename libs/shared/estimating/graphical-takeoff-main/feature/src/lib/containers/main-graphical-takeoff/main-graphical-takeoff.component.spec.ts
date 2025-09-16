@@ -937,6 +937,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
+      // nothing selected, should NOT show snackbar
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result).toBeUndefined();
