@@ -834,22 +834,39 @@ describe('EstimateComponent', () => {
     expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.creatingItem", SnackbarEntryMessageType.Error);
   });
 
-  it('should showTrackableChangeUpdateErrorMessage', () => {
-    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+  it('should showTrackableChangeUpdateErrorMessage by the same Method', () => {
+    const estimateItem = new EstimateItem(component.estimate, "123");
     const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
     const error = {} as HttpErrorResponse;
-    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
     const spySnack = spyOn(component, "showSnackbar");
-    const ecNotifier = TestBed.inject(EstimateChangeNotifier);
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier); 
+    trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
+    trackableChangeUpdate2.changeMethod = ChangeMethod.CellModify;
     ecNotifier.itemsUpdateFailed$.next(data2);
-    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItem", SnackbarEntryMessageType.Error);
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingByMethod", SnackbarEntryMessageType.Error);
   });
 
-  it('should showTrackableChangeUpdateErrorMessage', () => {
-    const estimateInfo = new EstimateInfo(component.estimate);
-    const trackableChangeUpdate = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+  it('should showTrackableChangeUpdateErrorMessage by different Method', () => {
+    const estimateItem = new EstimateItem(component.estimate, "123");
+    const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
     const error = {} as HttpErrorResponse;
-    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier); 
+    trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
+    trackableChangeUpdate2.changeMethod = ChangeMethod.CellPaste;
+    ecNotifier.itemsUpdateFailed$.next(data2);
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItems", SnackbarEntryMessageType.Error);
+  });
+
+  it('should showTrackableChangeUpdateErrorMessage for EstInfo', () => {
+    const estimateInfo = new EstimateInfo(component.estimate);
+    const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+    const error = {} as HttpErrorResponse;
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdateEstInfo], error: error};
     const spySnack = spyOn(component, "showSnackbar");
     const ecNotifier = TestBed.inject(EstimateChangeNotifier);    
     ecNotifier.itemsUpdateFailed$.next(data2);
