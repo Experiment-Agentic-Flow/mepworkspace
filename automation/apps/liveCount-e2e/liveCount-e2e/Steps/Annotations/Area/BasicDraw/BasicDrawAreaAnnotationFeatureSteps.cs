@@ -148,8 +148,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      // small sleep needed to allow annotation to be pasted and saved before selection
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -200,11 +198,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      // Sleep needed to allow drawing change to complete and canvas display
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      // sleep needed to allow canvas to update to Actual Size before pasting
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
@@ -278,8 +272,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      // small sleep needed to allow updated style properties to be updated and saved.
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPolyCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
@@ -296,8 +288,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
-      // small sleep needed to allow updated scale to be applied and updated value present in the side panel
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _assertHelper.AreaAssertHelper(_areaPerimeterCalibratedScale);
     }
