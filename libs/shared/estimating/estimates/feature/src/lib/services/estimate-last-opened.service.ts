@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { UserEstimateLastOpenedMap } from '@hcworkspace/hcui/estimates/model';
-import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateInfo, EstimateLastOpened, UserEstimateLastOpenedMap } from '@hcworkspace/shared/estimating/estimates/model';
 
 /**
  * Service to manage the storage of the last time an estimate was opened by a user
@@ -13,7 +12,7 @@ export class EstimateLastOpenedService {
   private readonly authenticateApi = inject(AuthenticateApi);
 
   // Single storage key for estimates last opened tracking
-  private readonly ESTIMATES_LAST_OPENED_STORAGE_KEY = 'hcui-estimates-last-opened';
+  private readonly ESTIMATES_LAST_OPENED_STORAGE_KEY = 'estimates-last-opened';
 
   /**
    * Updates the local storage with the timestamp when an estimate was last opened

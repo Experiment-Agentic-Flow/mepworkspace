@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SummaryActionTypes } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
@@ -19,7 +20,8 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private estimateFacade: EstimatesFacade
+    private estimateFacade: EstimatesFacade,
+    private estimateLastOpenedService: EstimateLastOpenedService
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -126,6 +128,8 @@ export class OrchestrationEffects {
       withLatestFrom(this.estimateFacade.selectedEstimate$),
       mergeMap(([_, estimate]) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        // Update the last opened timestamp for newly created estimates
+        this.estimateLastOpenedService.updateEstimateLastOpened(estimate.id);
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),

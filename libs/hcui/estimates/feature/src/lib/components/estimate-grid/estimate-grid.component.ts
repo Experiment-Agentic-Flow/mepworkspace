@@ -13,7 +13,7 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { TranslocoService } from '@jsverse/transloco';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimateLastOpenedService } from '../../services/estimate-last-openened.service';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
