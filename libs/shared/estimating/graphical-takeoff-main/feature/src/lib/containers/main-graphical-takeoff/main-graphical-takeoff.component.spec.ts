@@ -937,8 +937,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      // nothing selected, should NOT show snackbar
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result).toBeUndefined();
