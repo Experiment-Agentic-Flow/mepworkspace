@@ -99,7 +99,7 @@ export class DrawingCanvasSnackbarService {
   }
 
   toggleMultiPageRunSelect(isShown) {
-    if (isShown && this.multiPageRunInProgressConfig === null) {
+    if (isShown) {
       this.multiPageRunSelectConfig = {
         id: SnackbarNames.MultiPageRunSelect,
         content: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.toastContent'),
