@@ -15,6 +15,24 @@ import { TranslocoTestingModule } from '@jsverse/transloco'
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { CableEntity, ViewCable } from './cable.models';
 
+function createCableFacade(options: { isInGround?: boolean } = {}): Partial<CableFacade> {
+  return {
+    fetchedCable$: of({
+      id: 'cable-id',
+      inGroundProperties: { depthOfLay: 0.5 },
+      cableType: { id: 406665078 },
+      installationMethod: { id: 46 },
+      connectionType: 1,
+      size: { id: 5, isAuto: true },
+      cableThermalSettings: { temperature: 55 },
+    } as ViewCable),
+    regulation$: of(8),
+    fetchedProjectId$: of('project-id'),
+    fetchedCableId$: of('cable-id'),
+    fetchedCableThermalSettingsOptions$: of({ isInGround: options.isInGround ?? false }),
+    };
+  }
+
 describe('CableEffects', () => {
   let actions$: Observable<any>;
   let effects: CableEffects;
@@ -49,9 +67,6 @@ describe('CableEffects', () => {
       fetchedCableThermalSettingsOptions$: of({ isInGround: false }),
     };
 
-    global.alert = jest.fn();
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-
     TestBed.configureTestingModule({
       imports: [HttpClientModule
         ,
@@ -75,24 +90,6 @@ describe('CableEffects', () => {
 
     effects = TestBed.inject(CableEffects);
   });
-
-  function createCableFacade(options: { isInGround?: boolean } = {}): Partial<CableFacade> {
-  return {
-    fetchedCable$: of({
-      id: 'cable-id',
-      inGroundProperties: { depthOfLay: 0.5 },
-      cableType: { id: 406665078 },
-      installationMethod: { id: 46 },
-      connectionType: 1,
-      size: { id: 5, isAuto: true },
-      cableThermalSettings: { temperature: 55 },
-    } as ViewCable),
-    regulation$: of(8),
-    fetchedProjectId$: of('project-id'),
-    fetchedCableId$: of('cable-id'),
-    fetchedCableThermalSettingsOptions$: of({ isInGround: options.isInGround ?? false }),
-    };
-}
 
   it('should create', () => {
     expect(effects).toBeDefined();
