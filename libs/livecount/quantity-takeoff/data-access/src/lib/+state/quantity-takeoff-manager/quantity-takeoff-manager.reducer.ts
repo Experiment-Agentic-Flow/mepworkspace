@@ -92,7 +92,7 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     propertyCellDataToReset: action.propertyResetRequest,
     isPropertyChangesetRemoved: undefined,
   })),
-  on(quantityTakeoffManagerAction.resetPropertyStatus, (state, action) => ({
+  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalResult, (state, action) => ({
     ...state,
     propertyCellDataToReset: undefined,
     isPropertyChangesetRemoved: action.isSuccess,

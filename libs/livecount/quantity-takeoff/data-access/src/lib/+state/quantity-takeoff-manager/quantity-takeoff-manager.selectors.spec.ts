@@ -114,7 +114,7 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getRestorePropertyStatus', () => {
+  describe('getPropertyChangesetRemovalResult', () => {
     it('should return property restore status from state', () => {
       quantityTakeoffManagerState.isPropertyChangesetRemoved = true;
       const result = quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult(storeState);
