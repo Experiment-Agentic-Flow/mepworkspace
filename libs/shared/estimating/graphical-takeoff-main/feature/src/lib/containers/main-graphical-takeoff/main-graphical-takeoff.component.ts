@@ -117,7 +117,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       map((selectedAnnotationGroups) => selectedAnnotationGroups.length),
       distinctUntilChanged(),
       map((count) => {
-        if (count < 2) {
+        if (count < 2 || this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
           return undefined;
         }
 
