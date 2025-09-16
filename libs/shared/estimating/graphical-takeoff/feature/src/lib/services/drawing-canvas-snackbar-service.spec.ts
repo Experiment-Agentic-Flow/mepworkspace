@@ -179,7 +179,7 @@ describe('DrawingCanvasSnackbarService', () => {
   });
 
   describe('toggleMultiPageRunSelect', () => {
-    it(`should set the multi page run select config if argument is true and multiPageRunInProgressConfig is null`, () => {
+    it(`should set the multi page run select config if argument is true`, () => {
       const expected: SnackbarConfig = {
         id: SnackbarNames.MultiPageRunSelect,
         content: 'translatedContent',
@@ -194,7 +194,6 @@ describe('DrawingCanvasSnackbarService', () => {
         .mockReturnValueOnce('translatedContent')
         .mockReturnValueOnce('translatedCancel');
 
-      service.multiPageRunInProgressConfig = null;
       service.toggleMultiPageRunSelect(true);
 
       expect(service.multiPageRunSelectConfig).toEqual(expected);
@@ -208,23 +207,6 @@ describe('DrawingCanvasSnackbarService', () => {
       const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleMultiPageRunSelect(false);
-
-      expect(service.multiPageRunSelectConfig).toBeNull();
-      expect(translateSpy).not.toHaveBeenCalled();
-    });
-
-    it(`should not set the multi page run select config if argument is true and multiPageRunInProgressConfig is not null`, () => {
-      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = jest.spyOn(translateService, 'translate');
-
-      service.multiPageRunInProgressConfig = {
-        id: SnackbarNames.MultiPageRunInProgress,
-        content: 'some content',
-        type: 'snack-info',
-        cancelBtnText: 'cancel',
-      };
-      service.toggleMultiPageRunSelect(true);
 
       expect(service.multiPageRunSelectConfig).toBeNull();
       expect(translateSpy).not.toHaveBeenCalled();
