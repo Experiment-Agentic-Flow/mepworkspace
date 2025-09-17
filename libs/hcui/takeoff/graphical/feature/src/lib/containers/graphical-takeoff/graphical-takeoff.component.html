@@ -10,11 +10,16 @@
   class="hasBreadcrumbs"
 >
   @if (!isDrawingCompareAlignmentInProgress()) {
-    <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
+    <as-split
+      direction="vertical"
+      unit="pixel"
+      [useTransition]="true"
+      [disabled]="isSplitDisabled"
+      (dragEnd)="onDragEnd($event)"
+    >
       <as-split-area
         id="takeoffCanvasSplitArea"
         [size]="canvasSplitSize"
-        [maxSize]="DEFAULT_CANVAS_SIZE"
         style="overflow: hidden"
         [order]="1"
       >
@@ -37,8 +42,8 @@
         *ngIf="showBottomPanel$ | async"
         id="takeoffBottomPanelSplit"
         [size]="bottomPanelSplitSize"
-        [minSize]="DEFAULT_BOTTOM_PANEL_SIZE"
-        [maxSize]="DEFAULT_CANVAS_SIZE"
+        [minSize]="BOTTOM_PANEL_MIN_SIZE"
+        [maxSize]="maxBottomPanelSize"
         [order]="2"
       >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">

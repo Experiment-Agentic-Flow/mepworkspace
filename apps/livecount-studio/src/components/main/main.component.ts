@@ -25,6 +25,8 @@ import {
   lcSignalrUrls,
   livecountUrl,
   livecountUrls,
+  loginEnvironment,
+  loginEnvironments,
 } from '../../utils/studio-env';
 import { JsonTableComponent } from '../json-table.component';
 import { PaginatedRequestComponent } from '../paginated-request.component';
@@ -38,6 +40,9 @@ import { PaginatedRequestComponent } from '../paginated-request.component';
 })
 export class MainComponent {
   title = 'livecount-studio';
+
+  readonly loginEnvironments = loginEnvironments;
+  readonly loginEnvironment = loginEnvironment;
 
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
@@ -81,6 +86,11 @@ export class MainComponent {
         untracked(() => this.setJobActive());
       }
     });
+  }
+
+  setLoginEnvironment() {
+    localStorage.setItem('loginEnvironment', this.loginEnvironment());
+    location.href = '/login';
   }
 
   clearJob() {
