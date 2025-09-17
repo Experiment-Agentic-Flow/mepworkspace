@@ -3,7 +3,7 @@ import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryById, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -31,6 +31,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     let undoRedoStack: UndoRedoStack;
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
+    let userAppSettingManager: UserAppSettingManager
+
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
 
@@ -70,6 +72,14 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         return dto;
     }
 
+    const userAppSettingManagerStub = <any>{
+        getSettingByKeys(key1, key2) {
+          return of(false);
+        },
+  
+        setSettingByKeys(value, key1, key2) {},
+    };
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [
@@ -82,6 +92,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
               }),
               TranslocoLocaleModule
             ],
+            providers: [
+                { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+            ]             
         }).compileComponents();
     });
 
@@ -97,7 +110,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         snackbarService = TestBed.inject(SnackbarService);
         translation = TestBed.inject(TranslocoService);
         spreadsheetClipboard = new SpreadsheetClipboard();
-        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, modalAdapters);
+        userAppSettingManager = TestBed.inject(UserAppSettingManager);
+        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, modalAdapters, userAppSettingManager);
     });
 
     it("should query and execute Filldown", () => {
@@ -695,6 +709,22 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(match).toBeFalsy();
 
     });
+
+    describe('CombineLikeItems command', () => {
+        it("should query CombineLikeItems", () => {
+            const state = new CommandState(false);
+            viewState.viewRecTypeId = EstimateItem.typeId;
+            expect(subject.queryCombineLikeItems(state)).toBe(true);
+        });
+
+        it("should execute CombineLikeItems", () => {
+            viewState.viewRecTypeId = EstimateItem.typeId;
+            expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
+            subject.executeCombineLikeItems();
+            expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
+        });        
+    }); 
+
 
     describe('AddNew command', () => {
         it("should query AddNew", () => {
