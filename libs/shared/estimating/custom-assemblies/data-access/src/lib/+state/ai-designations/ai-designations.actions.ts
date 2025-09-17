@@ -8,7 +8,15 @@ export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI S
 
 export const drawingSelected = createAction('[AISchedules] Drawing Selected', props<{ drawing: Drawing }>());
 
-export const getAiDesignationsSuccess = createAction('[AISchedules] Get AISchedules Success', props<{ aiSchedules: AISchedule[] }>());
+export const getAiDesignationsReturned = createAction(
+  '[AISchedules] Get AISchedules Returned', 
+  props<{ aiSchedule: AISchedule }>()
+);
+
+export const getAiDesignationsSuccess = createAction(
+  '[AISchedules] Get AISchedules Success', 
+  props<{ listName: string}>()
+);
 
 export const orchestrateGetAiDesignations = createAction(
   '[Designations AI Orchestrator] Get AI Designations',
