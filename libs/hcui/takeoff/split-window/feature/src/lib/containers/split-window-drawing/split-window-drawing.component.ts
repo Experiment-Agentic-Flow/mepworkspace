@@ -18,10 +18,10 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { AnnotationPersistencePreparationService } from 'libs/hcui/takeoff/util/src/lib/annotation-persistence-preparation.service';
-import { EstimatesApi } from 'libs/shared/estimating/estimates/api/src/estimates-api';
-import { FeatureFlagsApi } from 'libs/shared/feature-flags/api/src/feature-flags.api';
-import { FeatureFlags } from 'libs/hcui/takeoff/split-window/split-window-flags';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../split-window-flags';
 
 @Component({
   selector: 'mep-split-window-drawing',
