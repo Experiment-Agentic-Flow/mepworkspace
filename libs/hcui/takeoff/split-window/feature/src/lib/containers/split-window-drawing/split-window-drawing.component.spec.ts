@@ -1135,7 +1135,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
         estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        annotationGroupId: annotationGroup.id,
+        measurementId: annotationGroup.id,
         estimateId: annotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
@@ -1158,7 +1158,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
         estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        annotationGroupId: mprAnnotationGroup.multiPageId,
+        measurementId: mprAnnotationGroup.multiPageId,
         estimateId: mprAnnotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
