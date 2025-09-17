@@ -610,7 +610,7 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
-    let newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(parentItem, prop);
+    const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(parentItem, prop);
     if (newParentValue === undefined) {
       // No change needed if undefined
       return;

@@ -309,7 +309,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     it('should reset property successfully', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
-      const updateResetRequest: ChangeSetUpdateRequest = { 
+      const removePropertyChangesetRequest: ChangeSetUpdateRequest = { 
         id: '1', 
         estimateId: 'est1',
         changeset: {
@@ -322,7 +322,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
 
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ updateResetRequest }));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: true }));
     });
@@ -330,7 +330,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     it('should handle error when updating takeoff item fails', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
-      const updateResetRequest: ChangeSetUpdateRequest = { 
+      const removePropertyChangesetRequest: ChangeSetUpdateRequest = { 
         id: '1', 
         estimateId: 'est1',
         changeset: {
@@ -343,7 +343,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError('Update failed'));
 
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ updateResetRequest }));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: false }));
     });
