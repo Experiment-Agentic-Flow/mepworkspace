@@ -26,12 +26,13 @@ export class CableLengthUi implements OnInit {
 
   readonly cableLengthInputName: string = 'designLength';
   readonly overrideDesignAllowanceInputName: string = 'designAllowance';
-
+  
   length$: Observable<CableLength | undefined>;
   lengthOptions$: Observable<CableLengthOptions | undefined>;
   isDesignLengthValid: boolean = true;
   isDesignAllowanceValid: boolean = true;
   isInputEnabledSignal: Signal<boolean>; 
+  isCableLengthReadOnly : boolean = false;
 
   private calcDesignAllowance: number;
   //private totalLength: number;
@@ -45,11 +46,13 @@ export class CableLengthUi implements OnInit {
   }
   
   ngOnInit() {
-      if(!this.uiconfigReaderService.getUiConfig('cable.navigation.details.designAllowance').visible){
-        return;
+      
+      let cableLengthUiConfig = this.uiconfigReaderService.getUiConfig('cable.navigation.details.designLength');
+      if(cableLengthUiConfig?.enabled === false){
+        this.isCableLengthReadOnly = true;
       }
-      const cableLengthWithOptions = this.cableFacade.cableLengthWithOptionsSignal();
 
+      const cableLengthWithOptions = this.cableFacade.cableLengthWithOptionsSignal();
       if(cableLengthWithOptions.options){
 
         const isValid = this.checkIfDesignLengthValid(cableLengthWithOptions.value, cableLengthWithOptions.options);
@@ -59,6 +62,10 @@ export class CableLengthUi implements OnInit {
           CableLengthUi.validationGroup,
           this.cableLengthInputName
         );
+      }
+
+      if(!this.uiconfigReaderService.getUiConfig('cable.navigation.details.designAllowance').visible){
+        return;
       }
 
       const overrideDesignAllowanceWithOptions = this.cableFacade.overrideDesignAllowanceWithOptionsSignal();

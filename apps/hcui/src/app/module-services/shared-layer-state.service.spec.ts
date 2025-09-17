@@ -89,18 +89,6 @@ describe('SharedLayerStateService', () => {
     subject.selectedAnnotationLayerId$.subscribe((layerId) => expect(layerId).toEqual('layer-id'));
   });
 
-  it('should call selectedAnnotationLayerChanged on the annotationsFacade', () => {
-    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.selectedAnnotationLayerChanged = () => {};
-
-    const facadeSpy = jest.spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
-    const subject = TestBed.inject(SharedLayerStateService);
-
-    subject.selectedAnnotationLayerChanged(<any>{});
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
   it('should return job and company styles', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);

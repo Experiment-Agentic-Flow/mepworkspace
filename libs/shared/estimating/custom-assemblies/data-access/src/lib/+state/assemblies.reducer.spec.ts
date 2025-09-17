@@ -169,39 +169,53 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('getAiDesignationsSuccess', () => {
-    it('should add aiSchedules and set showAISchedulesPreviewPanel to true', () => {
-      initialState.aiSchedules = [<any>{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }];
-      const newSchedules = [
-        { id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-456' },
-        { id: '3', scheduleName: 'Schedule 3', drawingId: 'drawing-789' },
-      ];
-
-      const action = AiDesignationsActions.getAiDesignationsSuccess({ aiSchedules: <any>newSchedules });
-      const result: AssembliesState = reducer(initialState, action);
-
-      expect(result.aiSchedules.length).toBe(3);
-      expect(result.aiSchedules).toContainEqual({ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedules).toContainEqual({ id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-456' });
-      expect(result.aiSchedules).toContainEqual({ id: '3', scheduleName: 'Schedule 3', drawingId: 'drawing-789' });
-      expect(result.showAISchedulesPreviewPanel).toBe(true);
-    });
-
-    it('should replace existing schedules for a drawing with the schedules returned', () => {
+  describe('createAiDesignationsCancelled', () => {
+    it('should remove the schedule with the passed drawing id', () => {
       initialState.aiSchedules = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
-      const newSchedules = [{ id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-123' }];
 
-      const action = AiDesignationsActions.getAiDesignationsSuccess({ aiSchedules: <any>newSchedules });
+      const action = AiDesignationsActions.createAiDesignationsCancelled({ drawingId: 'drawing-456' });
       const result: AssembliesState = reducer(initialState, action);
 
-      expect(result.aiSchedules.length).toBe(2);
-      expect(result.aiSchedules).toEqual([
-        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
-        { id: '2', scheduleName: 'Schedule 2', drawingId: 'drawing-123' },
-      ]);
+      expect(result.aiSchedules.length).toBe(1);
+      expect(result.aiSchedules).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+  });
+
+  describe('getAiDesignationsSuccess', () => {
+    it('should set the list name on the schedule with the correct drawing id', () => {
+      initialState.aiSchedules = [
+        <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+      initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };     
+
+      const action = AiDesignationsActions.getAiDesignationsSuccess({ listName: "schedule 2_2025-10-1-9-30" });
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules[2]).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
+      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.currentSchedule).toBeNull();
+      expect(result.showAISchedulesPreviewPanel).toBe(true);
+    });
+  });
+
+  describe('getAiDesignationsReturned', () => {
+    it('should set the currentSchedule', () => {
+      initialState.currentSchedule = null;     
+      const action = AiDesignationsActions.getAiDesignationsReturned( {
+        aiSchedule: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' } 
+      });
+
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.currentSchedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
     });
   });
 

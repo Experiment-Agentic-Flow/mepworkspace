@@ -314,6 +314,30 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return updateWorkspaceScale action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateWorkspaceScale({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Workspace Scale');
+  });
+
+  it('should return updateWorkspaceScaleFailed action', () => {
+    expect(TakeoffOrchestratorActions.updateWorkspaceScaleFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Update Workspace Scale Failed'
+    );
+  });
+
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({

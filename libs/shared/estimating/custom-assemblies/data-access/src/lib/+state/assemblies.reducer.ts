@@ -37,6 +37,7 @@ export interface AssembliesState {
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   selectedDesignationInUse: boolean;
+  currentSchedule: AISchedule;
 }
 
 export interface AssembliesPartialState {
@@ -62,6 +63,7 @@ export const initialState: AssembliesState = {
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   selectedDesignationInUse: undefined,
+  currentSchedule: null,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -161,15 +163,34 @@ const assembliesReducer = createReducer(
       aiSelectedDrawing: action.drawing,
     };
   }),
+  on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
+    return {
+      ...state,
+      currentSchedule: {...action.aiSchedule}
+    };
+  }),
   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+    const currentSchedule = {...state.currentSchedule, name: action.listName};
+
     const aiSchedulesFiltered = state.aiSchedules.filter(
-      (schedule) => schedule.drawingId !== action.aiSchedules[0]?.drawingId
+      (schedule) => schedule.drawingId !== currentSchedule.drawingId
     );
 
     return {
       ...state,
-      aiSchedules: [...aiSchedulesFiltered, ...action.aiSchedules],
+      aiSchedules: [...aiSchedulesFiltered, currentSchedule],
       showAISchedulesPreviewPanel: true,
+      currentSchedule: null,
+    };
+  }),
+  on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
     };
   }),
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
