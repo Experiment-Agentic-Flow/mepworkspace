@@ -209,8 +209,8 @@ describe('GraphicalTakeoffComponent', () => {
       get multiPageRunInfo$() {
         return of(null);
       },
-      get canvasTool$() {
-        return of(null);
+      get isMultiPageRunInProgress() {
+        return signal(false);
       },
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
@@ -3100,60 +3100,38 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('handleAddToRunToolActivation', () => {
-    it('should collapse the bottom panel when a canvasTool with addToGroupId is activated', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
+  describe('handleMultiPageRunToolActivation', () => {
+    it('should collapse the bottom panel when a multi page run is in progress', () => {
+      const multiPageRunSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
 
       createComponent();
       jest.spyOn(component as any, 'collapseBottomPanel');
       component.isBottomPanelVisible.set(true);
 
-      canvasToolSubject.next({ addToGroupId: 'some-group-id' });
+      (component as any).handleMultiPageRunToolActivation();
 
-      expect(component['collapseBottomPanel']).toHaveBeenCalled();
+      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
+
+      expect((component as any).collapseBottomPanel).toHaveBeenCalled();
       expect(component.isBottomPanelVisible()).toBe(false);
     });
 
-    it('should not collapse the bottom panel when a canvasTool without addToGroupId is activated', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
+    it('should not collapse the bottom panel when a multi page run is in progress', () => {
+      const multiPageRunSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
 
       createComponent();
       jest.spyOn(component as any, 'collapseBottomPanel');
       component.isBottomPanelVisible.set(true);
 
-      canvasToolSubject.next({ someOtherProperty: 'value' });
+      (component as any).handleMultiPageRunToolActivation();
 
-      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(true);
-    });
+      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
 
-    it('should not collapse the bottom panel when canvasTool is null', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      canvasToolSubject.next(null);
-
-      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(true);
-    });
-
-    it('should not collapse the bottom panel when addToGroupId is falsy', () => {
-      const canvasToolSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasToolSubject);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      canvasToolSubject.next({ addToGroupId: '' });
-
-      expect(component['collapseBottomPanel']).not.toHaveBeenCalled();
+      expect((component as any).collapseBottomPanel).not.toHaveBeenCalled();
       expect(component.isBottomPanelVisible()).toBe(true);
     });
   });
