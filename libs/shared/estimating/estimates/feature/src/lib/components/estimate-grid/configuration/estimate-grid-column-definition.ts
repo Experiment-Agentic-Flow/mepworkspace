@@ -94,7 +94,7 @@ export class EstimateGridColumnDefinition {
     caption: this.translocoService.translate('mepEstimates.estimates.grid.lastOpenedDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
-    format: getDateFormatter(false, this.translocoService.getActiveLang()),
+    format: getDateFormatter(true, this.translocoService.getActiveLang()),
     allowSorting: true,
     allowFiltering: false,
     sortOrder: 'desc',
