@@ -11,10 +11,12 @@ import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from 
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -27,9 +29,11 @@ class MockContactsPanelComponent {
   @Input() selectedContact: any;
   @Output() closeContactsPanel = new EventEmitter<void>();
   @Output() saveContact = new EventEmitter<any>();
-  
+
   reset = jest.fn();
 }
+
+var pushMock;
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -55,11 +59,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
       },
     } as any);
 
+
+    const storeMock = new CustomStore();
+    pushMock = jest.fn();
+    storeMock.push = pushMock;
     const customStoreProviderService = MockService(CustomStoreProviderService, {
-      createCustomStore: jest.fn().mockReturnValue({
-        key: 'id',
-        push: jest.fn(),
-      }),
+      createCustomStore: jest.fn().mockReturnValue(storeMock),
     });
 
     const estimateApi = MockService(EstimatesApi, {
@@ -69,27 +74,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const facadeStub = MockService(CloseoutQuotesFacade, {
       quoteCreated: jest.fn(),
       quoteCreatedSuccess$: of(null),
-      quoteCostUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        cost: 100,
-        costAdjPercent: 10,
-        costAdjAmount: 10,
-        netCost: 110,
-        quoteTotal: 110,
-      }),
-      quoteCostAdjustmentUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        costAdjPercent: 7,
-        costAdjAmount: 15,
-        netCost: 115,
-        quoteTotal: 130
-      }),
-      quoteTaxUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        tax: 10,
-        netCost: 100,
-        quoteTotal: 110,
-      })
+      quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
+      quoteMarkupUpdatedSuccess$: new Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>(),
+      quoteOverheadUpdatedSuccess$: new Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>(),
+      quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
+      quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
+      quoteDeletedSuccess$: new Subject<{quoteId: string;}>(),
     });
 
     const contactsApi = MockService(ContactsApi, {
@@ -99,7 +89,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       closePanel: jest.fn(),
       saveContact: jest.fn(),
     });
-   
+
     TestBed.configureTestingModule({
       declarations: [
         EstimateCloseoutQuotesComponent,
@@ -115,13 +105,19 @@ describe('EstimateCloseoutQuotesComponent', () => {
           }
         }),
       ],
-      providers: [     
+      providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
         { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
         { provide: EstimatesApi, useFactory: () => estimateApi },
         { provide: CloseoutQuotesFacade, useValue: facadeStub },
-        { provide: ContactsApi, useValue: contactsApi },
+        { provide: ContactsApi, useValue: contactsApi },{
+          provide: TranslocoLocaleService,
+          useValue: {
+            getLocale() { return 'en-US' },
+            setLocale() {},
+          }
+        },
       ],
     })
     .overrideComponent(EstimateCloseoutQuotesComponent, {
@@ -154,45 +150,123 @@ describe('EstimateCloseoutQuotesComponent', () => {
   describe('constructor', () => {
     it('should subscribe to closeoutQuotesFacade.quoteCostUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteCostUpdatedSuccess$ as Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        cost: 100,
+        netCost: 110,
+        quoteTotal: 110,
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
           cost: 100,
-          costAdjPercent: 10,
-          costAdjAmount: 10,
           netCost: 110,
           total: 110
         }
       }]);
     });
 
+    describe('quoteCreatedSuccess$ subscription', () => {
+      let closeoutQuotesFacade: CloseoutQuotesFacade;
+      let dataSourceMock: DataSource;
+      let reloadSpy: jest.SpyInstance;
+      let itemsSpy: jest.SpyInstance;
+      let subject: Subject<any>;
+
+      beforeEach(() => {
+        closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        dataSourceMock = new DataSource({
+          store: new CustomStore()
+        });
+        reloadSpy = jest.spyOn(dataSourceMock, 'reload').mockImplementation(() => Promise.resolve());
+        subject = new Subject<any>();
+        closeoutQuotesFacade.quoteCreatedSuccess$ = subject.asObservable();
+      });
+
+      it('should reload the grid when the item count is 0', () => {
+        // Mock that items() returns an empty array (count = 0)
+        itemsSpy = jest.spyOn(dataSourceMock, 'items').mockReturnValue([]);
+
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions.dataSource = dataSourceMock;
+
+        // Trigger quote created success
+        subject.next({} as any);
+
+        expect(itemsSpy).toHaveBeenCalled();
+        expect(reloadSpy).toHaveBeenCalled();
+      });
+
+      it('should not reload the grid when the item count is greater than 0', () => {
+        // Mock that items() returns array with items (count > 0)
+        itemsSpy = jest.spyOn(dataSourceMock, 'items').mockReturnValue([{}, {}]);
+
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions.dataSource = dataSourceMock;
+
+        // Trigger quote created success
+        subject.next({} as any);
+
+        expect(itemsSpy).toHaveBeenCalled();
+        expect(reloadSpy).not.toHaveBeenCalled();
+      });
+
+      it('should handle null or undefined data sources gracefully', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+
+        // Set dataSource to undefined
+        component.gridOptions.dataSource = undefined;
+
+        // This shouldn't throw an error
+        subject.next({} as any);
+
+        expect(reloadSpy).not.toHaveBeenCalled();
+      });
+    });
+
     it('should subscribe to closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteCostAdjustmentUpdatedSuccess$ as Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        costAdjPercent: 10,
+        costAdjAmount: 20,
+        netCost: 120,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
-          costAdjPercent: 7,
-          costAdjAmount: 15,
-          netCost: 115,
-          total: 130
+          costAdjPercent: 10,
+          costAdjAmount: 20,
+          netCost: 120,
+          total: 120
         }
       }]);
     });
 
      it('should subscribe to closeoutQuotesFacade.quoteTaxUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteTaxUpdatedSuccess$ as Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        tax: 10,
+        netCost: 100,
+        quoteTotal: 110
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
@@ -202,23 +276,67 @@ describe('EstimateCloseoutQuotesComponent', () => {
         }
       }]);
     });
+
+    it('should subscribe to closeoutQuotesFacade.quoteMarkupUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteMarkupUpdatedSuccess$ as Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        markup: 20,
+        netCost: 100,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          markup: 20,
+          netCost: 100,
+          total: 120
+        }
+      }]);
+    });
+
+    it('should subscribe to closeoutQuotesFacade.quoteOverheadUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteOverheadUpdatedSuccess$ as Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        overhead: 20,
+        netCost: 100,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          overhead: 20,
+          netCost: 100,
+          total: 120
+        }
+      }]);
+    });
   });
 
   describe('Grid datasource', () => {
-    it('should set the dataSource to a CustomStore configured with the current estimateId', () => {  
+    it('should set the dataSource to a CustomStore configured with the current estimateId', () => {
       const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
       let capturedEstimateIdValue: string;
       jest.spyOn(customStoreProviderService, 'createCustomStore').mockImplementation((estimateId: string) => {
         capturedEstimateIdValue = estimateId;
         return new CustomStore();
       });
-      
+
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
 
       expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
       expect(capturedEstimateIdValue).toEqual('estimateId');
-      expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+      expect(component.gridOptions.dataSource).toBeInstanceOf(DataSource);
     });
   });
 
@@ -226,13 +344,13 @@ describe('EstimateCloseoutQuotesComponent', () => {
     it('should call configureGridOptions', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       component.ngOnInit();
 
-      expect(component.gridOptions.height).toEqual('100%');  
-      expect(component.gridOptions.width).toEqual('100%');   
-      expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');       
-      expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');      
+      expect(component.gridOptions.height).toEqual('100%');
+      expect(component.gridOptions.width).toEqual('100%');
+      expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
+      expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');
     });
 
     it('should call facade to start signalR connection', () => {
@@ -248,9 +366,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
       const contactsApi = TestBed.inject(ContactsApi);
-      
+
       component.ngOnInit();
-      
+
       expect(component.isContactsPanelVisible$).toBe(contactsApi.isPanelOpen$);
       expect(component.isContactsSpinnerVisible$).toBe(contactsApi.isBusy$);
       expect(component.selectedContactForPanel).toBeDefined();
@@ -319,12 +437,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const contactsApi = TestBed.inject(ContactsApi);
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       // Initially set to false in the mock
       expect(component.gridDisabled).toBeFalsy();
 
       jest.spyOn(contactsApi, 'isPanelOpen').mockReturnValue(true);
-      
+
       fixture.detectChanges();
 
       expect(component.gridDisabled).toBeTruthy();
@@ -336,9 +454,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const contactsApi = TestBed.inject(ContactsApi);
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       component.onCloseContactsPanel();
-      
+
       expect(contactsApi.closePanel).toHaveBeenCalled();
     });
   });
@@ -363,12 +481,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
         postalCode: '',
         country: '',
       };
-      
+
       component.ngOnInit();
-      
+
       expect(component.isContactsPanelVisible$).toBe(contactsApi.isPanelOpen$);
       expect(component.isContactsSpinnerVisible$).toBe(contactsApi.isBusy$);
-      
+
       expect(component.selectedContactForPanel).toBeDefined();
       expect(component.selectedContactForPanel).toEqual(resetContactsPanel);
     });
@@ -386,7 +504,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const contactsPanelDebugEl = fixture.debugElement.query(By.directive(MockContactsPanelComponent));
       const contactsPanelInstance = contactsPanelDebugEl ? contactsPanelDebugEl.componentInstance : null;
       component.contactsPanel = contactsPanelInstance || { reset: jest.fn() } as any;
-      
+
       const mockContact: Contact = {
         id: 'testId',
         firstName: 'Test',
@@ -401,17 +519,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
         postalCode: '12345',
         country: 'Test Country'
       };
-      
+
       component.onSaveContact(mockContact);
-      
+
       expect(contactsApi.saveContact).toHaveBeenCalledWith(mockContact);
-      
+
       jest.advanceTimersByTime(100);
-      
+
       expect(component.contactsPanel.reset).toHaveBeenCalled();
       expect(component.selectedContactForPanel.id).toBe('');
       expect(component.selectedContactForPanel.firstName).toBe('');
-      
+
       jest.useRealTimers();
     });
   });
@@ -426,6 +544,322 @@ describe('EstimateCloseoutQuotesComponent', () => {
       component.ngOnDestroy();
 
       expect(facade.disconnectQuotesSignalR).toHaveBeenCalledWith('estimateId');
+    });
+  });
+
+  describe('onGridApiReady', () => {
+    it('should set the mepGridApi property', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const mockGridApi = { isNewRowActive: jest.fn() };
+      
+      component.onGridApiReady(mockGridApi);
+      
+      expect((component as any).mepGridApi).toBe(mockGridApi);
+    });
+  });
+  
+  describe('onSelectionChanged', () => {
+    it('should update selectedQuoteId when rows are selected', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      
+      const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+      component.onGridApiReady(mockGridApi);
+      
+      component.ngOnInit();
+      
+      const onSelectionChanged = component.gridOptions.onSelectionChanged;
+      
+      const mockEvent = {
+        component: {},
+        element: {},
+        selectedRowKeys: ['quote123'],
+        selectedRowsData: [{}],
+        currentSelectedRowKeys: ['quote123'],
+        currentDeselectedRowKeys: []
+      };
+      onSelectionChanged(mockEvent as any);
+      
+      expect((component as any).selectedQuoteId()).toBe('quote123');
+    });
+    
+    it('should set selectedQuoteId to null when no rows are selected', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      
+      const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+      component.onGridApiReady(mockGridApi);
+      
+      component.ngOnInit();
+      
+      const onSelectionChanged = component.gridOptions.onSelectionChanged;
+      
+      const mockSelectEvent = {
+        component: {},
+        element: {},
+        selectedRowKeys: ['quote123'],
+        selectedRowsData: [{}],
+        currentSelectedRowKeys: ['quote123'],
+        currentDeselectedRowKeys: []
+      };
+      onSelectionChanged(mockSelectEvent as any);
+      
+      expect((component as any).selectedQuoteId()).toBe('quote123');
+      
+      const mockDeselectEvent = {
+        component: {},
+        element: {},
+        selectedRowKeys: [],
+        selectedRowsData: [],
+        currentSelectedRowKeys: [],
+        currentDeselectedRowKeys: ['quote123']
+      };
+      onSelectionChanged(mockDeselectEvent as any);
+      
+      expect((component as any).selectedQuoteId()).toBeNull();
+    });
+  });
+  
+  describe('createSelectionOptions', () => {
+    it('should configure grid selection options correctly', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      
+      component.ngOnInit();
+      
+      expect(component.gridOptions.selection).toBeDefined();
+      expect(component.gridOptions.selection.mode).toBeDefined();
+      expect(component.gridOptions.selection.showCheckBoxesMode).toBeDefined();
+    });
+  });
+  
+  describe('onDeleteQuoteClicked', () => {
+    it('should cancel edit data when a new row is active', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      
+      const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(true) };
+      component.onGridApiReady(mockGridApi);
+      
+      component.mepGrid = { 
+        dxGrid: { 
+          instance: { 
+            cancelEditData: jest.fn(),
+            deleteRow: jest.fn(),
+            getRowIndexByKey: jest.fn()
+          } 
+        } 
+      } as any;
+      
+      component.ngOnInit();
+      
+      const onDeleteQuoteClicked = (component as any).onDeleteQuoteClicked.bind(component);
+      onDeleteQuoteClicked();
+      
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalled();
+    });
+    
+    it('should delete the selected row when no new row is active', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      
+      const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+      component.onGridApiReady(mockGridApi);
+      
+      component.mepGrid = { 
+        dxGrid: { 
+          instance: { 
+            cancelEditData: jest.fn(),
+            deleteRow: jest.fn(),
+            getRowIndexByKey: jest.fn().mockReturnValue(3)
+          } 
+        } 
+      } as any;
+      
+      component.ngOnInit();
+      
+      (component as any).selectedQuoteId.set('quote123');
+      
+      const onDeleteQuoteClicked = (component as any).onDeleteQuoteClicked.bind(component);
+      onDeleteQuoteClicked();
+      
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).not.toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.getRowIndexByKey).toHaveBeenCalledWith('quote123');
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(3);
+    });
+  });
+  
+  describe('quoteDeletedSuccess', () => {
+    it('should subscribe to closeoutQuotesFacade.quoteDeletedSuccess$ and remove the quote from the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      
+      const component = fixture.componentInstance;
+      
+      (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
+        quoteId: 'quoteId'
+      });
+      
+      expect(pushMock).toHaveBeenCalledWith([{
+        type: 'remove',
+        key: 'quoteId'
+      }]);
+    });
+  });
+  
+  describe('getDeleteToolbarItem', () => {
+    describe('isDisabled', () => {
+      it('should be disabled when no row is selected and no new row is active', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        
+        const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+        component.onGridApiReady(mockGridApi);
+        
+        component.ngOnInit();
+        
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        
+        expect(deleteButton.isDisabled()).toBeTruthy();
+      });
+      
+      it('should be enabled when a row is selected', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        
+        const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+        component.onGridApiReady(mockGridApi);
+        
+        component.ngOnInit();
+        
+        (component as any).selectedQuoteId.set('quote123');
+        
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        
+        expect(deleteButton.isDisabled()).toBeFalsy();
+      });
+      
+      it('should be enabled when a new row is active', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        
+        const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(true) };
+        component.onGridApiReady(mockGridApi);
+        
+        component.ngOnInit();
+        
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        
+        expect(deleteButton.isDisabled()).toBeFalsy();
+      });
+    });
+    
+    describe('tooltip', () => {
+      it('should show disabled message when no row is selected and no new row is active', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        const translocoService = TestBed.inject(TranslocoService);
+        
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === 'closeoutFeature.quotesGrid.deleteQuoteDisabled') {
+            return 'Delete quote disabled';
+          } else if (key === 'closeoutFeature.quotesGrid.deleteQuote') {
+            return 'Delete quote';
+          }
+          return key;
+        });
+        
+        const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+        component.onGridApiReady(mockGridApi);
+        
+        component.ngOnInit();
+        
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        
+        expect(deleteButton.tooltip()).toBe('Delete quote disabled');
+      });
+      
+      it('should show enabled message when a row is selected', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        const translocoService = TestBed.inject(TranslocoService);
+        
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === 'closeoutFeature.quotesGrid.deleteQuoteDisabled') {
+            return 'Delete quote disabled';
+          } else if (key === 'closeoutFeature.quotesGrid.deleteQuote') {
+            return 'Delete quote';
+          }
+          return key;
+        });
+        
+        const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+        component.onGridApiReady(mockGridApi);
+        
+        component.ngOnInit();
+        
+        (component as any).selectedQuoteId.set('quote123');
+        
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        
+        expect(deleteButton.tooltip()).toBe('Delete quote');
+      });
+      
+      it('should show enabled message when a new row is active', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        const translocoService = TestBed.inject(TranslocoService);
+        
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === 'closeoutFeature.quotesGrid.deleteQuoteDisabled') {
+            return 'Delete quote disabled';
+          } else if (key === 'closeoutFeature.quotesGrid.deleteQuote') {
+            return 'Delete quote';
+          }
+          return key;
+        });
+        
+        const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(true) };
+        component.onGridApiReady(mockGridApi);
+        
+        component.ngOnInit();
+        
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        
+        expect(deleteButton.tooltip()).toBe('Delete quote');
+      });
+    });
+    
+    describe('itemClicked', () => {
+      it('should call onDeleteQuoteClicked when clicked', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        
+        const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
+        component.onGridApiReady(mockGridApi);
+        
+        component.mepGrid = { 
+          dxGrid: { 
+            instance: { 
+              cancelEditData: jest.fn(),
+              deleteRow: jest.fn(),
+              getRowIndexByKey: jest.fn().mockReturnValue(0)
+            } 
+          } 
+        } as any;
+        
+        component.ngOnInit();
+        
+        const onDeleteQuoteClickedSpy = jest.spyOn(component as any, 'onDeleteQuoteClicked');
+        
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        
+        deleteButton.itemClicked({});
+        
+        expect(onDeleteQuoteClickedSpy).toHaveBeenCalled();
+      });
     });
   });
 });

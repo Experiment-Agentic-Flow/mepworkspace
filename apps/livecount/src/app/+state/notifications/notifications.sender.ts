@@ -5,7 +5,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Subject, combineLatest } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { SentNotificationMessage } from './models/notification-message';
 
@@ -65,7 +65,11 @@ export class NotificationsSender implements OnDestroy {
     });
 
     this.annotationsFacade.selectedAnnotationGroup$
-      .pipe(withLatestFrom(this.annotationsFacade.selectionFromExternal$), takeUntil(this.unsubscribe))
+      .pipe(
+        distinctUntilChanged(),
+        withLatestFrom(this.annotationsFacade.selectionFromExternal$),
+        takeUntil(this.unsubscribe)
+      )
       .subscribe(([selectedAnnotation, isExternal]) => {
         if (!isExternal && selectedAnnotation?.estimateLineItemId) {
           sendMessageCallback({

@@ -133,6 +133,13 @@ export class EstimateLineItemService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         options.cache = true;
+
+        if (method === 'update') {
+          if (options.data) {
+            options.data.estimateId = requestOptions.filterOptions.estimateId;
+          }
+        }
+
         errorHandler = (error) => this.onErrorHandler(method, error);
         return this.authenticateApi.accessToken$
           .pipe(
@@ -176,12 +183,14 @@ export class EstimateLineItemService {
     );
   }
 
-  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[], estimateId: string): Observable<EstimateLineItem[]> {
     let params = new HttpParams();
 
     annotationGroupIds.forEach((id: string) => {
       params = params.append('AnnotationGroupIds', id);
     });
+
+    params = params.append('EstimateId', estimateId);
 
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/annotationGroupIds`,

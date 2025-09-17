@@ -222,7 +222,8 @@ namespace hcui_e2e.Helpers.AuditTrail
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.SelectWbs(newWbs);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("small");
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
 
     public void NavigateToAuditTrailAndWait()

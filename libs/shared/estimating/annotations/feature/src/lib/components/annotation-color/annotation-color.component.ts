@@ -3,13 +3,13 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
 import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { Subject, combineLatest } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, sampleTime, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-color',
   templateUrl: './annotation-color.component.html',
   styleUrls: ['./annotation-color.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationColorComponent implements OnInit, OnDestroy {
   @Input() annotationProperty:
@@ -88,19 +88,20 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
         filter((newColor) => newColor.toLowerCase() !== this.annotationColor.toLowerCase()),
         map((newColor) => {
           const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
             selectedAnnotationIds: [...this.selectedAnnotationIds],
             [this.annotationProperty]: newColor,
           };
           return props;
         }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
+        sampleTime(30),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((props) => {
         this.annotationColor = props[this.annotationProperty];
-        this.colorPickerOpen = false;
-        this.annotationsFacade.updateAnnotationProperties(props);
+
+        this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId, (group) =>
+          this.annotationsFacade.updateHelper.updateGroup_setProperties(group, props)
+        );
       });
   }
 

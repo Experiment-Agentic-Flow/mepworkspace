@@ -1,12 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  CrudOperation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -59,6 +53,14 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         drawingId: 'test-drawing-id-1',
       } as AnnotationGroup;
 
+      const annotationGroup3 = {
+        estimateId: 'test-estimate-id',
+        estimateLineItemId: 'test-line-item-id-2',
+        id: 'test-annotation-id-3',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+      } as AnnotationGroup;
+
       const batchToSend = [
         {
           itemIds: ['test-item-id-1'],
@@ -77,6 +79,16 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
             countedLength: 15,
           },
           actionType: actionType,
+        },
+        ,
+        {
+          itemIds: ['test-item-id-2'],
+          annotationDetails: {
+            annotationGroup: annotationGroup3,
+            countedCount: 20,
+            countedLength: 35,
+          },
+          actionType: ActionType.addToRun,
         },
       ];
 
@@ -114,6 +126,14 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         drawingId: 'test-drawing-id',
       } as AnnotationGroup;
 
+      const annotationGroup3 = {
+        estimateId: 'test-estimate-id',
+        estimateLineItemId: 'test-line-item-id-2',
+        id: 'test-annotation-id-3',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+      } as AnnotationGroup;
+
       const batchToSend = [
         {
           itemIds: ['test-item-id-1'],
@@ -130,6 +150,15 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
             annotationGroup: annotationGroup2,
             countedCount: 15,
             countedLength: 30,
+          },
+          actionType: ActionType.addToRun,
+        },
+        {
+          itemIds: ['test-item-id-2'],
+          annotationDetails: {
+            annotationGroup: annotationGroup3,
+            countedCount: 20,
+            countedLength: 35,
           },
           actionType: ActionType.addToRun,
         },
@@ -154,11 +183,11 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
                 },
                 {
                   estimateLineItemId: 'test-line-item-id-2',
-                  length: 30,
-                  count: 15,
+                  length: 35,
+                  count: 20,
                 },
               ],
-              annotationGroups: [annotationGroup1, annotationGroup2],
+              annotationGroups: [annotationGroup1, annotationGroup2, annotationGroup3],
             },
             actionType: ActionType.addToRun,
           }),

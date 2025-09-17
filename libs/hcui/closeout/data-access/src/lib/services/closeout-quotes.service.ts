@@ -52,12 +52,40 @@ export class CloseoutQuotesService {
   /**
    * Updates the tax for a quote.
    * @param quoteId The id of the quote to update
-   * @param cost The new cost value
+   * @param tax The new tax value
    */
   updateQuoteTax(quoteId: string, tax: number): Observable<CloseoutQuote> {
     return this.httpClient.patch<CloseoutQuote>(
       `${this.closeoutBaseUri}/quotes/quote`,
       { Id: quoteId, Tax: tax }
     );
+  }
+  
+  /**
+   * Updates the markup for a quote.
+   * @param quoteId The id of the quote to update
+   * @param markup The new markup value
+   */
+  updateQuoteMarkup(quoteId: string, markup: number): Observable<CloseoutQuote> {
+    return this.httpClient.patch<CloseoutQuote>(
+      `${this.closeoutBaseUri}/quotes/quote`,
+      { Id: quoteId, Markup: markup }
+    );
+  }
+
+   /**
+   * Updates the markup for a quote.
+   * @param quoteId The id of the quote to update
+   * @param overhead The new overhead value
+   */
+  updateQuoteOverhead(quoteId: string, overhead: number): Observable<CloseoutQuote> {
+    return this.httpClient.patch<CloseoutQuote>(
+      `${this.closeoutBaseUri}/quotes/quote`,
+      { Id: quoteId, Overhead: overhead }
+    );
+  }
+
+  deleteQuote(estimateId: string, quoteId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.closeoutBaseUri}/quotes/${estimateId}/${quoteId}`);
   }
 }

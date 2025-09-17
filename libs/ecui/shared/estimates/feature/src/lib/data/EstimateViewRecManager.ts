@@ -1,4 +1,3 @@
-import { Injectable, EventEmitter } from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
@@ -10,7 +9,7 @@ import {
   EstimateDataAccess,
   ManageTotalsPageItemComponent,
 } from '@hcworkspace/ecui/shared/estimates/feature';
-import { AddSubtractZero, CssStyleOverride, UndoableViewRecManager, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   TrackableChangeUpdate,
   UndoRedoStack,
@@ -39,7 +38,8 @@ import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/featu
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
-import { HttpErrorResponse } from '@angular/common/http';
+import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
+
 
 export class EstimateViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -61,10 +61,10 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public recordTypeIdGetter: (dataItem: object) => string;
   public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
   public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
-  public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
+  public viewGroupRecFactory: GroupRowFactory;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
-  public viewGroupRecTotalsComplete: (dataItem: object) => void;
+  public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
@@ -80,11 +80,37 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   private totalsPageEngine: TotalsPageEngine;
   private totalsPageEngineSub: Subscription;
 
+  combinedTotalItemStringCostItemFields: string[] = [
+    CostItem.nameof("conversionUnit"),
+    CostItem.nameof("code"),
+  ];  
+
+  combinedTotalItemStringItemFields: string[] = [
+    EstimateItem.nameof("takeoffUnit"),
+    EstimateItem.nameof("partNumber"),
+    EstimateItem.nameof("description"),
+    EstimateItem.nameof("code"),
+  ];
+
+  combinedTotalItemNumberCostItemFields: string[] = [
+    CostItem.nameof("conversionUnit"), 
+    CostItem.nameof("conversionByUnit"), 
+    CostItem.nameof("conversion"), 
+    CostItem.nameof("conversionAdjusted"), 
+    CostItem.nameof("rate"), 
+    CostItem.nameof("unitCost"), 
+    CostItem.nameof("unitCostAdjusted"),
+    CostItem.nameof("grossUnitCost")
+  ];
+
   // some Component with access a TranslococService needs to fill these in
   public prodUnitTimeOverQuantity: string;
   public prodUnitQuantityOverTime: string;
   public prodUnitHourText: string;
   public prodUnitUnitText: string;
+
+  public calculateTotalsPageOnBatchEnd = false;
+  public batchLevel = 0;
 
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
   // Subject is derived from Observable, so why convert it to latter?
@@ -141,6 +167,61 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       return style;
   }
 
+   // we only display certain boolean fields for combined total items
+  private isCombinedTotalItemDisplayedBoolean(fieldName: string) {
+    // actually, nothing for now
+    return false;
+  }
+
+  // we only display certain string fields for combined total items
+  private isCombinedTotalItemDisplayedString(fieldName: string) {
+    if (this.combinedTotalItemStringCostItemFields.any((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
+      return true;
+    }
+
+    if (this.combinedTotalItemStringItemFields.includes(fieldName)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  // we only display certain number fields for combined total items
+  private isCombinedTotalItemDisplayedNumber(fieldName: string): boolean {
+    if (this.combinedTotalItemNumberCostItemFields.any((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
+        return true;
+    }
+
+    if (this.totalingFieldNames.includes(fieldName)) {
+      return true;
+    }
+
+    if (fieldName === EstimateItem.nameof("totalUnitCost") || fieldName === EstimateItem.nameof("grossUnitCost")) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private getConversionUnitText(dataItem: EstimateItem, value: string, fieldName: string): string {
+    let text = "";
+    if (value !== undefined) {
+      const cifn = dataItem.getCostItemAndFieldName(fieldName);
+      if (cifn?.costItem?.costType?.hasHours && cifn.costItem.conversion) {
+        text = cifn.costItem.conversionUnitText(
+          value,
+          dataItem.takeoffUnit,
+          this.prodUnitHourText,
+          this.prodUnitUnitText
+        );
+      } else {
+        text = "";
+      }
+    }
+
+    return text;
+  }
+
   private formatFieldValue(
     dataItem: object,
     value: any,
@@ -151,6 +232,8 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   ): string {
     let text: string = undefined;
 
+    // if we get through these tests below and 'text' remains undefined, we know we can just take
+    // the 'value' that was input to this method and format it normally
     if (dataItem instanceof EstimateItemParentFooter) {
       if ((dataType === DataType.Number || dataType == DataType.Boolean) && value == undefined) {
           text = "";  
@@ -158,52 +241,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
           text = "";
       }
     } else if (dataItem instanceof EstimateItemGroupRow && !(dataItem instanceof EstimateItemParentHeader)) {
-      if (fieldName === this.descriptionOrNameFieldName) {
-        if (dataItem.sorts && dataItem.sorts[dataItem.level]) {
-          const headerFieldName = dataItem.sorts[dataItem.level].fieldName;
-          const conversionUnitName = CostItem.nameof("conversionUnit");
-          if (
-            dataType === DataType.String &&
-            EstimateItem.isCostItemFieldName(headerFieldName, conversionUnitName)
-          ) {
-            if (value === ConversionUnitKey.TimePerQty)
-              text = this.prodUnitTimeOverQuantity;
-            else if (value === ConversionUnitKey.QtyPerTime)
-              text = this.prodUnitQuantityOverTime;
-          }
-        }
-      } else if (EstimateItem.isWbsMappableFieldName(fieldName)) {
-        // let this pass unmolested
-      } else if (dataType === DataType.Boolean) {
-        text = "";
-      } else if (dataType === DataType.String) {
-        const conversionUnitName = CostItem.nameof("conversionUnit");
-        if (EstimateItem.isCostItemFieldName(fieldName, conversionUnitName)) {
-          const cifn = dataItem.getCostItemAndFieldName(fieldName);
-          if (
-            value != undefined &&
-            cifn &&
-            cifn.costItem &&
-            cifn.costItem.costType.hasHours &&
-            cifn.costItem.conversion
-          )
-            text = cifn.costItem.conversionUnitText(
-              value,
-              dataItem.takeoffUnit,
-              this.prodUnitHourText,
-              this.prodUnitUnitText
-            );
-          else 
-            text = "";
-        } else if (fieldName !== EstimateItem.nameof("takeoffUnit")) {
-            text = "";
-        }
-      } else if (dataType === DataType.Number) {
-        if (dataItem.groupType !== ViewRecGroupType.GrandTotal) {
-          if (this.totalingFieldNames.indexOf(fieldName) < 0) 
-              text = "";
-        }
-      }
+      text = this.formatGroupRowFieldValue(dataItem, value, fieldName, dataType);
     } else if (dataItem instanceof EstimateItem) {
       if (value == undefined) {
         if (dataType === DataType.Number) {
@@ -234,19 +272,8 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
         if (dataItem.hasTakeoffQuantity) {
           //handle Productivity Unit
-          const conversionUnitName = CostItem.nameof("conversionUnit");
-          if (dataType === DataType.String && EstimateItem.isCostItemFieldName(fieldName, conversionUnitName)) {
-            text = "";
-            const cifn = dataItem.getCostItemAndFieldName(fieldName);
-            if (cifn && cifn.fieldName === conversionUnitName && value != undefined) {
-              if (cifn.costItem && cifn.costItem.costType.hasHours && cifn.costItem.conversion)
-                text = cifn.costItem.conversionUnitText(
-                  value,
-                  dataItem.takeoffUnit,
-                  this.prodUnitHourText,
-                  this.prodUnitUnitText
-                );
-            }
+          if (dataType === DataType.String && EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
+            text = this.getConversionUnitText(dataItem, value, fieldName);
           }
         }
       }
@@ -269,14 +296,73 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         }
     }
 
-    if (text === undefined) 
+    if (text === undefined) {
         text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
+    }
 
     return text;
   }
 
+  private formatGroupRowFieldValue(
+    dataItem: EstimateItemGroupRow,
+    value: any,
+    fieldName: string,
+    dataType: DataType,    
+  ): string {
+    let text: string = undefined;
 
+    if (fieldName === this.descriptionOrNameFieldName) {
+      if (dataItem.sorts && dataItem.sorts[dataItem.level]) {
+        const headerFieldName = dataItem.sorts[dataItem.level].fieldName;
+        if (dataType === DataType.String && EstimateItem.isCostItemFieldName(headerFieldName, CostItem.nameof("conversionUnit"))) {
+          if (value === ConversionUnitKey.TimePerQty)
+              text = this.prodUnitTimeOverQuantity;
+            else if (value === ConversionUnitKey.QtyPerTime)
+              text = this.prodUnitQuantityOverTime;
+        }
+      }
+    } else if (EstimateItem.isWbsMappableFieldName(fieldName)) {
+      // let this pass unmolested
+    } else if (dataType === DataType.Boolean) {
+      if (dataItem.isCombinedTotalItem) {
+        if (!this.isCombinedTotalItemDisplayedBoolean(fieldName)) {
+          text = "";
+        }
+      } else {
+        text = "";
+      }
+    } else if (dataType === DataType.String) {
+      if (dataItem.isCombinedTotalItem) {
+        if (!this.isCombinedTotalItemDisplayedString(fieldName)) {
+          text = "";
+        } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
+          text = this.getConversionUnitText(dataItem, value, fieldName);
+        }
+      } else {
+        if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
+          text = this.getConversionUnitText(dataItem, value, fieldName);
+        } else if (fieldName !== EstimateItem.nameof("takeoffUnit")) {
+          text = "";
+        }
+      }
+    } else if (dataType === DataType.Number) {
+      if (dataItem.isCombinedTotalItem) {
+        if (!this.isCombinedTotalItemDisplayedNumber(fieldName)) {
+          text = "";
+        }
+      } else if (dataItem.groupType !== ViewRecGroupType.GrandTotal) {
+        if (this.totalingFieldNames.indexOf(fieldName) < 0) 
+            text = "";
+      }
+    }
+
+    return text;
+  }
+  
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
+    this.batchLevel++;
+    this.calculateTotalsPageOnBatchEnd = false;
+
     if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
       this.undoRedoStack.startBlock(this.uiContext, type, method);
 
@@ -324,11 +410,38 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         }
       }
     }
+
+    this.batchLevel--;
+
+    if (this.calculateTotalsPageOnBatchEnd && this.batchLevel === 0) {
+      this.calculateTotalsPageOnBatchEnd = false;
+      this.calculateTotalsPage();
+    }
   }
 
   public get orderFieldName(): string {
     // all the Twine records that can end up in a grid have an order field
     return FieldPath.nameof<EstimatingEntity>("order");
+  }
+
+  loadCombineItemsGrossTotals(estimate: Estimate, viewState: ViewState, grossFieldNames: string[]) {
+    const count = viewState.getRowCount();
+    const temp = new EstimateItemGroupRow(estimate, "");
+
+    // find all any combinedTotal items and sum up the grossTotals fields of the child items
+    for (let ix = 0; ix < count; ++ix) {
+      const row = viewState.getRowAtIndex(ix);
+      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimateItemGroupRow && row.dataItem.isCombinedTotalItem) {
+        const combinedTotaltem = row.dataItem;
+        const childItems = row.combinedLikeItems.map((cli) => cli.dataItem);
+        viewState.totalizeViewRecs(temp, childItems, grossFieldNames);
+        grossFieldNames.forEach((fieldName) => {
+          combinedTotaltem.copyFieldValue(temp, fieldName);
+        });
+
+        combinedTotaltem.recalcGrandTotalAndUnitCost(true);
+      }
+    }
   }
 
   calculateTotalsPage() {
@@ -343,9 +456,11 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         this.estimate.total = tpiTotal ? tpiTotal.calculatedTotals.total : 0;
         this.estimate.loadNetCostsFromItems();
         if (this.viewState) {
-          const grossFieldNames = this.totalingFieldNames.filter(
-            (entry) => entry.endsWith("." + CostItem.nameof("grossTotal")) || entry == EstimateItem.nameof("grossTotal")
-          );
+          const grossFieldNames = this.totalingFieldNames.filter((fieldName) => {
+            EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("grossTotal")) || fieldName == EstimateItem.nameof("grossTotal")
+          });
+
+          this.loadCombineItemsGrossTotals(this.estimate, this.viewState, grossFieldNames);
           this.viewState.totalizeTable(grossFieldNames);
         }
       });
@@ -554,8 +669,12 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       }
     }
 
-    if (calculateTotalsPage) 
+    if (calculateTotalsPage)  {
+      if (this.batchLevel)
+        this.calculateTotalsPageOnBatchEnd = true;
+      else
         this.calculateTotalsPage();
+    }
 
     return true;
   }
@@ -621,8 +740,11 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       }
     }
 
-    if (calculateTotalsPage) {
-      this.calculateTotalsPage();
+    if (calculateTotalsPage)  {
+      if (this.batchLevel)
+        this.calculateTotalsPageOnBatchEnd = true;
+      else
+        this.calculateTotalsPage();
     }
 
     return true;
