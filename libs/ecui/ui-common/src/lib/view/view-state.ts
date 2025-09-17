@@ -4,9 +4,9 @@ import { FindState } from '../components/find/find-state';
 import { ViewTable } from "./view-table";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
-import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo } from "./view-info";
+import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo, CombineLikeItemsInfo } from "./view-info";
 import { ColumnInfo, ChangeMethod, ChangeType, ValueToText, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './view-rec'
+import { ViewRec, ViewGroupRec, ViewRecGroupType, GroupRowFactory,  } from './view-rec'
 import { CssStyleOverride, ViewRecManager } from "./view-rec-manager";
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
 import { Subject } from "rxjs";
@@ -38,6 +38,8 @@ export class ViewState {
     private _viewRecManager: ViewRecManager;
     private _viewRecTotals: ViewGroupRec;
     private _viewRecFieldInfos: FieldInfo[];
+    
+    public combineLikeItemsInfo: CombineLikeItemsInfo;
 
     private _fieldChangeTimer: number | undefined;
     private _fieldChangeMilliPause: number;
@@ -59,14 +61,17 @@ export class ViewState {
 
     private insertColumnIndex = -1;
 
-    public selectionChangedSubject = new Subject<ViewSelection>();
+    private selectionChangedSubject = new Subject<ViewSelection>();
     public selectionChanged$ = this.selectionChangedSubject.asObservable();
 
-    public selectedItemChangedSubject = new Subject<void>();
+    private selectedItemChangedSubject = new Subject<void>();
     public selectedItemChanged$ = this.selectedItemChangedSubject.asObservable();
 
-    public itemFieldChangedSubject = new Subject<{id: string; fieldName: string; method: ChangeMethod}>();
+    private itemFieldChangedSubject = new Subject<{id: string; fieldName: string; method: ChangeMethod}>();
     public itemFieldChanged$ = this.itemFieldChangedSubject.asObservable();
+
+    private viewTableCriteriaChangedSubject = new Subject<ViewTableRowsChangedReason>();
+    public viewTableCriteria$ = this.viewTableCriteriaChangedSubject.asObservable();
 
     public showInsertColumnModal = (): void => { };
     public showColumnLabelModal = (columnIndex: number): void => { };
@@ -335,7 +340,6 @@ export class ViewState {
 
     set viewRecManager(value: ViewRecManager) {
         this._viewRecManager = value;
-        this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
         this._viewTable.orderFieldName = this._viewRecManager.orderFieldName;
         this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
         this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
@@ -455,6 +459,7 @@ export class ViewState {
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();
         this.refreshGrid(ViewTableRowsChangedReason.sorts);
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.sorts);
     }
 
     get nonViewInfoConditions(): ViewConditionInfo[] {
@@ -477,12 +482,18 @@ export class ViewState {
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();
         this.refreshGrid(ViewTableRowsChangedReason.conditions);
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.conditions);        
     }
 
     conditionUpdated() {
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();
         this.refreshGrid(ViewTableRowsChangedReason.condition);
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.condition);        
+    }
+
+    combinedLikeItemsInfoChanged() {
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.combinedLikeItems);
     }
 
     filterChanged(data: {fieldName: string, changeType: FilterChangeTypes, changedByUser?: boolean}) {
@@ -691,7 +702,7 @@ export class ViewState {
       --this._batchForRefresh.count;
       if (this._batchForRefresh.count === 0) {
           this.refreshGrid(this._batchForRefresh.reason, () => this.gridSelectedItemChangedHandler());
-          this._viewTable.totalizeTable(this.sorts);
+          this._viewTable.totalizeTable(this.sorts, this.viewRecManager.totalingFieldNames);
           if (this._batchForRefresh.selectedId) {
               if (this._batchForRefresh.selectedFieldName == undefined)
                 this.setSelectionByRow(this._batchForRefresh.selectedId);
@@ -756,6 +767,8 @@ export class ViewState {
                     this._viewTable.createSortedAndGroupedRows(this.sorts,
                         this.nonViewInfoConditions,
                         this.conditions,
+                        this.viewRecManager.totalingFieldNames,
+                        this.combineLikeItemsInfo,
                         this.grandTotalRowInfo);
 
                 this.updateRows(rows);
@@ -782,6 +795,8 @@ export class ViewState {
                 this._viewTable.createSortedAndGroupedRows(this.sorts,
                     this.nonViewInfoConditions,
                     this.conditions,
+                    this.viewRecManager.totalingFieldNames,
+                    this.combineLikeItemsInfo,                    
                     this.grandTotalRowInfo);
 
             this.updateRows(rows);
@@ -813,25 +828,20 @@ export class ViewState {
 
     public refreshGridAfterAddOrRemove(sychronous = false) {
         if ( ! this.batchGridOpActive())
-            this._viewTable.totalizeTable(this.sorts);
+            this._viewTable.totalizeTable(this.sorts, this.viewRecManager.totalingFieldNames);
 
         // Refresh grid to add dummies if needed
         this.refreshGrid(sychronous ? ViewTableRowsChangedReason.synchronous : ViewTableRowsChangedReason.rows, () => this.gridSelectedItemChangedHandler());
     }
 
-    public totalizeTable(totalingFieldNames?: string[]) {
-        let save: string[] = undefined;
-        if (totalingFieldNames) {
-            save = this._viewTable.totalingFieldNames;
-            this._viewTable.totalingFieldNames = totalingFieldNames;
-        }
-        
-        this._viewTable.totalizeTable(this.sorts);
-        if (save)
-            this._viewTable.totalingFieldNames = save;
+    public totalizeTable(totalingFieldNames: string[]) {
+        this._viewTable.totalizeTable(this.sorts, totalingFieldNames);
     }
 
-
+    public totalizeViewRecs(viewRecOut: ViewGroupRec, viewRecs: ViewRec[], totalingFieldNames: string[]) {
+        this._viewTable.totalizeViewRecs(viewRecOut, viewRecs, totalingFieldNames);
+    }
+    
     /* TODO: Uncomment if needed
     private dumpRowStatsToConsole(rows: ViewRow[]) {
         return;
@@ -1150,12 +1160,13 @@ export class ViewState {
 
         if (updateTotals) {
             setTimeout(() => {
-                this._viewTable.totalizeTable(this.sorts);
+                this._viewTable.totalizeTable(this.sorts, this.viewRecManager.totalingFieldNames);
             });
 
             if (this._viewTable.viewRecTotals) {
+                // the Footer row of the spreadsheet shows the totals of the current set of viewRecs being displayed
                 setTimeout(() => {
-                    this._viewTable.totalizeViewRecs(this._viewTable.viewRecTotals);
+                    this._viewTable.totalizeViewRecs(this._viewTable.viewRecTotals, this._viewTable.getViewRecs(), this.viewRecManager.totalingFieldNames);
                 });
             }
         }

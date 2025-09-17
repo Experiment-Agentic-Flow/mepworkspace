@@ -7,7 +7,7 @@ import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
 import { nameof } from "@hcworkspace/ecui/utils-common";
 import { DataType, FieldChange } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSortInfo, GroupOverrideUtils } from '@hcworkspace/ecui/ui-common';
+import { ViewSortInfo, GroupOverrideUtils, CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
 import {
   ViewGroupRow,
   ViewGroupEndRow,
@@ -129,12 +129,6 @@ export class EstimateItemBase extends EstimatingEntity {
   takeoffId: string;
 }
 
-export class CostHistoryItem {
-  percentage: number;
-  amount: number;
-  recommendation: number;
-}
-
 export class PassAndPassNumberKey {
   pass: Pass | undefined;
   key: string;
@@ -195,11 +189,6 @@ export class WbsItemAndFieldName {
     this.fieldName = fieldName;
   }
 }
-
-export class CostHistory {
-  items: { [key: string]: CostHistoryItem };
-}
-
 export class EstimateItem extends EstimateItemBase {
   static typeId = TypeId.EstimateItem;
   static nameof = (name: keyof EstimateItem) => name;
@@ -253,8 +242,6 @@ export class EstimateItem extends EstimateItemBase {
 
   childItems: EstimateItem[];
   parentItems: EstimateItem[];
-
-  costHistory: CostHistory;
 
   public isActive: boolean = true;
 
@@ -772,11 +759,15 @@ export class EstimateItem extends EstimateItemBase {
 
   // when we add WbsItem Quantities, this will change
   public get hasTakeoffQuantity(): boolean {
-    if (this instanceof EstimateItemParentFooter) return false;
+    if (this instanceof EstimateItemParentFooter) {
+      return false;
+    }
 
     if (this instanceof EstimateItemGroupRow) {
       // the spreadsheet grandtotal footer row does have a takeoffQuantity - by convention, it is the project size
-      if (this.groupType !== ViewRecGroupType.GrandTotal) return false;
+      if (this.groupType !== ViewRecGroupType.GrandTotal && this.groupType !== ViewRecGroupType.CombinedTotal) {
+        return false;
+      }
     }
 
     return true;
@@ -786,7 +777,9 @@ export class EstimateItem extends EstimateItemBase {
     if (!(this instanceof EstimateItemParentFooter)) {
       const costItems = Object.values(this.costItemsByCode);
       for (const costItem of costItems) {
-        if (costItem.costType.hasHours && costItem.quantityAdjusted) return true;
+        if (costItem.costType.hasHours && costItem.quantityAdjusted) {
+          return true;
+        }
       }
     }
 
@@ -797,7 +790,9 @@ export class EstimateItem extends EstimateItemBase {
     if (!(this instanceof EstimateItemParentFooter)) {
       const costItems = Object.values(this.costItemsByCode);
       for (const costItem of costItems) {
-        if (costItem.totalAdjusted || (costItem.costType.hasHours && costItem.quantityAdjusted)) return true;
+        if (costItem.totalAdjusted || (costItem.costType.hasHours && costItem.quantityAdjusted)) {
+          return true;
+        }
       }
     }
 
@@ -832,6 +827,10 @@ export class EstimateItem extends EstimateItemBase {
     if (!this.assemblyHeaderId) return false;
 
     return this instanceof EstimateItemParentFooter;
+  }
+
+  public get isCombinedTotalItem(): boolean {
+    return this instanceof EstimateItemGroupRow && this.groupType === ViewRecGroupType.CombinedTotal;
   }
 
   public isAssemblyMember: boolean = false;
@@ -1185,6 +1184,21 @@ export class EstimateItem extends EstimateItemBase {
     this.costItemsByCode[costItem.costType.code] = costItem;
 
     return costItem;
+  }
+
+  deleteCostItem(costItem: CostItem) {
+    if (costItem.estimateItem === this) {
+      costItem.isDeleted = true;
+      if (costItem.costType !== undefined) {
+        costItem.costType.costItems.removeById(costItem.id);
+        const code = costItem.costType.code;
+        if (code) {
+          if (this.costItemsByCode[code] !== undefined) {
+              delete this.costItemsByCode[code];
+          }
+        }
+      }
+    }
   }
 
   static isPassFieldName(fieldName: string): boolean {
@@ -2261,7 +2275,8 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     forTotalize: boolean,
     params: any,
     template: object,
-    viewRecGroupType?: ViewRecGroupType
+    viewRecGroupType?: ViewRecGroupType,
+    viewRecGroupData?: object
   ): EstimateItemGroupRow | ViewGroupRec {
     if (forTotalize) {
       return new TotalizeGroupRec('');
@@ -2271,14 +2286,44 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     const rand = Guid.create().toString();
 
     const dataItem = new EstimateItemGroupRow(estimate, '@' + rand);
-    if (template && template instanceof EstimateItem) {
-      const estimateItemTemplate = template as EstimateItem;
+    if (viewRecGroupType !== undefined) {
+      dataItem.groupType = viewRecGroupType;
+    }
 
-      // copy WbsItem refs
-      dataItem.wbsItemsByCode = {};
-      Object.keys(estimateItemTemplate.wbsItemsByCode).forEach((key) => {
-        dataItem.wbsItemsByCode[key] = estimateItemTemplate.wbsItemsByCode[key];
+    if (viewRecGroupType === ViewRecGroupType.CombinedTotal) {
+      const templateEstimateItem = template as EstimateItem;
+      const combineLikeItemsInfo = viewRecGroupData as CombineLikeItemsInfo;
+      // we know all the child items have these fields the same, by definition.  So copy these fields from 
+      // the first child item (sent as the template) into the CombinedTotalItem
+      combineLikeItemsInfo.fieldInfos.forEach((fi) => {
+        dataItem.copyFieldValue(templateEstimateItem, fi.fieldName);
       });
+
+      // it makes things easier if a combinedTotalItem has all possible costitems to start with, and we
+      // will delete empty ones when the combine item is completed
+      estimate.costTypes.forEach((costType) => {
+          const newCostItem = dataItem.createCostItem(costType);
+          estimate.connectCostItemToEstimateItem(newCostItem, dataItem);
+      });
+
+      // copy over certain fields from the templateItem as initial values
+      templateEstimateItem.getCostItemsAsArray().forEach((templateCostItem) => {
+        if (!templateCostItem.isCostItemEmpty) {
+          const costItem = dataItem.costItemsByCode[templateCostItem.costType.code];
+          costItem.flags = templateCostItem.flags;
+        }
+      });
+      
+    } else {
+      if (template && template instanceof EstimateItem) {
+        const estimateItemTemplate = template as EstimateItem;
+
+        // copy WbsItem refs
+        dataItem.wbsItemsByCode = {};
+        Object.keys(estimateItemTemplate.wbsItemsByCode).forEach((key) => {
+          dataItem.wbsItemsByCode[key] = estimateItemTemplate.wbsItemsByCode[key];
+        });
+      }
     }
 
     return dataItem;
@@ -2290,70 +2335,87 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     estimateItem: EstimateItem,
     mode: AddSubtractZero
   ): void {
-    // don't bother if there are no keyqtytypes
-    if (!estimate.keyQuantityTypes?.length) return;
-
-    const wbsItem = groupItem.getSortWbsItem();
-
-    // only interested in headeers tha represent wbsItems
-    if (wbsItem && wbsItem.unit && wbsItem.keyQuantityType) {
-      // we will add up both takeoffQty and takeooffQtyAdjusted
-      const fieldNames = [EstimateItem.nameof('takeoffQuantity'), EstimateItem.nameof('takeoffQuantityAdjusted')];
-
+    const takeoffQuantityFieldNames = [EstimateItem.nameof('takeoffQuantity'), EstimateItem.nameof('takeoffQuantityAdjusted')];
+    let totalizeTakeoffQtys = false;
+    if (groupItem.groupType === ViewRecGroupType.CombinedTotal) {
       if (mode === AddSubtractZero.Zero) {
-        fieldNames.forEach((fieldName) => {
+        takeoffQuantityFieldNames.forEach((fieldName) => {
           groupItem.setFieldValue(fieldName, 0);
         });
-      } else if (estimateItem.takeoffUnit && estimateItem.keyQuantityType) {
-        const sameKeyQuantityType = wbsItem.keyQuantityType === estimateItem.keyQuantityType;
-        let sameUnit = wbsItem.unit === estimateItem.takeoffUnit;
-        if (sameKeyQuantityType && !sameUnit) {
-          const wbsItemUnit = estimate.units.getByKey(wbsItem.unit);
-          const estimateItemUnit = estimate.units.getByKey(estimateItem.takeoffUnit);
-          // allow for "ft" to be considered the same as "FT" or even "lnft"
-          sameUnit = UnitWithCode.areSame(wbsItemUnit, estimateItemUnit);
-        }
-
-        if (sameKeyQuantityType && sameUnit) {
-          fieldNames.forEach((fieldName) => {
-            let fromValue = estimateItem.getFieldValue(fieldName);
-            let isFromNumber = false;
-            if (!fromValue) {
-              fromValue = 0;
-              isFromNumber = true;
-            } else {
-              const fromType = typeof fromValue;
-
-              isFromNumber = fromType === 'number';
-
-              if (!isFromNumber) {
-                fromValue = 0;
-                isFromNumber = true;
-              }
-            }
-
-            if (isFromNumber) {
-              let toVal = groupItem.getFieldValue(fieldName);
-
-              if (!toVal || typeof toVal !== 'number') {
-                //this.setFieldValue(toRec, fieldName, 0);
-                toVal = 0;
-              }
-
-              switch (mode) {
-                case AddSubtractZero.Add:
-                  toVal = toVal + fromValue;
-                  break;
-                case AddSubtractZero.Subtract:
-                  toVal = toVal - fromValue;
-                  break;
-              }
-
-              groupItem.setFieldValue(fieldName, toVal);
-            }
-          });
+      } else {
+        // if the takeoff units are the same, we can totalize the takeoff quantities.  
+        if (estimateItem.takeoffUnit === groupItem.takeoffUnit) {
+          totalizeTakeoffQtys = true;
         }
       }
+    } else if (groupItem.groupType === ViewRecGroupType.HeadTotal || groupItem.groupType === ViewRecGroupType.TailTotal) { 
+
+      // don't bother if there are no keyqtytypes
+      if (!estimate.keyQuantityTypes?.length) 
+        return;
+
+      const wbsItem = groupItem.getSortWbsItem();
+
+      // only interested in headeers tha represent wbsItems
+      if (wbsItem && wbsItem.unit && wbsItem.keyQuantityType) {
+        // we will add up both takeoffQty and takeooffQtyAdjusted
+        if (mode === AddSubtractZero.Zero) {
+          takeoffQuantityFieldNames.forEach((fieldName) => {
+            groupItem.setFieldValue(fieldName, 0);
+          });
+        } else if (estimateItem.takeoffUnit && estimateItem.keyQuantityType) {
+          const sameKeyQuantityType = wbsItem.keyQuantityType === estimateItem.keyQuantityType;
+          let sameUnit = wbsItem.unit === estimateItem.takeoffUnit;
+          if (sameKeyQuantityType && !sameUnit) {
+            const wbsItemUnit = estimate.units.getByKey(wbsItem.unit);
+            const estimateItemUnit = estimate.units.getByKey(estimateItem.takeoffUnit);
+            // allow for "ft" to be considered the same as "FT" or even "lnft"
+            sameUnit = UnitWithCode.areSame(wbsItemUnit, estimateItemUnit);
+          }
+
+          totalizeTakeoffQtys = (sameKeyQuantityType && sameUnit);
+        }
+      }
+    }
+  
+    if (totalizeTakeoffQtys) {
+      takeoffQuantityFieldNames.forEach((fieldName) => {
+        let fromValue = estimateItem.getFieldValue(fieldName);
+        let isFromNumber = false;
+        if (!fromValue) {
+          fromValue = 0;
+          isFromNumber = true;
+        } else {
+          const fromType = typeof fromValue;
+
+          isFromNumber = fromType === 'number';
+
+          if (!isFromNumber) {
+            fromValue = 0;
+            isFromNumber = true;
+          }
+        }
+
+        if (isFromNumber) {
+          let toVal = groupItem.getFieldValue(fieldName);
+
+          if (!toVal || typeof toVal !== 'number') {
+            //this.setFieldValue(toRec, fieldName, 0);
+            toVal = 0;
+          }
+
+          switch (mode) {
+            case AddSubtractZero.Add:
+              toVal = toVal + fromValue;
+              break;
+            case AddSubtractZero.Subtract:
+              toVal = toVal - fromValue;
+              break;
+          }
+
+          groupItem.setFieldValue(fieldName, toVal);
+        }
+      });
     }
   }
 
@@ -2517,12 +2579,28 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     this._keyQuantityType = value;
   }
 
-  totalsComplete(): void {
-    EstimateItemGroupRow.totalsComplete(this);
+  totalsComplete(viewRow?: ViewRow): void {
+    EstimateItemGroupRow.totalsComplete(this, viewRow);
   }
 
-  static totalsComplete(estimateItemGroupRow: EstimateItemGroupRow): void {
-    estimateItemGroupRow.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), undefined, undefined);
+  static totalsComplete(estimateItemGroupRow: EstimateItemGroupRow, viewRow?: ViewRow): void {
+    if (estimateItemGroupRow.isCombinedTotalItem) {
+        const costItems = estimateItemGroupRow.getCostItemsAsArray();
+        costItems.forEach((costItem) => {
+          if (costItem.isCostItemEmpty) {
+            estimateItemGroupRow.deleteCostItem(costItem);
+          } else {
+            costItem.recalcFromTakeoffQuantity(estimateItemGroupRow.takeoffQuantityAdjusted, true, true);
+          }
+        });
+
+        estimateItemGroupRow.recalcGrandTotalAndUnitCost(true);  
+        if (viewRow?.combinedLikeItems) {
+          estimateItemGroupRow.childItems = viewRow.combinedLikeItems.map((row) => row.dataItem);
+        }
+    } else {
+      estimateItemGroupRow.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), undefined, undefined);
+    }
   }
 
   getFieldValue(fieldName: string): any {
@@ -2535,10 +2613,13 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
       const costItem = cifn.costItem;
       if (costItem) {
         switch (cifn.fieldName) {
-          // we explicitly don't calculate or show this to users since it is a confusing value if we had calculated it
           case CostItem.nameof('rateAdjusted'):
           case CostItem.nameof('rate'): {
-            return undefined;
+            if (this.isCombinedTotalItem)
+              break;
+
+          // we explicitly don't calculate or show this to users since it is a confusing value if we had calculated it
+          return undefined;
           }
 
           // quantityAdjustment is simple to back calculate and I think its is comprehensable.  It is just the hoursAdjusted/hours.
