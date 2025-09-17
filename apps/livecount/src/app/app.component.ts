@@ -81,6 +81,23 @@ export class AppComponent implements OnInit, OnDestroy {
     private appSettingsFacade: ApplicationSettingsFacade,
     private notificationsFacade: NotificationsFacade
   ) {
+    let disconnectedTimestamp: number | null = null;
+    effect(() => {
+      const disconnected = this.notificationsFacade.disconnected();
+      if (disconnected) {
+        disconnectedTimestamp = Date.now();
+      } else {
+        if (disconnectedTimestamp !== null) {
+          const reconnectedTimestamp = Date.now();
+          const durationSeconds = (reconnectedTimestamp - disconnectedTimestamp) / 1000;
+          this.logRocketService.track('LiveCountMessageConnectionInterrupted', {
+            durationSeconds,
+          });
+          disconnectedTimestamp = null;
+        }
+      }
+    });
+
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         filter((sessionToken) => {

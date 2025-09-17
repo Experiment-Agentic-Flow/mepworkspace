@@ -358,6 +358,44 @@ describe('TakeoffOrchestratorService', () => {
     });
   });
 
+  describe('updateWorkspaceScale', () => {
+    it('should update the takeoff with the provided information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.updateWorkspaceScale(updateTakeoffInformation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/update-workspace-scale');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(
+        updateTakeoffInformation.estimateLineItemQuantityUpdates
+      );
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+    });
+  });
+
   describe('updateTakeoffByScaleChange', () => {
     it('should update takeoff when scale is changed', () => {
       const updateByScaleChange = {

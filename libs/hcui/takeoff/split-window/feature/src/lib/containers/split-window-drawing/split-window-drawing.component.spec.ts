@@ -871,10 +871,9 @@ describe('SplitWindowDrawingComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -886,9 +885,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       initComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
@@ -901,10 +898,9 @@ describe('SplitWindowDrawingComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -914,9 +910,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       initComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
     });
@@ -947,8 +941,12 @@ describe('SplitWindowDrawingComponent', () => {
         } as AnnotationGroup;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: [linkedAnnotationGroupToCreate, unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [linkedAnnotationGroupToUpdate, unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [
+            linkedAnnotationGroupToCreate,
+            unlinkedAnnotationGroupToCreate,
+            linkedAnnotationGroupToUpdate,
+            unlinkedAnnotationGroupToUpdate,
+          ],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
           actionType: actionType,
@@ -1000,8 +998,7 @@ describe('SplitWindowDrawingComponent', () => {
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
           actionType,
-          groupsToCreate: [unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         });

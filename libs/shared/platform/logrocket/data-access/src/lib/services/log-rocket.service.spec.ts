@@ -105,4 +105,12 @@ describe('LogRocketService', () => {
 
     expect(result).toEqual(request);
   });
+
+  it('should call LogRocket.track when track is called', () => {
+    const trackSpy = jest.spyOn(LogRocket, 'track').mockImplementation();
+
+    service.track('test_event', { test: 'data' });
+
+    expect(trackSpy).toHaveBeenCalledWith('test_event', { test: 'data' });
+  });
 });

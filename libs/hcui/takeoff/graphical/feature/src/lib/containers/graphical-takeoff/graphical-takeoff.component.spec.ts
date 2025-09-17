@@ -57,6 +57,11 @@ import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
+  // Window size constants for all tests
+  const STANDARD_WINDOW_HEIGHT = 800;
+  const LARGE_WINDOW_HEIGHT = 1000;
+  const MEDIUM_WINDOW_HEIGHT = 900;
+
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
@@ -208,6 +213,12 @@ describe('GraphicalTakeoffComponent', () => {
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
       endRun: jest.fn(() => 'endRun'),
+      get splitMode() {
+        return signal(false);
+      },
+      get mergeMode() {
+        return signal(false);
+      },
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -1003,36 +1014,22 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.isBottomPanelOpen = false;
       splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
     });
-    it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy ', () => {
+
+    it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy', () => {
+      // Arrange
       fixture.detectChanges();
       component.isSplitDisabled = false;
 
+      // Act
       component.closeAndDisableBottomPanel();
 
+      // Assert
       expect(component.isSplitDisabled).toEqual(true);
-    });
-
-    it('should not set isSplitDisabled if the split area is falsy', () => {
-      fixture.detectChanges();
-      component.splitArea = undefined;
-      component.isSplitDisabled = false;
-
-      component.closeAndDisableBottomPanel();
-
-      expect(component.isSplitDisabled).toEqual(false);
-      expect(component.splitComponent).toBeTruthy();
-    });
-
-    it('should not set isSplitDisabled if the split component is falsy', () => {
-      fixture.detectChanges();
-      component.splitComponent = undefined;
-      component.isSplitDisabled = false;
-
-      component.closeAndDisableBottomPanel();
-
-      expect(component.isSplitDisabled).toEqual(false);
-      expect(component.splitArea).toBeTruthy();
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
     });
   });
 
@@ -1122,8 +1119,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set isBottomPanelVisible on true when toolbar item changes and isBottomPanelVisible is false', () => {
       component.isBottomPanelVisible.set(false);
+      component.closeAndDisableBottomPanel();
       component.setActiveContainer(TakeoffContainerType.Favorites);
-
       expect(component.activeContainer).toEqual(TakeoffContainerType.Favorites);
       expect(component.isBottomPanelVisible()).toBe(true);
     });
@@ -1154,6 +1151,24 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.AuditTrail);
+    });
+
+    it('should open panel when isBottomPanelOpen is false', () => {
+      component.isBottomPanelOpen = false;
+      component.bottomContainerConfig.isContainerVisible = true;
+      component.setActiveContainer(TakeoffContainerType.Library);
+
+      expect(component.isBottomPanelVisible()).toBe(true);
+      expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
+    });
+
+    it('should open panel when isContainerVisible is false', () => {
+      component.isBottomPanelOpen = true;
+      component.bottomContainerConfig.isContainerVisible = false;
+      component.setActiveContainer(TakeoffContainerType.Library);
+
+      expect(component.isBottomPanelVisible()).toBe(true);
+      expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
     });
   });
 
@@ -1207,7 +1222,23 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('Component Constants', () => {
+    it('should define proper panel size constants', () => {
+      createComponent();
+
+      expect(component.DEFAULT_CANVAS_SIZE).toBe(700);
+      expect(component.DEFAULT_BOTTOM_PANEL_SIZE).toBe(350);
+      expect(component.BOTTOM_PANEL_MIN_SIZE).toBe(46);
+      expect(component.MIN_CANVAS_SIZE).toBe(180);
+      expect(component.BREADCRUMB_HEIGHT).toBe(36);
+    });
+  });
+
   describe('Slider size', () => {
+    beforeEach(() => {
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
+    });
+
     it('should set when loading the component the default sizes for the canvas and bottom panel when there is no locally stored a split size', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1219,7 +1250,7 @@ describe('GraphicalTakeoffComponent', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue({
         isContainerVisible: true,
-        size: 150,
+        size: 350,
       });
       const userId = 'userId1';
       mepAuthenticationApi.userId = signal(userId);
@@ -1228,7 +1259,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.bottomContainerConfig.size).toEqual(150);
+      expect(component.bottomContainerConfig.size).toEqual(350);
     });
   });
 
@@ -1303,7 +1334,7 @@ describe('GraphicalTakeoffComponent', () => {
       jest.spyOn(component, 'openAndEnableBottomPanel');
       fixture.detectChanges();
 
-      expect(component.openAndEnableBottomPanel).toHaveBeenCalledTimes(1);
+      expect(component.openAndEnableBottomPanel).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1504,10 +1535,9 @@ describe('GraphicalTakeoffComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -1519,9 +1549,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
@@ -1534,10 +1562,9 @@ describe('GraphicalTakeoffComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -1547,9 +1574,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
     });
@@ -1579,8 +1604,12 @@ describe('GraphicalTakeoffComponent', () => {
         } as AnnotationGroup;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: [linkedAnnotationGroupToCreate, unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [linkedAnnotationGroupToUpdate, unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [
+            linkedAnnotationGroupToCreate,
+            unlinkedAnnotationGroupToCreate,
+            linkedAnnotationGroupToUpdate,
+            unlinkedAnnotationGroupToUpdate,
+          ],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         } as AnnotationGroupPersistenceData;
@@ -1634,14 +1663,13 @@ describe('GraphicalTakeoffComponent', () => {
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
-          groupsToCreate: [unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         });
       });
       it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
-        const linkedAnnotationGroupToCreate = [
+        const linkedAnnotationGroupsToCreate = [
           {
             id: 'annotationGroup2Id',
             estimateId: 'estimate1Id',
@@ -1654,7 +1682,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         ] as AnnotationGroup[];
 
-        const linkedAnnotationGroupToUpdate = [
+        const linkedAnnotationGroupsToUpdate = [
           {
             id: 'annotationGroup1Id',
             estimateId: 'estimate1Id',
@@ -1663,8 +1691,7 @@ describe('GraphicalTakeoffComponent', () => {
         ] as AnnotationGroup[];
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: linkedAnnotationGroupToCreate,
-          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         } as AnnotationGroupPersistenceData;
@@ -1703,7 +1730,7 @@ describe('GraphicalTakeoffComponent', () => {
             {
               itemIds: [],
               annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToCreate[0],
+                annotationGroup: linkedAnnotationGroupsToCreate[0],
                 countedCount: quantities1.countedCount,
                 countedLength: quantities1.countedLength,
               },
@@ -1711,7 +1738,7 @@ describe('GraphicalTakeoffComponent', () => {
             {
               itemIds: [],
               annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToCreate[1],
+                annotationGroup: linkedAnnotationGroupsToCreate[1],
                 countedCount: quantities2.countedCount,
                 countedLength: quantities2.countedLength,
               },
@@ -1719,7 +1746,7 @@ describe('GraphicalTakeoffComponent', () => {
             {
               itemIds: [],
               annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToUpdate[0],
+                annotationGroup: linkedAnnotationGroupsToUpdate[0],
                 countedCount: quantities3.countedCount,
                 countedLength: quantities3.countedLength,
               },
@@ -1738,8 +1765,7 @@ describe('GraphicalTakeoffComponent', () => {
         const actionType = ActionType.addToRun;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: [],
-          groupsToUpdate: [linkedAnnotationGroupToUpdate],
+          groupsToSave: [linkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
           actionType: actionType,
@@ -1778,7 +1804,7 @@ describe('GraphicalTakeoffComponent', () => {
         ]);
       });
       it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
-        const linkedAnnotationGroupToUpdate = [
+        const linkedAnnotationGroupsToUpdate = [
           {
             id: 'annotationGroup1Id',
             estimateId: 'estimate1Id',
@@ -1786,7 +1812,7 @@ describe('GraphicalTakeoffComponent', () => {
           },
         ] as AnnotationGroup[];
 
-        const linkedAnnotationGroupToCreate = [
+        const linkedAnnotationGroupsToCreate = [
           {
             id: 'annotationGroup2Id',
             estimateId: 'estimate1Id',
@@ -1803,8 +1829,7 @@ describe('GraphicalTakeoffComponent', () => {
         const actionType = ActionType.createGroup;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: linkedAnnotationGroupToCreate,
-          groupsToUpdate: linkedAnnotationGroupToUpdate,
+          groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
           actionType: actionType,
@@ -1848,7 +1873,7 @@ describe('GraphicalTakeoffComponent', () => {
                 count: quantities3.countedCount,
               },
             ],
-            annotationGroups: [...linkedAnnotationGroupToCreate, ...linkedAnnotationGroupToUpdate],
+            annotationGroups: [...linkedAnnotationGroupsToCreate, ...linkedAnnotationGroupsToUpdate],
           },
           actionType,
         ]);
@@ -2833,15 +2858,72 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDragEnd({ sizes: [65, testSize] });
 
       expect(component.bottomContainerConfig.size).toBe(testSize);
+      expect(component.bottomContainerConfig.isContainerVisible).toBe(true);
       expect(localStorageSpy).toHaveBeenCalledWith(
         `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${mepAuthenticationApi.userId()}`,
         component.bottomContainerConfig
       );
     });
+
+    it('should handle panel minimization correctly', () => {
+      //Arrange
+      const localStorageService = TestBed.inject(LocalStorageService);
+      const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      createComponent();
+
+      // Act
+      component.onDragEnd({ sizes: [component.canvasSplitSize, component.BOTTOM_PANEL_MIN_SIZE] });
+
+      // Assert
+      expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
+      expect(component.isBottomPanelVisible()).toBe(false);
+      expect(localStorageSpy).toHaveBeenCalled();
+    });
+
+    it('should refresh grid only for audit trail container with intermediate sizes', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [500, 300] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not refresh grid for minimized bottom panel', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [800, component.BOTTOM_PANEL_MIN_SIZE] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
+    });
+
+    it('should limit bottom panel size to maxBottomPanelSize', () => {
+      // Arrange
+      createComponent();
+      jest.clearAllMocks();
+      Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
+      const maxSize = window.innerHeight - component.MIN_CANVAS_SIZE; // 900 - 180 = 720
+      const oversizedPanel = maxSize + 100; // Try to set larger than max allowed
+
+      // Act
+      component.onDragEnd({ sizes: [100, oversizedPanel] });
+
+      // Assert
+      expect(component.bottomContainerConfig.size).toBe(maxSize);
+    });
   });
 
   describe('Constructor initialization', () => {
-    it('should set bottomContainerConfig with defaut values when localStorage has no stored value  for bottomContainerConfig', () => {
+    it('should set bottomContainerConfig with default values when localStorage has no stored value for bottomContainerConfig', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue(null);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
@@ -2858,16 +2940,22 @@ describe('GraphicalTakeoffComponent', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       jest.spyOn(localStorageService, 'get').mockReturnValue({
         isContainerVisible: true,
-        size: 50,
+        size: 250,
       });
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
       createComponent();
 
       expect(component.bottomContainerConfig).toEqual({
         isContainerVisible: true,
-        size: 50,
+        size: 250,
       });
       expect(localStorageSpy).toHaveBeenCalled();
+    });
+
+    it('should setup window resize listener in constructor', () => {
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+      createComponent();
+      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
     });
 
     it('should not trigger collapse/expand when isBottomPanelVisible is undefined', () => {
@@ -2875,38 +2963,233 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.isBottomPanelVisible.set(undefined);
 
-      expect(component.splitComponent.unit).toEqual('percent');
-      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
+      expect(component.canvasSplitSize).not.toBeUndefined();
+      expect(component.bottomPanelSplitSize).not.toBeUndefined();
       expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
     });
 
     it('should trigger collapseBottomPanel when isBottomPanelVisible is false', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
       createComponent();
 
       component.isBottomPanelVisible.set(false);
       fixture.detectChanges();
-      expect(component.splitComponent.unit).toEqual('pixel');
-      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE);
+
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
-      expect(component.isSplitDisabled).toBeTruthy();
-      expect(component.isBottomPanelOpen).toBeFalsy();
       expect(localStorageSpy).toHaveBeenCalled();
     });
 
     it('should trigger expandBottomPanel when isBottomPanelVisible is true', () => {
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
       createComponent();
 
       component.isBottomPanelVisible.set(true);
       fixture.detectChanges();
-      expect(component.splitComponent.unit).toEqual('percent');
+
+      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
       expect(component.isSplitDisabled).toBeFalsy();
       expect(component.isBottomPanelOpen).toBeTruthy();
       expect(localStorageSpy).toHaveBeenCalled();
+    });
+    describe('effect for merge and split mode', () => {
+      it('should close and disable bottom panel when merge mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(true);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+      });
+
+      it('should close and disable bottom panel when split mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(true);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+      });
+      it('should open and enable bottom panel when neither merge nor split mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('Panel expansion and collapse', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
+      fixture.detectChanges();
+    });
+
+    it('should properly collapse the bottom panel', () => {
+      // Arrange
+      const localStorageService = TestBed.inject(LocalStorageService);
+      const localStorageSpy = jest.spyOn(localStorageService, 'set');
+
+      // Act
+      component['collapseBottomPanel']();
+
+      // Assert
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
+      expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
+      expect(localStorageSpy).toHaveBeenCalled();
+    });
+
+    it('should properly expand the bottom panel', () => {
+      // Arrange
+      const localStorageService = TestBed.inject(LocalStorageService);
+      const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      component.bottomContainerConfig.size = 300;
+
+      // Act
+      component['expandBottomPanel']();
+
+      // Assert
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 300);
+      expect(component.bottomPanelSplitSize).toEqual(300);
+      expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
+      expect(localStorageSpy).toHaveBeenCalled();
+    });
+
+    it('should apply the latest split size from configuration', () => {
+      // Arrange
+      component.bottomContainerConfig.size = 250;
+
+      // Act
+      component['applyLatestSplitSize']();
+
+      // Assert
+      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 250);
+      expect(component.bottomPanelSplitSize).toEqual(250);
+    });
+
+    it('should use default bottom panel size when no size is configured', () => {
+      // Arrange
+      component.bottomContainerConfig.size = undefined;
+
+      // Act
+      component['applyLatestSplitSize']();
+
+      // Assert
+      expect(component.canvasSplitSize).toEqual(
+        window.innerHeight - component.BREADCRUMB_HEIGHT - component.DEFAULT_BOTTOM_PANEL_SIZE
+      );
+      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
+    });
+
+    it('should limit panel size to max allowed size', () => {
+      // Arrange
+      const OVERSIZED_PANEL_EXTRA = 100;
+      const maxSize = STANDARD_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE;
+      component.bottomContainerConfig.size = maxSize + OVERSIZED_PANEL_EXTRA; // Set size over the maximum
+
+      // Act
+      component['applyLatestSplitSize']();
+
+      // Assert
+      expect(component.bottomPanelSplitSize).toEqual(maxSize);
+      expect(component.bottomContainerConfig.size).toEqual(maxSize);
+    });
+  });
+
+  describe('Window Resize Handling', () => {
+    beforeEach(() => {
+      createComponent();
+      jest.spyOn(component as any, 'handleWindowResize');
+      jest.spyOn(component as any, 'applyLatestSplitSize');
+    });
+
+    it('should add window resize event listener on init', () => {
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+      createComponent();
+      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
+
+    it('should remove window resize event listener on destroy', () => {
+      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+      createComponent();
+      component.ngOnDestroy();
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
+
+    it('should call applyLatestSplitSize when window is resized and bottom panel is open', () => {
+      // Arrange
+      component.isBottomPanelOpen = true;
+      component.bottomContainerConfig.isContainerVisible = true;
+
+      // Act
+      component['handleWindowResize']();
+
+      // Assert
+      expect(component['applyLatestSplitSize']).toHaveBeenCalled();
+    });
+
+    it('should not call applyLatestSplitSize when window is resized but bottom panel is closed', () => {
+      // Arrange
+      component.isBottomPanelOpen = false;
+      component.bottomContainerConfig.isContainerVisible = true;
+
+      // Act
+      component['handleWindowResize']();
+
+      // Assert
+      expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
+    });
+
+    it('should not call applyLatestSplitSize when window is resized but panel is not visible', () => {
+      // Arrange
+      component.isBottomPanelOpen = true;
+      component.bottomContainerConfig.isContainerVisible = false;
+
+      // Act
+      component['handleWindowResize']();
+
+      // Assert
+      expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('maxBottomPanelSize', () => {
+    it('should calculate maxBottomPanelSize correctly based on window height', () => {
+      // Arrange
+      createComponent();
+      Object.defineProperty(window, 'innerHeight', { value: LARGE_WINDOW_HEIGHT, writable: true });
+
+      // Act & Assert
+      expect(component.maxBottomPanelSize).toBe(LARGE_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
+
+      Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
+      expect(component.maxBottomPanelSize).toBe(MEDIUM_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
     });
   });
 });

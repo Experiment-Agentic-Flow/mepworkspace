@@ -35,6 +35,15 @@ export class CloseoutQuotesFacade {
     ofType(CloseoutQuotesActions.loadQuotesFailure),
     map((action) => action.error)
   );
+  quoteDeletedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteDeletedSuccess),
+    map((action) => ({ quoteId: action.quoteId }))
+  );
+
+  quoteDeletedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteDeletedFailure),
+    map((action) => action.error)
+  );
 
   quoteCostUpdatedSuccess$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.updateQuoteCostSuccess), // Add other update successes here once added to trigger update on the UI
@@ -112,7 +121,11 @@ export class CloseoutQuotesFacade {
   updateQuoteMarkup(estimateId: string, quoteId: string, markup: number) {
     this.store.dispatch(CloseoutQuotesActions.updateQuoteMarkup({ estimateId, quoteId, markup }));
   }
-  
+
+  quoteDeleted(estimateId: string, quoteId: string) {
+    this.store.dispatch(CloseoutQuotesActions.quoteDeleted({ estimateId, quoteId }));
+  }
+
   disconnectQuotesSignalR(estimateId: string) {
     this.store.dispatch(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId }));
   }

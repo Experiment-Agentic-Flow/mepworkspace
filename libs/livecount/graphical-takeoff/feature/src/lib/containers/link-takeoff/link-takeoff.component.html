@@ -10,5 +10,11 @@
         </button>
       </div>
     </div>
+
+    <mep-link-to-estimating></mep-link-to-estimating>
+
+    @if (snackbarConfig(); as snackbarConfig) {
+      <mep-snackbar [config]="snackbarConfig" (snackbarCancel)="cancelRun()"></mep-snackbar>
+    }
   }
 </ng-container>

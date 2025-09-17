@@ -204,6 +204,16 @@ export const excludeAnnotationFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const updateWorkspaceScale = createAction(
+  '[TakeoffOrchestrator] Update Workspace Scale',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const updateWorkspaceScaleFailed = createAction(
+  '[TakeoffOrchestrator] Update Workspace Scale Failed',
+  props<{ errorMessage: string }>()
+);
+
 export const editTypical = createAction(
   '[TakeoffOrchestrator] Edit Typical',
   props<{ editTypicalRequest: EditTypicalRequest }>()
