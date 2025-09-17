@@ -140,7 +140,7 @@ describe('TakeoffOrchestratorService', () => {
     it('should link the line item and annotation', () => {
       const item = {
         estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         estimateId: 'estId1',
         count: 3,
         length: 0,
@@ -160,7 +160,7 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.method).toEqual('POST');
 
       expect(requestResult.request.body.estimateLineItemId).toEqual(item.estimateLineItemId);
-      expect(requestResult.request.body.annotationGroupId).toEqual(item.annotationGroupId);
+      expect(requestResult.request.body.measurementId).toEqual(item.measurementId);
       expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
       expect(requestResult.request.body.count).toEqual(item.count);
       expect(requestResult.request.body.length).toEqual(item.length);

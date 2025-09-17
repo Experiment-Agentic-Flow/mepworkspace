@@ -90,7 +90,7 @@ describe('TakeoffOrchestrator Reducer', () => {
     const linkInformation = {
       success: true,
       estimateLineItemId: 'lineItem_id1',
-      annotationGroupId: 'annotationGroup_id1',
+      measurementId: 'measurement_id1',
       itemDescription: 'itemDescription',
       drawingId: 'drawing-1',
     };
