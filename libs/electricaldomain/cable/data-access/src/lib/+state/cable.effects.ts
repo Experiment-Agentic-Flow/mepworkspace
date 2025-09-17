@@ -47,25 +47,26 @@ getCableOptionsWithCurrentState$ = createEffect(() =>
   this.actions$.pipe(
     ofType(CableActions.updateCableOptions),
     switchMap(
-      action =>
-      this.cableService$.getCableOptionsWithCurrentState(action.projectId, action.cableId, action.cable).pipe(
-        mergeMap((response: CableEntity) => {
-          const updateCableOptionsAction = CableActions.updateCableOptionsSuccess({ cable: response });
+      action => {
+        return this.cableService$.getCableOptionsWithCurrentState(action.projectId, action.cableId, action.cable).pipe(
+          mergeMap((response: CableEntity) => {
+            const updateCableOptionsAction = CableActions.updateCableOptionsSuccess({ cable: response });
 
-          if (this.applyService.applyAfterChangeState) {
-            this.applyService.applyAfterChangeState = false;
-            const applyChangesAction = CableActions.applyCableChanges({
-              projectId: action.projectId,
-              cableId: action.cableId,
-              cable: action.cable
-            });
-            return [updateCableOptionsAction, applyChangesAction];
-          }
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
+              const applyChangesAction = CableActions.applyCableChanges({
+                projectId: action.projectId,
+                cableId: action.cableId,
+                cable: action.cable
+              });
+              return [updateCableOptionsAction, applyChangesAction];
+            }
 
-          return [updateCableOptionsAction];
-        }),
-        catchError((error) => of(CableActions.updateCableOptionsFailure({ error })))
-      )
+            return [updateCableOptionsAction];
+          }),
+          catchError((error) => of(CableActions.updateCableOptionsFailure({ error })))
+        )
+      }
     )
   )
 );
@@ -190,8 +191,8 @@ getCalculatedCd$ = createEffect(() =>
           if (this.applyService.applyAfterChangeState) {
             this.applyService.applyAfterChangeState = false;
             const applyChangesAction = CableActions.applyCableChanges({
-              projectId,
-              cableId,
+              projectId: projectId,
+              cableId: cableId,
               cable: {
                 ...cable,
                 inGroundProperties: {
@@ -353,7 +354,7 @@ getCalculatedCa$ = createEffect(() =>
             if (this.applyService.applyAfterChangeState) {
               this.applyService.applyAfterChangeState = false;
               const applyChangesAction = CableActions.applyCableChanges({
-                projectId,
+                projectId: projectId,
                 cableId: cable.id,
                 cable: {
                   ...cable,
@@ -382,7 +383,7 @@ getCalculatedCa$ = createEffect(() =>
             if (this.applyService.applyAfterChangeState) {
               this.applyService.applyAfterChangeState = false;
               const applyChangesAction = CableActions.applyCableChanges({
-                projectId,
+                projectId: projectId,
                 cableId: cable.id,
                 cable: {
                   ...cable,
