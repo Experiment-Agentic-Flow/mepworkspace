@@ -443,17 +443,6 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
-  it('should delete the EstimateLineItems', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.deleteEstimateLineItems(['id1', 'id2']).subscribe();
-
-    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records`);
-    expect(request.request.method).toEqual('DELETE');
-  });
-
   it('should update the EstimateLineItem Quantities', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -528,23 +517,6 @@ describe('EstimateLineItemService', () => {
       ],
       estimateId: '123',
     });
-  });
-
-  it('should update the EstimateLineItem when the scale is changed', () => {
-    const mockDrawingId = 'mock-drawing-id';
-    const mockScaleMultiplier = 10;
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.updateEstimateItemsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
-
-    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(
-      `${estimateLineItemURI}/v2/estimatelineitem/change-scale/${mockDrawingId}`
-    );
-    expect(request.request.method).toEqual('POST');
-    expect(request.request.body).toEqual(mockScaleMultiplier);
   });
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {

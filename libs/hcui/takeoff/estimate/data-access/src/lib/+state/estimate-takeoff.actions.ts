@@ -54,8 +54,6 @@ export const expandedRowItemDetailsLoaded = createAction(
 
 export const expandedRowItemDetailsError = createAction('[EstimateTakeoff] Expanded Row Item Details Error');
 
-export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
-
 export const deleteLineItemsByAnnotations = createAction(
   '[EstimateTakeoff] Delete Line Items By Annotations',
   props<{
