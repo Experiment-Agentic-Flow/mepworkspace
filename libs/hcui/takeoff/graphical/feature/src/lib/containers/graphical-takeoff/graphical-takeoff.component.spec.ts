@@ -2033,7 +2033,7 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.linkSuccessResult$ = of({
         success: true,
         estimateLineItemId: '',
-        annotationGroupId: null,
+        measurementId: null,
         itemDescription: '',
       });
 
@@ -2079,6 +2079,7 @@ describe('GraphicalTakeoffComponent', () => {
         drawingId: selectedAnnotationGroup.drawingId,
       });
     });
+
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked for an MPR item', () => {
       let groupQuantities: Quantities = {
         countedCount: 3,
