@@ -104,34 +104,57 @@ describe('CostItem', () => {
         expect(subject.conversion).toBe(0);
     });
 
-    it('recalcFromTakeoffQuantity', () => {
+    describe('recalcFromTakeoffQuantity', () => {
+      it('should calculate', () => {
+          subject = new CostItem('est-id', 'item-id');
+          subject.unitCost = 2;
+          subject.costType = costType;
+          
+          subject = new CostItem('est-id', 'item-id');
+          subject.unitCost = 2;
+          subject.costType = costType;
+          
+          subject.recalcFromTakeoffQuantity(1, false);
+          expect(subject.total).toBe(2);
+
+          //subject.recalcGroupRowOnFieldNameChange(undefined,'', ChangeMethod.CellEdit);
+          subject.recalcFromTakeoffQuantity(2, true);
+          expect(subject.unitCost).toBe(1);
+
+          let changes = subject.recalcFromTakeoffQuantity(0, false);
+          //expect(changes['unitCost']).toBe(0);
+
+          subject.quantity = 1;
+          subject.unitCost = 4;
+          const backup = costType.conversionFlags;
+          costType.conversionFlags = CostTypeFlags.HasRate;
+
+          changes = subject.recalcFromTakeoffQuantity(2, false);
+          expect(changes.toValues['total']).toBe(8);
+
+          costType.conversionFlags = backup;
+      });
+
+      it('should calculate and preserve gross totals', () => {
         subject = new CostItem('est-id', 'item-id');
+        subject.rate = 2;
         subject.unitCost = 2;
+        subject.totalAdjusted = 2;
+        subject.grossTotal = 1000;
         subject.costType = costType;
         
-        subject = new CostItem('est-id', 'item-id');
+        subject.recalcFromTakeoffQuantity(2, true, false);
+        expect(subject.grossTotal).toBe(subject.totalAdjusted);
+
+        subject.rate = 2;
         subject.unitCost = 2;
+        subject.totalAdjusted = 2;
+        subject.grossTotal = 1000;
         subject.costType = costType;
-        
-        subject.recalcFromTakeoffQuantity(1, false);
-        expect(subject.total).toBe(2);
 
-        //subject.recalcGroupRowOnFieldNameChange(undefined,'', ChangeMethod.CellEdit);
-        subject.recalcFromTakeoffQuantity(2, true);
-        expect(subject.unitCost).toBe(1);
-
-        let changes = subject.recalcFromTakeoffQuantity(0, false);
-        //expect(changes['unitCost']).toBe(0);
-
-        subject.quantity = 1;
-        subject.unitCost = 4;
-        const backup = costType.conversionFlags;
-        costType.conversionFlags = CostTypeFlags.HasRate;
-
-        changes = subject.recalcFromTakeoffQuantity(2, false);
-        expect(changes.toValues['total']).toBe(8);
-
-        costType.conversionFlags = backup;
+        subject.recalcFromTakeoffQuantity(2, true, true);
+        expect(subject.grossTotal).toBe(1000);
+      });
     });
 
     it('calculateAdjustedFromBase', () => {

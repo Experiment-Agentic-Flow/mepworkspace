@@ -89,7 +89,7 @@
           </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled"
+            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 

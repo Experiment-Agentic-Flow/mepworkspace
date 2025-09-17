@@ -103,10 +103,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isChangeWorkBreakdowns: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
-  );
-
   isGridLoadPanelDisabled = computed(() => {
     return this.mepGridApi()?.isRowEditing();
   });
@@ -402,7 +398,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             }
           })
         ),
-        visible: this.isChangeWorkBreakdowns() === true,
+        visible: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.changeWorkBreakdowns();
         },
