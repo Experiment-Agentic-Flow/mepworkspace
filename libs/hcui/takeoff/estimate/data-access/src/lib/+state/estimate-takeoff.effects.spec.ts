@@ -58,9 +58,6 @@ describe('EstimateTakeoffEffects', () => {
       deleteEstimateLineItems() {
         return EMPTY;
       },
-      updateEstimateItemsOnScaleChange() {
-        return EMPTY;
-      },
       getDataSourceConfiguration() {
         return undefined;
       },

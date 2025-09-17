@@ -62,7 +62,6 @@ describe('GraphicalTakeoffStateService', () => {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
       deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
       reloadItems() {},
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
