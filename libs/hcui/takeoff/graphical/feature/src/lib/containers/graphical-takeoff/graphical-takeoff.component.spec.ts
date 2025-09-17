@@ -2045,7 +2045,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledTimes(1);
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: selectedAnnotationGroup.id,
+        measurementId: selectedAnnotationGroup.id,
         estimateId: selectedAnnotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
@@ -2067,6 +2067,13 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'estimateId',
         sourceName: 'recepticle',
         drawingId: 'drawing-1',
+        annotations: [
+          {
+            multiDrawingLink: {
+              allCounts: [{ revisionId: 'revision-1' }]
+            }
+          }
+        ]
       } as AnnotationGroup;
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2082,13 +2089,13 @@ describe('GraphicalTakeoffComponent', () => {
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledTimes(1);
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: selectedAnnotationGroup.multiPageId,
+        measurementId: selectedAnnotationGroup.multiPageId,
         estimateId: selectedAnnotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
-        drawingId: selectedAnnotationGroup.drawingId,
+        drawingId: 'revision-1', // Coming from multiDrawingLink.allCounts[0].revisionId
       });
     });
   });
