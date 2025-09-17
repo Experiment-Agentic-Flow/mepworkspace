@@ -2791,7 +2791,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2822,7 +2822,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2856,17 +2856,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: false,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: undefined, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: undefined, itemDescription: '' },
       },
     ].forEach((testcase) => {
       it(`should not call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${testcase.linkSuccessResult}`, () => {
@@ -4493,7 +4493,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       jest.advanceTimersByTime(1);
       expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
-      
+
       jest.useRealTimers();
     });
 
