@@ -17,7 +17,6 @@ import { map } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class EcuiGraphicalTakeoffStateService extends StateService {
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  annotationGroupType$: Observable<string>;
   currentAnnotation$: Observable<AnnotationGroup>;
 
   selectedEstimateItem$: Observable<EstimateItemModel>;
@@ -35,7 +34,6 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   ) {
     super();
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
-    this.annotationGroupType$ = this.annotationsFacade.annotationGroupType$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
     this.selectedEstimateItem$ = this.estimateItemFacade.selectedEstimateItem$;
@@ -83,8 +81,7 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
         const annotationArea = annotationGroup.annotations.firstOrDefault(
           (a) => 'area' in a && a.area && a.area !== 0
         ) as AnnotationWith<'area'>;
-        if (annotationArea) 
-          result = annotationArea.length ?? 0;
+        if (annotationArea) result = annotationArea.length ?? 0;
       }
     }
 
@@ -116,8 +113,7 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
         (a) => 'area' in a && a.area && a.area !== 0
       ) as AnnotationWith<'area'>;
 
-      if (annotation) 
-        result = annotation.area;
+      if (annotation) result = annotation.area;
     }
 
     return result;

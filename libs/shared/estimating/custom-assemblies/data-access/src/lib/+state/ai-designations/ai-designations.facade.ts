@@ -59,4 +59,9 @@ export class AiDesignationsFacade {
 
     this.store.dispatch(stopSignalRHub(hub));
   }
+
+  createAiDesignationsCancelled(drawingId){
+    this.store.dispatch(AiDesignationsActions.createAiDesignationsCancelled({drawingId}));
+
+  }
 }
