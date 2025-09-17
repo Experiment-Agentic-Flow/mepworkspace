@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
@@ -92,8 +92,8 @@ export class TakeoffItemGridConfig {
       this.modelsList = models || [];
     });
 
-    this.quantityTakeoffManagerFacade.show3DView$.pipe(takeUntil(this.unsubscribe$)).subscribe((show3DView) => {
-      this.show3DView = show3DView;
+    effect(() => {
+      this.show3DView = this.quantityTakeoffManagerFacade.is3DViewVisible();
     });
   }
   /*
@@ -182,7 +182,7 @@ export class TakeoffItemGridConfig {
   };
 
   showAnnotationLinkIconForCell = (cell) => {
-    if (this.show3DView === true) return false;
+    if (this.show3DView == true) return false;
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return true;
     const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
     return [0, 1].includes(propertyInfo?.propertyType ?? -1);

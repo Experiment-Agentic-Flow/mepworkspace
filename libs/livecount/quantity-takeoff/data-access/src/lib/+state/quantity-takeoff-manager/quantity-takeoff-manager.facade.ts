@@ -9,6 +9,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { toSignal } from '@angular/core/rxjs-interop';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -49,10 +50,17 @@ export class QuantityTakeoffManagerFacade {
     )
   );
   private destroy$ = new Subject<void>();
+  // Creating a writable signal for is3DViewVisible
+  is3DViewVisible = toSignal(this.show3DView$);
+
   constructor(
     private store: Store<any>,
     private actions$: Actions
   ) {}
+
+  is3DViewEnabled(): boolean {
+    return this.is3DViewVisible();
+  }
 
   rowSelected(value: QuantityTakeoffItem) {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
