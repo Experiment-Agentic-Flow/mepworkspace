@@ -80,6 +80,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     private projectsApi: ProjectsApi,
   ) {
     this.gridOptions = this.gridConfig.options;
+    this.gridOptions.sorting.mode = 'single';
 
     this.hideEditEstimateButton = false;
     this.hideCopyEstimateWithTakeoffButton = false;
@@ -122,10 +123,10 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
         }
 
         this.hideCreateEstimateButton = this.projectId === NO_PROJECT;
-        
+
         // Filter estimates for the current project
         const projectEstimates = allEstimates.filter((item) => item.projectId === this.projectId);
-        
+
         // Enrich the estimates with their last opened dates
         this.allEstimates = this.estimateLastOpenedService.enrichEstimatesWithLastOpenedDates(projectEstimates);
 
