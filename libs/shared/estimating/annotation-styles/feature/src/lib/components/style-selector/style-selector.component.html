@@ -5,7 +5,7 @@
   [searchable]="false"
   [items]="filteredStyles()"
   [ngModel]="selectedStyle"
-  (change)="styleSelectionChanged.emit($event.id)"
+  (ngModelChange)="styleSelectionChanged.emit($event)"
   (close)="onStyleClosed()"
   bindLabel="name"
   bindValue="id"
@@ -61,6 +61,7 @@
         class="theme-input input-with-icon"
         placeholder="{{ t('filterStyles') }}"
         [(ngModel)]="searchValue"
+        (change)="$event.stopPropagation()"
         autocomplete="off"
       />
       <button
