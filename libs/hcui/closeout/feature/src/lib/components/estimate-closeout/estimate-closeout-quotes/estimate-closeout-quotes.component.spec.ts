@@ -76,6 +76,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       quoteCreatedSuccess$: of(null),
       quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
       quoteMarkupUpdatedSuccess$: new Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>(),
+      quoteOverheadUpdatedSuccess$: new Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>(),
       quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
       quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
       quoteDeletedSuccess$: new Subject<{quoteId: string;}>(),
@@ -292,6 +293,28 @@ describe('EstimateCloseoutQuotesComponent', () => {
         key: 'quoteId',
         data: {
           markup: 20,
+          netCost: 100,
+          total: 120
+        }
+      }]);
+    });
+
+    it('should subscribe to closeoutQuotesFacade.quoteOverheadUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteOverheadUpdatedSuccess$ as Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        overhead: 20,
+        netCost: 100,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          overhead: 20,
           netCost: 100,
           total: 120
         }
