@@ -173,10 +173,10 @@ describe('QuantityTakeoffManagerFacade', () => {
   });
 
   describe('removePropertyChangeset', () => {
-    it('should dispatch removePropertyChangeset action with updateResetRequest', () => {
+    it('should dispatch removePropertyChangeset action with removePropertyChangesetRequest', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const updateResetRequest: ChangeSetUpdateRequest = {
+      const removePropertyChangesetRequest: ChangeSetUpdateRequest = {
         id: '1',
         estimateId: 'est1',
         changeset: {
@@ -186,9 +186,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.removePropertyChangeset(updateResetRequest);
+      subject.removePropertyChangeset(removePropertyChangesetRequest);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.removePropertyChangeset({ updateResetRequest }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest }));
     });
   });
 

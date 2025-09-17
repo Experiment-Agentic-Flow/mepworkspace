@@ -6,7 +6,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
-
+import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
   ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted',
@@ -91,11 +91,11 @@ export const clear3DObjectsToHighlight = createAction(
 
 export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,
-  props<{ propertyResetRequest: any }>()
+  props<{ propertyResetRequest: PropertyResetRequest  }>()
 );
 export const removePropertyChangeset = createAction(
   QuantityTakeoffManagerActionTypes.RemovePropertyChangeset,
-  props<{ updateResetRequest: ChangeSetUpdateRequest }>()
+  props<{ removePropertyChangesetRequest: ChangeSetUpdateRequest }>()
 );
 export const setPropertyChangesetRemovalResult = createAction(
   QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalResult,

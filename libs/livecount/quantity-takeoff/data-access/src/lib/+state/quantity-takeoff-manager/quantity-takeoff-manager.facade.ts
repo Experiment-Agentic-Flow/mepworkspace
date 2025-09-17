@@ -88,11 +88,11 @@ export class QuantityTakeoffManagerFacade {
   }
 
   resetProperty(propertyResetRequest: any) {
-    this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest: propertyResetRequest }));
+    this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest }));
   }
 
   removePropertyChangeset(removePropertyChangesetRequest: ChangeSetUpdateRequest) {
-    this.store.dispatch(quantityTakeoffManagerAction.removePropertyChangeset({ updateResetRequest: removePropertyChangesetRequest }));
+    this.store.dispatch(quantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest }));
   }
 
   clearDrawingSelection() {
