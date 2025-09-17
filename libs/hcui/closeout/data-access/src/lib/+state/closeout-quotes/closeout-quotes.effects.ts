@@ -197,6 +197,22 @@ export class CloseoutQuotesEffects {
     )
   );
 
+  updateQuoteOverhead$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteOverhead),
+      switchMap(({ quoteId, overhead }) =>
+        this.closeoutQuotesService.updateQuoteOverhead(quoteId, overhead).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteOverheadSent({ quoteId, overhead })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteOverheadFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -272,6 +288,19 @@ export class CloseoutQuotesEffects {
             )
           );
 
+          const onQuoteOverheadUpdated$ = hub
+          .on<{ quoteId: string; overhead: number; netCost: number; quoteTotal: number }>('QuoteOverheadUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteOverheadSuccess({
+                quoteId: payload.quoteId,
+                overhead: payload.overhead,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
+          
         const onQuoteDeleted$ = hub
           .on<{ 
             quoteId: string;
@@ -307,6 +336,7 @@ export class CloseoutQuotesEffects {
           onQuoteTaxUpdated$,
           onQuoteMarkupUpdated$,
           onQuoteDeleted$,
+          onQuoteOverheadUpdated$,
           onQuoteUpdateError$,
           onQuoteDeleteError$,
           of(ngrxSignalr.startSignalRHub(hub))
