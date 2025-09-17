@@ -8,5 +8,4 @@ export abstract class StateService {
   abstract companyStyles$: Observable<Style[]>;
   abstract userId$: Observable<string>;
   abstract selectedEstimate$: Observable<Estimate>;
-  abstract selectedAnnotationLayerChanged(layerId: string);
 }

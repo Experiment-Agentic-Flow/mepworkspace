@@ -23,6 +23,7 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { IssueTypes } from '../models/issue-types.model';
+import { HangersPrepareModelFacade } from './hangers-prepare-model.facade';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
   let actions: Observable<any>;
@@ -53,23 +54,30 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       getTicketFromSession() {},
       startDistribution() {}
     }
-  
+
     const hangersPropertiesClientService: HangersPropertiesClientService = <any>{
       getProperties() {},
     }
-  
+
     const hangersModelChecksService: HangersModelChecksService = <any>{
       runChecks() {},
       getCheckIssues() {},
       getCheckIssueDefinitions() {},
     }
-  
+
     const clientController: ClientController = <any>{
       getTransferStatus() {},
       getSessionId() {},
       isAvailable() {},
     }
-  
+
+    const hangersPrepareModelFacade: HangersPrepareModelFacade = <any>{
+      delayPollUploadModelStatus() {},
+      delayPollCheckStatus() {},
+      dispatchPollUploadModelStatus() {},
+      dispatchPollCheckStatus() {},
+    }
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
@@ -80,6 +88,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         { provide: HangersModelChecksService, useFactory: () => hangersModelChecksService },
         { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
         { provide: HangersPropertiesClientService, useFactory: () => hangersPropertiesClientService },
+        { provide: HangersPrepareModelFacade, useFactory: () => hangersPrepareModelFacade },
       ],
     });
   });
@@ -169,7 +178,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         a: prepareActions.PollUploadModelStatusSuccess(),
       })
     );
-    
+
 
     // Trigger the observable
     flush();
@@ -224,27 +233,26 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
-    const store = TestBed.inject<Store<HangersState>>(Store);
-    const spyDispatch = jest.spyOn(store, 'dispatch');
+    const facade = TestBed.inject<HangersPrepareModelFacade>(HangersPrepareModelFacade);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.InProgress; status: 'dummy' }));
+    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'InProgress' }));
+    const spyFacade = jest.spyOn(facade, 'delayPollUploadModelStatus');
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
     // Assert
-    effects.pollUploadModelStatus.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
-        })
-      );
-      jest.advanceTimersByTime(700);
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusProgress({ status: 'InProgress' }),
+      })
+    );
+
+    effects.pollUploadModelStatus.subscribe(() => {
+      expect(spyFacade).toHaveBeenCalledWith(500);
     });
 
-    // Trigger the observable
     flush();
   }));
 
@@ -392,12 +400,14 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     flush();
   }));
 
-  it('PollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress', fakeAsync(() => {
+  it('PollCheckStatus running should dispatch PreapareDistributionIgnore', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const facade = TestBed.inject<HangersPrepareModelFacade>(HangersPrepareModelFacade);
     const spyDispatch = jest.spyOn(store, 'dispatch');
+    const spyFacade = jest.spyOn(facade, 'delayPollCheckStatus');
     jest.spyOn(service, 'getDistributionStatus').mockReturnValue(of(''));
 
     // Act
@@ -405,12 +415,11 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
 
     // Assert
     expect(effects.pollCheckStatus).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
-    jest.advanceTimersByTime(550);
-    effects.pollCheckStatus.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }))
-    );
 
-    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
+    effects.pollCheckStatus.subscribe(() => {
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }));
+      expect(spyFacade).toHaveBeenCalledWith(500);
+    });
 
     // Trigger the observable
     flush();
@@ -439,7 +448,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         tags: [],
       },
     ];
-    
+
     jest.spyOn(service, 'getDistributionStatus').mockReturnValue(of('Failed'));
 
     // Act
@@ -559,7 +568,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
 
     effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
-    
+
     // Trigger the observable
     flush();
   }));

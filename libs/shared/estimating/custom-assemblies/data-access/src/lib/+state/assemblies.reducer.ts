@@ -32,11 +32,12 @@ export interface AssembliesState {
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
   showOrderedContent: boolean;
-  assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
+  assemblyOrchestrationRequest?: AssemblyOrchestrationRequest;
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
-  aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
+  selectedDesignationInUse: boolean;
+  currentSchedule: AISchedule;
 }
 
 export interface AssembliesPartialState {
@@ -61,8 +62,8 @@ export const initialState: AssembliesState = {
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
-  aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
-  
+  selectedDesignationInUse: undefined,
+  currentSchedule: null,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -122,24 +123,17 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AiDesignationsActions.startGetAiDesignations,
-    (state, action) => {
-    return {
-      ...state,
-      aiDesignationsOrchestrationRequest: {...action.aiDesignationsRequest},
-    };
-  }),
-
-  on(AssembliesOrchestratorActions.startUpdateAssembly, 
+  on(
+    AssembliesOrchestratorActions.startUpdateAssembly,
     AssembliesOrchestratorActions.startCreateAssembly,
     (state, action) => {
-    return {
-      ...state,
-      assemblyOrchestrationRequest: {...action.assemblyRequest },
-      isSpinnerVisible: true,
-    };
-  }),
-
+      return {
+        ...state,
+        assemblyOrchestrationRequest: { ...action.assemblyRequest },
+        isSpinnerVisible: true,
+      };
+    }
+  ),
   on(
     AssembliesOrchestratorActions.updateAssemblyFailed,
     AssembliesOrchestratorActions.createAssemblyFailed,
@@ -149,48 +143,70 @@ const assembliesReducer = createReducer(
         assemblyOrchestrationRequest: undefined,
         isSpinnerVisible: false,
       };
-  }),
+    }
+  ),
   on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,
       selectedCategories: action.categories,
     };
   }),
-   on(AiDesignationsActions.showAISchedulesPreviewPanel, (state) => {
+  on(AiDesignationsActions.showAISchedulesPreviewPanel, (state) => {
     return {
       ...state,
-      showAISchedulesPreviewPanel: !state.showAISchedulesPreviewPanel
+      showAISchedulesPreviewPanel: !state.showAISchedulesPreviewPanel,
     };
   }),
-   on(AiDesignationsActions.drawingSelected, (state, action) => {
+  on(AiDesignationsActions.drawingSelected, (state, action) => {
     return {
       ...state,
-      aiSelectedDrawing: action.drawing
+      aiSelectedDrawing: action.drawing,
     };
   }),
-   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter(schedule => schedule.drawingId !== action.aiSchedules[0]?.drawingId)
+  on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
+    return {
+      ...state,
+      currentSchedule: {...action.aiSchedule}
+    };
+  }),
+  on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+    const currentSchedule = {...state.currentSchedule, name: action.listName};
+
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== currentSchedule.drawingId
+    );
 
     return {
       ...state,
-      aiSchedules: [...aiSchedulesFiltered, ...action.aiSchedules],
-      showAISchedulesPreviewPanel: true
+      aiSchedules: [...aiSchedulesFiltered, currentSchedule],
+      showAISchedulesPreviewPanel: true,
+      currentSchedule: null,
+    };
+  }),
+  on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
     };
   }),
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
-    const updatedSchedules = state.aiSchedules.map(schedule => {
+    const updatedSchedules = state.aiSchedules.map((schedule) => {
       if (schedule.id === action.scheduleId) {
         return {
           ...schedule,
-          designations: schedule.designations.map(designation => {
+          designations: schedule.designations.map((designation) => {
             if (designation.id === action.designationId) {
               return {
                 ...designation,
-                description: action.newDescription
+                description: action.newDescription,
               };
             }
             return designation;
-          })
+          }),
         };
       }
       return schedule;
@@ -236,6 +252,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
+    selectedDesignationInUse: action.assembly ? state.selectedDesignationInUse : undefined,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);
@@ -333,41 +350,44 @@ const assembliesReducer = createReducer(
     AssembliesActions.addSearchedAssemblyItems,
     AssembliesActions.addSearchItem,
     (state) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
+      ...state,
+      isSpinnerVisible: true,
+    })
+  ),
   on(AssembliesActions.saveAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.saveAssemblySuccess, 
+  on(
+    AssembliesActions.saveAssemblySuccess,
     AssembliesOrchestratorActions.updateAssemblySuccess,
     AssembliesOrchestratorActions.createAssemblySuccess,
     (state, action) => {
-    // Save both assembly and assembly items
-    let currentAssemblies = [...state.assemblies];
-    currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
-    currentAssemblies = [action.assembly, ...currentAssemblies];
+      // Save both assembly and assembly items
+      let currentAssemblies = [...state.assemblies];
+      currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
+      currentAssemblies = [action.assembly, ...currentAssemblies];
 
-    let currentAssemblyItems = [...state.assemblyItems];
-    if (action.itemsResponse.createdItems) {
-      action.itemsResponse.createdItems.forEach((responseItem) => {
-        currentAssemblyItems[responseItem.index] = {
-          ...currentAssemblyItems[responseItem.index],
-          id: responseItem.itemId,
-        };
-      });
+      let currentAssemblyItems = [...state.assemblyItems];
+      if (action.itemsResponse.createdItems) {
+        action.itemsResponse.createdItems.forEach((responseItem) => {
+          currentAssemblyItems[responseItem.index] = {
+            ...currentAssemblyItems[responseItem.index],
+            id: responseItem.itemId,
+          };
+        });
+      }
+      return {
+        ...state,
+        selectedAssembly: action.assembly,
+        assemblies: currentAssemblies,
+        assemblyItems: currentAssemblyItems,
+        trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
+        isSpinnerVisible: false,
+        assemblyOrchestrationRequest: undefined, // Reset orchestration request after successful save
+      };
     }
-    return {
-      ...state,
-      selectedAssembly: action.assembly,
-      assemblies: currentAssemblies,
-      assemblyItems: currentAssemblyItems,
-      trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
-      isSpinnerVisible: false,
-      assemblyOrchestrationRequest: undefined, // Reset orchestration request after successful save
-    };
-  }),
+  ),
   on(AssembliesActions.moveAssembly, (state) => ({
     ...state,
     isSpinnerVisible: true,
@@ -460,6 +480,10 @@ const assembliesReducer = createReducer(
     ...state,
     showOrderedContent: true,
   })),
+  on(AssembliesActions.isDesignationInUseSuccess, (state, action) => ({
+    ...state,
+    selectedDesignationInUse: action.inUse,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

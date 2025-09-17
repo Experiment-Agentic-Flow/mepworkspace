@@ -9,10 +9,10 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { DxPopupModule, DxSelectBoxModule, DxTagBoxModule } from 'devextreme-angular';
+import { DxPopupModule, DxSelectBoxModule, DxTagBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { AnnotationLayerComponent } from './components/annotation-layer/annotation-layer.component';
 import { CreateEditLayerTemplateComponent } from './components/create-edit-layer-template/create-edit-layer-template.component';
@@ -32,6 +32,8 @@ import { featureScopeFactory } from './transloco.scope';
     NgSelectModule,
     DxPopupModule,
     DxSelectBoxModule,
+    DxTooltipModule,
+    DxTagBoxModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepGridModule,
@@ -46,7 +48,6 @@ import { featureScopeFactory } from './transloco.scope';
       },
     }),
     SharedUserInterfaceMepSpinnerModule,
-    DxTagBoxModule,
   ],
   declarations: [
     AnnotationLayerComponent,

@@ -34,9 +34,12 @@ export class ConnectFileProcessor {
       return [];
     }
 
-    // Prepare psetDefinitions for lookup
+    // Prepare psetDefinitions for lookup with modelId to distinguish properties from different models
     const psetDefMap = new Map(
-      processingRequest.psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset])
+      processingRequest.psetDefinitions.map((pset) => [
+        `${pset.propertyName},${pset.pSetName}${processingRequest.modelId ? `_${processingRequest.modelId}` : ''}`,
+        pset,
+      ])
     );
 
     // Group items by composite key

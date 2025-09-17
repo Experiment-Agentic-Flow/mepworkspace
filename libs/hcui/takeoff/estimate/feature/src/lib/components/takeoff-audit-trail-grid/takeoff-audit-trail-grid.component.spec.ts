@@ -235,7 +235,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     hcuiWbsApi = MockService(HcuiWbsApi, <any>{
       setSelectedTags: jest.fn(),
-      createNodeSuccess: createNodeSuccessSignal,
+      createNodeSuccess$: new Subject(),
       lastCreatedNode: lastCreatedNodeSignal,
       wbsNodesList$: of(),
     });
@@ -4123,13 +4123,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.expectedDisabled ? 'disabled' : 'enabled'} when ${testcase.state}`, () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-            return signal(true);
-          }
-          return signal(true);
-        });
-
         initComponent();
 
         const changeWorkBreakdownsButton = component.gridOptions.toolbarOptions.items.find(
@@ -4164,13 +4157,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       ].forEach((testcase) => {
         it(`should provide a translated tooltip text when ${testcase.state}`, () => {
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-              return signal(true);
-            }
-            return signal(true);
-          });
-
           initComponent();
 
           const translateService = TestBed.inject(TranslocoService);
@@ -4186,40 +4172,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         });
       });
 
-      [
-        {
-          isChangeWorkBreakdownsEnabled: true,
-          expectedVisibility: true,
-        },
-        {
-          isChangeWorkBreakdownsEnabled: false,
-          expectedVisibility: false,
-        },
+      it(`should be visible`, () => {
+        initComponent();
 
-        {
-          isChangeWorkBreakdownsEnabled: undefined,
-          expectedVisibility: false,
-        },
-        {
-          isChangeWorkBreakdownsEnabled: null,
-          expectedVisibility: false,
-        },
-      ].forEach((testcase) => {
-        it(`should be ${testcase.expectedVisibility ? 'visible' : 'hidden'} when the feature flag is ${
-          testcase.isChangeWorkBreakdownsEnabled ? 'enabled' : 'disabled'
-        }`, () => {
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-              return signal(testcase.isChangeWorkBreakdownsEnabled);
-            }
-            return signal(true);
-          });
-
-          initComponent();
-
-          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
-          expect(item.visible).toBe(testcase.expectedVisibility);
-        });
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+        expect(item.visible).toEqual(true);
       });
 
       it('should emit isChangeWorkBreakdownsPopUpVisible and set selected items', () => {
@@ -4465,8 +4422,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('updateWbsFilterDataSource', () => {
     it('should call updateWbsFilterDataSource when a new WBS node is created successfully', () => {
+      jest.useFakeTimers();
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
       const updateWbsFilterDataSourceSpy = jest
         .spyOn(component as any, 'updateWbsFilterDataSource')
         .mockImplementation();
@@ -4481,12 +4441,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nodeName: 'Test WBS Node',
       };
 
-      lastCreatedNodeSignal.set(mockNode);
-      createNodeSuccessSignal.set(true);
+      jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(mockNode);
 
-      fixture.detectChanges();
+      (hcuiWbsApi.createNodeSuccess$ as Subject<void>).next();
 
+      jest.advanceTimersByTime(49);
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(1);
       expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
+      
+      jest.useRealTimers();
     });
 
     it('should not call updateWbsFilterDataSource when createNodeSuccess is false', () => {
@@ -4515,12 +4480,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
     });
     it('should not call updateWbsFilterDataSource when lastCreatedNode returns null', () => {
+      jest.useFakeTimers();
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
 
       jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(null);
-      jest.spyOn(hcuiWbsApi, 'createNodeSuccess').mockReturnValue(true);
 
       const updateWbsFilterDataSourceSpy = jest
         .spyOn(component as any, 'updateWbsFilterDataSource')
@@ -4528,7 +4494,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
+      (hcuiWbsApi.createNodeSuccess$ as Subject<void>).next();
+
+      jest.advanceTimersByTime(50);
+
       expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+
+      jest.useRealTimers();
     });
 
     it('should update column options when updateWbsFilterDataSource is called', () => {

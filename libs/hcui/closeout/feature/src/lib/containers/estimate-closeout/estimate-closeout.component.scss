@@ -7,6 +7,9 @@
   height: calc(100% - 72px);
   overflow-y: scroll;
   overflow-x: hidden;
+  &.no-footer {
+    height: 100%
+  }
 }
 
 .closeout-wrapper {

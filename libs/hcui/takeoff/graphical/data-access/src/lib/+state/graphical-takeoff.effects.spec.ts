@@ -163,6 +163,68 @@ describe('GraphicalTakeoffEffects', () => {
       ]);
     });
 
+    it('should call updateLineItemsQuantities with batch data on the estimateTakeoffFacade for the AddToRun + MultiPageRun operations combination', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = of(true);
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.isAnnotationGroupsUpdated$ = of(true);
+
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup2 = { id: '654321', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup3 = { id: '789012', estimateLineItemId: 'est12346' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 5,
+            countedLength: 10,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 6,
+            countedLength: 15,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup3,
+            countedCount: 8,
+            countedLength: 20,
+          },
+        },
+      ];
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
+            annotationGroups: [annotationGroup1, annotationGroup2, annotationGroup3],
+          }),
+        })
+      );
+
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([
+        {
+          itemId: updateBatch[2].annotationDetails.annotationGroup.estimateLineItemId,
+          count: updateBatch[2].annotationDetails.countedCount,
+          length: updateBatch[2].annotationDetails.countedLength,
+        },
+      ]);
+    });
+
     it('should call updateAnnotationsGroups on the annotationsFacade if the EstimateItemQuantities are updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -212,12 +274,10 @@ describe('GraphicalTakeoffEffects', () => {
         {
           annotationGroup: annotationGroup1,
           crudOperation: CrudOperation.save,
-          actionType: ActionType.updateWorkspaceScale,
         },
         {
           annotationGroup: annotationGroup2,
           crudOperation: CrudOperation.save,
-          actionType: ActionType.updateWorkspaceScale,
         },
       ]);
     });

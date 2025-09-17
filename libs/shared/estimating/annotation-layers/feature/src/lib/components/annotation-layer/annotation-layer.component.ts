@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
@@ -14,6 +15,7 @@ export class AnnotationLayerComponent implements OnInit {
   selectedAnnotationLayerId$: Observable<string>;
 
   constructor(
+    private annotationsApi: AnnotationsApi,
     private stateService: StateService,
     private layersFacade: LayersFacade
   ) {}
@@ -27,6 +29,10 @@ export class AnnotationLayerComponent implements OnInit {
   }
 
   onSelectedAnnotationLayerChanged(layer: LayerNode) {
-    this.stateService.selectedAnnotationLayerChanged(layer.id);
+    this.annotationsApi.scheduleAnnotationGroupsUpdate(this.annotationsApi.selectedAnnotationGroups(), (group) => {
+      group.annotations.forEach((annotation) => {
+        annotation.layerId = layer.id;
+      });
+    });
   }
 }

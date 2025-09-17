@@ -31,7 +31,7 @@
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.4.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="136.0.7103.4900" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="139.0.7258.13800" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
   <ItemGroup>
@@ -326,8 +326,6 @@
     <Folder Include="Features\Annotations\Circle\BasicDraw\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
-    <Folder Include="Features\Annotations\LinkedArea\Delete\" />
-    <Folder Include="Features\Annotations\LinkedArea\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\LinkedLength\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />

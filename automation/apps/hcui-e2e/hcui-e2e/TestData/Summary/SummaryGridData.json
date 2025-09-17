@@ -775,7 +775,7 @@
   // 50
   // Summary Group by Item Type - Count only assembly Fullscreen Takeoff
   {
-    "ItemType": "  Anchors",
+    "ItemType": "Anchors",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
     "TotalPriceInFooter": "$7,991.04",
@@ -783,7 +783,7 @@
   },
   // 51
   {
-    "ItemType": "  Fuses",
+    "ItemType": "Fuses",
     "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
     "TotalPriceInFooter": "$7,788.14",
@@ -791,7 +791,7 @@
   },
   // 52
   {
-    "ItemType": "  Safety Switches",
+    "ItemType": "Safety Switches",
     "TotalPrice": "6,965.60",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
@@ -800,7 +800,7 @@
   // 53
   // Summary Group by Item Type - Count only assembly Graphical Takeoff
   {
-    "ItemType": "  Anchors",
+    "ItemType": "Anchors",
     "TotalPrice": "24.55",
     "TotalLabor": "5.120",
     "TotalPriceInFooter": "$12,785.67",
@@ -808,7 +808,7 @@
   },
   // 54
   {
-    "ItemType": "  Fuses",
+    "ItemType": "Fuses",
     "TotalPrice": "1,616.16",
     "TotalLabor": "1.920",
     "TotalPriceInFooter": "$12,785.67",
@@ -816,7 +816,7 @@
   },
   // 55
   {
-    "ItemType": "  Safety Switches",
+    "ItemType": "Safety Switches",
     "TotalPrice": "11,144.96",
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,785.67",

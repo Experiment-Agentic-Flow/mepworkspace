@@ -176,6 +176,13 @@ export const addToRunFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const addPoint = createAction(
+  '[TakeoffOrchestrator] Add Point',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const addPointFailed = createAction('[TakeoffOrchestrator] Add Point Failed', props<{ errorMessage: string }>());
+
 export const deleteAnnotations = createAction(
   '[TakeoffOrchestrator] Delete Annotations',
   props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
@@ -193,6 +200,16 @@ export const excludeAnnotation = createAction(
 
 export const excludeAnnotationFailed = createAction(
   '[TakeoffOrchestrator] Exclude Annotation Failed',
+  props<{ errorMessage: string }>()
+);
+
+export const updateWorkspaceScale = createAction(
+  '[TakeoffOrchestrator] Update Workspace Scale',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const updateWorkspaceScaleFailed = createAction(
+  '[TakeoffOrchestrator] Update Workspace Scale Failed',
   props<{ errorMessage: string }>()
 );
 
@@ -249,6 +266,8 @@ const takeoffOrchestratorActions = union({
   updateTakeoff,
   addToRun,
   addToRunFailed,
+  addPoint,
+  addPointFailed,
   deleteAnnotations,
   deleteAnnotationsFailed,
   updateTakeoffByScaleChange,

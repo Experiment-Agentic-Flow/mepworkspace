@@ -19,19 +19,23 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  CancelRunData,
+  SharedGraphicalTakeoffApi,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { Action } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Action } from '@ngrx/store';
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -111,6 +115,9 @@ describe('SplitWindowDrawingComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get cancelRunSuccess$() {
         return EMPTY;
+      },
+      get takeoffInProgress() {
+        return signal(undefined);
       },
       multiPageRunInfo$: new BehaviorSubject<MultiPageRunInfo>(null),
       startTakeoff: jest.fn(),
@@ -199,13 +206,12 @@ describe('SplitWindowDrawingComponent', () => {
       delete window['stateOptions'];
     });
 
-    it('should not call drawingsApi.selectDrawing when window.stateOptions is undefined', () => {      
+    it('should not call drawingsApi.selectDrawing when window.stateOptions is undefined', () => {
       initComponent();
 
       expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
 
       delete window['stateOptions'];
-
     });
 
     it('should not call drawingsApi.selectDrawing when window.stateOptions does not contain drawingId', () => {
@@ -858,64 +864,58 @@ describe('SplitWindowDrawingComponent', () => {
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
-    it('should call commitTakeoff on coreTakeoffFacade there is only 1 group to create', () => {
+    it('should call commitTakeoff on coreTakeoffFacade when takeoffInProgress is true', () => {
       const annotationGroup = {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
+        takeoffId: 'takeoff-id',
+      } as TakeoffInProgress);
 
       initComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+      expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
     });
 
-    it('should call commitTakeoff on multi page run when there are multiple groups to create', () => {
-      const annotationGroup1 = {
-        id: 'annotationGroupId1',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
-      const annotationGroup2 = {
-        id: 'annotationGroupId2',
+    it('should not call commitTakeoff when takeoffInProgress is false', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup1, annotationGroup2],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue(undefined);
 
       initComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
-      expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+      expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
     });
 
-    describe('when there is more than 1 group to create', () => {
+    describe('when there is more than 1 group to create/to update that should not be committed', () => {
       it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
         const actionType = ActionType.addToRun;
         const linkedAnnotationGroupToCreate = {
@@ -941,8 +941,12 @@ describe('SplitWindowDrawingComponent', () => {
         } as AnnotationGroup;
 
         const annotationGroupPersistenceData = {
-          groupsToCreate: [linkedAnnotationGroupToCreate, unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [linkedAnnotationGroupToUpdate, unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [
+            linkedAnnotationGroupToCreate,
+            unlinkedAnnotationGroupToCreate,
+            linkedAnnotationGroupToUpdate,
+            unlinkedAnnotationGroupToUpdate,
+          ],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
           actionType: actionType,
@@ -994,8 +998,7 @@ describe('SplitWindowDrawingComponent', () => {
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
           actionType,
-          groupsToCreate: [unlinkedAnnotationGroupToCreate],
-          groupsToUpdate: [unlinkedAnnotationGroupToUpdate],
+          groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         });
