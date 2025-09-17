@@ -624,7 +624,8 @@ export type ElectableNumberWithOptions = ElectableValueWithOptions<number, Numbe
 
 // Interface for the UI Configuration
 export interface IUiConfig {
-    visible: boolean;
+    visible?: boolean;
+    enabled?: boolean;
 }
 
 // Type to hold the UI Configuration

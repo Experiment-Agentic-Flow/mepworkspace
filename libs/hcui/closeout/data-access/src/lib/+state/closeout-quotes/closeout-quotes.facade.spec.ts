@@ -212,4 +212,38 @@ describe('CloseoutQuotesFacade', () => {
     });
   });
 
+  describe('quoteDeleted', () => {
+    it('should dispatch an action containing the estimateId and quoteId', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      
+      // Act
+      facade.quoteDeleted('estId', 'quoteId');
+
+      // Assert
+      expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.quoteDeleted({ estimateId: 'estId', quoteId: 'quoteId' }));
+    });
+
+    it('should expose a success stream that emits the quoteId that was successfully deleted', () => {
+      const emits = [];
+      facade.quoteDeletedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutQuotesActions.quoteDeletedSuccess({ quoteId: 'quoteId' }));
+
+      // Assert
+      expect(emits[0]).toEqual({ quoteId: 'quoteId' });
+    });
+
+    it('should expose a failure stream that emits an error when deletion fails', () => {
+      const emits = [];
+      facade.quoteDeletedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutQuotesActions.quoteDeletedFailure({ quoteId: 'quoteId', error: 'deletion error' }));
+
+      // Assert
+      expect(emits[0]).toEqual('deletion error');
+    });
+  });
+
 });
