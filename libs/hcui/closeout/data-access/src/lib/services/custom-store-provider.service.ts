@@ -24,7 +24,7 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       update: (key: string, values: Partial<CloseoutQuote>) => {
-        if (key && values.cost) {
+        if (key && values.cost !== undefined) {
           this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
