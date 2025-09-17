@@ -16,8 +16,12 @@
     "cable": {
       "navigation": {
         "details": {
+          "designLength": {
+            "visible": true,
+            "enabled": false
+          },
           "designAllowance": {
-            "visible": false
+            "visible": true
           }
         },
         "connection": {

@@ -1,6 +1,5 @@
 import { initialState, uploadsReducer } from './uploads.reducer';
 import * as UploadsActions from './uploads.actions';
-import { Action } from '@ngrx/store';
 
 const emptyPaginatedState = {
   items: [],
@@ -9,335 +8,328 @@ const emptyPaginatedState = {
   totalItems: null,
   pageNumber: null,
   pageSize: null,
-  loading: false
+  loading: false,
 };
 
 describe('Uploads Reducer', () => {
   it('should return the initial state', () => {
-    const action = {} as Action;
+    const result = uploadsReducer(undefined, { type: '@@INIT' } as any);
+    expect(result).toEqual(initialState);
+  });
+
+  it('should update state on updateUploadsState', () => {
+    const restoredState = { ...initialState, isFileUploading: true };
+    const action = UploadsActions.updateUploadsState({ restoredState });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isFileUploading).toBe(true);
+  });
+
+  it('should set uploading state and file name on uploadFile', () => {
+    const file = { name: 'test.txt' } as File;
+    const action = UploadsActions.uploadFile({ file });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isFileUploading).toBe(true);
+    expect(result.uploadingFileName).toBe('test.txt');
+    expect(result.isFileUploaded).toBe(false);
+    expect(result.failedToUploadFile).toBe(false);
+  });
+
+  it('should set isFileUploaded true on uploadFileSuccess', () => {
+    const action = UploadsActions.uploadFileSuccess();
+    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
+    expect(result.isFileUploading).toBe(false);
+    expect(result.isFileUploaded).toBe(true);
+  });
+
+  it('should set failedToUploadFile true on uploadFileFailure', () => {
+    const action = UploadsActions.uploadFileFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
+    expect(result.isFileUploading).toBe(false);
+    expect(result.isFileUploaded).toBe(false);
+    expect(result.failedToUploadFile).toBe(true);
+  });
+
+  it('should clear isFileUploaded on clearFileUploaded', () => {
+    const action = UploadsActions.clearFileUploaded();
+    const result = uploadsReducer({ ...initialState, isFileUploaded: true }, action);
+    expect(result.isFileUploaded).toBe(false);
+  });
+
+  it('should set fileUploads.loading true on loadFileUploads', () => {
+    const action = UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1 });
+    const result = uploadsReducer(initialState, action);
+    expect(result.fileUploads.loading).toBe(true);
+    expect(result.failedToLoadUploads).toBe(false);
+  });
+
+  it('should set fileUploads and lastLoadedAt on loadFileUploadsSuccess', () => {
+    const uploads = { ...emptyPaginatedState, pageNumber: 1 };
+    const action = UploadsActions.loadFileUploadsSuccess({ uploads });
+    const result = uploadsReducer({ ...initialState, lastLoadedAt: null }, action);
+    expect(result.fileUploads).toEqual({ ...uploads, loading: false });
+    expect(result.lastLoadedAt).toBeInstanceOf(Date);
+  });
+
+  it('should set fileUploads to empty and failedToLoadUploads true on loadFileUploadsFailure', () => {
+    const action = UploadsActions.loadFileUploadsFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer({ ...initialState, fileUploads: { ...emptyPaginatedState, loading: true } }, action);
+    expect(result.fileUploads).toEqual(emptyPaginatedState);
+    expect(result.failedToLoadUploads).toBe(true);
+  });
+
+  it('should clear fileUploads on clearFileUploads', () => {
+    const action = UploadsActions.clearFileUploads();
+    const result = uploadsReducer({ ...initialState, fileUploads: { ...emptyPaginatedState, loading: true } }, action);
+    expect(result.fileUploads).toEqual(emptyPaginatedState);
+  });
+
+  it('should set reloadFileUploadsGrid true on reloadFileUploadsGrid', () => {
+    const action = UploadsActions.reloadFileUploadsGrid();
+    const result = uploadsReducer(initialState, action);
+    expect(result.reloadFileUploadsGrid).toBe(true);
+  });
+
+  it('should set reloadFileUploadsGrid false on resetReloadFileUploads', () => {
+    const action = UploadsActions.resetReloadFileUploads();
+    const result = uploadsReducer({ ...initialState, reloadFileUploadsGrid: true }, action);
+    expect(result.reloadFileUploadsGrid).toBe(false);
+  });
+
+  it('should set reloadResultUploadsGrid true on reloadResultUploadsGrid', () => {
+    const action = UploadsActions.reloadResultUploadsGrid();
+    const result = uploadsReducer(initialState, action);
+    expect(result.reloadResultUploadsGrid).toBe(true);
+  });
+
+  it('should set reloadResultUploadsGrid false on resetReloadResultUploads', () => {
+    const action = UploadsActions.resetReloadResultUploads();
+    const result = uploadsReducer({ ...initialState, reloadResultUploadsGrid: true }, action);
+    expect(result.reloadResultUploadsGrid).toBe(false);
+  });
+
+  it('should clear resultUploads on clearResultUploads', () => {
+    const action = UploadsActions.clearResultUploads();
     const result = uploadsReducer(
-      {
-        isCsvUploading: false,
-        isCsvUploaded: false,
-        uploadingFileName: null,
-        reloadUploads: false,
-        lastLoadedAt: null,
-        uploads: {
-          items: [],
-          itemCount: null,
-          totalPages: null,
-          totalItems: null,
-          pageNumber: null,
-          pageSize: null,
-          loading: false,
-        },
-        failedToLoadUploads: false,
-        failedToUploadCSVFile: false,
-        isResumed: false,
-        isPaused: false,
-        isCancelled: false,
-      },
+      { ...initialState, resultUploads: { ...emptyPaginatedState, loading: true } },
       action
     );
-
-    expect(result).toStrictEqual(initialState);
+    expect(result.resultUploads).toEqual(emptyPaginatedState);
   });
 
-  describe('Update Uploads State', () => {
-    it('should update the state with the restored state', () => {
-      const restoredState = {
-        isCsvUploading: false,
-        isCsvUploaded: false,
-        reloadUploads: false,
-        uploadingFileName: null,
-        lastLoadedAt: null,
-        uploads: {
-          items: [],
-          itemCount: null,
-          totalPages: null,
-          totalItems: null,
-          pageNumber: null,
-          pageSize: null,
-          loading: false,
-        },
-        failedToLoadUploads: false,
-        failedToUploadCSVFile: false,
-        isResumed: false,
-        isPaused: false,
-        isCancelled: false,
-      };
-
-      const action = UploadsActions.updateUploadsState({ restoredState });
-      const currentState = {
-        ...initialState,
-        isCsvUploading: true,
-        lastLoadedAt: null,
-      };
-
-      const newState = uploadsReducer(currentState, action);
-
-      expect(newState).toEqual({
-        ...currentState,
-        ...restoredState,
-      });
-    });
-
-    it('should preserve state properties not included in the restored state', () => {
-      const restoredState = {
-        ...initialState,
-        downloadCSV: 'test1.csv',
-      };
-
-      const action = UploadsActions.updateUploadsState({ restoredState });
-      const currentState = {
-        ...initialState,
-        downloadCSV: 'test1.csv',
-      };
-
-      const newState = uploadsReducer(currentState, action);
-
-      expect(newState).toEqual({
-        ...currentState,
-        ...restoredState,
-      });
-      expect(newState.isCsvUploading).toEqual(currentState.isCsvUploading);
-    });
+  it('should reset state on resetState', () => {
+    const action = UploadsActions.resetState();
+    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
+    expect(result).toEqual(initialState);
   });
 
-  describe('Upload CSV File', () => {
-    it('should update the state with the isCsvUploading', () => {
-      const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-      const action = UploadsActions.uploadCSVFile({ file });
-
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isCsvUploading).toBeTruthy();
-      expect(newState.uploadingFileName).toBe('test.csv');
-      expect(newState.isCsvUploaded).toBeFalsy();
-    });
+  it('should set isPaused false and uploadingFileName on pauseFileUpload', () => {
+    const action = UploadsActions.pauseFileUpload({ fileUploadId: 1, fileName: 'test.txt' });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isPaused).toBe(false);
+    expect(result.uploadingFileName).toBe('test.txt');
   });
 
-  describe('Upload CSV File Success', () => {
-    it('should update the state with the isCsvUploading', () => {
-      const action = UploadsActions.uploadCSVFileSuccess();
-
-      const newState = uploadsReducer(initialState, action);
-      expect(newState.isCsvUploading).toBeFalsy();
-      expect(newState.isCsvUploaded).toBeTruthy();
-    });
+  it('should set isPaused true on pauseFileUploadSuccess', () => {
+    const action = UploadsActions.pauseFileUploadSuccess();
+    const result = uploadsReducer({ ...initialState, isPaused: false }, action);
+    expect(result.isPaused).toBe(true);
   });
 
-  describe('Upload CSV File Failure', () => {
-    it('should update the state with the isCsvUploading', () => {
-      const errorMessage = 'Error uploading CSV file';
-      const action = UploadsActions.uploadCSVFileFailure({ errorMessage });
-      const result = uploadsReducer(initialState, action);
-
-      expect(result.isCsvUploading).toBeFalsy();
-      expect(result.isCsvUploaded).toBeFalsy();
-    });
+  it('should set isPaused false on pauseFileUploadFailure', () => {
+    const action = UploadsActions.pauseFileUploadFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer({ ...initialState, isPaused: true }, action);
+    expect(result.isPaused).toBe(false);
   });
 
-  describe('Clear CSV Uploaded', () => {
-    it('should update the state with the clearCSVUploaded', () => {
-      const action = UploadsActions.clearCSVUploaded();
-
-      const newState = uploadsReducer(initialState, action);
-      expect(newState.isCsvUploaded).toBeFalsy();
-    });
+  it('should set isResumed false on resumeFileUpload', () => {
+    const action = UploadsActions.resumeFileUpload({ fileUploadId: 1 });
+    const result = uploadsReducer({ ...initialState, isResumed: true }, action);
+    expect(result.isResumed).toBe(false);
   });
 
-  describe('Load Uploads', () => {
-    it('should set uploads.loading to true', () => {
-      const action = UploadsActions.loadUploads({ pageSize: 10, pageNumber: 1 });
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.uploads.loading).toBeTruthy();
-    });
+  it('should set isResumed true on resumeFileUploadSuccess', () => {
+    const action = UploadsActions.resumeFileUploadSuccess();
+    const result = uploadsReducer({ ...initialState, isResumed: false }, action);
+    expect(result.isResumed).toBe(true);
   });
 
-  describe('Load Uploads Success', () => {
-    const baseUploads = {
-      items: [
-        {
-          id: 1,
-          fileName: 'test.csv',
-          uploadedAt: null,
-          status: 'Failed',
-          statusDetail: 'test',
-          downloadUrl: 'test',
-        },
-      ],
-      itemCount: 100,
-      totalPages: 2,
-      totalItems: 100,
-      pageSize: 50,
+  it('should set isResumed false on resumeFileUploadFailure', () => {
+    const action = UploadsActions.resumeFileUploadFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer({ ...initialState, isResumed: true }, action);
+    expect(result.isResumed).toBe(false);
+  });
+
+  it('should set isCancelled false and uploadingFileName on cancelFileUpload', () => {
+    const action = UploadsActions.cancelFileUpload({ fileUploadId: 1, fileName: 'test.txt' });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isCancelled).toBe(false);
+    expect(result.uploadingFileName).toBe('test.txt');
+  });
+
+  it('should set isCancelled true on cancelFileUploadSuccess', () => {
+    const action = UploadsActions.cancelFileUploadSuccess();
+    const result = uploadsReducer({ ...initialState, isCancelled: false }, action);
+    expect(result.isCancelled).toBe(true);
+  });
+
+  it('should set isCancelled false on cancelFileUploadFailure', () => {
+    const action = UploadsActions.cancelFileUploadFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer({ ...initialState, isCancelled: true }, action);
+    expect(result.isCancelled).toBe(false);
+  });
+
+  it('should set uploadingFileName and uploading state on uploadResult', () => {
+    const files = [{ name: 'file1.txt' }, { name: 'file2.txt' }] as File[];
+    const action = UploadsActions.uploadResult({ files });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isFileUploading).toBe(true);
+    expect(result.uploadingFileName).toContain('file1.txt');
+    expect(result.isFileUploaded).toBe(false);
+    expect(result.failedToUploadFile).toBe(false);
+  });
+
+  it('should set isFileUploaded true on uploadResultSuccess', () => {
+    const action = UploadsActions.uploadResultSuccess();
+    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
+    expect(result.isFileUploading).toBe(false);
+    expect(result.isFileUploaded).toBe(true);
+  });
+
+  it('should set failedToUploadFile true on uploadResultFailure', () => {
+    const action = UploadsActions.uploadResultFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer({ ...initialState, isFileUploading: true }, action);
+    expect(result.isFileUploading).toBe(false);
+    expect(result.isFileUploaded).toBe(false);
+    expect(result.failedToUploadFile).toBe(true);
+  });
+
+  it('should set resultUploads.loading true on loadResultUploads', () => {
+    const action = UploadsActions.loadResultUploads({ pageSize: 10, pageNumber: 1 });
+    const result = uploadsReducer(initialState, action);
+    expect(result.resultUploads.loading).toBe(true);
+    expect(result.failedToLoadUploads).toBe(false);
+  });
+
+  it('should set resultUploads and lastLoadedAt on loadResultUploadsSuccess', () => {
+    const uploads = { ...emptyPaginatedState, pageNumber: 1 };
+    const action = UploadsActions.loadResultUploadsSuccess({ uploads });
+    const result = uploadsReducer({ ...initialState, lastLoadedAt: null }, action);
+    expect(result.resultUploads).toEqual({ ...uploads, loading: false });
+    expect(result.lastLoadedAt).toBeInstanceOf(Date);
+  });
+
+  it('should set resultUploads to empty and failedToLoadUploads true on loadResultUploadsFailure', () => {
+    const action = UploadsActions.loadResultUploadsFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer(
+      { ...initialState, resultUploads: { ...emptyPaginatedState, loading: true } },
+      action
+    );
+    expect(result.resultUploads).toEqual(emptyPaginatedState);
+    expect(result.failedToLoadUploads).toBe(true);
+  });
+
+  it('should set isCancelled false and uploadingFileName on cancelResultUpload', () => {
+    const action = UploadsActions.cancelResultUpload({ resultUploadId: 1, fileName: 'test.txt' });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isCancelled).toBe(false);
+    expect(result.uploadingFileName).toBe('test.txt');
+  });
+
+  it('should set isCancelled true on cancelResultUploadSuccess', () => {
+    const action = UploadsActions.cancelResultUploadSuccess();
+    const result = uploadsReducer({ ...initialState, isCancelled: false }, action);
+    expect(result.isCancelled).toBe(true);
+  });
+
+  it('should set isCancelled false on cancelResultUploadFailure', () => {
+    const action = UploadsActions.cancelResultUploadFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer({ ...initialState, isCancelled: true }, action);
+    expect(result.isCancelled).toBe(false);
+  });
+
+  it('should update resultUploads and set lastLoadedAt if lastLoadedAt is null or pageNumber === 1', () => {
+    const uploads = {
+      items: [],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 10,
       loading: false,
     };
-
-    it('should set lastLoadedAt if it is the first page and no lastLoadedAt exists', () => {
-      const uploadsData = { ...baseUploads, pageNumber: 1 };
-
-      const action = UploadsActions.loadUploadsSuccess({ uploads: uploadsData });
-      const newState = uploadsReducer({ ...initialState, lastLoadedAt: undefined }, action);
-
-      expect(newState.uploads).toEqual(uploadsData);
-      expect(newState.lastLoadedAt).toBeInstanceOf(Date);
-    });
-
-    it('should not update lastLoadedAt if pageNumber !== 1 and lastLoadedAt already exists', () => {
-      const existingDate = new Date('2023-01-01');
-      const uploadsData = { ...baseUploads, pageNumber: 2 };
-
-      const action = UploadsActions.loadUploadsSuccess({ uploads: uploadsData });
-      const newState = uploadsReducer({ ...initialState, lastLoadedAt: existingDate }, action);
-
-      expect(newState.uploads).toEqual(uploadsData);
-      expect(newState.lastLoadedAt).toBe(existingDate);
-    });
-
-    it('should update lastLoadedAt if pageNumber === 1 even if already set', () => {
-      const previousDate = new Date('2023-01-01');
-      const uploadsData = { ...baseUploads, pageNumber: 1 };
-
-      const action = UploadsActions.loadUploadsSuccess({ uploads: uploadsData });
-      const newState = uploadsReducer({ ...initialState, lastLoadedAt: previousDate }, action);
-
-      expect(newState.uploads).toEqual(uploadsData);
-      expect(newState.lastLoadedAt).not.toBe(previousDate); // Should be updated
-      expect(newState.lastLoadedAt).toBeInstanceOf(Date);
-    });
+    const action = UploadsActions.loadResultUploadsSuccess({ uploads });
+    const result = uploadsReducer({ ...initialState, lastLoadedAt: null }, action);
+    expect(result.resultUploads).toEqual({ ...uploads, loading: false });
+    expect(result.lastLoadedAt).toBeInstanceOf(Date);
   });
 
-  describe('Load Uploads Failure', () => {
-    it('should set uploads loading to false', () => {
-      const previousState = {
-        ...initialState,
-        uploads: { ...initialState.uploads, loading: true },
-      };
-
-      const action = UploadsActions.loadUploadsFailure({ errorMessage: 'Failed to load uploads' });
-      const newState = uploadsReducer(previousState, action);
-
-      expect(newState.uploads.loading).toBeFalsy();
-    });
+  it('should not update lastLoadedAt if already set and pageNumber !== 1', () => {
+    const previousDate = new Date('2023-01-01');
+    const uploads = {
+      items: [],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 2,
+      pageSize: 10,
+      loading: false,
+    };
+    const action = UploadsActions.loadResultUploadsSuccess({ uploads });
+    const result = uploadsReducer({ ...initialState, lastLoadedAt: previousDate }, action);
+    expect(result.resultUploads).toEqual({ ...uploads, loading: false });
+    expect(result.lastLoadedAt).toBe(previousDate);
   });
 
-  describe('resetState', () => {
-    it('should reset current state to initial', () => {
-      const expectedResult = { ...initialState };
-      const action = UploadsActions.resetState();
-      const result = uploadsReducer(initialState, action);
-
-      expect(result).toEqual(expectedResult);
-    });
+  it('should set uploadingFileName to the file name if one file is uploaded', () => {
+    const file = { name: 'file1.txt' } as File;
+    const action = UploadsActions.uploadResult({ files: [file] });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isFileUploading).toBe(true);
+    expect(result.uploadingFileName).toBe('file1.txt');
+    expect(result.isFileUploaded).toBe(false);
+    expect(result.failedToUploadFile).toBe(false);
   });
 
-  describe('Reload Uploads', () => {
-    it('should update the state with the reloadUploads', () => {
-      const action = UploadsActions.reloadUploads();
-
-      const newState = uploadsReducer(initialState, action);
-      expect(newState.reloadUploads).toBeTruthy();
-    });
+  it('should set uploadingFileName to the first file name and count if multiple files are uploaded', () => {
+    const files = [{ name: 'file1.txt' }, { name: 'file2.txt' }, { name: 'file3.txt' }] as File[];
+    const action = UploadsActions.uploadResult({ files });
+    const result = uploadsReducer(initialState, action);
+    expect(result.isFileUploading).toBe(true);
+    expect(result.uploadingFileName).toBe('file1.txt, + 2');
+    expect(result.isFileUploaded).toBe(false);
+    expect(result.failedToUploadFile).toBe(false);
   });
 
-  describe('Reset Reload Uploads', () => {
-    it('should update the state with the resetReloadUploads', () => {
-      const action = UploadsActions.resetReloadUploads();
-
-      const newState = uploadsReducer(initialState, action);
-      expect(newState.reloadUploads).toBeFalsy();
-    });
+  it('should update fileUploads and set lastLoadedAt if lastLoadedAt is null or pageNumber === 1', () => {
+    const uploads = {
+      items: [],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 10,
+      loading: false,
+    };
+    const action = UploadsActions.loadFileUploadsSuccess({ uploads });
+    const result = uploadsReducer({ ...initialState, lastLoadedAt: null }, action);
+    expect(result.fileUploads).toEqual({ ...uploads, loading: false });
+    expect(result.lastLoadedAt).toBeInstanceOf(Date);
   });
 
-  describe('Clear Uploads', () => {
-    it('should update the state with the clearUploads', () => {
-      const action = UploadsActions.clearUploads();
-
-      const newState = uploadsReducer(initialState, action);
-      expect(newState.uploads).toEqual(emptyPaginatedState);
-    });
-  });
-
-  describe('Pause', () => {
-    it('should set isPaused to false', () => {
-      const action = UploadsActions.pause({  fileUploadId: 1, fileName: 'test' });
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isPaused).toBeFalsy();
-    });
-  });
-
-  describe('Pause Success', () => {
-    it('should set isPaused to true', () => {
-      const action = UploadsActions.pauseSuccess();
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isPaused).toBeTruthy();
-    });
-  });
-
-  describe('Pause Failure', () => {
-    it('should set isPaused to false', () => {
-      const action = UploadsActions.pauseFailure({ errorMessage: 'Failed to pause' });
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isPaused).toBeFalsy();
-    });
-  });
-
-  describe('Resume', () => {
-    it('should set isResumed to false', () => {
-      const action = UploadsActions.resume({  fileUploadId: 1 });
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isResumed).toBeFalsy();
-    });
-  });
-
-  describe('Resume Success', () => {
-    it('should set isResumed to true', () => {
-      const action = UploadsActions.resumeSuccess();
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isResumed).toBeTruthy();
-    });
-  });
-
-  describe('Resume Failure', () => {
-    it('should set isResumed to false', () => {
-      const action = UploadsActions.resumeFailure({ errorMessage: 'Failed to resume' });
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isResumed).toBeFalsy();
-    });
-  });
-
-  describe('Cancel', () => {
-    it('should set isCancelled to false', () => {
-      const action = UploadsActions.cancel({  fileUploadId: 1, fileName: 'test' });
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isCancelled).toBeFalsy();
-    });
-  });
-
-  describe('Cancel Success', () => {
-    it('should set isCancelled to true', () => {
-      const action = UploadsActions.cancelSuccess();
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isCancelled).toBeTruthy();
-    });
-  });
-
-  describe('Cancel Failure', () => {
-    it('should set isCancelled to false', () => {
-      const action = UploadsActions.cancelFailure({ errorMessage: 'Failed to cancel' });
-      const newState = uploadsReducer(initialState, action);
-
-      expect(newState.isCancelled).toBeFalsy();
-    });
+  it('should not update lastLoadedAt if already set and pageNumber !== 1', () => {
+    const previousDate = new Date('2023-01-01');
+    const uploads = {
+      items: [],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 2,
+      pageSize: 10,
+      loading: false,
+    };
+    const action = UploadsActions.loadFileUploadsSuccess({ uploads });
+    const result = uploadsReducer({ ...initialState, lastLoadedAt: previousDate }, action);
+    expect(result.fileUploads).toEqual({ ...uploads, loading: false });
+    expect(result.lastLoadedAt).toBe(previousDate);
   });
 });

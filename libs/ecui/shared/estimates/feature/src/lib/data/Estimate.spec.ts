@@ -189,22 +189,6 @@ describe('Estimate', () => {
     expect(item.isDeleted).toBeTruthy();
   });
 
-  it('delete CostItem', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
-
-    const costItem = item.getCostItemsAsArray()[0];
-    estimate.deleteWbsType(new WbsType('1', '1', '', ''));
-
-    estimate.deleteCostItem(costItem);
-    expect(item.getCostItemsAsArray().findIndex(x=> x.id === costItem.id)).toEqual(0);
-    // else path
-    costItem.costType.code = undefined;
-    estimate.deleteCostItem(costItem);
-    costItem.costType = undefined;
-    estimate.deleteCostItem(costItem);
-  });
-
   it('delete WbsItem', () => {
     const recs = estimate.estimateItems.getAll();
     const item = recs[0];

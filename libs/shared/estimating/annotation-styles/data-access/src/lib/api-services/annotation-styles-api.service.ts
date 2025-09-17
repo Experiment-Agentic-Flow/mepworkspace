@@ -12,6 +12,7 @@ import { StylesFacade } from '../+state/styles.facade';
 export class AnnotationStylesApiService implements AnnotationStylesApi {
   readonly activeStyle = this.stylesFacade.activeStyle;
   readonly companyStyles = this.stylesFacade.companyStyles;
+  readonly jobStyles = this.stylesFacade.jobStyles;
 
   constructor(private stylesFacade: StylesFacade) {}
 }

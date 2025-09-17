@@ -1,58 +1,160 @@
-# GitHub Copilot NX Configuration
+---
+applyTo: '**'
+---
 
-> Configuration for NX-specific patterns in the MEP Workspace monorepo (v1)
+You are in an nx workspace using Nx 21.2.1 and npm as the package manager.
 
-## Workspace Structure
+You have access to the Nx MCP server and the tools it provides. Use them. Follow these guidelines in order to best help the user:
 
-The NX workspace follows an Angular monorepo pattern with applications and libraries organized by feature domains:
+# General Guidelines
+- When answering questions, use the nx_workspace tool first to gain an understanding of the workspace architecture
+- For questions around nx configuration, best practices or if you're unsure, use the nx_docs tool to get relevant, up-to-date docs!! Always use this instead of assuming things about nx configuration
+- If the user needs help with an Nx configuration or project graph error, use the 'nx_workspace' tool to get any errors
+- To help answer questions about the workspace structure or simply help with demonstrating how tasks depend on each other, use the 'nx_visualize_graph' tool
 
-| Pattern Type | Path Format |
-|--------------|-------------|
-| Applications | `apps/{app-name}` |
-| Libraries | `libs/{domain}/{lib-type}` |
-| Features | `libs/{domain}/{feature-name}/{type}` |
+# Generation Guidelines
+If the user wants to generate something, use the following flow:
 
-## Common NX Commands
+- learn about the nx workspace and any specifics the user needs by using the 'nx_workspace' tool and the 'nx_project_details' tool if applicable
+- get the available generators using the 'nx_generators' tool
+- decide which generator to use. If no generators seem relevant, check the 'nx_available_plugins' tool to see if the user could install a plugin to help them
+- get generator details using the 'nx_generator_schema' tool
+- you may use the 'nx_docs' tool to learn more about a specific generator or technology if you're unsure
+- decide which options to provide in order to best complete the user's request. Don't make any assumptions and keep the options minimalistic
+- open the generator UI using the 'nx_open_generate_ui' tool
+- wait for the user to finish the generator
+- read the generator log file using the 'nx_read_generator_log' tool
+- use the information provided in the log file to answer the user's question or continue with what they were doing
 
-| Command | Description |
-|---------|-------------|
-| `npx nx serve {app}` | Serve the specified application |
-| `npx nx build {app}` | Build the specified application |
-| `npx nx test {project}` | Run tests for the specified project |
-| `npx nx affected:test` | Run tests affected by changes |
-| `npx nx g @nrwl/angular:lib {library-name}` | Generate a new Angular library |
-| `npx nx g @nrwl/angular:component {component-name} --project={project}` | Generate a new component in the specified project |
+# Running Tasks Guidelines
+If the user wants help with tasks or commands (which include keywords like "test", "build", "lint", or other similar actions), use the following flow:
+- Use the 'nx_current_running_tasks_details' tool to get the list of tasks (this can include tasks that were completed, stopped or failed).
+- If there are any tasks, ask the user if they would like help with a specific task then use the 'nx_current_running_task_output' tool to get the terminal output for that task/command
+- Use the terminal output from 'nx_current_running_task_output' to see what's wrong and help the user fix their problem. Use the appropriate tools if necessary
+- If the user would like to rerun the task or command, always use `nx run <taskId>` to rerun in the terminal. This will ensure that the task will run in the nx context and will be run the same way it originally executed
+- If the task was marked as "continuous" do not offer to rerun the task. This task is already running and the user can see the output in the terminal. You can use 'nx_current_running_task_output' to get the output of the task to verify the output. 
 
-## Library Types
 
-The monorepo uses a modular structure with the following library types:
 
-### Feature
-- **Description**: Smart components that implement business logic for a specific feature
-- **Pattern**: `libs/{domain}/{feature-name}/feature`
+---
 
-### UI
-- **Description**: Presentational components with minimal logic
-- **Pattern**: `libs/{domain}/{feature-name}/ui`
+# Monorepo Architecture & Conventions (Domain Guidance)
 
-### Data Access
-- **Description**: State management, services, and data access logic
-- **Pattern**: `libs/{domain}/{feature-name}/data-access`
+The following sections consolidate the prior NX configuration guidance (v1) with the current automated assistant instructions so humans and automation share a single source of truth.
 
-### Utility
-- **Description**: Utility functions and helpers
-- **Pattern**: `libs/{domain}/{feature-name}/util`
+## Workspace Structure Patterns
 
-### API
-- **Description**: API interfaces and service implementations
-- **Pattern**: `libs/{domain}/{feature-name}/api`
+| Pattern Type | Path Format | Notes |
+|--------------|-------------|-------|
+| Applications | `apps/{app}` | Deployable artifacts only; keep logic in libs |
+| Libraries (domain root) | `libs/{domain}` | Group related feature slices (e.g. `shared`, `hcui`, `livecount`) |
+| Feature Slice | `libs/{domain}/{feature-name}/{type}` | Types defined below |
 
-## Dependency Management Rules
+### Library Types
 
-For maintaining architectural integrity, follow these dependency rules:
+| Type | Directory Pattern | Purpose | Allowed Dependencies |
+|------|-------------------|---------|----------------------|
+| feature | `.../{feature}/feature` | Orchestrating (smart) components & feature composition | ui, data-access, util, api |
+| ui | `.../{feature}/ui` | Presentational / dumb components | util |
+| data-access | `.../{feature}/data-access` | State (NgRx), facades, services, queries, effects | util, api |
+| util | `.../{feature}/util` | Pure functions, mappers, lightweight helpers | util (same or lower), std libs |
+| api | `.../{feature}/api` | Typed API contracts (interfaces, DTOs), adapters | util |
 
-1. Feature libraries can depend on UI, data-access, and util libraries
-2. UI libraries should not depend on feature or data-access libraries
-3. Data-access libraries should not depend on feature libraries
-4. Avoid circular dependencies between libraries
-5. Lower-level libraries should not depend on higher-level libraries
+Optional extended types (only if already used): `model`, `testing`, `config`. Keep them minimal to avoid taxonomy bloat.
+
+## Layering & Dependency Rules
+
+Enforce a unidirectional graph (higher -> lower):
+
+```
+apps -> feature -> (ui | data-access) -> (api) -> util
+```
+
+Rules:
+1. Feature libs MAY depend on ui, data-access, util, api of the same domain (and shared domain libs tagged as shared)
+2. UI libs MUST NOT depend on feature or data-access
+3. Data-access MUST NOT depend on feature or ui
+4. API libs expose contracts only; no runtime coupling upward
+5. Util libs must be side-effect free; no app bootstrap logic
+6. Avoid cross-domain feature-to-feature imports; prefer api or shared abstractions
+7. No circular dependencies (Nx will flag—treat as build break)
+
+### Tagging & Enforcement (Recommended)
+
+Add / maintain tags in each `project.json` (example):
+
+```jsonc
+{
+	"name": "hcui-estimate-data-access",
+	"tags": ["domain:hcui", "type:data-access", "scope:lib"]
+}
+```
+
+## Common Nx Commands (Human Cheat Sheet)
+
+| Command | Purpose |
+|---------|---------|
+| `npx nx graph` | Visualize dependency graph |
+| `npx nx serve <app>` | Run dev server for app |
+| `npx nx build <app>` | Production build |
+| `npx nx test <project>` | Run Jest/Karma tests |
+| `npx nx lint <project>` | Lint a project |
+| `npx nx affected:test` | Tests for changed graph subset |
+| `npx nx affected --target=build` | Affected builds only |
+| `npx nx format:write` | Apply formatting |
+| `npx nx g @nx/angular:lib <name>` | Generate Angular library (standalone compatible) |
+| `npx nx g @nx/angular:component <name> --project=<proj>` | Generate component in a lib |
+
+## Generation Strategy
+
+Prefer generating libraries at the domain root with explicit type folder (e.g., `libs/livecount/estimate/feature`). Keep names short; rely on path for context rather than long identifiers.
+
+### Naming Guidelines
+| Artifact | Example | Notes |
+|----------|---------|-------|
+| Feature lib | `hcui-takeoff-graphical-feature` | Suffix with `-feature` |
+| UI lib | `shared-navigation-ui` | Suffix `-ui` |
+| Data access lib | `shared-estimating-drawings-data-access` | Suffix `-data-access` |
+| Util lib | `shared-datetime-util` | Suffix `-util` |
+| API lib | `shared-estimate-api` | Suffix `-api` |
+
+Avoid duplicating the domain name inside the feature segment when already implied by path.
+
+## Cross-Domain Sharing
+
+Use `shared` domain for generic cross-cutting concerns. If something begins to accumulate domain logic, relocate it to that domain’s api/util libs and expose stable contracts instead of deep imports.
+
+## Boundary Anti-Patterns (Flag During Review)
+| Smell | Why It’s Bad | Preferred Fix |
+|-------|--------------|---------------|
+| Feature importing another feature’s component directly | Tight coupling | Move shared piece to ui or api lib |
+| Data-access importing feature component | Violates layering | Extract interface/event contract |
+| Wildcard barrel (`export *`) across feature root | Increases accidental exposure | Explicit exports in index.ts |
+| Util holding stateful singletons | Hidden global state | Move to data-access service |
+
+## Automation & CI Tips
+| Goal | Tooling |
+|------|---------|
+| Enforce affected-only CI | `npx nx affected --target=test --parallel` |
+| Track graph drift | `npx nx graph --file=dependencies.html` in docs pipeline |
+| Bundle size watch | `npx nx build <app> --stats-json` + analyzer |
+
+## Migration Guidance
+
+When upgrading Nx or Angular:
+1. Run `npx nx migrate latest` (or specific version)
+2. Review `migrations.json` and apply, commit
+3. Run tests & affected builds
+4. Update doc sections here only if patterns materially change
+
+## Quick Decision Checklist (When Adding Code)
+| Question | If Yes | If No |
+|----------|--------|-------|
+| Is it deployable? | App | Library |
+| Combines multiple UI + state pieces? | Feature lib | UI/Data-access split |
+| Pure transformation / formatting? | Util | Feature/Data-access |
+| Reusable API contract? | API lib | Keep local first |
+
+
+
+

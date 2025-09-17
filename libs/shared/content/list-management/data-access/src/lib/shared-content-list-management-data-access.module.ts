@@ -5,6 +5,8 @@ import { StoreModule } from '@ngrx/store';
 import * as fromContentListManagement from './+state/content-list-management.reducer';
 import { ContentListItemEffects } from './+state/list-item/content-list-item.effects';
 import { ContentListEffects } from './+state/list/content-list.effects';
+import { ConsumeContentListManagementCommandsEffects } from './+state/consumers/consume-content-list-management-commands.effects';
+import { PublishContentListManagementEventsEffects } from './+state/producers/publish-content-list-management-events.effects';
 
 @NgModule({
   imports: [
@@ -16,7 +18,12 @@ import { ContentListEffects } from './+state/list/content-list.effects';
         metaReducers: [fromContentListManagement.clearFeatureState],
       }
     ),
-    EffectsModule.forFeature([ContentListEffects, ContentListItemEffects]),
+    EffectsModule.forFeature([
+      ContentListEffects,
+      ContentListItemEffects,
+      ConsumeContentListManagementCommandsEffects,
+      PublishContentListManagementEventsEffects
+    ]),
   ],
 })
 export class SharedContentListManagementDataAccessModule {}
