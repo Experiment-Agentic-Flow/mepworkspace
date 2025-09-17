@@ -233,7 +233,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.endRun();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
-    this.handleAddToRunToolActivation();
+    this.handleMultiPageRunToolActivation();
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
@@ -494,9 +494,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
   }
 
-  private handleAddToRunToolActivation() {
-    this.sharedGraphicalTakeoffApi.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasTool) => {
-      if (canvasTool && 'addToGroupId' in canvasTool && canvasTool.addToGroupId) {
+  private handleMultiPageRunToolActivation() {
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      if (this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
         this.collapseBottomPanel();
         this.isBottomPanelVisible.set(false);
       }
