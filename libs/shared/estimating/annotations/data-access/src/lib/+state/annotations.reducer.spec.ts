@@ -4862,6 +4862,43 @@ describe('Annotations Reducer', () => {
         expect((result.annotationGroups[1].annotations[0] as TakeoffAnnotation).takeoffId).toEqual('123456');
         expect((result.annotationGroups[1].annotations[1] as TakeoffAnnotation).takeoffId).toEqual('123456');
       });
+
+      it(`should update the annotationGroups using multiPageId instead of id on ${value.type}`, () => {
+        const state = {
+          annotationGroups: [
+            {
+              id: '111',
+              multiPageId: 'multi-page-123',
+              annotations: [{ takeoffId: null }, { takeoffId: null }],
+              drawingId: '222',
+              estimateId: '333',
+              estimateLineItemId: null,
+            },
+            {
+              id: '222',
+              annotations: [{ takeoffId: '123456' }, { takeoffId: '123456' }],
+              drawingId: '222',
+              estimateId: '333',
+              estimateLineItemId: '123456',
+            },
+          ],
+        } as AnnotationsState;
+
+        const estimateLineItemId = '999';
+        const measurementId = 'multi-page-123';
+        const itemDescription = 'Multi-page annotation description';
+
+        const action = value(estimateLineItemId, measurementId, itemDescription);
+        const result: AnnotationsState = annotationsReducer(state, action);
+
+        expect(result.annotationGroups[0].estimateLineItemId).toEqual(estimateLineItemId);
+        expect(result.annotationGroups[0].description).toBe(itemDescription);
+        result.annotationGroups[0].annotations.forEach((annotation: TakeoffAnnotation) => {
+          expect(annotation.takeoffId).toEqual(estimateLineItemId);
+        });
+
+        expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
+      });
     });
   });
 
