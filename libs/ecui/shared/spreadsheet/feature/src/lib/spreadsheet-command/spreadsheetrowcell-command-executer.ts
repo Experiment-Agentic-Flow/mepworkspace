@@ -20,6 +20,8 @@ export abstract class SpreadsheetRowCellCommandExecuter extends CommandExecuter 
     abstract executeFilldown(arg?: any): boolean;
     abstract queryModifyCells(state: CommandState, arg?: any): boolean;
     abstract executeModifyCells(arg?: any): boolean;
+    abstract queryCombineLikeItems(state: CommandState, arg?: any): boolean;
+    abstract executeCombineLikeItems(arg?: any): boolean;    
     abstract queryRefresh(state: CommandState, arg?: any): boolean;
     abstract executeRefresh(arg?: any): boolean;
   }
