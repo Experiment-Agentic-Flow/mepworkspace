@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { EstimateGridComponent, EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -29,6 +29,7 @@ describe('HcuiEstimateGridComponent', () => {
   let estimatesFacade: HcuiEstimatesFacade;
   let router: Router;
   let isValidMCAATokenForSelectedEstimateSubject = new Subject<boolean>();
+  let estimateLastOpenedService: EstimateLastOpenedService;
 
   beforeEach(() => {
     estimates = [
@@ -75,11 +76,20 @@ describe('HcuiEstimateGridComponent', () => {
           visible: false,
           items: [],
         },
+        sorting:{
+          mode: '',
+        }
       },
     };
 
     const projectsApiStub = MockService(ProjectsApi);
     projectsApiStub.selectedProjectId$ = of('');
+
+    estimateLastOpenedService = MockService(EstimateLastOpenedService);
+    spyOnAllFunctions(estimateLastOpenedService);
+    (estimateLastOpenedService.enrichEstimatesWithLastOpenedDates as jest.Mock).mockImplementation(
+      (estimates) => estimates
+    );
 
     estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -118,6 +128,7 @@ describe('HcuiEstimateGridComponent', () => {
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: ProjectsApi, useFactory: () => projectsApiStub},
+        { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
         {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService),
@@ -178,13 +189,21 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should  call clearSelectedEstimate from EstimatesFacade', () => {
+    it('should call clearSelectedEstimate from EstimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       fixture.detectChanges();
 
       expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledWith();
       expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set sorting mode to single', () => {
+      //Arrange & Act
+      initComponent();
+
+      // Assert
+      expect(component.gridOptions.sorting.mode).toEqual('single');
     });
 
     it('should set isManageEstimatePopUpVisible on true, estimateViewModel from selectedEstimate when isOnManageEstimate is true and selectedEstimate has value', () => {
@@ -237,6 +256,44 @@ describe('HcuiEstimateGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.allEstimates.length).toEqual(1);
+    });
+
+    it('should call enrichEstimatesWithLastOpenedDates when filtering estimates', () => {
+      let estimates: EstimateInfo[] = [
+        {
+          id: 'abc',
+          name: 'ekp',
+          estimateid: 'id1',
+          projectId: '1',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+        {
+          id: 'abcd',
+          name: 'ekp1',
+          estimateid: 'id1',
+          projectId: '2',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+      ];
+
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.loaded$ = of(true);
+      estimatesFacade.allEstimatesInfo$ = of(estimates);
+
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
+      stateService.selectedProjectId$ = of('2');
+
+      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(estimateLastOpenedService.enrichEstimatesWithLastOpenedDates).toHaveBeenCalled();
+      // It should be called with the filtered estimates (just one estimate)
+      expect((estimateLastOpenedService.enrichEstimatesWithLastOpenedDates as jest.Mock).mock.calls[0][0].length).toEqual(1);
     });
 
     it('should not filter allEstimatesInfo based on the selected project if the bool notifying that allEstimatesInfo have been loaded is not true', () => {
@@ -530,7 +587,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('it should trigger a loadAndSelectEstimate action', () => {
+    it('it should trigger a loadAndSelectEstimate action and update last opened date', () => {
       const expectedEstimate = {
         id: '123587',
       } as HcuiEstimateViewModel;
@@ -542,6 +599,8 @@ describe('HcuiEstimateGridComponent', () => {
 
       expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
       expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledTimes(1);
     });
   });
 

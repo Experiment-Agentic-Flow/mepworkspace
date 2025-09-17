@@ -12,6 +12,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -44,6 +45,10 @@ describe('Orchestration effects', () => {
       selectedEstimate$: EMPTY,
     };
 
+    const estimateLastOpenedServiceStub = MockService(EstimateLastOpenedService, {
+      updateEstimateLastOpened: jest.fn()
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -60,6 +65,7 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -259,19 +265,23 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should redirect to takeoff-options when the createEstimateByOrchestratorSuccess action is dispatched', () => {
+  it('should redirect to takeoff-options when the createEstimateByOrchestratorSuccess action is dispatched and update the last opened estimate', () => {
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'navigate');
 
+    const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
+    const estimate = { id: 'test-estimate-id', projectId: '12' };
+
     actions$ = hot('--a', {
       a: HcuiEstimateActions.createEstimateByOrchestratorSuccess({
-        createEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
+        createEstimateInformation: <any>{ estimate: estimate },
       }),
     });
 
     const subject = TestBed.inject(OrchestrationEffects);
     subject.createEstimateSuccess$.subscribe(() => {
       expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+      expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith(estimate.id);
     });
   });
 

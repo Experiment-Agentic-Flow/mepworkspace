@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimateInfo, EstimateLastOpened, UserEstimateLastOpenedMap } from '@hcworkspace/shared/estimating/estimates/model';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 /**
  * Service to manage the storage of the last time an estimate was opened by a user
@@ -10,6 +11,7 @@ import { EstimateInfo, EstimateLastOpened, UserEstimateLastOpenedMap } from '@hc
 })
 export class EstimateLastOpenedService {
   private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly localStorageService = inject(LocalStorageService);
 
   // Single storage key for estimates last opened tracking
   private readonly ESTIMATES_LAST_OPENED_STORAGE_KEY = 'estimates-last-opened';
@@ -20,17 +22,7 @@ export class EstimateLastOpenedService {
    */
   public updateEstimateLastOpened(estimateId: string): void {
     const userId = this.authenticateApi.userId();
-    const storageData = localStorage.getItem(this.ESTIMATES_LAST_OPENED_STORAGE_KEY);
-
-    let lastOpenedMap: UserEstimateLastOpenedMap = {};
-
-    if (storageData) {
-      try {
-        lastOpenedMap = JSON.parse(storageData);
-      } catch (error) {
-        console.error(`Failed to parse estimate last opened data`, error);
-      }
-    }
+    const lastOpenedMap: UserEstimateLastOpenedMap = this.localStorageService.get<UserEstimateLastOpenedMap>(this.ESTIMATES_LAST_OPENED_STORAGE_KEY) || {};
 
     // Initialize user array if it doesn't exist
     if (!lastOpenedMap[userId]) {
@@ -52,7 +44,7 @@ export class EstimateLastOpenedService {
     }
 
     // Save back to local storage
-    localStorage.setItem(this.ESTIMATES_LAST_OPENED_STORAGE_KEY, JSON.stringify(lastOpenedMap));
+    this.localStorageService.set(this.ESTIMATES_LAST_OPENED_STORAGE_KEY, lastOpenedMap);
   }
 
   /**
@@ -61,18 +53,7 @@ export class EstimateLastOpenedService {
    */
   public getEstimatesLastOpened(): UserEstimateLastOpenedMap {
     const userId = this.authenticateApi.userId();
-    const storageData = localStorage.getItem(this.ESTIMATES_LAST_OPENED_STORAGE_KEY);
-
-    if (storageData) {
-      try {
-        const lastOpenedMap = JSON.parse(storageData);
-        return lastOpenedMap;
-      } catch (error) {
-        console.error(`Failed to parse estimate last opened data`, error);
-      }
-    }
-
-    return {};
+    return this.localStorageService.get<UserEstimateLastOpenedMap>(this.ESTIMATES_LAST_OPENED_STORAGE_KEY) || {};
   }
   
   /**

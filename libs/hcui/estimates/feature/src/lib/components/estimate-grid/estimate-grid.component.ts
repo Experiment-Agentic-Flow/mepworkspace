@@ -12,7 +12,6 @@ import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { TranslocoService } from '@jsverse/transloco';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 @Component({
@@ -27,7 +26,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   private readonly destroy: DestroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
-  private readonly authenticateApi = inject(AuthenticateApi);
   private readonly estimateLastOpenedService = inject(EstimateLastOpenedService);
 
   gridOptions: MEPGridOptions;

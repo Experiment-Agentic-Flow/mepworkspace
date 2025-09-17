@@ -33,7 +33,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        width: '15%',
+        width: '11%',
       },
     },
     {
@@ -44,7 +44,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        width: '15%',
+        width: '11%',
       },
     },
     {
@@ -56,7 +56,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSearch: true,
         allowFiltering: false,
         calculateCellValue: () => 'calculateCellValue',
-        width: '15%',
+        width: '11%',
       },
     },
     {
@@ -66,7 +66,7 @@ describe('EstimateGridColumnDefinition', () => {
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
-        width: '15%'
+        width: '11%'
       },
     },
     {
@@ -78,7 +78,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSearch: true,
         allowFiltering: false,
         calculateCellValue: () => 'calculateCellValue',
-        width: '15%'
+        width: '11%'
       },
     },
     {
@@ -88,7 +88,7 @@ describe('EstimateGridColumnDefinition', () => {
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
-        width: '15%'
+        width: '11%'
       },
     },
     {
@@ -99,7 +99,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        width: '15%'
+        width: '11%'
       },
     },
     {
@@ -109,6 +109,17 @@ describe('EstimateGridColumnDefinition', () => {
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowFiltering: false,
+        width: '11%'
+      },
+    },
+    {
+      propertyName: 'lastOpenedDate',
+      expected: {
+        dataField: 'lastOpenedDate',
+        cssClass: 'read-only-cell',
+        allowSorting: true,
+        allowFiltering: false,
+        width: '11%'
       },
     },
     {
@@ -119,7 +130,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: true,
         allowSearch: true,
         allowFiltering: false,
-        width: '15%'
+        width: '11%'
       },
     },
 
@@ -131,7 +142,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: true,
         allowSearch: true,
         allowFiltering: false,
-        width: '15%'
+        width: '11%'
       },
     },
   ];
