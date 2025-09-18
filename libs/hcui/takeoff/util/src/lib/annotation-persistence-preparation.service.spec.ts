@@ -31,11 +31,9 @@ describe('AnnotationPersistencePreparationService', () => {
   describe('prepareAnnotationGroupsByLinkage (deprecated)', () => {
     it('should prepare annotation groups by building linked and unlinked persistence data correctly', () => {
       const data: AnnotationGroupPersistenceData = {
-        groupsToCreate: [
+        groupsToSave: [
           { id: 'g1', annotations: [], estimateLineItemId: 'li1' } as any,
           { id: 'g2', annotations: [] } as any,
-        ],
-        groupsToUpdate: [
           { id: 'g3', annotations: [], estimateLineItemId: 'li2' } as any,
           { id: 'g4', annotations: [] } as any,
         ],
@@ -48,8 +46,7 @@ describe('AnnotationPersistencePreparationService', () => {
 
       expect(linkedPersistenceData.length).toBe(2);
       expect(linkedPersistenceData.map(l => l.annotationDetails.annotationGroup.id)).toEqual(['g1', 'g3']);
-      expect(unlinkedPersistenceData.groupsToCreate.map(g => g.id)).toEqual(['g2']);
-      expect(unlinkedPersistenceData.groupsToUpdate.map(g => g.id)).toEqual(['g4']);
+      expect(unlinkedPersistenceData.groupsToSave.map(g => g.id)).toEqual(['g2', 'g4']);
       expect(unlinkedPersistenceData.groupIdsToDelete).toEqual(['del1']);
     });
   });
@@ -58,11 +55,9 @@ describe('AnnotationPersistencePreparationService', () => {
     it('should prepare all annotation groups for persistence by building UpdateTakeoffSagaRequest', () => {
       const estimateId = 'est-123';
       const data: AnnotationGroupPersistenceData = {
-        groupsToCreate: [
+        groupsToSave: [
           { id: 'c1', annotations: [], estimateLineItemId: 'li1', mockCount: 5, mockLength: 15 } as any,
           { id: 'c2', annotations: [] } as any,
-        ],
-        groupsToUpdate: [
           { id: 'u1', annotations: [], estimateLineItemId: 'li2', mockCount: 2, mockLength: 8 } as any,
           { id: 'u2', annotations: [] } as any,
         ],
@@ -73,7 +68,7 @@ describe('AnnotationPersistencePreparationService', () => {
 
       const result: UpdateTakeoffSagaRequest = service.prepareAnnotationGroupsForPersistence(data, estimateId);
 
-      // Should include all created, updated and deletion placeholder groups
+      // Should include all saved and deletion placeholder groups
       expect(result.annotationGroups.map(g => g.id)).toEqual(['c1', 'c2', 'u1', 'u2', 'd1', 'd2']);
 
       // Quantity updates only for linked groups (c1, u1)
