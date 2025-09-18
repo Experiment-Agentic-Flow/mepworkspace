@@ -123,14 +123,6 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.deleteLineItem.type: {
-      state = {
-        ...state,
-        isEstimateItemDeleted: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
     case EstimateTakeoffActions.deleteLineItemSuccess.type: {
       state = {
         ...state,
