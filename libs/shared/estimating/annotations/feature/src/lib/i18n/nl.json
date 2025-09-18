@@ -37,6 +37,7 @@
   },
   "annotationDetails": {
     "annotationProperties": "Annotatie eigenschappen",
+    "autoBranchLink": "Instellen als eindpunt",
     "style": "Stijl",
     "layer": "Laag",
     "highlighter": "Vrije hand markeerstift",

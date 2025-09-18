@@ -17,9 +17,9 @@ export const setCurrentAnnotationGroup = createAction(
 
 export const syncLinkedAnnotationGroup = createAction(
   '[Annotations API] Sync Linked Annotation Group',
-  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+  (estimateLineItemId: string, measurementId: string, itemDescription: string) => ({
     estimateLineItemId,
-    annotationGroupId,
+    measurementId,
     itemDescription,
   })
 );

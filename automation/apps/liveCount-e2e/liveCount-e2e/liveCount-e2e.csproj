@@ -29,7 +29,7 @@
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.4.0" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.8.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="139.0.7258.13800" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />

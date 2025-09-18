@@ -230,6 +230,18 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         key: updatedQuoteValues.quoteId, 
       }]);
     });
+
+    this.closeoutQuotesFacade.quoteOverheadUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as DataSource).store().push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          overhead: updatedQuoteValues.overhead,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
   }
 
   private setupSummaryTotals() {

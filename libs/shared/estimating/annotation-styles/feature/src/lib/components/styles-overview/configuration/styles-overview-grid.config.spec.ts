@@ -19,23 +19,14 @@ describe('StylesOverviewGridConfig', () => {
     strokeWidth: {
       dataField: 'strokeWidth',
     },
-    lineColor: {
+    lineStyle: {
       dataField: 'lineColor',
-    },
-    linePattern: {
-      dataField: 'linePattern',
     },
     highlighterColor: {
       dataField: 'highlighterColor',
     },
     highlighterWidth: {
       dataField: 'highlighterWidth',
-    },
-    fillColor: {
-      dataField: 'fillColor',
-    },
-    pointColor: {
-      dataField: 'pointColor',
     },
   };
 
@@ -61,11 +52,8 @@ describe('StylesOverviewGridConfig', () => {
       'pointSize',
       'strokeWidth',
       'lineColor',
-      'linePattern',
       'highlighterColor',
       'highlighterWidth',
-      'fillColor',
-      'pointColor',
     ];
     const config = TestBed.inject(StylesOverviewGridConfig);
 
