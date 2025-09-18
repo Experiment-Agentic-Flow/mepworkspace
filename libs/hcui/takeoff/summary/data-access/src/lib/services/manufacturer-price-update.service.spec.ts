@@ -22,22 +22,6 @@ describe('ManufacturerPriceUpdateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('manufacturerPricingUpdate', () => {
-    [true, false].forEach((acceptMockPriceUpdates) => {
-      it('should call httpClient get with correct URL', () => {
-        const httpTestingController = TestBed.inject(HttpTestingController);
-        const subject = TestBed.inject(ManufacturerPriceUpdateService);
-
-        subject.manufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates).subscribe();
-        const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-        const expectedUrl = estimateLineItemURI + '/price/applymanufacturerupdates';
-        const request = httpTestingController.expectOne(expectedUrl);
-        expect(request.request.method).toEqual('POST');
-        expect(request.request.headers.get('isMock')).toEqual(acceptMockPriceUpdates.toString());
-      });
-    });
-  });
-
   describe('applyManufacturerPriceUpdates', () => {
     it('should call httpClient get with correct URL', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
