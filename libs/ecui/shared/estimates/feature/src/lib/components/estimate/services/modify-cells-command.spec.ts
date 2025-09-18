@@ -79,6 +79,7 @@ describe('ModifyCellsCommand', () => {
       cells = [cell1, cell2];
     });    
 
+
     describe("query and execute", () => {
       it ("should disallow rows", () => {
         let state: CommandState = new CommandState();

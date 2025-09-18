@@ -4,9 +4,8 @@ import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
@@ -79,12 +78,11 @@ import { featureScopeFactory } from './transloco.scope';
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
     SharedEstimatingSymbolPointsFeatureModule,
-    SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     SharedEstimatingGraphicalTakeoffDataAccessModule,
     SharedLegacyUiModule,
     SharedLayersFeatureModule,
-    SharedStylesFeatureModule,
+    StyleSelectorComponent,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
