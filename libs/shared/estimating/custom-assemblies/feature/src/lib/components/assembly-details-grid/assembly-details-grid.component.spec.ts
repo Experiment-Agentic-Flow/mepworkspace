@@ -70,6 +70,7 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
     assembliesFacade.searchForItemsFailed$ = of(false);
+    assembliesFacade.selectedDesignationInUse$ = of(false);
     mepGridHelperService = MockService(MEPGridHelperService, {
       replaceNoDataElement() {},
     });
@@ -318,6 +319,13 @@ describe('AssemblyDetailsGridComponent', () => {
         expect(component.selectedAssemblyType).toBe(testCase.calculationBaseType);
       });
     });
+
+    it('should set isDesignationInUse from the selectedDesignationInUse$', () => {
+        assembliesFacade.selectedDesignationInUse$ = of(true);
+        initComponent();
+
+        expect(component.isDesignationInUse).toBe(true);
+      });
   });
 
   describe('setupGridOptions', () => {
@@ -338,12 +346,13 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(component.gridOptions.onRowValidating).toBeDefined();
     });
 
-    it('should register baseValidationCallback if assemblyCategory is Designation', () => {
+    it('should register baseValidationCallback if assemblyCategory is Designation and designation is in Use', () => {
       const gridConfig = TestBed.inject(AssemblyDetailsGridConfig);
       const registerBaseValidationCallbackSpy = jest.spyOn(gridConfig.columnDefinitions, 'registerBaseValidationCallback');
 
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = true;
 
       component.setupGridOptions();
 

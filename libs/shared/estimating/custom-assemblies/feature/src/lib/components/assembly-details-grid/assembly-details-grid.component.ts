@@ -64,6 +64,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   selectedAssemblyType: CalculationBaseType;
+  isDesignationInUse: boolean;
 
   itemArrayStore: ArrayStore;
 
@@ -141,7 +142,11 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       });
 
     this.assembliesFacade.selectedAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((assembly) => {
-      this.selectedAssemblyType = this.assemblyTypeToCalculationBaseType(assembly.assemblyType);
+      this.selectedAssemblyType = this.assemblyTypeToCalculationBaseType(assembly?.assemblyType);
+    });
+
+    this.assembliesFacade.selectedDesignationInUse$.pipe(takeUntil(this.unsubscribe$)).subscribe((inUse) => {
+      this.isDesignationInUse = inUse;
     });
   }
 
@@ -184,7 +189,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridConfig.columnDefinitions.registerBaseValuesCallback(this.onLookupBaseValues.bind(this));
     this.gridOptions.toolbarOptions.showColumnPicker = true;
 
-    if (this.assemblyCategory === AssemblyCategory.Designation) {
+    if (this.assemblyCategory === AssemblyCategory.Designation && this.isDesignationInUse) {
       this.gridConfig.columnDefinitions.registerBaseValidationCallback(this.validateBaseCallback.bind(this));
     }
   }
