@@ -1,13 +1,14 @@
-
 import { Injectable } from '@angular/core';
-import { EstimateGridColumnDefinition, ProjectNameCellTemplateComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  EstimateGridColumnDefinition,
+  ProjectNameCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/estimates/feature';
 import {
   MEPColumnOptions,
   MEPGridOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-
 
 @Injectable({
   providedIn: 'root',
@@ -28,12 +29,11 @@ export class AllEstimateGridConfig {
     columnName.allowSorting = true;
 
     const columnProjectName = this.columnDefinitions.projectName;
-    columnProjectName.customCellTemplate = {
+    (columnProjectName.customCellTemplate = {
       templateName: 'projectNameCellTemplate',
       component: ProjectNameCellTemplateComponent,
-    },
-
-    this.allowReorderingAndResizing(columnProjectName);
+    }),
+      this.allowReorderingAndResizing(columnProjectName);
     columnProjectName.allowSorting = true;
 
     const columnStatus = this.columnDefinitions.status;
@@ -48,7 +48,7 @@ export class AllEstimateGridConfig {
     this.allowReorderingAndResizing(columnCreatedDate);
     columnCreatedDate.allowSorting = true;
     columnCreatedDate.sortOrder = 'desc';
-    
+
     const columnLastOpenedDate = this.columnDefinitions.lastOpenedDate;
     this.allowReorderingAndResizing(columnLastOpenedDate);
     columnLastOpenedDate.allowSorting = true;
@@ -56,7 +56,15 @@ export class AllEstimateGridConfig {
     const columnSubmitByDate = this.columnDefinitions.submitByDate;
     this.allowReorderingAndResizing(columnSubmitByDate);
     columnSubmitByDate.allowSorting = true;
-    return [columnName, columnProjectName, columnStatus, columnCreatedBy, columnCreatedDate, columnSubmitByDate, columnLastOpenedDate];
+    return [
+      columnName,
+      columnProjectName,
+      columnStatus,
+      columnCreatedBy,
+      columnCreatedDate,
+      columnSubmitByDate,
+      columnLastOpenedDate,
+    ];
   }
 
   private allowReorderingAndResizing(column: MEPColumnOptions) {

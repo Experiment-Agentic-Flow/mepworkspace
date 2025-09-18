@@ -3,16 +3,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { combineLatest, timer } from 'rxjs';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { TranslocoService } from '@jsverse/transloco';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
@@ -75,7 +75,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
-    private projectsApi: ProjectsApi,
+    private projectsApi: ProjectsApi
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.sorting.mode = 'single';

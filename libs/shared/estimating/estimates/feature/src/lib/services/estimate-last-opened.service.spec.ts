@@ -1,14 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimateLastOpenedService } from './estimate-last-opened.service';
-import {
-  EstimateInfo,
-  EstimateLastOpened,
-  UserEstimateLastOpenedMap,
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateInfo, UserEstimateLastOpenedMap } from '@hcworkspace/shared/estimating/estimates/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { MockService } from 'ng-mocks';
+import { EstimateLastOpenedService } from './estimate-last-opened.service';
 
 describe('EstimateLastOpenedService', () => {
   let service: EstimateLastOpenedService;

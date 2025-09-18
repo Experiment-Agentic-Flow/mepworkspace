@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimateInfo, EstimateLastOpened, UserEstimateLastOpenedMap } from '@hcworkspace/shared/estimating/estimates/model';
+import { UserEstimateLastOpenedMap } from '@hcworkspace/shared/estimating/estimates/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 /**
  * Service to manage the storage of the last time an estimate was opened by a user
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateLastOpenedService {
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -22,7 +22,8 @@ export class EstimateLastOpenedService {
    */
   public updateEstimateLastOpened(estimateId: string): void {
     const userId = this.authenticateApi.userId();
-    const lastOpenedMap: UserEstimateLastOpenedMap = this.localStorageService.get<UserEstimateLastOpenedMap>(this.ESTIMATES_LAST_OPENED_STORAGE_KEY) || {};
+    const lastOpenedMap: UserEstimateLastOpenedMap =
+      this.localStorageService.get<UserEstimateLastOpenedMap>(this.ESTIMATES_LAST_OPENED_STORAGE_KEY) || {};
 
     // Initialize user array if it doesn't exist
     if (!lastOpenedMap[userId]) {
@@ -30,7 +31,7 @@ export class EstimateLastOpenedService {
     }
 
     // Find if estimate already exists in the array
-    const existingIndex = lastOpenedMap[userId].findIndex(item => item.estimateId === estimateId);
+    const existingIndex = lastOpenedMap[userId].findIndex((item) => item.estimateId === estimateId);
 
     if (existingIndex >= 0) {
       // Update existing record
@@ -39,7 +40,7 @@ export class EstimateLastOpenedService {
       // Add new record
       lastOpenedMap[userId].push({
         estimateId,
-        lastOpenedTimestamp: new Date()
+        lastOpenedTimestamp: new Date(),
       });
     }
 
@@ -52,10 +53,9 @@ export class EstimateLastOpenedService {
    * @returns A map of user IDs to their last opened estimates
    */
   public getEstimatesLastOpened(): UserEstimateLastOpenedMap {
-    const userId = this.authenticateApi.userId();
     return this.localStorageService.get<UserEstimateLastOpenedMap>(this.ESTIMATES_LAST_OPENED_STORAGE_KEY) || {};
   }
-  
+
   /**
    * Enriches an array of estimates with their last opened dates for the current user
    * @param estimates Array of estimates to enrich with last opened dates
@@ -65,13 +65,13 @@ export class EstimateLastOpenedService {
     const estimateLastOpenedMap = this.getEstimatesLastOpened();
     const userId = this.authenticateApi.userId();
     const userLastOpenedEstimates = estimateLastOpenedMap[userId] || [];
-    
+
     // Add last opened date to each estimate
-    return estimates.map(estimate => {
-      const lastOpenedInfo = userLastOpenedEstimates.find(item => item.estimateId === estimate.id);
+    return estimates.map((estimate) => {
+      const lastOpenedInfo = userLastOpenedEstimates.find((item) => item.estimateId === estimate.id);
       return {
         ...estimate,
-        lastOpenedDate: lastOpenedInfo ? lastOpenedInfo.lastOpenedTimestamp : null
+        lastOpenedDate: lastOpenedInfo ? lastOpenedInfo.lastOpenedTimestamp : null,
       };
     });
   }

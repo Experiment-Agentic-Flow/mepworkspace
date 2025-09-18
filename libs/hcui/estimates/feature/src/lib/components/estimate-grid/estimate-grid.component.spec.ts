@@ -2,25 +2,25 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent, EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
+import { CopyEstimateComponent } from '../copy-estimate/copy-estimate.component';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { HcuiEstimateGridComponent } from './estimate-grid.component';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { CopyEstimateComponent } from '../copy-estimate/copy-estimate.component';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('HcuiEstimateGridComponent', () => {
   let component: HcuiEstimateGridComponent;
@@ -76,9 +76,9 @@ describe('HcuiEstimateGridComponent', () => {
           visible: false,
           items: [],
         },
-        sorting:{
+        sorting: {
           mode: '',
-        }
+        },
       },
     };
 
@@ -127,7 +127,7 @@ describe('HcuiEstimateGridComponent', () => {
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: ProjectsApi, useFactory: () => projectsApiStub},
+        { provide: ProjectsApi, useFactory: () => projectsApiStub },
         { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
         {
           provide: MepDialogService,
@@ -293,7 +293,9 @@ describe('HcuiEstimateGridComponent', () => {
 
       expect(estimateLastOpenedService.enrichEstimatesWithLastOpenedDates).toHaveBeenCalled();
       // It should be called with the filtered estimates (just one estimate)
-      expect((estimateLastOpenedService.enrichEstimatesWithLastOpenedDates as jest.Mock).mock.calls[0][0].length).toEqual(1);
+      expect(
+        (estimateLastOpenedService.enrichEstimatesWithLastOpenedDates as jest.Mock).mock.calls[0][0].length
+      ).toEqual(1);
     });
 
     it('should not filter allEstimatesInfo based on the selected project if the bool notifying that allEstimatesInfo have been loaded is not true', () => {
@@ -621,7 +623,6 @@ describe('HcuiEstimateGridComponent', () => {
       expect(component.isCopyEstimatePopUpVisible).toEqual(false);
       expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(estimate.id);
       expect(estimatesFacade.validateMCAAToken).toHaveBeenCalled();
-
     });
   });
 
@@ -694,7 +695,6 @@ describe('HcuiEstimateGridComponent', () => {
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalled();
     });
   });
-
 
   it('should set isCopyEstimatePopUpVisible on true when estimatesFacade.isValidMCAATokenForSelectedEstimate is triggered', () => {
     initComponent();
