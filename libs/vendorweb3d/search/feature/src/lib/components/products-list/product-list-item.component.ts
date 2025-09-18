@@ -1,4 +1,14 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, ElementRef, ViewChild, HostListener, } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  SimpleChanges,
+  OnChanges,
+  ElementRef,
+  ViewChild,
+  HostListener,
+} from '@angular/core';
 import { CheckTruncationDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
@@ -31,8 +41,7 @@ export class ProductListItemComponent implements OnChanges {
   constructor(private elementRef: ElementRef) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    const isMaxSelectionReached = changes['isMaxSelectionReached'];
-    this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
+    this.isDisabled = this.selected === false && changes['isMaxSelectionReached']?.currentValue;
 
     if (changes['toggleTreeView'].currentValue !== changes['toggleTreeView'].previousValue) {
       this.checkTruncationDirective?.checkTruncation();
