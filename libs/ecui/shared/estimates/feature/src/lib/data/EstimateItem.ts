@@ -163,10 +163,12 @@ export class CostTypeAndFieldName {
 export class CostItemAndCostType {
   costItem: CostItem | undefined;
   costType: CostType | undefined;
+  fieldName: string;
 
-  constructor(costType: CostType | undefined, costItem: CostItem | undefined) {
+  constructor(costType: CostType | undefined, costItem: CostItem | undefined, fieldName: string) {
     this.costItem = costItem;
     this.costType = costType;
+    this.fieldName = fieldName;    
   }
 }
 
@@ -622,15 +624,18 @@ export class EstimateItem extends EstimateItemBase {
     const dtoPassesByNumberKey = FieldPath.nameof<EstimateItemBase>('passesByNumber');
 
     defaultEstimateItemKeys.forEach((key) => {
-      if (dto[key] != undefined) this[key] = dto[key];
-      else if (!sparse) {
+      if (dto[key] != undefined) {
+        this[key] = dto[key];
+      } else if (!sparse) {
         if (!(key == EstimateItem.nameof('lastModifiedOn') || key == EstimateItem.nameof('createdOn')))
           this[key] = defaultEstimateItem[key];
       }
     });
 
     // fix potential case error that needs to be fixed in the CostLibrary someday, "takeoff" as a prefix should always lowercase
-    if (dto[takeoffUnitKeyWrong] !== undefined) this.takeoffUnit = dto[takeoffUnitKeyWrong];
+    if (dto[takeoffUnitKeyWrong] !== undefined) {
+      this.takeoffUnit = dto[takeoffUnitKeyWrong];
+    }
 
     this.passesByNumber = {};
     Object.assign(this.passesByNumber, dto[dtoPassesByNumberKey]);
@@ -644,8 +649,11 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     const workBreakDownIds = dto[dtoWorkBreakDownIdKey];
-    if (workBreakDownIds) this.workBreakDownIds = workBreakDownIds;
-    else this.workBreakDownIds = {};
+    if (workBreakDownIds) {
+      this.workBreakDownIds = workBreakDownIds;
+    } else {
+      this.workBreakDownIds = {};
+    }
 
     this.afterIdsLoaded();
   }
@@ -847,7 +855,7 @@ export class EstimateItem extends EstimateItemBase {
 
   static composeCostItemFieldName(
     costItemOrType: CostItem | CostType | { code: string; costCategory: string | CostCategory },
-    fieldName: string,
+    fieldName: keyof(CostItem),
     costCenter?: { id: string; name: string }
   ): string {
     let costType: CostType | { code: string; costCategory: string | CostCategory };
@@ -1109,7 +1117,7 @@ export class EstimateItem extends EstimateItemBase {
     //if (costType != undefined)
     costItem = this.costItemsByCode[costTypeCode] as CostItem;
 
-    return new CostItemAndCostType(costType, costItem);
+    return new CostItemAndCostType(costType, costItem, parts.length < 3 ? '' : parts[2]);
   }
 
   public getWbsItemAndTypeFromFieldName(fieldName: string): WbsItemAndWbsType | undefined {
@@ -2344,7 +2352,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         });
       } else {
         // if the takeoff units are the same, we can totalize the takeoff quantities.  
-        if (estimateItem.takeoffUnit === groupItem.takeoffUnit) {
+        if ((estimateItem.takeoffUnit ?? '') === (groupItem.takeoffUnit ?? '')) {
           totalizeTakeoffQtys = true;
         }
       }
@@ -2365,7 +2373,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
           });
         } else if (estimateItem.takeoffUnit && estimateItem.keyQuantityType) {
           const sameKeyQuantityType = wbsItem.keyQuantityType === estimateItem.keyQuantityType;
-          let sameUnit = wbsItem.unit === estimateItem.takeoffUnit;
+          let sameUnit = (wbsItem.unit ?? '') === (estimateItem.takeoffUnit ?? '');
           if (sameKeyQuantityType && !sameUnit) {
             const wbsItemUnit = estimate.units.getByKey(wbsItem.unit);
             const estimateItemUnit = estimate.units.getByKey(estimateItem.takeoffUnit);
@@ -2422,22 +2430,47 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
   public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
     let allowed = false;
 
-    let wbsItem = this.getSortWbsItem();
-    if (wbsItem) {
-      if (fieldName === EstimateItem.nameof('keyQuantityType')) 
-        allowed = true;
-      else if (fieldName === EstimateItem.nameof('takeoffUnit')) 
-        allowed = true;
-      else if (
-        fieldName === EstimateItem.nameof('takeoffQuantity') ||
-        fieldName === EstimateItem.nameof('takeoffQuantityAdjusted')
-      )
-        allowed = !this.keyQuantityType;
-    }
+    if (this.groupType === ViewRecGroupType.CombinedTotal) {
+      switch (fieldName) {
+        case EstimateItem.nameof('takeoffUnit'):
+        case EstimateItem.nameof('description'):
+        case EstimateItem.nameof('partNumber'):
+        case EstimateItem.nameof('priceCode'):
+        case EstimateItem.nameof('code'): {
+          allowed = true;
+          break;
+        }
 
-    // basic rule - cannot edit grandtotal since they aredisplayed as wijmo grid footers
-    if (allowed) 
-      allowed = this.groupType !== ViewRecGroupType.GrandTotal;
+        default: {
+          if (EstimateItem.isCostItemFieldName(fieldName)) {
+            const cifn = this.getCostItemAndFieldName(fieldName);
+            if (cifn) {
+              const costItem = cifn.costItem;
+              if (costItem) {
+                allowed = costItem.fieldChangeAllowed(cifn.fieldName, changeMethod);
+              }
+            }                    
+          }
+        }
+      }
+    } else {
+      let wbsItem = this.getSortWbsItem();
+      if (wbsItem) {
+        if (fieldName === EstimateItem.nameof('keyQuantityType')) 
+          allowed = true;
+        else if (fieldName === EstimateItem.nameof('takeoffUnit')) 
+          allowed = true;
+        else if (
+          fieldName === EstimateItem.nameof('takeoffQuantity') ||
+          fieldName === EstimateItem.nameof('takeoffQuantityAdjusted')
+        )
+          allowed = !this.keyQuantityType;
+      }
+
+      // basic rule - cannot edit grandtotal since they aredisplayed as wijmo grid footers
+      if (allowed) 
+        allowed = this.groupType !== ViewRecGroupType.GrandTotal;
+    }
 
     return allowed;
   }
@@ -2579,12 +2612,22 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     this._keyQuantityType = value;
   }
 
-  totalsComplete(viewRow?: ViewRow): void {
-    EstimateItemGroupRow.totalsComplete(this, viewRow);
+  copyIdenticalFieldsFromChildItems(fieldNames: string[]) {
+    fieldNames.forEach((fieldName) => {
+      const matchValue = this.childItems[0].getFieldValue(fieldName);
+      if (this.childItems.every((child) => child.getFieldValue(fieldName) === matchValue)) {
+        this.setFieldValue(fieldName, matchValue);
+      }
+    });
   }
 
-  static totalsComplete(estimateItemGroupRow: EstimateItemGroupRow, viewRow?: ViewRow): void {
+  totalsComplete(viewRow?: ViewRow, rowData?: object): void {
+    EstimateItemGroupRow.totalsComplete(this, viewRow, rowData);
+  }
+
+  static totalsComplete(estimateItemGroupRow: EstimateItemGroupRow, viewRow: ViewRow, rowData?: object): void {
     if (estimateItemGroupRow.isCombinedTotalItem) {
+        const combineLikeItemsInfo = rowData as CombineLikeItemsInfo;
         const costItems = estimateItemGroupRow.getCostItemsAsArray();
         costItems.forEach((costItem) => {
           if (costItem.isCostItemEmpty) {
@@ -2597,6 +2640,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         estimateItemGroupRow.recalcGrandTotalAndUnitCost(true);  
         if (viewRow?.combinedLikeItems) {
           estimateItemGroupRow.childItems = viewRow.combinedLikeItems.map((row) => row.dataItem);
+          estimateItemGroupRow.copyIdenticalFieldsFromChildItems(combineLikeItemsInfo.copyIfIdenticalFieldNames);
         }
     } else {
       estimateItemGroupRow.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), undefined, undefined);

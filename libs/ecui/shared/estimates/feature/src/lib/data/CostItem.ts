@@ -1,6 +1,6 @@
 import { EstimatingEntity } from './TwineRec';
 import { Estimate, LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn, LabEqRateTableMember } from './Estimate';
-import { EstimateItem } from './EstimateItem';
+import { EstimateItem, EstimateItemGroupRow } from './EstimateItem';
 import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
 import { CostCenter } from './CostCenter';
@@ -574,7 +574,6 @@ export class CostItem extends CostItemBase {
         costItem.grossUnitCost = toNaN ? NaN : costItem.unitCostAdjusted;
     }
 
-    
     public recalcGroupRowOnFieldNameChange(estimateItem: EstimateItem, fieldName: string, changeMethod: ChangeMethod): TrackableChangeUpdate {
         // TODO when we support this kind of thing
         // this is the case where a user types directly into a heading row (or changes a droplist or combobox).
@@ -606,25 +605,90 @@ export class CostItem extends CostItemBase {
 
                 break;
             }
-            case CostItem.nameof("conversionUnit"):
+
+            case CostItem.nameof("conversionUnit"): 
             {
-                if ( ! this.costType.hasHours || ! this.conversion)
+                if ( ! this.costType.hasHours || ! this.conversion) {
                     return false; //not allowed
+                }
+
+                if (this.estimateItem.isCombinedTotalItem) {
+                    return false;
+                }
 
                 break;
             }            
-            /* TODO: Uncomment if needed
+
+            case CostItem.nameof("conversion"):
+            case CostItem.nameof("conversionAdjusted"):
+            case CostItem.nameof("conversionByUnit"): {
+                if ( ! this.costType.hasHours || ! this.conversion) {
+                    return false; //not allowed
+                }
+
+                break;
+            }            
+
+            case CostItem.nameof("rate"): {
+                if (this.estimateItem.isCombinedTotalItem) {
+                    const costTypeCode = this.costType?.code ?? "";
+                    const firstRate = this.estimateItem.childItems[0].costItemsByCode[costTypeCode]?.rate ?? 0;
+                    const allChildrenSame = this.estimateItem.childItems.every((child, index) => {
+                        if (index === 0)
+                            return true;
+                        
+                        const childRate = child.costItemsByCode[costTypeCode]?.rate ?? 0;
+                        return childRate === firstRate;
+                    });
+
+                    if (!allChildrenSame) {
+                        return false;
+                    }
+                }
+                break;
+            }  
+
+            case CostItem.nameof("rateAdjusted"): {
+                if (this.estimateItem.isCombinedTotalItem) {
+                    const costTypeCode = this.costType?.code ?? "";
+                    const firstCostItem = this.estimateItem?.childItems[0]?.costItemsByCode[costTypeCode];
+                    const firstRate = firstCostItem?.rateAdjusted ?? 0;
+                    const firstCostAdjustment = firstCostItem?.costAdjustment ?? 0;
+                    const firstCostAdjustmentMethod = firstCostItem?.costAdjustmentMethod ?? 0;
+                    const allChildrenSame = this.estimateItem.childItems.every((child, index) => {
+                        if (index === 0)
+                            return true;
+                        
+                        const childCostItem = child.costItemsByCode[costTypeCode];
+
+                        const childRate = childCostItem?.rateAdjusted ?? 0;
+                        const childCostAdjustment = childCostItem?.costAdjustment ?? 0;
+                        const childCostAdjustmentMethod = childCostItem?.costAdjustmentMethod ?? 0;
+                        return childRate === firstRate && childCostAdjustment === firstCostAdjustment && childCostAdjustmentMethod === firstCostAdjustmentMethod;
+                    });
+
+                    if (!allChildrenSame) {
+                        return false;
+                    }
+                }
+                break;
+            }  
+
             case CostItem.nameof("quantityAdjusted"):
             case CostItem.nameof("quantity"):
             case CostItem.nameof("total"):
             case CostItem.nameof("totalAdjusted"):
             {
+                if (this.estimateItem.isCombinedTotalItem) {
+                    return false;
+                }
+
                 // TODO: we will allow this and set takeoffQuantityAdjusted to 1 where appropriate
                 //if (this.estimateItem && this.estimateItem.takeoffQuantityAdjusted == 0)
                 //    return false;
 
                 break;
-            }*/
+            }
         }
 
         return true;

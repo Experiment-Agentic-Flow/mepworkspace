@@ -286,7 +286,9 @@ export class EstimateDataSource {
                               costType.costItems.add(costItem);
                             else
                               costType.initializeCostItem(costItem);
-                              
+
+                            costItem.estimateItem = item;
+
                             const isGroupRow = item instanceof EstimateItemGroupRow  || item instanceof EstimateItemParentHeader;
                             costItem.repairInconsistentCalculations(isGroupRow, item.takeoffQuantityAdjusted);
                         }

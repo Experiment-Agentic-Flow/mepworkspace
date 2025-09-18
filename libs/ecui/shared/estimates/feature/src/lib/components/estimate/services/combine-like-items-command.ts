@@ -67,16 +67,48 @@ export class CombineLikeItemsCommand  {
           new FieldInfo(EstimateItem.nameof("takeoffUnit"), "Unit", DataType.String),
         ];
   
+        const copyIfIdenticalFieldNames: string[] = [
+          EstimateItem.nameof("keyQuantityType"),
+          EstimateItem.nameof("code"),
+          EstimateItem.nameof("partNumber"),
+          EstimateItem.nameof("priceCode"),
+          EstimateItem.nameof("imageName"),
+          EstimateItem.nameof("formulaId"),
+        ];
+
         const vrm = this.viewState.viewRecManager as EstimateViewRecManager;    
         const estimate = vrm.viewRecParent as Estimate;
-        const costTypeMaterial = estimate?.costTypes.find((ct) => ct.costCategory === CostCategory.Material);
-  
-        if (costTypeMaterial) {
-          const fieldInfo = new FieldInfo(EstimateItem.composeCostItemFieldName(costTypeMaterial, CostItem.nameof("unit")), "unit", DataType.String);
-          combineLikeItemFieldInfos.push(fieldInfo);
+        if (estimate) {
+          const laborCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Labor);
+          const equipmentCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Equipment);
+          const materialCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Material);
+    
+          // add crew to the copy-same fields
+          if (laborCostTypes?.length) {
+            laborCostTypes.forEach((laborCostType) => {
+              const fieldName = EstimateItem.composeCostItemFieldName(laborCostType, CostItem.nameof("code")); // crew
+              copyIfIdenticalFieldNames.push(fieldName);
+            });
+          }
+
+          // add fleet to the copy-same fields
+          if (equipmentCostTypes?.length) {
+            equipmentCostTypes.forEach((equipmentCostType) => {
+              const fieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, CostItem.nameof("code")); // fleet
+              copyIfIdenticalFieldNames.push(fieldName);
+            });
+          }
+
+          // add material unit to the criteria fields
+          if (materialCostTypes?.length) {
+            materialCostTypes.forEach((materialCostType) => {
+              const fieldInfo = new FieldInfo(EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof("unit")), "unit", DataType.String);
+              combineLikeItemFieldInfos.push(fieldInfo);
+            });
+          }
         }
-  
-        this.viewState.combineLikeItemsInfo = new CombineLikeItemsInfo(combineLikeItemFieldInfos, combinedTotalPrefixTemplate, EstimateItem.nameof("description"));
+
+        this.viewState.combineLikeItemsInfo = new CombineLikeItemsInfo(combineLikeItemFieldInfos, copyIfIdenticalFieldNames, combinedTotalPrefixTemplate, EstimateItem.nameof("description"));
       }
 
       this.viewState.combinedLikeItemsInfoChanged();

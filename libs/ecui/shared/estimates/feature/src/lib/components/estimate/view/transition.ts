@@ -80,7 +80,7 @@ export class Transition {
         this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.takeoffCalculatorService, this.undoRedoStack);
         this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
         this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
-        this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row);
+        this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow, rowData: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row, rowData);
         this.estimateViewRecManager.viewGroupRecAddSubtractZero = (toRec: object, fromRec: object, mode: AddSubtractZero) => this.addSubtractZeroTotals(toRec as EstimatingEntity, fromRec as EstimatingEntity, mode);
         this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
         this.setupProdUnit();
@@ -460,7 +460,7 @@ export class Transition {
             this.estimateViewRecManager.viewRecTypeId = EstimateItem.typeId;
             this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
             this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
-            this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row);
+            this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow, rowData: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row, rowData);
             this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
 
             this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
