@@ -189,7 +189,6 @@ const estimateTakeoffActions = union({
   createLineItemSuccess,
   createAssembly,
   createAssemblySuccess,
-  deleteLineItem,
   deleteLineItemSuccess,
   deleteLineItemsByAnnotations,
   deleteLineItemsByAnnotationsSuccess,
