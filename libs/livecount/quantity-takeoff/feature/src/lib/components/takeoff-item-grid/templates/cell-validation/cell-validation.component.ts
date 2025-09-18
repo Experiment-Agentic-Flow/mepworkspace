@@ -14,7 +14,6 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-ta
 export class CellValidationComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  
   constructor(private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) {
     super();
   }
