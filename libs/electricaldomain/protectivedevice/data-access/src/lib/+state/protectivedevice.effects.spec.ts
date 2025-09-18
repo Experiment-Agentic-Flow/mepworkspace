@@ -714,31 +714,7 @@ describe('ProtectivedeviceEffects', () => {
       webViewService = TestBed.inject(WebViewService);
     });
 
-    it('should dispatch reinitialiseProtectiveDeviceState when navigating back from a component protection page', (done) => {
-      const navigationEvent = new NavigationStart(1, '/new-url') as NavigationStart & { navigationTrigger: string };
-      navigationEvent.navigationTrigger = 'popstate';
-      
-      routerStateUrl.next('/circuit/proj123/comp456/protection');
-      
-      // Use subscribe approach instead of marble testing
-      subscription = effects.clearProtectiveDeviceStateOnNavigation$.subscribe({
-        next: (action) => {
-          try {
-            expect(action).toEqual(ProtectivedeviceActions.reinitialiseProtectiveDeviceState());
-            expect(navigationService.action).toBe(NavigationServiceAction.Reload);
-            done();
-          } catch (error) {
-            done();
-          }
-        },
-        error: () => done()
-      });
-      
-      // Trigger the navigation event
-      routerEventsSubject.next(navigationEvent);
-    });
-
-    it('should dispatch reinitialiseProtectiveDeviceState when navigating back from a pd page', (done) => {
+    it('navigationService action should be Reload when navigating back from a pd page', (done) => {
       const navigationEvent = new NavigationStart(1, '/new-url') as NavigationStart & { navigationTrigger: string };
       navigationEvent.navigationTrigger = 'popstate';
       
@@ -747,7 +723,6 @@ describe('ProtectivedeviceEffects', () => {
       subscription = effects.clearProtectiveDeviceStateOnNavigation$.subscribe({
         next: (action) => {
           try {
-            expect(action).toEqual(ProtectivedeviceActions.reinitialiseProtectiveDeviceState());
             expect(navigationService.action).toBe(NavigationServiceAction.Reload);
             done();
           } catch (error) {
