@@ -18,7 +18,7 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '../../../constants/constants';
@@ -92,8 +92,8 @@ export class TakeoffItemGridConfig {
       this.modelsList = models || [];
     });
 
-    effect(() => {
-      this.show3DView = this.quantityTakeoffManagerFacade.is3DViewVisible();
+    this.quantityTakeoffManagerFacade.show3DView$.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged()).subscribe((show3DView) => {
+      this.show3DView = show3DView;
     });
   }
   /*
