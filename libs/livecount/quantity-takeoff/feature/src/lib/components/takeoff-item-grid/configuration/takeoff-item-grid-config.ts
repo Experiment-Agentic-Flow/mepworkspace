@@ -25,7 +25,7 @@ import { invisibleUnicodeText } from '../../../constants/constants';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
-import { ActivePropertiesInfo, Model3D } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -47,7 +47,7 @@ export class TakeoffItemGridConfig {
   );
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
-  show3DView: boolean = true;
+  is3DViewerVisible: boolean = true;
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -93,7 +93,7 @@ export class TakeoffItemGridConfig {
     });
 
     this.quantityTakeoffManagerFacade.show3DView$.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged()).subscribe((show3DView) => {
-      this.show3DView = show3DView;
+      this.is3DViewerVisible = show3DView;
     });
   }
   /*
@@ -181,11 +181,11 @@ export class TakeoffItemGridConfig {
     }
   };
 
-  showAnnotationLinkIconForCell = (cell) => {
-    if (this.show3DView == true) return false;
+  shouldDisplayAnnotationLinkIcon = (cell) => {
+    if (this.is3DViewerVisible) return false;
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return true;
     const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
-    return [0, 1].includes(propertyInfo?.propertyType ?? -1);
+    return [PropertyType.LengthMeasure, PropertyType.AreaMeasure].includes(propertyInfo?.propertyType);
   };
 
   getPropertiesColumnConfiguration(columnName: string) {

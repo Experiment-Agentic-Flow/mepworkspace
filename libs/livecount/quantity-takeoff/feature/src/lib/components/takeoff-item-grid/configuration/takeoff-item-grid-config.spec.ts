@@ -141,23 +141,19 @@ describe('TakeoffItemGridConfig', () => {
     jest.clearAllMocks();
   });
 
-  describe('show3DView subscription', () => {
-    it('should update show3DView property when show3DView$ emits a value', () => {
+  describe('show3DView$', () => {
+    it('should update is3DViewerVisible property when show3DView$ emits values', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
-      config.show3DView = false;
 
-      (quantityTakeoffManagerFacadeStub.show3DView$ as Subject<boolean>).next(true);
+      expect(config.is3DViewerVisible).toBe(true); // Default value is true
 
-      expect(config.show3DView).toBe(true);
-    });
-
-    it('should update show3DView property when show3DView$ emits false', () => {
-      const config = TestBed.inject(TakeoffItemGridConfig);
-      config.show3DView = true;
-
+      // Emit false and verify property updates
       (quantityTakeoffManagerFacadeStub.show3DView$ as Subject<boolean>).next(false);
+      expect(config.is3DViewerVisible).toBe(false);
 
-      expect(config.show3DView).toBe(false);
+      // Emit true and verify property updates back
+      (quantityTakeoffManagerFacadeStub.show3DView$ as Subject<boolean>).next(true);
+      expect(config.is3DViewerVisible).toBe(true);
     });
   });
 
@@ -417,7 +413,7 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
-  describe('showAnnotationLinkIconForCell', () => {
+  describe('shouldDisplayAnnotationLinkIcon', () => {
     it('should determine when to show annotation link icon for cells', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       const mockColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
@@ -425,33 +421,33 @@ describe('TakeoffItemGridConfig', () => {
       const findPropertyInfoByColumnNameSpy = jest.spyOn(config as any, 'findPropertyInfoByColumnName');
 
       // Test case 1: When 3D view is visible
-      config.show3DView = true;
+      config.is3DViewerVisible = true;
       const cell1 = { column: { name: 'anyColumn' } };
-      expect(config.showAnnotationLinkIconForCell(cell1)).toBeFalsy();
+      expect(config.shouldDisplayAnnotationLinkIcon(cell1)).toBeFalsy();
 
       // Test case 2: When column is count column
-      config.show3DView = false;
+      config.is3DViewerVisible = false;
       const countCell = { column: { name: mockColumnDefinition.count.name } };
-      expect(config.showAnnotationLinkIconForCell(countCell)).toBeTruthy();
+      expect(config.shouldDisplayAnnotationLinkIcon(countCell)).toBeTruthy();
 
       // Test case 3: When property type is in [0, 1]
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 0 });
       const propertyCell1 = { column: { name: 'Property1,Product' } };
-      expect(config.showAnnotationLinkIconForCell(propertyCell1)).toBeTruthy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell1)).toBeTruthy();
 
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 1 });
       const propertyCell2 = { column: { name: 'Property2,Product' } };
-      expect(config.showAnnotationLinkIconForCell(propertyCell2)).toBeTruthy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell2)).toBeTruthy();
 
       // Test case 4: When property type is not in [0, 1]
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 2 });
       const propertyCell3 = { column: { name: 'Property3,Product' } };
-      expect(config.showAnnotationLinkIconForCell(propertyCell3)).toBeFalsy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell3)).toBeFalsy();
 
       // Test case 5: When property info is undefined
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce(undefined);
       const propertyCell4 = { column: { name: 'UnknownProperty' } };
-      expect(config.showAnnotationLinkIconForCell(propertyCell4)).toBeFalsy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell4)).toBeFalsy();
     });
   });
 
