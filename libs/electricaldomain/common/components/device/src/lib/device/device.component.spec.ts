@@ -11,7 +11,6 @@ describe('DeviceComponent', () => {
   let component: DeviceComponent;
   let fixture: ComponentFixture<DeviceComponent>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
-  let uiConfigReaderService: UiConfigReaderService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -27,7 +26,6 @@ describe('DeviceComponent', () => {
     fixture = TestBed.createComponent(DeviceComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
-    uiConfigReaderService = TestBed.inject(UiConfigReaderService);
 
     fixture.detectChanges();
   });
