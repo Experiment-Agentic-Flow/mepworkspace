@@ -4,6 +4,7 @@ import { Observable, Observer, of } from 'rxjs';
 import { filter, map, raceWith, take, tap } from 'rxjs/operators';
 import { CloseoutQuote } from '../models';
 import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class CustomStoreProviderService {
@@ -17,6 +18,7 @@ export class CustomStoreProviderService {
     const dataSource = new CustomStore({
       key: 'id',
       insert: (newQuote: CloseoutQuote) => {
+        newQuote.id = Guid.create().toString();
         this.closeoutQuotesFacade.quoteCreated(newQuote);
         const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
         const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
