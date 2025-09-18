@@ -568,6 +568,7 @@ describe('EstimateItem', () => {
         // first part costItemsByCode
         found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
         expect(found).toBeTruthy();
+        expect(found.fieldName).toBe("anything");
 
         item.costItemsByCode[costType.code] = new CostItem("", "");
         found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
@@ -975,7 +976,7 @@ describe(EstimateItemGroupRow.name, () => {
         template.costItemsByCode["Labor"] = costItem;
 
         let fieldInfos = [new FieldInfo("description", "Description", DataType.String)]
-        let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "[2x]", "description");
+        let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "[2x]", "description");
         let result = EstimateItemGroupRow.factory(
             false,
             estimate,
@@ -1081,8 +1082,18 @@ describe('CombinedTotalItem', () => {
 
     it('should totalsComplete', () => {
         const viewRowCombineLikeItem = new ViewRow();
-        const viewRowChild1 = new ViewRow(new EstimateItem(estimate, 'child1'));
-        const viewRowChild2 = new ViewRow(new EstimateItem(estimate, 'child2'));
+        const child1 = new EstimateItem(estimate, 'child1');
+        const child2 = new EstimateItem(estimate, 'child2');
+
+        child1.partNumber = '123';
+        child2.partNumber = '123';
+        child1.code = 'code';
+        child2.code = 'code_diff';
+
+        const viewRowChild1 = new ViewRow(child1);
+        const viewRowChild2 = new ViewRow(child2);
+        const fieldInfos = [new FieldInfo("description", "Description", DataType.String)] 
+        const combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, ["partNumber", "code"], "[2x]", "description");
         
         viewRowCombineLikeItem.combinedLikeItems = [viewRowChild1, viewRowChild2];
         expect(record.getCostItemsAsArray().length).toBe(2);
@@ -1091,11 +1102,13 @@ describe('CombinedTotalItem', () => {
         ci.total = 1000;
         ci.totalAdjusted = 1000;
 
-        record.totalsComplete(viewRowCombineLikeItem);
+        record.totalsComplete(viewRowCombineLikeItem, combineLikeItemsInfo);
         expect(record.getCostItemsAsArray().length).toBe(1);
         expect(ci.unitCost).toBe(ci.total / record.takeoffQuantityAdjusted);
         expect(ci.unitCostAdjusted).toBe(ci.totalAdjusted / record.takeoffQuantityAdjusted);
         expect(record.totalUnitCost).toBe(ci.total / record.takeoffQuantityAdjusted);
+        expect(record.partNumber).toBe("123");
+        expect(record.code).toBeFalsy();
         expect(record.childItems.length).toBe(2);
         expect(record.childItems[0].id).toBe(viewRowChild1.dataItem.id);
         expect(record.childItems[1].id).toBe(viewRowChild2.dataItem.id);
