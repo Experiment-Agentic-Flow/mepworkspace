@@ -43,7 +43,7 @@ const reducer = createReducer(
   })),
   on(ProtectivedeviceActions.getFilteredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(ProtectivedeviceActions.getCombinationOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getCombinationOptions, () => initialProtectivedeviceState),
   on(ProtectivedeviceActions.getCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
@@ -118,8 +118,6 @@ const reducer = createReducer(
     getBulkCombinationOptionsResponse: getBulkCombinationOptionsResponse
   })),
   on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
-
-  on(ProtectivedeviceActions.reinitialiseProtectiveDeviceState, () => initialProtectivedeviceState)  
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {

@@ -41,5 +41,3 @@ export const getCombinationOptionsForConductorFailure = createAction('[Protectiv
 export const getBulkCombinationOptions = createAction('[Protective Device Get Bulk Combination Options]', props<{ projectId: string, ownerId: string }>());
 export const getBulkCombinationOptionsSuccess = createAction('[Protective Device Get Bulk Combination Options] Success', props<{ getBulkCombinationOptionsResponse: DeviceCombinationEntityByLocationId }>());
 export const getBulkCombinationOptionsFailure = createAction('[Protective Device Get Bulk Combination Options] Failure', props<{ error: any }>());
-
-export const reinitialiseProtectiveDeviceState = createAction('[Protective Device] Reinitialise Protective Device State');
