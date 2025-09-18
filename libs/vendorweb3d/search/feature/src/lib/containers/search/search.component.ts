@@ -532,6 +532,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       this.selectionService.removeFromSelectedProductsPerPage(event.product.id, this.pageNumber);
       this.searchFacade.removeSelectedProductsWithFiles([event.product.id]);
     }
+
+    this.previousSelectedIndex[this.pageNumber] = index;
   }
 
   openDownloadList(): void {
