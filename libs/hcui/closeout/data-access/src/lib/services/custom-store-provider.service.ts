@@ -24,7 +24,7 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       update: (key: string, values: Partial<CloseoutQuote>) => {
-        if (key && values.cost) {
+        if (key && values.cost !== undefined) {
           this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
@@ -36,6 +36,11 @@ export class CustomStoreProviderService {
         if (key && values.markup !== undefined) {
           if (values.markup === null) values.markup = 0;
           this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
+        }
+
+        if (key && values.overhead !== undefined) {
+          if (values.overhead === null) values.overhead = 0;
+          this.closeoutQuotesFacade.updateQuoteOverhead(estimateId, key, values.overhead);
         }
 
         if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {

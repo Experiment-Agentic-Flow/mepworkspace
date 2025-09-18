@@ -83,7 +83,7 @@ export class CloseoutQuotesFacade {
   );
 
   quoteMarkupUpdatedSuccess$ = this.actions$.pipe(
-    ofType(CloseoutQuotesActions.updateQuoteMarkupSuccess), // Add other update successes here once added to trigger update on the UI
+    ofType(CloseoutQuotesActions.updateQuoteMarkupSuccess),
     map((action) => {
       return {
         quoteId: action.quoteId,
@@ -93,6 +93,19 @@ export class CloseoutQuotesFacade {
       };
     })
   );
+
+  quoteOverheadUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteOverheadSuccess), // Add other update successes here once added to trigger update on the UI
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        overhead: action.overhead,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
 
   startQuotesSignalR(estimateId: string) {
     this.store.dispatch(CloseoutQuotesActions.createQuotesSignalR({ estimateId }));
@@ -124,6 +137,10 @@ export class CloseoutQuotesFacade {
 
   quoteDeleted(estimateId: string, quoteId: string) {
     this.store.dispatch(CloseoutQuotesActions.quoteDeleted({ estimateId, quoteId }));
+  }
+
+  updateQuoteOverhead(estimateId: string, quoteId: string, overhead: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteOverhead({ estimateId, quoteId, overhead }));
   }
 
   disconnectQuotesSignalR(estimateId: string) {

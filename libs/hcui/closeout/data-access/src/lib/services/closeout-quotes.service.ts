@@ -73,6 +73,18 @@ export class CloseoutQuotesService {
     );
   }
 
+   /**
+   * Updates the markup for a quote.
+   * @param quoteId The id of the quote to update
+   * @param overhead The new overhead value
+   */
+  updateQuoteOverhead(quoteId: string, overhead: number): Observable<CloseoutQuote> {
+    return this.httpClient.patch<CloseoutQuote>(
+      `${this.closeoutBaseUri}/quotes/quote`,
+      { Id: quoteId, Overhead: overhead }
+    );
+  }
+
   deleteQuote(estimateId: string, quoteId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(`${this.closeoutBaseUri}/quotes/${estimateId}/${quoteId}`);
   }
