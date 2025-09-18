@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, Eleme
 import { CheckTruncationDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
-//import { CheckTruncationDirective } from '@hcworkspace/vendorweb3d/shared/feature/directive';
+
 @Component({
   selector: 'mep-product-list-item',
   templateUrl: './product-list-item.component.html',
