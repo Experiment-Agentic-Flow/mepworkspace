@@ -333,9 +333,8 @@ export class ProtectivedeviceEffects {
         // Reset the navigation action to 'Reload' to force a reload of the protective device if
         // the user navigates back to the protection page:
         this.navigationService.action = NavigationServiceAction.Reload;
-
-        return ProtectivedeviceActions.reinitialiseProtectiveDeviceState();
       })
-    )
+    ),
+    { dispatch: false }
   );
 }
