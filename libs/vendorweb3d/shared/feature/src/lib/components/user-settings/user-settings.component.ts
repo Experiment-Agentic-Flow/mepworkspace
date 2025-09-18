@@ -21,7 +21,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   userDetails: AuthorizationClaims;
   hasExtendedAccess: boolean;
   userEmail: string = '';
-  emailTooltip: boolean;
+  emailTooltip: boolean = false;
 
   get userNameInitials(): string {
     if (this.userDetails) {

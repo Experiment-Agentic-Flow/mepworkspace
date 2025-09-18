@@ -22,8 +22,8 @@ export class ProductTileComponent implements OnChanges {
   isChecked = false;
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
-  descriptionTooltip: boolean;
-  productLineTooltip: boolean;
+  descriptionTooltip: boolean = false;
+  productLineTooltip: boolean = false;
 
   constructor(private elementRef: ElementRef) {}
 
