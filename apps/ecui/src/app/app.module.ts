@@ -60,7 +60,6 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   SharedLayersDataAccessModule,
   LayersStateService as layersStateServiceInterface,
@@ -318,7 +317,6 @@ const env = browserWindow['__environment'] || {};
     SharedEstimatesFeatureModule,
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
-    SharedCanvasFrameworkFeatureModule,
     SharedEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),
