@@ -10,9 +10,9 @@ import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } 
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { loader, providerUiConfig } from '../../transloco.scope';
 import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-base';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
+import { provideUiConfig } from '../../../../../../common/data-access/src/lib/common.functions';
+import { UiconfigDirective } from '../../../../../../common/directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
     selector: 'mep-protectivedevice-addonafdd',

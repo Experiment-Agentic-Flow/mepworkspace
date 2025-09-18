@@ -1,4 +1,4 @@
-import { supportedClientCfgs } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { supportedClientCfgs } from '../../../../common/data-access/src/lib/common.constants';  
 import { availableLanguages, ProviderUiConfig } from '../../../../common/data-access/src/lib/common.models';
 
 export const loader = availableLanguages.reduce((acc: any, lang) => {
