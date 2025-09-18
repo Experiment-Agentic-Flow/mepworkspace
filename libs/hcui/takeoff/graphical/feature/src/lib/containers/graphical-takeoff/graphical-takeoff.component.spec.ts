@@ -209,6 +209,9 @@ describe('GraphicalTakeoffComponent', () => {
       get multiPageRunInfo$() {
         return of(null);
       },
+      get isMultiPageRunInProgress() {
+        return signal(false);
+      },
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
@@ -3142,6 +3145,42 @@ describe('GraphicalTakeoffComponent', () => {
 
       Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
       expect(component.maxBottomPanelSize).toBe(MEDIUM_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
+    });
+  });
+
+  describe('handleMultiPageRunToolActivation', () => {
+    it('should collapse the bottom panel when a multi page run is in progress', () => {
+      const multiPageRunSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      (component as any).handleMultiPageRunToolActivation();
+
+      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
+
+      expect((component as any).collapseBottomPanel).toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(false);
+    });
+
+    it('should not collapse the bottom panel when a multi page run is in progress', () => {
+      const multiPageRunSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      (component as any).handleMultiPageRunToolActivation();
+
+      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
+
+      expect((component as any).collapseBottomPanel).not.toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(true);
     });
   });
 });

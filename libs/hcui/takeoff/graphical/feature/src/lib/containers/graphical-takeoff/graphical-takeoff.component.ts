@@ -243,6 +243,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.endRun();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.handleMultiPageRunToolActivation();
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
@@ -501,6 +502,15 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           }
         }
       });
+  }
+
+  private handleMultiPageRunToolActivation() {
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      if (this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
+        this.collapseBottomPanel();
+        this.isBottomPanelVisible.set(false);
+      }
+    });
   }
 
   private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
