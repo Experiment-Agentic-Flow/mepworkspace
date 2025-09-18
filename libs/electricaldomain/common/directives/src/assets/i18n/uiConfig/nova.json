@@ -1,64 +1,74 @@
 {
-    "nav": {},
-    "supply": {
-        "navigation": {
-            "connectionAndVoltage": {
-                "visible": true
-            },
-            "faultConditions": {
-                "visible": true
-            },
-            "protection": {
-                "visible": false
-            }
-        }
-    },
-    "cable": {
-      "navigation": {
-        "details": {
-          "designLength": {
-            "visible": true,
-            "enabled": false
-          },
-          "designAllowance": {
-            "visible": true
-          }
+  "nav": {},
+  "supply": {
+    "navigation": {
+      "connectionAndVoltage": {
+        "visible": true
+      },
+      "faultConditions": {
+        "visible": true
+      },
+      "protection": {
+        "visible": true
+      }
+    }
+  },
+  "cable": {
+    "navigation": {
+      "details": {
+        "designLength": {
+          "visible": true,
+          "enabled": false
         },
-        "connection": {
+        "designAllowance": {
           "visible": true
-        },
-        "grouping": {
-          "visible": true
-        },
-        "protection": {
-          "visible": false
         }
       },
-      "cpc": {
-        "sheathed": {
-          "visible": true
-        },
-        "armour": {
-          "visible": true
-        }
+      "connection": {
+        "visible": true
+      },
+      "grouping": {
+        "visible": true
+      },
+      "protection": {
+        "visible": false
       }
     },
-    "distributionboard": {
-        "navigation": {
-            "protection": {
-                "visible": false
-            }
-        },
-        "circuitList": {
-            "protectiveDevice": {
-                "visible": false
-            }
-        }
-    },
-    "load": {},
-    "device": {
-        "switch": {
-            "visible": false
-        }
+    "cpc": {
+      "sheathed": {
+        "visible": true
+      },
+      "armour": {
+        "visible": true
+      }
     }
+  },
+  "distributionboard": {
+    "navigation": {
+      "protection": {
+        "visible": false
+      }
+    },
+    "circuitList": {
+      "protectiveDevice": {
+        "visible": false
+      }
+    }
+  },
+  "load": {},
+  "ocpd": {
+    "switch": {
+      "visible": false
+    }
+  },
+  "addOnRcd": {
+    "switch": {
+      "visible": false
+    }
+  },
+  "addOnAfdd": {
+    "switch": {
+      "visible": false
+    }
+  }
 }
