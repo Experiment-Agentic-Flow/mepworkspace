@@ -32,40 +32,15 @@ export class NavigationStateService implements StateService {
         const defaultMenu: MenuOptions = {
           menuTop: [
             { 
-              id: 'home',
-              text: 'Home', 
-              link: '/',
-              icon: 'home',
-              items: [],
-              dataProductId: 'home'
-            },
-            { 
               id: 'projects',
               text: 'Projects', 
               link: '/projects',
-              icon: 'projects',
+              icon: 'icon-project.svg',
               items: [],
               dataProductId: 'projects'
             }
           ],
-          menuBottom: [
-            { 
-              id: 'settings',
-              text: 'Settings', 
-              link: '/settings',
-              icon: 'settings',
-              items: [],
-              dataProductId: 'settings'
-            },
-            {
-              id: 'logout',
-              text: 'Logout',
-              link: '#logout', // This will be handled by (click) in the menu component
-              icon: 'logout',
-              items: [],
-              dataProductId: 'logout'
-            }
-          ]
+          menuBottom: [ ]
         };
         return defaultMenu;
       })
