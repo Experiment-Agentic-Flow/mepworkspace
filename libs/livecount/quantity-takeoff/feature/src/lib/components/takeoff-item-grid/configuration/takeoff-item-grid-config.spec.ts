@@ -422,7 +422,6 @@ describe('TakeoffItemGridConfig', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       const mockColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
 
-      // Setup private method mock using spyOn
       const findPropertyInfoByColumnNameSpy = jest.spyOn(config as any, 'findPropertyInfoByColumnName');
 
       // Test case 1: When 3D view is visible

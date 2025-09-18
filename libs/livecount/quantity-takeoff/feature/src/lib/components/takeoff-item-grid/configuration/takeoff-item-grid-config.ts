@@ -1,4 +1,4 @@
-import { effect, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
