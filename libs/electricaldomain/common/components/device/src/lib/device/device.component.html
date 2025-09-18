@@ -6,12 +6,14 @@
 
         <ng-container *transloco="let t">
             <div class="device-contents-container">
-                <div *uiconfig="'device.switch'" class="device-switch-container">
+                @if(showSwitch){
+                <div class="device-switch-container">
                     <modus-switch [id]="CircuitProtectionDeviceType[this.deviceType] + '_onOff'" #onOff
                         label="{{t('common.device.on')}}" [checked]="isCheckedOnOff()" [disabled]="isDisabledOnOff() || !isInputEnabled"
                         (switchClick)="switchClickOnOff(onOff.checked)">
                     </modus-switch>
                 </div>
+                }
                 <div *ngIf="showDeviceDetails()" class="device-details-container">
                     <div class="device-details-subcontainer">
                         <div class="device-text-input-container">
