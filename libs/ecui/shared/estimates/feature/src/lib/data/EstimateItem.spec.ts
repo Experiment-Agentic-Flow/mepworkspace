@@ -927,6 +927,18 @@ describe(EstimateItemGroupRow.name, () => {
             normalItem.takeoffUnit = "yd";
             EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
             expect(combinedTotalItem.takeoffQuantity).toBe(10);          
+            
+            // undefined matches ''
+            normalItem.takeoffUnit = undefined;
+            combinedTotalItem.takeoffUnit = '';
+            EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
+            expect(combinedTotalItem.takeoffQuantity).toBe(20);
+
+            // and '' matches undefined
+            normalItem.takeoffUnit = '';
+            combinedTotalItem.takeoffUnit = undefined;
+            EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
+            expect(combinedTotalItem.takeoffQuantity).toBe(30);            
         });
     });
   

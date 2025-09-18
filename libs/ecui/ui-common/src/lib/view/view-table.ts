@@ -1171,9 +1171,9 @@ export class ViewTable {
         this.addToTotals(toRec, fromRec, totalingFieldNames);
     }
 
-    private totalsComplete(rec: object, viewRow?: ViewRow): void {
+    private totalsComplete(rec: object, viewRow?: ViewRow, rowData?: object): void {
         if (this._objectTotalsCompleteNotify)
-            this._objectTotalsCompleteNotify(rec, viewRow);
+            this._objectTotalsCompleteNotify(rec, viewRow, rowData);
     }
 
     private addSubtractZeroTotals(totalingFieldNames: string[], toRec: object, fromRec: object, mode: AddSubtractZero): void {
