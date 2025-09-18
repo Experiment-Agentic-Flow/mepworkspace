@@ -7,6 +7,7 @@ import {
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
+  CircleStyle,
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -18,7 +19,7 @@ import {
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, combineLatest } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-style-inputs',
@@ -353,7 +354,6 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     this.updateAnnotationStyleForm.valueChanges
       .pipe(
         distinctUntilChanged(),
-        debounceTime(1000),
         takeUntil(this.unsubscribe$),
         filter(() => {
           const allControls = Object.values(this.updateAnnotationStyleForm.controls);
@@ -388,12 +388,10 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
 
           const propsToUpdate: Partial<AnnotationPropertiesToUpdate> = {
             ...values,
-            linePattern,
             baseStrokeDashArray: linePattern?.strokeDashArray,
           };
 
           if (!linePattern) {
-            delete propsToUpdate.linePattern;
             delete propsToUpdate.baseStrokeDashArray;
           }
 
@@ -412,7 +410,6 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
         }),
         map((values) => {
           const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
             selectedAnnotationIds: [...this.selectedAnnotationIds],
             ...values,
           };
@@ -420,7 +417,9 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
         })
       )
       .subscribe((props) => {
-        this.annotationsFacade.updateAnnotationProperties(props);
+        this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId, (group) =>
+          this.annotationsFacade.updateHelper.updateGroup_setProperties(group, props)
+        );
       });
   }
 
@@ -459,13 +458,14 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     this.unsubscribe$.next();
   }
 
-  onPointStyleChanged(value: { circleStyle: string; symbolPointId: string }) {
-    this.annotationsFacade.updateAnnotationProperties({
-      groupId: this.groupId,
-      selectedAnnotationIds: this.selectedAnnotationIds,
-      circleStyle: value.circleStyle,
-      symbolPointId: value.symbolPointId,
-    });
+  onPointStyleChanged(value: { circleStyle: CircleStyle; symbolPointId: string }) {
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId, (group) =>
+      this.annotationsFacade.updateHelper.updateGroup_setProperties(group, {
+        selectedAnnotationIds: this.selectedAnnotationIds,
+        circleStyle: value.circleStyle,
+        symbolPointId: value.symbolPointId,
+      })
+    );
   }
 
   onAngleInputChange(event: Event) {

@@ -2791,7 +2791,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2822,7 +2822,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2856,17 +2856,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: false,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: undefined, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: undefined, itemDescription: '' },
       },
     ].forEach((testcase) => {
       it(`should not call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${testcase.linkSuccessResult}`, () => {
@@ -4123,13 +4123,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.expectedDisabled ? 'disabled' : 'enabled'} when ${testcase.state}`, () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-            return signal(true);
-          }
-          return signal(true);
-        });
-
         initComponent();
 
         const changeWorkBreakdownsButton = component.gridOptions.toolbarOptions.items.find(
@@ -4164,13 +4157,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       ].forEach((testcase) => {
         it(`should provide a translated tooltip text when ${testcase.state}`, () => {
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-              return signal(true);
-            }
-            return signal(true);
-          });
-
           initComponent();
 
           const translateService = TestBed.inject(TranslocoService);
@@ -4186,40 +4172,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         });
       });
 
-      [
-        {
-          isChangeWorkBreakdownsEnabled: true,
-          expectedVisibility: true,
-        },
-        {
-          isChangeWorkBreakdownsEnabled: false,
-          expectedVisibility: false,
-        },
+      it(`should be visible`, () => {
+        initComponent();
 
-        {
-          isChangeWorkBreakdownsEnabled: undefined,
-          expectedVisibility: false,
-        },
-        {
-          isChangeWorkBreakdownsEnabled: null,
-          expectedVisibility: false,
-        },
-      ].forEach((testcase) => {
-        it(`should be ${testcase.expectedVisibility ? 'visible' : 'hidden'} when the feature flag is ${
-          testcase.isChangeWorkBreakdownsEnabled ? 'enabled' : 'disabled'
-        }`, () => {
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-              return signal(testcase.isChangeWorkBreakdownsEnabled);
-            }
-            return signal(true);
-          });
-
-          initComponent();
-
-          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
-          expect(item.visible).toBe(testcase.expectedVisibility);
-        });
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+        expect(item.visible).toEqual(true);
       });
 
       it('should emit isChangeWorkBreakdownsPopUpVisible and set selected items', () => {
@@ -4493,7 +4450,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       jest.advanceTimersByTime(1);
       expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
-      
+
       jest.useRealTimers();
     });
 

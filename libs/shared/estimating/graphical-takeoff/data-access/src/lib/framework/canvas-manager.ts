@@ -4,19 +4,16 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
-  AnnotationPropertiesToUpdate,
-  AnnotationType,
-  AnnotationWith,
   CalibrationKnownLength,
   CountTakeoffAnnotation,
   CrudOperation,
   DrawingCompareConfig,
   ImageName,
   LATEST_ANNOTATION_VERSION,
-  LinkedView,
   OrderDirection,
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
+  WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
@@ -31,16 +28,12 @@ import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawing
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasToolSource,
-  ConnectableLine,
   DrawingViewport,
   FabricAnnotation,
-  FabricLinkedViewAnnotation,
-  FabricNoteAnnotation,
   FabricObjectWith,
   FabricReviewCircle,
   MODES,
   MiscFabricGroupType,
-  ObjectConnection,
   Viewport,
   patternSearchToolName,
   scaleCalibrationToolName,
@@ -373,6 +366,7 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
 
     this.cancelRun(false);
+    ActiveCanvas.canvas?.discardActiveObject();
 
     this.canvasBackgroundManager.reset();
     this.activeOverlayColorSubject$.next(null);
@@ -628,7 +622,7 @@ export class CanvasManager {
     ActiveCanvas.activeSelectionGroupId = null;
     this.bindConnectedObjects();
     this.bindObjectDecorations();
-    this.toggleShadows(Config.renderShadows);
+    this.setAllObjectsSpecialStyle();
 
     this.selectObjectsByIds(defaultSelectedIds);
 
@@ -726,8 +720,7 @@ export class CanvasManager {
     return enlivenedObjects;
   }
 
-  private toggleShadows(state: boolean) {
-    Config.renderShadows = state;
+  private setAllObjectsSpecialStyle() {
     const objects = ActiveCanvas.canvas.getObjects();
 
     for (const obj in objects) {
@@ -788,303 +781,7 @@ export class CanvasManager {
     ActiveCanvas.setPosition(positionSettings);
   }
 
-  updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
-    const group = Selector.getObjectGroup(properties.groupId) as FabricAnnotation[];
-    group.forEach((obj) => {
-      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id)) {
-        return;
-      }
-
-      const initialObj: FabricAnnotation = { ...obj } as FabricAnnotation;
-
-      const objectsToUpdate: FabricAnnotation[] = [obj];
-      if (properties.selectedAnnotationIds?.length > 1 && 'connections' in obj) {
-        const connections = obj.connections as ObjectConnection<FabricAnnotation & ConnectableLine>[];
-        const previousLine = connections?.find((connection) => connection.attach === 'end')?.line;
-        if (previousLine) {
-          objectsToUpdate.push(previousLine);
-        }
-      }
-
-      objectsToUpdate.forEach((objToUpdate) => {
-        Object.keys(properties).forEach((propKey) => {
-          if (this.canUpdateProperty(objToUpdate, propKey, properties, initialObj)) {
-            objToUpdate[propKey] = properties[propKey];
-            objToUpdate.dirty = true;
-          }
-        });
-
-        this.utilities.setObjectSpecialStyle(objToUpdate);
-      });
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(group, {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: ActionType.updateProperties,
-    });
-    this.bindObjectDecorations();
-  }
-
-  private canUpdateProperty(
-    objToUpdate: FabricAnnotation,
-    propKey: string,
-    properties: AnnotationPropertiesToUpdate,
-    initialObj
-  ) {
-    if (objToUpdate.groupType === AnnotationGroupType.note) {
-      return !['baseStroke', 'strokeWidth'].includes(propKey);
-    }
-
-    if (objToUpdate.groupType === AnnotationGroupType.circle) {
-      return !['circleStyle', 'radius', 'pointText'].includes(propKey);
-    }
-
-    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter) {
-      if (objToUpdate.type === AnnotationType.circle) {
-        return false;
-      }
-
-      if (objToUpdate.type === AnnotationType.line && !objToUpdate.counted) {
-        return false;
-      }
-    }
-
-    if (
-      [
-        AnnotationGroupType.lengthTakeoff,
-        AnnotationGroupType.autoCountTakeoff,
-        AnnotationGroupType.manualCountTakeoff,
-      ].includes(initialObj.groupType) &&
-      initialObj.type === AnnotationType.circle &&
-      ['pointText'].includes(propKey)
-    ) {
-      // can't update pointText only if the style is changed and circle is uncounted
-      return properties.styleId
-        ? initialObj.styleId === properties.styleId
-          ? true
-          : initialObj.counted || !properties.pointText
-        : true;
-    }
-
-    return true;
-  }
-
-  updateObjectsNoteText(changes: { groupId: string; text: string }[]) {
-    const objectsToSave = [];
-
-    changes.forEach((change) => {
-      const objectsGroup = Selector.getObjectGroup(change.groupId) as FabricNoteAnnotation[];
-      objectsGroup.forEach((obj) => {
-        obj.set({ text: change.text });
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-        objectsToSave.push(obj);
-      });
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: ActionType.updateNoteText,
-    });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
-  }
-
-  updateObjectAdderElevationValue(properties: any) {
-    if (!properties.groupId && !properties.selectedAnnotationId) {
-      return;
-    }
-
-    const objectGroup = Selector.getObjectGroup(properties.groupId);
-
-    objectGroup.forEach((obj: any) => {
-      if (properties.selectedAnnotationIds.includes(obj?.id)) {
-        obj[properties.adderOrElevation] = properties.adderElevationValue;
-        this.utilities.setObjectSpecialStyle(obj);
-        obj.dirty = true;
-      }
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: ActionType.updateAdderElevationValue,
-    });
-    this.bindObjectDecorations();
-  }
-
-  updateObjectCountById(properties: { groupId: string; id: string; counted: boolean }) {
-    if (!properties.groupId) {
-      return;
-    }
-
-    const objectGroup = Selector.getObjectGroup(properties.groupId);
-
-    const index = objectGroup.findIndex((x) => x.id === properties.id);
-    const type = objectGroup.filter((x) => x.id === properties.id)[0].type;
-
-    (objectGroup as FabricObjectWith<'counted'>[]).forEach((obj, i) => {
-      if (objectGroup.hasOwnProperty(i)) {
-        if (type === AnnotationType.line) {
-          if (obj.type === AnnotationType.circle) {
-            obj.counted = properties.counted;
-          }
-        } else if (i === index) {
-          obj.counted = properties.counted;
-        }
-      }
-      this.utilities.setObjectSpecialStyle(obj);
-
-      obj.dirty = true;
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-
-    this.dataSerializer.saveObjects(objectGroup, {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      actionType: properties.counted ? ActionType.includeCount : ActionType.excludeCount,
-    });
-
-    this.bindObjectDecorations();
-    objectGroup.length = 0;
-  }
-
-  updateObjectLengthById(properties: { groupId: string; id: string; counted: boolean }) {
-    if (!properties.groupId) {
-      return;
-    }
-
-    const objectGroup = Selector.getObjectGroup(properties.groupId);
-
-    objectGroup.forEach((obj: any) => {
-      if (obj?.id === properties.id) {
-        obj.set({
-          counted: properties.counted,
-        });
-      }
-
-      this.utilities.setObjectSpecialStyle(obj);
-      obj.dirty = true;
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: properties.counted ? ActionType.includeLength : ActionType.excludeLength,
-    });
-    this.bindObjectDecorations();
-    objectGroup.length = 0;
-  }
-
-  updateObjectLayer(properties: { groupId: string; layerId: string; linkedView: LinkedView }) {
-    if (!properties.groupId) {
-      return;
-    }
-
-    if (properties.linkedView?.linkedViewPartnerGroupId) {
-      this.updateLinkedViewLayer(properties);
-    } else {
-      const objectGroup = Selector.getObjectGroup(properties.groupId);
-      const objectsToSave = this.updateLayerIdOnGroup(objectGroup, properties.layerId);
-
-      ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        actionType: ActionType.updateLayer,
-      });
-      this.bindObjectDecorations();
-      objectsToSave.length = 0;
-    }
-  }
-
-  private updateLayerIdOnGroup(objectGroup, layerId: string) {
-    const objectsToSave = [];
-    objectGroup.forEach((obj) => {
-      if (obj) {
-        obj.set({
-          layerId: layerId,
-        });
-
-        obj.dirty = true;
-        objectsToSave.push(obj);
-      }
-    });
-
-    return objectsToSave;
-  }
-
-  updateLinkedViewLayer(properties: { groupId: string; layerId: string; linkedView: LinkedView }) {
-    const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId) as FabricLinkedViewAnnotation[];
-    const groupSaveObjects = [
-      {
-        group: this.updateLayerIdOnGroup(objectLinkedViewGroup, properties.layerId),
-        crudOperation: CrudOperation.save,
-      },
-    ];
-
-    //if the other link is on the same drawing, then update its layer too
-    if (objectLinkedViewGroup[0].drawingId === properties.linkedView.linkedViewPartnerDrawingId) {
-      const otherLinkedViewGroup = Selector.getObjectGroup(properties.linkedView.linkedViewPartnerGroupId);
-      groupSaveObjects.push({
-        group: this.updateLayerIdOnGroup(otherLinkedViewGroup, properties.layerId),
-        crudOperation: CrudOperation.save,
-      });
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveAnnotationGroups(groupSaveObjects, {
-      isNew: false,
-      unCount: false,
-      notify: false,
-      actionType: ActionType.updateLinkedView,
-    });
-    this.bindObjectDecorations();
-  }
-
-  updateObjectLabel(properties: any) {
-    if (!properties.groupId) {
-      return;
-    }
-
-    const objectGroup = Selector.getObjectGroup(properties.groupId);
-    objectGroup.forEach((obj: any) => {
-      obj.set({
-        label: properties.label,
-      });
-
-      obj.dirty = true;
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: ActionType.updateLabel,
-    });
-    this.bindObjectDecorations();
-  }
-
-  updateObjectDetailScale(properties: any) {
+  updateObjectDetailScale(properties: { groupId: string; detailScale: WorkspaceDetailScale }) {
     if (!properties.groupId) {
       return;
     }
@@ -1108,7 +805,7 @@ export class CanvasManager {
             {
               name: scaleCalibrationToolName,
               pendingCalibration: {
-                saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
+                saveCallback: (detailScale: WorkspaceDetailScale) => {
                   if (detailScale) {
                     obj.detailScale = detailScale;
                   }

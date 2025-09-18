@@ -8,7 +8,6 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  AnnotationPropertiesToUpdate,
   AnnotationType,
   CrudOperation,
   DescriptionByTakeoffIds,
@@ -23,7 +22,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { cold, hot } from 'jest-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take, toArray } from 'rxjs/operators';
@@ -1555,9 +1554,8 @@ describe('AnnotationsEffects', () => {
       };
 
       const expectedPayload: AnnotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        actionType: ActionType.createGroup,
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
+        actionType: ActionType.commitPendingAnnotations,
         groupIdsToDelete: [],
         takeoffIdsToDelete: [],
       };
@@ -1932,78 +1930,6 @@ describe('AnnotationsEffects', () => {
     });
   });
 
-  describe('annotationStyleChanged$', () => {
-    it('should dispatch updateAnnotationProperties', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = {
-        id: 'style1',
-        fillColor: 'test-fill-color',
-        lineColor: 'test-line-color',
-        linePattern: 0,
-        opacity: 0.5,
-        pointColor: 'test-point-color',
-        pointSize: 7,
-        pointStyle: 'test-point-style',
-        pointText: 'this is point text',
-        strokeWidth: 3,
-        symbolPointId: 'test-symbol-point-id',
-        annotationDescription: 'test-description',
-        transparency: 50,
-      } as Style;
-      stylesFacade.jobStyles$ = of([mockStyle]);
-      annotationFacade.selectedAnnotationGroup$ = of({ id: 'test-group-id' } as AnnotationGroup);
-
-      actions$ = hot('a', { a: AnnotationsActions.annotationJobStyleChanged('style1') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const expectedPropertiesToUpdate: AnnotationPropertiesToUpdate = {
-        baseFill: 'test-fill-color',
-        baseStroke: 'test-line-color',
-        baseStrokeDashArray: null,
-        baseVertexStroke: 'test-point-color',
-        circleStyle: 'test-point-style',
-        groupId: 'test-group-id',
-        customDescription: 'test-description',
-        opacity: 0.5,
-        pointText: 'this is point text',
-        radius: 7,
-        strokeWidth: 3,
-        styleId: 'style1',
-        symbolPointId: 'test-symbol-point-id',
-      };
-      expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.updateAnnotationProperties(expectedPropertiesToUpdate) })
-      );
-    });
-
-    it('should do nothing if no annotation group was selected', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = {
-        id: 'style1',
-        fillColor: 'test-fill-color',
-        lineColor: 'test-line-color',
-        linePattern: 0,
-        opacity: 0.5,
-        pointColor: 'test-point-color',
-        pointSize: 7,
-        pointStyle: 'test-point-style',
-        pointText: 'this is point text',
-        strokeWidth: 3,
-        symbolPointId: 'test-symbol-point-id',
-        transparency: 50,
-      } as Style;
-      stylesFacade.jobStyles$ = of([mockStyle]);
-      annotationFacade.selectedAnnotationGroup$ = of(undefined);
-
-      actions$ = hot('a', { a: AnnotationsActions.annotationJobStyleChanged('style1') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(hot('-', {}));
-    });
-  });
-
   describe('setAnnotationsVisibilityByTakeoffId$', () => {
     it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', async () => {
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
@@ -2230,9 +2156,8 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.linkAnnotationGroup$);
       expect(result.type).toEqual(AnnotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling.type);
       expect((result as any).data).toEqual({
-        groupsToCreate: [],
         actionType: ActionType.linkGroup,
-        groupsToUpdate: [
+        groupsToSave: [
           {
             id: 'payload-group-id',
             estimateLineItemId: 'payload-takeoff-id',
@@ -2480,7 +2405,7 @@ describe('AnnotationsEffects', () => {
     it('should call deleteAnnotationGroupsByItemIds and dispatch both success action and event when service call succeeds', async () => {
       const lineItemId = 'lineItemId';
       const typicalHeaderId = 'typicalHeaderId';
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([ lineItemId ], typicalHeaderId));
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest

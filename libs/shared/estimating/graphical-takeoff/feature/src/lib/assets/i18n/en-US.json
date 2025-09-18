@@ -178,5 +178,8 @@
         "splitSelectADifferentPoint": "To complete the split operation, please select a different point than the one that was used to initiate the split operation"
       }
     }
+  },
+   "selectionRectangleButtons": {
+    "removeSelectionTootlip": "Remove selection area and clear associated results"
   }
 }
