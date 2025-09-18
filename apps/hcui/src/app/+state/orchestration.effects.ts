@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
-import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SummaryActionTypes } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
@@ -10,6 +9,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';

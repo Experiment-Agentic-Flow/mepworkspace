@@ -6,7 +6,7 @@ export interface EstimateLastOpened {
    * The ID of the estimate that was opened
    */
   estimateId: string;
-  
+
   /**
    * The timestamp when the estimate was last opened
    */

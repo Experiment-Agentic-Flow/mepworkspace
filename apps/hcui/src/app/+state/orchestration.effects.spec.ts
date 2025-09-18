@@ -12,8 +12,8 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -46,7 +46,7 @@ describe('Orchestration effects', () => {
     };
 
     const estimateLastOpenedServiceStub = MockService(EstimateLastOpenedService, {
-      updateEstimateLastOpened: jest.fn()
+      updateEstimateLastOpened: jest.fn(),
     });
 
     TestBed.configureTestingModule({
