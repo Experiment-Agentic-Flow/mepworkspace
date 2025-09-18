@@ -78,13 +78,14 @@ describe('Service: TakeoffOrchestrator', () => {
     storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
-      annotationGroupId: 'annotationGroupId1',
+      measurementId: 'measurementId1',
       count: 3,
       estimateId: 'estId1',
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
       annotationSourceName: 'recepticle',
+      drawingId: 'drawing-1',
     };
 
     subject.linkLineItemAnnotation(item);
@@ -95,7 +96,7 @@ describe('Service: TakeoffOrchestrator', () => {
   });
 
   it('linkSuccessResult$ should return true if the link is successfully', () => {
-    const linkSuccessResult = { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' };
+    const linkSuccessResult = { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' };
     const storeMock = TestBed.inject(Store);
     jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === TakeoffOrchestratorSelectors.getLinkSuccessResult) {

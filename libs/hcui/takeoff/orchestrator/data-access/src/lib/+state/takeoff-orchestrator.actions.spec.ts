@@ -129,6 +129,7 @@ describe('TakeoffOrchestrator Actions', () => {
             length: 0,
             itemDescription: 'itemDescription',
             annotationSourceName: 'recepticle',
+            drawingId: 'drawingId',
           },
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
@@ -310,6 +311,30 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return includeAnnotationFailed action', () => {
     expect(TakeoffOrchestratorActions.includeAnnotationFailed({ errorMessage: 'error' }).type).toBe(
       '[TakeoffOrchestrator] Include Annotation Failed'
+    );
+  });
+
+  it('should return updateWorkspaceScale action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateWorkspaceScale({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Workspace Scale');
+  });
+
+  it('should return updateWorkspaceScaleFailed action', () => {
+    expect(TakeoffOrchestratorActions.updateWorkspaceScaleFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Update Workspace Scale Failed'
     );
   });
 

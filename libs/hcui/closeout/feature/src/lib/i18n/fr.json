@@ -35,6 +35,8 @@
     "noQuotesPlaceholderTitle": "Pas de devis",
     "noQuotesPlaceholderMessage": "Cliquez sur « Ajouter un devis » pour ajouter un nouveau devis.",
     "addQuote": "Ajouter un devis",
+    "deleteQuote": "Supprimer le devis",
+    "deleteQuoteDisabled": "Une citation doit être sélectionnée pour être supprimée",
     "quoteGridTotal": "Totale"
   }
 }

@@ -34,7 +34,7 @@ export const reducer = createReducer(
     isTypicalSuccessfullyCreated: true,
     isExistingTypical: undefined,
   })),
-  on(TypicalsActions.typicalError, (state) => ({
+  on(TypicalsActions.typicalError, TakeoffOrchestratorEvents.editTypicalFailed, (state) => ({
     ...state,
     isErrorOnTypical: true,
     isExistingTypical: undefined,

@@ -1,5 +1,6 @@
 import { MultiDrawingLink, ObjectConnectionIds } from '../server/annotation-domain/annotations/common-annotation-props';
 import { LinkedView } from '../server/annotation-domain/annotations/linked-view-annotation';
+import { CircleStyle } from '../server/annotation-domain/enums/circle-style';
 
 /** @deprecated use Annotation or UngroupedAnnotation instead */
 export interface LegacyAnnotation {
@@ -102,7 +103,6 @@ export interface LegacyAnnotation {
 }
 
 export interface AnnotationPropertiesToUpdate {
-  groupId: string;
   selectedAnnotationIds?: string[];
   baseStroke?: string;
   baseVertexStroke?: string;
@@ -113,19 +113,13 @@ export interface AnnotationPropertiesToUpdate {
   pointText?: string;
   pointTextColor?: string;
   pointTextBackground?: string;
-  circleStyle?: string;
+  circleStyle?: CircleStyle;
   opacity?: number;
-  strokeDashArray?: number[];
   symbolPointId?: string;
   radius?: number;
   angle?: number;
-  linePattern?: {
-    name: string;
-    strokeDashArray: number[];
-  };
   customDescription?: any;
   fontFamily?: string;
   fontSize?: string;
   fontWeight?: string;
-  sourceName?: string;
 }

@@ -1,17 +1,19 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, computed, effect } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { FormBuilder, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  Annotation,
-  AnnotationGroup,
   AnnotationGroupType,
+  AnnotationType,
   SCALE_TO_BE_CALIBRATED_ID,
+  WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { TranslocoService } from '@jsverse/transloco';
-import { Observable, Subject, combineLatest } from 'rxjs';
-import { debounceTime, distinctUntilChanged, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { combineLatest } from 'rxjs';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 
@@ -21,175 +23,142 @@ import { ScalesService } from '../../services/scales.service';
   styleUrls: ['./annotation-details.component.scss'],
   standalone: false,
 })
-export class AnnotationDetailsComponent implements OnInit, OnDestroy {
-  annotationCount: { counted: number; totalCount: number };
-  annotationGroupDetails: AnnotationGroup;
-  annotationLength$: Observable<number>;
-  adderInfo$ = this.annotationsFacade.selectedGroupAdderInfo$;
-  annotationLengthUom: string;
-  annotationSegmentsCount: { countedSegments: number; totalCount: number };
-  annotationType: AnnotationGroupType;
-  enableAnnotationPropertiesFeature$: Observable<boolean>;
-  form: FormGroup;
-  includeInCount: boolean;
-  isIsometricDrawingScale$: Observable<Boolean>;
-  previousNoteTextValue: string;
-  previousText: boolean = false;
-  scales$: Observable<Scale[]>;
-  updateNoteForm: FormGroup;
-  updateNoteTextValue: Subject<string> = new Subject();
-  updateNoteTextValue$ = this.updateNoteTextValue.asObservable();
-  private updateCustomDescriptionTextValue: Subject<string> = new Subject();
-  private updateCustomDescriptionTextValue$ = this.updateCustomDescriptionTextValue.asObservable();
-  private updateSourceNameValue: Subject<string> = new Subject();
-  private updateSourceNameValue$ = this.updateSourceNameValue.asObservable();
-  unsubscribe = new Subject<void>();
-  selectedAnnotationSegment: Annotation;
-  includeInLength: boolean;
-  groupId: string;
-  customDescription: string = '';
-  sourceName: string = '';
-  canDisplayAreaAndPerimeter = false;
+export class AnnotationDetailsComponent {
+  readonly selectedAnnotationGroup = computed(() => {
+    const groups = this.annotationsFacade.selectedAnnotationGroups();
+    // This component is only displayed when a single annotation group is selected (it does not support showing and
+    // editing properties of multiple groups at a time).
+    return groups.length === 1 ? groups[0] : undefined;
+  });
+  private readonly selectedAnnotationGroup$ = toObservable(this.selectedAnnotationGroup);
 
-  get detailScale() {
-    return this.form.get('detailScale');
+  private readonly firstAnnotation = computed(() => {
+    const group = this.selectedAnnotationGroup();
+    if (!group) {
+      return undefined;
+    }
+
+    const selectedAnnotationIds = this.annotationsFacade.selectedAnnotationIds();
+    const firstSelectedAnnotation = group.annotations.find((a) => selectedAnnotationIds.includes(a.id));
+    return firstSelectedAnnotation;
+  });
+  private readonly groupId = computed(() => this.selectedAnnotationGroup()?.id);
+  readonly groupType = computed(() => this.firstAnnotation()?.groupType);
+
+  readonly annotationCount = this.annotationsFacade.annotationCount;
+  readonly annotationLength$ = this.annotationsFacade.annotationLength$;
+  readonly adderInfo$ = this.annotationsFacade.selectedGroupAdderInfo$;
+  readonly annotationLengthUom = computed(() => this.drawingsApi.selectedDrawing()?.scale?.drawingUoM?.abbreviation);
+  readonly annotationSegmentsCount = this.annotationsFacade.selectedAnnotationSegmentsCount;
+  readonly counted = computed(() => {
+    const annotation = this.firstAnnotation();
+    return annotation && 'counted' in annotation ? annotation.counted : false;
+  });
+  readonly isIsometricDrawingScale$ = this.stateService.isCurrentDrawingScaleIsometric$;
+  private readonly previousNoteTextValue = computed(() => {
+    const annotation = this.firstAnnotation();
+    return annotation?.type === AnnotationType.note ? annotation.text : '';
+  });
+  readonly scales$ = this.scalesService.scales$.pipe(
+    withLatestFrom(this.isIsometricDrawingScale$),
+    map(([scales, isIsoScale]) => {
+      const scalesFiltered = isIsoScale ? scales : scales.filter((s) => s.scaleType !== ScaleType.NoScale);
+      return [...scalesFiltered];
+    })
+  );
+  readonly selectedAnnotationSegment = computed(
+    () => this.annotationsFacade.selectedAnnotationSegmentDetails()?.annotation
+  );
+  readonly customDescription = computed(() => this.selectedAnnotationGroup()?.customDescription || '');
+  readonly sourceName = computed(() => this.selectedAnnotationGroup()?.sourceName || '');
+
+  readonly canDisplayAreaAndPerimeter = computed(() => {
+    const groupType = this.groupType();
+    return (
+      groupType === AnnotationGroupType.circle ||
+      groupType === AnnotationGroupType.rectangle ||
+      groupType === AnnotationGroupType.polygon ||
+      groupType === AnnotationGroupType.areaTakeoff
+    );
+  });
+  readonly area = computed(() => {
+    const annotation = this.firstAnnotation();
+    return annotation && 'area' in annotation ? annotation.area : undefined;
+  });
+  readonly perimeter = computed(() => {
+    const annotation = this.firstAnnotation();
+    return annotation && 'length' in annotation ? annotation.length : undefined;
+  });
+
+  readonly workspaceForm = this.formBuilder.group({
+    label: ['', [Validators.required]],
+    detailScale: [null as WorkspaceDetailScale['name'], [Validators.required]],
+  });
+  private get detailScale() {
+    return this.workspaceForm.get('detailScale');
   }
   get label() {
-    return this.form.get('label');
-  }
-  get text() {
-    return this.updateNoteForm.get('text');
+    return this.workspaceForm.get('label');
   }
 
-  private selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
-    map((annotationGroups) => (annotationGroups.length === 1 ? annotationGroups[0] : undefined))
-  );
+  readonly noteForm = this.formBuilder.group({
+    text: [''],
+  });
+  private get text() {
+    return this.noteForm.get('text');
+  }
 
-  canApplyCustomDescription$ = this.selectedAnnotationGroup$.pipe(
+  readonly canApplyCustomDescription$ = this.selectedAnnotationGroup$.pipe(
     map((annotationGroup) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]);
     })
   );
 
-  itemDescription$ = this.selectedAnnotationGroup$.pipe(
+  readonly itemDescription$ = this.selectedAnnotationGroup$.pipe(
     map((annotationGroup) => {
       return annotationGroup?.description;
     })
   );
 
-  canApplySourceName$ = combineLatest([this.selectedAnnotationGroup$, this.stateService.featureShowSourceName$]).pipe(
+  readonly canApplySourceName$ = combineLatest([
+    this.selectedAnnotationGroup$,
+    this.stateService.featureShowSourceName$,
+  ]).pipe(
     map(([annotationGroup, featureShowSourceName]) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureShowSourceName;
     })
   );
 
+  readonly canShowAnnotationBadge = computed(() =>
+    [
+      AnnotationGroupType.lengthTakeoff,
+      AnnotationGroupType.autoCountTakeoff,
+      AnnotationGroupType.manualCountTakeoff,
+      AnnotationGroupType.areaTakeoff,
+    ].includes(this.groupType())
+  );
+
+  readonly enableAutoBranching = this.sharedGraphicalTakeoffFeatures.autoBranching();
+
   constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsFacade: AnnotationsFacade,
-    formBuilder: FormBuilder,
+    private drawingsApi: DrawingsApi,
+    private formBuilder: FormBuilder,
     private scalesService: ScalesService,
-    private translocoService: TranslocoService,
     private stateService: StateService,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
-    this.form = formBuilder.group({
-      label: ['', [Validators.required]],
-      detailScale: [null, [Validators.required]],
-    });
-
-    this.updateNoteForm = formBuilder.group({
-      text: [''],
-    });
-
-    this.annotationLength$ = this.annotationsFacade.annotationLength$;
-  }
-
-  ngOnInit(): void {
-    this.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
-      this.annotationGroupDetails = annotationGroup;
-
-      const firstAnnotation = this.annotationGroupDetails?.annotations[0];
-      if (firstAnnotation) {
-        this.setCanDisplayAreaAndPerimeter();
-
-        this.groupId = firstAnnotation.groupId;
-        const detailScale: Scale = 'detailScale' in firstAnnotation ? firstAnnotation.detailScale : undefined;
-        this.detailScale.setValue(detailScale?.name);
-        this.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
-        this.customDescription = this.annotationGroupDetails.customDescription || '';
-        if (firstAnnotation.groupType === AnnotationGroupType.note) {
-          this.previousNoteTextValue = firstAnnotation.text;
-          this.text.setValue(firstAnnotation.text);
-        }
-        this.sourceName = this.annotationGroupDetails.sourceName || '';
+    effect(() => {
+      const firstAnnotation = this.firstAnnotation();
+      if (!firstAnnotation) {
+        return;
       }
+
+      this.detailScale.setValue('detailScale' in firstAnnotation ? firstAnnotation.detailScale?.name : undefined);
+      this.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
+      this.text.setValue('text' in firstAnnotation ? firstAnnotation.text : undefined);
     });
-
-    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((activeDrawing) => {
-      this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
-    });
-
-    this.annotationsFacade.annotationCount$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationCount) => {
-      this.annotationCount = annotationCount;
-    });
-
-    this.annotationsFacade.selectedAnnotationSegmentsCount$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((annotationSegmentsCount) => {
-        this.annotationSegmentsCount = annotationSegmentsCount;
-      });
-
-    this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationType) => {
-      this.annotationType = annotationType;
-    });
-
-    this.updateNoteTextValue$
-      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged(), debounceTime(1000))
-      .subscribe((selectedNoteTextValue) => {
-        this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
-      });
-
-    this.updateCustomDescriptionTextValue$
-      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged(), debounceTime(1000))
-      .subscribe((customDescription: string) => {
-        this.annotationsFacade.updateAnnotationProperties({
-          groupId: this.groupId,
-          customDescription: customDescription,
-        });
-      });
-
-    this.updateSourceNameValue$
-      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged(), debounceTime(1000))
-      .subscribe((sourceName: string) => {
-        this.annotationsFacade.updateAnnotationProperties({
-          groupId: this.groupId,
-          sourceName: sourceName,
-        });
-      });
-
-    this.annotationsFacade.selectedAnnotationId$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationId) => {
-      if (annotationId) {
-        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeUntil(this.unsubscribe)).subscribe((counted) => {
-          this.includeInCount = this.annotationCount?.counted === 0 ? false : counted;
-        });
-      }
-    });
-
-    this.isIsometricDrawingScale$ = this.stateService.isCurrentDrawingScaleIsometric$;
-
-    this.scales$ = this.scalesService.scales$.pipe(
-      withLatestFrom(this.isIsometricDrawingScale$),
-      map(([scales, isIsoScale]) => {
-        const scalesFiltered = isIsoScale ? scales : scales.filter((s) => s.scaleType !== ScaleType.NoScale);
-        return [...scalesFiltered];
-      })
-    );
-
-    this.annotationsFacade.selectedAnnotationSegmentDetails$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((selectedAnnotationSegmentDetails) => {
-        this.selectedAnnotationSegment = selectedAnnotationSegmentDetails?.annotation;
-        this.includeInLength = selectedAnnotationSegmentDetails?.includeInLength;
-      });
   }
 
   onWorkspaceLabelChanged() {
@@ -197,59 +166,70 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     if (this.label.invalid) {
       return;
     }
-    this.annotationsFacade.selectedAnnotationWorkspaceLabelChanged(this.label.value);
+
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      group.annotations.forEach((annotation) => {
+        if (
+          annotation.groupType === AnnotationGroupType.rectangularWorkspace ||
+          annotation.groupType === AnnotationGroupType.polygonWorkspace
+        ) {
+          annotation.label = this.label.value;
+        }
+      });
+    });
   }
 
-  onWorkspaceDetailScaleChanged(event: Scale) {
-    this.annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged(event);
+  onWorkspaceDetailScaleChanged(scale: WorkspaceDetailScale) {
+    this.annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged(scale);
   }
 
-  onIncludeInCountChange(e) {
-    this.annotationsFacade.includeInCount(e.target.checked);
+  onIncludeInCountChange(e: Event) {
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      this.annotationsFacade.updateHelper.updateGroup_setCircleCounted(
+        group,
+        this.annotationsFacade.selectedAnnotationIds(),
+        (e.target as HTMLInputElement).checked
+      );
+    });
   }
 
-  onIncludeInLengthChange(e) {
-    this.annotationsFacade.includeInLength(e.target.checked);
+  onIncludeInLengthChange(e: Event) {
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      this.annotationsFacade.updateHelper.updateGroup_setLineCounted(
+        group,
+        this.annotationsFacade.selectedAnnotationIds(),
+        (e.target as HTMLInputElement).checked
+      );
+    });
   }
 
-  onChangeNoteText(event: string) {
-    if (event && this.previousNoteTextValue != event) {
-      this.updateNoteTextValue.next(event);
+  onChangeNoteText(text: string) {
+    if (!text || this.previousNoteTextValue() === text) {
+      return;
     }
+
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      group.annotations.forEach((annotation) => {
+        if (annotation.groupType === AnnotationGroupType.note) {
+          annotation.text = text;
+        }
+      });
+    });
   }
 
-  onChangeCustomDescriptionText(description: string) {
-    this.updateCustomDescriptionTextValue.next(description);
+  onChangeCustomDescriptionText(customDescription: string) {
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      group.customDescription = customDescription;
+    });
   }
 
   onChangeSourceNameText(sourceName: string) {
-    this.updateSourceNameValue.next(sourceName);
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      group.sourceName = sourceName;
+    });
   }
 
   onCalibrate() {
-    this.onWorkspaceDetailScaleChanged({ id: SCALE_TO_BE_CALIBRATED_ID } as Scale);
-  }
-
-  private setCanDisplayAreaAndPerimeter() {
-    const groupType = this.annotationGroupDetails?.annotations[0]?.groupType;
-
-    this.canDisplayAreaAndPerimeter =
-      groupType === AnnotationGroupType.circle ||
-      groupType === AnnotationGroupType.rectangle ||
-      groupType === AnnotationGroupType.polygon ||
-      groupType === AnnotationGroupType.areaTakeoff;
-  }
-
-  get canShowAnnotationBadge(): boolean {
-    return [
-      AnnotationGroupType.lengthTakeoff,
-      AnnotationGroupType.autoCountTakeoff,
-      AnnotationGroupType.manualCountTakeoff,
-      AnnotationGroupType.areaTakeoff,
-    ].includes(this.annotationType);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.onWorkspaceDetailScaleChanged({ id: SCALE_TO_BE_CALIBRATED_ID } as WorkspaceDetailScale);
   }
 }

@@ -75,10 +75,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   beforeEach(async () => {
     stateService = MockService(StateService);
-    (stateService.annotationGroupType$ = EMPTY),
-      (stateService.selectedAnnotationGroup$ = EMPTY),
-      (stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup')),
-      (stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup'));
+    stateService.selectedAnnotationGroup$ = EMPTY;
+    stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup');
+    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
     sharedTakeoffCalulatorFeatureStateService = MockService(SharedTakeoffCalulatorFeatureStateService);

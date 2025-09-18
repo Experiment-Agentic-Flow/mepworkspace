@@ -103,10 +103,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isChangeWorkBreakdowns: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
-  );
-
   isGridLoadPanelDisabled = computed(() => {
     return this.mepGridApi()?.isRowEditing();
   });
@@ -402,7 +398,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             }
           })
         ),
-        visible: this.isChangeWorkBreakdowns() === true,
+        visible: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.changeWorkBreakdowns();
         },
@@ -657,7 +653,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         takeUntil(this.unsubscribe$),
         filter(
           ([isUnlinkedSuccessfully, linkSuccessResult]) =>
-            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.annotationGroupId != null)
+            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.measurementId != null)
         )
       )
       .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
@@ -673,7 +669,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (linkSuccessResult?.success) {
           const linkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
-            annotationGroupId: linkSuccessResult.annotationGroupId,
+            annotationGroupId: linkSuccessResult.measurementId,
           };
           this.selectedRows.next([linkedLineItem]);
         }

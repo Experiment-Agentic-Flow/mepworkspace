@@ -6,7 +6,7 @@ export const annotationGroupLinked = createAction('[Annotations API] Annotation 
 export const annotationGroupDeleted = createAction('[Annotations API] Annotation Group Deleted');
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction('[Annotations API] Delete Annotation Groups By Item Ids From Typical Success',
-  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction('[Annotations API] Delete Annotation Groups By Item Ids From Typical Error');

@@ -124,6 +124,9 @@
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
   },
+  "editTypical": {
+    "failedEditTypical": "Failed to save typical"
+  },
   "takeoffItemBasicDetail": {
     "description": "Item Description",
     "catalogNumber": "Catalog Number",

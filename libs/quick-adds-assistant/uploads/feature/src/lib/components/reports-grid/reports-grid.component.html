@@ -1,0 +1,175 @@
+<div class="grid-container" [class.hidden]="!totalResultCount">
+  <p *ngIf="totalResultCount" class="files-count">
+    {{ totalResultCount }}
+    <ng-container [ngPlural]="totalResultCount.toString()">
+      <ng-template ngPluralCase="=1">file</ng-template>
+      <ng-template ngPluralCase="other">files</ng-template>
+    </ng-container>
+  </p>
+  <div id="grid" class="grid-table">
+    <dx-data-grid
+      #dataGrid
+      id="product-grid-container"
+      [dataSource]="dataSource"
+      [height]="'75vh'"
+      [showBorders]="false"
+      [remoteOperations]="{ paging: true }"
+      [columnAutoWidth]="true"
+      [paging]="{ pageSize: 15 }"
+      [scrolling]="{ useNative: false }"
+    >
+      <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
+      <!-- <dxo-selection [selectAllMode]="'page'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-selection> -->
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="fileNames"
+        caption="File Name"
+        alignment="left"
+        [minWidth]="500"
+        [maxWidth]="700"
+        cellTemplate="fileNamesTpl"
+      >
+        <div *dxTemplate="let mkc of 'fileNamesTpl'">
+          <ng-container *ngIf="mkc.data.fileNames as fileNames">
+            <span
+              [id]="'file-names-' + mkc.data.id"
+              class="file-names-with-tooltip"
+            >
+              {{ fileNames | resultFileNames }}
+            </span>
+            <dx-tooltip
+              *ngIf="fileNames.length > 1"
+              [target]="'#file-names-' + mkc.data.id"
+              class="name-tooltip"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'">
+                {{ fileNames | resultFileNamesTooltip }}
+              </div>
+            </dx-tooltip>
+          </ng-container>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="uploadedAt"
+        caption="Date Generated"
+        dataType="date"
+        cellTemplate="uploadedAt"
+        alignment="left"
+        [minWidth]="250"
+        [maxWidth]="400"
+      >
+        <div *dxTemplate="let mkc of 'uploadedAt'">
+          <div class="request-date-data-row">
+            <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
+          </div>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="status"
+        caption="Status"
+        cellTemplate="status"
+        alignment="left"
+        [minWidth]="450"
+        [maxWidth]="600"
+      >
+        <div *dxTemplate="let mkc of 'status'">
+          <div class="status-data-row">
+            <img id="status-{{ mkc.data.id }}" [src]="mkc.data.status | uploadStatusIcon" alt="Status Image" />
+            <span [ngClass]="mkc.data.status | uploadStatusClass">{{ mkc.data.status | uploadStatus }}</span>
+          </div>
+          <dx-tooltip
+            target="#status-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 10',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">
+              {{ mkc.data.status | uploadStatusTooltip: mkc.data.statusDetail }}
+            </div>
+          </dx-tooltip>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="action"
+        cellTemplate="action"
+        caption=""
+        alignment="center"
+        [width]="100"
+      >
+        <div *dxTemplate="let mkc of 'action'">
+          <ng-container *ngIf="mkc.data.status === uploadStatus.Completed">
+            <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+          </ng-container>
+          <ng-container *ngIf="mkc.data.status === uploadStatus.Pending || mkc.data.status === uploadStatus.Processing">
+            <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+          </ng-container>
+        </div>
+
+        <!-- Reusable templates -->
+        <ng-template #downloadTpl let-mkc="mkc">
+          <img
+            id="download-file-icon-{{ mkc.data.id }}"
+            class="download-img"
+            src="/assets/images/icons/download-icon.svg"
+            alt="Download File"
+            (click)="download(mkc)"
+          />
+          <dx-tooltip
+            target="#download-file-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Download</div>
+          </dx-tooltip>
+        </ng-template>
+
+        <ng-template #cancelTpl let-mkc="mkc">
+          <img
+            id="cancel-icon-{{ mkc.data.id }}"
+            class="cancel-img"
+            src="/assets/images/icons/cancel-icon.svg"
+            alt="Cancel"
+            (click)="cancel(mkc)"
+          />
+          <dx-tooltip
+            target="#cancel-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Cancel</div>
+          </dx-tooltip>
+        </ng-template>
+      </dxi-column>
+    </dx-data-grid>
+  </div>
+  <mep-confirmation-popup
+    [visible]="showConfirmationPopup"
+    (closePopup)="showConfirmationPopup = false"
+    (proceed)="cancelFileProcessing()"
+  ></mep-confirmation-popup>
+  <!-- <mep-report-download-options-popup
+    [visible]="showDownloadOptionsPopup"
+    [downloadResultId]="downloadResultId"
+    (closePopup)="showDownloadOptionsPopup = false"
+  ></mep-report-download-options-popup> -->
+</div>

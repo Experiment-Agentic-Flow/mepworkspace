@@ -58,12 +58,13 @@ export class TakeoffOrchestratorService {
   linkLineItemAnnotation(
     linkItem: {
       estimateLineItemId: string;
-      annotationGroupId: string;
+      measurementId: string;
       estimateId: string;
       count: number;
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     },
     transactionId: string
   ) {
@@ -125,6 +126,15 @@ export class TakeoffOrchestratorService {
       transactionId: transactionId,
     };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/exclude-annotation`, request);
+  }
+
+  updateWorkspaceScale(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/update-workspace-scale`, request);
   }
 
   updateTakeoffByScaleChange(
