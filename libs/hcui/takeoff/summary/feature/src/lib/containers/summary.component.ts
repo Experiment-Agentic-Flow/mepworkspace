@@ -52,9 +52,6 @@ export class SummaryComponent implements CanComponentDeactivate {
   progressDialogRef: DialogRef;
 
   private unsubscribe$ = new Subject<void>();
-  readonly featureTruEstDevTopazPriceUpdateMock: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_TopazPriceUpdate_Mock
-  );
   readonly featureCalculationsStateMachine: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Calculations_State_Machine
   );
@@ -72,7 +69,6 @@ export class SummaryComponent implements CanComponentDeactivate {
     private bomTransferService: BomTransferService,
     private toastService: MepToastService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
-    private manufacturerPriceUpdateService: ManufacturerPriceUpdateService,
     private featureFlagsApi: FeatureFlagsApi,
     private projectsFacade: ProjectsFacade
   ) {
@@ -185,17 +181,7 @@ export class SummaryComponent implements CanComponentDeactivate {
           );
         }),
         useSignals: true,
-      }),
-      createToolbarItem({
-        ...defaultCustomButtonToolbarItem,
-        id: 'uploadManufacturerPricesButton',
-        isVisible: computed(() => !this.updatePricesHidden() && this.featureTruEstDevTopazPriceUpdateMock()),
-        tooltip: signal('Upload Manufacturer Updated prices file'),
-        templateClass: signal('ticons ticons-file_upload'),
-        isDisabled: signal(false),
-        iconOnly: true,
-        useSignals: true,
-      }),
+      })
     ] as MEPToolbarItem[];
   }
 
@@ -256,7 +242,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       : this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
           this.manufacturerPriceUpdateId,
           this.estimateId,
-          this.featureTruEstDevTopazPriceUpdateMock()
+          false
         );
 
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
@@ -301,23 +287,6 @@ export class SummaryComponent implements CanComponentDeactivate {
         this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`)
       );
     }
-  }
-
-  async uploadFile(e) {
-    if (e.value.length === 0) return;
-
-    const file = e.value[0];
-    const text = await file.text();
-    this.fileUploader.instance.reset();
-
-    this.manufacturerPriceUpdateService.updateManufacturerPrices(JSON.parse(text)).subscribe({
-      next: () => {
-        this.toastService.success('Manufacturer prices uploaded successfully');
-      },
-      error: () => {
-        this.toastService.error('Manufacturer prices upload failed');
-      },
-    });
   }
 
   ngOnDestroy(): void {

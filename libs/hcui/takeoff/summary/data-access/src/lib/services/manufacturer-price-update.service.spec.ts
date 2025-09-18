@@ -38,21 +38,6 @@ describe('ManufacturerPriceUpdateService', () => {
     });
   });
 
-  describe('updateManufacturerPrices', () => {
-    it('should call httpClient get with correct URL', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(ManufacturerPriceUpdateService);
-      const manufacturerPrices = [{ itemId: '1', unitPrice: 10 }];
-
-      subject.updateManufacturerPrices(manufacturerPrices).subscribe();
-      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/price/updatemanufacturerprices';
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(manufacturerPrices);
-    });
-  });
-
   describe('applyManufacturerPriceUpdates', () => {
     it('should call httpClient get with correct URL', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
