@@ -189,7 +189,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             countedCount: 5,
             countedLength: 10,
           },
-          actionType: actionType,
         },
         {
           itemIds: null,
@@ -198,12 +197,12 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             countedCount: 8,
             countedLength: 15,
           },
-          actionType: actionType,
         },
       ];
 
       const action = SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
         batchToSend: batchToSend,
+        actionType: actionType,
       });
 
       actions$ = hot('-a', { a: action });
@@ -213,6 +212,36 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
             batchToSend: batchToSend,
+            actionType: actionType,
+          })
+        );
+      });
+    });
+  });
+
+  describe('broadcastUpdateTakeoffWithSaga$', () => {
+    it('should publish broadcastUpdateTakeoffWithSaga when updateTakeoffWithSaga action is dispatched', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estId1',
+        annotationGroups: [],
+        userId: 'userId1',
+        additionalData: {},
+      };
+      const actionType = ActionType.addToRun;
+
+      const action = SplitWindowDrawingActions.updateTakeoffWithSaga({
+        updateTakeoffInformation,
+        actionType,
+      });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastUpdateTakeoffWithSaga$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
+            updateTakeoffInformation,
+            actionType,
           })
         );
       });
