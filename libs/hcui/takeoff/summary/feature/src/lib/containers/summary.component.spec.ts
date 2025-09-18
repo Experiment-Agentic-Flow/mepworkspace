@@ -305,17 +305,6 @@ describe('SummaryComponent', () => {
       expect(fixture.componentInstance.onUpdatePricesButtonClicked).toHaveBeenCalled();
     });
 
-    it('should start manufacturerPricingUpdate', () => {
-      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      const startPricingUpdateSpy = jest.spyOn(manufacturerPriceUpdateFacade, 'manufacturerPricingUpdate');
-
-      const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.onUpdatePricesButtonClicked();
-
-      expect(startPricingUpdateSpy).toHaveBeenCalledTimes(1);
-    });
-
     it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
       const applyManufacturerPriceUpdatesSpy = jest.spyOn(
