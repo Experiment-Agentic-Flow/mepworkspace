@@ -1,19 +1,27 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationType,
+  LengthTakeoffAnnotation,
   NoteAnnotation,
+  PolygonWorkspaceAnnotation,
+  RectangularWorkspaceAnnotation,
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceAnnotation,
+  WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -25,37 +33,43 @@ describe('AnnotationDetailsComponent', () => {
   let fixture: ComponentFixture<AnnotationDetailsComponent>;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationsFacade: AnnotationsFacade;
+  let drawingsApi: DrawingsApi;
+  let scalesService: ScalesService;
   let stateService: StateService;
-
-  const scalesServiceStub: Partial<ScalesService> = {
-    scales$: of([<Scale>{ id: 'test' }, <Scale>{ id: 'noScale', scaleType: ScaleType.NoScale }]),
-  };
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
-      annotationCount$: EMPTY,
-      annotationGroups$: EMPTY,
-      annotationGroupType$: EMPTY,
-      annotationLength$: EMPTY,
-      annotationQtyOrLinkChanged$: EMPTY,
-      annotationsDeleted$: EMPTY,
-      annotationsSaved$: EMPTY,
-      countedValueByAnnotationId$: EMPTY,
-      currentAdderOrElevationValue$: EMPTY,
-      currentAnnotation$: EMPTY,
-      drawingCompareMatrix$: EMPTY,
-      selectedAnnotationGroups$: EMPTY,
-      selectedAnnotationSegmentsCount$: EMPTY,
-      selectedAnnotationId$: EMPTY,
-      selectedAnnotationSegmentDetails$: EMPTY,
+      annotationCount: signal(undefined),
+      selectedAnnotationGroups: signal([]),
+      selectedAnnotationIds: signal([]),
+      selectedAnnotationSegmentDetails: signal(undefined),
+      selectedAnnotationSegmentsCount: signal({ countedSegments: 0, totalCount: 0 }),
+      scheduleAnnotationGroupUpdate: jest.fn(),
+      updateHelper: MockService(AnnotationUpdateHelper, {
+        updateGroup_setCircleCounted: jest.fn(),
+        updateGroup_setLineCounted: jest.fn(),
+      }),
     });
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
+
+    drawingsApi = MockService(DrawingsApi, {
+      selectedDrawing: signal(undefined),
+    });
+
+    scalesService = MockService(ScalesService, {
+      scales$: of([<Scale>{ id: 'test' }, <Scale>{ id: 'noScale', scaleType: ScaleType.NoScale }]),
+    });
 
     stateService = MockService(StateService, {
       selectedDrawing$: EMPTY,
       isCurrentDrawingScaleIsometric$: EMPTY,
       featureShowSourceName$: EMPTY,
+    });
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      autoBranching: signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -77,8 +91,10 @@ describe('AnnotationDetailsComponent', () => {
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: ScalesService, useFactory: () => scalesServiceStub },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: ScalesService, useValue: scalesService },
         { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -95,139 +111,153 @@ describe('AnnotationDetailsComponent', () => {
     return component;
   }
 
-  it('should create', () => {
-    expect(createComponent()).toBeTruthy();
-  });
+  describe('readonly properties', () => {
+    describe('counted', () => {
+      it('happy', () => {
+        const selectedGroups = signal<AnnotationGroup[]>([]);
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedGroups);
+        const selectedAnnotationIds = signal<string[]>([]);
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(selectedAnnotationIds);
 
-  describe('ngOnDestroy', () => {
-    it('should call next on the unsubscribe subject', () => {
-      createComponent();
-      jest.spyOn(component.unsubscribe, 'next');
+        createComponent();
+        expect(component.counted()).toBe(false);
 
-      component.ngOnDestroy();
+        selectedGroups.set([{ annotations: [{ id: 'aid' }] }] as AnnotationGroup[]);
+        selectedAnnotationIds.set(['aid']);
 
-      expect(component.unsubscribe.next).toHaveBeenCalled();
-    });
-  });
+        expect(component.counted()).toBe(false);
 
-  describe('adderInfo$', () => {
-    it('should be used to display list of adder info', () => {
-      stateService.selectedDrawing$ = of({
-        id: 'drawing-id',
-        scale: { id: 'scale-id', drawingUoM: { abbreviation: 'ft' } },
-      } as Drawing);
-      annotationsFacade.selectedGroupAdderInfo$ = of({
-        adders: [
-          { value: 20, count: 3 },
-          { value: 15, count: 1 },
-        ],
-        countedLengthWithoutAdders: 23.46,
-      });
+        selectedGroups.set([{ annotations: [{ id: 'aid', counted: true }] }] as AnnotationGroup[]);
 
-      createComponent();
-
-      expect(component.adderInfo$).toBe(annotationsFacade.selectedGroupAdderInfo$);
-
-      const innerText = (fixture.nativeElement as HTMLElement).textContent;
-      expect(innerText).toContain('3 @ 20 ft = 60 ft');
-      expect(innerText).toContain('1 @ 15 ft = 15 ft');
-    });
-  });
-
-  it('should get annotationDetails on ngOnInit()', () => {
-    const data = [
-      {
-        id: '123',
-        user: { id: 'id', name: 'test' },
-        annotations: [],
-      },
-    ] as AnnotationGroup[];
-
-    annotationsFacade.selectedAnnotationGroups$ = of(data);
-
-    createComponent();
-
-    expect(component.annotationGroupDetails).toEqual(data[0]);
-  });
-
-  it('should get annotationCount on ngOnInit()', (done) => {
-    annotationsFacade.annotationCount$ = of({
-      counted: 2,
-      totalCount: 2,
-    });
-
-    createComponent();
-
-    annotationsFacade.annotationCount$.subscribe((data) => {
-      expect(component.annotationCount).toEqual(data);
-      done();
-    });
-  });
-
-  it('should get selectedAnnotationSegmentsCount on ngOnInit()', (done) => {
-    annotationsFacade.selectedAnnotationSegmentsCount$ = of({
-      countedSegments: 2,
-      totalCount: 2,
-    });
-
-    createComponent();
-
-    annotationsFacade.selectedAnnotationSegmentsCount$.subscribe((data) => {
-      expect(component.annotationSegmentsCount).toEqual(data);
-      done();
-    });
-  });
-
-  describe('selectedDrawing$', () => {
-    it('should get selectedDrawing on ngOnInit()', (done) => {
-      stateService.selectedDrawing$ = of(<any>{
-        id: '123',
-        scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } },
-      });
-
-      createComponent();
-
-      stateService.selectedDrawing$.subscribe(() => {
-        expect(component.annotationLengthUom).toEqual('cm');
-        done();
+        expect(component.counted()).toBe(true);
       });
     });
 
-    it('should return undefined when drawing does not having UOM', (done) => {
-      stateService.selectedDrawing$ = of(<any>{
-        id: '123',
-        scale: { id: 'id' },
+    describe('autoBranching feature', () => {
+      it('should have autoBranching disabled by default', () => {
+        createComponent();
+        expect(component.enableAutoBranching).toBe(false);
       });
 
-      createComponent();
+      it('should have autoBranching enabled when FF is enabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
 
-      stateService.selectedDrawing$.subscribe(() => {
-        expect(component.annotationLengthUom).toBeUndefined();
-        done();
-      });
-    });
-
-    it('should return undefined when drawing does not having scale', (done) => {
-      stateService.selectedDrawing$ = of(<any>{
-        id: '123',
-      });
-
-      createComponent();
-
-      stateService.selectedDrawing$.subscribe(() => {
-        expect(component.annotationLengthUom).toBeUndefined();
-        done();
+        createComponent();
+        expect(component.enableAutoBranching).toBe(true);
       });
     });
 
-    it('should return undefined when drawing is null', (done) => {
-      stateService.selectedDrawing$ = of(undefined);
+    describe('area', () => {
+      it('happy', () => {
+        const selectedGroups = signal<AnnotationGroup[]>([]);
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedGroups);
+        const selectedAnnotationIds = signal<string[]>([]);
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(selectedAnnotationIds);
 
-      createComponent();
+        createComponent();
+        expect(component.area()).toBe(undefined);
 
-      stateService.selectedDrawing$.subscribe(() => {
-        expect(component.annotationLengthUom).toBeUndefined();
-        done();
+        selectedGroups.set([{ annotations: [{ id: 'aid' }] }] as AnnotationGroup[]);
+        selectedAnnotationIds.set(['aid']);
+
+        expect(component.area()).toBe(undefined);
+
+        selectedGroups.set([{ annotations: [{ id: 'aid', area: 23 }] }] as AnnotationGroup[]);
+
+        expect(component.area()).toBe(23);
+      });
+    });
+
+    describe('perimeter', () => {
+      it('happy', () => {
+        const selectedGroups = signal<AnnotationGroup[]>([]);
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedGroups);
+        const selectedAnnotationIds = signal<string[]>([]);
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(selectedAnnotationIds);
+
+        createComponent();
+        expect(component.perimeter()).toBe(undefined);
+
+        selectedGroups.set([{ annotations: [{ id: 'aid' }] }] as AnnotationGroup[]);
+        selectedAnnotationIds.set(['aid']);
+
+        expect(component.perimeter()).toBe(undefined);
+
+        selectedGroups.set([{ annotations: [{ id: 'aid', length: 47 }] }] as AnnotationGroup[]);
+
+        expect(component.perimeter()).toBe(47);
+      });
+    });
+
+    describe('adderInfo$', () => {
+      it('should be used to display list of adder info', () => {
+        drawingsApi.selectedDrawing = signal({
+          id: 'drawing-id',
+          scale: { id: 'scale-id', drawingUoM: { abbreviation: 'ft' } },
+        } as Drawing);
+        annotationsFacade.selectedGroupAdderInfo$ = of({
+          adders: [
+            { value: 20, count: 3 },
+            { value: 15, count: 1 },
+          ],
+          countedLengthWithoutAdders: 23.46,
+        });
+
+        createComponent();
+
+        expect(component.adderInfo$).toBe(annotationsFacade.selectedGroupAdderInfo$);
+
+        const innerText = (fixture.nativeElement as HTMLElement).textContent;
+        expect(innerText).toContain('3 @ 20 ft = 60 ft');
+        expect(innerText).toContain('1 @ 15 ft = 15 ft');
+      });
+    });
+
+    describe('selectedDrawing$', () => {
+      it('should get selectedDrawing on ngOnInit()', () => {
+        jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(
+          signal({
+            id: '123',
+            scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } },
+          } as Drawing)
+        );
+
+        createComponent();
+
+        expect(component.annotationLengthUom()).toEqual('cm');
+      });
+
+      it('should return undefined when drawing does not having UOM', () => {
+        jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(
+          signal({
+            id: '123',
+            scale: { id: 'id' },
+          } as Drawing)
+        );
+
+        createComponent();
+
+        expect(component.annotationLengthUom()).toBeUndefined();
+      });
+
+      it('should return undefined when drawing does not having scale', () => {
+        jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(
+          signal({
+            id: '123',
+          } as Drawing)
+        );
+
+        createComponent();
+
+        expect(component.annotationLengthUom()).toBeUndefined();
+      });
+
+      it('should return undefined when drawing is null', () => {
+        jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(signal(undefined));
+
+        createComponent();
+
+        expect(component.annotationLengthUom()).toBeUndefined();
       });
     });
   });
@@ -254,62 +284,55 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('selectedAnnotationGroup$ should set detail scale and label value of workspace', (done) => {
+  it('selectedAnnotationGroup$ should set detail scale and label value of workspace', () => {
     const mockDetailScale = { name: '1: 100' };
-    const mockAnnotations = [{ detailScale: mockDetailScale, label: 'workspace 1' }];
-    annotationsFacade.selectedAnnotationGroups$ = of(<any>[
+    const mockAnnotations = [{ id: 'aid', detailScale: mockDetailScale, label: 'workspace 1' }];
+    annotationsFacade.selectedAnnotationGroups = signal(<AnnotationGroup[]>[
       {
         id: '123',
         user: { id: 'id', name: 'test' },
         annotations: mockAnnotations,
       },
     ]);
+    jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroups$.subscribe((data) => {
-      expect(component.annotationGroupDetails).toEqual(data[0]);
-      const workspace = data[0].annotations[0] as WorkspaceAnnotation;
-      const detailScale = workspace.detailScale;
-      expect(component.detailScale.value).toEqual(detailScale.name);
-      expect(component.label.value).toBe(workspace.label);
-      done();
-    });
+    const workspace = mockAnnotations[0] as WorkspaceAnnotation;
+    const detailScale = workspace.detailScale;
+    expect(component.workspaceForm.get('detailScale').value).toEqual(detailScale.name);
+    expect(component.label.value).toBe(workspace.label);
   });
 
-  it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', (done) => {
-    const mockAnnotations = [{ detailScale: undefined, label: undefined }];
-    annotationsFacade.selectedAnnotationGroups$ = of(<any>[
-      {
-        id: '123',
-        user: { id: 'id', name: 'test' },
-        annotations: mockAnnotations,
-      },
-    ]);
+  it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', () => {
+    const mockAnnotations = [{ id: 'aid', detailScale: undefined, label: undefined }];
+    jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+      signal([
+        {
+          id: '123',
+          user: { id: 'id', name: 'test' },
+          annotations: mockAnnotations,
+        } as AnnotationGroup,
+      ])
+    );
+    jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroups$.subscribe((data) => {
-      const workspace = data[0].annotations[0] as WorkspaceAnnotation;
-      expect(component.detailScale.value).toEqual(workspace.detailScale);
-      expect(component.label.value).toEqual(workspace.label);
-      done();
-    });
+    expect(component.workspaceForm.get('detailScale').value).toEqual(undefined);
+    expect(component.label.value).toEqual(undefined);
   });
 
-  it('selectedAnnotationGroup$ should not set detail scale and label if annotationGroupDetails is null', (done) => {
+  it('selectedAnnotationGroup$ should not set detail scale and label if annotationGroupDetails is null', () => {
     annotationsFacade.selectedAnnotationGroups$ = of(null);
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
-      expect(component.detailScale.value).toEqual(null);
-      done();
-    });
+    expect(component.workspaceForm.get('detailScale').value).toEqual(null);
   });
 
-  it('selectedAnnotationGroup$ should set customDescription if user types an input', (done) => {
-    annotationsFacade.selectedAnnotationGroups$ = of([
+  it('selectedAnnotationGroup$ should set customDescription if user types an input', () => {
+    annotationsFacade.selectedAnnotationGroups = signal([
       {
         id: '123',
         user: { id: 'id', name: 'test' },
@@ -320,14 +343,11 @@ describe('AnnotationDetailsComponent', () => {
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
-      expect(component.customDescription).toEqual('inputTestAnnotationGroup');
-      done();
-    });
+    expect(component.customDescription()).toEqual('inputTestAnnotationGroup');
   });
 
-  it('selectedAnnotationGroup$ should NOT set customDescription if user does NOT types an input', (done) => {
-    annotationsFacade.selectedAnnotationGroups$ = of([
+  it('selectedAnnotationGroup$ should NOT set customDescription if user does NOT types an input', () => {
+    annotationsFacade.selectedAnnotationGroups = signal([
       {
         id: '123',
         user: { id: 'id', name: 'test' },
@@ -338,283 +358,295 @@ describe('AnnotationDetailsComponent', () => {
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
-      expect(component.customDescription).toEqual('');
-      done();
-    });
+    expect(component.customDescription()).toEqual('');
   });
 
-  it('selectedAnnotationGroup$ should set sourceName if user types an input', (done) => {
+  it('selectedAnnotationGroup$ should set sourceName if user types an input', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureShowSourceName$ = of(true);
-    annotationsFacade.selectedAnnotationGroups$ = of([
-      {
-        id: '123',
-        user: { id: 'id', name: 'test' },
-        annotations: [{}],
-        sourceName: 'inputTestAnnotationGroup',
-      },
-    ] as AnnotationGroup[]);
+    jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+      signal([
+        {
+          id: '123',
+          user: { id: 'id', name: 'test' },
+          annotations: [{}],
+          sourceName: 'inputTestAnnotationGroup',
+        },
+      ] as AnnotationGroup[])
+    );
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
-      expect(component.sourceName).toEqual('inputTestAnnotationGroup');
-      done();
-    });
+    expect(component.sourceName()).toEqual('inputTestAnnotationGroup');
   });
 
-  it('selectedAnnotationGroup$ should NOT set sourceName if user does NOT types an input', (done) => {
+  it('selectedAnnotationGroup$ should NOT set sourceName if user does NOT types an input', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureShowSourceName$ = of(true);
-    annotationsFacade.selectedAnnotationGroups$ = of([
-      {
-        id: '123',
-        user: { id: 'id', name: 'test' },
-        annotations: [{}],
-        sourceName: '',
-      },
-    ] as AnnotationGroup[]);
+    jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+      signal([
+        {
+          id: '123',
+          user: { id: 'id', name: 'test' },
+          annotations: [{}],
+          sourceName: '',
+        },
+      ] as AnnotationGroup[])
+    );
 
     createComponent();
 
-    annotationsFacade.selectedAnnotationGroups$.subscribe(() => {
-      expect(component.sourceName).toEqual('');
-      done();
+    expect(component.sourceName()).toEqual('');
+  });
+
+  describe('updateNoteForm', () => {
+    it('should set text when selected annotation group is note', () => {
+      const group = {
+        id: 'test-group-id',
+        customDescription: 'old description',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            text: 'text data',
+            groupType: AnnotationGroupType.note,
+          },
+        ],
+      } as AnnotationGroup<NoteAnnotation>;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+
+      createComponent();
+
+      expect(component.noteForm.get('text').value).toBe('text data');
     });
   });
 
-  it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', (done) => {
-    const mockAnnotations = [{ text: 'text data', groupType: AnnotationGroupType.note }];
-    annotationsFacade.selectedAnnotationGroups$ = of(<any>[
-      {
-        id: '123',
-        user: { id: 'id', name: 'test' },
-        annotations: mockAnnotations,
-      },
-    ]);
-
-    createComponent();
-
-    annotationsFacade.selectedAnnotationGroups$.subscribe((data) => {
-      const note = data[0].annotations[0] as NoteAnnotation;
-      expect(component.text.value).toBe(note.text);
-      done();
-    });
-  });
-
-  describe('updateNoteTextValue$', () => {
+  describe('onChangeNoteText', () => {
     it('should update the value from note after 1000ms if user types an input', fakeAsync(() => {
-      const noteText = 'noteTest';
+      const group = {
+        id: 'test-group-id',
+        customDescription: 'old description',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            text: 'old text',
+            type: AnnotationType.note,
+            groupType: AnnotationGroupType.note,
+          },
+        ],
+      } as AnnotationGroup<NoteAnnotation>;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
 
-      createComponent();
-      jest.spyOn(annotationsFacade, 'selectedAnnotationNoteTextChanged');
+      createComponent().onChangeNoteText('old text');
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled(); // same text, no update
 
-      component.onChangeNoteText(noteText);
+      component.onChangeNoteText('new text');
 
-      tick(1);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
 
-      expect(annotationsFacade.selectedAnnotationNoteTextChanged).not.toHaveBeenCalledWith(noteText);
-
-      tick(1000);
-
-      expect(annotationsFacade.selectedAnnotationNoteTextChanged).toHaveBeenCalledWith(noteText);
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const groupClone = clone(group);
+      updateFn(groupClone);
+      expect(groupClone.annotations[0].text).toBe('new text');
+      expect(group.annotations[0].text).toBe('old text');
     }));
   });
 
-  describe('updateCustomDescriptionTextValue$', () => {
+  describe('onChangeCustomDescriptionText', () => {
     it('should update the value from description section after 1000ms if user types an input', fakeAsync(() => {
-      const customDescription = 'descriptionTest';
+      const group = { id: 'test-group-id', customDescription: 'old description', annotations: [] } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
-      createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
+      createComponent().onChangeCustomDescriptionText('new description');
 
-      component.onChangeCustomDescriptionText(customDescription);
-
-      tick(1);
-
-      expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalledWith(
-        expect.objectContaining({ customDescription: customDescription })
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
       );
 
-      tick(1000);
-
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
-        expect.objectContaining({ customDescription: customDescription })
-      );
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const groupClone = clone(group);
+      updateFn(groupClone);
+      expect(groupClone.customDescription).toBe('new description');
+      expect(group.customDescription).toBe('old description');
     }));
   });
 
-  describe('updateSourceNameValue$', () => {
-    it('should update the value from annotation tag section after 1000ms if user types an input', fakeAsync(() => {
-      const sourceName = 'tagTest';
+  describe('onChangeSourceNameText', () => {
+    it('should update sourceName of selected annotation group', fakeAsync(() => {
+      const group = { id: 'test-group-id', sourceName: 'old source', annotations: [] } as AnnotationGroup;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
-      createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
+      createComponent().onChangeSourceNameText('new source');
 
-      component.onChangeSourceNameText(sourceName);
-
-      tick(1);
-
-      expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalledWith(
-        expect.objectContaining({ sourceName: sourceName })
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
       );
 
-      tick(1000);
-
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
-        expect.objectContaining({ sourceName: sourceName })
-      );
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const groupClone = clone(group);
+      updateFn(groupClone);
+      expect(groupClone.sourceName).toBe('new source');
+      expect(group.sourceName).toBe('old source');
     }));
   });
 
   it('annotationType$ should return type of the annotation', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationGroupType$ = of(AnnotationGroupType.rectangularWorkspace);
+    jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+      signal([
+        {
+          annotations: [{ id: 'aid', groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup,
+      ])
+    );
+    jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
     createComponent();
 
-    annotationsFacade.annotationGroupType$.subscribe((data) => {
-      expect(component.annotationType).toEqual(data);
-    });
+    expect(component.groupType()).toEqual(AnnotationGroupType.rectangularWorkspace);
   });
 
-  it('onWorkspaceLabelChanged should call selectedAnnotationWorkspaceLabelChanged on facade to update workspace name without whitespace', () => {
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
-    const label = '                   workspace test';
-
-    createComponent();
-
-    jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
-
-    component.label.setValue(label);
-    component.onWorkspaceLabelChanged();
-
-    expect(annotationsFacade.selectedAnnotationWorkspaceLabelChanged).toHaveBeenCalledWith('workspace test');
-  });
-
-  it('onWorkspaceLabelChanged should not call selectedAnnotationWorkspaceLabelChanged on facade if label is invalid', () => {
-    createComponent();
-
-    jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
-
-    component.label.setValue('');
-
-    component.onWorkspaceLabelChanged();
-
-    expect(annotationsFacade.selectedAnnotationWorkspaceLabelChanged).not.toHaveBeenCalled();
-  });
-
-  it('onWorkspaceDetailScaleChanged should call selectedAnnotationWorkspaceDetailScaleChanged on facade to update workspace detail scale', () => {
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
-    createComponent();
-    jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
-
-    const mockDetailScale = <Scale>{ id: 'id', drawingUoM: { abbreviation: 'cm' } };
-
-    component.onWorkspaceDetailScaleChanged(mockDetailScale);
-
-    expect(annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged).toHaveBeenCalledWith(mockDetailScale);
-  });
-
-  describe('countedValueByAnnotationId$', () => {
-    it('should get includeInCount', (done) => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.selectedAnnotationId$ = of(<any>{
-        selectedAnnotationId: '123',
-        user: { id: 'id', name: 'test' },
-      });
-      annotationsFacade.countedValueByAnnotationId$ = of(true);
+  describe('onWorkspaceLabelChanged', () => {
+    it('should update rectangular workspace label without whitespace', () => {
+      const group = {
+        id: 'test-group-id',
+        sourceName: 'old source',
+        annotations: [
+          {
+            label: 'old label',
+            groupType: AnnotationGroupType.rectangularWorkspace,
+          },
+        ],
+      } as AnnotationGroup<RectangularWorkspaceAnnotation>;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent();
-      component.annotationCount = { counted: 1, totalCount: 2 };
+      component.label.setValue('                   new label');
+      component.onWorkspaceLabelChanged();
 
-      annotationsFacade.selectedAnnotationId$.subscribe(() => {
-        annotationsFacade.countedValueByAnnotationId$.subscribe((counted) => {
-          expect(component.includeInCount).toEqual(counted);
-          done();
-        });
-      });
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const groupClone = clone(group);
+      updateFn(groupClone);
+      expect(groupClone.annotations[0].label).toBe('new label');
+      expect(group.annotations[0].label).toBe('old label');
     });
 
-    it('should get includeInCount as false when all annotations are uncounted', (done) => {
-      annotationsFacade.selectedAnnotationId$ = of(<any>{
-        selectedAnnotationId: '123',
-        user: { id: 'id', name: 'test' },
-      });
-      annotationsFacade.countedValueByAnnotationId$ = of(false);
+    it('should update polygon workspace label without whitespace', () => {
+      const group = {
+        id: 'test-group-id',
+        sourceName: 'old source',
+        annotations: [
+          {
+            label: 'old label',
+            groupType: AnnotationGroupType.polygonWorkspace,
+          },
+        ],
+      } as AnnotationGroup<PolygonWorkspaceAnnotation>;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
 
       createComponent();
+      component.label.setValue('                   new label');
+      component.onWorkspaceLabelChanged();
 
-      component.annotationCount = { counted: 0, totalCount: 2 };
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
 
-      annotationsFacade.selectedAnnotationId$.subscribe(() => {
-        annotationsFacade.countedValueByAnnotationId$.subscribe(() => {
-          expect(component.includeInCount).toBeFalsy();
-          done();
-        });
-      });
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const groupClone = clone(group);
+      updateFn(groupClone);
+      expect(groupClone.annotations[0].label).toBe('new label');
+      expect(group.annotations[0].label).toBe('old label');
     });
 
-    it('should get includeInCount as null when selectedAnnotationId is null', (done) => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.selectedAnnotationId$ = of(null);
-      annotationsFacade.countedValueByAnnotationId$ = of(true);
+    it('should not call selectedAnnotationWorkspaceLabelChanged on facade if label is invalid', () => {
+      createComponent();
 
-      annotationsFacade.selectedAnnotationId$.subscribe((id) => {
-        expect(id).toBeNull();
-        done();
-      });
+      component.label.setValue('');
+      component.onWorkspaceLabelChanged();
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
     });
   });
 
-  it('should call onIncludeInCountChange', () => {
-    const event = { target: { checked: true } };
-
-    createComponent();
-    jest.spyOn(annotationsFacade, 'includeInCount');
-
-    component.onIncludeInCountChange(event);
-
-    expect(annotationsFacade.includeInCount).toHaveBeenCalled();
-  });
-
-  it('should call onIncludeInLengthChange', () => {
-    const event = { target: { checked: true } };
-
-    createComponent();
-    jest.spyOn(annotationsFacade, 'includeInLength');
-
-    component.onIncludeInLengthChange(event);
-
-    expect(annotationsFacade.includeInLength).toHaveBeenCalled();
-  });
-
-  describe('selectedAnnotationSegmentDetails$', () => {
-    it('should set details of selected annotation segment', (done) => {
-      const mockAnnotationSegmentDetails = { annotation: {}, includeInLength: true };
-      annotationsFacade.selectedAnnotationSegmentDetails$ = of(<any>mockAnnotationSegmentDetails);
-
+  describe('onWorkspaceDetailScaleChanged', () => {
+    it('should call selectedAnnotationWorkspaceDetailScaleChanged on facade to update workspace detail scale', () => {
+      const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
       createComponent();
+      jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
 
-      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe((data) => {
-        expect(component.selectedAnnotationSegment).toEqual(data.annotation);
-        expect(component.includeInLength).toEqual(data.includeInLength);
-        done();
-      });
+      const mockDetailScale = { id: 'id', drawingUoM: { abbreviation: 'cm' } } as WorkspaceDetailScale;
+
+      component.onWorkspaceDetailScaleChanged(mockDetailScale);
+
+      expect(annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged).toHaveBeenCalledWith(mockDetailScale);
     });
+  });
 
-    it('should set undefined if selected annotation segment value is undefined', (done) => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.selectedAnnotationSegmentDetails$ = of(undefined);
+  describe('onIncludeInCountChange', () => {
+    it('should update counted value for selected circles', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'test-annotation-id' }],
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
 
-      createComponent();
+      const e = { target: { checked: true } as HTMLInputElement as EventTarget } as Event;
+      createComponent().onIncludeInCountChange(e);
 
-      annotationsFacade.selectedAnnotationSegmentDetails$.subscribe(() => {
-        expect(component.selectedAnnotationSegment).toBeUndefined();
-        expect(component.includeInLength).toBeFalsy();
-        done();
-      });
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const groupClone = clone(group);
+      updateFn(groupClone);
+      expect(annotationsFacade.updateHelper.updateGroup_setCircleCounted).toHaveBeenCalledWith(
+        groupClone,
+        ['test-annotation-id'],
+        true
+      );
+    });
+  });
+
+  describe('onIncludeInLengthChange', () => {
+    it('should update counted value for selected circles', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'test-annotation-id' }],
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+
+      const e = { target: { checked: true } as HTMLInputElement as EventTarget } as Event;
+      createComponent().onIncludeInLengthChange(e);
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const groupClone = clone(group);
+      updateFn(groupClone);
+      expect(annotationsFacade.updateHelper.updateGroup_setLineCounted).toHaveBeenCalledWith(
+        groupClone,
+        ['test-annotation-id'],
+        true
+      );
     });
   });
 
@@ -626,39 +658,31 @@ describe('AnnotationDetailsComponent', () => {
       AnnotationGroupType.areaTakeoff,
     ].forEach((groupType) => {
       it(`should return true for groupType = '${groupType}'`, () => {
-        annotationsFacade.selectedAnnotationGroups$ = of(<any>[
-          {
-            id: '123',
-            user: { id: 'id', name: 'test' },
-            annotations: [
-              {
-                groupType: groupType,
-              },
-            ],
-          },
-        ]);
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'aid', groupType }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-        createComponent();
-
-        expect(component.canDisplayAreaAndPerimeter).toBeTruthy();
+        expect(createComponent().canDisplayAreaAndPerimeter()).toBeTruthy();
       });
     });
 
     [AnnotationGroupType.arrow].forEach((groupType) => {
       it(`should return false for groupType = '${groupType}'`, () => {
-        annotationsFacade.selectedAnnotationGroups$ = of(<any>{
-          id: '123',
-          user: { id: 'id', name: 'test' },
-          annotations: [
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
             {
-              groupType: groupType,
-            },
-          ],
-        });
+              annotations: [{ id: 'aid', groupType }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-        createComponent();
-
-        expect(component.canDisplayAreaAndPerimeter).toBeFalsy();
+        expect(createComponent().canDisplayAreaAndPerimeter()).toBeFalsy();
       });
     });
   });
@@ -671,21 +695,31 @@ describe('AnnotationDetailsComponent', () => {
       AnnotationGroupType.areaTakeoff,
     ].forEach((groupType) => {
       it(`should return true if groupType is '${groupType}'`, () => {
-        createComponent();
-        component.annotationType = groupType;
-        const canShowAnnotationBadge = component.canShowAnnotationBadge;
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'aid', groupType }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-        expect(canShowAnnotationBadge).toBeTruthy();
+        expect(createComponent().canShowAnnotationBadge()).toBeTruthy();
       });
     });
 
     [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.freehandHighlighter].forEach((groupType) => {
       it(`should return false if groupType is '${groupType}'`, () => {
-        createComponent();
-        component.annotationType = groupType;
-        const canShowAnnotationBadge = component.canShowAnnotationBadge;
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'aid', groupType }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['aid']));
 
-        expect(canShowAnnotationBadge).toBeFalsy();
+        expect(createComponent().canShowAnnotationBadge()).toBeFalsy();
       });
     });
   });
@@ -713,13 +747,15 @@ describe('AnnotationDetailsComponent', () => {
 
   describe('itemDescription', () => {
     it('should set item description value', (done) => {
-      annotationsFacade.selectedAnnotationGroups$ = of([
-        {
-          id: 'gid',
-          annotations: [{}],
-          description: 'item description',
-        } as AnnotationGroup,
-      ]);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+        signal([
+          {
+            id: 'gid',
+            annotations: [{}],
+            description: 'item description',
+          } as AnnotationGroup,
+        ])
+      );
 
       createComponent();
 
@@ -730,18 +766,20 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     it('should not set item description value if selectedAnnotationGroups is bigger than 1', (done) => {
-      annotationsFacade.selectedAnnotationGroups$ = of([
-        {
-          id: 'gid',
-          annotations: [{}],
-          description: 'item description',
-        } as AnnotationGroup,
-        {
-          id: 'gid2',
-          annotations: [{}],
-          description: 'item description 2',
-        } as AnnotationGroup,
-      ]);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+        signal([
+          {
+            id: 'gid',
+            annotations: [{}],
+            description: 'item description',
+          } as AnnotationGroup,
+          {
+            id: 'gid2',
+            annotations: [{}],
+            description: 'item description 2',
+          } as AnnotationGroup,
+        ])
+      );
 
       createComponent();
 
@@ -752,12 +790,12 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  describe('onCalibrate$', () => {
-    it('should call setCanvasTool with correct parameters', () => {
+  describe('onWorkspaceDetailScaleChanged', () => {
+    it('should', () => {
       const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
       createComponent();
       jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
-      const scaleToBeCalibrated = { id: SCALE_TO_BE_CALIBRATED_ID } as Scale;
+      const scaleToBeCalibrated = { id: SCALE_TO_BE_CALIBRATED_ID } as WorkspaceDetailScale;
 
       component.onWorkspaceDetailScaleChanged(scaleToBeCalibrated);
 
@@ -811,4 +849,8 @@ describe('AnnotationDetailsComponent', () => {
       });
     });
   });
+
+  function clone<T>(x: T): T {
+    return JSON.parse(JSON.stringify(x));
+  }
 });

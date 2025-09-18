@@ -50,7 +50,7 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -834,22 +834,39 @@ describe('EstimateComponent', () => {
     expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.creatingItem", SnackbarEntryMessageType.Error);
   });
 
-  it('should showTrackableChangeUpdateErrorMessage', () => {
-    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+  it('should showTrackableChangeUpdateErrorMessage by the same Method', () => {
+    const estimateItem = new EstimateItem(component.estimate, "123");
     const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
     const error = {} as HttpErrorResponse;
-    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
     const spySnack = spyOn(component, "showSnackbar");
-    const ecNotifier = TestBed.inject(EstimateChangeNotifier);
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier); 
+    trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
+    trackableChangeUpdate2.changeMethod = ChangeMethod.CellModify;
     ecNotifier.itemsUpdateFailed$.next(data2);
-    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItem", SnackbarEntryMessageType.Error);
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingByMethod", SnackbarEntryMessageType.Error);
   });
 
-  it('should showTrackableChangeUpdateErrorMessage', () => {
-    const estimateInfo = new EstimateInfo(component.estimate);
-    const trackableChangeUpdate = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+  it('should showTrackableChangeUpdateErrorMessage by different Method', () => {
+    const estimateItem = new EstimateItem(component.estimate, "123");
+    const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
     const error = {} as HttpErrorResponse;
-    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier); 
+    trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
+    trackableChangeUpdate2.changeMethod = ChangeMethod.CellPaste;
+    ecNotifier.itemsUpdateFailed$.next(data2);
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItems", SnackbarEntryMessageType.Error);
+  });
+
+  it('should showTrackableChangeUpdateErrorMessage for EstInfo', () => {
+    const estimateInfo = new EstimateInfo(component.estimate);
+    const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+    const error = {} as HttpErrorResponse;
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdateEstInfo], error: error};
     const spySnack = spyOn(component, "showSnackbar");
     const ecNotifier = TestBed.inject(EstimateChangeNotifier);    
     ecNotifier.itemsUpdateFailed$.next(data2);
@@ -1209,6 +1226,12 @@ describe('EstimateComponent', () => {
     });
   });
 
+  it('should refresh combineLikeItems toolbar button on changeView', () => {
+    const spy = spyOn(component.estimateCommands, "queryCommand");
+    component.changeView(ViewInfoKeys.TotalsPage);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
+  });
+
   xit('should double click row header/cell and F2', () => {
     setupGrid(component);
     setupRows(1, component);
@@ -1333,8 +1356,8 @@ describe('EstimateComponent', () => {
 
     component.itemFieldChanged('id1', 'takeoffUnit', ChangeMethod.CellEdit);
     const selection = component.viewState.getSelection();
-    component.viewState.selectionChangedSubject.next(selection);
-    component.viewState.selectedItemChangedSubject.next();
+    component.viewState.gridSelectionChangedHandler(selection);
+    component.viewState.gridSelectedItemChangedHandler();
 
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
@@ -1367,6 +1390,12 @@ describe('EstimateComponent', () => {
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
     expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
+  });
+
+  it('should query combined like items on combinedLikeItemsInfoChanged via viewTableCriteriaChanged', () => {
+    const spy = spyOn(component.estimateCommands, 'queryCommand');
+    component.viewState.combinedLikeItemsInfoChanged();
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 
   describe('setupTakeoffCalculatorOnEstimateItem', () => {
@@ -1962,7 +1991,7 @@ describe('EstimateComponent', () => {
   it('should queryCommand', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
     component.queryCommand(SpreadsheetRowCellCommandNames.Refresh);
-    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh, false);
   });
 
   it('should showChooseWbsItemDialog', () => {

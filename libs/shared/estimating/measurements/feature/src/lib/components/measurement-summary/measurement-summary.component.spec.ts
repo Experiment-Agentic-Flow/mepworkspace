@@ -77,7 +77,6 @@ describe('MeasurementSummaryComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockDirective(TranslocoDirective),
         MockModule(SharedUserInterfaceMepGridModule),
         MockModule(MeasurementsDataAccessModule),
       ],

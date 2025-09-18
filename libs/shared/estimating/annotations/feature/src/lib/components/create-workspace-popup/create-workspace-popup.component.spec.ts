@@ -258,7 +258,7 @@ describe('CreateWorkspacePopupComponent', () => {
         createComponent();
         const popup = fixture.debugElement.query(By.css('#create-workspace-popup-dropdown'))
           .componentInstance as DxPopupComponent;
-        const contentElement = { parentElement: { style: { overflow: undefined } } };
+        const contentElement = { parentElement: { style: { overflow: undefined } }, classList: { remove: jest.fn() } };
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: 'create-workspace-popup-dropdown' },
@@ -267,6 +267,7 @@ describe('CreateWorkspacePopupComponent', () => {
         popup.onContentReady.emit(args);
 
         expect(contentElement.parentElement.style.overflow).toEqual('visible');
+        expect(contentElement.classList.remove).toHaveBeenCalledWith('dx-popup-content-scrollable');
       });
     });
 

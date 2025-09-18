@@ -115,7 +115,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
       map((action) => {
         return AnnotationsActions.linkAnnotationSuccess(
           action.linkInformation.estimateLineItemId,
-          action.linkInformation.annotationGroupId,
+          action.linkInformation.measurementId,
           action.linkInformation.itemDescription
         );
       })

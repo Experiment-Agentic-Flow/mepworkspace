@@ -1,79 +1,95 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-#annotation-section {
-  #annotation-content {
-    color: $col_black;
+#annotation-content {
+  color: $col_black;
 
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+  margin: 0 16px;
+
+  .theme-input,
+  ng-select {
+    margin-bottom: 8px;
+  }
+
+  label:not(.theme-input-label) {
+    margin-bottom: 0;
+    font-weight: 700;
+  }
+
+  .annotation-detail-value {
+    padding-left: 5px;
+  }
+
+  ul {
+    margin-block-start: $spacing-01;
+    padding-inline-start: $spacing-04;
+  }
+
+  .annotation-type {
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .include-in-checkbox {
+    width: 15px;
+    height: 15px;
+  }
+
+  .include-in-count-text,
+  .include-in-length-text {
+    margin-left: 10px;
+    vertical-align: top;
+    color: $col_trimble_gray;
+  }
+
+  .annotation-badge-container {
     display: flex;
-    gap: 4px;
-    flex-direction: column;
-    margin: 0 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: $spacing-02;
 
-    .theme-input,
-    ng-select {
-      margin-bottom: 8px;
+    .annotation-badge {
+      border-radius: 12px;
+      color: $col_white;
+      padding: 5px;
+      margin-top: -4px;
+      margin-left: 13px;
+      font-weight: 600;
+      font-size: 12px;
+
+      &.linked-item {
+        background-color: $col_trimble_green;
+      }
+
+      &.unlinked-item {
+        background-color: $col_trimble_red;
+      }
     }
 
-    label:not(.theme-input-label) {
-      margin-bottom: 0;
-      font-weight: 700;
-    }
-
-    .annotation-detail-value {
-      padding-left: 5px;
-    }
-
-    ul {
-      margin-block-start: $spacing-01;
-      padding-inline-start: $spacing-04;
-    }
-
-    .annotation-type {
-      margin: 8px 0;
-      font-size: 14px;
-      line-height: 21px;
-    }
-
-    .include-in-checkbox {
-      width: 15px;
-      height: 15px;
-    }
-
-    .include-in-count-text,
-    .include-in-length-text {
-      margin-left: 10px;
-      vertical-align: top;
-      color: $col_trimble_gray;
-    }
-
-    .annotation-badge-container {
+    .annotation-details {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-top: $spacing-02;
+    }
+  }
 
-      .annotation-badge {
-        border-radius: 12px;
-        color: $col_white;
-        padding: 5px;
-        margin-top: -4px;
-        margin-left: 13px;
-        font-weight: 600;
-        font-size: 12px;
+  #annotation-auto-branching-container {
+    display: flex;
 
-        &.linked-item {
-          background-color: $col_trimble_green;
-        }
-
-        &.unlinked-item {
-          background-color: $col_trimble_red;
-        }
-      }
-
-      .annotation-details {
-        display: flex;
-        align-items: center;
-      }
+    i.endpointIcon {
+      width: $spacing-04;
+      height: $spacing-04;
+      background-image: url('/assets/estimation/images/endpoint.svg');
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+    .autoBranchLink {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: $font-weight-semi-bold;
+      color: $col_trimble_blue;
     }
   }
 }

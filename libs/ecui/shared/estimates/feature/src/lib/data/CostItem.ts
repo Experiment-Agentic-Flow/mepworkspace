@@ -498,7 +498,7 @@ export class CostItem extends CostItemBase {
         return false;
     }
 
-    public recalcFromTakeoffQuantity(takeoffQuantityAdjusted: number, isGroupRow: boolean): TrackableChangeUpdate {
+    public recalcFromTakeoffQuantity(takeoffQuantityAdjusted: number, isGroupRow: boolean, preserveGrossValues = false): TrackableChangeUpdate {
         const costItem = this.cloneForCalculation();
         const costTypeFlags = costItem.costType.costTypeFlags;
 
@@ -553,7 +553,7 @@ export class CostItem extends CostItemBase {
             costItem.grossUnitCost = takeoffQuantityAdjusted ? (costItem.grossTotal / takeoffQuantityAdjusted) : 0;
         }
 
-        const setGrossValues = (costItem.unitCostAdjusted !== this.unitCostAdjusted) || (costItem.totalAdjusted !== this.totalAdjusted);
+        const setGrossValues = !preserveGrossValues && (costItem.unitCostAdjusted !== this.unitCostAdjusted) || (costItem.totalAdjusted !== this.totalAdjusted);
 
         const trackableChangeUpdate = this.getChanges("", "", "", costItem);
         

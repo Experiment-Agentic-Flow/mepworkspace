@@ -23,6 +23,7 @@
         <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
         <mep-selection-rectangle-buttons
           (onSubmit)="onSelectionRectangleSubmit($event)"
+          (onCancel)="onSelectionRectangleCancel()"
           [drawingPngPath]="selectedDrawing()?.pngPath"
           [getAiSchedulesSuccess]="getAiSchedulesSuccess"
           [aiScheduleTitle]="aiScheduleTitle"
