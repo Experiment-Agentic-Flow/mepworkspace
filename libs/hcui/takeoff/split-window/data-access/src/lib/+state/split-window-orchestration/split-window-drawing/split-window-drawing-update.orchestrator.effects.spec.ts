@@ -33,166 +33,53 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   });
 
   describe('broadcastUpdateLineItemsByChangingAnnotationGroups$', () => {
-    it('should call GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups action when update fault tolerance is disabled', () => {
-      const actionType = ActionType.addToRun;
-      effects.isUpdateFaultToleranceEnabled = signal(false);
-
-      const annotationGroup1 = {
-        estimateId: 'test-estimate-id-1',
-        estimateLineItemId: 'test-line-item-id-1',
-        id: 'test-annotation-id-1',
-        annotations: [],
-        drawingId: 'test-drawing-id-1',
-      } as AnnotationGroup;
-
-      const annotationGroup2 = {
-        estimateId: 'test-estimate-id-1',
-        estimateLineItemId: 'test-line-item-id-2',
-        id: 'test-annotation-id-2',
-        annotations: [],
-        drawingId: 'test-drawing-id-1',
-      } as AnnotationGroup;
-
-      const annotationGroup3 = {
-        estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id-2',
-        id: 'test-annotation-id-3',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-      } as AnnotationGroup;
-
+    it('should dispatch updateLineItemsByChangingAnnotationGroups with correct batch', () => {
       const batchToSend = [
         {
-          itemIds: ['test-item-id-1'],
+          itemIds: ['1'],
           annotationDetails: {
-            annotationGroup: annotationGroup1,
-            countedCount: 5,
-            countedLength: 10,
-          },
-          actionType: actionType,
-        },
-        {
-          itemIds: ['test-item-id-2'],
-          annotationDetails: {
-            annotationGroup: annotationGroup2,
-            countedCount: 8,
-            countedLength: 15,
-          },
-          actionType: actionType,
-        },
-        ,
-        {
-          itemIds: ['test-item-id-2'],
-          annotationDetails: {
-            annotationGroup: annotationGroup3,
-            countedCount: 20,
-            countedLength: 35,
-          },
-          actionType: ActionType.addToRun,
-        },
-      ];
-
-      actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-          batchToSend: batchToSend,
-        }),
-      });
-
-      expect(effects.broadcastUpdateLineItemsByChangingAnnotationGroups$).toBeObservable(
-        hot('a', {
-          a: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
-            updateLineItemsBatch: batchToSend,
-          }),
-        })
-      );
-    });
-
-    it('should call GraphicalTakeoffActions.updateTakeoff on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups action when update fault tolerance is enabled', () => {
-      effects.isUpdateFaultToleranceEnabled = signal(true);
-
-      const annotationGroup1 = {
-        estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id-1',
-        id: 'test-annotation-id-1',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-      } as AnnotationGroup;
-
-      const annotationGroup2 = {
-        estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id-2',
-        id: 'test-annotation-id-2',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-      } as AnnotationGroup;
-
-      const annotationGroup3 = {
-        estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id-2',
-        id: 'test-annotation-id-3',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-      } as AnnotationGroup;
-
-      const batchToSend = [
-        {
-          itemIds: ['test-item-id-1'],
-          annotationDetails: {
-            annotationGroup: annotationGroup1,
+            annotationGroup: { id: 'group1' } as AnnotationGroup,
             countedCount: 10,
-            countedLength: 20,
+            countedLength: 0,
           },
-          actionType: ActionType.addToRun,
-        },
-        {
-          itemIds: ['test-item-id-2'],
-          annotationDetails: {
-            annotationGroup: annotationGroup2,
-            countedCount: 15,
-            countedLength: 30,
-          },
-          actionType: ActionType.addToRun,
-        },
-        {
-          itemIds: ['test-item-id-2'],
-          annotationDetails: {
-            annotationGroup: annotationGroup3,
-            countedCount: 20,
-            countedLength: 35,
-          },
-          actionType: ActionType.addToRun,
         },
       ];
-
-      actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-          batchToSend: batchToSend,
+      const actionType = ActionType.addToRun;
+      const action = SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
+        batchToSend,
+        actionType: actionType,
+      });
+      actions$ = hot('-a', { a: action });
+      const expected = hot('-b', {
+        b: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+          updateLineItemsBatch: batchToSend,
         }),
       });
+      expect(effects.broadcastUpdateLineItemsByChangingAnnotationGroups$).toBeObservable(expected);
+    });
+  });
 
-      expect(effects.broadcastUpdateLineItemsByChangingAnnotationGroups$).toBeObservable(
-        hot('a', {
-          a: GraphicalTakeoffActions.updateTakeoff({
-            updateTakeoffInformation: {
-              estimateId: 'test-estimate-id',
-              estimateLineItemQuantityUpdates: [
-                {
-                  estimateLineItemId: 'test-line-item-id-1',
-                  length: 20,
-                  count: 10,
-                },
-                {
-                  estimateLineItemId: 'test-line-item-id-2',
-                  length: 35,
-                  count: 20,
-                },
-              ],
-              annotationGroups: [annotationGroup1, annotationGroup2, annotationGroup3],
-            },
-            actionType: ActionType.addToRun,
-          }),
-        })
-      );
+  describe('broadcastUpdateTakeoffWithSaga$', () => {
+    it('should dispatch updateTakeoff with correct payload', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estId1',
+        annotationGroups: [] as AnnotationGroup[],
+        userId: 'userId1',
+        additionalData: {},
+      };
+      const actionType = ActionType.addToRun;
+      const action = SplitWindowBroadcastActions.broadcastUpdateTakeoffWithSaga({
+        updateTakeoffInformation,
+        actionType,
+      });
+      actions$ = hot('-a', { a: action });
+      const expected = hot('-b', {
+        b: GraphicalTakeoffActions.updateTakeoff({
+          updateTakeoffInformation,
+          actionType,
+        }),
+      });
+      expect(effects.broadcastUpdateTakeoffWithSaga$).toBeObservable(expected);
     });
   });
 });

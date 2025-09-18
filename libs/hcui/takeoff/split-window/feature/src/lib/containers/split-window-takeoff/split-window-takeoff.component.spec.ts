@@ -19,6 +19,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import {
   AdaptiveLayoutTakeoffContainerComponent,
   TakeoffContainerComponent,
+  TakeoffReplaceItemComponent,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
@@ -92,6 +93,7 @@ describe('SplitWindowTakeoffComponent', () => {
         MockComponent(TakeoffContainerComponent),
         MockComponent(TakeoffToolbarComponent),
         MockComponent(AdaptiveLayoutTakeoffContainerComponent),
+        MockComponent(TakeoffReplaceItemComponent),
         MockDirective(SpinnerDirective),
       ],
       imports: [RouterModule.forRoot([])],
