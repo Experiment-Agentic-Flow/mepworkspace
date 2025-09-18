@@ -4,7 +4,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { EstimateInfo, UserEstimateLastOpenedMap } from '@hcworkspace/shared/estimating/estimates/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { MockService } from 'ng-mocks';
-import { EstimateLastOpenedService } from './estimate-last-opened.service';
+import { EstimateLastOpenedService, ESTIMATES_LAST_OPENED_STORAGE_KEY } from './estimate-last-opened.service';
 
 describe('EstimateLastOpenedService', () => {
   let service: EstimateLastOpenedService;
@@ -12,7 +12,7 @@ describe('EstimateLastOpenedService', () => {
   let localStorageService: LocalStorageService;
 
   const TEST_USER_ID = 'test-user-123';
-  const STORAGE_KEY = 'estimates-last-opened';
+  const STORAGE_KEY = ESTIMATES_LAST_OPENED_STORAGE_KEY;
 
   // Test data
   const mockLastOpenedMap: UserEstimateLastOpenedMap = {
