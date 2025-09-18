@@ -5,6 +5,7 @@ import { CommonAnnotationProps } from './common-annotation-props';
 export type NoteAnnotation = CommonAnnotationProps & {
   type: AnnotationType.note;
   groupType: AnnotationGroupType.note;
+  baseFill: string;
   text: string;
   fontFamily: string;
   fontSize: string;

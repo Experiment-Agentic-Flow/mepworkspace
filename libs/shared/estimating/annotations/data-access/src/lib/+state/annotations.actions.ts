@@ -3,14 +3,13 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   OrderDirection,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
+  WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -144,26 +143,12 @@ export const setSelectedAnnotations = createAction(
   (annotationIds: string[], isExternal: boolean) => ({ annotationIds, isExternal })
 );
 
-export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({
-  selectedStyleId,
-}));
-
 export const clearSelectedAnnotations = createAction('[Annotations] Clear Selected Annotations');
-
-export const includeInCount = createAction('[Annotations] Include In Count', (counted: boolean) => ({ counted }));
-
-export const includeInLength = createAction('[Annotations] Include In Length', (counted: boolean) => ({ counted }));
-
-export const annotationWorkspaceLabelChanged = createAction(
-  '[Annotations] Workspace label Changed',
-  (label: string) => ({ label })
-);
 
 export const annotationWorkspaceDetailScaleChanged = createAction(
   '[Annotations] Workspace detail scale Changed',
-  (detailScale: Scale) => ({ detailScale })
+  (detailScale: WorkspaceDetailScale) => ({ detailScale })
 );
-export const annotationNoteTextChanged = createAction('[Annotations] Note text Changed', (text: string) => ({ text }));
 
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
@@ -233,15 +218,6 @@ export const deleteLinkedViewAnnotationsSuccess = createAction(
 
 export const deleteLinkedViewAnnotationsError = createAction('[Annotations] Delete Linked View Annotations Error');
 
-export const annotationLayerChanged = createAction('[Annotations] Layers Changed', (selectedLayerId: string) => ({
-  selectedLayerId,
-}));
-
-export const annotationAdderElevationValueChanged = createAction(
-  '[Annotations] Adder/Elevation value Changed',
-  (value: number, adderOrElevation: string) => ({ value, adderOrElevation })
-);
-
 export const setAnnotationsVisibilityByTakeoffId = createAction(
   '[Annotations] Set Visibility By Takeoff Id ',
   (payload: { takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
@@ -296,9 +272,9 @@ export const linkAnnotationGroup = createAction(
 
 export const linkAnnotationSuccess = createAction(
   '[Annotations] Link Annotation Success',
-  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+  (estimateLineItemId: string, measurementId: string, itemDescription: string) => ({
     estimateLineItemId,
-    annotationGroupId,
+    measurementId,
     itemDescription,
   })
 );
@@ -351,11 +327,6 @@ export const updateAnnotationStylesSuccess = createAction(
 
 export const updateAnnotationStylesFailure = createAction('[Annotations] Update Annotation Styles Failure');
 
-export const updateAnnotationProperties = createAction(
-  '[Annotations] Update Annotation Properties',
-  (payload: AnnotationPropertiesToUpdate) => ({ payload })
-);
-
 export const toggleAnnotationDetailsPanel = createAction('[Annotations] Toggle Annotation Details Panel');
 
 export const toggleEstimatingFilters = createAction(
@@ -397,7 +368,7 @@ export const updateCurrentAdderOrElevationValue = createAction(
 
 export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
-  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+  (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
 );
 
 export const unlinkAnnotationSuccess = createAction(
@@ -421,12 +392,12 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations] Delete Annotation Groups By Item ids from typical',
-  (payload: string[]) => ({ payload })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
   '[Annotations] Delete Annotation Groups By Item ids from typical Success',
-  (payload: string[]) => ({ payload })
+  (payload: string[], typicalHeaderId: string) => ({ payload, typicalHeaderId })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(
@@ -480,12 +451,7 @@ const allAnnotationActions = union({
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   setSelectedAnnotations,
-  annotationJobStyleChanged,
   clearSelectedAnnotations,
-  includeInCount,
-  includeInLength,
-  annotationNoteTextChanged,
-  annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
@@ -502,8 +468,6 @@ const allAnnotationActions = union({
   splitSaveAnnotationGroupsSuccess,
   mergeSaveAnnotationGroups,
   mergeSaveAnnotationGroupsSuccess,
-  annotationLayerChanged,
-  annotationAdderElevationValueChanged,
   setAnnotationsVisibilityByTakeoffId,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setAnnotationsVisibilityByTakeoffIdError,

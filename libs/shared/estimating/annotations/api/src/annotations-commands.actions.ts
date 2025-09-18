@@ -17,9 +17,9 @@ export const setCurrentAnnotationGroup = createAction(
 
 export const syncLinkedAnnotationGroup = createAction(
   '[Annotations API] Sync Linked Annotation Group',
-  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+  (estimateLineItemId: string, measurementId: string, itemDescription: string) => ({
     estimateLineItemId,
-    annotationGroupId,
+    measurementId,
     itemDescription,
   })
 );
@@ -36,12 +36,12 @@ export const syncSavedAnnotationGroups = createAction(
 
 export const syncDeletedAnnotationGroups = createAction(
   '[Annotations API] Sync Delete Annotation Group',
-  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+  (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations API] Delete Annotation Groups By Item Ids From Typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
 );
 
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(

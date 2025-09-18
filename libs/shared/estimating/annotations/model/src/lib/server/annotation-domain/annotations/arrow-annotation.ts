@@ -1,5 +1,6 @@
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { AnnotationType } from '../enums/annotation-type';
+import { CircleStyle } from '../enums/circle-style';
 import {
   CommonAnnotationProps,
   CommonCircleAnnotationProps,
@@ -15,12 +16,21 @@ type CommonArrowAnnotationProps = CommonAnnotationProps & {
 export type ArrowTriangleAnnotation = CommonArrowAnnotationProps &
   CommonConnectedAnnotationProps & {
     type: AnnotationType.triangle;
+    baseVertexStroke: string;
+    baseFill: string;
+    baseStrokeDashArray: number[];
   };
 
-export type ArrowLineAnnotation = CommonArrowAnnotationProps & CommonLineAnnotationProps;
+export type ArrowLineAnnotation = CommonArrowAnnotationProps &
+  CommonLineAnnotationProps & {
+    baseStrokeDashArray: number[];
+  };
 
 export type ArrowCircleAnnotation = CommonArrowAnnotationProps &
   CommonCircleAnnotationProps &
-  CommonConnectedAnnotationProps;
+  CommonConnectedAnnotationProps & {
+    circleStyle: CircleStyle;
+    symbolPointId: string;
+  };
 
 export type ArrowAnnotation = ArrowTriangleAnnotation | ArrowLineAnnotation | ArrowCircleAnnotation;

@@ -5,6 +5,7 @@ import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -30,6 +31,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingGraphicalTakeoffMainFeatureModule,
+    SharedUserInterfaceMepSnackbarModule,
   ],
   declarations: [LiveCountGraphicalTakeoffComponent, LinkTakeoffComponent],
   exports: [RouterModule],

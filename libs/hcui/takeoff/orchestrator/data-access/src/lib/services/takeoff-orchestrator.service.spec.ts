@@ -1,12 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
 import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 
 describe('TakeoffOrchestratorService', () => {
@@ -141,12 +140,13 @@ describe('TakeoffOrchestratorService', () => {
     it('should link the line item and annotation', () => {
       const item = {
         estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         estimateId: 'estId1',
         count: 3,
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawing-1',
       };
 
       const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
@@ -160,10 +160,11 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.method).toEqual('POST');
 
       expect(requestResult.request.body.estimateLineItemId).toEqual(item.estimateLineItemId);
-      expect(requestResult.request.body.annotationGroupId).toEqual(item.annotationGroupId);
+      expect(requestResult.request.body.measurementId).toEqual(item.measurementId);
       expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
       expect(requestResult.request.body.count).toEqual(item.count);
       expect(requestResult.request.body.length).toEqual(item.length);
+      expect(requestResult.request.body.drawingId).toEqual(item.drawingId);
     });
   });
 
@@ -347,6 +348,44 @@ describe('TakeoffOrchestratorService', () => {
       subject.includeAnnotation(updateTakeoffInformation, 'transactionId').subscribe();
 
       const requestResult = httpTestingController.expectOne(config + '/include-annotation');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(
+        updateTakeoffInformation.estimateLineItemQuantityUpdates
+      );
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+    });
+  });
+
+  describe('updateWorkspaceScale', () => {
+    it('should update the takeoff with the provided information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.updateWorkspaceScale(updateTakeoffInformation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/update-workspace-scale');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);

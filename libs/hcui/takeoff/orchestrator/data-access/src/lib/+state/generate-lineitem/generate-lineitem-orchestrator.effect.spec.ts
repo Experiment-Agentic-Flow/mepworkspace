@@ -137,7 +137,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const lineItem = createPartialLineItem();
       const mappedLineItem = {
         ...createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem),
-        annotationGroupId: annotationGroups[0].id,
+        annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
         annotationProperties: {
           annotationSourceName: annotationGroups[0].sourceName,
         },
@@ -153,7 +153,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
               annotationProperties: {
                 annotationSourceName: annotationGroups[0].sourceName,
               },
@@ -179,7 +179,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
           lineItem: expect.objectContaining({
             ...mappedLineItem,
-            annotationGroupId: annotationGroups[0].id,
+            annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
             annotationProperties: {
               annotationSourceName: annotationGroups[0].sourceName,
             },
@@ -203,7 +203,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
             }),
           ],
           annotationGroups: annotationGroups,
@@ -224,7 +224,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
           lineItem: expect.objectContaining({
             ...mappedLineItem,
-            annotationGroupId: annotationGroups[0].id,
+            annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
           }),
           annotationGroups: annotationGroups,
         })
@@ -247,7 +247,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
             }),
           ],
           annotationGroups: [
@@ -276,7 +276,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
         expect.objectContaining({
           ...mappedLineItem,
-          annotationGroupId: annotationGroups[0].id,
+          annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
         }),
         selectedNodes
       );
@@ -286,7 +286,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
             }),
           ],
           annotationGroups: annotationGroups,
@@ -337,7 +337,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
             }),
           ],
           annotationGroups: annotationGroups,
