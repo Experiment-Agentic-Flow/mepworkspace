@@ -1433,6 +1433,16 @@ describe('AssemblyBuilderComponent', () => {
       ]);
     });
 
+    it('should set disabled designation save button tooltip when designation has take off type validation errors', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.takeOffTypeValidationError = 'error';
+      component.onValidateAssembly(true);
+      expect(component.saveButtonTooltipEntries).toEqual([
+        { key: 'disabledDesignationSaveButtonTooltip', value: undefined },
+      ]);
+    });
+
     it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
       initComponent();
       component.assemblyName = 'Test ';
@@ -1724,7 +1734,7 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('handleTakeOffType', () => {
-    it('should automatically update takeoff type for assembly', () => {
+    it('should automatically update takeoff type and assembly type for assembly', () => {
       initComponent();
       component.assemblyCategory = AssemblyCategory.Assembly;
       component.hasItems = true;
@@ -1738,18 +1748,19 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyType).toBe(AssemblyType.Count);
     });
 
-    it('should automatically update takeoff type for empty assembly', () => {
+    it('should automatically update takeoff type and assembly type for empty assembly', () => {
       initComponent();
       component.assemblyCategory = AssemblyCategory.Assembly;
       component.hasItems = false;
       component.takeoffType = AssemblyType.Length;
+      component.assemblyType = AssemblyType.Length;
 
       component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
 
       expect(component.takeoffType).toBe(AssemblyType.Count);
     });
 
-    it('should automatically update takeoff type for designation that has not been taken off', () => {
+    it('should automatically update takeoff type and assembly type for designation that has not been taken off', () => {
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
       component.isDesignationInUse = false;
@@ -1764,19 +1775,37 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyType).toBe(AssemblyType.Count);
     });
 
-    it('should automatically update takeoff type for empty designation that has not been taken off', () => {
+    it('should automatically update takeoff type and assembly type for empty designation that has not been taken off', () => {
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
       component.isDesignationInUse = false;
       component.hasItems = false;
       component.takeoffType = AssemblyType.Length;
+      component.assemblyType = AssemblyType.Length;
 
       component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
 
       expect(component.takeoffType).toBe(AssemblyType.Count);
+      expect(component.assemblyType).toBe(AssemblyType.Count);
     });
 
-    it('should display takeoff type changes dialog for designation that has not been taken off', () => {
+    it('should display takeoff type changes dialog for designation that has not been taken off and has items', () => {
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: of(true),
+      });
+
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = false;
+      component.hasItems = true;
+      component.takeoffType = AssemblyType.Length;
+
+      component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
+
+      expect(mepDialogService.customDialog).toHaveBeenCalled();
+    });
+
+    it('should not display takeoff type changes dialog for empty designation that has not been taken off', () => {
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
         afterClosed$: of(true),
       });
@@ -1789,7 +1818,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
 
-      expect(mepDialogService.customDialog).toHaveBeenCalled();
+      expect(mepDialogService.customDialog).not.toHaveBeenCalled();
     });
 
     it('should not automatically update takeoff type for designation that has been taken off', () => {
@@ -1812,7 +1841,12 @@ describe('AssemblyBuilderComponent', () => {
       },
       {
         takeoffType: AssemblyType.Count,
-        assemblyItems: [],
+        assemblyItems: [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi, { calculationBase: CalculationBaseType.Absolute } as AssemblyItemUi],
+        takeOffTypeValidationError: null,
+      },
+      {
+        takeoffType: AssemblyType.Count,
+        assemblyItems: [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi, { calculationBase: CalculationBaseType.Length } as AssemblyItemUi],
         takeOffTypeValidationError: 'takeoffTypeCountValidationMessage',
       },
       {
@@ -1822,18 +1856,26 @@ describe('AssemblyBuilderComponent', () => {
       },
       {
         takeoffType: AssemblyType.Length,
-        assemblyItems: [],
+        assemblyItems: [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi, { calculationBase: CalculationBaseType.Length } as AssemblyItemUi],
         takeOffTypeValidationError: 'takeoffTypeLengthValidationMessage',
       },
       {
         takeoffType: AssemblyType.LengthAndCount,
-        assemblyItems: [{ calculationBase: CalculationBaseType.Length } as AssemblyItemUi],
+        assemblyItems: [
+          { calculationBase: CalculationBaseType.Count } as AssemblyItemUi,
+          { calculationBase: CalculationBaseType.Length } as AssemblyItemUi,
+        ],
         takeOffTypeValidationError: null,
       },
       {
         takeoffType: AssemblyType.LengthAndCount,
+        assemblyItems: [{ calculationBase: CalculationBaseType.Length } as AssemblyItemUi],
+        takeOffTypeValidationError: 'takeoffTypeCountLengthValidationMessage',
+      },
+      {
+        takeoffType: AssemblyType.LengthAndCount,
         assemblyItems: [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi],
-        takeOffTypeValidationError: null,
+        takeOffTypeValidationError: 'takeoffTypeCountLengthValidationMessage',
       },
       {
         takeoffType: AssemblyType.LengthAndCount,

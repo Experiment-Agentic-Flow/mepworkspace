@@ -223,7 +223,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       return false;
     }
 
-    if (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) {
+    if (
+      (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) ||
+      this.takeOffTypeValidationError
+    ) {
       this.saveButtonTooltipEntries.push({ key: 'disabledDesignationSaveButtonTooltip', value: undefined });
       return false;
     }
@@ -400,10 +403,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     if (this.assemblyCategory == AssemblyCategory.Assembly || !this.isDesignationInUse) {
       if (this.hasItems) {
         this.takeoffType = this.getTakeoffTypeFromAssemblyItems();
-        this.assemblyType = this.takeoffType;
       } else {
         this.takeoffType = selectedAssembly?.assemblyType;
       }
+      this.assemblyType = this.takeoffType;
     }
 
     // no extra actions for assemblies
@@ -413,7 +416,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
     if (!this.isDesignationInUse) {
       // designation hasn't been taken off
-      if (currentTakeoffType !== this.takeoffType) {
+      if (currentTakeoffType !== this.takeoffType && this.hasItems) {
         this.showTakeoffTypeChangedDialog();
       }
 
@@ -429,21 +432,26 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private handleTakeoffTypeValidationError(): void {
-    const countItems = this.assemblyItems.some((item) => item.calculationBase === CalculationBaseType.Count);
-    const lengthItems = this.assemblyItems.some((item) => item.calculationBase === CalculationBaseType.Length);
+    const nonAbsoluteItems = this.assemblyItems.filter((item) => item.calculationBase !== CalculationBaseType.Absolute);
+    const countItems = nonAbsoluteItems.filter((item) => item.calculationBase === CalculationBaseType.Count);
+    const lengthItems = nonAbsoluteItems.filter((item) => item.calculationBase === CalculationBaseType.Length);
     switch (this.takeoffType) {
       case AssemblyType.Count:
-        this.takeOffTypeValidationError = countItems ? null : 'takeoffTypeCountValidationMessage';
+        this.takeOffTypeValidationError =
+          countItems.length === nonAbsoluteItems.length ? null : 'takeoffTypeCountValidationMessage';
         break;
       case AssemblyType.Length:
-        this.takeOffTypeValidationError = lengthItems ? null : 'takeoffTypeLengthValidationMessage';
+        this.takeOffTypeValidationError =
+          lengthItems.length === nonAbsoluteItems.length ? null : 'takeoffTypeLengthValidationMessage';
         break;
       case AssemblyType.LengthAndCount:
-        this.takeOffTypeValidationError = countItems || lengthItems ? null : 'takeoffTypeCountLengthValidationMessage';
+        this.takeOffTypeValidationError = countItems.length > 0 && lengthItems.length > 0 ? null : 'takeoffTypeCountLengthValidationMessage';
         break;
       default:
         this.takeOffTypeValidationError = null;
     }
+
+    this.isAssemblyValid = this.isValidAssembly();
   }
 
   private showTakeoffTypeChangedDialog(): void {
