@@ -20,13 +20,14 @@ export const broadcastLinkLineItemAnnotation = createAction(
   '[Split Window Drawing Broadcast] Link LineItem Annotation',
   (payload: {
     linkItem: {
-      annotationGroupId: string;
+      measurementId: string;
       count: number;
       estimateId: string;
       estimateLineItemId: string;
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     };
   }) => ({ payload })
 );
@@ -172,7 +173,7 @@ export const broadcastUnlinkLineItemAnnotationSuccess = createAction(
 
 export const broadcastLinkLineItemAnnotationSuccess = createAction(
   '[Split Window Drawing Broadcast] Link Line Item Annotation Success',
-  props<{ estimateLineItemId: string; annotationGroupId: string; itemDescription: string }>()
+  props<{ estimateLineItemId: string; measurementId: string; itemDescription: string }>()
 );
 
 export const broadcastDeleteTakeoffSuccess = createAction(
@@ -249,5 +250,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffByScaleChangeSuccess,
   broadcastUpdateTakeoffByScaleChangeFailed,
   broadcastEndRunThroughCanvasManager,
-  broadcastEditTypicalSuccess
+  broadcastEditTypicalSuccess,
 };
