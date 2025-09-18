@@ -1,19 +1,9 @@
-import { Component, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent } from 'ng-mocks';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { ItemSizeComponent } from './item-size.component';
-
-@Component({
-  selector: 'ng-option', template: '',
-  standalone: false
-})
-class NgOptionStubComponent {
-  @Input() value;
-}
 
 describe('ItemSizeComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -28,12 +18,11 @@ describe('ItemSizeComponent', () => {
         }),
         FormsModule,
         ReactiveFormsModule,
+        NgSelectModule,
       ],
-      declarations: [ItemSizeComponent, MockComponent(NgSelectComponent), NgOptionStubComponent],
+      declarations: [ItemSizeComponent],
     }).compileComponents();
   }));
-
-  beforeEach(() => {});
 
   const setupFixture = () => {
     const fixture = TestBed.createComponent(ItemSizeComponent);
@@ -157,13 +146,19 @@ describe('ItemSizeComponent', () => {
 
     it('should display all of the available sizes', () => {
       const fixture = setupFixture();
-      fixture.componentInstance.isEditable = false;
-      fixture.componentInstance.availableSizes = ['size-a', 'size-b'];
+      fixture.componentRef.setInput('isEditable', false);
+      fixture.componentRef.setInput('availableSizes', ['size-a', 'size-b']);
+      fixture.detectChanges();
+
+      const selectComponent = fixture.debugElement
+        .query(By.css(`[data-test-select='itemSize']`))
+        .injector.get(NgSelectComponent);
+      selectComponent.open();
       fixture.detectChanges();
 
       const sizeOptions = fixture.debugElement
-        .queryAll(By.css(`[data-test-select='itemSize'] [data-test-option]`))
-        .map((de) => (de.nativeElement as HTMLElement).getAttribute('data-test-option'));
+        .queryAll(By.css(`[data-test-select='itemSize'] .ng-option-label`))
+        .map((de) => (de.nativeElement as HTMLElement).innerHTML);
 
       expect(sizeOptions).toEqual(['size-a', 'size-b']);
     });
@@ -178,7 +173,7 @@ describe('ItemSizeComponent', () => {
         .query(By.css(`[data-test-select='itemSize']`))
         .injector.get(NgSelectComponent);
 
-      expect(selectPlaceholder.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
+      expect(selectPlaceholder.placeholder()).toEqual('sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
     });
 
     it('should fire the onChange event when the selected size is set', () => {
