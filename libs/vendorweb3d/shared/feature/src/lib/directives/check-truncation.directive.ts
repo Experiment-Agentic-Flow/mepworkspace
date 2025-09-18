@@ -1,4 +1,4 @@
-import { Directive, ElementRef, AfterViewInit, HostListener, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Directive, ElementRef, AfterViewInit, OnDestroy, Output, EventEmitter, NgZone } from '@angular/core';
 
 @Directive({
   selector: '[mepCheckTruncation]',
@@ -8,10 +8,17 @@ export class CheckTruncationDirective implements AfterViewInit, OnDestroy {
   @Output() isTruncated = new EventEmitter<boolean>();
 
   private observer: MutationObserver;
-  constructor(private el: ElementRef) {}
+  constructor(
+    private el: ElementRef,
+    private ngZone: NgZone
+  ) {}
 
   ngAfterViewInit(): void {
-    this.checkTruncation();
+    this.ngZone.runOutsideAngular(() => {
+      Promise.resolve().then(() => {
+        this.checkTruncation();
+      });
+    });
 
     this.observer = new MutationObserver(() => {
       this.checkTruncation();
@@ -30,31 +37,37 @@ export class CheckTruncationDirective implements AfterViewInit, OnDestroy {
     }
   }
 
-  @HostListener('window:resize')
-  onResize(): void {
-    this.checkTruncation();
-  }
+  // For the dynamic tooltip to work, the div that the directive is appplied to must have these CSS styles:
+  // 1. a width set
+  // 2. overflow: hidden
+  // 3. text-overflow: ellipsis
+  // 4. white-space: nowrap
+  // These 4 stylings are what determine if the text is truncated with an ellipsis or not.
+  checkTruncation(): void {
+    setTimeout(() => {
+      const element = this.el.nativeElement;
+      const buffer = 1;
+      const scrollWidth = element.scrollWidth;
+      const offsetWidth = element.offsetWidth;
 
-  private checkTruncation(): void {
-    const element = this.el.nativeElement;
-    const buffer = 1;
-    const scrollWidth = element.scrollWidth;
-    const offsetWidth = element.offsetWidth;
-    //console.log("scrollWidth: ", scrollWidth, " offsetWidth: ", offsetWidth);
+      if (scrollWidth === 0 && offsetWidth === 0) {
+        setTimeout(() => this.checkTruncation(), 100); // keep calling function until valid sizes are obtained
+        return;
+      }
 
-    
-    if (scrollWidth === 0 && offsetWidth === 0) {
-      //console.log("sizes are 0, scheduling retry");
-    
-      setTimeout(() => (this.checkTruncation()), 1) ; // keep calling function until valid sizes are obtained
-    }
-
-    if (scrollWidth - offsetWidth >= buffer) {
-      this.isTruncated.emit(true);
-      console.log('emitting true');
-    } else {
-      this.isTruncated.emit(false);
-      console.log('emitting false');
-    }
+      // Main Logic
+      // Using the stylings mentioned above on a div, this logic should use the DOM properties of scrollWidth and offsetWidth to help the directive determine if the text is truncated or not.
+      if (scrollWidth - offsetWidth >= buffer) {
+        // text is truncated with ellipsis
+        this.ngZone.run(() => {
+          this.isTruncated.emit(true); // enable tooltip
+        });
+      } else {
+        // text is not truncated with ellipsis
+        this.ngZone.run(() => {
+          this.isTruncated.emit(false); // disable tooltip
+        });
+      }
+    }, 50);
   }
 }
