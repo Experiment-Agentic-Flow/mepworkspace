@@ -83,6 +83,16 @@ describe(CombineLikeItemsCommand.name, () => {
       expect(subject.viewState.combineLikeItemsInfo.fieldInfos[1].fieldName).toBe("takeoffUnit");
       expect(subject.viewState.combineLikeItemsInfo.prefixTemplate).toBe("[2x]");
 
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("keyQuantityType"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("code"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("partNumber"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("priceCode"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("imageName"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("formulaId"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("formulaId"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("costItemsByCode.Labor.code"));
+      expect(subject.viewState.combineLikeItemsInfo.copyIfIdenticalFieldNames.includes("costItemsByCode.Equipment.code"));
+
       // turn off
       subject.executeCommand();
       expect(spySettings).toHaveBeenCalledWith(false, "views", "combineLikeItems");

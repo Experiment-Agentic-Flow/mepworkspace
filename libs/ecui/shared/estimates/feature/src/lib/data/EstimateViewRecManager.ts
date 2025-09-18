@@ -64,7 +64,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public viewGroupRecFactory: GroupRowFactory;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
-  public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
+  public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow, rowData: object) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
@@ -427,6 +427,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   loadCombineItemsGrossTotals(estimate: Estimate, viewState: ViewState, grossFieldNames: string[]) {
     const count = viewState.getRowCount();
     const temp = new EstimateItemGroupRow(estimate, "");
+    temp.groupType = ViewRecGroupType.CombinedTotal;
 
     // find all any combinedTotal items and sum up the grossTotals fields of the child items
     for (let ix = 0; ix < count; ++ix) {
@@ -513,34 +514,49 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     if (entity instanceof EstimateItemGroupRow) {
       saveChanges = false;
       
-      const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");
-      const unitField = fieldName === EstimateItem.nameof("takeoffUnit"); 
-      const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
-      if (quantityField || unitField || keyQuantityTypeField) {
-        if (entity.groupType === ViewRecGroupType.GrandTotal) {
-          // for now the grandtotal row is a readonly wijmo footer row
-        } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
-          const wbsItem = entity.getSortWbsItem();  
-          if (wbsItem) {
-            const rowId = entity.id;
-            const rowIndex = this.viewState.viewTable.getRowIndexFromId(rowId).toString();
-            entity = wbsItem;
-            if (quantityField) {
-              fieldName = WbsItem.nameof("quantity");
-            } else if (unitField) {
-              fieldName = WbsItem.nameof("unit");
-            } else if (keyQuantityTypeField) {
-              fieldName = WbsItem.nameof("keyQuantityType");
-            }
+      if (entity.isCombinedTotalItem) {
+        if (entity.childItems) {
+          try {
+            this.batchChangeBegin(ChangeType.Update, changeMethod);
+            entity.childItems?.forEach((childItem) => {
+              this.fieldWasChanged(childItem, fieldName, newValue, changeMethod);
+            });
+          } finally {
+            this.batchChangeEnd(ChangeType.Update, changeMethod);
+            entity.setFieldValue(fieldName, newValue);
+            this.viewState.totalizeViewRecs(entity, entity.childItems, this.totalingFieldNames);
+          }
+        }
+      } else {
+        const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");
+        const unitField = fieldName === EstimateItem.nameof("takeoffUnit"); 
+        const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
+        if (quantityField || unitField || keyQuantityTypeField) {
+          if (entity.groupType === ViewRecGroupType.GrandTotal) {
+            // for now the grandtotal row is a readonly wijmo footer row
+          } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
+            const wbsItem = entity.getSortWbsItem();  
+            if (wbsItem) {
+              const rowId = entity.id;
+              const rowIndex = this.viewState.viewTable.getRowIndexFromId(rowId).toString();
+              entity = wbsItem;
+              if (quantityField) {
+                fieldName = WbsItem.nameof("quantity");
+              } else if (unitField) {
+                fieldName = WbsItem.nameof("unit");
+              } else if (keyQuantityTypeField) {
+                fieldName = WbsItem.nameof("keyQuantityType");
+              }
 
-            const oldValue = wbsItem.getFieldValue(fieldName);
-            saveChanges = oldValue != newValue;
-            if (saveChanges)  {         
-              wbsItem.setFieldValue(fieldName, newValue);
-              trackableChangeUpdate = new TrackableChangeUpdate(rowIndex, wbsItem.id, wbsItem.typeId, fieldName);
-              trackableChangeUpdate.changeMethod = changeMethod;
-        
-              trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
+              const oldValue = wbsItem.getFieldValue(fieldName);
+              saveChanges = oldValue != newValue;
+              if (saveChanges)  {         
+                wbsItem.setFieldValue(fieldName, newValue);
+                trackableChangeUpdate = new TrackableChangeUpdate(rowIndex, wbsItem.id, wbsItem.typeId, fieldName);
+                trackableChangeUpdate.changeMethod = changeMethod;
+          
+                trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
+              }
             }
           }
         }
@@ -613,7 +629,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
             const fieldNamesFromChangesTo = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.toValues);
             FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
 
-            changedFieldNames.push(fieldName);
+            if ( ! changedFieldNames.includes(fieldName)) {
+              changedFieldNames.push(fieldName);
+            }
 
             const newTotal = entity.total ?? 0;            
             if (oldTotal != newTotal) {
@@ -708,7 +726,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
         fieldNamesFromChanges.forEach(elem => changedFieldNames.push(elem));
 
-        changedFieldNames.push(fieldName);
+        if ( ! changedFieldNames.includes(fieldName)) {
+          changedFieldNames.push(fieldName);
+        }
       }
 
       calculateTotalsPage = this.estimateItemFieldChangesEffectTotalsPage(entity, changedFieldNames);

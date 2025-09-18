@@ -760,6 +760,12 @@ describe('EstimateComponent', () => {
 
     expect(component.estimate.estimateInfo).toBeDefined();
     expect(component.estimate.estimateInfo.sections.jobEstimate.jobUnit).toBe('m2');
+    
+    component.estimate.estimateItems.forEach((ei) => {
+      ei.getCostItemsAsArray().forEach((ci) => {
+        expect(ci.estimateItem).toBe(ei);
+      });
+    });
   }));
 
   it('doProcessAddedEstimateItems', () => {

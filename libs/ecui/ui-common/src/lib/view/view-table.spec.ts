@@ -230,7 +230,7 @@ describe('ViewTable', () => {
     it('should work with no rows data', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
       expect(viewTable.combineLikeItems([], totalingFieldNames, combineLikeItemsInfo).length).toBe(0);
     });
 
@@ -238,7 +238,7 @@ describe('ViewTable', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
 
       viewTable.setViewRecs('dummy', [], SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
@@ -268,7 +268,7 @@ describe('ViewTable', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "");
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
       
@@ -293,7 +293,7 @@ describe('ViewTable', () => {
       );      
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
       
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
@@ -328,7 +328,7 @@ describe('ViewTable', () => {
       );      
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
       
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
@@ -498,7 +498,7 @@ describe('ViewTable', () => {
 
   it('totalizeViewRecs', () => {
     const totalingFieldNames = ["quantity"];    
-    viewTable.objectTotalsCompleteNotify = (record: object, row: ViewRow) => {};
+    viewTable.objectTotalsCompleteNotify = (record: object, row: ViewRow, rowData: object) => {};
 
     viewTable.totalizeViewRecs({
       id: 'dummy',

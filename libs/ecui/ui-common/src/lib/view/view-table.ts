@@ -122,7 +122,7 @@ export class ViewTable {
     private _objectComparer: (record1: object, record2: object, sortInfos: SortCompare[]) => number;
     private _cloner: (copyTo: object, copyFrom: object) => void;
     private _rowCreatedNotify: (record: object, row: ViewRow, index?: number, records?: object[], rows?: ViewRow[]) => void;
-    private _objectTotalsCompleteNotify: (record: object, row: ViewRow) => void;
+    private _objectTotalsCompleteNotify: (record: object, row: ViewRow, rowData: object) => void;
     private _objectTotalsAddSubtractZero: (toRec: object, fromRec: object, operation: number) => void;
     private _orderOverride: (toRec: object, fieldName: string, dataType: DataType, value: any) => number;
     private _viewRowCreate: (toRec: object, index: number, allRecs: object[]) => ViewRow;
@@ -190,7 +190,7 @@ export class ViewTable {
     }
 
     // when a grouping row is done being totaled, user may want to do some final recalc on the object
-    public set objectTotalsCompleteNotify(callback: (record: object, row: ViewRow) => void) {
+    public set objectTotalsCompleteNotify(callback: (record: object, row: ViewRow, rowData: object) => void) {
         this._objectTotalsCompleteNotify = callback;
     }
 
@@ -1090,7 +1090,7 @@ export class ViewTable {
                 }
 
                 // inform the row that any totaling action is done, so the row can do any internal recalculations
-                this.totalsComplete(row.dataItem, row);
+                this.totalsComplete(row.dataItem, row, combineLikeItemsInfo);
             }
         });
 
