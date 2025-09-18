@@ -45,12 +45,13 @@ export class TakeoffOrchestratorFacade {
 
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     count: number;
     length: number;
     estimateId: string;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }

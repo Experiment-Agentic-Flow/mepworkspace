@@ -20,9 +20,13 @@
   padding-right: 5px;
 
   mep-drawing-scale-select,
-  mep-layer-selector,
-  mep-style-selector {
+  mep-layer-selector {
     width: 160px;
+    padding-top: 4px;
+  }
+
+  mep-style-selector {
+    width: 256px;
     padding-top: 4px;
   }
 
