@@ -53,7 +53,8 @@ export class ItemLibrarySearchConfigFactory {
         );
         searchAdapter.keywordSearchSupported = true;
         const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(region);
-        const gridStoreKey = `item-library-content-search-grid-user-state-${this.authenticateApi.userId()}`;
+
+        const gridStoreKey = `item-library-content-search-grid-laborUnit-${laborUnit}-user-state-${this.authenticateApi.userId()}`;
         const config = {
           searchAdapter: searchAdapter,
           providerName,
@@ -105,7 +106,7 @@ export class ItemLibrarySearchConfigFactory {
       }
     }
   };
-  
+
   private customLoad(gridStoreKey: string): any {
     const storedState = localStorage.getItem(gridStoreKey);
     const state = JSON.parse(storedState);
