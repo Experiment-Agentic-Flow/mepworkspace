@@ -37,7 +37,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDuplicateStyleNameWarning = By.Id("duplicate-name-error-message-id");
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
-    private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
+    private By _byJobStyleNameField = By.XPath("//input[@placeholder='Filter styles']");
     private By _byLayerDropdown = By.CssSelector("#rightCanvasPanelContent #layer-selector");
     private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
     private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-detail-value\"]");
@@ -71,7 +71,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byScrollbar = By.CssSelector("[class=\"dx-scrollable-container\"]");
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
-    private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byStyleComboBox = By.CssSelector(".ng-option .option-container span");
     private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] > #style-selector");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byStyleFilter = By.CssSelector("[class=\"style-select-filter\"]");

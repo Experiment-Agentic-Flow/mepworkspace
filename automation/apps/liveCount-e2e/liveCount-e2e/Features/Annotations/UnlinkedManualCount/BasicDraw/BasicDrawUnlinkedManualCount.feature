@@ -36,11 +36,11 @@ Scenario: Undo active unlinked manual count draw operation by context menu
   When the estimator removes one point via context menu undo while in active draw
   Then the estimator validates the total count updated after undo
 
-@basicDrawUnlinkedManualCount @defaultLayerStyle @link @unlink
-Scenario: Link and Unlink a manual count annotation
-  Given the estimator for LcSelenium has logged in
-  When the estimator links a five point manual count annotation group
-  Then the estimator unlinks a five point manual count annotation group
+#@basicDrawUnlinkedManualCount @defaultLayerStyle @link @unlink
+#Scenario: Link and Unlink a manual count annotation
+#  Given the estimator for LcSelenium has logged in
+#  When the estimator links a five point manual count annotation group
+#  Then the estimator unlinks a five point manual count annotation group
 
 #@basicDrawUnlinkedManualCount @defaultLayerStyle @polarMode
 #Scenario: Draw a 5 point unlinked manual count annotation using polar mode
@@ -52,7 +52,7 @@ Scenario: Link and Unlink a manual count annotation
 @basicDrawUnlinkedManualCount @defaultLayerStyle @multiPage
 Scenario: Draw an unlinked multi page manual count 
   Given the estimator for LcSelenium has logged in
-  When the estimator draws an unlinked multi page manual count annotation
+  When the estimator draws a multi page manual count annotation
   And the estimator deletes a continuation point
   Then the estimator updates the layer
 

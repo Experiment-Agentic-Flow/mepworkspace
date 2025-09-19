@@ -80,7 +80,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesStyleDropdown();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleFilter();
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("123");
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField(styleName);
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordStyleComboBox(styleName);
       // Sleep needed to allow for the point text to be applied and update canvas annotation
       _waitHelper.PowerNap("large");
