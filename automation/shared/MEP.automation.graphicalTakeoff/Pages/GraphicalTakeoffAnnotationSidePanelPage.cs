@@ -19,7 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _annotationPropertiesSidePanel = By.Id("style-sub-title");
+    private By _annotationPropertiesSidePanel = By.CssSelector("[class=\"cdk-drag-handle modus-icons drag-indicator\"]");
     private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
     private By _byAnnotationAdderValues = By.XPath("//div[@data-test-id='annotation-details-properties-section']//label[normalize-space()='Adders:']/following-sibling::ul/li");
     private By _byAnnotationContent = By.Id("annotation-content");
@@ -29,7 +29,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byAnnotationPropertiesHeaderText = By.Id("style-sub-title");
-    private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
+    private By _byAnnotationStateBadge = By.XPath("//span[contains(@class, 'annotation-badge')]");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.ClassName("annotation-detail-value");
     private By _byCanvasCreateJobStyleDialog = By.Id("create-style-title-popup-id");
@@ -294,7 +294,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
 
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
-    
+
     #endregion Return Methods
 
     #region SendKeys Methods
@@ -341,6 +341,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region Wait Methods
 
+    public void WaitElementLayerDropdownIsPresent(string layerText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layerText);
+    }
+
+    public void WaitElementStyleDropdownIsPresent(string styleText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byStyleDropdown, styleText);
+    }
+
     public void WaitForExpectedLayer(string layer) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layer);
 
     public void WaitForExpectedPointSize(string pointStyle) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byPointSizeField, pointStyle);
@@ -368,6 +378,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfCanvasCreateJobStyleDialog() => WaitHelper.WaitUntilElementIsVisible(_byCanvasCreateJobStyleDialog);
 
+    public void WaitUntilElementLayerDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
+    }
+
+    public void WaitUntilElementStyleDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byStyleDropdown);
+    }
+
     public void WaitUntilSidePanelIsClosed()
     {
       WaitHelper.WaitUntilElementIsInvisible(_byAnnotationDetailsSidePanel);
@@ -376,26 +396,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitUntilSidePanelIsOpen()
     {
       WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
-    }
-
-    public void WaitUntilElementLayerDropdownIsVisible()
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
-    }
-
-    public void WaitElementLayerDropdownIsPresent(string layerText)
-    {
-      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layerText);
-    }
-
-    public void WaitUntilElementStyleDropdownIsVisible()
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byStyleDropdown);
-    }
-
-    public void WaitElementStyleDropdownIsPresent(string styleText)
-    {
-      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byStyleDropdown, styleText);
     }
 
     #endregion Wait Methods

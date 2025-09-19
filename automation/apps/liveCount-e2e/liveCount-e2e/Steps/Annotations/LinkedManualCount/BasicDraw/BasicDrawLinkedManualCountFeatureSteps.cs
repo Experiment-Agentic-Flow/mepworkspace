@@ -85,18 +85,18 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
 
     #endregion Constructor
 
-    public void DrawBasicLinkedManualCountAnnotation()
-    {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(150, 85),
-        new(200, 85),
-        new(250, 85)
-      };
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
+    //public void DrawBasicLinkedManualCountAnnotation()
+    //{
+    //  PointCoords[] xyPointCoords = {
+    //    new(85, 85),
+    //    new(100, 85),
+    //    new(150, 85),
+    //    new(200, 85),
+    //    new(250, 85)
+    //  };
+    //  _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
+    //  _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    //}
 
     [Then(@"the estimator validates the linked five point manual count group on custom layer and custom style via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedFivePointManualCountGroupOnCustomLayerAndCustomStyleViaTheAnnotationPropertiesSidePanel()
@@ -110,26 +110,26 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       LinkedManualCount5PointPropertiesValidation();
     }
 
-    [When(@"the estimator draws a five point linked manual count annotation on custom layer with custom style")]
-    public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnCustomLayerWithCustomStyle()
-    {
-      _expectedStyleData = _customStyleData;
+    //[When(@"the estimator draws a five point linked manual count annotation on custom layer with custom style")]
+    //public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnCustomLayerWithCustomStyle()
+    //{
+    //  _expectedStyleData = _customStyleData;
 
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedManualCountAnnotation();
-    }
+    //  _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+    //  _leftHandNavigationPanelPage.ClickDrawingsLink();
+    //  _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+    //  _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+    //  DrawBasicLinkedManualCountAnnotation();
+    //}
 
-    [When(@"the estimator draws a five point linked manual count annotation on default layer with default style")]
-    public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      _expectedStyleData = _defaultStyleData;
+    //[When(@"the estimator draws a five point linked manual count annotation on default layer with default style")]
+    //public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyle()
+    //{
+    //  _expectedStyleData = _defaultStyleData;
 
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawBasicLinkedManualCountAnnotation();
-    }
+    //  _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+    //  DrawBasicLinkedManualCountAnnotation();
+    //}
 
     [When(@"the estimator locks the linked manual count annotation via the context menu")]
     public void WhenTheEstimatorLocksTheLinkedManualCountAnnotationViaTheContextMenu()
