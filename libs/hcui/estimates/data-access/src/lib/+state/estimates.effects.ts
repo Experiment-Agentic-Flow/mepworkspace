@@ -16,7 +16,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { HcuiEstimateDataService } from '../services/estimate-data.service';
 
 import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Guid } from 'guid-typescript';
 import {
@@ -32,7 +31,6 @@ import {
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, first, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlags } from '../estimates-flags';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 
@@ -49,16 +47,12 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class HcuiEstimatesEffects extends EstimatesEffects {
-  private readonly isTruEst_DEV_EstimateOrchestration: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_EstimateOrchestration
-  );
-
   private readonly sagaHubUrl: Signal<string> = computed(() => {
-    return this.isTruEst_DEV_EstimateOrchestration() ? this.estimateDataSagaHub.url : this.copyJobSagaHub.url;
+    return this.estimateDataSagaHub.url;
   });
 
   private readonly hubName: Signal<string> = computed(() => {
-    return this.isTruEst_DEV_EstimateOrchestration() ? this.estimateDataSagaHub.hubName : this.copyJobSagaHub.hubName;
+    return this.estimateDataSagaHub.hubName;
   });
 
   private hcuiEstimateService = inject(HcuiEstimateDataService);
@@ -76,7 +70,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected translocoService: TranslocoService,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     @Inject(ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE) private estimateDataSagaHub,
-    private featureFlagsApi: FeatureFlagsApi,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {
@@ -181,23 +174,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(HcuiEstimateActions.createEstimateByOrchestrator),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       switchMap(([_, userId, estimateToCreate]) => {
-        const serviceResponse = this.isTruEst_DEV_EstimateOrchestration()
-          ? this.estimateDataService.createEstimateByOrchestrator(
-            estimateToCreate.estimateViewModel,
-            estimateToCreate.generateNewProject,
-            estimateToCreate.projectInfo,
-            estimateToCreate.templateEstimateId,
-            estimateToCreate.customerForest,
-            estimateToCreate.transactionId
-          )
-          : this.estimateDataService.createEstimateSaga(
-            estimateToCreate.estimateViewModel,
-            estimateToCreate.generateNewProject,
-            estimateToCreate.projectInfo,
-            estimateToCreate.templateEstimateId,
-            estimateToCreate.customerForest,
-            estimateToCreate.transactionId
-          );
+        const serviceResponse = this.estimateDataService.createEstimateByOrchestrator(
+          estimateToCreate.estimateViewModel,
+          estimateToCreate.generateNewProject,
+          estimateToCreate.projectInfo,
+          estimateToCreate.templateEstimateId,
+          estimateToCreate.customerForest,
+          estimateToCreate.transactionId
+        );
 
         return serviceResponse.pipe(
           switchMap(() => {
