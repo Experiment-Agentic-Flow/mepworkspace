@@ -12,7 +12,11 @@ import {
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationUpdateHelper,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -29,8 +33,9 @@ import { AnnotationsSelectors } from './annotations.selectors';
 describe('AnnotationsFacade', () => {
   let actions$: Observable<any>;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationsSelectors: AnnotationsSelectors;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsSelectors: AnnotationsSelectors;
+  let annotationUpdateHelper: AnnotationUpdateHelper;
   let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
@@ -48,6 +53,9 @@ describe('AnnotationsFacade', () => {
       totalCount: 4,
     });
 
+    annotationUpdateHelper = MockService(AnnotationUpdateHelper);
+    spyOnAllFunctions(annotationUpdateHelper);
+
     estimatesApi = MockService(EstimatesApi, {
       selectedSubJob$: EMPTY,
     });
@@ -56,6 +64,7 @@ describe('AnnotationsFacade', () => {
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationUpdateHelper, useValue: annotationUpdateHelper },
         { provide: EstimatesApi, useValue: estimatesApi },
         AnnotationsFacade,
         provideMockStore(),
@@ -891,6 +900,8 @@ describe('AnnotationsFacade', () => {
       });
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(500);
       // @500
       // update 2 (expect commit @1500)
@@ -904,6 +915,8 @@ describe('AnnotationsFacade', () => {
       });
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(250);
       // @750
       // update 1 again (delay commit by another 1000, expected @1750)
@@ -917,15 +930,49 @@ describe('AnnotationsFacade', () => {
       });
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(750);
       // @1500
       // => expect update 2 to be committed
       expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id2');
       expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalledWith('test-group-id1');
 
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
       jest.advanceTimersByTime(250);
       // @1750
       // => expect update 1 to be committed
+      expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id1');
+    });
+
+    it('should update multiDrawingLink after given update', () => {
+      const group1 = { id: 'test-group-id1' } as AnnotationGroup;
+      const group2 = { id: 'test-group-id2' } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getAnnotationGroups, of([group1, group2]));
+
+      const facade = TestBed.inject(AnnotationsFacade);
+      jest.spyOn(facade, 'setPendingAnnotationGroup');
+      jest.spyOn(facade, 'commitPendingAnnotationGroupById');
+
+      jest.spyOn(annotationUpdateHelper, 'afterUpdateGroup_updateMultiDrawingLink').mockImplementation((group) => {
+        expect(group.id).toBe('test-group-id1');
+        expect(group.description).toBe('updated'); // it's important that multi drawing link update runs after
+        group.customDescription = 'multi drawing link updated';
+      });
+
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+        group.description = 'updated';
+      });
+
+      expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
+        id: 'test-group-id1',
+        description: 'updated',
+        customDescription: 'multi drawing link updated',
+      });
+
+      jest.advanceTimersByTime(1000);
+
       expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id1');
     });
 
