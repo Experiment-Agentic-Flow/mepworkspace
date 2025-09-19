@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, Signal } from '@angular/core';
+import { effect, Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap, take } from 'rxjs/operators';
 
@@ -47,7 +47,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
-
+  private hasInitialized = false;
+  private effectCleanup;
   /**
    * Getter to always retrieve the current selected estimate ID
    * This ensures we always work with the most up-to-date estimate
@@ -63,10 +64,14 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private featureFlagsApi: FeatureFlagsApi
   ) {
     const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
-    if (isFeatureEnabled()) {
-      this.initializeOPFS();
-      this.initializeWorker();
-    }
+
+    this.effectCleanup = effect(() => {
+      if (isFeatureEnabled() && !this.hasInitialized) {
+        this.hasInitialized = true;
+        this.initializeOPFS();
+        this.initializeWorker();
+      }
+    });
   }
 
   /**
@@ -778,5 +783,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       subject.complete();
     });
     this.pendingRequests.clear();
+    this.effectCleanup.destroy();
   }
 }
