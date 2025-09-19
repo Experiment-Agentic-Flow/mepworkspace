@@ -26,6 +26,7 @@ export class NavigationStateService implements StateService {
         dataProductId: 'home',
       },
       this.mikeTest1(),
+      this.mikeTest2(),
       // {
       //   id: 'projects',
       //   text: 'Projects',
@@ -59,7 +60,7 @@ export class NavigationStateService implements StateService {
     navigationFacade.setIsSidebarExpanded(true);
   }
 
-  mikeTest1(): Menu {
+  private mikeTest1(): Menu {
     return {
       id: 'mikeTest1',
       text: 'Mike Test 1',
@@ -67,6 +68,17 @@ export class NavigationStateService implements StateService {
       icon: 'icon-project.svg',
       items: [],
       dataProductId: 'mikeTest1',
+    };
+  }
+
+  private mikeTest2(): Menu {
+    return {
+      id: 'mikeTest2',
+      text: 'Mike Test 2',
+      link: '/mike-test2',
+      icon: 'icon-project.svg',
+      items: [],
+      dataProductId: 'mikeTest2',
     };
   }
 
