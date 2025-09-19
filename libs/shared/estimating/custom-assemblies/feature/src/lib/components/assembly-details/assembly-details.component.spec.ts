@@ -8,6 +8,7 @@ import { AssemblyDetailsComponent } from './assembly-details.component';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { By } from '@angular/platform-browser';
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
@@ -196,6 +197,19 @@ describe('AssemblyDetailsComponent', () => {
       expect(component.assemblyDetailsForm.controls['assemblyName'].value).toEqual('Test Assembly');
       expect(component.assemblyDetailsForm.controls['takeoffTypeCount'].value).toEqual(true);
       expect(component.assemblyDetailsForm.controls['takeoffTypeLength'].value).toEqual(true);
+    });
+
+    it('should show only takeoffType text when the assembly is a Designation and has items or is in use', () => {
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.hasItems = true;
+      component.isDesignationInUse = true;
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeText"]'))).toBeDefined();
+      expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeCount"]'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeLength"]'))).toBeNull();
     });
   });
 
