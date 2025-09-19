@@ -55,7 +55,7 @@ Scenario: Draw a linked multi page manual count
 @basicDrawLinkedManualCount @defaultLayerStyle @updateStyle
 Scenario: Update linked manual count annotation style properties
   Given the estimator for LcSelenium has logged in
-  When the etimator applies a new style preset to the linked manual count annotation
+  When the etimator applies a new style preset to the manual count annotation
   Then the estimator updates the individual style properties
   And the estimator deletes the custom style
 

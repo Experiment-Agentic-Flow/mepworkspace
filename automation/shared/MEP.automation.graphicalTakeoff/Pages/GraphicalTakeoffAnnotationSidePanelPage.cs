@@ -72,11 +72,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-
-    //private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] span:nth-of-type(2)");
     private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] > #style-selector");
-
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
+    private By _byStyleFilter = By.CssSelector("[class=\"style-select-filter\"]");
+    private By _byStyleFilterActivated = By.CssSelector("[placeholder=\"Filter styles\"]");
     private By _byStyleHeaderText = By.Id("style-sub-title");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
@@ -162,6 +161,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
 
     public void ClickStrokeWidthField() => ActionsHelper.Click(_byStrokeWidthField);
+
+    public void ClickStyleFilter() => ActionsHelper.Click(_byStyleFilter);
 
     public void ClickStyleHeaderText() => ActionsHelper.Click(_byStyleHeaderText);
 
@@ -327,6 +328,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void SendKeysStrokeWidthField(string strokeWidth)
     {
       ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
+    }
+
+    public void SendKeysStyleFilter(string styleName)
+    {
+      ActionsHelper.SendKeys(_byStyleFilterActivated, styleName);
     }
 
     public void SendKeysToPointTextField(string text) => ActionsHelper.SendKeys(_byPointTextField, text);
