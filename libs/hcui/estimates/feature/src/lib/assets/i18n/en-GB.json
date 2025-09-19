@@ -90,6 +90,7 @@
       "hvac": "HVAC",
       "search": "Search",
       "lastUpdatedDate": "Last Updated",
+      "lastOpenedDate": "Last Opened By Me",
       "projectName": "Project"
     },
     "saveEstimateError": "Failed to save estimate",
