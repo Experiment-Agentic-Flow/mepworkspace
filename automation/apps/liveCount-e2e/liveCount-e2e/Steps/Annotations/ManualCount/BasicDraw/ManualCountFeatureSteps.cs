@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -488,8 +489,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _assertHelper.CanvasToasterAssertHelper(_deleteContinuationPoint);
     }
 
-    [When(@"the estimator draws an unlinked multi page manual count annotation")]
-    public void WhenTheEstimatorDrawsAnUnlinkedMultiPageManualCountAnnotation()
+    [When(@"the estimator draws a multi page manual count annotation")]
+    public void WhenTheEstimatorDrawsAMultiPageManualCountAnnotation()
     {
       PointCoords[] drawing1PointCoords = { new(85, 85), new(200, 85) };
       PointCoords[] drawing2PointCoords = { new(85, 100), new(150, 150), new(300, 150) };
@@ -499,10 +500,18 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
       _expectedLinkState = _unlinkedState;
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicDrawLinkedManualCount");
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _manualCountHelper.DrawUnlinkedMultiPageManualCountAnnotation(drawing1PointCoords, drawing2PointCoords);
+      if (isLinked)
+      {
+        DrawLinkedMultiPageManualCountAnnotation(drawing1PointCoords, drawing2PointCoords);
+      }
+      else
+      {
+        _manualCountHelper.DrawUnlinkedMultiPageManualCountAnnotation(drawing1PointCoords, drawing2PointCoords);
+      }
       _manualCountHelper.ValidateMultiPageManualCountAnnotation(0, drawing1SelectCoords, _expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
       _manualCountHelper.ValidateMultiPageManualCountAnnotation(1, drawing2SelectCoords, _expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }
@@ -596,16 +605,26 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _expectedStyleData = _defaultStyleData;
       _expectedLinkState = _unlinkedState;
       _expectedAnnotationType = _typeManualCount;
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicDrawLinkedManualCount");
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+      if (isLinked)
+      {
+        DrawBasicLinkedManualCountAnnotation();
+      }
+      else
+      {
+        _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+      }
+      //_manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      //_waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPoint);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _basicDraw5Points);
@@ -675,6 +694,16 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
         };
       }
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void DrawLinkedMultiPageManualCountAnnotation(PointCoords[] drawing1PointCoords, PointCoords[] drawing2PointCoords)
+    {
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", drawing1PointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 85, "multiPage");
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawing2PointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 

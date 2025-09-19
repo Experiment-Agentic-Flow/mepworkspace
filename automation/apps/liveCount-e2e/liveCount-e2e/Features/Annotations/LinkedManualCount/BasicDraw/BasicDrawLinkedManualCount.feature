@@ -1,10 +1,10 @@
 @LinkedManualCountAnnotation 
 Feature: Linked Manual Count Annotation Create and Modify
 
-#@basicDrawLinkedManualCount @addToRun
-#Scenario: Draw a 5 point linked manual count annotation using default layer and style
-#  Given the estimator for LcSelenium has logged in
-#  When the estimator draws a five point linked manual count annotation on default layer with default style
+@basicDrawLinkedManualCount @addToRun
+Scenario: Draw a 5 point linked manual count annotation using default layer and style
+Given the estimator for LcSelenium has logged in
+  When the estimator draws a five point linked manual count annotation on default layer with default style
 #  Then the estimator activates add to run by context menu to draw addtional annotations
 #  And the estimator locks the manual count annotation
 
@@ -48,7 +48,7 @@ Scenario: Undo active linked manual count draw operation by context menu
 @basicDrawLinkedManualCount @defaultLayerStyle @multiPage
 Scenario: Draw a linked multi page manual count 
   Given the estimator for LcSelenium has logged in
-  When the estimator draws a linked multi page manual count annotation
+  When the estimator draws a multi page manual count annotation
   And the estimator deletes a continuation point
   Then the estimator updates the layer
 
