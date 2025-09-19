@@ -574,6 +574,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         copied.dataType = DataType.String;
         copied.fieldName = "code";
         let costItem = new CostItem('1', '1');
+        costItem.estimateItem = entity;
         costItem.conversion = 1; // required for doing anything with conversionUnit
         costItem.costType = new CostType('1', '1', 'labor', 'labor');
         costItem.costType.costCategory = CostCategory.Labor;

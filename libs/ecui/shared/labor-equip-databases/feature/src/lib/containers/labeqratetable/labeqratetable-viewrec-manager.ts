@@ -521,7 +521,9 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
     fieldNamesFromChanges.forEach(elem => changedFieldNames.push(elem));
 
-    changedFieldNames.push(fieldName);
+    if ( ! changedFieldNames.includes(fieldName)) {       
+      changedFieldNames.push(fieldName);
+    }
 
     if (this.updateRateTableMember) {
       this.updateRateTableMember(entity);
