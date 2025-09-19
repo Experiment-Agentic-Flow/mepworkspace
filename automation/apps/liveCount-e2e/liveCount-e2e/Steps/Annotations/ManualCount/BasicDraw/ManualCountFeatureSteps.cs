@@ -586,8 +586,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _manualCountHelper.ManualCountUpdatedPropertiesValidation(_customPointStyle, _customPointText, _customAnnotationDescription);
     }
 
-    [When(@"the etimator applies a new style preset to the unlinked manual count annotation")]
-    public void WhenTheEtimatorAppliesANewStylePresetToTheUnlinkedManualCountAnnotation()
+    [When(@"the etimator applies a new style preset to the manual count annotation")]
+    public void WhenTheEtimatorAppliesANewStylePresetToTheManualCountAnnotation()
     {
       PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
       PointCoords[] lastManualCountPoint = { new(250, 85) };
@@ -605,8 +605,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Default");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
-
+      //_waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPoint);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _basicDraw5Points);

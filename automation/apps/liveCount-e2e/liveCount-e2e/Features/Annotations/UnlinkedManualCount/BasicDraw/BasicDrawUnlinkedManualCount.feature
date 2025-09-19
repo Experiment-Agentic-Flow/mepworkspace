@@ -59,7 +59,7 @@ Scenario: Draw an unlinked multi page manual count
 @basicDrawUnlinkedManualCount @defaultLayerStyle @updateStyle
 Scenario: Update unlinked manual count annotation style properties
   Given the estimator for LcSelenium has logged in
-  When the etimator applies a new style preset to the unlinked manual count annotation
+  When the etimator applies a new style preset to the manual count annotation
   Then the estimator updates the individual style properties
   And the estimator deletes the custom style
 
