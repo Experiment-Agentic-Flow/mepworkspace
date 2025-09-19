@@ -39,7 +39,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -541,8 +541,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         ),
         itemClicked: (action: MEPToolbarItem) => {
           if (this.isMultipleDeleteEnabled()) {
-            const deleteDialog = this.dialogService.deleteMultipleItemsConfirmation();
-
+            const dialogOptions = createDialogOptions({
+              title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
+              message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
+              primaryButtonText: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`),
+              secondaryButtonText: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsCancelButton`),
+              dialogWidth: '380px',
+              useInnerHTML: true,
+              wrapperClass: 'delete-items-dialog',
+            });
+            const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
             deleteDialog.afterClosed$.subscribe((dialogResult) => {
               if (dialogResult) {
                 this.deleteSelectedRows();
