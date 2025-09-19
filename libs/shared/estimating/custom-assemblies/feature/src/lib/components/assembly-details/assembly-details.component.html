@@ -3,8 +3,7 @@
     <form class="form-group" [formGroup]="assemblyDetailsForm">
       @if (assemblyCategory === 'Designation') {
         <label class="theme-input-label theme-input-required-asterisk">{{ t('designationNameLabel') }}</label>
-      } 
-      @else {
+      } @else {
         <label class="theme-input-label theme-input-required-asterisk">{{ t('assemblyNameLabel') }}</label>
       }
       <input
@@ -19,48 +18,44 @@
       />
       @if (assemblyCategory === 'Designation') {
         <div class="form-group">
-          <label class="theme-input-label theme-input-required-asterisk" id="takeoffTypeLabel">{{ t('takeoffTypeLabel') }}</label>
+          <label class="theme-input-label theme-input-required-asterisk" id="takeoffTypeLabel">{{
+            t('takeoffTypeLabel')
+          }}</label>
 
           @if (assemblyCategory === 'Designation' && hasItems === false) {
             <div class="takeoff-types theme-checkbox-input">
               <div>
-                <input
-                  id="takeoffTypeCount"
-                  formControlName="takeoffTypeCount"
-                  type="checkbox"
-                />
+                <input id="takeoffTypeCount" formControlName="takeoffTypeCount" type="checkbox" />
                 <label class="theme-checkbox-label" data-test-label="takeoffTypeCount">
                   {{ t('countLabel') }}
                 </label>
               </div>
               <div>
-                <input
-                  id="takeoffTypeLength"
-                  formControlName="takeoffTypeLength"
-                  type="checkbox"
-              />
-              <label class="theme-checkbox-label" data-test-label="takeoffTypeLength">
-                {{ t('lengthLabel') }}
-              </label>
+                <input id="takeoffTypeLength" formControlName="takeoffTypeLength" type="checkbox" />
+                <label class="theme-checkbox-label" data-test-label="takeoffTypeLength">
+                  {{ t('lengthLabel') }}
+                </label>
               </div>
             </div>
           }
           @if (assemblyCategory === 'Designation' && hasItems === true) {
             <div>
-              <label class="takeoff-type-text" id="takeoffTypeText">{{ t("takeoffType_" + takeoffType) }}</label>
+              <label class="takeoff-type-text" id="takeoffTypeText">{{ t('takeoffType_' + takeoffType) }}</label>
             </div>
           }
-
         </div>
         <div
           class="theme-input-error-message"
           data-test-error="takeoffTypeInvalid"
-          *ngIf="assemblyDetailsForm.errors?.['takeoffTypeInvalid'] && (assemblyDetailsForm.touched || assemblyDetailsForm.dirty)"
+          *ngIf="
+            assemblyDetailsForm.errors?.['takeoffTypeInvalid'].value &&
+            (assemblyDetailsForm.touched || assemblyDetailsForm.dirty)
+          "
         >
-          {{ t('takeoffTypeIsRequiredMessage') }}
+          <i class="ticons ticons-info_outline small-icon"></i>
+          {{ t(assemblyDetailsForm.errors?.['takeoffTypeInvalid'].message) }}
         </div>
       }
-     
     </form>
   </div>
 

@@ -11,7 +11,13 @@ import {
   getUploadedFileName,
   QuickAddsAssistantUploadsFacade,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
-import { ActionType, ToastConfig, UploadFile, UploadTypesTab, UploadTypesTabLabels } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import {
+  ActionType,
+  ToastConfig,
+  UploadFile,
+  UploadTypesTab,
+  UploadTypesTabLabels,
+} from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
@@ -47,6 +53,7 @@ export class UploadsComponent implements OnInit {
 
   selectedTabIndex: number = 0;
   allowMultiple = false;
+  previousTabIndex: number = 0;
 
   constructor(
     private store: Store,
@@ -205,7 +212,10 @@ export class UploadsComponent implements OnInit {
   }
 
   onTabSelect(): void {
-    this.loading = true;
-    this.allowMultiple = this.selectedTabIndex === UploadTypesTab.Reports;
+    if (this.selectedTabIndex !== this.previousTabIndex) {
+      this.loading = true;
+      this.allowMultiple = this.selectedTabIndex === UploadTypesTab.Reports;
+      this.previousTabIndex = this.selectedTabIndex;
+    }
   }
 }

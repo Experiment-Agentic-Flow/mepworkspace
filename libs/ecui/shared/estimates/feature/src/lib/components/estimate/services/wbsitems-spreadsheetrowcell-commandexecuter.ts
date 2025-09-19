@@ -1,5 +1,5 @@
 
-import { ConfirmModalData, SnackbarService, ViewState } from "@hcworkspace/ecui/ui-common";
+import { ConfirmModalData, SnackbarService, UserAppSettingManager, ViewState } from "@hcworkspace/ecui/ui-common";
 import { FormatParse, RepositoryById, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from "@hcworkspace/ecui/ui-common";
@@ -20,8 +20,8 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     private readonly _modalAdapters: ModalAdapter[];
 
     constructor(
-      viewState: ViewState, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack, snackbarService: SnackbarService, translation: TranslocoService, modalAdapters: ModalAdapter[]) {
-        super("spreadsheetRowCell", SpreadsheetRowCellCommandNames, viewState, clipboard, undoRedoStack, snackbarService, translation);
+      viewState: ViewState, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack, snackbarService: SnackbarService, translation: TranslocoService, modalAdapters: ModalAdapter[], userAppSettingManager: UserAppSettingManager) {
+        super("spreadsheetRowCell", SpreadsheetRowCellCommandNames, viewState, clipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
         this.viewState = viewState;
         this._modalAdapters = modalAdapters;
         this.clipboard = clipboard;

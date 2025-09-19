@@ -16,10 +16,12 @@ import {
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
+  FabricAnnotation,
   FabricLegend,
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
 import { cloneDeep, groupBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -160,10 +162,16 @@ export default class DataSerializer {
           this.saveLegendPosition(groupedAnnotations[0]);
           return;
         }
-
+        const otherGroups = Object.assign({}, groupedObjects);
+        delete otherGroups[groupId];
         this.applyChangesBeforeSave(groupedAnnotations);
 
-        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, data.group, options);
+        const commandData = this.getSaveAnnotationsCommandData(
+          groupedAnnotations as FabricAnnotation[],
+          otherGroups,
+          data.group,
+          options
+        );
 
         if (data.crudOperation === CrudOperation.delete) {
           groupIdsToDelete.push(groupId);
@@ -213,10 +221,17 @@ export default class DataSerializer {
     this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
   }
 
-  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options: CanvasDataSaveOptions) {
+  getSaveAnnotationsCommandData(
+    groupedAnnotations: FabricAnnotation[],
+    otherGroups: Record<string, FabricObjectWith<'groupId'>[]>,
+    objectsToSave: FabricObjectWith<'groupId'>[],
+    options: CanvasDataSaveOptions
+  ) {
     let objects: SerializedAnnotationObject[] = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
     let viewport = null;
+    const drawingId = groupedAnnotations[0].drawingId;
+    const groupId = groupedAnnotations[0].groupId;
 
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
@@ -226,13 +241,18 @@ export default class DataSerializer {
 
         this.utilities.moveToMainCanvas(annotation);
 
-        if (options.unCount) {
+        if (
+          options.unCount &&
+          (annotation.groupType === AnnotationGroupType.lengthTakeoff ||
+            annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
+            annotation.groupType === AnnotationGroupType.autoCountTakeoff)
+        ) {
           annotation.counted = false;
           groupCount.countedCount--;
           this.utilities.setObjectSpecialStyle(annotation);
         }
         if (annotation.shadow) {
-          annotation.set('shadow', null);
+          (annotation as fabric.Object).set('shadow', null);
           hasShadow = true;
         }
         if (annotation.groupId === undefined) {
@@ -240,11 +260,11 @@ export default class DataSerializer {
         }
 
         if (options.recalcOrdinal) {
-          annotation.ordinal = +obj + 1;
+          (annotation as FabricObjectWith<'ordinal'>).ordinal = +obj + 1;
         }
 
         //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
-        if (annotation.multiDrawingLink) {
+        if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {
           annotation.multiDrawingLink = cloneDeep(annotation.multiDrawingLink);
           annotation.multiDrawingLink.allCounts.forEach((drawingCount) => {
             if (drawingCount.revisionId === annotation.drawingId && drawingCount.groupId === annotation.groupId) {
@@ -265,10 +285,25 @@ export default class DataSerializer {
         //  objects.push(annotation);
         //TODO remove side effects
         if (Config.renderShadows && hasShadow) {
-          annotation.set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+          (annotation as fabric.Object).set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
         }
       }
     }
+
+    Object.values(otherGroups).forEach((groupedAnnotations) => {
+      groupedAnnotations.forEach((annotation) => {
+        if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {
+          annotation.multiDrawingLink = cloneDeep(annotation.multiDrawingLink);
+          annotation.multiDrawingLink.allCounts.forEach((drawingCount) => {
+            if (drawingCount.revisionId === drawingId && drawingCount.groupId === groupId) {
+              drawingCount.length = groupCount.countedLength;
+              drawingCount.count = groupCount.countedCount;
+              drawingCount.segment = groupCount.countedSegments;
+            }
+          });
+        }
+      });
+    });
 
     return {
       objects,
