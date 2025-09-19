@@ -695,7 +695,6 @@ export class CostItem extends CostItemBase {
     }
 
     public recalcFromParentOnFieldChange(estimateItem: EstimateItem, fieldName: string, changeMethod: ChangeMethod, isGroupRow: boolean, oldValue? : any): TrackableChangeUpdate {
-
         if (isGroupRow)
             return this.recalcGroupRowOnFieldNameChange(estimateItem, fieldName, changeMethod);
 
@@ -724,7 +723,6 @@ export class CostItem extends CostItemBase {
         fieldName === CostItem.nameof("labEqRateTableName") || 
         fieldName === CostItem.nameof("labEqRateTableColumnName");
     }    
-
 
     recalcOnLabEqChange(fieldName: string, oldValue: string): boolean {
         let costItem = this;

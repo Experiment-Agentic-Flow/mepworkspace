@@ -738,7 +738,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                 costItem.code = result.crewCode;
 
                 // update the labor rate and recalc
-                const rateFieldName = EstimateItem.composeCostItemFieldName(costItem, FieldPath.nameof<CostItem>("rate"));
+                const rateFieldName = EstimateItem.composeCostItemFieldName(costItem, CostItem.nameof("rate"));
                 const oldValue = costItem.rate;
                 const newValue = result.rate;
                 costItem.rate = newValue;
