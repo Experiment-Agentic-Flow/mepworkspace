@@ -101,9 +101,9 @@ import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -346,6 +346,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_ai_symbol_suggestion: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
         ),
+        feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
       };
     }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },

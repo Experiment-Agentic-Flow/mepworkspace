@@ -18,6 +18,7 @@ import { AnnotationObjectInfo, AnnotationUpdateHelper } from '@hcworkspace/share
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -35,6 +36,7 @@ describe('AnnotationDetailsComponent', () => {
   let drawingsApi: DrawingsApi;
   let scalesService: ScalesService;
   let stateService: StateService;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -66,6 +68,10 @@ describe('AnnotationDetailsComponent', () => {
       featureShowSourceName$: EMPTY,
     });
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      autoBranching: signal(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -88,6 +94,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ScalesService, useValue: scalesService },
         { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -123,6 +130,20 @@ describe('AnnotationDetailsComponent', () => {
         selectedGroups.set([{ annotations: [{ id: 'aid', counted: true }] }] as AnnotationGroup[]);
 
         expect(component.counted()).toBe(true);
+      });
+    });
+
+    describe('autoBranching feature', () => {
+      it('should have autoBranching disabled by default', () => {
+        createComponent();
+        expect(component.enableAutoBranching).toBe(false);
+      });
+
+      it('should have autoBranching enabled when FF is enabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+
+        createComponent();
+        expect(component.enableAutoBranching).toBe(true);
       });
     });
 

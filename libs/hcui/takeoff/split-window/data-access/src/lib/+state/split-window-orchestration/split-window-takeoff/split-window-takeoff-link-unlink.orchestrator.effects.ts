@@ -64,7 +64,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         map(([action, _]) => {
           const bcAction = SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
             estimateLineItemId: action.linkInformation.estimateLineItemId,
-            annotationGroupId: action.linkInformation.annotationGroupId,
+            measurementId: action.linkInformation.measurementId,
             itemDescription: action.linkInformation.itemDescription,
           });
           this.broadcastService.publish(bcAction);

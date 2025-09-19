@@ -209,10 +209,19 @@ describe('GraphicalTakeoffComponent', () => {
       get multiPageRunInfo$() {
         return of(null);
       },
+      get isMultiPageRunInProgress() {
+        return signal(false);
+      },
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
       endRun: jest.fn(() => 'endRun'),
+      get splitMode() {
+        return signal(false);
+      },
+      get mergeMode() {
+        return signal(false);
+      },
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -1113,8 +1122,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set isBottomPanelVisible on true when toolbar item changes and isBottomPanelVisible is false', () => {
       component.isBottomPanelVisible.set(false);
+      component.closeAndDisableBottomPanel();
       component.setActiveContainer(TakeoffContainerType.Favorites);
-
       expect(component.activeContainer).toEqual(TakeoffContainerType.Favorites);
       expect(component.isBottomPanelVisible()).toBe(true);
     });
@@ -1328,7 +1337,7 @@ describe('GraphicalTakeoffComponent', () => {
       jest.spyOn(component, 'openAndEnableBottomPanel');
       fixture.detectChanges();
 
-      expect(component.openAndEnableBottomPanel).toHaveBeenCalledTimes(1);
+      expect(component.openAndEnableBottomPanel).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1994,7 +2003,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     [
       {
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' },
         linkErrorInformation: undefined,
       },
       {
@@ -2027,7 +2036,7 @@ describe('GraphicalTakeoffComponent', () => {
       stateService.linkSuccessResult$ = of({
         success: true,
         estimateLineItemId: '',
-        annotationGroupId: null,
+        measurementId: null,
         itemDescription: '',
       });
 
@@ -2036,7 +2045,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalled();
     });
 
-    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
+    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked for a non-MPR item', () => {
       let groupQuantities: Quantities = {
         countedCount: 3,
         countedLength: 3.5,
@@ -2045,11 +2054,14 @@ describe('GraphicalTakeoffComponent', () => {
       jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
       const selectedAnnotationGroup = {
         id: 'annotationGroupId',
+        multiPageId: null,
         estimateId: 'estimateId',
         sourceName: 'recepticle',
+        drawingId: 'drawing-1',
       } as AnnotationGroup;
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
+      component.activeDrawing = { id: 'drawing-1' } as any;
       component.selectedLineItemId = 'estimateLineItemId';
       component.itemDescription = 'itemDescription';
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
@@ -2061,12 +2073,58 @@ describe('GraphicalTakeoffComponent', () => {
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledTimes(1);
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: selectedAnnotationGroup.id,
+        measurementId: selectedAnnotationGroup.id,
         estimateId: selectedAnnotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: selectedAnnotationGroup.drawingId,
+      });
+    });
+
+    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked for an MPR item', () => {
+      let groupQuantities: Quantities = {
+        countedCount: 3,
+        countedLength: 3.5,
+      } as Quantities;
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        multiPageId: 'multiPageId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
+        drawingId: 'drawing-1',
+        annotations: [
+          {
+            multiDrawingLink: {
+              allCounts: [{ revisionId: 'revision-1' }]
+            }
+          }
+        ]
+      } as AnnotationGroup;
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.activeDrawing = { id: 'drawing-1' } as any;
+      component.selectedLineItemId = 'estimateLineItemId';
+      component.itemDescription = 'itemDescription';
+      stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+      const linkLineItemAnnotationSpy = jest.spyOn(stateService, 'linkLineItemAnnotation');
+
+      fixture.detectChanges();
+      component.onAnnotationLinkBtnClicked();
+
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledTimes(1);
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
+        estimateLineItemId: 'estimateLineItemId',
+        measurementId: selectedAnnotationGroup.multiPageId,
+        estimateId: selectedAnnotationGroup.estimateId,
+        count: groupQuantities.countedCount,
+        length: groupQuantities.countedLength,
+        itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle',
+        drawingId: 'revision-1', // Coming from multiDrawingLink.allCounts[0].revisionId
       });
     });
   });
@@ -2944,6 +3002,48 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelOpen).toBeTruthy();
       expect(localStorageSpy).toHaveBeenCalled();
     });
+    describe('effect for merge and split mode', () => {
+      it('should close and disable bottom panel when merge mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(true);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+      });
+
+      it('should close and disable bottom panel when split mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(true);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+      });
+      it('should open and enable bottom panel when neither merge nor split mode is active', () => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+        jest.spyOn(component, 'openAndEnableBottomPanel');
+        fixture.detectChanges();
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+        expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
+      });
+    });
   });
 
   describe('Panel expansion and collapse', () => {
@@ -3094,6 +3194,42 @@ describe('GraphicalTakeoffComponent', () => {
 
       Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
       expect(component.maxBottomPanelSize).toBe(MEDIUM_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
+    });
+  });
+
+  describe('handleMultiPageRunToolActivation', () => {
+    it('should collapse the bottom panel when a multi page run is in progress', () => {
+      const multiPageRunSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      (component as any).handleMultiPageRunToolActivation();
+
+      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
+
+      expect((component as any).collapseBottomPanel).toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(false);
+    });
+
+    it('should not collapse the bottom panel when a multi page run is in progress', () => {
+      const multiPageRunSubject = new Subject<any>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
+
+      createComponent();
+      jest.spyOn(component as any, 'collapseBottomPanel');
+      component.isBottomPanelVisible.set(true);
+
+      (component as any).handleMultiPageRunToolActivation();
+
+      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
+
+      expect((component as any).collapseBottomPanel).not.toHaveBeenCalled();
+      expect(component.isBottomPanelVisible()).toBe(true);
     });
   });
 });
