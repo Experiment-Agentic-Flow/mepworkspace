@@ -198,12 +198,12 @@ describe('HcuiEstimateGridComponent', () => {
       expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(1);
     });
 
-    it('should set sorting mode to single', () => {
+    it('should set sorting mode to multiple', () => {
       //Arrange & Act
       initComponent();
 
       // Assert
-      expect(component.gridOptions.sorting.mode).toEqual('single');
+      expect(component.gridOptions.sorting.mode).toEqual('multiple');
     });
 
     it('should set isManageEstimatePopUpVisible on true, estimateViewModel from selectedEstimate when isOnManageEstimate is true and selectedEstimate has value', () => {

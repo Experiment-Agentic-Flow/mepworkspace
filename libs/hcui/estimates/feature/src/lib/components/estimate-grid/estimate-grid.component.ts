@@ -78,7 +78,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     private projectsApi: ProjectsApi
   ) {
     this.gridOptions = this.gridConfig.options;
-    this.gridOptions.sorting.mode = 'single';
+    this.gridOptions.sorting.mode = 'multiple';
 
     this.hideEditEstimateButton = false;
     this.hideCopyEstimateWithTakeoffButton = false;
