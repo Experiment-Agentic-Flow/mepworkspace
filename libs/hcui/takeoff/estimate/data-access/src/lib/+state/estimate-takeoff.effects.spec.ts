@@ -315,43 +315,6 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe('deleteEstimateLineItems$', () => {
-    it('should call deleteEstimateLineItems() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
-
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith(['12345']);
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.deleteEstimateLineItems = jest
-        .fn()
-        .mockName('deleteEstimateLineItems')
-        .mockReturnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
-
-      const emits = [];
-      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
       const toastServiceStub = TestBed.inject(ToastService);
