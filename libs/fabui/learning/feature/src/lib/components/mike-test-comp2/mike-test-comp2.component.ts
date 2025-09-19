@@ -1,16 +1,7 @@
-import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { DataAccessFacade } from '@hcworkspace/fabui/learning/data-access';
 import { Observable } from 'rxjs';
-
-// Sample service for demonstration
-export class StringArrayService {
-  getStringArray(): Observable<string[]> {
-    return new Observable((observer) => {
-      observer.next(['Alpha', 'Bravo', 'Charlie', 'Delta']);
-      observer.complete();
-    });
-  }
-}
 
 @Component({
   selector: 'fabui-mike-test-comp2',
@@ -18,13 +9,12 @@ export class StringArrayService {
   templateUrl: './mike-test-comp2.component.html',
   styleUrls: ['./mike-test-comp2.component.scss'],
   imports: [CommonModule],
-  providers: [StringArrayService]
 })
 export class MikeTestComp2Component {
   stringArray$: Observable<string[]>;
 
-  constructor() {
-    const service = inject(StringArrayService);
-    this.stringArray$ = service.getStringArray();
+  constructor(private dataAccessFacade: DataAccessFacade) {
+    dataAccessFacade.getSampleStrings();
+    this.stringArray$ = dataAccessFacade.sampleStrings$;
   }
 }
