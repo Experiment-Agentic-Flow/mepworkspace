@@ -445,7 +445,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelXe\" action");
 
-    if(this.applyService.mouseOverApplyState) {
+    if (this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }
 
