@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
-import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { BehaviorSubject, Observable, combineLatest, of } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { filter, map, switchMap } from 'rxjs/operators';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { Observable, of } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -16,6 +15,29 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
+  private defaultMenu: MenuOptions = {
+    menuTop: [
+      {
+        id: 'home',
+        text: 'Home',
+        link: '/',
+        icon: 'home.svg',
+        items: [],
+        dataProductId: 'home',
+      },
+      this.mikeTest1(),
+      {
+        id: 'projects',
+        text: 'Projects',
+        link: '/projects',
+        icon: 'icon-project.svg',
+        items: [],
+        dataProductId: 'projects',
+      },
+    ],
+    menuBottom: [],
+  };
+
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private navigationFacade: NavigationFacade
@@ -24,59 +46,30 @@ export class NavigationStateService implements StateService {
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = of(''); // Replace with proper company name source when available
-      // Get menu options based on menu type
+
     this.menuOptions$ = this.navigationFacade.menuType$.pipe(
-      filter(menuType => !!menuType),
-      map(menuType => {
-        // Default simple menu options for FABUI
-        const defaultMenu: MenuOptions = {
-          menuTop: [
-            { 
-              id: 'home',
-              text: 'Home', 
-              link: '/',
-              icon: 'home',
-              items: [],
-              dataProductId: 'home'
-            },
-            { 
-              id: 'projects',
-              text: 'Projects', 
-              link: '/projects',
-              icon: 'projects',
-              items: [],
-              dataProductId: 'projects'
-            }
-          ],
-          menuBottom: [
-            { 
-              id: 'settings',
-              text: 'Settings', 
-              link: '/settings',
-              icon: 'settings',
-              items: [],
-              dataProductId: 'settings'
-            },
-            {
-              id: 'logout',
-              text: 'Logout',
-              link: '#logout', // This will be handled by (click) in the menu component
-              icon: 'logout',
-              items: [],
-              dataProductId: 'logout'
-            }
-          ]
-        };
-        return defaultMenu;
-      })
+      filter((menuType) => !!menuType),
+      map((_) => this.defaultMenu)
     );
-    
+
     this.headerText$ = of('');
+  }
+
+  mikeTest1(): Menu {
+    return {
+      id: 'mikeTest1',
+      text: 'Mike Test 1',
+      link: '/mike-test1',
+      icon: '',
+      items: [],
+      dataProductId: 'mikeTest1',
+    };
   }
 
   logout() {
     this.mepAuthenticationFacade.logout();
   }
+
   getHeaderIcon() {
     return '../assets/images/application-logo.svg';
   }
