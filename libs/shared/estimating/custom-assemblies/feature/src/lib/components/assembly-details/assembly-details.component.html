@@ -22,7 +22,7 @@
             t('takeoffTypeLabel')
           }}</label>
 
-          @if (assemblyCategory === 'Designation' && hasItems === false) {
+          @if (assemblyCategory === 'Designation' && hasItems === false && !isDesignationInUse) {
             <div class="takeoff-types theme-checkbox-input">
               <div>
                 <input id="takeoffTypeCount" formControlName="takeoffTypeCount" type="checkbox" />
@@ -38,9 +38,9 @@
               </div>
             </div>
           }
-          @if (assemblyCategory === 'Designation' && hasItems === true) {
+          @if (assemblyCategory === 'Designation' && (hasItems === true || isDesignationInUse)) {
             <div>
-              <label class="takeoff-type-text" id="takeoffTypeText">{{ t('takeoffType_' + takeoffType) }}</label>
+              <label class="takeoff-type-text" id="takeoffTypeText" formControlName="takeoffTypeText">{{ t("takeoffType_" + takeoffType) }}</label>
             </div>
           }
         </div>
