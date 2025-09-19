@@ -70,7 +70,27 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'mike-test1',
-    loadComponent: () => import('./components/mike-test-comp1.component').then((m) => m.MikeTestComp1Component),
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp1/mike-test-comp1.component').then(
+        (m) => m.MikeTestComp1Component
+      ),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: 'home',
+    },
+  },
+  {
+    path: 'mike-test2',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp2/mike-test-comp2.component').then(
+        (m) => m.MikeTestComp2Component
+      ),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
