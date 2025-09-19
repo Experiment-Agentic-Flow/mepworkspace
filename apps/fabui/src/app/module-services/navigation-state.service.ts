@@ -26,14 +26,14 @@ export class NavigationStateService implements StateService {
         dataProductId: 'home',
       },
       this.mikeTest1(),
-      {
-        id: 'projects',
-        text: 'Projects',
-        link: '/projects',
-        icon: 'icon-project.svg',
-        items: [],
-        dataProductId: 'projects',
-      },
+      // {
+      //   id: 'projects',
+      //   text: 'Projects',
+      //   link: '/projects',
+      //   icon: 'icon-project.svg',
+      //   items: [],
+      //   dataProductId: 'projects',
+      // },
     ],
     menuBottom: [],
   };
@@ -53,6 +53,10 @@ export class NavigationStateService implements StateService {
     );
 
     this.headerText$ = of('');
+
+    navigationFacade.setMenuType('Home');
+    navigationFacade.setIsSidebarShown(true);
+    navigationFacade.setIsSidebarExpanded(true);
   }
 
   mikeTest1(): Menu {
@@ -60,7 +64,7 @@ export class NavigationStateService implements StateService {
       id: 'mikeTest1',
       text: 'Mike Test 1',
       link: '/mike-test1',
-      icon: '',
+      icon: 'icon-project.svg',
       items: [],
       dataProductId: 'mikeTest1',
     };
