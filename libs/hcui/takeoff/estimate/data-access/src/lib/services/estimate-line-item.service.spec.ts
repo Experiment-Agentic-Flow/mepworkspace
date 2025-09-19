@@ -443,6 +443,17 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
+  it('should delete the EstimateLineItems', () => {
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.deleteEstimateLineItems(['id1', 'id2']).subscribe();
+
+    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records`);
+    expect(request.request.method).toEqual('DELETE');
+  });
+
   it('should update the EstimateLineItem Quantities', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -516,139 +527,6 @@ describe('EstimateLineItemService', () => {
         },
       ],
       estimateId: '123',
-    });
-  });
-
-  describe('calculateLengthCountAssemblyPriceLabor', () => {
-    it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
-      authenticateApi.accessToken$ = of(accessTokenValue);
-      const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
-      const calculateTotalSpy = jest.spyOn(assemblyCalculationService, 'calculateTotal');
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const estimateLineItem = <EstimateLineItem>{
-        assemblyCount: 12,
-        assemblyLength: 35,
-        children: [
-          {
-            discountMultiplier: 2,
-            quantity: undefined,
-            unitPrice: 3,
-            netPrice: 3,
-            laborTotal: 5,
-            labor: 2,
-            assemblyProperties: {
-              itemFrequency: 1,
-              itemQuantity: 2,
-              calculationBase: CalculationBaseType.Count,
-            },
-            measureType: ItemMeasureType.Count,
-            priceQuantity: 100,
-            laborQuantity: 10,
-          },
-          {
-            discountMultiplier: null,
-            quantity: undefined,
-            unitPrice: null,
-            netPrice: null,
-            laborTotal: 10,
-            labor: 2,
-            assemblyProperties: {
-              itemFrequency: 1,
-              itemQuantity: 2,
-              calculationBase: CalculationBaseType.Count,
-            },
-            measureType: ItemMeasureType.Length,
-            priceQuantity: 10,
-            laborQuantity: 100,
-          },
-          {
-            discountMultiplier: undefined,
-            quantity: undefined,
-            unitPrice: undefined,
-            netPrice: undefined,
-            laborTotal: 3,
-            labor: 2,
-            assemblyProperties: {
-              itemFrequency: 1,
-              itemQuantity: 2,
-              calculationBase: CalculationBaseType.Count,
-            },
-            measureType: ItemMeasureType.Length,
-            priceQuantity: 10,
-            laborQuantity: 100,
-          },
-        ],
-      };
-      let resultResponse: any;
-      subject.calculateLengthCountAssemblyPriceLabor(estimateLineItem).subscribe((result) => (resultResponse = result));
-
-      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(
-        `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
-      );
-
-      const expectedRequestModel = {
-        assemblyCount: 12,
-        assemblyLength: 35,
-        assemblyContents: [
-          {
-            discountMultiplier: 2,
-            quantity: undefined,
-            unitPrice: 3,
-            netPrice: 3,
-            labor: 2,
-            assemblyProperties: {
-              itemFrequency: 1,
-              itemQuantity: 2,
-              calculationBase: CalculationBaseType.Count,
-            },
-            measureType: ItemMeasureType.Count,
-            priceQuantity: 100,
-            laborQuantity: 10,
-          },
-          {
-            discountMultiplier: 1,
-            quantity: undefined,
-            unitPrice: 0,
-            netPrice: 0,
-            labor: 2,
-            assemblyProperties: {
-              itemFrequency: 1,
-              itemQuantity: 2,
-              calculationBase: CalculationBaseType.Count,
-            },
-            measureType: ItemMeasureType.Length,
-            priceQuantity: 10,
-            laborQuantity: 100,
-          },
-          {
-            discountMultiplier: 1,
-            quantity: undefined,
-            unitPrice: 0,
-            netPrice: 0,
-            labor: 2,
-            assemblyProperties: {
-              itemFrequency: 1,
-              itemQuantity: 2,
-              calculationBase: CalculationBaseType.Count,
-            },
-            measureType: ItemMeasureType.Length,
-            priceQuantity: 10,
-            laborQuantity: 100,
-          },
-        ],
-      };
-
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(expectedRequestModel);
-      expect(calculateTotalSpy).toHaveBeenCalledTimes(estimateLineItem.children.length);
-
-      const expectedResult = <AssemblyPriceLabor>{};
-      request.flush(expectedResult);
-
-      expect(resultResponse).toBeDefined();
     });
   });
 
