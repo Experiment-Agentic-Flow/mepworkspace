@@ -12,7 +12,7 @@ import { CableSupportUi } from '../cable-support/cable-support.ui';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BooleanOptions, ElectableNumberWithOptions, NumberOptions, NumberWithOptions, SelectionOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { signal } from '@angular/core';
-import { defNumberOptions } from '../../../test';
+import { defNumberOptions } from '../../../test-setup';
 
 describe('CableGroupingComponent', () => {
   let component: CableGroupingComponent;
