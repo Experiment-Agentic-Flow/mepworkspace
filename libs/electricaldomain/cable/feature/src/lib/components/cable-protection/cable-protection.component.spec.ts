@@ -24,11 +24,11 @@ describe('CableProtectionComponent', () => {
     deviceCombinationEntitySubject = new BehaviorSubject<DeviceCombinationEntity | undefined>(deviceCombinationEntity);
 
     protectivedeviceFacadeStub = {
-      handleNavigationAction: jasmine.createSpy('handleNavigationAction'),
-      getCombinationOptionsForConductor: jasmine.createSpy('getCombinationOptionsForConductor'),
-      addDevice: jasmine.createSpy('addDevice'),
-      removeDevice: jasmine.createSpy('removeDevice'),
-      applyCombinationChanges: jasmine.createSpy('applyCombinationChanges'),
+      handleNavigationAction: jest.fn(),
+      getCombinationOptionsForConductor: jest.fn(),
+      addDevice: jest.fn(),
+      removeDevice: jest.fn(),
+      applyCombinationChanges: jest.fn(),
       deviceCombinationEntity$: deviceCombinationEntitySubject.asObservable(),
     };
 
@@ -50,7 +50,7 @@ describe('CableProtectionComponent', () => {
     component = fixture.componentInstance;
 
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
-    navigationService.showPdc = jasmine.createSpy('showPdc');
+    navigationService.showPdc = jest.fn();
 
     saveService = TestBed.inject(ProtectivedeviceSaveService);
 
@@ -73,7 +73,7 @@ describe('CableProtectionComponent', () => {
       component.ownerId = ownerId;
       component.locationId = locationId;
 
-      component.ngOnInit()
+      component.ngOnInit();
 
       expect(protectivedeviceFacadeStub.handleNavigationAction).toHaveBeenCalledWith(projectId, ownerId, locationId);
     });
@@ -86,7 +86,7 @@ describe('CableProtectionComponent', () => {
       component.ownerId = undefined;
       component.locationId = undefined;
 
-      component.ngOnInit()
+      component.ngOnInit();
 
       expect(protectivedeviceFacadeStub.getCombinationOptionsForConductor).toHaveBeenCalledWith(projectId, cableId);
     });
@@ -105,15 +105,15 @@ describe('CableProtectionComponent', () => {
       } as DeviceCombinationEntity;
       deviceCombinationEntitySubject.next(deviceCombinationEntity);
 
-      component.ngOnInit()
+      component.ngOnInit();
 
       expect(component.ownerId).toBe(ownerId);
       expect(component.locationId).toBe(locationId);
-      expect(component.isConnectedUpstream).toBeTrue();
+      expect(component.isConnectedUpstream).toBe(true);
     });
 
     it('should ngOnInit -> saveService', () => {
-      component.saveCableProtection = jasmine.createSpy('saveCableProtection'),
+      component.saveCableProtection = jest.fn();
 
       saveService.saveProtectionEvent.next();
       expect(component.saveCableProtection).toHaveBeenCalled();
@@ -123,11 +123,11 @@ describe('CableProtectionComponent', () => {
   it('should unsubscribe from subscription on ngOnDestroy', () => {
     const subscription0 = new Subscription();
     component.subscriptions.push(subscription0);
-    subscription0.unsubscribe = jasmine.createSpy('unsubscribe');
+    subscription0.unsubscribe = jest.fn();
 
     const subscription1 = new Subscription();
     component.subscriptions.push(subscription1);
-    subscription1.unsubscribe = jasmine.createSpy('unsubscribe');
+    subscription1.unsubscribe = jest.fn();
 
     component.ngOnDestroy();
 
@@ -162,7 +162,7 @@ describe('CableProtectionComponent', () => {
 
       const showPdc = component.showPdc(undefined);
 
-      expect(showPdc).toBeFalse();
+      expect(showPdc).toBe(false);
       expect(navigationService.showPdc).not.toHaveBeenCalledWith(undefined);
     });
   });

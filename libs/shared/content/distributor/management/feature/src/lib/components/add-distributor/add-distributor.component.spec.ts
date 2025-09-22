@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
+import { NgOptionComponent, NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -68,12 +68,11 @@ describe('AddDistributorComponent', () => {
             defaultLang: 'en',
           },
         }),
+        NgSelectModule,
       ],
       declarations: [
         FormGroupStubDirective,
         AddDistributorComponent,
-        MockComponent(NgOptionComponent),
-        MockComponent(NgSelectComponent),
         MockComponent(MEPGridComponent),
         MockDirective(SpinnerDirective),
       ],
@@ -537,17 +536,17 @@ describe('AddDistributorComponent', () => {
 
       const component = fixture.debugElement.query(By.css('#distanceSelect')).injector.get(NgSelectComponent);
 
-      expect(component.ngOptions.get(0).value.description).toEqual('1 mile');
-      expect(component.ngOptions.get(1).value.description).toEqual('5 miles');
-      expect(component.ngOptions.get(2).value.description).toEqual('10 miles');
-      expect(component.ngOptions.get(3).value.description).toEqual('15 miles');
-      expect(component.ngOptions.get(4).value.description).toEqual('20 miles');
-      expect(component.ngOptions.get(5).value.description).toEqual('50 miles');
-      expect(component.ngOptions.get(6).value.description).toEqual('100 miles');
-      expect(component.ngOptions.get(7).value.description).toEqual('150 miles');
-      expect(component.ngOptions.get(8).value.description).toEqual('200 miles');
-      expect(component.ngOptions.get(9).value.description).toEqual('350 miles');
-      expect(component.ngOptions.get(10).value.description).toEqual('500 miles');
+      expect(component.ngOptions()[0].value().description).toEqual('1 mile');
+      expect(component.ngOptions()[1].value().description).toEqual('5 miles');
+      expect(component.ngOptions()[2].value().description).toEqual('10 miles');
+      expect(component.ngOptions()[3].value().description).toEqual('15 miles');
+      expect(component.ngOptions()[4].value().description).toEqual('20 miles');
+      expect(component.ngOptions()[5].value().description).toEqual('50 miles');
+      expect(component.ngOptions()[6].value().description).toEqual('100 miles');
+      expect(component.ngOptions()[7].value().description).toEqual('150 miles');
+      expect(component.ngOptions()[8].value().description).toEqual('200 miles');
+      expect(component.ngOptions()[9].value().description).toEqual('350 miles');
+      expect(component.ngOptions()[10].value().description).toEqual('500 miles');
     });
   });
 });

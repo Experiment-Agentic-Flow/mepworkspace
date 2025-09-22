@@ -112,6 +112,13 @@
 <main>
   <header>
     <label>
+      <select [(ngModel)]="loginEnvironment" (change)="setLoginEnvironment()">
+        @for (env of loginEnvironments; track env) {
+          <option [value]="env">{{ env }}</option>
+        }
+      </select>
+    </label>
+    <label>
       <select [(ngModel)]="livecountUrl">
         @for (url of livecountUrls; track url) {
           <option [value]="url">{{ url }}</option>

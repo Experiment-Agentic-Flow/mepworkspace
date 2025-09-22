@@ -35,6 +35,12 @@
       </div>
     }
   </div>
+  @if (enableAutoBranching) {
+    <div id="annotation-auto-branching-container">
+      <i class="ticons small-icon endpointIcon"></i>
+      <span class="autoBranchLink">{{ t('autoBranchLink') }}</span>
+    </div>
+  }
   @if (itemDescription$ | async; as itemDescription) {
     <div>
       <label class="theme-input-label">{{ t('itemDescription') }}</label>
@@ -80,7 +86,7 @@
       </span>
     </div>
   }
-  @if (canDisplayAreaAndPerimeter) {
+  @if (canDisplayAreaAndPerimeter()) {
     <div>
       @if (area(); as area) {
         <div>

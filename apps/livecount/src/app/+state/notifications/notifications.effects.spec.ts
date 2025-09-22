@@ -4,6 +4,7 @@ import {
   ISignalRHub,
   SIGNALR_CONNECTED,
   SIGNALR_DISCONNECTED,
+  SIGNALR_ERROR,
   SIGNALR_HUB_UNSTARTED,
   SIGNALR_RECONNECTING,
   hubNotFound,
@@ -20,6 +21,7 @@ import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/ann
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, createAction } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -41,6 +43,7 @@ describe('NotificationEffects', () => {
   let notificationsHandler: NotificationsHandler;
   let notificationsSender: NotificationsSender;
   let notificationsFacade: NotificationsFacade;
+  let logger: Logger;
 
   beforeEach(() => {
     notificationsSettings.hubName = 'test-hub-name';
@@ -64,11 +67,17 @@ describe('NotificationEffects', () => {
       disconnected: signal(false),
     });
 
+    logger = MockService(Logger, {
+      error: jest.fn(),
+      debug: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         NotificationEffects,
         provideMockActions(() => actions$),
+        { provide: Logger, useValue: logger },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticationFacade },
         { provide: NotificationsHandler, useValue: notificationsHandler },
         { provide: NotificationsSender, useValue: notificationsSender },
@@ -210,6 +219,35 @@ describe('NotificationEffects', () => {
 
       expect(notificationEffects.disconnected$).toSatisfyOnFlush(() => {
         expect(notificationsFacade.disconnected()).toBe(true);
+      });
+    });
+  });
+
+  describe('error$', () => {
+    it('should log error', () => {
+      jest.spyOn(logger, 'error');
+      const error = new Error('test error message');
+      actions$ = hot('-a-|', {
+        a: createAction(
+          SIGNALR_ERROR,
+          (props: { hubName: string; url?: string; error: Error }) => props
+        )({
+          hubName: 'test-hub',
+          url: 'http://test-url',
+          error: error,
+        }),
+      });
+
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.error$).toSatisfyOnFlush(() => {
+        expect(logger.error).toHaveBeenCalledWith(SIGNALR_ERROR, error, {
+          extra: {
+            hubName: 'test-hub',
+            url: 'http://test-url',
+            error: error,
+          },
+        });
       });
     });
   });

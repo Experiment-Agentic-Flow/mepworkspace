@@ -1091,6 +1091,7 @@ describe('SplitWindowDrawingComponent', () => {
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
         sourceName: 'recepticle',
+        multiPageId: null,
       } as AnnotationGroup;
 
       selectedLineItemToBeLinked = {
@@ -1126,18 +1127,197 @@ describe('SplitWindowDrawingComponent', () => {
       expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(annotationGroup);
     });
 
-    it('should call linkLineItemAnnotation from splitWindowDrawingFacade', () => {
+    it('should call linkLineItemAnnotation from splitWindowDrawingFacade for a non-MPR item', () => {
       component.onAnnotationLinkBtnClicked();
 
       expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
         estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        annotationGroupId: annotationGroup.id,
+        measurementId: annotationGroup.id,
         estimateId: annotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
         annotationSourceName: annotationGroup.sourceName,
       });
+    });
+
+    it('should call linkLineItemAnnotation from splitWindowDrawingFacade for an MPR item', () => {
+      const mprAnnotationGroup = {
+        ...annotationGroup,
+        multiPageId: 'multiPage123',
+      };
+
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(
+        mprAnnotationGroup
+      );
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
+        estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
+        measurementId: mprAnnotationGroup.multiPageId,
+        estimateId: mprAnnotationGroup.estimateId,
+        count: groupQuantities.countedCount,
+        length: groupQuantities.countedLength,
+        itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+        annotationSourceName: mprAnnotationGroup.sourceName,
+      });
+    });
+
+    it('should call linkLineItemAnnotation with correct drawingId when annotation has multiPageId and multiDrawingLink', () => {
+      const splitWindowDrawingFacade = TestBed.inject(SplitWindowDrawingFacade);
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      const linkLineItemAnnotationSpy = jest.spyOn(splitWindowDrawingFacade, 'linkLineItemAnnotation');
+
+      const groupQuantities = {
+        countedCount: 3,
+        countedLength: 5.5,
+      } as Quantities;
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        multiPageId: 'multiPageId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
+        drawingId: 'drawing-1',
+        annotations: [
+          {
+            multiDrawingLink: {
+              allCounts: [{ revisionId: 'revision-1' }]
+            }
+          }
+        ]
+      } as any;
+
+      initComponent();
+
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+
+      (
+        splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            lineItemType: AnnotationGroupType;
+          };
+        }>
+      ).next({
+        payload: {
+          selectedLineItemId: 'estimateLineItemId',
+          itemDescription: 'itemDescription',
+          lineItemType: AnnotationGroupType.manualCountTakeoff
+        }
+      });
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(component.isSpinnerVisible).toBe(true);
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
+        estimateLineItemId: 'estimateLineItemId',
+        measurementId: 'multiPageId',
+        estimateId: 'estimateId',
+        count: 3,
+        length: 5.5,
+        itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle',
+        drawingId: 'revision-1',
+      });
+    });
+
+    it('should call linkLineItemAnnotation with original drawingId when annotation has no multiPageId', () => {
+      const splitWindowDrawingFacade = TestBed.inject(SplitWindowDrawingFacade);
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      const linkLineItemAnnotationSpy = jest.spyOn(splitWindowDrawingFacade, 'linkLineItemAnnotation');
+
+      const groupQuantities = {
+        countedCount: 2,
+        countedLength: 3.5,
+      } as Quantities;
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
+        drawingId: 'drawing-1',
+        annotations: []
+      } as any;
+
+      initComponent();
+
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+
+      (
+        splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            lineItemType: AnnotationGroupType;
+          };
+        }>
+      ).next({
+        payload: {
+          selectedLineItemId: 'estimateLineItemId',
+          itemDescription: 'itemDescription',
+          lineItemType: AnnotationGroupType.manualCountTakeoff
+        }
+      });
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(component.isSpinnerVisible).toBe(true);
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
+        estimateLineItemId: 'estimateLineItemId',
+        measurementId: 'annotationGroupId',
+        estimateId: 'estimateId',
+        count: 2,
+        length: 3.5,
+        itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle',
+        drawingId: 'drawing-1',
+      });
+    });
+
+    it('should show spinner when link button is clicked', () => {
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      const groupQuantities = {
+        countedCount: 1,
+        countedLength: 1.0,
+      } as Quantities;
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+      initComponent();
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
+        annotations: []
+      } as any;
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+
+      (
+        splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            lineItemType: AnnotationGroupType;
+          };
+        }>
+      ).next({
+        payload: {
+          selectedLineItemId: 'estimateLineItemId',
+          itemDescription: 'itemDescription',
+          lineItemType: AnnotationGroupType.manualCountTakeoff
+        }
+      });
+
+      component.isSpinnerVisible = false;
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(component.isSpinnerVisible).toBe(true);
     });
   });
 

@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 import { LinePreviewTemplateComponent } from './line-preview-template.component';
+import { MockComponent } from 'ng-mocks';
+import { LineStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 
 describe('LinePreviewTemplateComponent', () => {
   let component: LinePreviewTemplateComponent;
@@ -9,7 +11,11 @@ describe('LinePreviewTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [LinePreviewTemplateComponent, DxTemplateTestDoubleDirective],
+      declarations: [
+        LinePreviewTemplateComponent,
+        DxTemplateTestDoubleDirective,
+        MockComponent(LineStyleViewerComponent),
+      ],
     }).compileComponents();
   });
 

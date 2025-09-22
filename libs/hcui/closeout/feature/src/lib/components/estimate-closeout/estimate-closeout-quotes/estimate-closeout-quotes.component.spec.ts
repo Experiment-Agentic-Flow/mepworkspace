@@ -76,6 +76,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       quoteCreatedSuccess$: of(null),
       quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
       quoteMarkupUpdatedSuccess$: new Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>(),
+      quoteOverheadUpdatedSuccess$: new Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>(),
       quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
       quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
       quoteDeletedSuccess$: new Subject<{quoteId: string;}>(),
@@ -297,6 +298,28 @@ describe('EstimateCloseoutQuotesComponent', () => {
         }
       }]);
     });
+
+    it('should subscribe to closeoutQuotesFacade.quoteOverheadUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteOverheadUpdatedSuccess$ as Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        overhead: 20,
+        netCost: 100,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          overhead: 20,
+          netCost: 100,
+          total: 120
+        }
+      }]);
+    });
   });
 
   describe('Grid datasource', () => {
@@ -392,6 +415,63 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const newRowData = await newRowArgs.data;
 
       expect(newRowData).toEqual(defaultNewRow);
+    });
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should set focusedCell and onValueChanged in editorOptions', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+      component.gridDisabled = true;
+
+      const editorPreparingEvent = {
+        dataField: 'cost',
+        parentType: 'dataRow',
+        row: { 
+          isNewRow: true,
+          data: { id: 'id' }
+        },
+        editorOptions: {
+          onValueChanged: jest.fn()
+        }
+      };
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.mepGrid.dxGrid.instance.saveEditData = jest.fn();
+      component.mepGrid.dxGrid.instance.repaint = jest.fn();
+      component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'saveEditData').mockResolvedValue();
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'repaint');
+
+      editorPreparingEvent.editorOptions.onValueChanged({ value: 100 });
+
+      expect(component.focusedCell).toEqual({ rowKey: 'id', dataField: 'cost' });
+      expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+      //expect(component.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
+    });
+  });
+
+  describe('onContentReady', () => {
+    it('should call editCell on grid instance if focusedCell is defined', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+      jest.spyOn(component.gridOptions.dataSource as DataSource, 'items').mockReturnValue([{ id: 'key' }]);
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.mepGrid.dxGrid.instance.getRowIndexByKey = jest.fn();
+      component.mepGrid.dxGrid.instance.editCell = jest.fn();
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'getRowIndexByKey').mockReturnValue(5);
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'editCell');
+
+      component.focusedCell = { rowKey: 'key', dataField: 'costAdjPercent' };
+      component.gridOptions.onContentReady(<any>{});
+
+      expect(component.mepGrid.dxGrid.instance.editCell).toHaveBeenCalledWith(5, 'costAdjPercent');
     });
   });
 
