@@ -4,7 +4,6 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
-  COPYJOB_SAGA_HUB_HOST_URI_BASE,
   ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
 } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -68,7 +67,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected projectsFacade: ProjectsFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
-    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     @Inject(ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE) private estimateDataSagaHub,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string,
     private applicationSettingsApi: ApplicationSettingsApi
@@ -95,7 +93,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   listenToCreateEstimateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
-      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
+      filter((action) => action.hubName == this.hubName()),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onCreateEstimateSuccess$ = hub
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateCompleted')
