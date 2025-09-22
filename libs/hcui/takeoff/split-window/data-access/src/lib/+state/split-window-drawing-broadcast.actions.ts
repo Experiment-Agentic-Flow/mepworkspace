@@ -97,7 +97,7 @@ export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
   '[Split Window Drawing Broadcast] Update Line Items By Changing Annotation Groups',
   (payload: {
     batchToSend: {
-      itemIds: string[];
+      annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
       actionType: ActionType;
     }[];

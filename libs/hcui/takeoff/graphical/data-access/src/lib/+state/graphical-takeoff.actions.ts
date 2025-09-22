@@ -34,7 +34,7 @@ export const deleteLineItemsByAnnotationGroup = createAction(
 export const deleteLineItemsByAnnotations = createAction(
   '[GraphicalTakeoff] Delete Line Items By Annotations',
   props<{
-    itemIds: string[];
+    annotationIdsToDelete: string[];
     annotationsDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number }[];
   }>()
 );
@@ -43,7 +43,7 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
   '[GraphicalTakeoff] Update Line Items By Changing Annotation Groups',
   props<{
     updateLineItemsBatch: {
-      itemIds: string[];
+      annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
     }[];
   }>()

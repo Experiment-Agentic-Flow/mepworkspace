@@ -58,7 +58,9 @@ export class EstimateTakeoffFacade {
   }
 
   deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any[]) {
-    this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
+    this.store.dispatch(
+      EstimateTakeoffActions.deleteLineItemsByAnnotations({ annotationIdsToDelete: itemIds, annotationDetails })
+    );
   }
 
   duplicateEstimateLineItems(estimateId: string, lineItems: EstimateLineItem[]) {

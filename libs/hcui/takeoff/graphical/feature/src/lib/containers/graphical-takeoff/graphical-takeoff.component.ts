@@ -25,8 +25,8 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
-  DescriptionByTakeoffIds,
   CommonContinuationPointProps,
+  DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -533,7 +533,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private updateLineItemsAnnotationGroups(
     updateLineItemsAnnotationGroupsBatch: {
       annotationGroup: AnnotationGroup;
-      lineItemIdsToDelete: string[];
+      annotationIdsToDelete: string[];
       actionType?: any;
       qty: Quantities;
     }[]
@@ -568,7 +568,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: updateLineItemsAnnotationGroupsBatch[0].annotationGroup.estimateId,
-        automaticFittingsToDelete: updateLineItemsAnnotationGroupsBatch[0].lineItemIdsToDelete,
+        annotationIdsToDelete: updateLineItemsAnnotationGroupsBatch[0].annotationIdsToDelete,
         estimateLineItemQuantityUpdates: distinctLineItemUpdates,
         annotationGroups: allAnnotationGroups,
       };
@@ -579,13 +579,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       );
     } else {
       const batchToSend: {
-        itemIds: string[];
+        annotationIdsToDelete: string[];
         annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
       }[] = [];
 
       updateLineItemsAnnotationGroupsBatch.forEach((data) => {
         batchToSend.push({
-          itemIds: data.lineItemIdsToDelete,
+          annotationIdsToDelete: data.annotationIdsToDelete,
           annotationDetails: {
             annotationGroup: data.annotationGroup,
             countedCount: data.qty.countedCount,
@@ -658,7 +658,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     const updateLineItemsAnnotationGroupsBatch: {
       annotationGroup: AnnotationGroup;
-      lineItemIdsToDelete: string[];
+      annotationIdsToDelete: string[];
       actionType?: any;
       qty: Quantities;
     }[] = [];
@@ -667,7 +667,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       if (groupToSave.estimateLineItemId) {
         updateLineItemsAnnotationGroupsBatch.push({
           annotationGroup: groupToSave,
-          lineItemIdsToDelete: allData.takeoffIdsToDelete,
+          annotationIdsToDelete: allData.takeoffIdsToDelete,
           actionType: allData.actionType,
           qty: this.annotationQuantityProcessor.getGroupQuantities(groupToSave),
         });
@@ -703,8 +703,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
 
-    const drawingId = this.selectedAnnotationGroup.multiPageId ?
-        (this.selectedAnnotationGroup.annotations.find(
+    const drawingId = this.selectedAnnotationGroup.multiPageId
+      ? (
+          this.selectedAnnotationGroup.annotations.find(
             (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
           ) as CommonContinuationPointProps
         )?.multiDrawingLink.allCounts[0].revisionId

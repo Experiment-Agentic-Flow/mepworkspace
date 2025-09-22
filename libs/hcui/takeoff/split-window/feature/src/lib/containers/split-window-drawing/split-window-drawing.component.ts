@@ -7,7 +7,13 @@ import {
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { ActionType, Annotation, AnnotationGroup, AnnotationGroupType, CommonContinuationPointProps } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupType,
+  CommonContinuationPointProps,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -172,7 +178,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
     const updateLineItemsAnnotationGroupsBatch: {
       annotationGroup: AnnotationGroup;
-      idsToDelete: string[];
+      annotationIdsToDelete: string[];
       actionType?: any;
       qty: Quantities;
     }[] = [];
@@ -181,7 +187,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       if (groupToSave.estimateLineItemId) {
         updateLineItemsAnnotationGroupsBatch.push({
           annotationGroup: groupToSave,
-          idsToDelete: allData.takeoffIdsToDelete,
+          annotationIdsToDelete: allData.takeoffIdsToDelete,
           actionType: allData.actionType,
           qty: this.annotationQuantityProcessor.getGroupQuantities(groupToSave),
         });
@@ -286,8 +292,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   onAnnotationLinkBtnClicked() {
     this.isSpinnerVisible = true;
 
-    const drawingId = this.selectedAnnotationGroup.multiPageId ?
-        (this.selectedAnnotationGroup.annotations.find(
+    const drawingId = this.selectedAnnotationGroup.multiPageId
+      ? (
+          this.selectedAnnotationGroup.annotations.find(
             (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
           ) as CommonContinuationPointProps
         )?.multiDrawingLink.allCounts[0].revisionId
@@ -317,20 +324,20 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private updateLineItemsAnnotationGroups(
     updateLineItemsAnnotationGroupsBatch: {
       annotationGroup: AnnotationGroup;
-      idsToDelete: string[];
+      annotationIdsToDelete: string[];
       actionType?: any;
       qty: Quantities;
     }[]
   ) {
     const batchToSend: {
-      itemIds: string[];
+      annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
       actionType: ActionType;
     }[] = [];
 
     updateLineItemsAnnotationGroupsBatch.forEach((data) => {
       batchToSend.push({
-        itemIds: data.idsToDelete,
+        annotationIdsToDelete: data.annotationIdsToDelete,
         annotationDetails: {
           annotationGroup: data.annotationGroup,
           countedCount: data.qty.countedCount,
