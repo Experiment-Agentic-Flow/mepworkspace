@@ -347,6 +347,9 @@ export class AnnotationsFacade {
 
     const updatedGroup = cloneDeep(existingGroup);
     update(updatedGroup);
+    // update callback can update properties like elevation, we must re-calculate quantities after and set the updated
+    // value in multiDrawingLink counts
+    this.updateHelper.afterUpdateGroup_updateMultiDrawingLink(updatedGroup);
 
     this.setPendingAnnotationGroup(updatedGroup);
 
