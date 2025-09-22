@@ -49,9 +49,14 @@ export const getObjects3DToHighlight = createSelector(
     }
 );
 
-export const getRestoreQuantityStatus = createSelector(
+export const getPropertyCellDataToReset = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isQuantityRestored
+  (state: QuantityTakeoffManagerState) => state.propertyCellDataToReset
+);
+
+export const getPropertyChangesetRemovalResult = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isPropertyChangesetRemoved
 );
 
 export const getDrawingSelection = createSelector(

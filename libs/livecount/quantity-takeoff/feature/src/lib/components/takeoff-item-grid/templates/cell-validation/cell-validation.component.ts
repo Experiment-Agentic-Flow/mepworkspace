@@ -1,29 +1,29 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-
+import { QuantityTakeoffManagerFacade, ConnectFileItem } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {PropertyResetRequest} from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
 @Component({
   selector: 'mep-cell-validation',
   templateUrl: './cell-validation.component.html',
   styleUrls: ['./cell-validation.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class CellValidationComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
+
   constructor(private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) {
     super();
   }
-  onRestoreClick(cellData: any) {
-    let fieldName = cellData.column.name;
-    const revertRequest: RestoreTakeoffQuantity = {
-      id: cellData.data.id,
-      fieldName: fieldName,
-      updatedQtyValue: cellData.data[fieldName].originalValue,
+
+  onRestoreButtonClick(cellData: { column: { name: string }, data: ConnectFileItem }): void {
+    const resetRequest: PropertyResetRequest = {
+      fieldName: cellData.column.name,
+      takeoffData: cellData.data
     };
-    this.quantityTakeoffManagerFacade.restoreQuantity(revertRequest);
+    
+    this.quantityTakeoffManagerFacade.resetProperty(resetRequest);
   }
 }

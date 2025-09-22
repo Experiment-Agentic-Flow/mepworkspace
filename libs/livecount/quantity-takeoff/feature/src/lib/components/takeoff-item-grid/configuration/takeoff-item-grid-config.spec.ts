@@ -49,9 +49,11 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
-    deleteQuantityTakeoffItem: jest.fn(),
-    getFieldsToProject$: of([]),
-  });
+  deleteQuantityTakeoffItem: jest.fn(),
+  getFieldsToProject$: of([]),
+  isPropertyChangesetRemoved$: new Subject<{ fieldname: string; data: ConnectFileItem } | null>(),
+  getPropertyCellDataToReset$: of(null),
+});
 
   const storeMock = {
     dispatch: jest.fn(),
@@ -563,7 +565,7 @@ describe('TakeoffItemGridConfig', () => {
       expect(result).toContainEqual({ name: 'Width,Dimensions' });
     });
 
-     it('should return only the default columns if 3D properties are not available', () => {
+    it('should return only the default columns if 3D properties are not available', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
 
       // Set up 3D properties
@@ -572,7 +574,7 @@ describe('TakeoffItemGridConfig', () => {
           id: 'model1',
           name: 'Model 1',
           connectFileId: 'file1',
-          estimateId: 'estimate-123'
+          estimateId: 'estimate-123',
         } as Model3D,
       ];
       config[`modelsList`] = mockModelsInfos;
