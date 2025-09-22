@@ -113,14 +113,6 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
-  it('deleteLineItem() should dispatch a deleteLineItem() action to update the EstimateLineItem', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    subject.deleteLineItem('123456');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItem({ itemId: '123456' }));
-  });
-
   it('auditTrailRowUpdated() should dispatch an auditTrailRowUpdated() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 

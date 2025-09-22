@@ -104,36 +104,6 @@ export function summaryReducer(
       break;
     }
 
-    case SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems: {
-      state = {
-        ...state,
-        priceUpdateEstimateLineItemsInProgress: true,
-        priceUpdateEstimateLineItemsCompleted: false,
-      };
-      break;
-    }
-
-    case SummaryActionTypes.ApplyPricingUpdateforEstimateLineItemsSuccess: {
-      state = {
-        ...state,
-        priceUpdateEstimateLineItemsInProgress: false,
-        priceUpdateEstimateLineItemsCompleted: true,
-        priceUpdateEstimateLineItems: [],
-        filterPricingUpdateItems: false,
-        summaryGridLoaded: false,
-      };
-      break;
-    }
-
-    case SummaryActionTypes.ApplyPricingUpdateforEstimateLineItemsError: {
-      state = {
-        ...state,
-        priceUpdateEstimateLineItemsInProgress: false,
-        priceUpdateEstimateLineItemsCompleted: true,
-      };
-      break;
-    }
-
     case SummaryActionTypes.FilterSummaryPricingUpdateItems: {
       state = {
         ...state,
