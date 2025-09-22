@@ -96,7 +96,7 @@ namespace hcui_e2e.Steps.WBSSteps
     {
       _estimateWbsHelper.AddWBSTag(takeoffItemWithWbsTag,0);
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, true, takeoffItemWithWbsTag);
     }
 
