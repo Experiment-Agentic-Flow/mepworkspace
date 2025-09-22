@@ -179,7 +179,13 @@ describe('AssembliesComponent', () => {
       expect(component.customAddActions).toEqual([]);
     });
 
-    it('should set the categories tag to Estimating:Designations_the estimate id if the assembly category is designation', () => {
+    it('should set the entityId to the selected estimate id', () => {
+      initComponent();
+
+      expect(component.entityId).toEqual('123456');
+    });
+
+    it('should set the categories tag to Estimating:Designations if the assembly category is designation', () => {
       initComponent();
 
       component.categories = [];
@@ -189,7 +195,7 @@ describe('AssembliesComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.categories).toEqual(['Estimating:Designations_123456']);
+      expect(component.categories).toEqual(['Estimating:Designations']);
     });
 
     it('should set the categories tag to Estimating:Assemblies if the assembly category is not designation', () => {
