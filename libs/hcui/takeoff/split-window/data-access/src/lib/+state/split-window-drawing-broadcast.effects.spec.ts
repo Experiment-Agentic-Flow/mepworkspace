@@ -6,8 +6,8 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -78,13 +78,14 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('linkLineItemAnnotation$', () => {
     it('should publish broadcastLinkLineItemAnnotation action when linkLineItemAnnotation action has been dispatched', () => {
       const linkItem = {
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawingId',
       };
       const action = SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem });
 

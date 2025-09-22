@@ -24,7 +24,6 @@ import {
   BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -164,6 +163,7 @@ import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
+import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
@@ -212,7 +212,6 @@ import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimati
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
@@ -255,7 +254,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -297,7 +295,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
-  { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
   { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
   { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
@@ -355,6 +352,7 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_symbol_suggestion: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
       ),
+      feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
     };
   }),
   {

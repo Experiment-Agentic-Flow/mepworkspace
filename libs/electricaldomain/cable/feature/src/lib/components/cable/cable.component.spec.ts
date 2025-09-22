@@ -17,20 +17,28 @@ describe('CableComponent', () => {
   let component: CableComponent;
   let fixture: ComponentFixture<CableComponent>;
   let store: Store<TestSchema>;
-  let saveService: ProtectivedeviceSaveService;
+  let saveService: jest.Mocked<ProtectivedeviceSaveService>;
 
   beforeEach(async () => {
+    saveService = { emitSaveProtectionEvent: jest.fn() } as unknown as jest.Mocked<ProtectivedeviceSaveService>;
     await TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), RouterModule.forRoot([]), CableComponent, BrowserAnimationsModule,
-      TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-          defaultLang: 'en',
-        }
-      })],
-      providers: [{ provide: CableFacade },
-                  { provide: ProtectivedeviceFacade },
+      imports: [
+        StoreModule.forRoot({}),
+        RouterModule.forRoot([]),
+        CableComponent,
+        BrowserAnimationsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
+      providers: [
+        { provide: CableFacade },
+        { provide: ProtectivedeviceFacade },
+        { provide: ProtectivedeviceSaveService, useValue: saveService },
       ],
     }).compileComponents();
 
@@ -38,10 +46,7 @@ describe('CableComponent', () => {
     component = fixture.componentInstance;
 
     store = TestBed.inject(Store);
-    store.dispatch = jasmine.createSpy('dispatch');
-
-    saveService = TestBed.inject(ProtectivedeviceSaveService);
-    saveService.emitSaveProtectionEvent = jasmine.createSpy('emitSaveProtectionEvent');
+    jest.spyOn(store, 'dispatch');
 
     fixture.detectChanges();
   });

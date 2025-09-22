@@ -6,7 +6,7 @@
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
-    "duplicateEstimate": "Duplicate estimate",
+    "duplicateEstimate": "Duplicate Estimate",
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
@@ -90,6 +90,7 @@
       "hvac": "HVAC",
       "search": "Search",
       "lastUpdatedDate": "Last Updated",
+      "lastOpenedDate": "Last Opened By Me",
       "projectName": "Project"
     },
     "saveEstimateError": "Failed to save estimate",

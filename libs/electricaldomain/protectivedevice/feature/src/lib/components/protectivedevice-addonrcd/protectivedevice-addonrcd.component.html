@@ -6,7 +6,7 @@
 
     <div class="addon-contentarea">
         @if (haveProtectiveDeviceCombo()) {
-            <div class="common-item-content-area">
+            <div class="common-item-content-area" *uiconfig="let v">
                 <mep-electricaldomain-device header=""
                     [device]="deviceCombinationEntity?.currentState?.rcd ?? null"
                     [deviceType]="pdType"
@@ -16,6 +16,7 @@
                     [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
                     [isInputEnabledValue]= "isInputEnabledSignal()"
                     [calculatedNominalRating]="deviceCombinationEntity?.options?.rcdOptions?.calculatedNominalRating"
+                    [showSwitch]="v('addOnRcd.switch').visible"
                     (addDevice)="onAddDevice($event)" 
                     (removeDevice)="onRemoveDevice($event)">
                 </mep-electricaldomain-device>
