@@ -6,6 +6,7 @@ import {
 } from './assembly-details-grid-column-definition';
 import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Constants } from '../../../util/constants';
+import { CustomRule } from 'devextreme/common';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -321,6 +322,51 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
 
       expect(result).toEqual(expectedBases);
     });
+
+    it('should return true for valid base values', () => {
+      const gridConfigFactory = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      gridConfigFactory.registerBaseValidationCallback(() => true);
+      const rule = gridConfigFactory.base.validationRules[0] as CustomRule;
+
+      expect(rule.validationCallback({ value: CalculationBaseType.Count, data: {} } as any)).toBe(true);
+    });
+
+    [
+      {
+        base: CalculationBaseType.Count,
+        message: 'assemblies.assemblyDetailsGrid.baseLengthDesignationValidationMessage',
+      },
+      {
+        base: CalculationBaseType.Length,
+        message: 'assemblies.assemblyDetailsGrid.baseCountDesignationValidationMessage',
+      },
+    ].forEach((testCase) => {
+      it(`should return false for invalid base values in ${testCase.base} designation`, () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+          return key as any;
+        });
+        const gridConfigFactory = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+        gridConfigFactory.registerBaseValidationCallback(() => false);
+        const rule = gridConfigFactory.base.validationRules[0] as CustomRule;
+
+        const validationParams = {
+          value: testCase.base,
+          data: {},
+          rule: { message: '' },
+        } as any;
+
+        expect(rule.validationCallback(validationParams)).toBe(false);
+        expect(validationParams.rule.message).toBe(testCase.message);
+      });
+    });
+
+    it(`should return true if no validateBaseCallback was registered`, () => {
+        const gridConfigFactory = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+        const rule = gridConfigFactory.base.validationRules[0] as CustomRule;
+
+        expect(rule.validationCallback({} as any)).toBe(true);
+      });
   });
 
   describe('getBaseValues ', () => {
@@ -440,14 +486,12 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const item = { price: 10, quantity: 5, isQuotedItem: true } as AssemblyItemUi;
       expect(assemblyGridDefinition['totalPrice'].calculateCellValue(item)).toBeNull();
-
     });
 
     it('should return the correct total price when call calculateCellValue', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const item = { price: 10, quantity: 5 } as AssemblyItemUi;
       expect(assemblyGridDefinition['totalPrice'].calculateCellValue(item)).toEqual(item.price * item.quantity);
-
     });
-  })
+  });
 });

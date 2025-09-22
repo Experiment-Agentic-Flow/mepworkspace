@@ -46,7 +46,7 @@ namespace hcui_e2e.Pages.Typicals
     public By _byExistingTypicals = By.CssSelector(".dx-list-items .typicalItem");
     public By _byEditTypicalIcon = By.Id("editAssemblyDesignationOrTypical");
     private By _byItemsGrid = By.Id("typicalItemsGrid");
-    private By _byScrollBar = By.CssSelector(".dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
+    private By _byScrollBar = By.CssSelector("#typicalItemsGrid .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
     private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
     private By _bySaveButton = By.Id("btnCreateTypicals");
     private By _byEditTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");

@@ -22,9 +22,11 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   DescriptionByTakeoffIds,
+  CommonContinuationPointProps,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -243,6 +245,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.endRun();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.handleMultiPageRunToolActivation();
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
@@ -503,6 +506,15 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
   }
 
+  private handleMultiPageRunToolActivation() {
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      if (this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
+        this.collapseBottomPanel();
+        this.isBottomPanelVisible.set(false);
+      }
+    });
+  }
+
   private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
     if (prev?.id !== curr?.id) {
       return false;
@@ -690,14 +702,24 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
 
+    const drawingId = this.selectedAnnotationGroup.multiPageId ?
+        (this.selectedAnnotationGroup.annotations.find(
+            (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
+          ) as CommonContinuationPointProps
+        )?.multiDrawingLink.allCounts[0].revisionId
+      : this.selectedAnnotationGroup.drawingId;
+
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      annotationGroupId: this.selectedAnnotationGroup.id,
+      measurementId: this.selectedAnnotationGroup.multiPageId
+        ? this.selectedAnnotationGroup.multiPageId
+        : this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
       annotationSourceName: this.selectedAnnotationGroup.sourceName,
+      drawingId: drawingId,
     });
   }
 

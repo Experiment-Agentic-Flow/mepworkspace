@@ -42,22 +42,37 @@ describe('UploadsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set loading true and allowMultiple false when selectedTabIndex is Uploads', () => {
+  it('should set loading true and allowMultiple false when selectedTabIndex changes to Uploads', () => {
     component.selectedTabIndex = UploadTypesTab.Uploads;
+    component.previousTabIndex = UploadTypesTab.Reports;
     component.loading = false;
     component.allowMultiple = true;
     component.onTabSelect();
     expect(component.loading).toBe(true);
     expect(component.allowMultiple).toBe(false);
+    expect(component.previousTabIndex).toBe(UploadTypesTab.Uploads);
   });
 
-  it('should set loading true and allowMultiple true when selectedTabIndex is Reports', () => {
+  it('should set loading true and allowMultiple true when selectedTabIndex changes to Reports', () => {
     component.selectedTabIndex = UploadTypesTab.Reports;
+    component.previousTabIndex = UploadTypesTab.Uploads;
     component.loading = false;
     component.allowMultiple = false;
     component.onTabSelect();
     expect(component.loading).toBe(true);
     expect(component.allowMultiple).toBe(true);
+    expect(component.previousTabIndex).toBe(UploadTypesTab.Reports);
+  });
+
+  it('should not set loading or allowMultiple if tab is selected again', () => {
+    component.selectedTabIndex = UploadTypesTab.Uploads;
+    component.previousTabIndex = UploadTypesTab.Uploads;
+    component.loading = false;
+    component.allowMultiple = false;
+    component.onTabSelect();
+    expect(component.loading).toBe(false);
+    expect(component.allowMultiple).toBe(false);
+    expect(component.previousTabIndex).toBe(UploadTypesTab.Uploads);
   });
 
   it('should call reloadFileUploadsGrid when selectedTabIndex is Uploads', () => {

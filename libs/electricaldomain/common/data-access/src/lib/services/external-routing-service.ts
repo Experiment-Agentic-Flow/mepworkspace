@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { WebViewService } from '../web-view-service';
-
+import { NavigationServiceAction } from '../common.models';
+import { ProtectivedeviceSelectorNavigationService } from './protectivedevice-selector-navigation-service';
 @Injectable({
   providedIn: 'root',
 })
@@ -11,17 +12,24 @@ export class ExternalRoutingService {
 
   constructor(
     private router: Router,
-    private webViewService: WebViewService,    
+    private webViewService: WebViewService,
+    private navigationService: ProtectivedeviceSelectorNavigationService
   ) {}
 
   subscribeToExternalRouting() {
     this.webViewSubscription?.unsubscribe();
     this.webViewSubscription = this.webViewService.webViewMessage.subscribe((message) => {
-      if (message.type.toLowerCase() === 'externalrouting') {
-        // Handle the external routing message
-        console.log('External routing message received:', message);
-        this.navigateToExternalRoute(message.data.externalRoute);
-      }
+
+      if (message.type.toLowerCase() !== 'externalrouting') { return; }
+      
+      // Handle the external routing message
+      console.log('External routing message received:', message);
+
+      // Reset the navigation action to 'Reload' to force a reload of the protective device if
+      // the user navigates to a protection page:
+      this.navigationService.action = NavigationServiceAction.Reload;
+
+      this.navigateToExternalRoute(message.data.externalRoute);
     });
   }
 

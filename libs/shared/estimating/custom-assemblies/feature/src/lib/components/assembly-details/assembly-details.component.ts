@@ -8,30 +8,31 @@ import { CommonModule } from '@angular/common';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-    selector: 'mep-assembly-details',
-    templateUrl: './assembly-details.component.html',
-    styleUrls: ['./assembly-details.component.scss'],
-    imports: [
-        TranslocoDirective,
-        FormsModule,
-        CommonModule,
-        ReactiveFormsModule,
-        SharedLegacyUiModule,
-        AssemblyDetailsGridComponent,
-    ],
-    providers: [
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        }
-    ]
+  selector: 'mep-assembly-details',
+  templateUrl: './assembly-details.component.html',
+  styleUrls: ['./assembly-details.component.scss'],
+  imports: [
+    TranslocoDirective,
+    FormsModule,
+    CommonModule,
+    ReactiveFormsModule,
+    SharedLegacyUiModule,
+    AssemblyDetailsGridComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @Output() changeAssemblyDetails = new EventEmitter<string>();
   @Input() assemblyName: string;
   @Input() takeoffType: AssemblyType;
+  @Input() takeOffTypeValidationError: string;
   @Input() hasItems: boolean;
   @Input() assemblyCategory: string;
 
@@ -39,53 +40,70 @@ export class AssemblyDetailsComponent implements OnInit {
   assemblyDetailsForm: FormGroup;
   maxDescriptionLenght: number = 256;
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     if (this.assemblyCategory === AssemblyCategory.Designation) {
-      this.assemblyDetailsForm = this.formBuilder.group({
-        assemblyName: this.assemblyName,
-        takeoffTypeCount: false,
-        takeoffTypeLength: false, 
-      }, { validators: this.takeoffTypeValidator.bind(this)});
+      this.assemblyDetailsForm = this.formBuilder.group(
+        {
+          assemblyName: this.assemblyName,
+          takeoffTypeCount: false,
+          takeoffTypeLength: false,
+        },
+        { validators: this.takeoffTypeValidator.bind(this) }
+      );
 
       this.setTakeoffTypeInputs(this.takeoffType);
-    }else{
+    } else {
       this.assemblyDetailsForm = this.formBuilder.group({
         assemblyName: this.assemblyName,
       });
     }
-   
-    this.assemblyDetailsForm.valueChanges.subscribe(control => {
+
+    this.assemblyDetailsForm.valueChanges.subscribe((control) => {
       this.changeAssemblyDetails.emit(control);
     });
   }
 
   takeoffTypeValidator() {
+    if (this.takeOffTypeValidationError) {
+      return { takeoffTypeInvalid: { value: true, message: this.takeOffTypeValidationError } };
+    }
+
     const isCount = this.assemblyDetailsForm?.get('takeoffTypeCount')?.value;
     const isLength = this.assemblyDetailsForm?.get('takeoffTypeLength')?.value;
-
-    return isCount || isLength ? null : { takeoffTypeInvalid: true };
-
+    return isCount || isLength
+      ? null
+      : { takeoffTypeInvalid: { value: true, message: 'takeoffTypeIsRequiredMessage' } };
   }
 
   ngOnChanges(changes) {
-     if (this.assemblyCategory === AssemblyCategory.Designation && (changes.takeoffType?.previousValue !== changes.takeoffType?.currentValue
-      ||changes.hasItems?.previousValue !== changes.hasItems?.currentValue)) {
+    if (
+      this.assemblyCategory === AssemblyCategory.Designation &&
+      (changes.takeoffType?.previousValue !== changes.takeoffType?.currentValue ||
+        changes.hasItems?.previousValue !== changes.hasItems?.currentValue)
+    ) {
       if (!!changes.takeoffType?.currentValue) {
         //Remove any validation errors as takeoff type is valid
         this.assemblyDetailsForm?.get('takeoffTypeCount')?.setErrors(null);
         this.assemblyDetailsForm?.get('takeoffTypeLength')?.setErrors(null);
         this.setTakeoffTypeInputs(changes.takeoffType?.currentValue);
       }
-     // 
+    }
+    if (changes.takeOffTypeValidationError?.previousValue !== changes.takeOffTypeValidationError?.currentValue) {
+      this.assemblyDetailsForm?.markAsDirty();
+      this.assemblyDetailsForm?.updateValueAndValidity();
     }
   }
 
   setTakeoffTypeInputs(takeoffType: AssemblyType) {
     if (takeoffType) {
-      this.assemblyDetailsForm?.get('takeoffTypeCount')?.setValue(takeoffType === AssemblyType.Count || takeoffType === AssemblyType.LengthAndCount);
-      this.assemblyDetailsForm?.get('takeoffTypeLength')?.setValue(takeoffType === AssemblyType.Length || takeoffType === AssemblyType.LengthAndCount);
+      this.assemblyDetailsForm
+        ?.get('takeoffTypeCount')
+        ?.setValue(takeoffType === AssemblyType.Count || takeoffType === AssemblyType.LengthAndCount);
+      this.assemblyDetailsForm
+        ?.get('takeoffTypeLength')
+        ?.setValue(takeoffType === AssemblyType.Length || takeoffType === AssemblyType.LengthAndCount);
     } else {
       this.assemblyDetailsForm?.get('takeoffTypeCount')?.setValue(true);
       this.assemblyDetailsForm?.get('takeoffTypeLength')?.setValue(false);
