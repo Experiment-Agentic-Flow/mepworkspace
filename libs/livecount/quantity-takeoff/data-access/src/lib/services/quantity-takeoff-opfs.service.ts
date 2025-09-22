@@ -47,7 +47,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
-  private effectCleanup;
   /**
    * Getter to always retrieve the current selected estimate ID
    * This ensures we always work with the most up-to-date estimate
