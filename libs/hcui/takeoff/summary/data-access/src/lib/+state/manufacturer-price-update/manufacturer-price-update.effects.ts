@@ -127,17 +127,6 @@ export class ManufacturerPriceUpdateEffects {
     )
   );
 
-  manufacturerPricingUpdate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ManufacturerPriceUpdateActions.manufacturerPricingUpdate),
-      switchMap((action: any) => {
-        return this.manufacturerPriceUpdateService
-          .manufacturerPricingUpdate(action.groupId, action.estimateId, action.acceptMockPriceUpdates)
-          .pipe(map(() => ({ type: 'NO_ACTION' })));
-      })
-    )
-  );
-
   applyManufacturerPriceUpdates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates),
