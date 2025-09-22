@@ -1,4 +1,4 @@
-import { effect, Injectable, OnDestroy, Signal } from '@angular/core';
+import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
 
