@@ -20,13 +20,13 @@ import { TranslocoService } from '@jsverse/transloco';
 import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import { AnnotationReverter } from './annotation.reverter';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 @Injectable({
   providedIn: 'root',
@@ -143,7 +143,9 @@ export class AnnotationDeleteProcessor {
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     let takeoffIdsToDelete = [];
-    objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
+    // Now that the takeoffId has the same value as estimateLineItemId,
+    // we will use the id of the respective annotation to delete the line item associated with the annotation.
+    objects.forEach((object) => takeoffIdsToDelete.push(object.id));
 
     if (updatedGroup.length > 0) {
       this.dataSerializer.saveObjects(updatedGroup, {
