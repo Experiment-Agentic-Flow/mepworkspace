@@ -59,7 +59,7 @@ export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item',
 export const deleteLineItemsByAnnotations = createAction(
   '[EstimateTakeoff] Delete Line Items By Annotations',
   props<{
-    itemIds: string[];
+    annotationIdsToDelete: string[];
     annotationDetails: {
       annotationGroup: AnnotationGroup;
       countedCount: number;

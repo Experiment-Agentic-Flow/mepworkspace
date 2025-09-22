@@ -58,7 +58,7 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
 
           const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
             estimateId: action.payload.batchToSend[0].annotationDetails.annotationGroup.estimateId,
-            automaticFittingsToDelete: action.payload.batchToSend[0].itemIds,
+            annotationIdsToDelete: action.payload.batchToSend[0].annotationIdsToDelete,
             estimateLineItemQuantityUpdates: distinctLineItemUpdates,
             annotationGroups: allAnnotationGroups,
           };

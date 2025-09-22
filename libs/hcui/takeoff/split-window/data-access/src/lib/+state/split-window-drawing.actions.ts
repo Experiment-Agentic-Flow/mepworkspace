@@ -1,8 +1,4 @@
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -44,7 +40,8 @@ export const setCurrentAnnotationGroup = createAction(
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
-export const commitTakeoff = createAction('[Split Window Drawing] Commit Takeoff',
+export const commitTakeoff = createAction(
+  '[Split Window Drawing] Commit Takeoff',
   (payload: { annotationGroups: AnnotationGroup[] }) => ({ payload })
 );
 
@@ -54,7 +51,7 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
   '[Split Window Drawing] Update Line Items By Changing Annotation Groups',
   (payload: {
     batchToSend: {
-      itemIds: string[];
+      annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
       actionType: ActionType;
     }[];
@@ -111,5 +108,5 @@ export const SplitWindowActions = {
   selectAnnotationByEstimateLineItemId,
   updateTakeoffByScaleChange,
   endRunThroughCanvasManager,
-  selectDrawing
+  selectDrawing,
 };

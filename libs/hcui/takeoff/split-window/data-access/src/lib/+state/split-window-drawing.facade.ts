@@ -1,10 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  AnnotationGroupType,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -47,7 +42,8 @@ export class SplitWindowDrawingFacade {
   }>;
 
   broadcastEndRunThroughCanvasManager$ = this.actions$.pipe(
-    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager));
+    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager)
+  );
 
   constructor(
     private store: Store<WindowDrawingPartialState>,
@@ -121,7 +117,7 @@ export class SplitWindowDrawingFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      itemIds: string[];
+      annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
       actionType: ActionType;
     }[]
@@ -130,7 +126,7 @@ export class SplitWindowDrawingFacade {
   }
 
   commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
-    this.store.dispatch(SplitWindowActions.commitTakeoff({annotationGroups}));
+    this.store.dispatch(SplitWindowActions.commitTakeoff({ annotationGroups }));
   }
 
   cancelTakeoff() {

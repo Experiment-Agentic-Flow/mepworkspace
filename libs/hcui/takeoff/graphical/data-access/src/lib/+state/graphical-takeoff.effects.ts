@@ -130,7 +130,10 @@ export class GraphicalTakeoffEffects {
       this.actions$.pipe(
         ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotations),
         tap((action) => {
-          this.estimateTakeoffFacade.deleteLineItemsByAnnotations(action.itemIds, action.annotationsDetails);
+          this.estimateTakeoffFacade.deleteLineItemsByAnnotations(
+            action.annotationIdsToDelete,
+            action.annotationsDetails
+          );
         })
       ),
     { dispatch: false }
@@ -141,12 +144,12 @@ export class GraphicalTakeoffEffects {
       ofType(GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups),
       map((action) => {
         const deleteLineItemsAnnotationGroups = action.updateLineItemsBatch
-          .filter((item) => item.itemIds && item.itemIds.length > 0)
+          .filter((item) => item.annotationIdsToDelete && item.annotationIdsToDelete.length > 0)
           .map((item) => item);
 
         if (this.featureAutomaticFittings() && deleteLineItemsAnnotationGroups.length > 0) {
           return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-            itemIds: deleteLineItemsAnnotationGroups[0].itemIds,
+            annotationIdsToDelete: deleteLineItemsAnnotationGroups[0].annotationIdsToDelete,
             annotationsDetails: deleteLineItemsAnnotationGroups.map((item) => item.annotationDetails),
           });
         } else {

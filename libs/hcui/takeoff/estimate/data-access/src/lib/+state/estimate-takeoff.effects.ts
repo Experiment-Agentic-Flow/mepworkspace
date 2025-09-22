@@ -157,7 +157,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItemsByAnnotations),
       concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
+        this.estimateItemService.deleteEstimateLineItems(action.annotationIdsToDelete).pipe(
           map(() => {
             return EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
               annotationDetails: action.annotationDetails,
@@ -302,7 +302,10 @@ export class EstimateTakeoffEffects {
 
         if (validAnnotationGroupIds.length > 0) {
           const estimateId = action.selectedItems[0].estimateId;
-          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds, estimateId });
+          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({
+            annotationGroupIds: validAnnotationGroupIds,
+            estimateId,
+          });
         }
         return EstimateTakeoffActions.typicalItemsLoadedSuccess();
       }),

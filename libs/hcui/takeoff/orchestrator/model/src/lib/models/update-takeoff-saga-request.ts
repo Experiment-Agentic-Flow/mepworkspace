@@ -5,7 +5,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
  */
 export interface UpdateTakeoffSagaRequest {
   estimateId?: string;
-  automaticFittingsToDelete?: string[];
+  annotationIdsToDelete?: string[];
   estimateLineItemQuantityUpdates?: {
     estimateLineItemId?: string;
     length?: number;
