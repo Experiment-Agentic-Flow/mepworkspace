@@ -138,10 +138,7 @@ export default class DataSerializer {
       this.annotationsApi.handleGroupPersistence({
         groupsToSave,
         groupIdsToDelete,
-        takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
-          // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-          (takeoffIdToDelete) => !groupsToSave.find((group) => group.estimateLineItemId === takeoffIdToDelete)
-        ),
+        takeoffIdsToDelete: options.takeoffIdsToDelete,
         actionType: options.actionType,
       });
     }
