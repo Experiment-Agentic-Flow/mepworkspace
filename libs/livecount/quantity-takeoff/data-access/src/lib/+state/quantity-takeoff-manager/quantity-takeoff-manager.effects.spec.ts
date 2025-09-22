@@ -305,18 +305,48 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  it('should restore the quantity', () => {
-    const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-    const emits = [];
-    const restoreRequest: RestoreTakeoffQuantity = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+  describe('removePropertyChangeset$', () => {
+    it('should reset property successfully', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const removePropertyChangesetRequest: ChangeSetUpdateRequest = { 
+        id: '1', 
+        estimateId: 'est1',
+        changeset: {
+          fieldName: 'count',
+          value: null
+        }
+      };
 
-    let service = TestBed.inject(QuantityTakeoffService);
-    jest.spyOn(service, 'restoreTakeoffQuantity').mockReturnValue(of(true));
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
 
-    effect.restoreQuantity$.subscribe((action) => emits.push(action));
-    actions$.next(QuantityTakeoffAction.restoreQuantity({ restoreRequest }));
+      effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
 
-    expect(emits[0]).toEqual(QuantityTakeoffAction.restoreQuantitySuccess({ restoreStatus: true }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: true }));
+    });
+
+    it('should handle error when updating takeoff item fails', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const removePropertyChangesetRequest: ChangeSetUpdateRequest = { 
+        id: '1', 
+        estimateId: 'est1',
+        changeset: {
+          fieldName: 'count',
+          value: null
+        }
+      };
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError('Update failed'));
+
+      effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: false }));
+    });
   });
 
   describe('drawingSelected$', () => {

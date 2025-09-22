@@ -72,7 +72,7 @@
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
   },
   "linkedAnnotation": "Deze waarde is gelinkt aan een annotatie en kan alleen worden bewerkt op de tekening.",
-  "restoreQuantities": "Modelgebaseerde hoeveelheden herstellen",
+  "restoreQuantities": "Herstel modelgebaseerde hoeveelheden",
   "recalculateQuantities": "Handmatig overschreven ongedaan maken",
   "manualOverwrittenValue": "Waarde is handmatig overschreven",
   "views": {

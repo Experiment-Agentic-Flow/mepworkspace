@@ -207,6 +207,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.endCustomLoading();
         }
       });
+       
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
@@ -357,13 +358,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.quantityTakeoffManagerFacade.isQuantityRestored$
+    this.quantityTakeoffManagerFacade.getPropertyCellDataToReset$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((isQuantityRestored) => isQuantityRestored !== undefined)
+        filter((cellData) => !!cellData) // Only proceed if cellData is truthy
       )
-      .subscribe((isQuantityRestored) => {
-        (this.mepGrid.dxGrid.dataSource as DataSource).reload();
+      .subscribe((cellData) => {
+        this.beginCustomLoading();
+      });
+
+    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((isPropertyChangesetRemoved) => isPropertyChangesetRemoved !== undefined)
+      )
+      .subscribe(() => {
+        setTimeout(() => {
+          this.endCustomLoading();
+          this.takeoffItems.reload().then(() => {
+            this.mepGrid.dxGrid?.instance.refresh(); // Ensures UI is updated
+          });
+        }, 100);
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });

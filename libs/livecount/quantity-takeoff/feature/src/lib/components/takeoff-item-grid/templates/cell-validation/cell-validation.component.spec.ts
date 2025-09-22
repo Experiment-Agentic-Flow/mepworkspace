@@ -353,8 +353,8 @@ describe('CellValidationComponent', () => {
         count: { originalValue: '10' },
       },
     };
-    cellValidationComponent.onRestoreClick(cellData);
-    expect(quantityTakeoffManagerFacade.restoreQuantity).toHaveBeenCalled();
+    cellValidationComponent.onRestoreButtonClick(cellData);
+    expect(quantityTakeoffManagerFacade.resetProperty).toHaveBeenCalled();
   });
 
   it('should show quantity cell text with two decimal places', fakeAsync(() => {
