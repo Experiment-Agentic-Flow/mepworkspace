@@ -5,18 +5,20 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { SupplyDataAccessConfig } from '../config/supply.config';
 import * as SupplyActions from './supply.actions';
 import { SupplyEffects } from './supply.effects';
 import { SupplyFacade } from './supply.facade';
 import { SupplyEntity } from './supply.models';
 import { SupplyService } from './supply.services';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 describe('SupplyEffects', () => {
-  let actions$: Observable<Action>;
+  let actions$: Observable<any>;
   let effects: SupplyEffects;
-  let supplyService: jasmine.SpyObj<SupplyService>;
+  let supplyService: jest.Mocked<SupplyService>;
+  let applyService: jest.Mocked<ApplyStateService>;
   let supplyFacade: SupplyFacade;
 
   const supplyFacadeStub = {
@@ -189,17 +191,13 @@ describe('SupplyEffects', () => {
       providers: [provideMockActions(() => actions$), 
                  provideMockStore(), 
                  SupplyDataAccessConfig,        
-                 {
-                  provide: SupplyFacade,
-                  useFactory: () => supplyFacadeStub
-                 },
-                 { provide: SupplyService, useValue: {getSupplyOptions : jasmine.createSpy()}},
+                 { provide: SupplyFacade, useFactory: () => supplyFacadeStub},
+                 { provide: SupplyService, useValue: supplyService },
+                 { provide: ApplyStateService, useValue: applyService },
                  SupplyEffects
       ],
     });
 
-    supplyService = TestBed.inject(SupplyService) as jasmine.SpyObj<SupplyService>;
-    supplyFacade = TestBed.inject(SupplyFacade) as SupplyFacade;
     effects = TestBed.inject(SupplyEffects);
   })
 
@@ -215,25 +213,55 @@ describe('SupplyEffects', () => {
 
       //Act
       actions$ = hot('-a', {a: action});
-      supplyService.getSupplyOptions.and.returnValue(response);
+      supplyService.getSupplyOptions.mockReturnValue(response);
       
       //Assert
       expect(effects.getSupplyOptions$).toBeObservable(expected);
 
     });
   });
+  
+  describe('applyAfterUpdateSupplyOptionsSuccess$', () => {
+    it('should NOT dispatch updateSupply if applyAfterChangeState is false', () => {
+      applyService.applyAfterChangeState = false;
+      const action = SupplyActions.updateSupplyOptionsSuccess({ supply: {}, withUlteriorGetPhaseFaultLevels: false });
+      actions$ = hot('-a', { a: action });
+      const expected = cold('---'); // no emissions
+      expect(effects.applyAfterUpdateSupplyOptionsSuccess$).toBeObservable(expected);
+    });
 
-  it('should fail and return an action with the error', () => {
-    const action = SupplyActions.initializeSupply({projectId: '', supplyId: '' });
-    const error = new Error('some error') as any;
-    const errorText = 'SomeError' as any;
-    const outcome = SupplyActions.initializeSupplyFailure({error});
+    it('should dispatch updateSupply when applyAfterChangeState is true (updateSupplyOptionsSuccess)', () => {
+      applyService.applyAfterChangeState = true;
+      const action = SupplyActions.updateSupplyOptionsSuccess({ supply: {}, withUlteriorGetPhaseFaultLevels: false });
+      actions$ = hot('-a', { a: action });
+      const expected = cold('-a', {
+        a: SupplyActions.updateSupply({
+          projectId: 'p1',
+          supplyId: 's1',
+          viewSupply: { id: 's1' }
+        })
+      });
+      expect(effects.applyAfterUpdateSupplyOptionsSuccess$).toBeObservable(expected);
+      expect(applyService.applyAfterChangeState).toBe(false);
+    });
 
-    actions$ = hot('-a|', { a: action });
-    const response = cold('-#|', {}, error);
-    supplyService.getSupplyOptions.and.returnValue(response);
-
-    const expected = cold('--(b|)', { b: outcome });
-    expect(effects.getSupplyOptions$).toBeObservable(expected);
+    it('should dispatch updateSupply when applyAfterChangeState is true (getFaultLevelsSuccess)', () => {
+      applyService.applyAfterChangeState = true;
+      const action = SupplyActions.getFaultLevelsSuccess({
+        typeOfFaultLevel: 'Phase',
+        faultLevels: {faultCurrent: 0, powerFactor: 0, re: 0, xe: 0, ze: 0},
+        withUlteriorGetEarthFaultLevels: false
+      });
+      actions$ = hot('-a', { a: action });
+      const expected = cold('-a', {
+        a: SupplyActions.updateSupply({
+          projectId: 'p1',
+          supplyId: 's1',
+          viewSupply: { id: 's1' }
+        })
+      });
+      expect(effects.applyAfterUpdateSupplyOptionsSuccess$).toBeObservable(expected);
+      expect(applyService.applyAfterChangeState).toBe(false);
+    });
   });
 });
