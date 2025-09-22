@@ -19,7 +19,8 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'name',
     caption: this.translocoService.translate('stylesFeature.stylesList.name'),
     cssClass: 'read-only-cell',
-    width: '10%',
+    width: '20%',
+    minWidth: 150,
     allowSorting: true,
     sortOrder: 'asc',
     allowSearch: true,
@@ -30,6 +31,7 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.style.industry'),
     cssClass: 'read-only-cell',
     width: '20%',
+    minWidth: 100,
     allowSorting: true,
     sortOrder: 'asc',
     allowSearch: true,
@@ -46,7 +48,6 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'pointStyle',
     caption: this.translocoService.translate('stylesFeature.stylesList.pointStyle'),
     cssClass: 'read-only-cell',
-    width: '7%',
     customCellTemplate: {
       templateName: 'pointStyleTemplate',
       component: PointStyleTemplateComponent,
@@ -58,7 +59,6 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'pointSize',
     caption: this.translocoService.translate('stylesFeature.stylesList.pointSize'),
     cssClass: 'read-only-cell',
-    width: '10%',
     allowSorting: true,
   });
 
@@ -66,73 +66,35 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'strokeWidth',
     caption: this.translocoService.translate('stylesFeature.stylesList.strokeWidth'),
     cssClass: 'read-only-cell',
-    width: '10%',
     allowSorting: true,
   });
 
-  lineColor = createColumnOptions({
+  lineStyle = createColumnOptions({
     dataField: 'lineColor',
-    caption: this.translocoService.translate('stylesFeature.stylesList.lineColor'),
+    caption: this.translocoService.translate('stylesFeature.stylesList.linePattern'),
     cssClass: 'read-only-cell',
-    width: '10%',
     customCellTemplate: {
       templateName: 'linePreviewTemplate',
       component: LinePreviewTemplateComponent,
     },
-    allowSorting: true,
-  });
-
-  linePattern = createColumnOptions({
-    dataField: 'linePattern',
-    caption: this.translocoService.translate('stylesFeature.stylesList.linePattern'),
-    cssClass: 'read-only-cell',
-    width: '10%',
-    allowSorting: true,
-    calculateCellValue: (rowData) => {
-      switch (rowData.linePattern) {
-        case LinePatternType.Solid: {
-          return `${this.translocoService.translate('stylesFeature.style.solid')}`;
-        }
-        case LinePatternType.Dashed: {
-          return `${this.translocoService.translate('stylesFeature.style.dashed')}`;
-        }
-        case LinePatternType.Dotted: {
-          return `${this.translocoService.translate('stylesFeature.style.dotted')}`;
-        }
-        case LinePatternType.DashDot: {
-          return `${this.translocoService.translate('stylesFeature.style.dashDot')}`;
-        }
-      }
-    },
+    allowSorting: false,
   });
 
   highlighterColor = createColumnOptions({
     dataField: 'highlighterColor',
     caption: this.translocoService.translate('stylesFeature.stylesList.highlighterColor'),
     cssClass: 'read-only-cell',
-    width: '13%',
     customCellTemplate: {
       templateName: 'linePreviewTemplate',
       component: LinePreviewTemplateComponent,
     },
-    allowSorting: true,
+    allowSorting: false,
   });
 
   highlighterWidth = createColumnOptions({
     dataField: 'highlighterWidth',
     caption: this.translocoService.translate('stylesFeature.stylesList.highlighterWidth'),
     cssClass: 'read-only-cell',
-    width: '12%',
     allowSorting: true,
-  });
-
-  fillColor = createColumnOptions({
-    dataField: 'fillColor',
-    visible: false,
-  });
-
-  pointColor = createColumnOptions({
-    dataField: 'pointColor',
-    visible: false,
   });
 }

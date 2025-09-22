@@ -161,6 +161,7 @@
                   [hasExtendedAccess]="hasExtendedAccess"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                   [isMaxSelectionReached]="isMaxSelectionReached"
+                  [toggleTreeView]="toggleTreeView"
                   (productClicked)="fetchAndShowProductDetails($event)"
                   (selectProducts)="productSelected($event, i)"
                   (removeSelectedProduct)="productSelectRemoved($event, i)"

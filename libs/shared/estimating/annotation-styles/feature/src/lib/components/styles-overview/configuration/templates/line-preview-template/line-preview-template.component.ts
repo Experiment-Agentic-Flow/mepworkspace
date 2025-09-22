@@ -1,25 +1,18 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-line-preview-template',
   template: `
-    <div
-      *dxTemplate="let cell of 'linePreviewTemplate'"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-    >
-      <div *ngIf="cell.value" class="preview-container">
-        <svg-icon
-          src="assets/estimation/images/line-preview.svg"
-          viewBox="0 0 24 24"
-          [svgStyle]="{ 'height.px': 48, 'width.px': 48, fill: cell.value, stroke: cell.value }"
-        ></svg-icon>
-      </div>
-    </div>
+    <ng-container *dxTemplate="let cell of 'linePreviewTemplate'">
+      <mep-line-style-viewer
+        style="display: flex; justify-content: center;"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+        [color]="cell.value"
+        [pattern]="cell.value === cell.data.lineColor ? cell.data.linePattern : 0"
+        [size]="38"
+      ></mep-line-style-viewer>
+    </ng-container>
   `,
-  styleUrls: ['line-preview-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class LinePreviewTemplateComponent {
-  constructor() {}
-}
+export class LinePreviewTemplateComponent {}

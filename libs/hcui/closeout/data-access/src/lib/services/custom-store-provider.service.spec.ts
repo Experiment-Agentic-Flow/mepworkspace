@@ -6,6 +6,7 @@ import { CustomStoreProviderService } from './custom-store-provider.service';
 import { CloseoutFacade } from '../+state/closeout.facade';
 import { CloseoutQuote } from '../models';
 import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
+import { Guid } from 'guid-typescript';
 
 describe('CustomStoreProviderService', () => {
   beforeEach(() => {
@@ -33,15 +34,18 @@ describe('CustomStoreProviderService', () => {
 
   describe('Custom store', () => {
     describe('Insert', () => {
-      it('should request the new quote be created', () => {
+      it('should request the new quote be created with newly created id', () => {
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        var guid = Guid.create();
+        jest.spyOn(Guid, 'create').mockReturnValue(guid);
         closeoutQuotesFacade.quoteCreated = jest.fn();
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
         const store = customStoreProviderService.createCustomStore('estimateId');
-        const newQuote = { description: 'item', source: 'source', sourceIdentifier: 'source-identifier' };
+        const newQuote = { id: null, description: 'item', source: 'source', sourceIdentifier: 'source-identifier' };
         store.insert({ ...newQuote });
 
+        newQuote.id = guid.toString();
         expect(closeoutQuotesFacade.quoteCreated).toHaveBeenCalledWith(newQuote);
       });
 
@@ -257,24 +261,46 @@ describe('CustomStoreProviderService', () => {
     });
 
     describe('Update', () => {
-      it('should update cost for the given quote if cost is provided and return promise with user updated values', () => {
-        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
-        jest.spyOn(closeoutQuotesFacade, 'updateQuoteCost');
+      describe('Cost', () => {  
+        it('should update cost for the given quote if cost is provided and return promise with user updated values', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuoteCost');
 
-        const subject = TestBed.inject(CustomStoreProviderService);
-        const customStore = subject.createCustomStore('estimateId');
-        subject.cachedItems = [<any>{
-          id: 'quoteId',
-          estimateId: 'estimateId',
-          cost: 10
-        }];
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+          subject.cachedItems = [<any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            cost: 10
+          }];
 
-        // Act
-        const result = customStore.update('quoteId', { cost: 100 });
+          // Act
+          const result = customStore.update('quoteId', { cost: 100 });
 
-        // Quotes loaded, promise should resolve
-        expect(closeoutQuotesFacade.updateQuoteCost).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
-        expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 }); // Returns id and updated values
+          // Quotes loaded, promise should resolve
+          expect(closeoutQuotesFacade.updateQuoteCost).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
+          expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 }); // Returns id and updated values
+        });
+
+        it('should not update with undefined cost', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuoteCost');
+
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+          subject.cachedItems = [<any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            cost: 10
+          }];
+
+          // Act
+          const result = customStore.update('quoteId', { });
+
+          // Quotes loaded, promise should resolve
+          expect(closeoutQuotesFacade.updateQuoteCost).not.toHaveBeenCalled();
+          expect(result).resolves.toEqual({ id: 'quoteId', values: {} }); // Returns id and updated values
+        });
       });
 
       describe('Tax', () => {

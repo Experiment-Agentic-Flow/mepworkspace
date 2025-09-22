@@ -24,6 +24,7 @@ export class AssemblyDetailsGridColumnDefinition {
   minQuantityFrequency: number = 0.01;
   maxQuantityFrequency: number = 999.99;
   private allowedBaseValuesCallback: AllowedBaseValuesDelegate = null;
+  private validateBaseCallback: (eventArg) => boolean = null;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -49,6 +50,10 @@ export class AssemblyDetailsGridColumnDefinition {
 
   registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
     this.allowedBaseValuesCallback = callback;
+  }
+
+  registerBaseValidationCallback(callback: (eventArg) => boolean) {
+    this.validateBaseCallback = callback;
   }
 
   get quotedItem(): MEPColumnOptions {
@@ -113,6 +118,24 @@ export class AssemblyDetailsGridColumnDefinition {
       this.updateSanitizedProps(newData, rowData, 'calculationBase');
     },
     allowHiding: false,
+    validationRules: [
+      createCustomRule({
+        reevaluate: false,
+        message: '',
+        validationCallback: (e) => {
+          const isValid = this.validateBaseCallback ? this.validateBaseCallback(e) : true;
+          if (!isValid) {
+            // Set the custom message based on the current value
+            e.rule.message = this.translocoService.translate(
+              e.value === CalculationBaseType.Count
+                ? 'assemblies.assemblyDetailsGrid.baseLengthDesignationValidationMessage'
+                : 'assemblies.assemblyDetailsGrid.baseCountDesignationValidationMessage'
+            );
+          }
+          return isValid;
+        },
+      }),
+    ],
   });
 
   get frequency(): MEPColumnOptions {
@@ -268,7 +291,6 @@ export class AssemblyDetailsGridColumnDefinition {
     allowFiltering: false,
     allowResizing: true,
   });
-
 
   getQuantityValidations() {
     let validationRules = [];
