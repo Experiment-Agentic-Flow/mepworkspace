@@ -1,4 +1,9 @@
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -53,9 +58,17 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
     batchToSend: {
       annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-      actionType: ActionType;
     }[];
+    actionType: ActionType;
   }) => ({ payload })
+);
+
+export const updateTakeoffWithSaga = createAction(
+  '[Split Window Drawing] Update Takeoff With Saga',
+  props<{
+    updateTakeoffInformation: UpdateTakeoffSagaRequest;
+    actionType: ActionType;
+  }>()
 );
 
 export const cancelLinkAnnotation = createAction('[Split Window Drawing] Cancel Link Annotation');
@@ -109,4 +122,5 @@ export const SplitWindowActions = {
   updateTakeoffByScaleChange,
   endRunThroughCanvasManager,
   selectDrawing,
+  updateTakeoffWithSaga,
 };
