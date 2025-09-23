@@ -25,6 +25,7 @@ import {
   MAX_SELECTION_LIMIT,
   PopupType,
   PRODUCT_DETAILS_MOCK,
+  ProductDetails,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -363,10 +364,9 @@ describe('SearchComponent', () => {
         path: '',
         downloadPath: { advanced: '', basic: '' },
         isFergusonApproved: false,
-        fileTypes: [],
         files: [],
         material: '',
-      };
+      } as ProductDetails
 
       (component as any).productFacade.loadProductDetails = jest.fn();
 
@@ -398,10 +398,9 @@ describe('SearchComponent', () => {
           basic: '',
         },
         isFergusonApproved: false,
-        fileTypes: [],
         files: [],
         material: '',
-      };
+      } as ProductDetails;
       const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
       const setDataSpy = jest.spyOn(popupService, 'setData');
 
