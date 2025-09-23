@@ -19,6 +19,7 @@ import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-assemblies',
@@ -87,6 +88,11 @@ export class AssembliesComponent {
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+
+   aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed())
+    .subscribe(() => {
+      this.closePopUp();
+    });
   }
 
   ngOnInit() {

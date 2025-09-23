@@ -2,10 +2,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   AiDesignationsOrchestrationRequest,
+  ListCategories,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jest-marbles';
+import { provideMockStore } from '@ngrx/store/testing';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import * as AiDesignationsOrchestratorActions from './ai-designations.actions';
@@ -15,12 +17,34 @@ import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/esti
 import { Guid } from 'guid-typescript';
 import { AiDesignationsOrchestratorEffects } from './ai-designations-orchestrator.effects';
 import { AiDesignationsService } from '../../services/ai-designations.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
+import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
 import { ContentListManagementCommands, ContentListManagementEvents } from '@hcworkspace/shared/content/list-management/api';
+import { MockStore } from '@ngrx/store/testing';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AiDesignationsOrchestratorEffects', () => {
+  const initialState = {
+    assemblyItems: [],
+    searchForItemsFailed: false,
+    selectedCategories: {} as ListCategories,
+    selectedList: null,
+    selectedAssembly: undefined,
+    error: null,
+    saveListStatus: null,
+    isSpinnerVisible: false,
+    assemblies: [],
+    assembliesLoaded: false,
+    splitterConfigurations: [],
+    trackingAssemblyItems: [],
+    showOrderedContent: false,
+    showAISchedulesPreviewPanel: false,
+    aiSchedules: [],
+    aiSelectedDrawing: null,
+  };
+
+  let store: MockStore<AssembliesPartialState>;
   let actions$;
   let aiDesignationsService: AiDesignationsService;
   let toastService: MepToastService;
@@ -57,6 +81,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
       providers: [
         AiDesignationsOrchestratorEffects,
         provideMockActions(() => actions$),
+        provideMockStore(),
         { provide: AiDesignationsService, useValue: aiDesignationsService },
         { provide: MepToastService, useValue: toastService },
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
@@ -117,6 +142,56 @@ describe('AiDesignationsOrchestratorEffects', () => {
         estimateId: '1098765',
       });
       expect(toastSpy).toHaveBeenCalledWith('Failed to get designations: Test Error');
+    });
+  });
+
+   describe('createAiDesignations$', () => {
+    it('should successfully create designations and dispatch a success action', () => {
+        // --- Arrange ---
+        const contentList = <any>{ id: '123456', description: 'New List' };
+        const triggerAction = AiDesignationsOrchestratorActions.createAiDesignations({
+            estimateId: 'est-123',
+            designations: [{ id: 'd-1', description: "test designation" }, { id: 'd-2', description: "another designation" }],
+            listCategories: 'cat-a',
+            contentList: contentList,
+            drawingId: 'draw-456'
+        });
+
+        const listSuccessAction = ContentListManagementEvents.listAddedSuccess({
+            list: { id: 'list-789', ...contentList }
+        });
+
+        const finalSuccessAction = AiDesignationsOrchestratorActions.createAiDesignationsSuccess({ drawingId: 'draw-456' });
+
+        // Stream of actions simulating the flow
+        actions$ = hot('-a-b-', {
+            a: triggerAction,
+            b: listSuccessAction,
+        });
+
+        // Mock the service call to succeed
+        const serviceResponse = cold('--c|', { c: { status: 'created' } });
+        jest.spyOn(aiDesignationsService, 'createAiDesignations').mockReturnValue(serviceResponse);
+
+        // Expected output from the effect
+        const expected = cold('-----d', { d: finalSuccessAction });
+
+        const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+
+        // --- Act & Assert ---
+        expect(subject.createAiDesignations$).toBeObservable(expected);
+
+        // Flush observables to check side-effects
+        subject.createAiDesignations$.subscribe(() => {
+            expect(store.dispatch).toHaveBeenCalledWith(
+                ContentListManagementCommands.addList({ categories: [triggerAction.listCategories], list: triggerAction.contentList })
+            );
+            expect(aiDesignationsService.createAiDesignations).toHaveBeenCalledWith({
+                estimateId: triggerAction.estimateId,
+                designations: triggerAction.designations,
+                listId: listSuccessAction.list.id,
+            });
+        });
     });
   });
 

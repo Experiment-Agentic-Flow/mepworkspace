@@ -18,8 +18,8 @@ describe('PublishContentListManagementEventsEffects', () => {
     });
   });
 
-  describe('listAddedSuccess$', () => {
-    it('should dispatch listAddedSuccess on listAddedSuccess', () => {
+  describe('checkListExistsComplete$', () => {
+    it('should dispatch checkListExistsComplete on checkListExistsComplete', () => {
       const contentList = {
         id: 'listId',
       };
@@ -33,6 +33,23 @@ describe('PublishContentListManagementEventsEffects', () => {
         hot('a', {
           a: ContentListManagementEvents.checkListExistsComplete({ 
              exists: true, categories: ['category1'], description: 'description1', parentId: 'parentId1'}),
+        })
+      );
+    });
+  });
+
+  describe('listAddedSuccess$', () => {
+    it('should dispatch listAddedSuccess on listAddedSuccess', () => {
+      const contentList = {
+        id: 'listId',
+      };
+      actions$ = hot('a', { a: listAddedSuccess({ list: <any>contentList }) });
+
+      const effects = TestBed.inject(PublishContentListManagementEventsEffects);
+
+      expect(effects.listAddedSuccess$).toBeObservable(
+        hot('a', {
+          a: ContentListManagementEvents.listAddedSuccess({ list: <any>contentList }),
         })
       );
     });
