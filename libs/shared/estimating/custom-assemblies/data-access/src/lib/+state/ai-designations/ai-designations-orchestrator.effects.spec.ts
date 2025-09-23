@@ -211,11 +211,15 @@ describe('AiDesignationsOrchestratorEffects', () => {
       expect(result[0]).toBeUndefined();
     });
 
-    it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsSuccess action`, () => {
+  it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsSuccess action`, () => {
       const userId = 'userId';
       const estimateId = '1098765';
       const schedules = [
-        { id: '1', name: 'Schedule 1' },
+        { 
+          id: '1', 
+          name: 'Schedule 1',
+          designations: { id: 'A1', description: 'Schedule 1' }
+        },
       ]
 
       const toastService = TestBed.inject(MepToastService);
@@ -263,7 +267,11 @@ describe('AiDesignationsOrchestratorEffects', () => {
 
        expect(emits).toEqual([
         AiDesignationsOrchestratorActions.getAiDesignationsReturned({
-          aiSchedule: <any>{ id: '1', name: 'Schedule 1' }
+          aiSchedule: <any>{ 
+            id: '1', 
+            name: 'Schedule 1',
+            designations: { id: 'A1', description: 'A1 - Schedule 1' }
+          }
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
