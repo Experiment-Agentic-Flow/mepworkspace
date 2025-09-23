@@ -7,34 +7,71 @@ import { uploadsQuery } from './uploads.selectors';
 
 @Injectable()
 export class QuickAddsAssistantUploadsFacade {
-  uploads$ = this.store.select(uploadsQuery.getUploads);
+  fileUploads$ = this.store.select(uploadsQuery.getFileUploads);
+  resultUploads$ = this.store.select(uploadsQuery.getResultUploads);
 
   constructor(
     protected store: Store<fromUploads.UploadsPartialState>,
     protected actions$: Actions
   ) {}
 
-  uploadCSVFile(file: File): void {
-    this.store.dispatch(UploadsActions.uploadCSVFile({ file }));
+  uploadFile(file: File): void {
+    this.store.dispatch(UploadsActions.uploadFile({ file }));
   }
 
-  loadUploads(pageSize: number, pageNumber: number) {
-    this.store.dispatch(UploadsActions.loadUploads({ pageSize, pageNumber }));
+  loadFileUploads(pageSize: number, pageNumber: number) {
+    this.store.dispatch(UploadsActions.loadFileUploads({ pageSize, pageNumber }));
   }
 
-  clearCSVUploaded(): void {
-    this.store.dispatch(UploadsActions.clearCSVUploaded());
+  loadResultUploads(pageSize: number, pageNumber: number) {
+    this.store.dispatch(UploadsActions.loadResultUploads({ pageSize, pageNumber }));
   }
 
-  reloadUploads(): void {
-    this.store.dispatch(UploadsActions.reloadUploads());
+  clearFileUploaded(): void {
+    this.store.dispatch(UploadsActions.clearFileUploaded());
   }
 
-  resetReloadUploads(): void {
-    this.store.dispatch(UploadsActions.resetReloadUploads());
+  reloadFileUploadsGrid(): void {
+    this.store.dispatch(UploadsActions.reloadFileUploadsGrid());
   }
 
-  clearUploads(): void {
-    this.store.dispatch(UploadsActions.clearUploads());
+  resetReloadFileUploads(): void {
+    this.store.dispatch(UploadsActions.resetReloadFileUploads());
+  }
+
+  clearFileUploads(): void {
+    this.store.dispatch(UploadsActions.clearFileUploads());
+  }
+
+  reloadResultUploadsGrid(): void {
+    this.store.dispatch(UploadsActions.reloadResultUploadsGrid());
+  }
+
+  resetReloadResultUploads(): void {
+    this.store.dispatch(UploadsActions.resetReloadResultUploads());
+  }
+
+  clearResultUploads(): void {
+    this.store.dispatch(UploadsActions.clearResultUploads());
+  }
+
+  pauseFileUpload(fileUploadId: number, fileName: string): void {
+    this.store.dispatch(UploadsActions.pauseFileUpload({ fileUploadId, fileName }));
+  }
+
+  resumeFileUpload(fileUploadId: number): void {
+    this.store.dispatch(UploadsActions.resumeFileUpload({ fileUploadId }));
+  }
+
+  cancelFileUpload(fileUploadId: number, fileName: string): void {
+    this.store.dispatch(UploadsActions.cancelFileUpload({ fileUploadId, fileName }));
+  }
+
+  cancelResultUpload(resultUploadId: number, fileName: string): void {
+    this.store.dispatch(UploadsActions.cancelResultUpload({ resultUploadId, fileName }));
+  }
+
+  uploadResult(files: File[]): void {
+    this.store.dispatch(UploadsActions.uploadResult({ files }));
   }
 }

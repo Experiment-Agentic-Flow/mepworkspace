@@ -17,6 +17,7 @@ export interface Vendorweb3dSearchState {
   filtersState: FiltersState;
   filtersData: Filters;
   selectedProductsWithFiles: ProductDetails[];
+  productsViewType: string;
 }
 
 export interface SearchPartialState {
@@ -49,6 +50,7 @@ export const initialState: Vendorweb3dSearchState = {
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   selectedProductsWithFiles: [],
+  productsViewType: null
 };
 
 const emptyStateCopy: Vendorweb3dSearchState = {
@@ -88,6 +90,7 @@ const emptyStateCopy: Vendorweb3dSearchState = {
   },
   filtersData: null,
   selectedProductsWithFiles: [],
+  productsViewType: null
 };
 
 export const searchReducer = createReducer(
@@ -148,6 +151,10 @@ export const searchReducer = createReducer(
   on(searchActions.clearSearchResults, (state) => ({
     ...state,
     products: emptyStateCopy.products,
+  })),
+  on(searchActions.setProductViewType, (state, { viewType }) => ({
+    ...state,
+    productsViewType: viewType,
   })),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,

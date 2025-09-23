@@ -105,10 +105,19 @@ describe('Takeoff Labor Selectors', () => {
       });
     });
   });
-  describe('getRestoreQuantityStatus', () => {
-    it('should return restore quantity status from state', () => {
-      quantityTakeoffManagerState.isQuantityRestored = true;
-      const result = quantityTakeoffManagerQuery.getRestoreQuantityStatus(storeState);
+  describe('getPropertyCellDataToReset', () => {
+    it('should return reset property cell data from state', () => {
+      quantityTakeoffManagerState.propertyCellDataToReset = true;
+      const result = quantityTakeoffManagerQuery.getPropertyCellDataToReset(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getPropertyChangesetRemovalResult', () => {
+    it('should return property restore status from state', () => {
+      quantityTakeoffManagerState.isPropertyChangesetRemoved = true;
+      const result = quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult(storeState);
 
       expect(result).toEqual(true);
     });
@@ -154,6 +163,14 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.connectModelsDataProcessed = true;
       const result = quantityTakeoffManagerQuery.getConnectModelsDataProcessed(storeState);
       expect(result).toBe(true);
+    });
+  });
+
+  describe('getFieldsToProject', () => {
+    it('should return FieldsToProject  from state', () => {
+      quantityTakeoffManagerState.fieldsToProject  = ['count', 'length'];
+      const result = quantityTakeoffManagerQuery.getFieldsToProject(storeState);
+      expect(result).toEqual(['count', 'length']);
     });
   });
 });

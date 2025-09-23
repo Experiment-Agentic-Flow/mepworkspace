@@ -371,7 +371,7 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('generateLineItem$', () => {
-    it('should dispatch the takeoff orchestrator generateLineItem action with partial line details', () => {
+    it('should dispatch the takeoff orchestrator generateLineItem action with drawingId from annotation group', () => {
       const takeoffState = {
         ...cloneDeep(initialState),
         contentCatalog: 'Assemblies',
@@ -389,7 +389,11 @@ describe('LibraryTakeoffEffects', () => {
         laborType: LaborUnits.TrimbleLabor,
       } as LibraryTakeoffState;
 
-      const testAnnotationGroups = [{ id: 'group1' }, { id: 'group2' }] as AnnotationGroup[];
+      const testDrawingId = 'drawing-123';
+      const testAnnotationGroups = [
+        { id: 'group1', drawingId: testDrawingId },
+        { id: 'group2' }
+      ] as AnnotationGroup[];
 
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(LibraryTakeoffQuery.getLibraryTakeoffState, takeoffState);
@@ -416,6 +420,68 @@ describe('LibraryTakeoffEffects', () => {
         unitPrice: 1.23,
         laborOrigin: LaborOrigin.Trimble,
         laborType: LaborUnits.TrimbleLabor,
+        drawingId: testDrawingId,
+      };
+
+      expect(emits[0]).toEqual(
+        expect.objectContaining(
+          TakeoffOrchestratorAction.generateLineItem({
+            estimateLineItem: expectedLineItem,
+            annotationGroups: testAnnotationGroups
+          })
+        )
+      );
+    });
+
+    it('should dispatch the takeoff orchestrator generateLineItem action with undefined drawingId when no drawing id in annotation group', () => {
+      const takeoffState = {
+        ...cloneDeep(initialState),
+        contentCatalog: 'Assemblies',
+        availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
+        itemSize: '1x1',
+        installationType: 'installation-type',
+        material: 'material',
+        color: 'color',
+        finish: 'finish',
+        upc: '12345',
+        priceOrigin: PriceOrigin.CompanyDefined,
+        discountMultiplier: 0.5,
+        unitPrice: 1.23,
+        laborOrigin: LaborOrigin.Trimble,
+        laborType: LaborUnits.TrimbleLabor,
+      } as LibraryTakeoffState;
+
+      const testAnnotationGroups = [
+        { id: 'group1' },
+        { id: 'group2' }
+      ] as AnnotationGroup[];
+
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(LibraryTakeoffQuery.getLibraryTakeoffState, takeoffState);
+
+      actions$.next(LibraryTakeoffAction.takeoffCommitted({ annotationGroups: testAnnotationGroups }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      const expectedLineItem: Partial<EstimateLineItem> = {
+        catalog: Catalog.Assemblies,
+        sizeString: '1x1',
+        sizes: ['1x1'],
+        componentProperties: {
+          installationType: 'installation-type',
+          material: 'material',
+          color: 'color',
+          finish: 'finish',
+          upc: '12345',
+        },
+        priceOrigin: PriceOrigin.CompanyDefined,
+        discountMultiplier: 0.5,
+        unitPrice: 1.23,
+        laborOrigin: LaborOrigin.Trimble,
+        laborType: LaborUnits.TrimbleLabor,
+        drawingId: undefined,
       };
 
       expect(emits[0]).toEqual(

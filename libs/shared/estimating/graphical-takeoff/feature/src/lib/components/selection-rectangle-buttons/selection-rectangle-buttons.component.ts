@@ -1,0 +1,107 @@
+import { Component, effect, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access'
+@Component({
+  selector: 'mep-selection-rectangle-buttons',
+  templateUrl: './selection-rectangle-buttons.component.html',
+  styleUrls: ['./selection-rectangle-buttons.component.scss'],
+  standalone: false,
+})
+export class SelectionRectangleButtonsComponent {
+  buttonPanelPosition = {
+    position: 'absolute',
+    top: '100px',
+    left: '100px',
+    height: 'inherit',
+    overflow: 'visible',
+  };
+  displayButtonPanel: boolean = false;
+  buttonsList: { id: string; label: string; action: string }[] = [];
+  isLoading: boolean = false;
+  isDesignationCreated: boolean = false;
+
+ @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
+ @Output() onCancel = new EventEmitter();
+ @Input() drawingPngPath: string = "";
+ @Input() getAiSchedulesSuccess: boolean = false;
+ @Input() aiScheduleTitle: string = '';
+
+  constructor(
+    private selectionRectangleService: SelectionRectangleService,
+  ) {
+
+      effect(() => {
+        const selectionRectangle: SelectionRectangle = this.selectionRectangleService.selectionRectangle();
+
+        if (!!selectionRectangle) {
+          this.showPanel(selectionRectangle);
+        }
+        else {
+          this.hidePanel();
+        }
+      });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // Stop the spinner once successful
+    if (changes['getAiSchedulesSuccess'] &&
+        changes['getAiSchedulesSuccess'].currentValue === true &&
+        this.isLoading) {
+      this.isLoading = false;
+      this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
+      this.isDesignationCreated = true;
+    }
+  }
+
+ async onOkButtonClicked(event: MouseEvent) {
+    this.isLoading = true;
+    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE);
+
+    const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl(this.drawingPngPath);
+
+    if (!selectionUrl) {
+      console.error('No selection rectangle available to submit.');
+      this.resetSelectionRectangleColor();
+      this.isLoading = false;
+    }
+    else {
+      this.onSubmit.emit({drawingSnapshotUrl: selectionUrl});
+    }
+
+    event.stopPropagation(); // Prevent event bubbling
+  }
+
+  onCancelButtonClicked(event: MouseEvent): void {
+    this.isDesignationCreated = false;
+    this.selectionRectangleService.cancelSelectionRectangle();
+    this.onCancel.emit();
+  }
+
+  showPanel(selectionRectangle: SelectionRectangle): void {
+    const relativeWidth = selectionRectangle.rectCoords.tr.x - selectionRectangle.rectCoords.tl.x;
+    const halfWidth = relativeWidth / 2;
+    let leftPosition: number;
+
+    if (this.isDesignationCreated) {
+      leftPosition = selectionRectangle.rectCoords.bl.x;
+    } else {
+      leftPosition = (selectionRectangle.rectCoords.bl.x  + halfWidth) - 28;
+    }
+
+    const topPosition = selectionRectangle.rectCoords.bl.y;
+
+    this.buttonPanelPosition.left = leftPosition + 'px';
+    this.buttonPanelPosition.top = topPosition + 'px';
+    this.displayButtonPanel = true;
+  }
+
+  hidePanel(): void {
+    this.displayButtonPanel = false;
+    this.isDesignationCreated = false;
+  }
+
+  resetSelectionRectangleColor(): void {
+    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_STYLE);
+  }
+}

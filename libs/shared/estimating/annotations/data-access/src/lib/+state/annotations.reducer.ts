@@ -769,7 +769,8 @@ export function annotationsReducer(
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
-        (annotationGroup) => annotationGroup.id === action.annotationGroupId
+        (annotationGroup) => annotationGroup.id === action.measurementId
+                            || annotationGroup.multiPageId === action.measurementId
       );
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;
@@ -836,7 +837,11 @@ export function annotationsReducer(
     case deleteTakeoffSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroups.type: {
       const annotationGroups = state.annotationGroups.filter(
-        (group) => !action.deletedAnnotationGroupIds.includes(group.id)
+        (group) =>
+          !(
+            action.deletedMeasurementIds.includes(group.id) ||
+            (group.multiPageId && action.deletedMeasurementIds.includes(group.multiPageId))
+          )
       );
 
       state = {

@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepCanvas } from 'fabric/fabric-impl';
-import { MockService } from 'ng-mocks';
+import { Mock, MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
@@ -36,6 +36,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
 import { FabricAction } from '../models/fabric-action.enum';
 import { ObjectEventsProcessor } from './object-events.processor';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -50,6 +51,7 @@ describe('ObjectEventsProcessor', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -63,6 +65,9 @@ describe('ObjectEventsProcessor', () => {
         getObjectGroup: [],
       },
     };
+
+    selectionRectangleService = MockService(SelectionRectangleService);
+    spyOnAllFunctions(selectionRectangleService);
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
@@ -92,6 +97,9 @@ describe('ObjectEventsProcessor', () => {
       },
       get loadedDrawing() {
         return signal({ id: 'loaded-drawing-id' } as Drawing);
+      },
+      get canLinkToEstimating() {
+        return signal(false);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -142,6 +150,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     }).inject(ObjectEventsProcessor);
   });
@@ -152,6 +161,24 @@ describe('ObjectEventsProcessor', () => {
   });
 
   describe('onKeyUp', () => {
+    describe('Enter', () => {
+      it('should link to estimating if the linking process is allowed', () => {
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canLinkToEstimating').mockReturnValue(true);
+        const e = { which: Constants.KEY_CODES.Enter };
+        objectEventsProcessor.onKeyUp(e);
+
+        expect(sharedGraphicalTakeoffFacade.linkToEstimating).toHaveBeenCalled();
+      });
+
+      it('should NOT link to estimating if the linking process is NOT allowed', () => {
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canLinkToEstimating').mockReturnValue(false);
+        const e = { which: Constants.KEY_CODES.Enter };
+        objectEventsProcessor.onKeyUp(e);
+
+        expect(sharedGraphicalTakeoffFacade.linkToEstimating).not.toHaveBeenCalled();
+      });
+    });
+
     describe('Delete', () => {
       it('should delete active objects but NOT remove group, if Shift key is NOT pressed', () => {
         const e = { which: Constants.KEY_CODES.Delete, shiftKey: false };
@@ -257,24 +284,24 @@ describe('ObjectEventsProcessor', () => {
         });
       });
 
-       it(`should call saveSelectionRectangle if object type is selectionRectangle`, () => {
-          const eventTarget = {
-            type: 'selectionRectangle',
-            id: 1,
-            polygon: {
-              id: 'test-id',
-              groupId: 'test-group-id',
-            },
-            canvas: {},
-            groupType: 'selectionRectangle',
-          };
+      it(`should call saveSelectionRectangle if object type is selectionRectangle`, () => {
+        const eventTarget = {
+          type: 'selectionRectangle',
+          id: 1,
+          polygon: {
+            id: 'test-id',
+            groupId: 'test-group-id',
+          },
+          canvas: {},
+          groupType: MiscFabricGroupType.selectionRectangle,
+        };
 
-          const args = { target: eventTarget, action: FabricAction.drag };
+        const args = { target: eventTarget, action: FabricAction.drag };
 
-          objectEventsProcessor.onObjectsModified(args);
+        objectEventsProcessor.onObjectsModified(args);
 
-          expect(sharedGraphicalTakeoffFacade.saveSelectionRectangle).toHaveBeenCalledWith(eventTarget);
-        });
+        expect(selectionRectangleService.saveSelectionRectangle).toHaveBeenCalledWith(eventTarget);
+      });
 
       it('should not save scale calibration circle', () => {
         const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
@@ -727,6 +754,12 @@ describe('ObjectEventsProcessor', () => {
 
       expect(annotationOutlineManager.clear).toHaveBeenCalled();
     });
+
+    it('should clear the selection info', () => {
+      objectEventsProcessor.onSelectionCleared();
+
+      expect(sharedGraphicalTakeoffFacade.setSelectionInfo).toHaveBeenCalledWith(undefined);
+    });
   });
 
   describe('onObjectMoving events', () => {
@@ -1091,6 +1124,69 @@ describe('ObjectEventsProcessor', () => {
       expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith([object]);
       expect(pendingSelectionManager.completeSelection).not.toHaveBeenCalled();
       expect(object.canvas.discardActiveObject).toHaveBeenCalled();
+    });
+
+    it('should set the selection info with mouse coords', () => {
+      const annotationGroup = {
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.circle,
+        groupId: 'annotation-group-id',
+        length: 10.596,
+        area: 45.785,
+      } as FabricManualCountTakeoffAnnotation;
+      annotationGroup.canvas = {
+        discardActiveObject: jest.fn().mockName('discardActiveObject') as any,
+        getActiveObjects() {
+          return [annotationGroup];
+        },
+        width: 100,
+        height: 200,
+      } as MepCanvas;
+
+      const e = Object.create(MouseEvent.prototype);
+      e.offsetX = 10;
+      e.offsetY = 15;
+
+      const event = {
+        selected: [annotationGroup],
+        e,
+      };
+
+      objectEventsProcessor.onObjectSelected(event);
+
+      expect(sharedGraphicalTakeoffFacade.setSelectionInfo).toHaveBeenCalledWith({
+        groupId: 'annotation-group-id',
+        coords: { x: 10, y: 15 },
+      });
+    });
+
+    it('should set the selection info with the center of the canvas when mouse coords are not available', () => {
+      const annotationGroup = {
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.circle,
+        groupId: 'annotation-group-id',
+        length: 10.596,
+        area: 45.785,
+      } as FabricManualCountTakeoffAnnotation;
+      annotationGroup.canvas = {
+        discardActiveObject: jest.fn().mockName('discardActiveObject') as any,
+        getActiveObjects() {
+          return [annotationGroup];
+        },
+        width: 100,
+        height: 200,
+      } as MepCanvas;
+
+      const event = {
+        selected: [annotationGroup],
+      };
+
+      objectEventsProcessor.onObjectSelected(event);
+
+      expect(sharedGraphicalTakeoffFacade.setSelectionInfo).toHaveBeenCalledWith({
+        groupId: 'annotation-group-id',
+        coords: { x: 50, y: 100 },
+      });
     });
 
     describe('updateSelectedMatches', () => {

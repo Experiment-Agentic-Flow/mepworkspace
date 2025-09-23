@@ -5,7 +5,6 @@ import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
-  defaultDeleteMultipleItemsConfirmationDialog,
   defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
   defaultDiscardChangesConfirmationDialog,
@@ -28,12 +27,10 @@ export class MepDialogService {
     return this.showDialog(options);
   }
 
-  deleteMultipleItemsConfirmation() {
-    const mepDialogOptions = this.translateDialogOptions(defaultDeleteMultipleItemsConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
-  }
-
-  deleteConfirmation() {
+  deleteConfirmation(options?: MEPDialogOptions) {
+    if (options) {
+      return this.showDialog(options);
+    }
     const mepDialogOptions = this.translateDialogOptions(defaultDeleteConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }

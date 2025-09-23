@@ -42,9 +42,9 @@ export class EstimateExportService {
     bomList: Bom[]
   ): Observable<any> {
 
-    this.closeoutApi.loadSubcontractors();
-    this.closeoutApi.loadEquipment();
-    this.closeoutApi.loadGeneralExpense();
+    this.closeoutApi.loadSubcontractors(estimate.id);
+    this.closeoutApi.loadEquipment(estimate.id);
+    this.closeoutApi.loadGeneralExpense(estimate.id);
     return combineLatest([this.closeoutApi.closeoutState$, this.closeoutApi.loadedSub$, this.closeoutApi.loadedEquipment$, this.closeoutApi.loadedGeneralExpense$])
     .pipe(
       filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),

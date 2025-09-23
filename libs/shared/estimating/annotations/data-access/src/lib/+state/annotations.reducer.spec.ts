@@ -4286,7 +4286,7 @@ describe('Annotations Reducer', () => {
   });
 
   describe('deleteTakeoffSuccess', () => {
-    it('should remove the deleted annotation group with the passed in id', () => {
+    it('should remove the deleted annotation group matching the id property', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
         ...initialState,
@@ -4323,10 +4323,125 @@ describe('Annotations Reducer', () => {
         },
       ]);
     });
+
+    it('should remove the deleted annotation group matching the multiPageId property', () => {
+      const multiPageIdToDelete = 'multiPage123';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            multiPageId: null,
+            order: 1,
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '333',
+            estimateId: '333',
+            estimateLineItemId: '456',
+            multiPageId: multiPageIdToDelete,
+            order: 2,
+          },
+          {
+            id: '333',
+            annotations: [],
+            drawingId: '444',
+            estimateId: '333',
+            estimateLineItemId: '789',
+            multiPageId: 'differentMultiPageId',
+            order: 3,
+          },
+        ],
+      } as AnnotationsState;
+
+      const action = annotationsActions.deleteTakeoffSuccess([multiPageIdToDelete]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toBe(2);
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          multiPageId: null,
+          order: 1,
+        },
+        {
+          id: '333',
+          annotations: [],
+          drawingId: '444',
+          estimateId: '333',
+          estimateLineItemId: '789',
+          multiPageId: 'differentMultiPageId',
+          order: 3,
+        },
+      ]);
+    });
+
+    it('should remove the deleted annotations groups matching the multiPageId and id property', () => {
+      const multiPageIdToDelete = 'multiPage123';
+      const idToDelete = '111';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: idToDelete,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            multiPageId: null,
+            order: 1,
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '333',
+            estimateId: '333',
+            estimateLineItemId: '456',
+            multiPageId: multiPageIdToDelete,
+            order: 2,
+          },
+          {
+            id: '333',
+            annotations: [],
+            drawingId: '444',
+            estimateId: '333',
+            estimateLineItemId: '789',
+            multiPageId: 'differentMultiPageId',
+            order: 3,
+          },
+        ],
+        selectedAnnotationGroupId: '222',
+      } as AnnotationsState;
+
+      const action = AnnotationCommands.syncDeletedAnnotationGroups([multiPageIdToDelete, idToDelete]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toBe(1);
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '333',
+          annotations: [],
+          drawingId: '444',
+          estimateId: '333',
+          estimateLineItemId: '789',
+          multiPageId: 'differentMultiPageId',
+          order: 3,
+        },
+      ]);
+    });
   });
 
   describe('syncDeletedAnnotationGroups', () => {
-    it('should remove the deleted annotation group with the passed in id', () => {
+    it('should remove the deleted annotation group matching the id property', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
         ...initialState,
@@ -4362,6 +4477,122 @@ describe('Annotations Reducer', () => {
           estimateId: '333',
           estimateLineItemId: '999',
           order: 1,
+        },
+      ]);
+    });
+
+    it('should remove the deleted annotation group matching the multiPageId property', () => {
+      const multiPageIdToDelete = 'multiPage123';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            multiPageId: null,
+            order: 1,
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '333',
+            estimateId: '333',
+            estimateLineItemId: '456',
+            multiPageId: multiPageIdToDelete,
+            order: 2,
+          },
+          {
+            id: '333',
+            annotations: [],
+            drawingId: '444',
+            estimateId: '333',
+            estimateLineItemId: '789',
+            multiPageId: 'differentMultiPageId',
+            order: 3,
+          },
+        ],
+        selectedAnnotationGroupId: '222',
+      } as AnnotationsState;
+
+      const action = AnnotationCommands.syncDeletedAnnotationGroups([multiPageIdToDelete]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toBe(2);
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          multiPageId: null,
+          order: 1,
+        },
+        {
+          id: '333',
+          annotations: [],
+          drawingId: '444',
+          estimateId: '333',
+          estimateLineItemId: '789',
+          multiPageId: 'differentMultiPageId',
+          order: 3,
+        },
+      ]);
+    });
+
+    it('should remove the deleted annotations groups matching the multiPageId and id property', () => {
+      const multiPageIdToDelete = 'multiPage123';
+      const idToDelete = '111';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: idToDelete,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            multiPageId: null,
+            order: 1,
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '333',
+            estimateId: '333',
+            estimateLineItemId: '456',
+            multiPageId: multiPageIdToDelete,
+            order: 2,
+          },
+          {
+            id: '333',
+            annotations: [],
+            drawingId: '444',
+            estimateId: '333',
+            estimateLineItemId: '789',
+            multiPageId: 'differentMultiPageId',
+            order: 3,
+          },
+        ],
+        selectedAnnotationGroupId: '222',
+      } as AnnotationsState;
+
+      const action = AnnotationCommands.syncDeletedAnnotationGroups([multiPageIdToDelete, idToDelete]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toBe(1);
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '333',
+          annotations: [],
+          drawingId: '444',
+          estimateId: '333',
+          estimateLineItemId: '789',
+          multiPageId: 'differentMultiPageId',
+          order: 3,
         },
       ]);
     });
@@ -4630,6 +4861,43 @@ describe('Annotations Reducer', () => {
         expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
         expect((result.annotationGroups[1].annotations[0] as TakeoffAnnotation).takeoffId).toEqual('123456');
         expect((result.annotationGroups[1].annotations[1] as TakeoffAnnotation).takeoffId).toEqual('123456');
+      });
+
+      it(`should update the annotationGroups using multiPageId instead of id on ${value.type}`, () => {
+        const state = {
+          annotationGroups: [
+            {
+              id: '111',
+              multiPageId: 'multi-page-123',
+              annotations: [{ takeoffId: null }, { takeoffId: null }],
+              drawingId: '222',
+              estimateId: '333',
+              estimateLineItemId: null,
+            },
+            {
+              id: '222',
+              annotations: [{ takeoffId: '123456' }, { takeoffId: '123456' }],
+              drawingId: '222',
+              estimateId: '333',
+              estimateLineItemId: '123456',
+            },
+          ],
+        } as AnnotationsState;
+
+        const estimateLineItemId = '999';
+        const measurementId = 'multi-page-123';
+        const itemDescription = 'Multi-page annotation description';
+
+        const action = value(estimateLineItemId, measurementId, itemDescription);
+        const result: AnnotationsState = annotationsReducer(state, action);
+
+        expect(result.annotationGroups[0].estimateLineItemId).toEqual(estimateLineItemId);
+        expect(result.annotationGroups[0].description).toBe(itemDescription);
+        result.annotationGroups[0].annotations.forEach((annotation: TakeoffAnnotation) => {
+          expect(annotation.takeoffId).toEqual(estimateLineItemId);
+        });
+
+        expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
       });
     });
   });

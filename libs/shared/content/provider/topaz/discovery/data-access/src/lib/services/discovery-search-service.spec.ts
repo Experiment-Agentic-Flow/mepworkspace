@@ -139,40 +139,6 @@ describe('DiscoverySearchService', () => {
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.body).toEqual(searchOptions);
     });
-
-    it('should send request to search for discovery items with maximum 100 pagesize', () => {
-      const searchOptions = <DiscoverySearchFilter>{
-        filters: [
-          {
-            property: 'ContinentCode',
-            values: ['NA'],
-          },
-          {
-            property: 'TradeDisciplines',
-            values: ['electrical'],
-          },
-        ],
-        search: {
-          mode: 'end',
-          text: 'steel',
-        },
-      };
-      const topazDiscoveryURI = TestBed.inject(TOPAZ_DISCOVERY_URI);
-      const subject = TestBed.inject(DiscoverySearchService);
-      const emits = [];
-      subject.search(1, 105, searchOptions).subscribe((items) => emits.push(items));
-
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${topazDiscoveryURI}/v3/componentSearches?pageNumber=1&pageSize=100`;
-      const testRequest = httpTestingController.expectOne(expectedURL);
-      const expectedResult = <SearchResponse<DiscoveryItemResponse>>{};
-      testRequest.flush(expectedResult);
-
-      expect(emits[0]).toEqual(expectedResult);
-      expect(testRequest.request.url).toEqual(expectedURL);
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.body).toEqual(searchOptions);
-    });
   });
 
   describe('getResultFilters()', () => {

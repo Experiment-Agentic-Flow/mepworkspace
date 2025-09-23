@@ -102,12 +102,13 @@ export class SplitWindowDrawingFacade {
 
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     estimateId: string;
     count: number;
     length: number;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   }) {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }
@@ -148,10 +149,6 @@ export class SplitWindowDrawingFacade {
     this.store.dispatch(SplitWindowActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
   }
 
-  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.store.dispatch(SplitWindowActions.saveAnnotationGroups(annotationGroups));
-  }
-
   setIsWindowDrawingLoaded(isWindowDrawingLoaded: boolean) {
     this.store.dispatch(SplitWindowActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded }));
   }
@@ -170,5 +167,9 @@ export class SplitWindowDrawingFacade {
 
   endRunThroughCanvasManager() {
     this.store.dispatch(SplitWindowActions.endRunThroughCanvasManager());
+  }
+
+  selectDrawing(drawingId: string) {
+    this.store.dispatch(SplitWindowActions.selectDrawing({ drawingId }));
   }
 }

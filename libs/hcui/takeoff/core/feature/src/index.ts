@@ -6,3 +6,4 @@ export * from './lib/components/takeoff-pricing/takeoff-pricing.component';
 export * from './lib/components/takeoff-labor/takeoff-labor.component';
 export * from './lib/components/takeoff-pricing-and-labor/takeoff-pricing-and-labor.component';
 export * from './lib/components/takeoff-search/takeoff-search.component';
+export * from './lib/services/grid-refresh.service';

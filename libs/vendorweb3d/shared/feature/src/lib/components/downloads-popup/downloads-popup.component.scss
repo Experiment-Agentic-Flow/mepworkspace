@@ -84,6 +84,10 @@
       border-color: $primary-prog-grey7 transparent transparent transparent;
     }
   }
+  
+  .mep-spinner-background {
+    top: 97px !important;
+  }
 
   .loading-results-text {
     font-size: $font-size-18;
@@ -159,5 +163,11 @@
     img {
       padding-left: 5px;
     }
+  }
+
+  .downloading-csv {
+    font-weight: $font-weight-bold;
+    color: $primary-prog-grey9;
+    padding-left: 5px;
   }
 }

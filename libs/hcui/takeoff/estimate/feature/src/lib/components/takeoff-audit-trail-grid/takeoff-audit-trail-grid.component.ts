@@ -29,6 +29,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -38,7 +39,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -55,13 +56,12 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest, merge, of } from 'rxjs';
-import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
+import { catchError, delay, filter, map, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
@@ -71,6 +71,8 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -101,10 +103,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isChangeWorkBreakdowns: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
-  );
-
   isGridLoadPanelDisabled = computed(() => {
     return this.mepGridApi()?.isRowEditing();
   });
@@ -125,16 +123,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
-  private readonly isTruEst_DEV_ImproveWBS_TakeoffPanel = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
-
   private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
+  private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
+  private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -155,7 +150,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private typicalsApi: TypicalsApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
@@ -183,10 +177,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.createGridOptions();
     });
 
+    this.hcuiWbsApi.createNodeSuccess$
+      .pipe(
+        takeUntilDestroyed(),
+        delay(50),
+        map(() => this.hcuiWbsApi.lastCreatedNode()),
+        filter((lastCreatedNode) => !!lastCreatedNode),
+        tap((lastCreatedNode) => {
+          this.updateWbsFilterDataSource(lastCreatedNode.treeId);
+        })
+      )
+      .subscribe();
+
+    this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
+      // Refresh the audit trail when an estimate item is updated
+      this.refreshGrid();
+      // Clear expanded rows to force assemblies and typicals to reload
+      this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
+    });
+
+    // Set up effect for grid refresh without data reload
     effect(() => {
-      const node = this.hcuiWbsApi.lastCreatedNode();
-      if (this.hcuiWbsApi.createNodeSuccess() && node) {
-        this.updateWbsFilterDataSource(node.treeId);
+      const shouldRefresh = this.gridRefreshTrigger();
+      if (shouldRefresh) {
+        this.refreshGridWithoutDataReload();
       }
     });
   }
@@ -384,7 +398,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             }
           })
         ),
-        visible: this.isChangeWorkBreakdowns() === true,
+        visible: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.changeWorkBreakdowns();
         },
@@ -416,16 +430,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map(
               (rows) =>
-                rows.length != 1 ||
-                rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
+                rows.length != 1 || rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length == 1 &&
-              !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
+              rows?.length == 1 && !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
@@ -445,17 +457,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                rows.every(
-                  (row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical
-                )
+                rows.every((row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (
-              rows?.length == 1 &&
-              rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)
-            ) {
+            if (rows?.length == 1 && rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)) {
               if (rows.every((row) => row.isAutomaticFitting)) {
                 return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip');
               } else {
@@ -534,8 +541,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         ),
         itemClicked: (action: MEPToolbarItem) => {
           if (this.isMultipleDeleteEnabled()) {
-            const deleteDialog = this.dialogService.deleteMultipleItemsConfirmation();
-
+            const dialogOptions = createDialogOptions({
+              title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
+              message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
+              primaryButtonText: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`),
+              secondaryButtonText: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsCancelButton`),
+              dialogWidth: '380px',
+              useInnerHTML: true,
+              wrapperClass: 'delete-items-dialog',
+            });
+            const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
             deleteDialog.afterClosed$.subscribe((dialogResult) => {
               if (dialogResult) {
                 this.deleteSelectedRows();
@@ -623,21 +638,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    merge(
-      this.takeoffOrchestratorFacade.updateScaleInformation$,
-      this.estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$
-    )
-      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
-      .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        if (result?.success) {
-          auditTrailExpandedRowDetails.forEach((item) => {
-            if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-              this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
-            }
-          });
-        }
-      });
-
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.sorting.mode = 'single';
 
@@ -661,7 +661,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         takeUntil(this.unsubscribe$),
         filter(
           ([isUnlinkedSuccessfully, linkSuccessResult]) =>
-            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.annotationGroupId != null)
+            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.measurementId != null)
         )
       )
       .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
@@ -677,7 +677,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (linkSuccessResult?.success) {
           const linkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
-            annotationGroupId: linkSuccessResult.annotationGroupId,
+            annotationGroupId: linkSuccessResult.measurementId,
           };
           this.selectedRows.next([linkedLineItem]);
         }
@@ -687,12 +687,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    this.graphicalTakeoffFacade.updateTakeoffSuccess$
+    this.takeoffOrchestratorApi.updateTakeoffSuccess$
       .pipe(
+        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
         takeUntil(this.unsubscribe$),
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
-      .subscribe(() => {
+      .subscribe(([result, auditTrailExpandedRowDetails]) => {
+        auditTrailExpandedRowDetails.forEach((item) => {
+          if (
+            //the ids contained in result.estimateLineItemIds are the ids of the
+            //parent line item of the auditTrailExpandedRowDetails or his children (lineItem property)
+            item.lineItems.some((lineItem) => result.estimateLineItemIds.includes(lineItem.id)) ||
+            result.estimateLineItemIds.includes(item.lineItemId)
+          ) {
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+          }
+        });
         this.reloadGrid();
       });
 
@@ -721,15 +732,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-    combineLatest([
-      this.takeoffOrchestratorApi.updateScaleInformation$,
-      this.annotationsApi.isAnnotationGroupsUpdated$,
-      this.annotationsApi.isAnnotationGroupDeleted$,
-    ])
+    combineLatest([this.annotationsApi.isAnnotationGroupsUpdated$, this.annotationsApi.isAnnotationGroupDeleted$])
       .pipe(
         filter(
-          ([updateScaleInformation, isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
-            updateScaleInformation?.success || isAnnotationGroupsUpdated || isAnnotationGroupDeleted
+          ([isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
+            isAnnotationGroupsUpdated || isAnnotationGroupDeleted
         ),
         takeUntil(this.unsubscribe$)
       )
@@ -737,16 +744,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.refreshGrid();
       });
 
-    this.estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.refreshGrid();
-    });
-
-    this.graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(() => this.isScaleChangeEnabled())
-      )
-      .subscribe(() => {
+    this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
+      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
+      .subscribe(([result, auditTrailExpandedRowDetails]) => {
+        auditTrailExpandedRowDetails.forEach((item) => {
+          if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+          }
+        });
         this.reloadGrid();
       });
   }
@@ -870,7 +875,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return;
     }
 
-    if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel() && this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
+    if (this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
       const treeName = this.getWbsTreeNameFromDatafield(event.column.dataField);
 
       const tree = this.estimateWbsTrees.find((tree) => tree.name === treeName);
@@ -1062,6 +1067,33 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onGridApiReady(gridApi) {
     this.mepGridApi.set(gridApi);
+  }
+
+  /**
+   * Repaint the grid without reloading data source which makes a request to the server.
+   * This is a workaround for issues with DevExtreme's virtual scrolling.
+   */
+  refreshGridWithoutDataReload() {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    setTimeout(() => {
+      const gridInstance = this.mepGrid.dxGrid.instance;
+
+      // Note: Using updateDimensions() left partially rendered a virtual row at the bottom of the grid
+      // Use scrolling to clear rendering glitches in virtualized components without needing a full refresh
+      const scrollable = gridInstance.getScrollable();
+      if (scrollable) {
+        // Get current positions
+        const currentVerticalPosition = scrollable.scrollTop();
+        const currentHorizontalPosition = scrollable.scrollLeft();
+
+        // Only modify vertical scroll position while preserving horizontal position
+        // First set vertical + 1px to trigger a refresh
+        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition + 1 });
+        // Then restore original vertical position
+        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition });
+      }
+    }, 100);
   }
 
   private duplicateMultipleItems() {

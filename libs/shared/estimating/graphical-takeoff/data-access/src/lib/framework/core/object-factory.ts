@@ -297,10 +297,9 @@ export class ObjectFactory {
     bundleOptions.left = pathObj.left;
     bundleOptions.top = pathObj.top;
     bundleOptions.fill = null;
-    bundleOptions.strokeWidth = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
-    bundleOptions.baseStroke = bundleOptions.highlighterStroke
-      ? bundleOptions.highlighterStroke
-      : bundleOptions.baseStroke;
+    bundleOptions.strokeWidth = bundleOptions.highlighterWidth;
+    bundleOptions.baseStroke = bundleOptions.highlighterStroke;
+    bundleOptions.stroke = bundleOptions.highlighterStroke;
 
     Object.assign(pathObj, bundleOptions);
 

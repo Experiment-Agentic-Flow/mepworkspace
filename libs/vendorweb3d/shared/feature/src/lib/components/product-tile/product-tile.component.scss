@@ -57,6 +57,9 @@
           -webkit-box-orient: vertical;
           overflow: hidden;
           line-height: 1.7;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          max-width: 210px; 
         }
       }
 
@@ -89,13 +92,23 @@
       letter-spacing: 0.15px;
       color: $col_neutral_gray_10;
       padding: 0px 8px 8px 16px;
-      width: 245px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: inline-flex;
+
+      .product-line-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 160px;
+        padding-left: 3px;
+      }
 
       span {
         font-weight: $font-weight-bold;
+      }
+
+      div { 
+        display: inline;
       }
     }
 

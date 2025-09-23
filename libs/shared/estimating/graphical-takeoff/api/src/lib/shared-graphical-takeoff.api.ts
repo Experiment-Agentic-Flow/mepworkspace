@@ -8,6 +8,7 @@ import {
   LeftCanvasPanelContext,
   MultiPageRunInfo,
   RightCanvasPanelData,
+  SelectionRectangle,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
@@ -73,6 +74,8 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly mergeMode: Signal<boolean>;
 
   abstract readonly splitMode: Signal<boolean>;
+
+  abstract readonly selectionRectangle: Signal<SelectionRectangle>;
 
   /**
    * Emits the value of whether migrating company styles is in progress.

@@ -30,6 +30,10 @@ export class TestSpreadsheetCommandExecuter extends SpreadsheetRowCellCommandExe
     executeClipboardPasteInsert(arg?: any): boolean { return false; }
     queryFilldown(state: CommandState, arg?: any): boolean { return false; }
     executeFilldown(arg?: any): boolean { return false; }
+    queryModifyCells(state: CommandState, arg?: any): boolean { return false; }
+    executeModifyCells(arg?: any): boolean { return false; }
+    queryCombineLikeItems(state: CommandState, arg?: any): boolean { return false; }
+    executeCombineLikeItems(arg?: any): boolean { return false; }
     queryRefresh(state: CommandState, arg?: any): boolean { return false; }
     executeRefresh(arg?: any): boolean { return false; }
     queryCollapseAll(state: CommandState, arg?: any): boolean { return false; }

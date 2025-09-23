@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { inject, Inject, Injectable } from '@angular/core';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
@@ -7,6 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +15,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 export class CustomItemDataSourceBuilderService {
   dataSource!: DataSource;
   selectedEstimateId: string;
+  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
@@ -48,6 +50,13 @@ export class CustomItemDataSourceBuilderService {
       },
       loadUrl: loadUrl,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      onUpdated: (key, values) => {
+        // Notify audit trail only when an item is successfully updated
+        if (key) {
+          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
+        }
+        return values;
+      },
       errorHandler: (error) => errorHandler(error),
     };
 

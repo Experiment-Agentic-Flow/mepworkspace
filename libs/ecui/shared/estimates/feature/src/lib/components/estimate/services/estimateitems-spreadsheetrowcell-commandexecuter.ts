@@ -5,7 +5,8 @@ import {
     ModalAdapter,
     SnackbarEntryMessageType,
     SnackbarEntryActionType,
-    ViewTableRowsChangedReason
+    ViewTableRowsChangedReason,
+    UserAppSettingManager,
   } from '@hcworkspace/ecui/ui-common';
   import {
     FormatParse,
@@ -37,18 +38,21 @@ import {
   EstimateItemParentHeader,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate, LabEqRateTable } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
 import { TranslocoService } from '@jsverse/transloco';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/containers/labeqratetable/labeqratetable-viewrec-manager";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ModifyCellsCommand } from './modify-cells-command';
+import { CombineLikeItemsCommand } from './combine-like-items-command';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
   parentItemId: string;
-
+  private modifyCellsCommand: ModifyCellsCommand;
+  private combineLikeItemCommand: CombineLikeItemsCommand;
+  
   constructor(
     viewState: ViewState,
     clipboard: SpreadsheetClipboard,
@@ -56,6 +60,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     snackbarService: SnackbarService,
     translation: TranslocoService,
     modalAdapters: ModalAdapter[],
+    userAppSettingManager: UserAppSettingManager
   ) {
     super(
       'spreadsheetRowCell',
@@ -64,13 +69,16 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       clipboard,
       undoRedoStack,
       snackbarService,
-      translation
+      translation,
+      userAppSettingManager
     );
     this.viewState = viewState;
     this.clipboard = clipboard;
     this.snackbarService = snackbarService;
     this.translation = translation;
     this._modalAdapters = modalAdapters;
+
+    this.combineLikeItemCommand = new CombineLikeItemsCommand(this.viewState, this.userAppSettingManager);
   }
 
   public executeFilldown(arg?: any): boolean {
@@ -96,7 +104,12 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     const repository = new RepositoryById<ViewRec>();
     rows = rows.filter((row) => ViewRow.isDataItemRow(row));
     rows.forEach((row) => {
-      if (row.dataItem) {
+      const estimateItem = row.dataItem as EstimateItem;
+      if (estimateItem.isCombinedTotalItem) {
+        row.combinedLikeItems.forEach((viewRow) => {
+          repository.add(viewRow.dataItem);
+        });
+      } else if (row.dataItem) {
         const viewRec = row.dataItem as ViewRec;
 
         if (row.dataItem instanceof EstimateItemParentHeader) {
@@ -215,15 +228,12 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     const selection = this.viewState.getSelection();
     if (selection.isRowSelection) {
       const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
-      if (selection.isSingleRowSelection) {
-        canDelete =
-          rows.filter(
-            (row) =>
-              !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
-          ).length > 0;
-      } else {
-        canDelete = rows.length > 0;
-      }
+      const deleteableRows = rows.filter((row) => {
+        const estimateItem = row.dataItem;
+        return estimateItem.isAssemblyHeader || estimateItem.isNormalItem || estimateItem.isCombinedTotalItem; 
+      });
+
+      canDelete = deleteableRows.length > 0;
     } else if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
@@ -1477,6 +1487,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
           viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
           viewState.gridSelectedItemChangedHandler();
+          viewState.setFocusOnGrid();
         } else {
           const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
           this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
@@ -1504,4 +1515,42 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     const estimate = vrm.viewRecParent as Estimate;
     return estimate && estimate.readOnly;
   }
+  
+  //=============================================================================
+  // queryModifyCells: Query handler for ModifyCells
+  //=============================================================================
+  public queryModifyCells(state: CommandState, arg?: any): boolean {
+    if ( ! this.modifyCellsCommand) {
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+    }
+    
+    return this.modifyCellsCommand.queryCommand(state, arg);
+  }
+
+  //=============================================================================
+  // executeModifyCells : Execute handler for ModifyCells
+  //=============================================================================
+  public executeModifyCells(arg?: any): boolean {
+    if ( ! this.modifyCellsCommand) {
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+    }
+    
+    return this.modifyCellsCommand.executeCommand(arg);
+  }  
+
+  //=============================================================================
+  // queryCombineLikeItems : Query handler for CombineLikeItems
+  //=============================================================================
+  public queryCombineLikeItems(state: CommandState, arg?: any): boolean {
+    return this.combineLikeItemCommand.queryCommand(state, arg);
+  }
+
+  //=============================================================================
+  // executeCombineLikeItems : Execute handler for CombineLikeItems
+  //=============================================================================
+  public executeCombineLikeItems(arg?: any): boolean {
+    const done = this.combineLikeItemCommand.executeCommand(arg);
+    this.executeRefresh();
+    return done;
+  }  
 }

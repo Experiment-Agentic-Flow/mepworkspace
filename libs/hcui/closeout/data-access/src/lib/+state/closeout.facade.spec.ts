@@ -22,6 +22,7 @@ describe('CloseoutFacade', () => {
   let actions$: ReplaySubject<any>;
   let facade: CloseoutFacade;
   let store: Store<TestSchema>;
+  const estimateId = '123451';
 
   beforeEach(() => {
     @NgModule({
@@ -103,8 +104,8 @@ describe('CloseoutFacade', () => {
   // Equipment
   it('loadEquipment() should dispatch LoadEquipment', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadEquipment();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadEquipment());
+    facade.loadEquipment(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadEquipment(estimateId));
   });
 
   it('unloadEquipment() should dispatch UnloadEquipment', () => {
@@ -129,8 +130,8 @@ describe('CloseoutFacade', () => {
   // General expense
   it('loadGeneralExpense() should dispatch LoadGeneralExpense', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadGeneralExpense();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadGeneralExpense());
+    facade.loadGeneralExpense(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadGeneralExpense(estimateId));
   });
 
   it('unloadGeneralExpense() should dispatch UnloadGeneralExpense', () => {
@@ -146,82 +147,11 @@ describe('CloseoutFacade', () => {
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateGeneralExpensePayloadModel(mock));
   });
 
-  //Quotes
-  describe('loadQuotes', () => {
-    it('should dispatch an action containing the estimateId', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.loadQuotes('estimateId');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(CloseoutActions.loadQuotes({ estimateId: 'estimateId' }));
-    });
-
-    it('should expose a success stream that emits the quotes that have successfully loaded', () => {
-      const emits = [];
-      const loadedQuotes = [{ description: 'quote-1' }, { description: 'quote-2'}] as CloseoutQuote[];
-      facade.quoteLoadedSuccess$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(CloseoutActions.loadQuotesSuccess({ quotes: loadedQuotes }));
-
-      // Assert
-      expect(emits[0]).toEqual(loadedQuotes);
-    });
-
-    it('should expose a failure stream that emits an error that failed to be created', () => {
-      const emits = [];
-      facade.quoteLoadedFailure$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(CloseoutActions.loadQuotesFailure({ error: 'error' }));
-
-      // Assert
-      expect(emits[0]).toEqual('error');
-    });
-  });
-
-  describe('quoteCreated', () => {
-    it('should dispatch an action containing the quote', () => {
-      jest.spyOn(store, 'dispatch');
-      const newQuote = { description: 'quote' } as CloseoutQuote;
-
-      // Act
-      facade.quoteCreated(newQuote);
-
-      // Assert
-      expect(store.dispatch).toHaveBeenCalledWith(CloseoutActions.quoteCreated({ quote: newQuote }));
-    });
-
-    it('should expose a success stream that emits the quote that was successfully created', () => {
-      const emits = [];
-      const createdQuote = { description: 'quote' } as CloseoutQuote;
-      facade.quoteCreatedSuccess$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(CloseoutActions.quoteCreatedSuccess({ quote: createdQuote }));
-
-      // Assert
-      expect(emits[0]).toEqual(createdQuote);
-    });
-
-    it('should expose a failure stream that emits an error that failed to be created', () => {
-      const emits = [];
-      const failedQuote = { description: 'failed-quote' } as CloseoutQuote;
-      facade.quoteCreatedFailure$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(CloseoutActions.quoteCreatedFailure({ quote: failedQuote }));
-
-      // Assert
-      expect(emits[0]).toEqual(failedQuote);
-    });
-  });
-
   // Subcontractors
   it('loadSubcontractors() should dispatch LoadSub', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadSubcontractors();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadSub());
+    facade.loadSubcontractors(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadSub(estimateId));
   });
 
   it('unloadSubcontractors() should dispatch UnloadSubcontractors', () => {

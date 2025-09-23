@@ -9,6 +9,7 @@ import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
+import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
 import {
   Variable,
@@ -49,7 +50,7 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -136,6 +137,27 @@ function createUnitDto(code: string, name: string, unitTypeId?: string) {
   dto.name = name;
   dto.unitTypeId = unitTypeId;
   return dto;
+}
+
+function addPassWithAnnotationId(item: EstimateItem, annotationId: string): void {
+  // Create pass value with annotation link
+  const passValue: PassValueModel = { 
+    annotationId: annotationId, 
+    valueName: 'test', 
+    drawingId: 'drawing1'
+  };
+  
+  // Create pass model with the value containing the annotation ID
+  const pass: PassModel = {
+    passNumber: 1,
+    type: 'test',
+    remark: '',
+    values: [passValue],
+    result: passValue
+  };
+  
+  // Set pass for item with annotation ID
+  (item as any).passesByNumber = { '1': pass };
 }
 
 const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
@@ -497,6 +519,188 @@ describe('EstimateComponent', () => {
         const expectedMessage = { estimateId: '', type: 'estimateItem', item: undefined };
         expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('selectedItem', expectedMessage);
       });
+
+      it('should select items linked to the annotation ID', () => {
+        // Set up the component to have an estimate with items
+        setupGrid(component);
+        setupRows(3, component);
+        
+        // Create mock items with linked annotation IDs
+        const item1 = new EstimateItem(component.estimate, 'ei1');
+        const item2 = new EstimateItem(component.estimate, 'ei2');
+        const item3 = new EstimateItem(component.estimate, 'ei3');
+        
+        // Create pass values with annotation links for only item 1 and 3
+        addPassWithAnnotationId(item1, 'annotation123');
+        addPassWithAnnotationId(item3, 'annotation123');
+       
+        // Setup row indices
+        spyOn(component.viewState, 'getRowCount').and.returnValue(3);
+        spyOn(component.viewState, 'getRowAtIndex').and.callFake((index) => {
+          const items = [item1, item2, item3];
+          return new ViewRow(items[index]);
+        });
+        
+        // Spy on selection methods
+        const selectionSpy = spyOn(component.viewState, 'setSelectionToRowsByIndexes');
+        
+        // Trigger the method via multiWindowMessage
+        const message = {
+          event: 'showLinkedItems',
+          data: { annotationId: 'annotation123' }
+        } as Message;
+        messageSubject.next(message);
+        
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Verify the correct selections were made
+        expect(selectionSpy).toHaveBeenCalledWith([0, 2]);
+      });
+
+      it('should not select items when no items are linked', () => {
+        // Set up the component to have an estimate with items
+        setupGrid(component);
+        setupRows(3, component);
+        
+        // Create test items without links to the specific annotation ID
+        const item1 = new EstimateItem(component.estimate, 'ei1');
+        const item2 = new EstimateItem(component.estimate, 'ei2');
+        const item3 = new EstimateItem(component.estimate, 'ei3');
+        
+        // Create pass values with different annotation Id
+        addPassWithAnnotationId(item1, 'annotationDifferentId');
+        
+        // Setup row indices
+        spyOn(component.viewState, 'getRowCount').and.returnValue(3);
+        spyOn(component.viewState, 'getRowAtIndex').and.callFake((index) => {
+          const items = [item1, item2, item3];
+          return new ViewRow(items[index]);
+        });
+        
+        // Spy on selection methods
+        const selectionSpy = spyOn(component.viewState, 'setSelectionToRowsByIndexes');
+        
+        // Trigger the method via multiWindowMessage
+        const message = {
+          event: 'showLinkedItems',
+          data: { annotationId: 'annotation123' }
+        } as Message;
+        messageSubject.next(message);
+        
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Verify no selections were made
+        expect(selectionSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not select items when not in estimate item view', () => {
+        // Set up the component to have an estimate with items
+        setupGrid(component);
+        setupRows(3, component);
+        
+        const item1 = new EstimateItem(component.estimate, 'ei1');
+        addPassWithAnnotationId(item1, 'annotation123');
+        
+        // Setup row indices
+        spyOn(component.viewState, 'getRowCount').and.returnValue(3);
+        
+        // Spy on selection methods
+        const selectionSpy = spyOn(component.viewState, 'setSelectionToRowsByIndexes');
+        
+        // Trigger the method via multiWindowMessage
+        const message = {
+          event: 'showLinkedItems',
+          data: { annotationId: 'annotation123' }
+        } as Message;
+        messageSubject.next(message);
+        
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Verify no selections were made since we're not in estimate item view
+        expect(selectionSpy).not.toHaveBeenCalled();
+      });
+
+      it('should send not no items are linked message', () => {
+        // Set up the component to have an estimate with items
+        setupGrid(component);
+        setupRows(3, component);
+        
+        // Create items with no links to the requested annotation (different annotation ID)
+        const item1 = new EstimateItem(component.estimate, 'ei1');
+        addPassWithAnnotationId(item1, 'different-annotation-id');
+        component.estimate.estimateItems.add(item1);
+        
+        // Mock the estimate item view mode
+        spyOnProperty(component, 'viewTypeIsEstimateItem').and.returnValue(true);
+        
+        // Set up rows to match the visible items
+        spyOn(component.viewState, 'getRowCount').and.returnValue(3);
+        spyOn(component.viewState, 'getRowAtIndex').and.returnValue(new ViewRow({}));
+        
+        // Spy on multiWindowManager
+        const multiWindowManager = TestBed.inject(MultiWindowManager);
+        
+        // Trigger the method via multiWindowMessage for an annotation ID that doesn't match
+        const message = {
+          event: 'showLinkedItems',
+          data: { annotationId: 'annotation123' }
+        } as Message;
+        messageSubject.next(message);
+        
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Verify the correct message was sent
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith(
+          'showLinkedItemsMessage', 
+          { messageKey: 'annotationNotLinked' }
+        );
+      });
+
+      it('should send no linked items message', () => {
+        // Set up the component to have an estimate with items
+        setupGrid(component);
+        setupRows(3, component);
+        
+        // Mock the estimate item view mode
+        spyOnProperty(component, 'viewTypeIsEstimateItem').and.returnValue(true);
+        
+        // Create a linked item in the estimate that won't be visible in the grid
+        const linkedItem = new EstimateItem(component.estimate, 'linkedItemHidden');
+        addPassWithAnnotationId(linkedItem, 'annotation123');
+        component.estimate.estimateItems.add(linkedItem);
+        
+        // Mock to ensure the item exists in estimate but not in view
+        // Setup empty visible rows but have items in the estimate
+        spyOn(component.viewState, 'getRowCount').and.returnValue(0);
+        
+        // Spy on multiWindowManager
+        const multiWindowManager = TestBed.inject(MultiWindowManager);
+        
+        // Trigger the method via multiWindowMessage
+        const message = {
+          event: 'showLinkedItems',
+          data: { annotationId: 'annotation123' }
+        } as Message;
+        messageSubject.next(message);
+        
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Verify the correct message was sent
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith(
+          'showLinkedItemsMessage', 
+          { messageKey: 'noLinkedItemsInView' }
+        );
+      });
     });
   });
 
@@ -630,22 +834,39 @@ describe('EstimateComponent', () => {
     expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.creatingItem", SnackbarEntryMessageType.Error);
   });
 
-  it('should showTrackableChangeUpdateErrorMessage', () => {
-    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+  it('should showTrackableChangeUpdateErrorMessage by the same Method', () => {
+    const estimateItem = new EstimateItem(component.estimate, "123");
     const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
     const error = {} as HttpErrorResponse;
-    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
     const spySnack = spyOn(component, "showSnackbar");
-    const ecNotifier = TestBed.inject(EstimateChangeNotifier);
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier); 
+    trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
+    trackableChangeUpdate2.changeMethod = ChangeMethod.CellModify;
     ecNotifier.itemsUpdateFailed$.next(data2);
-    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItem", SnackbarEntryMessageType.Error);
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingByMethod", SnackbarEntryMessageType.Error);
   });
 
-  it('should showTrackableChangeUpdateErrorMessage', () => {
-    const estimateInfo = new EstimateInfo(component.estimate);
-    const trackableChangeUpdate = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+  it('should showTrackableChangeUpdateErrorMessage by different Method', () => {
+    const estimateItem = new EstimateItem(component.estimate, "123");
+    const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
     const error = {} as HttpErrorResponse;
-    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier); 
+    trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
+    trackableChangeUpdate2.changeMethod = ChangeMethod.CellPaste;
+    ecNotifier.itemsUpdateFailed$.next(data2);
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItems", SnackbarEntryMessageType.Error);
+  });
+
+  it('should showTrackableChangeUpdateErrorMessage for EstInfo', () => {
+    const estimateInfo = new EstimateInfo(component.estimate);
+    const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+    const error = {} as HttpErrorResponse;
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdateEstInfo], error: error};
     const spySnack = spyOn(component, "showSnackbar");
     const ecNotifier = TestBed.inject(EstimateChangeNotifier);    
     ecNotifier.itemsUpdateFailed$.next(data2);
@@ -1005,6 +1226,12 @@ describe('EstimateComponent', () => {
     });
   });
 
+  it('should refresh combineLikeItems toolbar button on changeView', () => {
+    const spy = spyOn(component.estimateCommands, "queryCommand");
+    component.changeView(ViewInfoKeys.TotalsPage);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
+  });
+
   xit('should double click row header/cell and F2', () => {
     setupGrid(component);
     setupRows(1, component);
@@ -1129,8 +1356,8 @@ describe('EstimateComponent', () => {
 
     component.itemFieldChanged('id1', 'takeoffUnit', ChangeMethod.CellEdit);
     const selection = component.viewState.getSelection();
-    component.viewState.selectionChangedSubject.next(selection);
-    component.viewState.selectedItemChangedSubject.next();
+    component.viewState.gridSelectionChangedHandler(selection);
+    component.viewState.gridSelectedItemChangedHandler();
 
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
@@ -1163,6 +1390,12 @@ describe('EstimateComponent', () => {
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
     expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
+  });
+
+  it('should query combined like items on combinedLikeItemsInfoChanged via viewTableCriteriaChanged', () => {
+    const spy = spyOn(component.estimateCommands, 'queryCommand');
+    component.viewState.combinedLikeItemsInfoChanged();
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 
   describe('setupTakeoffCalculatorOnEstimateItem', () => {
@@ -1758,7 +1991,7 @@ describe('EstimateComponent', () => {
   it('should queryCommand', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
     component.queryCommand(SpreadsheetRowCellCommandNames.Refresh);
-    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh, false);
   });
 
   it('should showChooseWbsItemDialog', () => {

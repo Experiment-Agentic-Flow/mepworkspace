@@ -3,7 +3,7 @@ import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryById, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -20,16 +20,19 @@ import { WbsHierarchy, WbsItem, WbsType } from '../../../data/wbs-hierarchy-type
 import { WbsItemFlags } from '../../../data/WbsItemFlags';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './estimateitems-spreadsheetrowcell-commandexecuter';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
+import { ModalAdapterIds } from '../modal-adapter-ids';
 
 describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     let subject: EstimateItemsSpreadsheetRowCellCommandExecuter;
     let translation: TranslocoService;
     let viewState: ViewState;
-    let adapter: ModalAdapter[];
+    let modalAdapters: ModalAdapter[];
     let undoRedoStack: UndoRedoStack;
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
+    let userAppSettingManager: UserAppSettingManager
+
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
 
@@ -69,6 +72,14 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         return dto;
     }
 
+    const userAppSettingManagerStub = <any>{
+        getSettingByKeys(key1, key2) {
+          return of(false);
+        },
+  
+        setSettingByKeys(value, key1, key2) {},
+    };
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [
@@ -81,6 +92,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
               }),
               TranslocoLocaleModule
             ],
+            providers: [
+                { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+            ]             
         }).compileComponents();
     });
 
@@ -90,12 +104,14 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         viewState.columns[0].hidden = true;
         viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
 
-        adapter = [];
+        modalAdapters = [];
+
         undoRedoStack = new UndoRedoStack();
         snackbarService = TestBed.inject(SnackbarService);
         translation = TestBed.inject(TranslocoService);
         spreadsheetClipboard = new SpreadsheetClipboard();
-        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter);
+        userAppSettingManager = TestBed.inject(UserAppSettingManager);
+        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, modalAdapters, userAppSettingManager);
     });
 
     it("should query and execute Filldown", () => {
@@ -694,6 +710,22 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     });
 
+    describe('CombineLikeItems command', () => {
+        it("should query CombineLikeItems", () => {
+            const state = new CommandState(false);
+            viewState.viewRecTypeId = EstimateItem.typeId;
+            expect(subject.queryCombineLikeItems(state)).toBe(true);
+        });
+
+        it("should execute CombineLikeItems", () => {
+            viewState.viewRecTypeId = EstimateItem.typeId;
+            expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
+            subject.executeCombineLikeItems();
+            expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
+        });        
+    }); 
+
+
     describe('AddNew command', () => {
         it("should query AddNew", () => {
             const state = new CommandState(false);
@@ -752,5 +784,33 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
             subject.addNewFailed(estimateItem.id, error);
             expect(spy).toHaveBeenCalled();
         });  
-    });  
+    }); 
+    
+    it("should query ModifyCells", () => {
+        let state = new CommandState(true);
+        expect(subject.queryModifyCells(state)).toBe(true);
+    });
+
+    it("should execute  ModifyCells", () => {
+        let estimate = new Estimate("1", "1");
+        const ei = new EstimateItem('eid', '1');
+        let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+        let modal2 = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+        let modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
+        let errorMessageModalAdapter = new ModalAdapter(ModalAdapterIds.SimpleModal, modal2);
+
+        modalAdapters.push(modifyCellsModalAdapter);
+        modalAdapters.push(errorMessageModalAdapter);
+        
+        subject.undoRedoStack = new UndoRedoStack();
+        ei.code = 'code';
+        ei.takeoffUnit = 'sqft';
+        estimate.estimateItems.add(ei);
+
+        let estimateViewRecManager = new EstimateViewRecManager(subject.viewState, EstimateItem.typeId, translation, undefined, subject.undoRedoStack);
+        estimateViewRecManager.viewRecParent = estimate;
+        estimateViewRecManager.estimate = estimate;
+        subject.viewState.viewRecManager = estimateViewRecManager;
+        expect(subject.executeModifyCells()).toBe(true);
+    });
 });

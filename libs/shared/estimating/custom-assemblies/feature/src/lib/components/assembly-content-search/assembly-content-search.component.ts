@@ -93,6 +93,7 @@ export class AssemblyContentSearchComponent implements OnInit {
     );
     this.assembliesContentSearchOptions.search.rememberLastUsedProvider = true;
     this.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assembly-assemblies-${this.authenticateApi.userId()}`;
+    this.assembliesContentSearchOptions.searchResults.pageSize = 50;
   }
 
   ngOnInit() {

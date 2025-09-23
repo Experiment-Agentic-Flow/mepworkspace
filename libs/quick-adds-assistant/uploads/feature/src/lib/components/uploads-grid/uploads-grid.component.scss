@@ -24,6 +24,14 @@
   .failed {
     color: $col_red_dark;
   }
+
+  .paused {
+    color: $col_neutral_gray_6;
+  }
+
+  .cancelled {
+    color: $col_neutral_gray_4;
+  }
 }
 
 .files-count {
@@ -33,10 +41,23 @@
   margin-bottom: 12px;
 }
 
-.download-img {
+.download-img,
+.cancel-img,
+.resume-img,
+.pause-img {
   cursor: pointer;
+}
+
+.resume-img,
+.pause-img {
+  margin-right: 18px;
 }
 
 .hidden {
   display: none;
+}
+
+.action-pair {
+  display: inline-flex;
+  align-items: center;
 }

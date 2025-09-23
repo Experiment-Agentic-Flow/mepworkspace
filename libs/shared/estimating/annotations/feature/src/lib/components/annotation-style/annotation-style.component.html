@@ -1,12 +1,8 @@
-<div>
-  <div id="style-section" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
-    <div id="form-group">
-      <h5 id="style-sub-title">{{ t('stylePresetLabel') }}</h5>
-      <mep-style-selector
-        data-product-id="annotationDetailsStyleSelector"
-        [selectedStyle]="this.annotationsFacade.selectedAnnotationStyleId$ | async"
-        (styleSelectionChanged)="onSelectedAnnotationStyleChanged($event)"
-      ></mep-style-selector>
-    </div>
-  </div>
+<div id="form-group" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
+  <h5>{{ t('stylePresetLabel') }}</h5>
+  <mep-style-selector
+    data-product-id="annotationDetailsStyleSelector"
+    [selectedStyle]="this.selectedAnnotationStyleId$ | async"
+    (styleSelectionChanged)="onSelectedAnnotationStyleChanged($event)"
+  ></mep-style-selector>
 </div>

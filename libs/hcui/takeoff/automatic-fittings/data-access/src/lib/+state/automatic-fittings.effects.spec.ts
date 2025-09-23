@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   LengthTakeoffCircleAnnotation,
-  LengthTakeoffLineAnnotation
+  LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -19,7 +19,7 @@ describe('AutomaticFittingsEffects', () => {
   beforeEach(() => {
     const automaticFittingsFacadeStub = {
       connectorToSolve$: of({}),
-      lineSegments$: of({})
+      lineSegments$: of({}),
     } as AutomaticFittingsFacade;
 
     const stateServiceStub = <any>{
@@ -33,8 +33,8 @@ describe('AutomaticFittingsEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -142,6 +142,7 @@ describe('AutomaticFittingsEffects', () => {
       const connector = <LengthTakeoffCircleAnnotation>{
         id: '112',
         connectionIds: [<any>{ lineId: '2' }, <any>{ lineId: '3' }],
+        drawingId: 'test-drawing-id',
       };
       actions$ = hot('a', {
         a: AutomaticFittingsActions.getFittingSolution({
@@ -156,6 +157,7 @@ describe('AutomaticFittingsEffects', () => {
             lineSegments: { firstLine: expectedLineSegments[0], secondLine: expectedLineSegments[1] },
             groupInformation: undefined,
             connectorId: connector.id,
+            drawingId: connector.drawingId,
           }),
         })
       );
@@ -165,6 +167,7 @@ describe('AutomaticFittingsEffects', () => {
   describe('generateCustomSolution$', () => {
     it('should dispatch generateCustomSolutionSuccess when the line item bend solution was generated', () => {
       const connectorId = '112';
+      const drawingId = 'test-drawing-id';
       const groupInformation = { id: '33', description: 'desc_test' };
       const lineItemBendSolution: any = {
         id: '2',
@@ -174,10 +177,9 @@ describe('AutomaticFittingsEffects', () => {
       };
 
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const getLineItemPartialSolutionSpy = jest.spyOn(
-        automaticFittingsSolverService,
-        'getLineItemPartialSolution'
-      ).mockReturnValue(lineItemBendSolution);
+      const getLineItemPartialSolutionSpy = jest
+        .spyOn(automaticFittingsSolverService, 'getLineItemPartialSolution')
+        .mockReturnValue(lineItemBendSolution);
       const getBendAngleSpy = jest.spyOn(automaticFittingsSolverService, 'getBendAngle').mockReturnValue(45);
 
       const lineSegments = {
@@ -190,6 +192,7 @@ describe('AutomaticFittingsEffects', () => {
           lineSegments: lineSegments,
           groupInformation: groupInformation,
           connectorId: connectorId,
+          drawingId: drawingId,
         }),
       });
 
@@ -205,11 +208,12 @@ describe('AutomaticFittingsEffects', () => {
       expect(getBendAngleSpy).toHaveBeenCalledWith(lineSegments.firstLine, lineSegments.secondLine);
 
       expect(getLineItemPartialSolutionSpy).toHaveBeenCalledTimes(1);
-      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledWith(45, groupInformation.id, connectorId);
+      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledWith(45, groupInformation.id, connectorId, drawingId);
     });
 
     it('should dispatch skipZeroDegreesBendSolution when the line item bend with 0 degree was generated', () => {
       const connectorId = '112';
+      const drawingId = 'test-drawing-id-zero';
       const groupInformation = { id: '33', description: 'desc_test' };
 
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
@@ -225,6 +229,7 @@ describe('AutomaticFittingsEffects', () => {
           lineSegments: lineSegments,
           groupInformation: groupInformation,
           connectorId: connectorId,
+          drawingId: drawingId,
         }),
       });
 

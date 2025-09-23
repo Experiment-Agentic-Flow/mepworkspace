@@ -132,7 +132,7 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = new Promise<any>(() => null);
+    const expectedResult = Promise.resolve(null);
     const expectedNumberOfSelectedElement = 0;
     const expectedNumberOfSelectedSystems = 0;
     const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(expectedResult);

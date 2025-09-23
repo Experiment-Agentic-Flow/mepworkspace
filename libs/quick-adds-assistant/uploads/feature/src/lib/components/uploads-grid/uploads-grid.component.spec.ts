@@ -3,16 +3,17 @@ import { UploadsGridComponent } from './uploads-grid.component';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { DxiColumnModule } from 'devextreme-angular/ui/nested';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { QuickAddsAssistantUploadsFacade, UploadsService } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import { Store } from '@ngrx/store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
+import { MockStore } from '@ngrx/store/testing';
 
 describe('UploadsGridComponent', () => {
   let component: UploadsGridComponent;
   let fixture: ComponentFixture<UploadsGridComponent>;
-  let uploadsFacade: jest.Mocked<QuickAddsAssistantUploadsFacade>;
-  let storeStub: Partial<jest.Mocked<Store>>;
+  let uploadsFacade: any;
+  let storeStub: any;
 
   const mockUploads = {
     pageNumber: 1,
@@ -35,14 +36,17 @@ describe('UploadsGridComponent', () => {
 
   beforeEach(async () => {
     uploadsFacade = {
-      uploads$: of(mockUploads),
-      loadUploads: jest.fn(),
-      resetReloadUploads: jest.fn(),
-      clearUploads: jest.fn(),
-    } as unknown as jest.Mocked<QuickAddsAssistantUploadsFacade>;
+      fileUploads$: of(mockUploads),
+      loadFileUploads: jest.fn(),
+      resetReloadFileUploads: jest.fn(),
+      clearFileUploads: jest.fn(),
+      pauseFileUpload: jest.fn(),
+      resumeFileUpload: jest.fn(),
+      cancelFileUpload: jest.fn(),
+    };
 
     storeStub = {
-      select: jest.fn().mockReturnValue(of(true)),
+      select: jest.fn().mockReturnValue(of(false)),
     };
 
     await TestBed.configureTestingModule({
@@ -70,6 +74,32 @@ describe('UploadsGridComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should handle reloadUploads=true and call all reload methods', () => {
+    storeStub.select = jest.fn().mockReturnValue(of(true));
+    const clearFileUploadsSpy = jest.spyOn(uploadsFacade, 'clearFileUploads');
+    const pageIndexSpy = jest.spyOn(component.dataGrid.instance, 'pageIndex');
+    const refreshSpy = jest.spyOn(component.dataGrid.instance, 'refresh');
+    const resetReloadFileUploadsSpy = jest.spyOn(uploadsFacade, 'resetReloadFileUploads');
+
+    fixture = TestBed.createComponent(UploadsGridComponent);
+    component = fixture.componentInstance;
+    component.dataGrid = {
+      instance: {
+        pageIndex: pageIndexSpy,
+        refresh: refreshSpy,
+        updateDimensions: jest.fn(),
+      },
+    } as unknown as DxDataGridComponent;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(clearFileUploadsSpy).toHaveBeenCalled();
+    expect(pageIndexSpy).toHaveBeenCalledWith(0);
+    expect(refreshSpy).toHaveBeenCalled();
+    expect(resetReloadFileUploadsSpy).toHaveBeenCalled();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -80,7 +110,7 @@ describe('UploadsGridComponent', () => {
 
     const result = await component.dataSource.load({ skip: 0, take: 10 });
 
-    expect(uploadsFacade.loadUploads).toHaveBeenCalledWith(10, 1);
+    expect(uploadsFacade.loadFileUploads).toHaveBeenCalledWith(10, 1);
     expect(result).toEqual({
       data: mockUploads.items,
       totalCount: mockUploads.totalItems,
@@ -110,6 +140,61 @@ describe('UploadsGridComponent', () => {
       },
     };
     component.download(event as RowClickEvent);
-    expect(uploadsService.downloadFile).toHaveBeenCalledWith('mock-url', 'mock-file.csv');
+    expect(uploadsService.downloadFile).toHaveBeenCalledWith('mock-url');
+  });
+
+  it('should open confirmation popup and store id/name when cancel()  is called', () => {
+    const event = {
+      data: { id: 1, fileName: 'test' },
+    } as unknown as RowClickEvent;
+
+    expect(component.showConfirmationPopup).toBeFalsy();
+    component.cancel(event);
+
+    expect(component.showConfirmationPopup).toBe(true);
+    expect(component.cancelFileId).toBe(1);
+    expect(component.cancelFileName).toBe('test');
+  });
+
+  it('should call pauseFileUpload with id and fileName when pause() is called', () => {
+    const event = {
+      data: { id: 1, fileName: 'test' },
+    } as unknown as RowClickEvent;
+
+    component.pause(event);
+
+    expect(uploadsFacade.pauseFileUpload).toHaveBeenCalledTimes(1);
+    expect(uploadsFacade.pauseFileUpload).toHaveBeenCalledWith(1, 'test');
+  });
+
+  it('should call resumeFileUpload with id when resume() is called', () => {
+    const event = {
+      data: { id: 1 },
+    } as unknown as RowClickEvent;
+
+    component.resume(event);
+
+    expect(uploadsFacade.resumeFileUpload).toHaveBeenCalledTimes(1);
+    expect(uploadsFacade.resumeFileUpload).toHaveBeenCalledWith(1);
+  });
+
+  it('should hide popup when closeConfirmationPopup() is called', () => {
+    component.showConfirmationPopup = true;
+
+    component.closeConfirmationPopup();
+
+    expect(component.showConfirmationPopup).toBe(false);
+  });
+
+  it('should call cancelFileUpload with stored id/name and hide popup when cancelFileProcessing() is called', () => {
+    component.cancelFileId = 1;
+    component.cancelFileName = 'test';
+    component.showConfirmationPopup = true;
+
+    component.cancelFileProcessing();
+
+    expect(uploadsFacade.cancelFileUpload).toHaveBeenCalledTimes(1);
+    expect(uploadsFacade.cancelFileUpload).toHaveBeenCalledWith(1, 'test');
+    expect(component.showConfirmationPopup).toBe(false);
   });
 });

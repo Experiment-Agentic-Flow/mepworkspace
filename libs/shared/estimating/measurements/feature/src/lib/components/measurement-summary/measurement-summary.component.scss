@@ -98,6 +98,10 @@
 .btn.image-button {
   padding: 0;
   border: none;
+
+  &:focus {
+    box-shadow: unset;
+  }
 }
 
 #columnPickerButton {

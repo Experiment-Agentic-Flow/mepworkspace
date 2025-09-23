@@ -1,10 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -15,7 +13,7 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
   standalone: false,
 })
-export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
+export class LiveCountGraphicalTakeoffComponent implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isSpinnerVisible: boolean;
@@ -23,11 +21,9 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private annotationsApi: AnnotationsApi,
     private drawingCompareApi: DrawingCompareApi,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private navigationFacade: NavigationFacade,
-    private snackbarService: DrawingCanvasSnackbarService,
     private translocoService: TranslocoService,
-    private toastService: ToastService,
+    private toastService: MepToastService
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))
@@ -40,21 +36,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       });
-  }
-
-  ngOnInit(): void {
-    this.graphicalTakeoffApi.takeoffInProgress$.pipe(takeUntil(this.unsubscribe)).subscribe((takeoffInProgress) => {
-      if (takeoffInProgress) {
-        if (takeoffInProgress.isLinkToEstimatingStep) {
-          this.snackbarService.toggleLinkToEstimating(true);
-        } else {
-          this.snackbarService.toggleLinkExistingTakeoff(true);
-        }
-      } else {
-        this.snackbarService.toggleLinkExistingTakeoff(false);
-        this.snackbarService.toggleLinkToEstimating(false);
-      }
-    });
   }
 
   onActivateDrawingCompareMode(): void {

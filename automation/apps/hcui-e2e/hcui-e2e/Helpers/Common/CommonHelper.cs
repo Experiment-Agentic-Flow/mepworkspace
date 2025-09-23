@@ -218,7 +218,6 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToTakeoff(content, quantity, takeoffAssembly, regionIndustry);
       _contentSearchPage.ClickCancelButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -551,7 +550,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToSearchForLibrariesInGraphicalTakeOff(string contentSource)
     {
-      _contentSearchPage.ClickLibraryLink();
+      _contentSearchPage.ClickItemsTab();
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }
@@ -631,7 +630,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffACountBasedCustomItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
     }
 
@@ -640,7 +639,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_countBasedCustomItem, drawingPointCoords);
       CommonStepsToContextMenuCommit();
     }
@@ -922,7 +921,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffALengthBasedCustomItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
     }
 
@@ -934,7 +933,7 @@ namespace hcui_e2e.Helpers.Common
         CommonStepsToUploadASinglePageDrawingAndSetScale();
         _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       }
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, drawingPointCoords);
       CommonStepsToContextMenuCommit();
     }
@@ -1144,7 +1143,7 @@ namespace hcui_e2e.Helpers.Common
     {
       var _customItems = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       for (int i = 0; i < _customItems.Count; i++)
       {
         _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _customItems[i]);
@@ -1157,7 +1156,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       for (int i = 0; i < _customItems.Count; i++)
       {
         _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _customItems[i]);
@@ -1345,7 +1344,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void TakeoffEstimateItemInGraphicalTakeoff(EstimateLineItemData itemType)
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, itemType);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -1396,7 +1395,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffCustomItemAndNavigateToCloseout()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
       _navigationMenuPage.ClickCloseoutLink();
     }
@@ -1404,7 +1403,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffCustomItemAndAddGeneralExpenseAndNavigateToFinalPricing()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickGeneralExpensesLink();
@@ -1420,7 +1419,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffCustomItemAndAddRentalEquipmentAndNavigateToFinalPricing()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickRentalEquipmentLink();
@@ -1436,7 +1435,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffCustomItemAndAddSubcontractorsAndNavigateToFinalPricing()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickSubContractorsLink();
@@ -1479,7 +1478,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
@@ -1533,7 +1532,6 @@ namespace hcui_e2e.Helpers.Common
     {
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       Takeoff(_lengthBasedTradeService, quantity, true);
     }
@@ -1657,7 +1655,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedCustomItem()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
@@ -1670,6 +1668,7 @@ namespace hcui_e2e.Helpers.Common
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
+
     public void CommonStepsToTakeoffACountBasedTradeServiceItemInSplitWindow(string source, string catalogNumber)
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
@@ -1677,12 +1676,14 @@ namespace hcui_e2e.Helpers.Common
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
+
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBends(string source, string catalogNumber)
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
+
     public void CommonStepsToTakeoffACountBasedTradeServiceItem(string source, string catalogNumber)
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);

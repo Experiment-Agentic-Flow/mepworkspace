@@ -478,7 +478,10 @@ export enum NavigationServiceAction {
     Add,
 
     // The remove action.
-    Remove
+    Remove,
+
+    // The reload action.
+    Reload
 }
 
 // A use case for the device being selected, this is used to pre-restrict the devices.
@@ -537,8 +540,26 @@ export interface DeviceCombinationOptions {
     // The OCPD options.
     ocpd?: OcpdOptions | null;
 
-    // The OCPD options.
+    // The AFDD options.
+    afddOptions?: AfddOptions | null;
+
+    // The RCD options.
+    rcdOptions?: RcdOptions | null;
+
+    // The OCPD conductor options.
     conductor?: DeviceCombinationConductorOptions | null;
+}
+
+// The AFDD options.
+export interface AfddOptions {
+    // The calculated nominal rating for the AFDD device (if available)
+    calculatedNominalRating?: number;
+}
+
+// The RCD options.
+export interface RcdOptions {
+    // The calculated nominal rating for the RCD device (if available)
+    calculatedNominalRating?: number;
 }
 
 // The OCPD options.
@@ -551,6 +572,9 @@ export interface OcpdOptions {
 
     // Specifies whether the OCPD has AFDD.
     hasAfdd?: boolean;
+
+    // The calculated nominal rating for the device (if available)
+    calculatedNominalRating?: number;
 }
 
 // The OCPD options.
@@ -603,7 +627,8 @@ export type ElectableNumberWithOptions = ElectableValueWithOptions<number, Numbe
 
 // Interface for the UI Configuration
 export interface IUiConfig {
-    visible: boolean;
+    visible?: boolean;
+    enabled?: boolean;
 }
 
 // Type to hold the UI Configuration

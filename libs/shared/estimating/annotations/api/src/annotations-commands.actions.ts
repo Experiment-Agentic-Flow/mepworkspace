@@ -5,8 +5,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, union } from '@ngrx/store';
 
-export const saveAnnotationGroups = createAction(
-  '[Annotations API] Save Annotation Groups',
+export const syncSaveAnnotationGroupsSuccess = createAction(
+  '[Annotations API] Sync Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
@@ -17,9 +17,9 @@ export const setCurrentAnnotationGroup = createAction(
 
 export const syncLinkedAnnotationGroup = createAction(
   '[Annotations API] Sync Linked Annotation Group',
-  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+  (estimateLineItemId: string, measurementId: string, itemDescription: string) => ({
     estimateLineItemId,
-    annotationGroupId,
+    measurementId,
     itemDescription,
   })
 );
@@ -36,12 +36,12 @@ export const syncSavedAnnotationGroups = createAction(
 
 export const syncDeletedAnnotationGroups = createAction(
   '[Annotations API] Sync Delete Annotation Group',
-  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+  (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations API] Delete Annotation Groups By Item Ids From Typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
 );
 
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
@@ -55,9 +55,13 @@ export const syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createActio
 );
 
 export const reloadAnnotationGroups = createAction('[Annotations API] Reload Annotation Groups');
+export const loadAnnotationGroupsForDrawing = createAction(
+  '[Annotations API] Load Annotation Groups For Drawing',
+  (drawingId: string) => ({ drawingId })
+);
 
 export const AnnotationCommands = {
-  saveAnnotationGroups,
+  syncSaveAnnotationGroupsSuccess,
   setCurrentAnnotationGroup,
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
@@ -67,6 +71,7 @@ export const AnnotationCommands = {
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   reloadAnnotationGroups,
+  loadAnnotationGroupsForDrawing
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

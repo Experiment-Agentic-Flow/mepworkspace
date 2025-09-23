@@ -90,6 +90,7 @@
       "hvac": "CVC",
       "search": "Rechercher",
       "lastUpdatedDate": "Last Updated",
+      "lastOpenedDate": "Dernière ouverture par moi",
       "projectName": "Projet"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",

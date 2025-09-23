@@ -19,6 +19,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AssembliesListDeletionHandler } from '../../services/assemblies-list-deletion-handler';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -29,6 +30,7 @@ describe('AssembliesComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let aiDesignationsFacade: AiDesignationsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let assembliesListDeletionHandler: AssembliesListDeletionHandler;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -52,6 +54,7 @@ describe('AssembliesComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
+    sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
 
     aiDesignationsFacade = MockService(AiDesignationsFacade);
 
@@ -71,7 +74,7 @@ describe('AssembliesComponent', () => {
       ],
     };
 
-     const translocoServiceStub: TranslocoService = <any>{
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -86,18 +89,18 @@ describe('AssembliesComponent', () => {
       langChanges$: of(),
     };
 
-
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
     assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
+    assembliesListDeletionHandler = MockService(AssembliesListDeletionHandler, {
+      deletionRejected: signal(false)
+    });
+
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [
-        AssembliesComponent,
-        MockComponent(DesignationsAutoCreateComponent)
-      ],
+      imports: [AssembliesComponent, MockComponent(DesignationsAutoCreateComponent)],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
@@ -106,20 +109,7 @@ describe('AssembliesComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
+        { provide: AssembliesListDeletionHandler, useValue: assembliesListDeletionHandler },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -153,14 +143,12 @@ describe('AssembliesComponent', () => {
   describe('ngOnInit', () => {
     it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag === 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
 
-       component.ngOnInit();
+      component.ngOnInit();
 
       expect(component.customAddActions).toEqual([
         {
@@ -172,24 +160,20 @@ describe('AssembliesComponent', () => {
 
     it('should not pass customAddActions to the content tree list if designations Auto Create is Enabled but not a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag === 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
       component.assemblyCategory = AssemblyCategory.Assembly;
 
-       component.ngOnInit();
+      component.ngOnInit();
 
       expect(component.customAddActions).toEqual([]);
     });
 
     it('should not pass customAddActions to the content tree list if designations Auto Create is not Enabled ', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag !== 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag !== 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
 
       expect(component.customAddActions).toEqual([]);
@@ -307,7 +291,12 @@ describe('AssembliesComponent', () => {
       initComponent();
       component.onDropElementToList(e);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, undefined, undefined, e.destinationList.id);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(
+        e.event.itemData.id,
+        undefined,
+        undefined,
+        e.destinationList.id
+      );
     });
 
     it('should not call moveAssembly from assemblies facade', () => {
@@ -359,20 +348,14 @@ describe('AssembliesComponent', () => {
       initComponent();
       component.showDesignationsAutoCreate = true;
 
-      // Store original method to restore later
-      const originalMethod = component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle;
-      
       // Replace with a test double
       component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = jest.fn();
-      
+
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
       expect(component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle).toHaveBeenCalled();
-      
-      // Restore original method to avoid affecting other tests
-      component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = originalMethod;
     });
   });
 });

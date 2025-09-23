@@ -8,12 +8,15 @@ import { ProtectivedeviceFacade } from '../../../../../../protectivedevice/data-
 import { DeviceComponent } from '../../../../../../common/components/device/src/lib/device/device.component';
 import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { loader } from '../../transloco.scope';
+import { loader, providerUiConfig } from '../../transloco.scope';
 import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-base';
+import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
+import { provideUiConfig } from '../../../../../../common/data-access/src/lib/common.functions';
+import { UiconfigDirective } from '../../../../../../common/directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
     selector: 'mep-protectivedevice-addonafdd',
-    imports: [CommonModule, MatToolbarModule, TranslocoDirective, DeviceComponent],
+    imports: [CommonModule, MatToolbarModule, TranslocoDirective, DeviceComponent, UiconfigDirective],
     templateUrl: './protectivedevice-addonafdd.component.html',
     styleUrl: './protectivedevice-addonafdd.component.scss',
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -22,6 +25,7 @@ import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-
             scope: 'common',
             loader: loader,
         }),
+        provideUiConfig(...providerUiConfig),
     ]
 })
 export class ProtectivedeviceAddonafddComponent extends ProtectivedeviceSingleBaseComponent {
@@ -50,8 +54,10 @@ export class ProtectivedeviceAddonafddComponent extends ProtectivedeviceSingleBa
     translocoService: TranslocoService,
     protectivedeviceFacade: ProtectivedeviceFacade,
     navigationService: ProtectivedeviceSelectorNavigationService,
+    uiConfigReaderService: UiConfigReaderService
   ) {
     super(route, translocoService, protectivedeviceFacade, navigationService);
+  
   }
 
   ocpdHasAfdd(): boolean {

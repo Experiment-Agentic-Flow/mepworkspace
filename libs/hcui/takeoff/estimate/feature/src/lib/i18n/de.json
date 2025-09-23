@@ -17,6 +17,10 @@
   "linkButtonTooltip": "Artikel mit Anmerkung verknüpfen",
   "automaticBendUnlinkButtonToolTip": "Um die Verknüpfung dieses Artikels aufzuheben, wählen Sie das entsprechende Längenelement",
   "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
+  "deleteMultipleItemsConfirmationTitle": "Delete Takeoffs",
+  "deleteMultipleItemsConfirmationMessage": "This action cannot be undone. Are you sure you want to continue?",
+  "deleteMultipleItemsConfirmationButton": "Delete Takeoffs",
+  "deleteMultipleItemsCancelButton": "Cancel",
   "takeoff": "Aufmaß",
   "search": "Suche",
   "auditTrail": "Audit Trail",
@@ -56,7 +60,7 @@
     "drawing": "Zeichnung",
     "noDrawing": "Keine Zeichnung",
     "origin": "Ursprung",
-    "blank" : "(Blank)",
+    "blank": "(Blank)",
     "quotedItem": "Quoted?"
   },
   "deleteItem": {
@@ -89,7 +93,7 @@
     "failedReplace": "Artikel konnte(n) nicht ersetzt werden",
     "replaceCheckboxText": "{{numberOfLineItems}} andere identische Artikel im Prüfprotokoll ersetzen",
     "replaceCustomItemsText": "{{numberOfLineItems}} identische Artikel im Prüfprotokoll werden ersetzt.",
-    "replaceFavoritesLuckinsError":"Artikel konnte nicht durch den ausgewählten Favoriten ersetzt werden"
+    "replaceFavoritesLuckinsError": "Artikel konnte nicht durch den ausgewählten Favoriten ersetzt werden"
   },
   "footer": {
     "nextSummary": "Weiter: Zusammenfassung"
@@ -98,9 +102,16 @@
     "successUnlink": "Verknüpfung zwischen Artikel und Anmerkung wurde erfolgreich aufgehoben",
     "failedUnlink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
   },
+  "update": {
+    "successUpdate": "Takeoff successfully updated",
+    "failedUpdate": "Kommentare und Offerten-Artikel konnten nicht an die Mengenermittlung übergeben werden"
+  },
   "linkAnnotation": {
     "successLink": "Artikel erfolgreich mit Anmerkung verknüpft",
     "failedLink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
+  },
+  "editTypical": {
+    "failedEditTypical": "[Failed to save typical]"
   },
   "takeoffItemBasicDetail": {
     "description": "Artikel Bezeichnung",

@@ -77,9 +77,9 @@ describe('EstimateExportService', () => {
         expect(FinalPricingWorksheet.prototype.export).toHaveBeenCalled();
         expect(DrawingsWorksheet.prototype.export).toHaveBeenCalled();
         expect(BomWorksheet.prototype.export).toHaveBeenCalled();
-        expect(closeoutApi.loadSubcontractors).toHaveBeenCalled();
-        expect(closeoutApi.loadEquipment).toHaveBeenCalled();
-        expect(closeoutApi.loadGeneralExpense).toHaveBeenCalled();
+        expect(closeoutApi.loadSubcontractors).toHaveBeenCalledWith(estimate.id);
+        expect(closeoutApi.loadEquipment).toHaveBeenCalledWith(estimate.id);
+        expect(closeoutApi.loadGeneralExpense).toHaveBeenCalledWith(estimate.id);
       });
     });
   });

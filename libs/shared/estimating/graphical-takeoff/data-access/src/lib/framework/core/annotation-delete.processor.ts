@@ -26,6 +26,7 @@ import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 @Injectable({
   providedIn: 'root',
@@ -39,7 +40,8 @@ export class AnnotationDeleteProcessor {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private utilities: Utilities
+    private utilities: Utilities,
+    private selectionRectangleService: SelectionRectangleService
   ) {}
 
   deleteActiveObjects(removeGroup = false) {
@@ -108,7 +110,8 @@ export class AnnotationDeleteProcessor {
       }
 
       if (group[0].groupType === MiscFabricGroupType.selectionRectangle) {
-         return false; 
+        this.selectionRectangleService.cancelSelectionRectangle();
+        return false;
       }
 
       const tryDelete = (object) => {
@@ -269,8 +272,7 @@ export class AnnotationDeleteProcessor {
     ObjectUtils.destroy(selectedGroup);
 
     this.annotationsApi.persistGroups({
-      groupsToCreate: [],
-      groupsToUpdate: [],
+      groupsToSave: [],
       groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
       takeoffIdsToDelete: [],
       actionType: ActionType.deleteLinkedView,

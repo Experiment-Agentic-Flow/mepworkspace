@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
-import { de } from 'date-fns/locale';
 
-fdescribe('AssembliesGridColumnDefinition', () => {
+describe('AssembliesGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],

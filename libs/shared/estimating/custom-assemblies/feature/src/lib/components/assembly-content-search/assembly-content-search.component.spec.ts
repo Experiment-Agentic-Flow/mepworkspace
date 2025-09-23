@@ -222,6 +222,7 @@ describe('AssemblyContentSearchComponent', () => {
     expect(fixture.componentInstance.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
       'last-used-provider-assembly-assemblies-test-user-id'
     );
+    expect(fixture.componentInstance.assembliesContentSearchOptions.searchResults.pageSize).toEqual(50);
   });
 
   it('should add the assembly library assemblies content search configuration for each configuration when assembly category is not designations', () => {

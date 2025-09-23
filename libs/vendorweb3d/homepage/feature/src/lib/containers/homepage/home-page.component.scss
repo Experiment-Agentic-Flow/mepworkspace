@@ -17,10 +17,10 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  height: 100%;
   width: 100%;
   z-index: 1001;
-  position: relative;
+  position: fixed;
 
   .mep-spinner {
     div {

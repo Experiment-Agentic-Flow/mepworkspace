@@ -1,0 +1,56 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.grid-container ::ng-deep {
+ .dx-command-select {
+    padding-right: 0 !important;
+  }
+
+  .status-data-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+  }
+
+  .pending {
+    color: $col_trimble_brand_blue_dark;
+  }
+
+  .processing {
+    color: $col_yellow_dark;
+  }
+
+  .completed {
+    color: $col_trimble_brand_neutral_green;
+  }
+
+  .failed {
+    color: $col_red_dark;
+  }
+
+  .cancelled {
+    color: $col_neutral_gray_4;
+  }
+}
+
+.files-count {
+  font-size: $font-size-12;
+  line-height: 18px;
+  font-weight: $font-weight-bold;
+  margin-bottom: 12px;
+}
+
+.download-img,
+.cancel-img {
+  cursor: pointer;
+}
+
+.hidden {
+  display: none;
+}
+
+.name-tooltip {
+  max-width: 200px;
+  word-break: normal;
+}

@@ -9,12 +9,12 @@ describe('AiDesignations Selectors', () => {
       assemblies: { ...initialState },
     };
   });
-  
-  describe('getAISchedules()', () => {
+
+  describe('getAiSchedules()', () => {
     it('should return the initial AI schedules array', () => {
       const expected = [];
 
-      const result = aiDesignationsQuery.getAISchedules(storeState);
+      const result = aiDesignationsQuery.getAiSchedules(storeState);
 
       expect(result).toEqual(expected);
     });
@@ -22,8 +22,8 @@ describe('AiDesignations Selectors', () => {
     it('should return the AI schedules array', () => {
       const expected = [{ id: '1', scheduleName: 'Schedule 1' }, { id: '2', scheduleName: 'Schedule 2' }];
       storeState[ASSEMBLIES_FEATURE_KEY].aiSchedules = <any>expected;
-      
-      const result = aiDesignationsQuery.getAISchedules(storeState);
+
+      const result = aiDesignationsQuery.getAiSchedules(storeState);
 
       expect(result).toEqual(expected);
     });
@@ -38,7 +38,7 @@ describe('AiDesignations Selectors', () => {
 
     it('should return the show AI schedules preview panel value', () => {
       storeState[ASSEMBLIES_FEATURE_KEY].showAISchedulesPreviewPanel = true;
-      
+
       const result = aiDesignationsQuery.getShowAISchedulesPreviewPanel(storeState);
 
       expect(result).toBeTruthy();

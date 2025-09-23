@@ -51,7 +51,7 @@ namespace MEP.automation.drawingUpload.Helper
     public void ClickStatusDropdownSelectStatus(int index, string drawingStatus)
     {
       _waitHelper.PowerNap();
-      _drawingsPage.ClickNonActivatedStatusComboBox();
+      _drawingsPage.ClickNonActivatedStatusComboBox(0);
       _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);

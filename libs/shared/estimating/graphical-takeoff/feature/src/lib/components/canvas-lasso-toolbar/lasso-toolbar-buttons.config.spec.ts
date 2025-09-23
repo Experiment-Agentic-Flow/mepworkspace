@@ -1,54 +1,27 @@
-import { ApplicationRef, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SelectionRectangleService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LeftCanvasPanelType, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 
 describe('LassoToolbarButtonsConfig', () => {
-  let annotationsApi: AnnotationsApi;
-  let drawingsApi: DrawingsApi;
-  let drawingCompareApi: DrawingCompareApi;
-  let drawingViewsApi: DrawingViewsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
-  let customAssembliesApi: CustomAssembliesApi
+  let customAssembliesApi: CustomAssembliesApi;
 
   beforeEach(() => {
-    annotationsApi = MockService(AnnotationsApi, {
-      get annotationGroups$() {
-        return of([]);
-      },
-    });
-
     customAssembliesApi = MockService(CustomAssembliesApi, {
       onShowHideAISChedulesPreviewPanelClicked() {},
       aiDesignationsSelectedDrawing$: EMPTY,
     });
-
-    drawingsApi = MockService(DrawingsApi, {
-      rotateSelectedDrawing() {},
-    });
-    spyOnAllFunctions(drawingsApi);
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      isAlignmentInProgress: signal(false),
-    });
-
-    drawingViewsApi = MockService(DrawingViewsApi, {});
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasMode: signal(MODES.select),
@@ -143,7 +116,9 @@ describe('LassoToolbarButtonsConfig', () => {
   describe('zoomIn', () => {
     it('should zoom canvas with positive step', () => {
       const { zoomIn } = config();
+      
       zoomIn.onClick();
+
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
     });
 
@@ -163,7 +138,9 @@ describe('LassoToolbarButtonsConfig', () => {
   describe('zoomOut', () => {
     it('should zoom canvas with negative step', () => {
       const { zoomOut } = config();
+      
       zoomOut.onClick();
+
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
     });
 
@@ -227,11 +204,64 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(await firstValueFrom(lasso.isDisabled$)).toBe(false);
     });
 
-    it('should have correct tooltip and icon', async () => {
+     it('should have the correct icon', async () => {
       const { lasso } = config();
-      expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lasso');
+      
       const icon = await firstValueFrom(lasso.icon$);
+
       expect(icon.svgSrc).toBe('/assets/estimation/images/box-select.svg');
+    });
+
+    describe('tooltipText$', () => {
+      it('should set the tooltip to lasso is active if a drawing is selected and a selection rectangle has been drawn', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of({groupId: '123456'} as any);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+      });
+
+      it('should set the tooltip to lasso is active if a the selection tool is in use', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+      });
+
+      it('should set the tooltip to lasso is not active if a drawing is selected and the selection tool is not in use', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+      });
+
+       it('should set the tooltip to lasso is not active if the drawing tool is not active and a drawing is not selected', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+      });
+
+       it('should set the tooltip to lasso is not active if a selection rectangle has been drawn but no drawing is active', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of({groupId: '123456'} as any);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+      });
     });
   });
 
@@ -255,7 +285,7 @@ describe('LassoToolbarButtonsConfig', () => {
 
     it('should have correct tooltip and icon', async () => {
       const { showHidePreviewPanel } = config();
-      expect(await firstValueFrom(showHidePreviewPanel.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel');
+      expect(await firstValueFrom(showHidePreviewPanel.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.aiSchedules.previewPanelTooltip');
       const icon = await firstValueFrom(showHidePreviewPanel.icon$);
       expect(icon.svgSrc).toBe('/assets/estimation/images/list-bulleted.svg');
     });

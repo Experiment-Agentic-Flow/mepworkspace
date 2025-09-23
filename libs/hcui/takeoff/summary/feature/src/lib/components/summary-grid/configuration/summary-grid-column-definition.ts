@@ -11,7 +11,9 @@ import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-dr
 import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
+import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -78,6 +80,15 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       sortOrder: 'asc',
       allowGrouping: true,
       allowFiltering: true,
+      customGroupCellTemplate: {
+        templateName: 'summaryItemTypeGroupingTemplate',
+        component: SummaryItemTypeGroupingTemplateComponent,
+      },
+      calculateCellValue: (rowData) => {
+        return rowData.itemType == AssemblyCategory.Designation
+          ? this.translocoService.translate(`${featureScopeName}.grid.designation`)
+          : rowData.itemType;
+      },
     });
   }
 

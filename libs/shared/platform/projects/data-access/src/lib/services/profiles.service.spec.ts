@@ -1,9 +1,8 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ProfilesService } from './profiles.service';
-import { AddressRequest, AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { TestBed } from '@angular/core/testing';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { PROFILES_BASE_URI } from '@hcworkspace/shared/platform/projects/tokens';
-import { SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProfilesService } from './profiles.service';
 
 describe('ProfilesService', () => {
   beforeEach(() => {

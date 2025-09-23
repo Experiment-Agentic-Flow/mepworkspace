@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
+import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { DxPopupModule } from 'devextreme-angular';
 import { SymbolPointCreateComponent } from './components/symbol-point-create/symbol-point-create.component';
 import { SymbolPointSelectorComponent } from './components/symbol-point-selector/symbol-point-selector.component';
@@ -24,7 +24,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxPopupModule,
     FormsModule,
     ReactiveFormsModule,
-    SharedCanvasFrameworkFeatureModule,
+    PointStyleViewerComponent,
     TranslocoModule,
     TranslocoLocaleModule,
     NgSelectModule,

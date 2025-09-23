@@ -18,5 +18,17 @@
                 </div>
             </div>
         </div>
+        <div class="common-footer" style="position: static;">
+            <div class="common-footer-button-container">
+                <button id="applyProtectiveDeviceChanges" class="common-footer-button" style="width: 100%;" (click)="saveProtectionDevice(projectId, ownerId, locationId)"
+                    [disabled]="!isApplyEnabledSignal()">
+                    <span *ngIf="isApplyingSignal()">
+                        <modus-spinner color="white" size=".5rem"></modus-spinner>
+                        &nbsp;{{t('pd.window.applyingState')}}...
+                    </span>
+                    <span *ngIf="!isApplyingSignal()">{{t('pd.window.applyBtn')}}</span>
+                </button>
+            </div>
+        </div>
     </ng-container>
 </div>

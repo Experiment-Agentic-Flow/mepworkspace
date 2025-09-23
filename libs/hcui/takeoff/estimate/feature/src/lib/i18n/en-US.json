@@ -31,6 +31,10 @@
   "disabledDeleteButtonTooltip": "To delete an item, select one row",
   "deleteMultipleButtonTooltip": "Delete Item(s)",
   "disabledMultipleDeleteButtonTooltip": "To delete item(s), select one or more rows",
+  "deleteMultipleItemsConfirmationTitle": "Delete Takeoffs",
+  "deleteMultipleItemsConfirmationMessage": "This action cannot be undone. Are you sure you want to continue?",
+  "deleteMultipleItemsConfirmationButton": "Delete Takeoffs",
+  "deleteMultipleItemsCancelButton": "Cancel",
   "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
   "search": "Search",
@@ -73,7 +77,7 @@
     "drawing": "Drawing",
     "noDrawing": "No drawing",
     "origin": "Origin",
-    "blank" : "(Blank)",
+    "blank": "(Blank)",
     "quotedItem": "Quoted?"
   },
   "deleteItem": {
@@ -116,9 +120,16 @@
     "successUnlink": "Successfully unlinked item from annotation",
     "failedUnlink": "Failed to unlink item from annotation"
   },
+  "update": {
+    "successUpdate": "Takeoff successfully updated",
+    "failedUpdate": "Failed to commit annotations and estimate item to takeoff"
+  },
   "linkAnnotation": {
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
+  },
+  "editTypical": {
+    "failedEditTypical": "Failed to save typical"
   },
   "takeoffItemBasicDetail": {
     "description": "Item Description",
@@ -135,9 +146,9 @@
     "title": "Duplicate",
     "duplicateItems": "Duplicate",
     "cancel": "Cancel",
-    "successDuplicate":"Successfully duplicated items",
+    "successDuplicate": "Successfully duplicated items",
     "drawing": "Drawing",
-    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "explanationText": "Specify the new values or make no changes to retain the original values.",
     "duplicationFailure": "Failed to duplicate items"
   },
   "changeWorkBreakdowns": {
