@@ -667,7 +667,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       if (groupToSave.estimateLineItemId) {
         updateLineItemsAnnotationGroupsBatch.push({
           annotationGroup: groupToSave,
-          annotationIdsToDelete: allData.takeoffIdsToDelete,
+          annotationIdsToDelete: allData.annotationIdsToDelete,
           actionType: allData.actionType,
           qty: this.annotationQuantityProcessor.getGroupQuantities(groupToSave),
         });

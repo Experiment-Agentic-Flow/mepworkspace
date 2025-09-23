@@ -187,7 +187,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       if (groupToSave.estimateLineItemId) {
         updateLineItemsAnnotationGroupsBatch.push({
           annotationGroup: groupToSave,
-          annotationIdsToDelete: allData.takeoffIdsToDelete,
+          annotationIdsToDelete: allData.annotationIdsToDelete,
           actionType: allData.actionType,
           qty: this.annotationQuantityProcessor.getGroupQuantities(groupToSave),
         });
