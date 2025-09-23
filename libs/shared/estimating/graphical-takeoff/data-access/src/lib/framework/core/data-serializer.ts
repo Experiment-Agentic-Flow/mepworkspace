@@ -139,7 +139,7 @@ export default class DataSerializer {
         groupsToSave,
         groupIdsToDelete,
         takeoffIdsToDelete: options.takeoffIdsToDelete,
-        annotationIdsToDelete : options.annotationIdsToDelete,
+        annotationIdentifierToDeleteList: options.annotationIdentifierToDeleteList,
         actionType: options.actionType,
       });
     }
@@ -370,6 +370,6 @@ interface CanvasDataSaveOptions {
   runEnded?: boolean;
   actionType: ActionType;
   takeoffIdsToDelete?: string[];
-  annotationIdsToDelete?: string[];
+  annotationIdentifierToDeleteList?: { measurementId: string; annotationId: string }[];
   action?: FabricAction;
 }

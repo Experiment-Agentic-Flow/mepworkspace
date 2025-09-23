@@ -143,9 +143,11 @@ export class AnnotationDeleteProcessor {
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     let takeoffIdsToDelete = [];
-    let annotationIdsToDelete = [];
+    let annotationIdentifierToDeleteList: { measurementId: string; annotationId: string }[] = [];
     objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
-    objects.forEach((object) => annotationIdsToDelete.push(object.id));
+    objects.forEach((object) =>
+      annotationIdentifierToDeleteList.push({ measurementId: object.multiPageId ?? object.groupId, annotationId: object.id })
+    );
 
     if (updatedGroup.length > 0) {
       this.dataSerializer.saveObjects(updatedGroup, {
@@ -155,7 +157,7 @@ export class AnnotationDeleteProcessor {
         context: null,
         recalcOrdinal: true,
         takeoffIdsToDelete,
-        annotationIdsToDelete,
+        annotationIdentifierToDeleteList: annotationIdentifierToDeleteList,
         actionType: ActionType.deleteAnnotations,
       });
     } else {

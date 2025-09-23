@@ -30,7 +30,6 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
   '[GraphicalTakeoff] Update Line Items By Changing Annotation Groups',
   props<{
     updateLineItemsBatch: {
-      annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
     }[];
   }>()

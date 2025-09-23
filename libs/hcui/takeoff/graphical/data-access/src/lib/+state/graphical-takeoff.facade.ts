@@ -30,7 +30,6 @@ export class GraphicalTakeoffFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
     }[]
   ) {

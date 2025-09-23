@@ -8,7 +8,7 @@ export interface AnnotationGroupPersistenceData {
   groupsToSave: AnnotationGroup[];
   groupIdsToDelete: string[];
   takeoffIdsToDelete: string[];
-  annotationIdsToDelete?: string[];
+  annotationIdentifierToDeleteList?: { measurementId: string; annotationId: string }[];
   actionType: ActionType;
 }
 
