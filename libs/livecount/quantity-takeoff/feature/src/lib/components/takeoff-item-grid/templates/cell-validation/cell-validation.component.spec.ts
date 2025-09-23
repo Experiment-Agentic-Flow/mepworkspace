@@ -123,6 +123,10 @@ describe('CellValidationComponent', () => {
         cellTemplate: 'cellValidationTemplate',
       },
     ];
+    // Initialize the extension methods
+    component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      shouldDisplayAnnotationLinkIcon: () => false,
+    };
 
     fixture.detectChanges();
     tick(100);
@@ -253,7 +257,10 @@ describe('CellValidationComponent', () => {
         cellTemplate: 'cellValidationTemplate',
       },
     ];
-
+    // Initialize the extension methods
+    component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      shouldDisplayAnnotationLinkIcon: () => false,
+    };
     fixture.detectChanges();
     tick(100);
     fixture.detectChanges();
@@ -280,6 +287,11 @@ describe('CellValidationComponent', () => {
         cellTemplate: 'cellValidationTemplate',
       },
     ];
+
+    // Initialize the extension methods
+    component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      shouldDisplayAnnotationLinkIcon: () => false,
+    };
 
     fixture.detectChanges();
     tick(100);
