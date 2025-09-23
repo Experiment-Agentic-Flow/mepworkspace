@@ -87,7 +87,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private configureGridOptions() {
-    this.gridOptions.sorting.mode = 'single';
+    this.gridOptions.sorting = { mode: 'single' };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';

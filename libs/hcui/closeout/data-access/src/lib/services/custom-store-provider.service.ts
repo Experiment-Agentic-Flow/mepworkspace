@@ -68,7 +68,7 @@ export class CustomStoreProviderService {
           map((quotes) => {
             if (!quotes) {
               this.cachedItems = [];
-              return { data: [], totalCount: 0 };
+              return [];
             }
             this.cachedItems = quotes;
             quotes.sort((a, b) => (a.createdDate && b.createdDate) ? (new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()) : 0);
@@ -97,11 +97,7 @@ export class CustomStoreProviderService {
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
     return new Promise<any>((resolve, reject) => {
       const observer: Observer<any> = {
-        next: (item: T) => {
-          console.log('resolving success');
-          console.log(item);
-          resolve(item);
-        },
+        next: (item: T) => resolve(item),
         error: (e) => reject(e),
         complete: () => {},
       };
