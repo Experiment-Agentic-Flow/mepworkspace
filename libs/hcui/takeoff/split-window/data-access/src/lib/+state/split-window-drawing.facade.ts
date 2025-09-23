@@ -12,6 +12,7 @@ import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.ac
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -47,7 +48,8 @@ export class SplitWindowDrawingFacade {
   }>;
 
   broadcastEndRunThroughCanvasManager$ = this.actions$.pipe(
-    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager));
+    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager)
+  );
 
   constructor(
     private store: Store<WindowDrawingPartialState>,
@@ -102,12 +104,13 @@ export class SplitWindowDrawingFacade {
 
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     estimateId: string;
     count: number;
     length: number;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   }) {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }
@@ -122,14 +125,18 @@ export class SplitWindowDrawingFacade {
     batchToSend: {
       itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-      actionType: ActionType;
-    }[]
+    }[],
+    actionType: ActionType
   ) {
-    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
+    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend, actionType }));
+  }
+
+  updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType) {
+    this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation, actionType }));
   }
 
   commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
-    this.store.dispatch(SplitWindowActions.commitTakeoff({annotationGroups}));
+    this.store.dispatch(SplitWindowActions.commitTakeoff({ annotationGroups }));
   }
 
   cancelTakeoff() {

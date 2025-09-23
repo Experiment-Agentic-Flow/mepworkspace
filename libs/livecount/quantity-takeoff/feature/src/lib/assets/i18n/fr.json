@@ -75,6 +75,7 @@
   "restoreQuantities": "Restaurer les quantités basées sur le modèle",
   "recalculateQuantities": "Annuler la modification manuelle",
   "manualOverwrittenValue": "La valeur a été écrasée manuellement",
+  "linkToAnnotation": "Lien vers l'annotation",
   "views": {
     "defaultView": "Par défaut",
     "viewUpdatedSuccessfully": "Les modifications ont été enregistrées sur \" {{ViewName}} \" View."

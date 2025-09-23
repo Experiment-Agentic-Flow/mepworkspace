@@ -11,7 +11,7 @@
         [searchable]="false"
         (change)="onMeasureTypeChange()"
       >
-        <ng-option *ngFor="let measure of measureTypes" [value]="measure.value" [attr.data-test-option]="measure.value">
+        <ng-option *ngFor="let measure of measureTypes" [value]="measure.value">
           {{ t(measure.value + 'Based') }}
         </ng-option>
       </ng-select>

@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
+import { catchError, filter, map, merge, of, switchMap, take, tap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -21,6 +21,8 @@ import { AiDesignationsService } from '../../services/ai-designations.service';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {ContentListManagementEvents, ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
+import { Store } from '@ngrx/store';
+import { AssembliesPartialState } from '../assemblies.reducer';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export const ngrxSignalr = {
@@ -43,6 +45,7 @@ export class AiDesignationsOrchestratorEffects {
     private toastService: MepToastService,
     private aiDesignationsService: AiDesignationsService,
     private translocoService: TranslocoService,
+    protected store: Store<AssembliesPartialState>,
     private estimatesApi: EstimatesApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
@@ -72,6 +75,41 @@ export class AiDesignationsOrchestratorEffects {
       })
     )
   );
+
+  //Do not copy this pattern.
+  //This is a stop gap solution and will be moved to the service to use mass transit in a future ticket
+  createAiDesignations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.createAiDesignations),
+      //dispatch an action to create the content list first
+      //'tap' is used because we don't want to change the observable stream.
+      tap((action) => {
+        this.store.dispatch(ContentListManagementCommands.addList({categories: [action.listCategories], list: action.contentList}));
+      }),
+      switchMap((action) =>
+        this.actions$.pipe(
+          ofType(ContentListManagementEvents.listAddedSuccess),
+          take(1),
+          map(successAction => ({
+            createRequest: action,
+            contentListSuccess: successAction
+          }))
+          // ESSENTIAL: ensures this part of the stream completes after one emission.
+          // Without this, the effect could be re-triggered by old success actions.
+        )
+      ),
+      switchMap((nextAction) => {
+        return this.aiDesignationsService.createAiDesignations({
+          estimateId: nextAction.createRequest.estimateId,
+          designations: nextAction.createRequest.designations,
+          listId: nextAction.contentListSuccess.list.id
+        }).pipe(
+          map(() => {
+            return AiDesignationsActions.createAiDesignationsSuccess({drawingId: nextAction.createRequest.drawingId});
+          }),
+        )
+      })
+  ));
 
   listenToAiDesignationsEvents$ = createEffect(() =>
     this.actionsHub$.pipe(

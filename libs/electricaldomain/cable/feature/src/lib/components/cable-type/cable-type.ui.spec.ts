@@ -47,7 +47,7 @@ describe('CableTypeUi', () => {
   let cableFacade: Partial<CableFacade> = {
     cableTypeId$: of(123),
     fetchedCableTypeOptions$: of(cableTypeOpts),
-    typeIdChanged: jasmine.createSpy('typeIdChanged'),
+    typeIdChanged: jest.fn(),
     inputEnabledSignal: signal(true)
   }
 
