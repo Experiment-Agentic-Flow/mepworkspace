@@ -180,6 +180,7 @@ export class AiDesignationsOrchestratorEffects {
   //This will be removed when we implement they key and description columns in the UI
   private getSchedule(schedules): AISchedule{
     const schedule = schedules[0];
+    schedule.designations = schedule.designations ?? [];
 
     schedule.designations = schedule.designations.map(d => {
       return {
