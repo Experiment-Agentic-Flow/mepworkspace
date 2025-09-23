@@ -1,6 +1,5 @@
-import { Component, Output, EventEmitter, Input, SimpleChange, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Output, EventEmitter, Input, SimpleChanges} from '@angular/core';
 import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
-import { DxDropDownBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-product-popup-actions',
