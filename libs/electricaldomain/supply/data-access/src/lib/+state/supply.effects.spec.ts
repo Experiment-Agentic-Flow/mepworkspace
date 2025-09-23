@@ -221,8 +221,8 @@ describe('SupplyEffects', () => {
       expect(effects.getSupplyOptions$).toBeObservable(expected);
 
     });
-  });  
-  
+  });
+
   it('should fail and return an action with the error', () => {
     const action = SupplyActions.initializeSupply({projectId: '', supplyId: '' });
     const error = new Error('some error') as any;
