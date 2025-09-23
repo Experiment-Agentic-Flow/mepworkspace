@@ -139,6 +139,7 @@ export default class DataSerializer {
         groupsToSave,
         groupIdsToDelete,
         takeoffIdsToDelete: options.takeoffIdsToDelete,
+        annotationIdsToDelete : options.annotationIdsToDelete,
         actionType: options.actionType,
       });
     }
@@ -368,10 +369,7 @@ interface CanvasDataSaveOptions {
   recalcOrdinal?: boolean;
   runEnded?: boolean;
   actionType: ActionType;
-  /**
-   * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
-   * represents a fitting (an estimate line item that itself requires deletion).
-   */
   takeoffIdsToDelete?: string[];
+  annotationIdsToDelete?: string[];
   action?: FabricAction;
 }

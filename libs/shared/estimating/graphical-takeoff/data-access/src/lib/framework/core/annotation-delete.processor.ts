@@ -143,9 +143,9 @@ export class AnnotationDeleteProcessor {
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     let takeoffIdsToDelete = [];
-    // Now that the takeoffId has the same value as estimateLineItemId,
-    // we will use the id of the respective annotation to delete the line item associated with the annotation.
-    objects.forEach((object) => takeoffIdsToDelete.push(object.id));
+    let annotationIdsToDelete = [];
+    objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
+    objects.forEach((object) => annotationIdsToDelete.push(object.id));
 
     if (updatedGroup.length > 0) {
       this.dataSerializer.saveObjects(updatedGroup, {
@@ -155,6 +155,7 @@ export class AnnotationDeleteProcessor {
         context: null,
         recalcOrdinal: true,
         takeoffIdsToDelete,
+        annotationIdsToDelete,
         actionType: ActionType.deleteAnnotations,
       });
     } else {
