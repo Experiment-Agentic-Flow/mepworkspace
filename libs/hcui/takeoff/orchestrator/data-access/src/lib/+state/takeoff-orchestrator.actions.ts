@@ -108,13 +108,14 @@ export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
   props<{
     linkItem: {
-      annotationGroupId: string;
+      measurementId: string;
       count: number;
       estimateId: string;
       estimateLineItemId: string;
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     };
   }>()
 );
@@ -125,7 +126,7 @@ export const linkLineItemAnnotationSuccess = createAction(
     linkInformation: {
       success: boolean;
       estimateLineItemId: string;
-      annotationGroupId: string;
+      measurementId: string;
       itemDescription: string;
     };
   }>()

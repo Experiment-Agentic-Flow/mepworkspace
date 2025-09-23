@@ -88,6 +88,7 @@
       "hvac": "HLK",
       "search": "Suchen",
       "lastUpdatedDate": "Last Updated",
+      "lastOpenedDate": "[Last Opened By Me]",
       "projectName": "[Project]"
     },
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",

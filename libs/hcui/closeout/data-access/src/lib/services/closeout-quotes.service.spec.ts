@@ -79,6 +79,16 @@ describe('CloseoutQuotesService', () => {
     });
   });
 
+   describe('updateOverheadCost()', () => {
+    it('should update the quote overhead', () => {
+      closeoutQuotesService.updateQuoteOverhead('quoteId', 100).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual({ Id: 'quoteId', Overhead: 100 });
+    });
+  });
+
   describe('updateQuoteCostAdjustment()', () => {
     it('should update the quote cost adjustment by percent', () => {
       closeoutQuotesService.updateQuoteCostAdjustment('quoteId', 15).subscribe();

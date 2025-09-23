@@ -17,7 +17,7 @@ namespace hcui_e2e.Helpers.Typicals
     private WaitHelper _waitHelper;
     private Toast _toastPage;
     private AuditTrailHelper _auditTrailHelper;
-    private int index = 1;
+    private int index = 0;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
     public TypicalsHelper(TypicalsPage typicalsPage, AuditTrailPage auditTrailPage, Spinners spinners, WaitHelper waitHelper, Toast toastPage,AuditTrailHelper auditTrailHelper)
