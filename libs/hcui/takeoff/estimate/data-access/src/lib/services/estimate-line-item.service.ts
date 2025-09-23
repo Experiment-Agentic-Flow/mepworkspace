@@ -57,33 +57,6 @@ export class EstimateLineItemService {
     );
   }
 
-  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
-    const assemblyLength = estimateLineItem.assemblyLength;
-    const assemblyCount = estimateLineItem.assemblyCount;
-    const request = <CalculateAssemblyPriceLaborRequest>{
-      assemblyCount: assemblyCount,
-      assemblyLength: assemblyLength,
-      assemblyContents: estimateLineItem.children.map((child) => ({
-        discountMultiplier: child.discountMultiplier == null ? 1 : child.discountMultiplier,
-        quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-        unitPrice: child.unitPrice ?? 0,
-        netPrice: child.netPrice ?? 0,
-        labor: child.labor,
-        measureType: child.measureType,
-        priceQuantity: child.priceQuantity,
-        laborQuantity: child.laborQuantity,
-        assemblyProperties: {
-          itemFrequency: child.assemblyProperties.itemFrequency,
-          itemQuantity: child.assemblyProperties.itemQuantity,
-          calculationBase: child.assemblyProperties.calculationBase,
-        },
-      })),
-    };
-
-    const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
-    return this.httpClient.post<AssemblyPriceLabor>(url, request);
-  }
-
   updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
     const formData = new FormData();
 
@@ -174,13 +147,6 @@ export class EstimateLineItemService {
     this.auditTrailDataSource = datasource;
 
     return datasource;
-  }
-
-  updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
-    return this.httpClient.post(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/change-scale/${drawingId}`,
-      scaleMultiplierRatio
-    );
   }
 
   getItemsByAnnotationGroupIds(annotationGroupIds: string[], estimateId: string): Observable<EstimateLineItem[]> {

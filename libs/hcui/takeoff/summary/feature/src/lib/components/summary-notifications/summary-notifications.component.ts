@@ -79,7 +79,7 @@ export class SummaryNotificationsComponent implements OnDestroy {
   }
 
   onUpdateAll() {
-    this.summaryFacade.applyEstimateLineItemsPricingUpdate();
+    
   }
 
   private buildPricingUpdateViewMenu(filtered: boolean) {

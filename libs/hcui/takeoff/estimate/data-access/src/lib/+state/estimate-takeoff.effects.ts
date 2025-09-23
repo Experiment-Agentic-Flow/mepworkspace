@@ -135,24 +135,7 @@ export class EstimateTakeoffEffects {
       })
     )
   );
-
-  deleteEstimateLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItem),
-      concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems([action.itemId]).pipe(
-          map((item) => {
-            return EstimateTakeoffActions.deleteLineItemSuccess();
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
+  
   getAssemblyLineItemDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getAssemblyLineItemDetails),

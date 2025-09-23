@@ -9,6 +9,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -19,7 +20,8 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private estimateFacade: EstimatesFacade
+    private estimateFacade: EstimatesFacade,
+    private estimateLastOpenedService: EstimateLastOpenedService
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -126,6 +128,8 @@ export class OrchestrationEffects {
       withLatestFrom(this.estimateFacade.selectedEstimate$),
       mergeMap(([_, estimate]) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        // Update the last opened timestamp for newly created estimates
+        this.estimateLastOpenedService.updateEstimateLastOpened(estimate.id);
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),

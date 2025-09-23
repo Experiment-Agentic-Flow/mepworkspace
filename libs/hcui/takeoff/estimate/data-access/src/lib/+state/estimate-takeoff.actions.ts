@@ -54,10 +54,6 @@ export const expandedRowItemDetailsLoaded = createAction(
 
 export const expandedRowItemDetailsError = createAction('[EstimateTakeoff] Expanded Row Item Details Error');
 
-export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
-
-export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
-
 export const duplicateEstimateLineItems = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Items',
   props<{ estimateId: string; lineItems: EstimateLineItem[] }>()
@@ -158,8 +154,6 @@ const estimateTakeoffActions = union({
   createLineItemSuccess,
   createAssembly,
   createAssemblySuccess,
-  deleteLineItem,
-  deleteLineItemSuccess,
   duplicateEstimateLineItems,
   duplicateEstimateLineItemsSuccess,
   resetIsDuplicatedSuccessfully,
