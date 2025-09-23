@@ -24,6 +24,7 @@ import {ContentListManagementEvents, ContentListManagementCommands} from '@hcwor
 import { Store } from '@ngrx/store';
 import { AssembliesPartialState } from '../assemblies.reducer';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AiDesignationsFacade } from './ai-designations.facade';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -47,6 +48,7 @@ export class AiDesignationsOrchestratorEffects {
     private translocoService: TranslocoService,
     protected store: Store<AssembliesPartialState>,
     private estimatesApi: EstimatesApi,
+     private aiDesignationsFacade: AiDesignationsFacade,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -180,6 +182,10 @@ export class AiDesignationsOrchestratorEffects {
   //This will be removed when we implement they key and description columns in the UI
   private getSchedule(schedules): AISchedule{
     const schedule = schedules[0];
+    const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
+    const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
+    schedule.name = !!schedule.name ? schedule.name 
+    : `${this.aiDesignationsFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.aiDesignationsFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
     schedule.designations = schedule.designations ?? [];
 
     schedule.designations = schedule.designations.map(d => {
