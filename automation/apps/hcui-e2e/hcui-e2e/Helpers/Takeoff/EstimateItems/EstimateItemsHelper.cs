@@ -169,7 +169,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
 
     public void OpenCreateAndTakeoffEstimateItemSlider()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _customItemPage.ClickCreateButton();
     }
 

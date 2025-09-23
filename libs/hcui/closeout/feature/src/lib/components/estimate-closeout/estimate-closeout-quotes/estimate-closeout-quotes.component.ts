@@ -34,6 +34,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   isContactsSpinnerVisible$: Observable<boolean>;
   selectedContactForPanel: Contact;
   gridDisabled: boolean = false;
+  focusedCell: { rowKey: string; dataField: string };
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
@@ -90,6 +91,8 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
     this.gridOptions.summary = this.setupSummaryTotals();
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
     this.gridOptions.toolbarOptions.items = [
       getDeleteToolbarItem({
         id: 'deleteQuote',
@@ -290,7 +293,50 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
+  // immediately validate and save the row when a cell edit is completed
+  onEditorPreparing(event) {
+    if(event.row.isNewRow) {
+      this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
+    }
+    if (event.parentType === 'dataRow' && event.row.isNewRow) {
+      const originalValueChange = event.editorOptions.onValueChanged;
+
+      event.editorOptions.onValueChanged = (args: any) => {
+        // Call the original value change handler to update the grid's value
+        originalValueChange.call(this, args);
+
+        // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
+        this.mepGrid.dxGrid.instance.saveEditData().then(() => {
+          this.mepGrid.dxGrid.instance.repaint();
+        });
+      };
+    }
+  }
+
+  onContentReady(e: any): void {
+    // after content is ready, restore focus to the previously focused cell
+    if (this.focusedCell) {
+      // Re-open the editor after the content is ready if necessary
+      this.resetFocusedEditCell();
+    }
+  }
+
+  private resetFocusedEditCell() {
+    if (!this.focusedCell) return;
+
+    const focusedRow = (this.gridOptions.dataSource as DataSource).items().find(item => item.id === this.focusedCell.rowKey);
+    if (!focusedRow) return;
+    
+    const focusedRowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(focusedRow.id)
+    if(focusedRowIndex < 0 ) return;
+    
+    const field = this.focusedCell.dataField;
+    this.focusedCell = null;
+    this.mepGrid.dxGrid.instance.editCell(focusedRowIndex, field); // Refocus on cell being edited
+  }
+  
   ngOnDestroy(): void {
-    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());
+    this.focusedCell = null;
+    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());    
   }
 }
