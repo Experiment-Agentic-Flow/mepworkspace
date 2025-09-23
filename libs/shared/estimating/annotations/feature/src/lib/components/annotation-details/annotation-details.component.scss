@@ -74,6 +74,24 @@
       align-items: center;
     }
   }
+
+  #annotation-auto-branching-container {
+    display: flex;
+
+    i.endpointIcon {
+      width: $spacing-04;
+      height: $spacing-04;
+      background-image: url('/assets/estimation/images/endpoint.svg');
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+    .autoBranchLink {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: $font-weight-semi-bold;
+      color: $col_trimble_blue;
+    }
+  }
 }
 
 form {

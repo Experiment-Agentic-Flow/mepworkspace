@@ -17,4 +17,12 @@ export class PublishContentListManagementEventsEffects {
         });
       })
     ));
+
+  listAddedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.listAddedSuccess),
+      map((action) => {
+        return ContentListManagementEvents.listAddedSuccess({list: action.list});
+      })
+    ));
 }

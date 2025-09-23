@@ -5,7 +5,6 @@ import {
   defaultDiscardChangesConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
-  defaultDeleteMultipleItemsConfirmationDialog,
 } from './dialog-options';
 
 describe('MEPDialogOptions', () => {
@@ -81,19 +80,5 @@ describe('MEPDialogOptions', () => {
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');
     expect(item.dialogWidth).toEqual('350px');
-  });
-
-  it('should provide default configuration for delete multiple items confirmation dialog', () => {
-    const item = defaultDeleteMultipleItemsConfirmationDialog;
-
-    expect(item.title).toEqual('permanentlyDeleteMultipleItems');
-    expect(item.message).toEqual('warningDeleteMultipleItems');
-    expect(item.primaryButtonText).toEqual('yesDelete');
-    expect(item.secondaryButtonText).toEqual('cancelButton');
-    expect(item.isCloseDisabled).toBeFalsy();
-    expect(item.dialogHeight).toEqual('auto');
-    expect(item.dialogMinHeight).toEqual('120px');
-    expect(item.dialogWidth).toEqual('480px');
-    expect(item.wrapperClass).toEqual('delete-items-dialog');
   });
 });

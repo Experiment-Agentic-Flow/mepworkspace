@@ -36,6 +36,12 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { FeatureFlags } from '../../../../../split-window-flags';
+
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -50,6 +56,10 @@ describe('SplitWindowDrawingComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
+  let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
+  let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi;
+  let flagStatusMap: { [key in keyof typeof FeatureFlags]?: boolean };
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
@@ -139,6 +149,19 @@ describe('SplitWindowDrawingComponent', () => {
       selectDrawing: jest.fn(),
     });
 
+    annotationPersistencePreparationService = MockService(AnnotationPersistencePreparationService);
+    spyOnAllFunctions(annotationPersistencePreparationService);
+
+    estimatesApi = MockService(EstimatesApi);
+
+    flagStatusMap = {
+      [FeatureFlags.TruEst_DEV_FaultToleranceUpdate]: false,     
+    };
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      featureFlagData$: EMPTY,
+      getFlagStatus: jest.fn((flag) => signal(!!flagStatusMap[flag])),
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -156,6 +179,9 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -915,93 +941,101 @@ describe('SplitWindowDrawingComponent', () => {
       expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
     });
 
-    describe('when there is more than 1 group to create/to update that should not be committed', () => {
-      it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
+    describe('saveAnnotationGroups', () => {
+     
+      it('should call updateTakeoffWithSaga when isUpdateFaultToleranceEnabled is true', () => {
+        flagStatusMap[FeatureFlags.TruEst_DEV_FaultToleranceUpdate] = true;
+        initComponent();
+        const annotationGroupToUpdate = {
+          id: 'annotationGroupId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup;
+
         const actionType = ActionType.addToRun;
-        const linkedAnnotationGroupToCreate = {
-          id: 'annotationGroup1Id',
-          estimateId: 'estimate1Id',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup;
-
-        const unlinkedAnnotationGroupToCreate = {
-          id: 'annotationGroup1Id',
-          estimateId: 'estimate1Id',
-        } as AnnotationGroup;
-
-        const linkedAnnotationGroupToUpdate = {
-          id: 'annotationGroup1Id',
-          estimateId: 'estimate1Id',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup;
-
-        const unlinkedAnnotationGroupToUpdate = {
-          id: 'annotationGroup1Id',
-          estimateId: 'estimate1Id',
-        } as AnnotationGroup;
-
-        const annotationGroupPersistenceData = {
-          groupsToSave: [
-            linkedAnnotationGroupToCreate,
-            unlinkedAnnotationGroupToCreate,
-            linkedAnnotationGroupToUpdate,
-            unlinkedAnnotationGroupToUpdate,
-          ],
+         const allData: AnnotationGroupPersistenceData = {
+          groupsToSave: [annotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
-          actionType: actionType,
-        } as AnnotationGroupPersistenceData;
-
-        const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
-        const quantities2 = { countedCount: 3, countedLength: 4 } as Quantities;
-
+          actionType,
+        };
+        const updateTakeoffSagaRequest = {
+          annotationGroups: [annotationGroupToUpdate],
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'estimateLineItemId',
+              count: 10,
+              length: 0,
+            },
+          ],
+        } as UpdateTakeoffSagaRequest;
         jest
-          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
-          .mockReturnValueOnce(quantities1)
-          .mockReturnValueOnce(quantities2);
-        jest.spyOn(splitWindowDrawingFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
+          .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsForPersistence')
+          .mockReturnValue(updateTakeoffSagaRequest);
+        const updateTakeoffWithSagaSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoffWithSaga');
 
+        estimatesApi.selectedEstimateId = signal('estimateId');
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
           annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(allData as AnnotationGroupPersistenceData);
+
+        expect(annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence).toHaveBeenCalledWith(
+          allData,
+          'estimateId'
+        );
+        expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest, ActionType.addToRun);
+      });
+
+      it('should call updateLineItemsByChangingAnnotationGroups and persistGroups when isUpdateFaultToleranceEnabled is false', () => {
         initComponent();
+        const annotationGroupToUpdate = {
+          id: 'annotationGroupId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup;
 
-        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
-
-        const calls = (splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups as jest.Mock).mock.calls;
-
-        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(2);
-
-        expect(splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
-        expect(calls[0]).toEqual([
-          [
+        const actionType = ActionType.addToRun;
+       const allData: AnnotationGroupPersistenceData = {
+          groupsToSave: [annotationGroupToUpdate],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+          actionType,
+        };
+        const linkageResult = {
+          unlinkedPersistenceData: {
+            groupsToSave: [],
+            groupIdsToDelete: [],
+            takeoffIdsToDelete: [],
+            actionType,
+          } as AnnotationGroupPersistenceData,
+          linkedPersistenceData: [
             {
-              itemIds: [],
+              itemIds: ['estimateLineItemId'],
               annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToCreate,
-                countedCount: quantities1.countedCount,
-                countedLength: quantities1.countedLength,
-              },
-              actionType: actionType,
-            },
-            {
-              itemIds: [],
-              annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToUpdate,
-                countedCount: quantities2.countedCount,
-                countedLength: quantities2.countedLength,
+                annotationGroup: annotationGroupToUpdate,
+                countedCount: 10,
+                countedLength: 0,
               },
               actionType: actionType,
             },
           ],
-        ]);
-        expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
-        expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
-          actionType,
-          groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
-          groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
-        });
+        };
+        jest
+          .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
+          .mockReturnValue(linkageResult);
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+        const updateLineItemsSpy = jest.spyOn(splitWindowDrawingFacade, 'updateLineItemsByChangingAnnotationGroups');
+        const persistGroupsSpy = jest.spyOn(annotationsApi, 'persistGroups');
+        estimatesApi.selectedEstimateId = signal('estimateId');
+
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(allData as AnnotationGroupPersistenceData);
+        expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(allData);
+        expect(updateLineItemsSpy).toHaveBeenCalledWith(linkageResult.linkedPersistenceData, actionType);
+        expect(persistGroupsSpy).toHaveBeenCalledWith(linkageResult.unlinkedPersistenceData);
       });
     });
   });
@@ -1091,6 +1125,7 @@ describe('SplitWindowDrawingComponent', () => {
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
         sourceName: 'recepticle',
+        multiPageId: null,
       } as AnnotationGroup;
 
       selectedLineItemToBeLinked = {
@@ -1126,18 +1161,197 @@ describe('SplitWindowDrawingComponent', () => {
       expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(annotationGroup);
     });
 
-    it('should call linkLineItemAnnotation from splitWindowDrawingFacade', () => {
+    it('should call linkLineItemAnnotation from splitWindowDrawingFacade for a non-MPR item', () => {
       component.onAnnotationLinkBtnClicked();
 
       expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
         estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        annotationGroupId: annotationGroup.id,
+        measurementId: annotationGroup.id,
         estimateId: annotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
         annotationSourceName: annotationGroup.sourceName,
       });
+    });
+
+    it('should call linkLineItemAnnotation from splitWindowDrawingFacade for an MPR item', () => {
+      const mprAnnotationGroup = {
+        ...annotationGroup,
+        multiPageId: 'multiPage123',
+      };
+
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(
+        mprAnnotationGroup
+      );
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
+        estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
+        measurementId: mprAnnotationGroup.multiPageId,
+        estimateId: mprAnnotationGroup.estimateId,
+        count: groupQuantities.countedCount,
+        length: groupQuantities.countedLength,
+        itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+        annotationSourceName: mprAnnotationGroup.sourceName,
+      });
+    });
+
+    it('should call linkLineItemAnnotation with correct drawingId when annotation has multiPageId and multiDrawingLink', () => {
+      const splitWindowDrawingFacade = TestBed.inject(SplitWindowDrawingFacade);
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      const linkLineItemAnnotationSpy = jest.spyOn(splitWindowDrawingFacade, 'linkLineItemAnnotation');
+
+      const groupQuantities = {
+        countedCount: 3,
+        countedLength: 5.5,
+      } as Quantities;
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        multiPageId: 'multiPageId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
+        drawingId: 'drawing-1',
+        annotations: [
+          {
+            multiDrawingLink: {
+              allCounts: [{ revisionId: 'revision-1' }]
+            }
+          }
+        ]
+      } as any;
+
+      initComponent();
+
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+
+      (
+        splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            lineItemType: AnnotationGroupType;
+          };
+        }>
+      ).next({
+        payload: {
+          selectedLineItemId: 'estimateLineItemId',
+          itemDescription: 'itemDescription',
+          lineItemType: AnnotationGroupType.manualCountTakeoff
+        }
+      });
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(component.isSpinnerVisible).toBe(true);
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
+        estimateLineItemId: 'estimateLineItemId',
+        measurementId: 'multiPageId',
+        estimateId: 'estimateId',
+        count: 3,
+        length: 5.5,
+        itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle',
+        drawingId: 'revision-1',
+      });
+    });
+
+    it('should call linkLineItemAnnotation with original drawingId when annotation has no multiPageId', () => {
+      const splitWindowDrawingFacade = TestBed.inject(SplitWindowDrawingFacade);
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      const linkLineItemAnnotationSpy = jest.spyOn(splitWindowDrawingFacade, 'linkLineItemAnnotation');
+
+      const groupQuantities = {
+        countedCount: 2,
+        countedLength: 3.5,
+      } as Quantities;
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
+        drawingId: 'drawing-1',
+        annotations: []
+      } as any;
+
+      initComponent();
+
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+
+      (
+        splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            lineItemType: AnnotationGroupType;
+          };
+        }>
+      ).next({
+        payload: {
+          selectedLineItemId: 'estimateLineItemId',
+          itemDescription: 'itemDescription',
+          lineItemType: AnnotationGroupType.manualCountTakeoff
+        }
+      });
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(component.isSpinnerVisible).toBe(true);
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledWith({
+        estimateLineItemId: 'estimateLineItemId',
+        measurementId: 'annotationGroupId',
+        estimateId: 'estimateId',
+        count: 2,
+        length: 3.5,
+        itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle',
+        drawingId: 'drawing-1',
+      });
+    });
+
+    it('should show spinner when link button is clicked', () => {
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      const groupQuantities = {
+        countedCount: 1,
+        countedLength: 1.0,
+      } as Quantities;
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+      initComponent();
+      const selectedAnnotationGroup = {
+        id: 'annotationGroupId',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        sourceName: 'recepticle',
+        annotations: []
+      } as any;
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+
+      (
+        splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            lineItemType: AnnotationGroupType;
+          };
+        }>
+      ).next({
+        payload: {
+          selectedLineItemId: 'estimateLineItemId',
+          itemDescription: 'itemDescription',
+          lineItemType: AnnotationGroupType.manualCountTakeoff
+        }
+      });
+
+      component.isSpinnerVisible = false;
+
+      component.onAnnotationLinkBtnClicked();
+
+      expect(component.isSpinnerVisible).toBe(true);
     });
   });
 

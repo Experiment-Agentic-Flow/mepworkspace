@@ -1,12 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  AnnotationGroupType,
-  CrudOperation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -17,6 +11,7 @@ import { SplitWindowDrawingFacade } from './split-window-drawing.facade';
 import { WindowDrawingPartialState, initialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
 import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 describe('WindowDrawingFacade', () => {
   let facade: SplitWindowDrawingFacade;
@@ -178,13 +173,14 @@ describe('WindowDrawingFacade', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
     const linkItem = {
-      annotationGroupId: 'annotationGroupId1',
+      measurementId: 'measurementId1',
       count: 3,
       estimateId: 'estId1',
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
       annotationSourceName: 'Recepticle',
+      drawingId: 'drawingId',
     };
 
     facade.linkLineItemAnnotation(linkItem);
@@ -263,7 +259,6 @@ describe('WindowDrawingFacade', () => {
           countedCount: 10,
           countedLength: 0,
         },
-        actionType: actionType,
       },
       {
         itemIds: null,
@@ -272,15 +267,36 @@ describe('WindowDrawingFacade', () => {
           countedCount: 5,
           countedLength: 15,
         },
-        actionType: actionType,
       },
     ];
 
-    facade.updateLineItemsByChangingAnnotationGroups(batchToSend);
+    facade.updateLineItemsByChangingAnnotationGroups(batchToSend, actionType);
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
         batchToSend,
+        actionType,
+      })
+    );
+  });
+
+  it('should dispatch updateTakeoffWithSaga action with correct parameters', () => {
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+    const updateTakeoffInformation = {
+      estimateId: 'estId1',
+      annotationGroups: [],
+      userId: 'userId1',
+      additionalData: {},
+    } as UpdateTakeoffSagaRequest;
+    const actionType = ActionType.addToRun;
+
+    facade.updateTakeoffWithSaga(updateTakeoffInformation, actionType);
+
+    expect(spy).toHaveBeenCalledWith(
+      SplitWindowDrawingActions.updateTakeoffWithSaga({
+        updateTakeoffInformation,
+        actionType,
       })
     );
   });
