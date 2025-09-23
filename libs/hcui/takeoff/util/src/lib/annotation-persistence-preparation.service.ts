@@ -17,7 +17,7 @@ export class AnnotationPersistencePreparationService {
   public prepareAnnotationGroupsByLinkage(allData: AnnotationGroupPersistenceData): {
     unlinkedPersistenceData: AnnotationGroupPersistenceData;
     linkedPersistenceData: {
-      itemIds: string[];
+      annotationIdsToDelete: string[];
       annotationDetails: {
         annotationGroup: AnnotationGroup;
         countedCount: number;
@@ -33,7 +33,7 @@ export class AnnotationPersistencePreparationService {
     };
 
     const linkedPersistenceData: {
-      itemIds: string[];
+      annotationIdsToDelete: string[],
       annotationDetails: {
         annotationGroup: AnnotationGroup;
         countedCount: number;
@@ -45,7 +45,7 @@ export class AnnotationPersistencePreparationService {
       if (groupToSave.estimateLineItemId) {
         const qty = this.annotationQuantityProcessor.getGroupQuantities(groupToSave);
         linkedPersistenceData.push({
-          itemIds: allData.takeoffIdsToDelete,
+          annotationIdsToDelete: allData.annotationIdsToDelete,
           annotationDetails: {
             annotationGroup: groupToSave,
             countedCount: qty.countedCount,
@@ -65,7 +65,8 @@ export class AnnotationPersistencePreparationService {
     estimateId: string
   ): UpdateTakeoffSagaRequest {
     const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
-      estimateId,
+      estimateId,      
+      annotationIdsToDelete: allData.annotationIdsToDelete,
       estimateLineItemQuantityUpdates: [],
       annotationGroups: [],
     };
