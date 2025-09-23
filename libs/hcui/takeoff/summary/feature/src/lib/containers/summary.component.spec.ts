@@ -130,7 +130,7 @@ describe('SummaryComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    expect(component.toolbarItems.length).toBe(3);
+    expect(component.toolbarItems.length).toBe(2);
 
     expect(component.toolbarItems[0]).toEqual(
       expect.objectContaining({
@@ -165,7 +165,7 @@ describe('SummaryComponent', () => {
         component.isGridEmpty.set(input.gridEmpty);
         component.isSX10UnsupportedEstimate.set(input.isSX10UnsupportedEstimate);
 
-        expect(component.toolbarItems.length).toBe(3);
+        expect(component.toolbarItems.length).toBe(2);
         expect(component.toolbarItems[0].isVisible()).toEqual(true);
         expect(component.toolbarItems[0].tooltip()).toEqual(input.tooltipText);
         expect(component.toolbarItems[0].isDisabled()).toEqual(input.gridEmpty || input.isSX10UnsupportedEstimate);
@@ -251,7 +251,7 @@ describe('SummaryComponent', () => {
           const component = fixture.componentInstance;
           component.isGridEmpty.set(gridEmpty);
 
-          expect(component.toolbarItems.length).toBe(3);
+          expect(component.toolbarItems.length).toBe(2);
           expect(component.toolbarItems[1].isDisabled()).toEqual(gridEmpty);
         }
       });
@@ -268,7 +268,7 @@ describe('SummaryComponent', () => {
           const component = fixture.componentInstance;
           component.isGridEmpty.set(false);
 
-          expect(component.toolbarItems.length).toBe(3);
+          expect(component.toolbarItems.length).toBe(2);
           expect(component.toolbarItems[1].isDisabled()).toEqual(!signalRConnected);
         }
       });
@@ -285,7 +285,7 @@ describe('SummaryComponent', () => {
         component.isGridEmpty.set(input.disabled);
         component.updatePricesHidden.set(input.updatePriceHidden);
 
-        expect(component.toolbarItems.length).toBe(3);
+        expect(component.toolbarItems.length).toBe(2);
         expect(component.toolbarItems[1].tooltip()).toEqual(input.tooltipText);
         expect(component.toolbarItems[1].isVisible()).toEqual(!input.updatePriceHidden);
       });

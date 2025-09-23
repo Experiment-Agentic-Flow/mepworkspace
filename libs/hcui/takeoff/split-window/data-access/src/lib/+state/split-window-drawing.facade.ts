@@ -7,6 +7,7 @@ import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.ac
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -119,10 +120,14 @@ export class SplitWindowDrawingFacade {
     batchToSend: {
       annotationIdsToDelete: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-      actionType: ActionType;
-    }[]
+    }[],
+    actionType: ActionType
   ) {
-    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
+    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend, actionType }));
+  }
+
+  updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType) {
+    this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation, actionType }));
   }
 
   commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
