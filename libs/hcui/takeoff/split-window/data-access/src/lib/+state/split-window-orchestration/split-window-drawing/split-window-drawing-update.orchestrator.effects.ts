@@ -1,8 +1,7 @@
 import { Injectable, Signal } from '@angular/core';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../../split-window-flags';
@@ -30,23 +29,41 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
       ofType(SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups),
       map((action) => {
         if (this.isUpdateFaultToleranceEnabled()) {
+          const uniqueItemsMap = action.payload.batchToSend.reduce(
+            (accumulator, item) => {
+              const itemId = item.annotationDetails.annotationGroup.estimateLineItemId;
+              const currentCount = item.annotationDetails.countedCount;
+              const currentLength = item.annotationDetails.countedLength;
+
+              // Invariant: For any given itemId, the last duplicate (there are elements from the array
+              // that could have the same itemId) has the highest count/length.
+              // Therefore, we simply overwrite on each occurrence so the last one wins.
+              accumulator[itemId] = {
+                itemId,
+                count: currentCount,
+                length: currentLength,
+              };
+              return accumulator;
+            },
+            {} as { [itemId: string]: { itemId: string; count: number; length: number } }
+          );
+
+          const distinctLineItemUpdates = Object.values(uniqueItemsMap).map((item) => ({
+            estimateLineItemId: item.itemId,
+            length: item.length,
+            count: item.count,
+          }));
+
+          const allAnnotationGroups = action.payload.batchToSend.map((item) => item.annotationDetails.annotationGroup);
+
           const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
             estimateId: action.payload.batchToSend[0].annotationDetails.annotationGroup.estimateId,
-            ...action.payload.batchToSend.reduce(
-              (result, item) => {
-                result.estimateLineItemQuantityUpdates.push({
-                  estimateLineItemId: item.annotationDetails.annotationGroup.estimateLineItemId,
-                  length: item.annotationDetails.countedLength,
-                  count: item.annotationDetails.countedCount,
-                });
-                result.annotationGroups.push(item.annotationDetails.annotationGroup);
-                return result;
-              },
-              { estimateLineItemQuantityUpdates: [], annotationGroups: [] }
-            ),
+            estimateLineItemQuantityUpdates: distinctLineItemUpdates,
+            annotationGroups: allAnnotationGroups,
           };
+
           return GraphicalTakeoffActions.updateTakeoff({
-            updateTakeoffInformation: updateTakeoffInformation,
+            updateTakeoffInformation,
             actionType: action.payload.batchToSend[0].actionType,
           });
         } else {
@@ -54,15 +71,6 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
             updateLineItemsBatch: action.payload.batchToSend,
           });
         }
-      })
-    )
-  );
-
-  broadcastSaveAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowBroadcastActions.broadcastSaveAnnotationGroups),
-      map((action) => {
-        return AnnotationCommands.saveAnnotationGroups(action.payload);
       })
     )
   );

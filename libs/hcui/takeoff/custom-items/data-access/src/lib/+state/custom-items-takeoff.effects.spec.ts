@@ -1,20 +1,20 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject, of } from 'rxjs';
+import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
+import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
+import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffEffects } from './custom-items-takeoff.effects';
 import { CustomItemsTakeoffState, initialState } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
-import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
-import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
-import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -337,7 +337,7 @@ describe('CustomItemsTakeoffEffects', () => {
   describe('generateLineItem$', () => {
     [createCustomItemPanelActions.takeoffCommitted, customItemTakeoffPanelActions.takeoffCommitted].forEach(
       (commitAction) => {
-        it('should dispatch the takeoff orchestrator generateLineItem action with annotationGroups when provided', () => {
+        it('should dispatch the takeoff orchestrator generateLineItem action with annotationGroups and drawingId when provided', () => {
           const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
           jest.spyOn(store, 'select').mockImplementation((selector) => {
             if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
@@ -349,11 +349,12 @@ describe('CustomItemsTakeoffEffects', () => {
             }
           });
 
+          const testDrawingId = 'test-drawing-id-123';
           const annotationGroups = [
             {
               id: 'id',
               annotations: [{ id: '111', type: 'circle' } as Annotation],
-              drawingId: 'drawingId',
+              drawingId: testDrawingId,
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
             } as AnnotationGroup,
@@ -367,13 +368,18 @@ describe('CustomItemsTakeoffEffects', () => {
 
           expect(emits[0]).toEqual(
             TakeoffOrchestratorAction.generateLineItem({
-              estimateLineItem: { sizeString: '123DIM', sizes: ['1', '2', '3'], catalog: <Catalog>'catalog' },
+              estimateLineItem: {
+                sizeString: '123DIM',
+                sizes: ['1', '2', '3'],
+                catalog: <Catalog>'catalog',
+                drawingId: testDrawingId,
+              },
               annotationGroups,
             })
           );
         });
 
-        it('should dispatch the takeoff orchestrator generateLineItem action without annotationGroups when not provided', () => {
+        it('should dispatch the takeoff orchestrator generateLineItem action without drawingId when annotationGroups are not provided', () => {
           const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
           jest.spyOn(store, 'select').mockImplementation((selector) => {
             if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
@@ -393,8 +399,53 @@ describe('CustomItemsTakeoffEffects', () => {
 
           expect(emits[0]).toEqual(
             TakeoffOrchestratorAction.generateLineItem({
-              estimateLineItem: { sizeString: '123DIM', sizes: ['1', '2', '3'], catalog: <Catalog>'catalog' },
+              estimateLineItem: {
+                sizeString: '123DIM',
+                sizes: ['1', '2', '3'],
+                catalog: <Catalog>'catalog',
+                drawingId: undefined,
+              },
               annotationGroups: undefined,
+            })
+          );
+        });
+
+        it('should dispatch the takeoff orchestrator generateLineItem action with undefined drawingId when annotationGroups have no drawingId', () => {
+          const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
+          jest.spyOn(store, 'select').mockImplementation((selector) => {
+            if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
+              return of({
+                contentSize: '123DIM',
+                sizeDimensions: ['1', '2', '3'],
+                contentCatalog: 'catalog',
+              } as CustomItemsTakeoffState);
+            }
+          });
+
+          const annotationGroups = [
+            {
+              id: 'id',
+              annotations: [{ id: '111', type: 'circle' } as Annotation],
+              estimateId: 'estimateId',
+              estimateLineItemId: 'estimateLineItemId',
+            } as AnnotationGroup,
+          ];
+
+          actions$.next(commitAction({ annotationGroups }));
+          const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+          const emits = [];
+          effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+          expect(emits[0]).toEqual(
+            TakeoffOrchestratorAction.generateLineItem({
+              estimateLineItem: {
+                sizeString: '123DIM',
+                sizes: ['1', '2', '3'],
+                catalog: <Catalog>'catalog',
+                drawingId: undefined,
+              },
+              annotationGroups,
             })
           );
         });

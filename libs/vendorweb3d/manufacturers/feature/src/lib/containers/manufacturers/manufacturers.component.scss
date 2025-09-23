@@ -6,10 +6,10 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  height: 100%;
   width: 100%;
   z-index: 1001;
-  position: relative;
+  position: fixed;
 
   .mep-spinner {
     div {
@@ -29,13 +29,13 @@
 }
 
 .manufacturers-view-container {
-  margin-top: 64px; //height of header
   display: flex;
 }
 
 .manufacturers-container {
   padding: 10px;
   margin-left: 60px;
+  margin-bottom: 60px;
 }
 
 .toolbar-container {
@@ -51,14 +51,8 @@
   margin: 20px 0
 }
 
-.mep-spinner {
-  div {
-    border-color: $primary-prog-grey7 transparent transparent transparent;
-  }
-}
-
 .header-wrapper {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   z-index: 1000;

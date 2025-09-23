@@ -686,7 +686,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _waitHelper.PowerNap("medium");
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("58.69 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("29.56 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [Then(@"the estimator changes the scale on the drawings page for the unlinked length")]

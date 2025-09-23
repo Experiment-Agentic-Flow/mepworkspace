@@ -8,7 +8,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { ItemFormCostRowComponent } from './item-form-cost-row.component';
+import { ItemFormCostRowColumns, ItemFormCostRowComponent } from './item-form-cost-row.component';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -30,8 +30,9 @@ import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acce
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Item as CLItem, Cost as CLCostItem } from "@hcworkspace/ecui/shared/cost-library/data-access";
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -483,6 +484,19 @@ describe(ItemFormCostRowComponent.name, () => {
     expect(component.prodUnits.length).toBeGreaterThan(0);
   });
 
+  it('Should get Fleet Column For Equipment CostType', () => {
+    const costType = CostTypeTemplates.getMockCostTypes()[2]; // Equipment
+    expect(costType.displayNameCode).toBe("Equipment");
+
+    const itemRow = new ItemRow(new CLItem(), undefined, undefined);
+
+    const transloco = TestBed.inject(TranslocoService);
+    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, costType, itemRow);
+
+    const colInfo = colInfos.firstOrDefault(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
+    expect(colInfo).toBeTruthy();
+  });
+  
   it('Should not setup prod units and job cost category if the data entry logic is undefined', () => {
     component.setUpProdUnits(undefined);
     component.setupJobCostCategory(undefined);

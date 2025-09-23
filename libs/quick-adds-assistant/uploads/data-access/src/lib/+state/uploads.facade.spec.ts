@@ -1,3 +1,4 @@
+
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -7,19 +8,17 @@ import { UploadsPartialState } from './uploads.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as UploadsActions from './uploads.actions';
 
-describe('UploadsFacade', () => {
+describe('QuickAddsAssistantUploadsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<UploadsPartialState>;
-  let uploadsFacade: QuickAddsAssistantUploadsFacade;
+  let facade: QuickAddsAssistantUploadsFacade;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-
     TestBed.configureTestingModule({
       providers: [QuickAddsAssistantUploadsFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
-
-    uploadsFacade = TestBed.inject(QuickAddsAssistantUploadsFacade);
+    facade = TestBed.inject(QuickAddsAssistantUploadsFacade);
     store = TestBed.inject(Store) as MockStore<UploadsPartialState>;
     jest.spyOn(store, 'dispatch');
   });
@@ -29,40 +28,83 @@ describe('UploadsFacade', () => {
   });
 
   it('should be created', () => {
-    const uploadsFacade = TestBed.inject(QuickAddsAssistantUploadsFacade);
-    expect(uploadsFacade).toBeTruthy();
+    expect(facade).toBeTruthy();
   });
 
-  it('should dispatch uploadCSVFile action', () => {
-    const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-    uploadsFacade.uploadCSVFile(file);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadCSVFile({ file }));
+  it('should dispatch uploadFile action', () => {
+    const file = new File(['content'], 'test.txt', { type: 'text/plain' });
+    facade.uploadFile(file);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadFile({ file }));
   });
 
-  it('should dispatch loadUploads action', () => {
-    const pageSize = 1;
-    const pageNumber = 1;
-    uploadsFacade.loadUploads(pageSize, pageNumber);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadUploads({ pageSize, pageNumber }));
+  it('should dispatch uploadResult action', () => {
+    const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
+    facade.uploadResult(files);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadResult({ files }));
   });
 
-  it('should dispatch clearCSVUploaded action', () => {
-    uploadsFacade.clearCSVUploaded();
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearCSVUploaded());
+  it('should dispatch loadFileUploads action', () => {
+    facade.loadFileUploads(10, 2);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 2 }));
   });
 
-  it('should dispatch reloadUploads action', () => {
-    uploadsFacade.reloadUploads();
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.reloadUploads());
+  it('should dispatch loadResultUploads action', () => {
+    facade.loadResultUploads(5, 1);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadResultUploads({ pageSize: 5, pageNumber: 1 }));
   });
 
-  it('should dispatch resetReloadUploads action', () => {
-    uploadsFacade.resetReloadUploads();
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetReloadUploads());
+  it('should dispatch clearFileUploaded action', () => {
+    facade.clearFileUploaded();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearFileUploaded());
   });
 
-  it('should dispatch clearUploads action', () => {
-    uploadsFacade.clearUploads();
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearUploads());
+  it('should dispatch reloadFileUploadsGrid action', () => {
+    facade.reloadFileUploadsGrid();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.reloadFileUploadsGrid());
+  });
+
+  it('should dispatch resetReloadFileUploads action', () => {
+    facade.resetReloadFileUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetReloadFileUploads());
+  });
+
+  it('should dispatch clearFileUploads action', () => {
+    facade.clearFileUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearFileUploads());
+  });
+
+  it('should dispatch reloadResultUploadsGrid action', () => {
+    facade.reloadResultUploadsGrid();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.reloadResultUploadsGrid());
+  });
+
+  it('should dispatch resetReloadResultUploads action', () => {
+    facade.resetReloadResultUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetReloadResultUploads());
+  });
+
+  it('should dispatch clearResultUploads action', () => {
+    facade.clearResultUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearResultUploads());
+  });
+
+  it('should dispatch pauseFileUpload action', () => {
+    facade.pauseFileUpload(1, 'file.txt');
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.pauseFileUpload({ fileUploadId: 1, fileName: 'file.txt' }));
+  });
+
+  it('should dispatch resumeFileUpload action', () => {
+    facade.resumeFileUpload(2);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resumeFileUpload({ fileUploadId: 2 }));
+  });
+
+  it('should dispatch cancelFileUpload action', () => {
+    facade.cancelFileUpload(3, 'cancel.txt');
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.cancelFileUpload({ fileUploadId: 3, fileName: 'cancel.txt' }));
+  });
+
+  it('should dispatch cancelResultUpload action', () => {
+    facade.cancelResultUpload(4, 'result.txt');
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.cancelResultUpload({ resultUploadId: 4, fileName: 'result.txt' }));
   });
 });

@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Office.CoverPageProps;
 using liveCount_e2e.Pages.Header;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -14,6 +15,7 @@ namespace liveCount_e2e.Helper
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
@@ -31,6 +33,7 @@ namespace liveCount_e2e.Helper
       (
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         CanvasSetupHelper canvasSetupHelper,
+        DebugToolsSidePanelHelper debugToolsSidePanelHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -43,6 +46,7 @@ namespace liveCount_e2e.Helper
     {
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
@@ -54,6 +58,46 @@ namespace liveCount_e2e.Helper
     }
 
     #endregion Constructor
+
+    public void DrawLinkedArea()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 85), new(200, 250), new(85, 250) };
+
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void DrawLinkedAreaOnLayerStyle(string styleType)
+    {
+      if (styleType == "default")
+      {
+        DrawLinkedArea();
+      }
+      else
+      {
+        _leftHandNavigationPanelPage.ClickDrawingsLink();
+        _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        DrawLinkedArea();
+      }
+    }
+
+    public void DrawLinkedAreaWithPolarMode()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 70), new(210, 250), new(85, 260) };
+
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+      Thread.Sleep(5000);
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      DrawLinkedAreaOnLayerStyle("default");
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
+    }
 
     public void DrawUnlinkedArea()
     {
@@ -80,8 +124,6 @@ namespace liveCount_e2e.Helper
 
     public void DrawUnlinkedAreaWithPolarMode()
     {
-      PointCoords[] xyPointCoords = { new(85, 85), new(200, 70), new(210, 250), new(85, 260) };
-
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
@@ -91,7 +133,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawUnlinkedAreaOnLayerStyle("default");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }

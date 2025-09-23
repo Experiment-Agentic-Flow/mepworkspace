@@ -7,12 +7,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  AnnotationGroup,
-  AnnotationGroupType,
-  AnnotationWith,
-  AreaTakeoffAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -29,7 +24,7 @@ import { QuantityNames } from '../../assets/default-data/quantity-names';
   selector: 'mep-quantity-takeoff-container',
   templateUrl: './quantity-takeoff-container.component.html',
   styleUrls: ['./quantity-takeoff-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffContainerComponent implements OnInit {
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
@@ -70,26 +65,22 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
     this.handleCancelRunSuccess();
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
-        if (
-          data.groupsToCreate.length === 1 &&
-          data.groupsToUpdate.length === 0 &&
-          data.groupIdsToDelete.length === 0
-        ) {
-          const groupToCreate = data.groupsToCreate[0];
+        if (this.isNewTakeoffInProgress) {
+          const groupToSave = data.groupsToSave[0];
 
           // Update area annotation quantity takeoff state
           // TODO: Temporarily disabled - not in current scope, will be re-enabled at a later stage if area annotation functionality is implemented
           // this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
 
           // Save committed annotation group to state
-          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToCreate);
+          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToSave);
 
           this.quantitiesResolvedWithAnnotation = true;
           this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);

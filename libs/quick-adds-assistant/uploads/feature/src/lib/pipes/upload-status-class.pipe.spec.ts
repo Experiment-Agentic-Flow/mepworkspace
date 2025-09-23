@@ -32,6 +32,14 @@ describe('UploadStatusClassPipe', () => {
     expect(pipe.transform(UploadStatus.Failed)).toBe('failed');
   });
 
+  it('should return "cancelled" for status "Cancelled"', () => {
+    expect(pipe.transform(UploadStatus.Cancelled)).toBe('cancelled');
+  });
+
+  it('should return "paused" for status "Paused"', () => {
+    expect(pipe.transform(UploadStatus.Paused)).toBe('paused');
+  });
+
   it('should return null for an unknown status', () => {
     expect(pipe.transform('Unknown')).toBeNull();
   });

@@ -37,4 +37,5 @@ export interface ViewRecParent {
     getAllChildren(recTypeId?: string);
 }
 
+export type GroupRowFactory = (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => ViewGroupRec;
 

@@ -74,23 +74,26 @@ export class TypicalsEffects {
     this.actions$.pipe(
       ofType(TypicalsActions.editTypical),
       switchMap((action) => {
+        var editTypicalRequest = <EditTypicalRequest>{
+          estimateId: action.estimateId,
+          editTypicalData: action.typicalData,
+          annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
+        };
+
         if (this.isUpdateFaultToleranceEnabled()) {
           return of(
             TakeoffOrchestratorCommands.editTypical({
-              editTypicalRequest: <EditTypicalRequest>{
-                estimateId: action.estimateId,
-                editTypicalData: action.typicalData,
-                annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
-              },
+              editTypicalRequest: editTypicalRequest,
             })
           );
         } else {
-          return this.typicalsService.editTypical(action.typicalData).pipe(
+          return this.typicalsService.editTypical(editTypicalRequest).pipe(
             map((result) => {
               if (result) {
                 if (action.deletedLineItemIdsWithLinkedAnnotations.length > 0) {
                   return AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(
-                    action.deletedLineItemIdsWithLinkedAnnotations
+                    action.deletedLineItemIdsWithLinkedAnnotations,
+                    action.typicalData.typicalHeaderId
                   );
                 } else {
                   return TypicalsActions.editTypicalSuccess({ typicalHeaderId: action.typicalData.typicalHeaderId });
@@ -112,8 +115,8 @@ export class TypicalsEffects {
   deleteTypicalLinkedAnnotationSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
-      map(() => {
-        return TypicalsActions.editTypicalSuccess({ typicalHeaderId: '' });
+      map((action) => {
+        return TypicalsActions.editTypicalSuccess({ typicalHeaderId: action.typicalHeaderId });
       })
     )
   );

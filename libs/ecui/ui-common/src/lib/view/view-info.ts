@@ -13,6 +13,7 @@ import {
   SortInfo,
   ValueToText,
   SortCompareMode,
+  FieldInfoBase,
 } from '@hcworkspace/ecui/utils-common-model';
 import { cloneDeep } from 'lodash';
 import { ViewGroupRec, ViewRec, ViewRecGroupType } from './view-rec';
@@ -83,6 +84,15 @@ export enum GroupMode {
   TailTotals = 2,
   HeadingsAndTailTotals = 3,
   HeadTotals = 4,
+}
+
+export class CombineLikeItemsInfo {
+  constructor(
+    public fieldInfos: FieldInfoBase[],
+    public prefixTemplate: string,
+    public prefixFixedFieldName: string
+  ) {
+  }
 }
 
 export class GrandTotalRowInfo {

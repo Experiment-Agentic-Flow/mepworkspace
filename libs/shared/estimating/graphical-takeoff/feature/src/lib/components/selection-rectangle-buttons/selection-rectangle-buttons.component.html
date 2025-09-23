@@ -1,0 +1,17 @@
+  @if (displayButtonPanel) {
+    <div *transloco="let t; read: 'sharedGraphicalTakeoffFeature.selectionRectangleButtons'">
+      <div class="button-container" [ngClass]="{'success': isDesignationCreated}" [ngStyle]="buttonPanelPosition">
+        @if (isDesignationCreated) {
+          <span class="schedule-title" title="{{aiScheduleTitle}}">{{aiScheduleTitle}}</span>
+        }
+        <i class="ticons ticons-trash_outline delete-icon" title="{{ t('removeSelectionTootlip') }}" (click)="onCancelButtonClicked($event)" id="delete-check-box"></i>
+        @if (!isDesignationCreated) {
+          @if (isLoading) {
+            <div class="spinner-container" [mepSpinner]="isLoading" [mepSpinnerSize]="'small'"></div>
+          } @else {
+            <i class="ticons ticons-check_circle check-icon" (click)="onOkButtonClicked($event)" id="success-check-box"></i>
+          }
+        }
+      </div>
+    </div>
+  }

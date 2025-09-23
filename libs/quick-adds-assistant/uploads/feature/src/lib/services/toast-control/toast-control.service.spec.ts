@@ -20,7 +20,7 @@ describe('ToastControlService', () => {
     it('should return success toast config for Downloaded action', () => {
       const actionType = ActionType.Downloaded;
       const fileName = 'test.csv';
-      
+
       const expectedConfig: ToastConfig = {
         mode: ToastMode.Success,
         fileName,
@@ -28,7 +28,7 @@ describe('ToastControlService', () => {
         icon: '/assets/images/icons/check-circle-icon.svg',
       };
 
-      const result = service.getSuccessToastConfig(actionType,  fileName);
+      const result = service.getSuccessToastConfig(actionType, fileName);
       expect(result).toEqual(expectedConfig);
     });
 
@@ -40,6 +40,36 @@ describe('ToastControlService', () => {
         mode: ToastMode.Success,
         fileName,
         message: ToastMessage.Uploaded,
+        icon: '/assets/images/icons/check-circle-icon.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, fileName);
+      expect(result).toEqual(expectedConfig);
+    });
+
+    it('should return success toast config for Paused action', () => {
+      const actionType = ActionType.Paused;
+      const fileName = 'test.csv';
+
+      const expectedConfig: ToastConfig = {
+        mode: ToastMode.Success,
+        fileName,
+        message: ToastMessage.Paused,
+        icon: '/assets/images/icons/check-circle-icon.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, fileName);
+      expect(result).toEqual(expectedConfig);
+    });
+
+    it('should return success toast config for Cancelled action', () => {
+      const actionType = ActionType.Cancelled;
+      const fileName = 'test.csv';
+
+      const expectedConfig: ToastConfig = {
+        mode: ToastMode.Success,
+        fileName,
+        message: ToastMessage.Cancelled,
         icon: '/assets/images/icons/check-circle-icon.svg',
       };
 

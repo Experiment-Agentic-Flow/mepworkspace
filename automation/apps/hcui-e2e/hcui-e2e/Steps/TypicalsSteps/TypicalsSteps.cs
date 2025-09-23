@@ -120,7 +120,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator select items and open create typical dialog")]
     public void WhenTheEstimatorSelectItemsAndOpenCreateTypicalDialog()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index);
     }
 
@@ -151,7 +150,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator deletes an item from typical item grid")]
     public void WhenTheEstimatorDeletesAnItemFromTypicalItemGrid()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index);
       _typicalsHelper.DeleteItemFromTypicalItemsGrid(0,1);
     }
@@ -192,7 +190,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical")]
     public void WhenTheEstimatorCreatesATypical()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.CreateTypical(index, typicalsDataList[0], wbsAreaTag);
     }
 
@@ -257,7 +254,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator deletes a typical")]
     public void WhenTheEstimatorDeletesATypical()
     {
-      _auditTrailHelper.ClickAuditTrailAndWait();
       _auditTrailHelper.DeleteItemsFromAuditTrail(1);
     }
 
@@ -376,7 +372,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical with count only length only assembly items")]
     public void WhenTheEstimatorCreatesATypicalWithCountOnlyLengthOnlyAssemblyItems()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.CreateTypical(index, typicalsDataList[5], wbsAreaTag);
     }
 
@@ -396,8 +391,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical with count only lnc assembly items")]
     public void WhenTheEstimatorCreatesATypicalWithCountOnlyLncAssemblyItems()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.CreateTypical(index, typicalsDataList[6], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index , typicalsDataList[6], wbsAreaTag);
     }
 
     [Then(@"created typical with count only lnc assembly item should be displayed in audit trail grid")]
@@ -415,8 +409,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
 
     [When(@"the estimator creates a typical with length only lnc assembly items")]
     public void WhenTheEstimatorCreatesATypicalWithLengthOnlyLncAssemblyItems()
-    {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
+    { 
       _typicalsHelper.CreateTypical(index, typicalsDataList[7], wbsAreaTag);
     }
 
@@ -515,7 +508,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("xlarge");
       List<int> index1 = new List<int> { 0,1 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[23], wbsAreaTag);
@@ -547,7 +539,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenThePriceInAuditTrailShouldBeUpdatedAfterChangingTheValuesInSummaryPage()
     {
       _navigationmenupage.ClickTakeoffLink();
-      _auditTrailPage.WaitForAuditTrailToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[22], 0);
     }
 
@@ -568,7 +559,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then("items added to typicals exist in estimate items grid")]
     public void ThenItemsAddedToTypicalsExistInEstimateItemsGrid()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
       _projectHelper.DeleteAllProjects();
@@ -593,7 +584,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
       List<int> index1 = new List<int> { 0, 1 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
     }
@@ -650,7 +640,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then("the typicals estimate item values should be updated in Typical dialog")]
     public void ThenTheTypicalsEstimateItemValuesShouldBeUpdatedInTypicalDialog()
     {
-      _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnLineItem(0);
       _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsPage.ClickEditTypicalIcon();
@@ -709,7 +698,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void GivenTheEstimatorCreatesATypicalWithLengthItemAndBendsAndNavigatesToPrimaryDrawingWindow()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("large");
       List<int> index1 = new List<int> { 0, 1, 2 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[0], "Area 1");
@@ -749,7 +737,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorSelectsLengthItemWithBendsAndOpensCreateTypicalDialogInSplitWindow()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("xlarge");
       List<int> index1 = new List<int> { 0, 1, 2 };
       _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index1);
@@ -785,7 +772,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
       List<int> index1 = new List<int> { 0, 1, 2 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
     }
@@ -801,7 +787,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void GivenTheEstimatorCreateTypicalInGraphicalTakeoffInSplitWindow()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("xlarge");
       List<int> index1 = new List<int> { 0 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], "Area 1");

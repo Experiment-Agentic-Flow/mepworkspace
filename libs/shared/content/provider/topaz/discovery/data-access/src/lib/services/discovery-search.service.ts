@@ -27,7 +27,6 @@ export class DiscoverySearchService {
     pageSize: number,
     searchOptions: DiscoverySearchFilter
   ): Observable<SearchResponse<DiscoveryItemResponse>> {
-    pageSize = pageSize > 100 ? 100 : pageSize;
     const url = `${this.topazDiscoveryURI}/v3/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
   }

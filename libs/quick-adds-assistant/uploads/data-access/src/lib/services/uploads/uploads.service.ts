@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import { PaginatedFileUploads, PaginatedResultUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/quick-adds-assistant/uploads/tokens';
 
 @Injectable({
@@ -13,13 +13,24 @@ export class UploadsService {
     @Inject(CONTENT_BASE_URI) private baseUri: string
   ) {}
 
-  uploadCSVFile(fileName: string): Observable<{ uploadUrl: string }> {
+  uploadFile(fileName: string): Observable<{ uploadUrl: string }> {
     return this.httpClient.post<{ uploadUrl: string }>(`${this.baseUri}/fileUploads`, { fileName });
   }
 
-  getUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedUploads>> {
+  uploadResult(fileNames: string[]): Observable<{ uploadUrls: string[] }> {
+    return this.httpClient.post<{ uploadUrls: string[] }>(`${this.baseUri}/resultUploads`, { fileNames });
+  }
+
+  getFileUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedFileUploads>> {
     const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
-    return this.httpClient.get<PaginatedUploads>(url, {
+    return this.httpClient.get<PaginatedFileUploads>(url, {
+      observe: 'response',
+    });
+  }
+
+  getResultUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedResultUploads>> {
+    const url = `${this.baseUri}/resultUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    return this.httpClient.get<PaginatedResultUploads>(url, {
       observe: 'response',
     });
   }
@@ -37,11 +48,46 @@ export class UploadsService {
     });
   }
 
-  downloadFile(fileUrl: string, fileName: string): void {
+
+  async uploadMultipleFilesToBlob(files: File[], sasUrls: string[]): Promise<void> {
+    if (files.length !== sasUrls.length) {
+      throw new Error('Files and SAS URLs count mismatch');
+    }
+    for (let i = 0; i < files.length; i++) {
+      await fetch(sasUrls[i], {
+        method: 'PUT',
+        headers: {
+          'x-ms-blob-type': 'BlockBlob',
+          'Content-Type': files[i].type,
+        },
+        body: files[i],
+      }).then((response) => {
+        if (!response.ok) throw new Error(`Upload failed for file: ${files[i].name}`);
+      });
+    }
+  }
+
+  downloadFile(fileUrl: string): void {
     const anchor = document.createElement('a');
     anchor.href = fileUrl;
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
+  }
+
+  cancelFileUpload(fileUploadId: number): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/fileUploads/Cancel`, { fileUploadId });
+  }
+
+  pauseFileUpload(fileUploadId: number): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/fileUploads/Pause`, { fileUploadId });
+  }
+
+  resumeFileUpload(fileUploadId: number): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/fileUploads/Resume`, { fileUploadId });
+  }
+
+  cancelResultUpload(resultUploadId: number): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/resultUploads/Cancel`, { resultUploadId });
   }
 }

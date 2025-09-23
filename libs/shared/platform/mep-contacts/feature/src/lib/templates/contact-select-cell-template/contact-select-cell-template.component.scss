@@ -1,0 +1,250 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.contact-select-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  
+  &.dropdown-field {
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  
+  ::ng-deep .ng-select {
+    width: 100%;
+    height: 100%;
+    min-height: 30px;
+    display: flex;
+    z-index: 1000; 
+    background-color: transparent !important;
+    
+    .ng-clear-wrapper {
+      display: none !important;
+    }
+    
+    &.read-only-appearance {
+      .ng-select-container {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        cursor: pointer;
+        min-height: 28px;
+        height: 100%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        
+        .ng-value-container {
+          padding-left: 0;
+        }
+        
+        .ng-arrow-wrapper {
+          display: flex !important;
+          align-items: center;
+          justify-content: center;
+          
+          .ng-arrow {
+            border-width: 5px 5px 2.5px;
+          }
+        }
+      }
+      
+      &.ng-select-opened {
+        .ng-select-container {
+          border: 1px solid var(--border-color, #ccc) !important;
+          background: white !important;
+          
+          .ng-arrow-wrapper {
+            .ng-arrow {
+              border-width: 0 5px 5px;
+            }
+          }
+        }
+      }
+    }
+    
+    pointer-events: all !important;
+  }
+}
+
+
+.selected-contact {
+  width: 100%;
+}
+
+.contact-option {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 10px;
+  padding-right: 30px; 
+  width: 100%;
+}
+
+.selected-clear-icon {
+  position: absolute;
+  right: 30px;
+  top: 40%;
+  cursor: pointer;
+  z-index: 10;
+  
+  &:hover {
+    opacity: 0.8;
+  }
+  
+  .ticons-clear {
+    font-size: 14px;
+    color: #777;
+  }
+}
+
+.search-header {
+  position: relative;
+  width: 100%;
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 60%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #777;
+    z-index: 10;
+  }
+  
+  .search-input {
+    padding-left: 30px; 
+    padding-right: 30px; 
+    width: 100%;
+  }
+  
+  .search-clear-icon {
+    position: absolute;
+    right: 10px;
+    top: 60%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 10;
+    
+    &:hover {
+      opacity: 0.8;
+    }
+    
+    .ticons-clear {
+      font-size: 14px;
+      color: #777;
+    }
+  }
+}
+
+.footer-action {
+  padding: 0px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+
+  &.add-action {
+    padding: 15px 10px;
+    border-bottom: 1px solid var(--border-color-light, #e0e0e0);
+  }
+  
+  &.create-action {
+    padding: 15px 10px;
+    &:before {
+      content: "+";
+      margin-right: 5px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  }
+  
+  &:hover {
+    background-color: $col_blue_pale;
+  }
+}
+
+::ng-deep {
+  .ng-select.contact-dropdown {
+    width: 100%;
+    height: 100%;
+    min-width: 150px;
+    
+    .ng-select-container {
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+    
+    .ng-dropdown-panel {
+      width: auto !important;
+      min-width: 250px !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      z-index: 1050 !important; 
+      transform-origin: center top; 
+      
+      .ng-dropdown-header {
+        padding: 8px;
+        border-bottom: 1px solid var(--border-color-light, #e0e0e0);
+        
+        .search-header {
+          width: 100%;
+          
+          .search-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color, #ccc);
+            border-radius: 4px;
+            font-size: 14px;
+            
+            &:focus {
+              outline: none;
+              box-shadow: 0 0 0 2px rgba(6, 150, 215, 0.2);
+            }
+          }
+        }
+      }
+
+      .ng-dropdown-panel-items {
+        max-height: 250px;
+        overflow-y: auto;
+        
+        .highlighted {
+          font-weight: bold;
+          background-color: rgba(0, 0, 0, 0.1);
+          padding: 0 2px;
+          border-radius: 2px;
+        }
+      }
+    }
+    
+    .ng-value-container {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+::ng-deep { 
+  .ng-dropdown-panel {
+    .ng-dropdown-footer {
+
+      padding: 0 !important;
+      
+      .footer-action {
+        width: 100%;
+        box-sizing: border-box;
+      }
+    }
+  }
+}

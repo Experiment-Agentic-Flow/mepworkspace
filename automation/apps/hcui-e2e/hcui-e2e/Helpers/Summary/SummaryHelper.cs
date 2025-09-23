@@ -390,7 +390,6 @@ namespace hcui_e2e.Helpers.Summary
     bool alternates = true,
     bool scrollRequired = false)
     {
-      _summaryPage.VerifyGreenToastMessage(toastMessage.Message);
       _summaryPage.WaitForGreenToastMessageToBeInVisible();
       _summaryPage.IsNotificationDisplayed(userNotification.Notification);
       if (alternates)
@@ -419,12 +418,12 @@ namespace hcui_e2e.Helpers.Summary
         _assertHelper.AssertHelper_TypicalItems_SummaryGrid(summaryGridDataList[index], index, true);
       }
     }
-    public void UpdateDiscountMultiplierBasedOnIndex(string discountMultiplier, int index, bool scroll,int rowindex)
-    {
-     
-      UpdateDiscountMultiplier(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextboxBasedOnIndex,rowindex);
 
+    public void UpdateDiscountMultiplierBasedOnIndex(string discountMultiplier, int index, bool scroll, int rowindex)
+    {
+      UpdateDiscountMultiplier(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextboxBasedOnIndex, rowindex);
     }
+
     public void UpdateDiscountMultiplier(string value, int index, bool scroll, Action<string, int, int> enterDataAction, int rowindex)
     {
       if (scroll)

@@ -7,6 +7,7 @@ describe('Contacts Selectors', () => {
     storeState = {
       contacts: {
         contacts: [],
+        contactSaved: null,
         loadedContactsStatus: false,
         isBusy: false,
         isPanelOpen: false,
@@ -49,6 +50,26 @@ describe('Contacts Selectors', () => {
     storeState.contacts.contacts = dummyContacts;
     const result = contactsQuery.getContacts(storeState);
     expect(result).toEqual(dummyContacts);
+  });
+
+  it('getContactSaved should return the current saved contact', () => {
+    const contact: Contact = {
+        id: '2000',
+        firstName: 'Errata',
+        lastName: 'Impex',
+        email: 'errataImpex@ei.ro',
+        phoneNumber: '',
+        company: null,
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+    };
+    storeState.contacts.contactSaved = contact;
+    const result = contactsQuery.getContactSaved(storeState);
+    expect(result).toEqual(contact);
   });
 
   it('getLoadedContactsStatus should return the current loaded contacts status', () => {

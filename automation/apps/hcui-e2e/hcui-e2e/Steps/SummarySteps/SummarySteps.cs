@@ -468,7 +468,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"items added to typicals exist in Summary grid")]
     public void ThenItemsAddedToTypicalsExistInSummaryGrid()
     {
-      var _libraryItems = new List<EstimateLineItemData>() { typicalsDataList[20], typicalsDataList[21]};
+      var _libraryItems = new List<EstimateLineItemData>() { typicalsDataList[20], typicalsDataList[21] };
       _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_libraryItems);
       _projectHelper.DeleteAllProjects();
     }
@@ -503,10 +503,9 @@ namespace hcui_e2e.Steps.SummarySteps
     public void ThenTheTypicalsEstimateItemValuesShouldBeUpdatedInSummaryGrid()
     {
       WhenTheEstimatorNavigatesToSummary();
-      var _estimateItems = new List<EstimateLineItemData>() { typicalsDataList[29], typicalsDataList[30]};
+      var _estimateItems = new List<EstimateLineItemData>() { typicalsDataList[29], typicalsDataList[30] };
       _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_estimateItems);
       _projectHelper.DeleteAllProjects();
     }
-
   }
 }

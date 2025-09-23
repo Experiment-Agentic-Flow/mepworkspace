@@ -29,7 +29,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Input() dataTestField:string;
   // TODO: Wrap A6's FormControl inside TIL
   @Input() textInput: TextInputLogic;
-  @Input() placeHolder: string;
+  @Input() placeHolder = "";
   @Input() set title(value: string) {
     this._title = value;
   }

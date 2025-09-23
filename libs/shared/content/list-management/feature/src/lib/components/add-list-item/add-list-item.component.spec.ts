@@ -97,6 +97,7 @@ describe('AddListItemComponent', () => {
       expect(searchComponent.options.providers).toEqual(searchConfigs);
       expect(searchComponent.options.search.rememberLastUsedProvider).toBeTruthy();
       expect(searchComponent.options.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-add-list-item-test-user-id');
+      expect(searchComponent.options.searchResults.pageSize).toEqual(50);
     });
   });
 

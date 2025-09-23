@@ -44,7 +44,11 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.currency$ = NEVER;
-    estimatesApi.selectedEstimate$ = NEVER;
+    const mockSignal = () => '12345';
+    Object.defineProperty(estimatesApi, 'selectedEstimateId', {
+      value: mockSignal,
+      writable: true, // Allow tests to replace it
+    });
 
     aptrinsicStub = MockService(AptrinsicService);
     aptrinsicStub.aptrinsicTrack = jest.fn();
@@ -54,7 +58,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: EstimatesApi, useValue: estimatesApi }
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -66,36 +70,15 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load rental equipment', () => {
-    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
-
-    fixture.detectChanges();
-
-    expect(closeoutFacadeStub.loadEquipment).toHaveBeenCalled();
-  });
-
-  it('should set rental equipment model with what is coming from the state', () => {
+  it('constructor should subscribe to equipment$ and set updatedEquipmentPayload and equipmentState', () => {
     closeoutFacadeStub.equipment$ = of(rentalEquipmentModelMock);
     closeoutFacadeStub.loadedEquipment$ = of(true);
+
     const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
     const component = fixture.componentInstance;
-
-    component.equipmentState = null;
-    fixture.detectChanges();
 
     expect(component.updatedEquipmentPayload).toEqual(cloneDeep(rentalEquipmentModelMock));
     expect(component.equipmentState).toEqual(rentalEquipmentModelMock);
-  });
-
-  it('should not set rental equipment model with what is coming from the state when loadedEquipment is false', () => {
-    closeoutFacadeStub.loadedEquipment$ = of(false);
-    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    expect(component.updatedEquipmentPayload).toBeUndefined();
-    expect(component.equipmentState).toBeUndefined();
   });
 
   it('should set currency symbol with what is coming from the state', () => {
@@ -114,25 +97,12 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const estimateId = 'test';
-    component.estimateId = estimateId;
-
     component.onSaveEquipment(rentalEquipmentModelMock);
 
     expect(closeoutFacadeStub.saveEquipmentUsingLineItemData).toHaveBeenCalledWith(
       rentalEquipmentModelMock,
-      estimateId
+      component.selectedEstimateId
     );
-  });
-
-  it('ngOnDestroy() should set alive to false', () => {
-    const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.ngOnDestroy();
-
-    expect(component.alive).toEqual(false);
   });
 
   it('ngOnDestroy() should call unloadEquipment', () => {

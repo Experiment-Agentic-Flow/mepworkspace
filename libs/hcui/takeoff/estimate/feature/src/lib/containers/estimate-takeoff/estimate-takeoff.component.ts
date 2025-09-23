@@ -9,7 +9,6 @@ import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { distinctUntilChanged, filter } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
-import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -19,8 +18,6 @@ import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adapti
   standalone: false,
 })
 export class EstimateTakeoffComponent {
-  @ViewChild(AdaptiveLayoutTakeoffContainerComponent) takeoffContainer: AdaptiveLayoutTakeoffContainerComponent;
-
   disableTakeoff = false;
   activeContainer: TakeoffContainerType = TakeoffContainerType.AuditTrail;
 
@@ -34,6 +31,7 @@ export class EstimateTakeoffComponent {
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
   );
+
   showExpandCollapseButton = this.isSplitAuditTrailEnabled();
   private readonly shouldUseSplitAuditTrailLayout: Signal<boolean> = computed(() => this.isSplitAuditTrailEnabled());
   isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
@@ -83,12 +81,5 @@ export class EstimateTakeoffComponent {
 
   private setActiveContainer(container: TakeoffContainerType) {
     this.activeContainer = container;
-
-    // If the container being set is the audit trail, make sure to refresh it
-    if (container === TakeoffContainerType.AuditTrail && this.takeoffContainer) {
-      setTimeout(() => {
-        this.takeoffContainer.refreshAuditTrail();
-      }, 0);
-    }
   }
 }

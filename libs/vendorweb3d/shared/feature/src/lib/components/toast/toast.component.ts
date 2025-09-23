@@ -19,7 +19,7 @@ export class ToastComponent implements OnInit {
   ngOnInit(): void {
     setTimeout(() => {
       this.showToastNotificationChange.emit(false);
-    }, 6000);
+    }, 8000);
   }
 
   reviewDownloadList() {

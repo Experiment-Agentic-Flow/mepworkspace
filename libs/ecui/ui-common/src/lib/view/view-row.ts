@@ -15,6 +15,11 @@ export class ViewGroupRow extends wjGroupRow {
         this.isCollapsed = false;
     }
 
+    // This will always be undefined, but having it here allows us deal will different types of rows more easily.
+    // Oddly, even though a Combined Total Item "feels" like a ViewGroupRow, it is actually a ViewRow because
+    // otherwise Wijmo will cause trouble for us.
+    combinedLikeItems: ViewRow[];
+        
     get isGroupRow(): boolean {
         return true;
     }
@@ -43,6 +48,9 @@ export class ViewGroupEndRow extends wjGroupRow {
         this.level = 0;
     }
 
+    // This will always be undefined, but having it here allows us deal will differnt types of rows more easily
+    combinedLikeItems: ViewRow[];
+
     get isGroupRow(): boolean {
         return true;
     }
@@ -68,6 +76,9 @@ export class ViewRow extends wjRow {
     private static _emptyBottomRowData = { id: "emptyBottomRowData" };
     // For Alternate
     deactivated?: boolean = false;
+    
+    // this holds the rows that have been hidden and replaced by a Combined Total Item row
+    combinedLikeItems: ViewRow[];
 
     constructor(dataItem?: any) {
         super(dataItem);

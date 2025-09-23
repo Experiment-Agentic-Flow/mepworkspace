@@ -26,14 +26,6 @@ export const createDialogOptions = (item?: Partial<MEPDialogOptions>): MEPDialog
   return { ...newDefaultDialogOptions, ...item };
 };
 
-export const defaultDeleteMultipleItemsConfirmationDialog: MEPDialogOptions = createDialogOptions({
-  title: 'permanentlyDeleteMultipleItems',
-  message: "warningDeleteMultipleItems",
-  primaryButtonText: 'yesDelete',
-  secondaryButtonText: 'cancelButton',
-  dialogWidth: "480px",
-});
-
 export const defaultDeleteConfirmationDialog: MEPDialogOptions = createDialogOptions({
   title: 'permanentlyDeleteItem',
   message: null,

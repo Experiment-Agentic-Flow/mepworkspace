@@ -1,21 +1,20 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
-  AnnotationPropertiesToUpdate,
   AnnotationType,
   CalibrationKnownLength,
-  CircleStyle,
   CrudOperation,
   ImageName,
-  LinkedView,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
+  WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -33,17 +32,14 @@ import {
   CanvasToolSource,
   DecorationSpecialTypes,
   FABRIC_LEGEND_ID,
+  FabricAutoCountTakeoffAnnotation,
   FabricFreehandHighlighterAnnotation,
   FabricLegend,
-  FabricLengthTakeoffCircleAnnotation,
-  FabricLengthTakeoffLineAnnotation,
-  FabricLineHighlighterLineAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricReviewCircle,
   MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
-  ObjectConnection,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -117,11 +113,16 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let annotationsApi: AnnotationsApi;
 
   let spyResults;
   let spies;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
+    });
+
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
 
@@ -351,6 +352,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         // using actual implementation of RequestUtils
 
         // injected by tool classes (which are not mocked) with injector
@@ -1552,10 +1554,12 @@ describe('CanvasManager', () => {
 
       const canvasManager = TestBed.inject(CanvasManager);
       jest.spyOn(canvasManager, 'setView');
+      const resetCurrentAnnotationGroupSpy = jest.spyOn(annotationsApi, 'resetCurrentAnnotationGroup');
 
       await canvasManager.loadDrawing(drawing);
 
       const setCanvasToolSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setCanvasTool');
+      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(resetCurrentAnnotationGroupSpy);
       expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(setCanvasToolSpy);
     });
 
@@ -1570,6 +1574,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'different-drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
             { name: tool.groupType } as CanvasTool,
             false
@@ -1582,6 +1587,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
 
@@ -1593,6 +1599,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
       }
@@ -1714,89 +1721,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectsNoteText', () => {
-    it('should save objects with updated label value', () => {
-      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
-      const options = {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.updateNoteText,
-      };
-      groupObj1 = {
-        groupId: 'gid1',
-        id: 'go1',
-        text: 'text',
-        set: jest.fn().mockName('set'),
-        dirty: true,
-        type: 'stickyNote',
-      };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-      const properties = { groupId: 'gid1', text: 'text' };
-      spyResults = {
-        Selector: {
-          getGroupByObject: [],
-        },
-      };
-      (Selector.getObjectGroup as jest.Mock).mockReturnValue([
-        {
-          groupId: 'gid',
-          text: 'text data',
-          id: 'test',
-          set: jest.fn().mockName('set'),
-          dirty: false,
-          type: 'stickyNote',
-        },
-      ] as any[]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectsNoteText([properties]);
-      utilities.setObjectSpecialStyle(properties);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Selector.getObjectGroup).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
-    });
-  });
-
-  describe('updateObjectLabel', () => {
-    const GROUP_ID = 'gid';
-    let groupObj1: { groupId: string; id: string; label: string; set: any; dirty: boolean };
-    const options = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.updateLabel };
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
-      groupObj1 = { groupId: GROUP_ID, id: 'go1', label: '', set: jest.fn().mockName('set'), dirty: false };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-    });
-
-    it('should save objects with updated label value', () => {
-      const properties = { groupId: GROUP_ID, label: 'Workspace updated' };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectLabel(properties);
-
-      groupObj1.label = properties.label;
-      groupObj1.dirty = true;
-      const expectedObjectsToSave = groupObj1;
-
-      expect(groupObj1.set).toHaveBeenCalledWith({ label: 'Workspace updated' });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-
-    it('should not allow to save objects if group id is undefined', () => {
-      const properties = { groupId: undefined, label: 'Workspace updated' };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectLabel(properties);
-
-      expect(groupObj1.set).not.toHaveBeenCalledWith({ label: 'Workspace updated' });
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-    });
-  });
-
   describe('updateObjectDetailScale', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
@@ -1829,7 +1753,10 @@ describe('CanvasManager', () => {
         const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
         (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([polygonWorkspace]);
         (workspaceUtil.updateAnnotationsScale as jest.Mock).mockReturnValue([rectangleWorkspace]);
-        const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric } } };
+        const properties = {
+          groupId: 'gid2',
+          detailScale: { id: '1', drawingUoM: { isMetric } } as WorkspaceDetailScale,
+        };
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.updateObjectDetailScale(properties);
 
@@ -1844,7 +1771,7 @@ describe('CanvasManager', () => {
     );
 
     it('should not allow to save objects if group id is undefined', () => {
-      const properties = { groupId: undefined };
+      const properties = { groupId: undefined, detailScale: undefined };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
 
@@ -1856,7 +1783,7 @@ describe('CanvasManager', () => {
 
     it('should not set detail scale object to save if object is undefined', () => {
       spyResults.Selector.getObjectGroup = [undefined];
-      const properties = { groupId: 'gid1' };
+      const properties = { groupId: 'gid1', detailScale: undefined };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
 
@@ -1867,7 +1794,10 @@ describe('CanvasManager', () => {
 
     it('should not to have anything to save objects if colliding objects are empty', () => {
       (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([]);
-      const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric: true } } };
+      const properties = {
+        groupId: 'gid2',
+        detailScale: { id: '1', drawingUoM: { isMetric: true } } as WorkspaceDetailScale,
+      };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
 
@@ -1892,97 +1822,11 @@ describe('CanvasManager', () => {
 
       const properties = {
         groupId: 'gid2',
-        detailScale: { id: SCALE_TO_BE_CALIBRATED_ID, drawingUoM: { isMetric: true } },
+        detailScale: { id: SCALE_TO_BE_CALIBRATED_ID, drawingUoM: { isMetric: true } } as WorkspaceDetailScale,
       };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
       expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
-    });
-  });
-
-  describe('updateObjectCountById', () => {
-    it('should set counted for Count annotation when object group have groupId', () => {
-      const properties = { groupId: 'gid1', id: 'test1', counted: true };
-      const options = { isNew: false, unCount: false, notify: true, actionType: ActionType.includeCount };
-      spyResults = {
-        Selector: {
-          getGroupByObject: [],
-        },
-      };
-      (Selector.getObjectGroup as jest.Mock).mockReturnValue([
-        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
-        { groupId: 'gid1', counted: false, id: 'test1', type: 'circle' },
-        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
-      ] as any[]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectCountById(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Selector.getObjectGroup).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
-    });
-
-    it('should set counted for all counts that are part of that annotation group when annotation type is line or segment', () => {
-      const properties = { groupId: 'gid1', id: 'test1', counted: true };
-      spyResults = {
-        Selector: {
-          getGroupByObject: [],
-        },
-      };
-      (Selector.getObjectGroup as jest.Mock).mockReturnValue([
-        { groupId: 'gid', counted: false, id: 'test', type: 'line' },
-        { groupId: 'gid1', counted: false, id: 'test1', type: 'line' },
-        { groupId: 'gid2', counted: true, id: 'test2', type: 'line' },
-      ] as any[]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectCountById(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Selector.getObjectGroup).toHaveBeenCalled();
-    });
-
-    it('should not set counted when properties do not have groupId', () => {
-      const properties = { groupId: null, id: 'test1', counted: true };
-      spyResults = {
-        Selector: {
-          getGroupByObject: [],
-        },
-      };
-      (Selector.getObjectGroup as jest.Mock)
-        .mockReturnValue([
-          { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
-          { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
-        ] as any[])
-        .mockClear();
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectCountById(properties);
-
-      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
-    });
-
-    it('should set counted for Count annotation when object group have groupId and counted is false', () => {
-      const properties = { groupId: 'gid1', id: 'test1', counted: false };
-      const options = { isNew: false, unCount: false, notify: true, actionType: ActionType.excludeCount };
-      spyResults = {
-        Selector: {
-          getGroupByObject: [],
-        },
-      };
-      (Selector.getObjectGroup as jest.Mock).mockReturnValue([
-        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
-        { groupId: 'gid1', counted: false, id: 'test1', type: 'circle' },
-        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
-      ] as any[]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectCountById(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Selector.getObjectGroup).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
     });
   });
 
@@ -1995,625 +1839,6 @@ describe('CanvasManager', () => {
         ActiveCanvas.canvas.getObjects(),
         sharedGraphicalTakeoffFacade.loadedDrawingScale()
       );
-    });
-  });
-
-  describe('updateLinkedViewLayer', () => {
-    it('should find the group of the link selected and update its layer id and ignore its partner link if it is on a different drawing', () => {
-      const groupObj1 = {
-        groupId: 'gid',
-        layerId: 'layer-id1',
-        drawingId: '456',
-        set(newLayerId) {
-          this.layerId = newLayerId;
-        },
-        dirty: false,
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
-      (Selector.getObjectGroup as jest.Mock).mockReturnValue([groupObj1]);
-
-      const properties = {
-        groupId: 'gid',
-        layerId: 'layerid2',
-        linkedView: { linkedViewPartnerDrawingId: '123' } as LinkedView,
-      };
-
-      canvasManager.updateLinkedViewLayer(properties);
-
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          {
-            group: [
-              expect.objectContaining({
-                groupId: 'gid',
-                layerId: expect.objectContaining({ layerId: 'layerid2' }),
-                dirty: true,
-              }),
-            ],
-            crudOperation: CrudOperation.save,
-          },
-        ],
-        { isNew: false, unCount: false, notify: false, actionType: ActionType.updateLinkedView }
-      );
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-
-    it('should find the group of the link selected and update its layer id and also set its partner link layerid if it is on the same drawing', () => {
-      const groupObj1 = {
-        groupId: 'gid1',
-        layerId: 'layer-id1',
-        drawingId: '123',
-        set(newLayerId) {
-          this.layerId = newLayerId;
-        },
-        dirty: false,
-      };
-      const groupObj2 = {
-        groupId: 'gid2',
-        layerId: 'layer-id1',
-        drawingId: '123',
-        set(newLayerId) {
-          this.layerId = newLayerId;
-        },
-        dirty: false,
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
-      (Selector.getObjectGroup as jest.Mock).mockReturnValueOnce([groupObj1]).mockReturnValueOnce([groupObj2]);
-
-      const properties = {
-        groupId: 'gid',
-        layerId: 'layerid2',
-        linkedView: { linkedViewPartnerDrawingId: '123' } as LinkedView,
-      };
-
-      canvasManager.updateLinkedViewLayer(properties);
-
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          {
-            group: [
-              expect.objectContaining({
-                groupId: 'gid1',
-                layerId: expect.objectContaining({ layerId: 'layerid2' }),
-                dirty: true,
-              }),
-            ],
-            crudOperation: CrudOperation.save,
-          },
-          {
-            group: [
-              expect.objectContaining({
-                groupId: 'gid2',
-                layerId: expect.objectContaining({ layerId: 'layerid2' }),
-                dirty: true,
-              }),
-            ],
-            crudOperation: CrudOperation.save,
-          },
-        ],
-        { isNew: false, unCount: false, notify: false, actionType: ActionType.updateLinkedView }
-      );
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-  });
-
-  describe('updateObjectLayer', () => {
-    const GROUP_ID = 'gid';
-    let groupObj1: { groupId: string; layerId: string; set: any; dirty: boolean };
-    const options = { isNew: false, unCount: false, notify: true, actionType: ActionType.updateLayer };
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
-
-      groupObj1 = { groupId: GROUP_ID, layerId: 'layer-id1', set: jest.fn().mockName('set'), dirty: false };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-    });
-
-    it('should save objects with selected layerId ', () => {
-      const properties = { groupId: GROUP_ID, layerId: 'layer-id1', linkedView: null };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectLayer(properties);
-
-      groupObj1.layerId = properties.layerId;
-      groupObj1.dirty = true;
-      const expectedObjectsToSave = groupObj1;
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
-    });
-
-    it('should not allow to save objects if group id is undefined', () => {
-      const properties = { groupId: undefined, layerId: 'layer-id1', linkedView: null };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectLayer(properties);
-
-      expect(groupObj1.set).not.toHaveBeenCalledWith({ layerId: 'layer-id' });
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-    });
-
-    it('should not set object to save if object is undefined', () => {
-      spyResults.Selector.getObjectGroup = [undefined];
-      const properties = { groupId: GROUP_ID, layerId: null, linkedView: null };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectLayer(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-
-    it('should call updateLinkedViewLayer if the linkedview.linkedViewPartnerGroupId property is not null', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'updateLinkedViewLayer');
-      const properties = {
-        groupId: GROUP_ID,
-        layerId: 'layer-id1',
-        linkedView: { linkedViewPartnerGroupId: '123' } as LinkedView,
-      };
-
-      canvasManager.updateObjectLayer(properties);
-
-      expect(canvasManager.updateLinkedViewLayer).toHaveBeenCalledWith(properties);
-    });
-  });
-
-  describe('updateAnnotationProperties()', () => {
-    it('should update styles with given opacity', () => {
-      const groupObj1 = {
-        groupId: 'gid1',
-        id: 'go1',
-        text: 'text',
-        set: jest.fn().mockName('set'),
-        dirty: true,
-        type: 'circle',
-        opacity: 0,
-      };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-
-      const properties = { groupId: 'gid1', text: 'text', opacity: 0.5 };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Selector.getObjectGroup).toHaveBeenCalled();
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
-
-      const objectsToSave = (dataSerializer.saveObjects as jest.Mock).mock.lastCall[0];
-      expect(objectsToSave).toEqual([groupObj1]);
-      expect(groupObj1.opacity).toBe(0.5);
-    });
-
-    it('should update properties for line between selected circles', () => {
-      const firstCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id1',
-        type: 'circle',
-        radius: 17,
-        strokeWidth: 13,
-      } as FabricLengthTakeoffCircleAnnotation;
-      const line = {
-        groupId: 'groupId1',
-        id: 'test-Id2',
-        type: 'line',
-        strokeWidth: 2,
-      } as FabricLengthTakeoffLineAnnotation;
-      const secondCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id3',
-        type: 'circle',
-        baseFill: 'unknown',
-        radius: 17,
-        strokeWidth: 13,
-        connections: [
-          {
-            attach: 'end',
-            line: line,
-          },
-        ],
-      } as FabricLengthTakeoffCircleAnnotation;
-      spyResults.Selector.getObjectGroup = [firstCircle, line, secondCircle];
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties({
-        groupId: 'groupId',
-        radius: 7,
-        strokeWidth: 3,
-        selectedAnnotationIds: ['test-Id1', 'test-Id3'],
-      });
-
-      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(firstCircle);
-      expect(firstCircle.radius).toEqual(7);
-      expect(firstCircle.strokeWidth).toEqual(3);
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
-      expect(line.strokeWidth).toEqual(3);
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
-      expect(secondCircle.radius).toEqual(7);
-      expect(secondCircle.strokeWidth).toEqual(3);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([firstCircle, line, secondCircle], {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.updateProperties,
-      });
-    });
-
-    it('should not update circleStyle or radius of a circle group', () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.circle,
-        type: AnnotationType.circle,
-        circleStyle: CircleStyle.circle,
-        radius: 123,
-        styleId: 'old-style-id',
-        dirty: false,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        circleStyle: CircleStyle.square,
-        radius: 7,
-        styleId: 'new-style-id',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.circle,
-        type: AnnotationType.circle,
-        circleStyle: CircleStyle.circle,
-        radius: 123,
-        styleId: 'new-style-id',
-        dirty: true,
-      });
-    });
-
-    it('should not update baseStroke or strokeWidth of a sticky note', () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.note,
-        type: 'stickyNote',
-        baseStroke: 'black',
-        strokeWidth: 1,
-        styleId: 'old-style-id',
-        dirty: false,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        baseStroke: 'pink',
-        strokeWidth: 5,
-        styleId: 'new-style-id',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.note,
-        type: 'stickyNote',
-        baseStroke: 'black',
-        strokeWidth: 1,
-        styleId: 'new-style-id',
-        dirty: true,
-      });
-    });
-
-    it(`should update properties of lines and not circles for ${AnnotationGroupType.lineHighlighter}`, () => {
-      const line = {
-        id: 'id_2',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.line,
-        strokeWidth: 3,
-        dirty: false,
-        counted: true,
-      } as FabricLineHighlighterLineAnnotation;
-
-      const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
-
-      const connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
-
-      const circle1 = {
-        id: 'id_1',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.circle,
-        strokeWidth: 3,
-        connections: connections1,
-        dirty: false,
-      };
-      const circle2 = {
-        id: 'id_3',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.circle,
-        strokeWidth: 3,
-        connections: connections2,
-        dirty: false,
-      };
-
-      spyResults.Selector.getObjectGroup = [circle1, line, circle2];
-
-      const properties = {
-        groupId: 'test-group-id',
-        radius: 7,
-        strokeWidth: 5,
-        selectedAnnotationIds: [circle1.id, circle2.id],
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circle1).toEqual({
-        id: 'id_1',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.circle,
-        strokeWidth: 3,
-        connections: connections1,
-        dirty: false,
-      });
-      expect(circle2).toEqual({
-        id: 'id_3',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.circle,
-        strokeWidth: 3,
-        connections: connections2,
-        dirty: false,
-      });
-
-      expect(line.strokeWidth).toEqual(5);
-      expect(line.dirty).toEqual(true);
-    });
-
-    it(`should not update properties for un-counted ${AnnotationGroupType.lineHighlighter}`, () => {
-      const line = {
-        id: 'id_2',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.line,
-        strokeWidth: 3,
-        dirty: false,
-        counted: false,
-        opacity: 0,
-      } as FabricLineHighlighterLineAnnotation;
-
-      const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
-      const connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
-
-      const circle1 = {
-        id: 'id_1',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.circle,
-        strokeWidth: 3,
-        connections: connections1,
-        dirty: false,
-      };
-      const circle2 = {
-        id: 'id_3',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.circle,
-        strokeWidth: 3,
-        connections: connections2,
-        dirty: false,
-      };
-
-      spyResults.Selector.getObjectGroup = [circle1, line, circle2];
-
-      const properties: AnnotationPropertiesToUpdate = {
-        groupId: 'test-group-id',
-        radius: 7,
-        strokeWidth: 5,
-        opacity: 0.8,
-        selectedAnnotationIds: [line.id],
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(line).toEqual({
-        id: 'id_2',
-        groupType: AnnotationGroupType.lineHighlighter,
-        type: AnnotationType.line,
-        strokeWidth: 3,
-        dirty: false,
-        counted: false,
-        opacity: 0,
-      });
-    });
-
-    it(`should not update pointText property if style is changed and circle is uncounted for
-      ${AnnotationGroupType.lengthTakeoff}, ${AnnotationGroupType.manualCountTakeoff}, ${AnnotationGroupType.autoCountTakeoff}`, () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'text',
-        styleId: 'old-style-id',
-        dirty: false,
-        counted: false,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        styleId: 'new-style-id',
-        pointText: 'new-point-text',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'text',
-        styleId: 'new-style-id',
-        dirty: true,
-        counted: false,
-      });
-    });
-
-    it('should update pointText property if style is changed and circle is counted', () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'text',
-        styleId: 'old-style-id',
-        dirty: false,
-        counted: true,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        styleId: 'new-style-id',
-        pointText: 'new-point-text',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'new-point-text',
-        styleId: 'new-style-id',
-        dirty: true,
-        counted: true,
-      });
-    });
-
-    it('should update point text property if style is not changed and circle is counted', () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'text',
-        styleId: 'old-style-id',
-        dirty: false,
-        counted: true,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        pointText: 'new-point-text',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'new-point-text',
-        styleId: 'old-style-id',
-        dirty: true,
-        counted: true,
-      });
-    });
-
-    it('should update point text property if style is not changed and circle is uncounted', () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'text',
-        styleId: 'old-style-id',
-        dirty: false,
-        counted: false,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        pointText: 'new-point-text',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'new-point-text',
-        styleId: 'old-style-id',
-        dirty: true,
-        counted: false,
-      });
-    });
-
-    it('should update point text property if style is changed with circle style value', () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'text',
-        styleId: 'old-style-id',
-        dirty: false,
-        counted: false,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        styleId: 'old-style-id',
-        pointText: 'new-point-text',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'new-point-text',
-        styleId: 'old-style-id',
-        dirty: true,
-        counted: false,
-      });
-    });
-
-    it('should remove point text if style is changed with no point text and circle is uncounted', () => {
-      const circleObj = {
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: 'text',
-        styleId: 'old-style-id',
-        dirty: false,
-        counted: false,
-      };
-      spyResults.Selector.getObjectGroup = [circleObj];
-
-      const properties = {
-        groupId: 'test-group-id',
-        styleId: 'new-style-id',
-        pointText: undefined,
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationProperties(properties);
-
-      expect(circleObj).toEqual({
-        groupId: 'test-group-id',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-        pointText: undefined,
-        styleId: 'new-style-id',
-        dirty: true,
-        counted: false,
-      });
     });
   });
 
@@ -2775,6 +2000,8 @@ describe('CanvasManager', () => {
           opacity: 1,
           symbolPointId: 'id1',
         });
+
+        jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
       });
 
       it('should draw search results for the given matches', () => {
@@ -2950,6 +2177,16 @@ describe('CanvasManager', () => {
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
         expect(sharedGraphicalTakeoffFacade.takeoffInProgress).toHaveBeenCalled();
+      });
+
+      it('should set workspaceId', () => {
+        (workspaceUtil.getDetailScale as jest.Mock).mockReturnValue({ workspaceId: 'workspaceId' });
+
+        TestBed.inject(CanvasManager).drawSearchResults(resultsToDraw);
+
+        const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as FabricAutoCountTakeoffAnnotation;
+
+        expect(addedCircle.workspaceId).toEqual('workspaceId');
       });
     });
 
@@ -3136,81 +2373,6 @@ describe('CanvasManager', () => {
         groupType: AnnotationGroupType.lengthTakeoff,
       });
       expect(ObjectUtils.destroy).not.toHaveBeenCalledWith({ id: 'anotherObjectId' });
-    });
-  });
-
-  describe('updateObjectAdderElevationValue', () => {
-    let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
-    const options = {
-      isNew: false,
-      unCount: false,
-      notify: true,
-      context: null,
-      actionType: ActionType.updateAdderElevationValue,
-    };
-
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
-
-      groupObj1 = { groupId: 'gid1', id: 'go1', adder: {}, elevation: {}, dirty: false };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-    });
-
-    it('should save objects with updated adder value', () => {
-      const properties = {
-        groupId: 'gid1',
-        selectedAnnotationIds: ['go1'],
-        adderElevationValue: 12,
-        adderOrElevation: 'adder',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectAdderElevationValue(properties);
-
-      const expectedObjectsToSave = groupObj1;
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-
-    it('should save objects with updated elevation value', () => {
-      const properties = {
-        groupId: 'gid1',
-        selectedAnnotationIds: ['go1'],
-        adderElevationValue: 13,
-        adderOrElevation: 'elevation',
-      };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectAdderElevationValue(properties);
-
-      const expectedObjectsToSave = groupObj1;
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
-
-    it('should not allow to save objects if group id and selected annotation id are undefined', () => {
-      const properties = { groupId: undefined, selectedAnnotationIds: [] };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectAdderElevationValue(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-    });
-
-    it('should not update adder/elevation object to save if object is undefined', () => {
-      spyResults.Selector.getObjectGroup = [undefined];
-      const properties = { groupId: 'gid1', selectedAnnotationIds: ['go1'] };
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectAdderElevationValue(properties);
-
-      expect(groupObj1.dirty).toBeFalsy();
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 
@@ -4050,56 +3212,6 @@ describe('CanvasManager', () => {
       expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
       expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
       expect(stepSpy).toHaveBeenCalledWith(null);
-    });
-  });
-
-  describe('updateObjectLengthById', () => {
-    it('should save objects with updated counted value', () => {
-      const options = {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.includeLength,
-      };
-      let groupObj1: { groupId: string; id: string; counted: boolean; set: any; dirty: boolean };
-      groupObj1 = {
-        groupId: 'gid1',
-        id: 'go1',
-        counted: true,
-        set: jest.fn().mockName('set'),
-        dirty: true,
-      };
-      spyResults.Selector.getObjectGroup = [groupObj1];
-      const properties = { groupId: 'gid1', id: 'go1', counted: true };
-      spyResults = {
-        Selector: {
-          getGroupByObject: [],
-        },
-      };
-      (Selector.getObjectGroup as jest.Mock).mockReturnValue([
-        {
-          groupId: 'gid',
-          counted: true,
-          id: 'go1',
-          set: jest.fn().mockName('set'),
-          dirty: false,
-        },
-      ] as any[]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateObjectLengthById(properties);
-      utilities.setObjectSpecialStyle(properties);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Selector.getObjectGroup).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
-    });
-    it('should not update counted value when properties do not have groupId', () => {
-      const properties = { id: 'test1', counted: false, groupId: undefined };
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(Selector, 'getObjectGroup').mockClear();
-      canvasManager.updateObjectLengthById(properties);
-      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
 

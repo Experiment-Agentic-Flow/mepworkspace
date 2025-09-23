@@ -178,13 +178,14 @@ describe('WindowDrawingFacade', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
     const linkItem = {
-      annotationGroupId: 'annotationGroupId1',
+      measurementId: 'measurementId1',
       count: 3,
       estimateId: 'estId1',
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
       annotationSourceName: 'Recepticle',
+      drawingId: 'drawingId',
     };
 
     facade.linkLineItemAnnotation(linkItem);
@@ -372,35 +373,6 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('should dispatch saveAnnotationGroups action', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-
-    const linkedGroupToSave1 = {
-      id: 'linked-group-to-save-id-1',
-      estimateLineItemId: 'takeoff-to-save-id-1',
-    } as AnnotationGroup;
-    const unlinkedGroupToSave = {
-      id: 'unlinked-group-to-save-id-1',
-      estimateLineItemId: undefined,
-    } as AnnotationGroup;
-
-    const data = [
-      {
-        annotationGroup: linkedGroupToSave1,
-        crudOperation: CrudOperation.save,
-      },
-      {
-        annotationGroup: unlinkedGroupToSave,
-        crudOperation: CrudOperation.save,
-      },
-    ] as AnnotationGroupSaveObject[];
-
-    facade.saveAnnotationGroups(data);
-
-    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.saveAnnotationGroups(data));
-  });
-
   [true, false].forEach((testCase) => {
     it('should subscribe to SplitWindowDrawingBroadcastedActions.broadcastSetIsWindowDrawingDisabled and broadcastedSetIsWindowDrawingDisabled$ should return the action payload', () => {
       facade = TestBed.inject(SplitWindowDrawingFacade);
@@ -504,5 +476,15 @@ describe('WindowDrawingFacade', () => {
     facade.endRunThroughCanvasManager();
 
     expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.endRunThroughCanvasManager());
+  });
+
+  it('should dispatch selectDrawing action with the correct drawingId', () => {
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+    const drawingId = 'test-drawing-id';
+
+    facade.selectDrawing(drawingId);
+
+    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.selectDrawing({ drawingId }));
   });
 });

@@ -42,6 +42,8 @@ export class EstimateCommands {
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
+      this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, true);
+      this.queryCommand(SpreadsheetRowCellCommandNames.ModifyCells, true);
       this.queryCommand(EstimateItemCommandNames.RepriceEstimateItem, true);
     }, 1);
   }
@@ -180,11 +182,17 @@ export class EstimateCommands {
       case "collapseRow":
         command = SpreadsheetRowCellCommandNames.CollapseRow;
         break;
-    }
+      case "modifyCells":
+        command = SpreadsheetRowCellCommandNames.ModifyCells;
+        break;
+      case "combineLikeItems":
+        command = SpreadsheetRowCellCommandNames.CombineLikeItems;
+        break;        
+      }
   
-  if (command)
+  if (command) {
     this.commandRouter.execute(command);
-  else
+  } else
     console.log("onToolbarButton - id not handled: " + buttonId);
   } 
 }

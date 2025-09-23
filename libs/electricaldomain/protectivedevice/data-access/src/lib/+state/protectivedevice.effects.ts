@@ -1,19 +1,31 @@
+
 import { Injectable, inject } from '@angular/core';
+import { Router, NavigationStart } from '@angular/router';
+
+import { Store } from '@ngrx/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap, withLatestFrom } from 'rxjs';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+
+import { of } from 'rxjs';
+import { map, switchMap, filter, withLatestFrom, catchError } from 'rxjs/operators';
+
+import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 
 @Injectable()
 export class ProtectivedeviceEffects {
   private actions$ = inject(Actions);
+  private store = inject(Store);
   private protectivedeviceService$ = inject(ProtectivedeviceService);
   private facade$ = inject(ProtectivedeviceFacade);
   private webViewService = inject(WebViewService);
+  private router = inject(Router);
+  private navigationService = inject(ProtectivedeviceSelectorNavigationService);
 
   getFiltered$ = createEffect(() =>
     this.actions$.pipe(
@@ -281,5 +293,48 @@ export class ProtectivedeviceEffects {
         );
       })
     )
+  );
+
+  clearProtectiveDeviceStateOnNavigation$ = createEffect(() =>
+    this.router.events.pipe(
+      // Listen for NavigationStart events only:
+      filter((event): event is NavigationStart => event instanceof NavigationStart),
+
+      // Get the previous URL from the store and combine it with the navigation event:
+      withLatestFrom(this.store.select(selectRouterStateUrl)),
+
+      filter(([event, previousUrl]: [NavigationStart, string]) => {
+        // Condition 1: Navigation was triggered by the browser back/forward buttons:
+        const isPopState = 'navigationTrigger' in event && event.navigationTrigger === 'popstate';
+
+        if (!isPopState) { return false; }
+
+        console.log('%cisPopState: %o', 'background: darkblue; color: lightblue', isPopState);
+
+        // Condition 2: The user was previously on a protection page:
+
+        // [componentType]/:projectId/:componentId/[*]protection
+        let isProtectionPageMatch = previousUrl.match(/^\/([\w-]+)\/([\w-]+)\/([\w-]+)\/.*protection$/) !== null;
+
+        console.log('%cisProtectionPageMatch(1): %o', 'background: darkblue; color: lightblue', isProtectionPageMatch);
+
+        if (isProtectionPageMatch) { return true; }
+
+        // pd/[pdType]/:projectId/:ownerId/:locationId
+        isProtectionPageMatch = previousUrl.match(/^\/pd\/([\w-]+)\/([\w-]+)\/([\w-]+)\/([\w-]+)$/) !== null;
+
+        console.log('%cisProtectionPageMatch(2): %o', 'background: darkblue; color: lightblue', isProtectionPageMatch);
+
+        return isProtectionPageMatch;
+      }),
+
+      // If the filter passes, dispatch an action to reinitialise the state:
+      map(() => {
+        // Reset the navigation action to 'Reload' to force a reload of the protective device if
+        // the user navigates back to the protection page:
+        this.navigationService.action = NavigationServiceAction.Reload;
+      })
+    ),
+    { dispatch: false }
   );
 }

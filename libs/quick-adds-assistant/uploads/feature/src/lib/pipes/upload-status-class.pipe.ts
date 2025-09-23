@@ -18,6 +18,10 @@ export class UploadStatusClassPipe implements PipeTransform {
         return 'completed';
       case UploadStatus.Failed:
         return 'failed';
+      case UploadStatus.Cancelled:
+        return 'cancelled';
+      case UploadStatus.Paused:
+        return 'paused';
       default:
         return null;
     }

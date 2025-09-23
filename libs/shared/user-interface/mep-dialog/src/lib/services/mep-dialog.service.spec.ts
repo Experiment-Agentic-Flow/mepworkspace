@@ -9,7 +9,6 @@ import {
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
-  defaultDeleteMultipleItemsConfirmationDialog,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
 import { MepDialogService } from './mep-dialog.service';
@@ -94,7 +93,7 @@ describe('MepDialogService', () => {
   });
 
   describe('deleteConfirmation', () => {
-    it('should call open on the dialog service with specific defaults', () => {
+    it('should call open on the dialog service with specific defaults when the options is undefined', () => {
       const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.deleteConfirmation();
@@ -115,6 +114,43 @@ describe('MepDialogService', () => {
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
           useInnerHTML: defaultDeleteConfirmationDialog.useInnerHTML,
           wrapperClass: defaultDeleteConfirmationDialog.wrapperClass,
+        },
+      });
+    });
+
+    it('should call open on the dialog service with the provided options', () => {
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
+      const options: MEPDialogOptions = {
+        title: 'rawTitle',
+        message: 'rawMessage',
+        primaryButtonText: 'primaryBtn',
+        secondaryButtonText: 'secondaryBtn',
+        isCloseDisabled: true,
+        dialogWidth: '400px',
+        dialogHeight: '250px',
+        dialogMinHeight: '120px',
+        useInnerHTML: true,
+        wrapperClass: 'custom-wrapper',
+        icon: 'test-icon',
+      };
+
+      mepDialogService.deleteConfirmation(options);
+
+      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
+        enableClose: false,
+        width: options.dialogWidth,
+        height: options.dialogHeight,
+        minHeight: options.dialogMinHeight,
+        data: {
+          title: options.title,
+          message: options.message,
+          icon: options.icon,
+          primaryButtonText: options.primaryButtonText,
+          secondaryButtonText: options.secondaryButtonText,
+          isCloseButtonDisabled: options.isCloseDisabled,
+          useInnerHTML: options.useInnerHTML,
+          wrapperClass: options.wrapperClass,
         },
       });
     });
@@ -223,33 +259,6 @@ describe('MepDialogService', () => {
           isCloseButtonDisabled: defaultDiscardChangesConfirmationDialog.isCloseDisabled,
           useInnerHTML: defaultDiscardChangesConfirmationDialog.useInnerHTML,
           wrapperClass: defaultCancelWarningConfirmationDialog.wrapperClass,
-        },
-      });
-    });
-  });
-
-  describe('defaultDeleteMultipleItemsConfirmationDialog', () => {
-    it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
-
-      mepDialogService.deleteMultipleItemsConfirmation();
-
-      const translationKey = `${featureScopeName}.`;
-      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
-        closeButton: false,
-        enableClose: false,
-        width: defaultDeleteMultipleItemsConfirmationDialog.dialogWidth,
-        height: defaultDeleteMultipleItemsConfirmationDialog.dialogHeight,
-        minHeight: defaultDeleteMultipleItemsConfirmationDialog.dialogMinHeight,
-        data: {
-          title: translationKey + defaultDeleteMultipleItemsConfirmationDialog.title,
-          message: translationKey + defaultDeleteMultipleItemsConfirmationDialog.message,
-          icon: undefined,
-          primaryButtonText: translationKey + defaultDeleteMultipleItemsConfirmationDialog.primaryButtonText,
-          secondaryButtonText: translationKey + defaultDeleteMultipleItemsConfirmationDialog.secondaryButtonText,
-          isCloseButtonDisabled: defaultDeleteMultipleItemsConfirmationDialog.isCloseDisabled,
-          useInnerHTML: defaultDeleteMultipleItemsConfirmationDialog.useInnerHTML,
-          wrapperClass: defaultDeleteMultipleItemsConfirmationDialog.wrapperClass,
         },
       });
     });

@@ -1,12 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
 import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 
 describe('TakeoffOrchestratorService', () => {
@@ -66,25 +65,27 @@ describe('TakeoffOrchestratorService', () => {
         estimateId: '1888',
       } as EstimateLineItem;
 
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      } as AnnotationGroup;
+      const annotations: AnnotationGroup[] = [
+        {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
 
       const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
-      subject.createAssemblyLineItemAnnotation(lineItem, annotation, 'transactionId').subscribe();
+      subject.createAssemblyLineItemAnnotations(lineItem, annotations, 'transactionId').subscribe();
 
       const requestResult = httpTestingController.expectOne(config + '/assembly-line-item');
       expect(requestResult.request.method).toEqual('POST');
 
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.assemblyLineItemView).toEqual(lineItem);
-      expect(requestResult.request.body.annotationDomain).toEqual(annotation);
+      expect(requestResult.request.body.annotationGroups).toEqual(annotations);
     });
   });
 
@@ -139,12 +140,13 @@ describe('TakeoffOrchestratorService', () => {
     it('should link the line item and annotation', () => {
       const item = {
         estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         estimateId: 'estId1',
         count: 3,
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawing-1',
       };
 
       const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
@@ -158,10 +160,11 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.method).toEqual('POST');
 
       expect(requestResult.request.body.estimateLineItemId).toEqual(item.estimateLineItemId);
-      expect(requestResult.request.body.annotationGroupId).toEqual(item.annotationGroupId);
+      expect(requestResult.request.body.measurementId).toEqual(item.measurementId);
       expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
       expect(requestResult.request.body.count).toEqual(item.count);
       expect(requestResult.request.body.length).toEqual(item.length);
+      expect(requestResult.request.body.drawingId).toEqual(item.drawingId);
     });
   });
 
@@ -193,6 +196,44 @@ describe('TakeoffOrchestratorService', () => {
       subject.addToRun(updateTakeoffInformation, 'transactionId').subscribe();
 
       const requestResult = httpTestingController.expectOne(config + '/add-to-run');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(
+        updateTakeoffInformation.estimateLineItemQuantityUpdates
+      );
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+    });
+  });
+
+  describe('addPoint', () => {
+    it('should update the takeoff with the provided point information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.addPoint(updateTakeoffInformation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/add-point');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
@@ -279,6 +320,82 @@ describe('TakeoffOrchestratorService', () => {
     });
   });
 
+  describe('includeAnnotation', () => {
+    it('should update the takeoff with the provided information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.includeAnnotation(updateTakeoffInformation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/include-annotation');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(
+        updateTakeoffInformation.estimateLineItemQuantityUpdates
+      );
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+    });
+  });
+
+  describe('updateWorkspaceScale', () => {
+    it('should update the takeoff with the provided information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.updateWorkspaceScale(updateTakeoffInformation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/update-workspace-scale');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(
+        updateTakeoffInformation.estimateLineItemQuantityUpdates
+      );
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+    });
+  });
+
   describe('updateTakeoffByScaleChange', () => {
     it('should update takeoff when scale is changed', () => {
       const updateByScaleChange = {
@@ -311,11 +428,11 @@ describe('TakeoffOrchestratorService', () => {
         typicalHeaderId: 'typical123',
         typicalHeaderName: 'Test Typical',
       };
-      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+      const annotationGroupIdsToDelete = ['annotationGroup1', 'annotationGroup2', 'annotationGroup3'];
 
       const editTypicalRequest: EditTypicalRequest = {
         editTypicalData: typicalData,
-        deletedLineItemIdsWithLinkedAnnotations: deletedLineItemIdsWithLinkedAnnotations,
+        annotationGroupIdsToDelete: annotationGroupIdsToDelete,
       };
 
       const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
@@ -329,9 +446,46 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.transactionId).toEqual('transaction-123');
       expect(requestResult.request.body.editTypicalData).toEqual(typicalData);
-      expect(requestResult.request.body.deletedLineItemIdsWithLinkedAnnotations).toEqual(
-        deletedLineItemIdsWithLinkedAnnotations
+      expect(requestResult.request.body.annotationGroupIdsToDelete).toEqual(annotationGroupIdsToDelete);
+    });
+  });
+
+  describe('modifyAnnotations', () => {
+    it('should update the takeoff annotations with the provided information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.modifyAnnotations(updateTakeoffInformation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/modify-annotations');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(
+        updateTakeoffInformation.estimateLineItemQuantityUpdates
       );
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+      expect(requestResult.request.body.transactionId).toEqual('transactionId');
     });
   });
 });

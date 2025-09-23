@@ -11,12 +11,14 @@ import {
   FabricPolygonWorkspaceAnnotation,
   FabricPolygonWorkspaceCircle,
   FabricReviewCircle,
+  SelectionInfo,
   MiscFabricGroupType,
   MiscFabricType,
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
@@ -47,7 +49,8 @@ export class ObjectEventsProcessor {
     private pendingSelectionManager: PendingSelectionManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private selectionRectangleService: SelectionRectangleService
   ) {}
 
   onNewObjectAdded(object: any) {
@@ -146,7 +149,7 @@ export class ObjectEventsProcessor {
         break;
       }
       case MiscFabricGroupType.selectionRectangle: {
-        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(object);
+        this.selectionRectangleService.saveSelectionRectangle(object);
         break;
       }
       default: {
@@ -157,6 +160,12 @@ export class ObjectEventsProcessor {
 
   onKeyUp(event) {
     switch (event.which) {
+      case Constants.KEY_CODES.Enter: {
+        if (this.sharedGraphicalTakeoffFacade.canLinkToEstimating()) {
+          this.sharedGraphicalTakeoffFacade.linkToEstimating();
+        }
+        break;
+      }
       case Constants.KEY_CODES.Delete:
         this.annotationDeleteProcessor.deleteActiveObjects(event.shiftKey);
         break;
@@ -296,6 +305,17 @@ export class ObjectEventsProcessor {
     }
 
     this.styleAndNotifySelection(selectedObjects, Boolean(e.e?.isExternal));
+
+    const selectionInfo: SelectionInfo = groupId
+      ? {
+          groupId,
+          coords:
+            e.e instanceof MouseEvent
+              ? { x: e.e.offsetX, y: e.e.offsetY }
+              : { x: canvas.width / 2, y: canvas.height / 2 },
+        }
+      : undefined;
+    this.sharedGraphicalTakeoffFacade.setSelectionInfo(selectionInfo);
   }
 
   private styleAndNotifySelection(selectedObjects: FabricObject[], isExternal: boolean = false) {
@@ -338,6 +358,8 @@ export class ObjectEventsProcessor {
     this.annotationOutlineManager.clear();
 
     this.sharedGraphicalTakeoffFacade.clearSelectedAnnotations();
+
+    this.sharedGraphicalTakeoffFacade.setSelectionInfo(undefined);
   }
 
   onObjectsMoving(e: any) {

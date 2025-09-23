@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
+import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
@@ -20,14 +20,14 @@ import { generateLineItem } from '../takeoff-orchestrator.actions';
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
+  private readonly lineItemMapper = inject(EstimateLineItemMapperService);
+  private readonly actions$ = inject(Actions);
+  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly automaticFittingsFacade = inject(AutomaticFittingsFacade);
+  private readonly takeoffWbsBuilderService = inject(TakeoffWbsBuilderService);
+  private readonly stateService = inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-  constructor(
-    private actions$: Actions,
-    private coreTakeoffFacade: CoreTakeoffFacade,
-    private automaticFittingsFacade: AutomaticFittingsFacade,
-    private takeoffWbsBuilderService: TakeoffWbsBuilderService,
-    private stateService: TakeoffOrchestratorDataAccessStateServiceInterface
-  ) {}
+  constructor() {}
 
   /**
    * This effect receives a partial line item from a specialized library that has added relevant data to the line item.
@@ -48,13 +48,15 @@ export class GenerateLineItemOrchestratorEffects {
         ).pipe(
           take(1),
           map(([activeTakeoff, drawing, estimateId, suggestedTags, isAutoFittingsEnabled, fittingsSolutions]) => {
-            const primaryAnnotationGroup = action.annotationGroups?.[0];
+            const firstAnnotationGroup = action.annotationGroups?.[0];
+            const measurementId = firstAnnotationGroup?.multiPageId || firstAnnotationGroup?.id;
+
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
-              ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
-              annotationGroupId: primaryAnnotationGroup?.annotations.length > 0 ? primaryAnnotationGroup.id : undefined,
+              ...this.lineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
+              annotationGroupId: firstAnnotationGroup?.annotations.length > 0 ? measurementId : undefined,
               annotationProperties: {
-                annotationSourceName: primaryAnnotationGroup?.sourceName,
+                annotationSourceName: firstAnnotationGroup?.sourceName,
               },
             };
 
@@ -79,13 +81,12 @@ export class GenerateLineItemOrchestratorEffects {
                 copy.description = estimateLineItem.itemDescription;
                 return copy;
               });
-
               this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupsCopy, lineItemsFittings);
 
               if (estimateLineItem.isAssembly) {
-                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
                   lineItem: estimateLineItem,
-                  annotationGroup: annotationGroupsCopy[0], // Use first group for assembly
+                  annotationGroups: annotationGroupsCopy,
                 });
               }
 
@@ -115,9 +116,9 @@ export class GenerateLineItemOrchestratorEffects {
               });
 
               if (estimateLineItem.isAssembly) {
-                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
                   lineItem: estimateLineItem,
-                  annotationGroup: annotationGroupsCopy[0],
+                  annotationGroups: annotationGroupsCopy,
                 });
               }
 
@@ -183,12 +184,12 @@ export class GenerateLineItemOrchestratorEffects {
       }
 
       lineFitting.estimateId = estimateLineItem.estimateId;
-      lineFitting.drawingId = estimateLineItem.drawingId;
       lineFitting.wbsMetadata = estimateLineItem.wbsMetadata;
       lineFitting.workBreakdown1 = estimateLineItem.workBreakdown1;
       lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
       lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
       lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
+      lineFitting.annotationGroupId = estimateLineItem.annotationGroupId;
     });
   }
 

@@ -1,14 +1,23 @@
 import { Component, OnInit } from '@angular/core';
 import {
   getFailedToLoadUploads,
-  getFailedToUploadCSVFile,
-  getIsCsvUploaded,
-  getIsCsvUploading,
+  getIsCancelled,
+  getIsFileUploaded,
+  getFailedToUploadFile,
+  getIsFileUploading,
+  getIsPaused,
+  getIsResumed,
   getLastLoadedAt,
   getUploadedFileName,
   QuickAddsAssistantUploadsFacade,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
-import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import {
+  ActionType,
+  ToastConfig,
+  UploadFile,
+  UploadTypesTab,
+  UploadTypesTabLabels,
+} from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
@@ -21,7 +30,7 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 })
 export class UploadsComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  isCsvUploading: boolean = false;
+  isFileUploading: boolean = false;
   uploads: UploadFile[];
   lastLoadedAt: Date;
   showToastNotification: boolean;
@@ -29,6 +38,22 @@ export class UploadsComponent implements OnInit {
   uploadedFileName: string;
   totalResultCount: number;
   loading: boolean;
+  hasSelectedReports: boolean = false;
+  UploadTypesTab = UploadTypesTab;
+  tabs = [
+    {
+      id: UploadTypesTab.Uploads,
+      text: UploadTypesTabLabels[UploadTypesTab.Uploads],
+    },
+    {
+      id: UploadTypesTab.Reports,
+      text: UploadTypesTabLabels[UploadTypesTab.Reports],
+    },
+  ];
+
+  selectedTabIndex: number = 0;
+  allowMultiple = false;
+  previousTabIndex: number = 0;
 
   constructor(
     private store: Store,
@@ -40,10 +65,13 @@ export class UploadsComponent implements OnInit {
     this.loading = true;
     this.subscribeToLastLoaded();
     this.subscribeToUploadedFileName();
-    this.subscribeToCSVUploading();
-    this.subscribeToCSVUploaded();
+    this.subscribeToFileUploading();
+    this.subscribeToFileUploaded();
     this.subscribeToFailedToLoadUploads();
-    this.subscribeToFailedToUploadCSVFile();
+    this.subscribeToFailedToUploadFile();
+    this.subscribeToPause();
+    this.subscribeToCancel();
+    this.subscribeToResume();
   }
 
   private subscribeToLastLoaded(): void {
@@ -57,19 +85,56 @@ export class UploadsComponent implements OnInit {
       });
   }
 
-  private subscribeToCSVUploading(): void {
+  private subscribeToFileUploading(): void {
     this.store
-      .select(getIsCsvUploading)
+      .select(getIsFileUploading)
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isCsvUploading) => {
-        if (isCsvUploading) {
-          this.toastConfig = this.toastControlService.getInfoToastConfig(
-            ActionType.Uploading,
+      .subscribe((isFileUploading) => {
+        if (isFileUploading) {
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
+          this.showToastNotification = true;
+        }
+        this.isFileUploading = isFileUploading;
+      });
+  }
+
+  private subscribeToPause(): void {
+    this.store
+      .select(getIsPaused)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isPaused) => {
+        if (isPaused) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Paused, this.uploadedFileName);
+          this.showToastNotification = true;
+          this.reloadUploads();
+        }
+      });
+  }
+
+  private subscribeToCancel(): void {
+    this.store
+      .select(getIsCancelled)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isCancelled) => {
+        if (isCancelled) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Cancelled,
             this.uploadedFileName
           );
           this.showToastNotification = true;
+          this.reloadUploads();
         }
-        this.isCsvUploading = isCsvUploading;
+      });
+  }
+
+  private subscribeToResume(): void {
+    this.store
+      .select(getIsResumed)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isResumed) => {
+        if (isResumed) {
+          this.reloadUploads();
+        }
       });
   }
 
@@ -84,15 +149,15 @@ export class UploadsComponent implements OnInit {
       });
   }
 
-  private subscribeToCSVUploaded(): void {
+  private subscribeToFileUploaded(): void {
     this.store
-      .select(getIsCsvUploaded)
+      .select(getIsFileUploaded)
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isCsvUploaded) => {
-        if (isCsvUploaded) {
+      .subscribe((isFileUploaded) => {
+        if (isFileUploaded) {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Uploaded, this.uploadedFileName);
           this.showToastNotification = true;
-          this.uploadsFacade.clearCSVUploaded();
+          this.uploadsFacade.clearFileUploaded();
         }
       });
   }
@@ -110,12 +175,12 @@ export class UploadsComponent implements OnInit {
       });
   }
 
-  private subscribeToFailedToUploadCSVFile(): void {
+  private subscribeToFailedToUploadFile(): void {
     this.store
-      .select(getFailedToUploadCSVFile)
+      .select(getFailedToUploadFile)
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isFailedToUploadCSVFile) => {
-        if (isFailedToUploadCSVFile) {
+      .subscribe((isFailedToUploadFile) => {
+        if (isFailedToUploadFile) {
           this.toastConfig = this.toastControlService.getFailedToastConfig(
             ActionType.UploadingFailed,
             this.uploadedFileName
@@ -134,11 +199,23 @@ export class UploadsComponent implements OnInit {
   }
 
   reloadUploads(): void {
-    this.uploadsFacade.reloadUploads();
+    if (this.selectedTabIndex === UploadTypesTab.Uploads) {
+      this.uploadsFacade.reloadFileUploadsGrid();
+    } else {
+      this.uploadsFacade.reloadResultUploadsGrid();
+    }
   }
 
   setTotalResultCount(totalResultCount: number): void {
     this.totalResultCount = totalResultCount;
     this.loading = false;
+  }
+
+  onTabSelect(): void {
+    if (this.selectedTabIndex !== this.previousTabIndex) {
+      this.loading = true;
+      this.allowMultiple = this.selectedTabIndex === UploadTypesTab.Reports;
+      this.previousTabIndex = this.selectedTabIndex;
+    }
   }
 }

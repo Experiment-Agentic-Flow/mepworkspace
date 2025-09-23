@@ -171,6 +171,9 @@
     .dx-dropdowneditor-icon {
       background: none;
     }
+    .dx-dropdowneditor-active .dx-dropdowneditor-icon {
+    transform: rotate(180deg);
+    }
     .dx-dropdowneditor-active {
       .dx-dropdowneditor-input-wrapper {
         border-bottom: 2px solid $col_blue_light;

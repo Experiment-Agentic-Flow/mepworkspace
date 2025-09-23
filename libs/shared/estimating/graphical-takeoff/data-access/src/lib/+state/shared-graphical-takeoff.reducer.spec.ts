@@ -4,6 +4,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   PendingCalibration,
@@ -14,6 +15,7 @@ import {
 import { Action } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { initialSharedGraphicalTakeoffState, sharedGraphicalTakeoffReducer } from './shared-graphical-takeoff.reducer';
+import { takeLast } from 'rxjs';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
   describe('setCanvasTool', () => {
@@ -90,13 +92,23 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   });
 
   describe('saveSelectionRectangle', () => {
-    it('should save the selection rectangles coordinantes and group id', () => {      
+    it('should save the selection rectangles coords', () => {   
+      const rectCoords = {
+        tl: { x: 50, y: 50 },
+        tr: { x: 100, y: 20 },
+      };
+      
+      const patternCoords = {
+        tl: { x: 70, y: 90 },
+        tr: { x: 200, y: 30 },
+      };
 
-      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: {groupId: '123456'}});
+      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: {rectCoords, patternCoords}});
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.selectionRectangle).toEqual({
-        groupId: '123456',
+        rectCoords: rectCoords,
+        patternCoords: patternCoords,
       });
     });
   });
@@ -106,7 +118,7 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const action = SharedGraphicalTakeoffActions.cancelSelectionRectangle();
       const state  = {
         ...initialSharedGraphicalTakeoffState,
-        selectionRectangle: { coords: { tl: {}, tr: {}, bl: {}, br: {} }, groupId: '123456' },
+        selectionRectangle: { rectCoords: { tl: { x: 50, y: 50 }}, patternCoords: { tl: { x: 70, y: 90 }} },
       };
 
       const result = sharedGraphicalTakeoffReducer(state, action);

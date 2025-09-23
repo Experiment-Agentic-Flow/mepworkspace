@@ -20,7 +20,7 @@ namespace hcui_e2e.Pages.CustomAssembly
     private By _byContentSearchInput = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] input[id='contentSearchInput']");
     private By _byContentSources = By.CssSelector(".aseembly-item-search-grid #content-sources");
     private By _byCustomItemLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffCustomItem");
-    private By _byEstimateTakeoffSearch = By.Id("estimateTakeoffSearch");
+    private By _byEstimateTakeoffSearch = By.CssSelector(".assembly-item-search-panel #estimateTakeoffSearch");
     private By _byFirstItem = By.CssSelector(".assembly-item-search-panel #categoryTreeList [aria-level = '1'] [aria-colindex = '1']");
     private By _byFavoritesLink = By.CssSelector(".aseembly-item-search-toolbar #favoritesTakeoff");
     private By _byGreenToastMessage = By.Id("dx-toast-message");

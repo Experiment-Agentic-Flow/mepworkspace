@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import {
-  getReloadUploads,
+  getReloadFileUploadsGrid,
   QuickAddsAssistantUploadsFacade,
   UploadsService,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
@@ -22,9 +22,12 @@ export class UploadsGridComponent {
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
   private readonly unsubscribe$ = new Subject<void>();
 
-  completedStatus = UploadStatus.Completed;
+  uploadStatus = UploadStatus;
   dataSource: CustomStore;
   totalResultCount: number;
+  showConfirmationPopup = false;
+  cancelFileName: string;
+  cancelFileId: number;
 
   constructor(
     private uploadsService: UploadsService,
@@ -34,17 +37,17 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
-    this.uploadsFacade.clearUploads();
+    this.uploadsFacade.clearFileUploads();
     this.dataSource = new CustomStore({
       key: 'id',
       load: (loadOptions) => {
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
 
-        this.uploadsFacade.loadUploads(pageSize, page);
+        this.uploadsFacade.loadFileUploads(pageSize, page);
 
         return firstValueFrom(
-          this.uploadsFacade.uploads$.pipe(
+          this.uploadsFacade.fileUploads$.pipe(
             filter((state) => state.pageSize === pageSize && state.pageNumber === page),
             map((state) => {
               this.totalResultCount = state.totalItems;
@@ -64,19 +67,42 @@ export class UploadsGridComponent {
   }
 
   download(event: RowClickEvent): void {
-    this.uploadsService.downloadFile(event.data.downloadUrl, event.data.fileName);
+    this.uploadsService.downloadFile(event.data.downloadUrl);
+  }
+
+  cancel(event: RowClickEvent): void {
+    this.showConfirmationPopup = true;
+    this.cancelFileId = event.data.id;
+    this.cancelFileName = event.data.fileName;
+  }
+
+  pause(event: RowClickEvent): void {
+    this.uploadsFacade.pauseFileUpload(event.data.id, event.data.fileName);
+  }
+
+  resume(event: RowClickEvent): void {
+    this.uploadsFacade.resumeFileUpload(event.data.id);
+  }
+
+  closeConfirmationPopup(): void {
+    this.showConfirmationPopup = false;
+  }
+
+  cancelFileProcessing(): void {
+    this.uploadsFacade.cancelFileUpload(this.cancelFileId, this.cancelFileName);
+    this.showConfirmationPopup = false;
   }
 
   private subscribeToReloadUploads(): void {
     this.store
-      .select(getReloadUploads)
+      .select(getReloadFileUploadsGrid)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
-          this.uploadsFacade.clearUploads();
+          this.uploadsFacade.clearFileUploads();
           this.dataGrid.instance.pageIndex(0);
           this.dataGrid.instance.refresh();
-          this.uploadsFacade.resetReloadUploads();
+          this.uploadsFacade.resetReloadFileUploads();
         }
       });
   }

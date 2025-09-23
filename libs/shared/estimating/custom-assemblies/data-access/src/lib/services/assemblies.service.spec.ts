@@ -1,7 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
-  AISchedule,
   CalculationBaseType,
   CreateAssemblyRequest,
   ItemSourceType,
@@ -11,7 +10,6 @@ import {
 import { AssembliesService } from './assemblies.service';
 import { AssembliesHelper } from './assemblies-helper.spec';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
-import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 
 describe('AssembliesService', () => {
   beforeEach(() => {
@@ -175,7 +173,7 @@ describe('AssembliesService', () => {
     });
   });
 
-   describe('orchestrateUpdateAssembly', () => {
+  describe('orchestrateUpdateAssembly', () => {
     it('should call updateAssembly', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
@@ -216,7 +214,6 @@ describe('AssembliesService', () => {
       expect(result.length).toEqual(1);
     });
   });
-
 
   describe('editAssembly', () => {
     it('should call put method on files', () => {
@@ -288,55 +285,44 @@ describe('AssembliesService', () => {
     const testRequest = httpTestController.expectOne(`${assemblyURI}/assemblies/assemblyId/move`);
     testRequest.flush({ data: {} });
 
-    expect(testRequest.request.body).toEqual({ lowerBoundId: 'lowerBoundId', upperBoundId: 'upperBoundId', destinationListId: 'destinationListId' });
+    expect(testRequest.request.body).toEqual({
+      lowerBoundId: 'lowerBoundId',
+      upperBoundId: 'upperBoundId',
+      destinationListId: 'destinationListId',
+    });
     expect(testRequest.request.method).toEqual('POST');
     expect(emits[0]).toBeTruthy();
   });
 
-  describe('getAISchedules', () => {
-    it('should return mock schedules with the specified drawingId', () => {
-      const service: AssembliesService = TestBed.inject(AssembliesService);
-      const drawingId = 'test-drawing-123';
-      const result: AISchedule[] = [];
-      
-      service.getAISchedules(drawingId).subscribe((schedules) => {
-        result.push(...schedules);
-      });
-      
-      expect(result.length).toBe(2);
-      expect(result[0].drawingId).toEqual(drawingId);
-      expect(result[1].drawingId).toEqual(drawingId);
-      expect(result[0].scheduleName).toEqual('Schedule 1');
-      expect(result[1].scheduleName).toEqual('Schedule 2');
-      expect(result[0].designations.length).toBe(2);
-      expect(result[1].designations.length).toBe(1);
-      expect(result[0].designations[0].description).toEqual('Designation 1');
-      expect(result[0].designations[1].description).toEqual('Designation 2');
-      expect(result[1].designations[0].description).toEqual('Designation 3');
-    });
+  describe('isDesignationInUse', () => {
+    it('should check if designation is in use', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
-    it('should generate unique ids for schedules and designations', () => {
-      const service: AssembliesService = TestBed.inject(AssembliesService);
-      const drawingId = 'test-drawing-456';
-      const result: AISchedule[] = [];
-      
-      service.getAISchedules(drawingId).subscribe((schedules) => {
-        result.push(...schedules);
-      });
-      
-      // Verify all IDs are defined
-      expect(result[0].id).toBeDefined();
-      expect(result[1].id).toBeDefined();
-      expect(result[0].designations[0].id).toBeDefined();
-      expect(result[0].designations[1].id).toBeDefined();
-      expect(result[1].designations[0].id).toBeDefined();
-      
-      // Verify schedule IDs are different
-      expect(result[0].id).not.toEqual(result[1].id);
-      
-      // Verify designation IDs are different
-      expect(result[0].designations[0].id).not.toEqual(result[0].designations[1].id);
-      expect(result[0].designations[0].id).not.toEqual(result[1].designations[0].id);
+      const result = [];
+      assembliesService.isDesignationInUse('designationId').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne(
+        'http://assemblies.service/designations/designation-in-use?designationId=designationId'
+      );
+      request.flush('');
+      expect(request.request.method).toEqual('GET');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('isDesignationInUse', () => {
+    it('should check if specified lists have at least one designation in use', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.isDesignationInUse(null, ['listId1', 'listId2']).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/designations/designation-in-use?listIds=listId1&listIds=listId2');
+      request.flush(true);
+      expect(request.request.method).toEqual('GET');
+      expect(result).toBeTruthy();
     });
   });
 });

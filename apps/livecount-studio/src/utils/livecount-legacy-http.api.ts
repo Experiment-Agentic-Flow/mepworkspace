@@ -12,4 +12,12 @@ export class LiveCountLegacyHttpApi {
       },
     });
   }
+
+  getDrawingsByJobId(jobId: string) {
+    return fetch(`${lcLegacyApiUrl()}/takeoff/drawing/job/${jobId}`, {
+      headers: {
+        Authorization: `Bearer ${tidAccessToken()}`,
+      },
+    });
+  }
 }

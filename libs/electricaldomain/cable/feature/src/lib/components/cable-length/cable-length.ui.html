@@ -19,6 +19,7 @@
                             [(ngModel)]="cableLength.setting.length" 
                             (input)="onCableLengthEditing(designLengthModel, cableLength.opts.length)" 
                             (change)="onCableLengthEditComplete(cableLength.setting, cableLength.opts.length)"
+                            [readonly]="isCableLengthReadOnly"
                             />
                     </div>
                     <label *ngIf="!checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length)"

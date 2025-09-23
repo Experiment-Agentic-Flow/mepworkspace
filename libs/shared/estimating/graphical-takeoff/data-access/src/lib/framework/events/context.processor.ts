@@ -60,7 +60,6 @@ export class ContextProcessor {
     }
 
     const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
-
     return {
       objects,
       groups,
@@ -294,26 +293,6 @@ export class ContextProcessor {
       !Boolean(selectedObject) &&
       this.annotationClipboard.canPaste()
     );
-  }
-
-  canLinkToEstimating(contextInfo: ContextInfo) {
-    const { isLinkToEstimatingStep, canDrawTakeoffInProgress, groups } = contextInfo;
-    if (!isLinkToEstimatingStep || !canDrawTakeoffInProgress || groups.length !== 1) {
-      return false;
-    }
-
-    const { estimatingGroupType, selectedObject } = contextInfo;
-    return this.annotationObjectInfo.canBeLinkedWithEstimating(
-      selectedObject,
-      estimatingGroupType as AnnotationGroupType
-    );
-  }
-
-  canCancelLinkToEstimating(contextInfo: ContextInfo) {
-    if (contextInfo.canDrawTakeoffInProgress) {
-      return contextInfo.isLinkToEstimatingStep;
-    }
-    return false;
   }
 
   canToggleIncludeInCount(contextInfo: ContextInfo) {

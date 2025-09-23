@@ -54,8 +54,6 @@ export const expandedRowItemDetailsLoaded = createAction(
 
 export const expandedRowItemDetailsError = createAction('[EstimateTakeoff] Expanded Row Item Details Error');
 
-export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
-
 export const deleteLineItemsByAnnotations = createAction(
   '[EstimateTakeoff] Delete Line Items By Annotations',
   props<{
@@ -88,8 +86,6 @@ export const deleteLineItemsByAnnotationGroupSuccess = createAction(
   '[EstimateTakeoff] Delete Line Items By Annotation Group Success',
   props<{ fittingId: string }>()
 );
-
-export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
 export const duplicateEstimateLineItems = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Items',
@@ -140,7 +136,7 @@ export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Tra
 
 export const getItemsByAnnotationGroupIds = createAction(
   '[EstimateTakeoff] Get Items By Annotation Group Ids',
-  props<{ annotationGroupIds: string[] }>()
+  props<{ annotationGroupIds: string[]; estimateId: string }>()
 );
 
 export const saveLineItemsSuccess = createAction(
@@ -191,8 +187,6 @@ const estimateTakeoffActions = union({
   createLineItemSuccess,
   createAssembly,
   createAssemblySuccess,
-  deleteLineItem,
-  deleteLineItemSuccess,
   deleteLineItemsByAnnotations,
   deleteLineItemsByAnnotationsSuccess,
   deleteLineItemsByAnnotationGroup,

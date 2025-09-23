@@ -20,6 +20,7 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   assemblyCategory = AssemblyCategory.Assembly;
   providerIdentifier = 'assembly';
   isTakeoffPanelVisible = false;
+  pageSize = 50;
 
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
   constructor(

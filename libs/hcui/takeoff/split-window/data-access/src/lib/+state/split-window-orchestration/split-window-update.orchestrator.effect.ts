@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
@@ -35,7 +36,7 @@ export class SplitWindowUpdateOrchestratorEffects {
   updateTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.updateTakeoffSuccess),
+        ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action]) => {
@@ -68,7 +69,7 @@ export class SplitWindowUpdateOrchestratorEffects {
         ofType(
           EstimateTakeoffActions.estimateTakeoffError,
           GraphicalTakeoffActions.updateAnnotationGroupsFailure,
-          GraphicalTakeoffActions.updateTakeoffFailed
+          TakeoffOrchestratorEvents.updateTakeoffFailed
         ),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),

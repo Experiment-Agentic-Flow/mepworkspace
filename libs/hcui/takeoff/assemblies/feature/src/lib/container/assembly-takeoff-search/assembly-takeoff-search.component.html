@@ -4,6 +4,7 @@
     data-test="assembly-search"
     [providerConfigs]="providerConfigs$ | async"
     [providerIdentifier]="providerIdentifier"
+    [pageSize]="pageSize"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
   <ng-container *ngIf="isTakeoffPanelVisible">

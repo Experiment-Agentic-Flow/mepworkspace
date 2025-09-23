@@ -119,6 +119,76 @@ describe('Estimate Line Item Mapper', () => {
   });
 
   describe('mapChildEstimateLineItems', () => {
+    it('should prioritize the parent estimateLineItem.drawingId for children when provided', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const customDrawingId = 'custom_parent_drawing_id';
+      const partialLineItem = <any>{
+        drawingId: customDrawingId,
+        children: [
+          {
+            id: 'Child_1234',
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          drawingId: customDrawingId,
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              drawingId: customDrawingId,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should fallback to drawing.id for children when parent estimateLineItem.drawingId is not provided', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          drawingId: 'draw_123',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              drawingId: 'draw_123',
+            }),
+          ],
+        })
+      );
+    });
+
     it('should map child lines', () => {
       const activeTakeoff = <ActiveTakeoff>{
         id: '123456',
@@ -155,7 +225,7 @@ describe('Estimate Line Item Mapper', () => {
             quantity: 11,
             unitPrice: 995.32,
             laborType: LaborUnits.TrimbleLabor,
-            laborOrigin: LaborOrigin.CompanyDefined
+            laborOrigin: LaborOrigin.CompanyDefined,
           },
         ],
       };
@@ -189,7 +259,7 @@ describe('Estimate Line Item Mapper', () => {
               quantity: 11,
               unitPrice: 995.32,
               laborType: LaborUnits.TrimbleLabor,
-              laborOrigin: LaborOrigin.CompanyDefined
+              laborOrigin: LaborOrigin.CompanyDefined,
             }),
           ],
         })
@@ -500,7 +570,7 @@ describe('Estimate Line Item Mapper', () => {
         name: 'Test Drawing',
       } as Drawing;
 
-      const partialLineItem:Partial<EstimateLineItem> = {
+      const partialLineItem: Partial<EstimateLineItem> = {
         children: [
           {
             id: 'Child_1234',
@@ -536,7 +606,7 @@ describe('Estimate Line Item Mapper', () => {
         name: 'Test Drawing',
       } as Drawing;
 
-      const partialLineItem: Partial<EstimateLineItem> ={
+      const partialLineItem: Partial<EstimateLineItem> = {
         children: [
           {
             id: 'Child_1234',
@@ -932,5 +1002,98 @@ describe('Estimate Line Item Mapper', () => {
         estimateId: 'EST_1234',
       })
     );
+  });
+
+  describe('drawingId handling', () => {
+    it('should prioritize estimateLineItem.drawingId when provided', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        pricing: <TakeoffPricing>{
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: <TakeoffLabor>{
+          labor: 3,
+          laborQuantity: 5.4,
+          laborTotal: 22.5,
+        },
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const customDrawingId = 'custom_drawing_id';
+      const partialLineItem = { drawingId: customDrawingId };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          drawingId: customDrawingId,
+        })
+      );
+    });
+
+    it('should fallback to drawing.id when estimateLineItem.drawingId is not provided', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        pricing: <TakeoffPricing>{
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: <TakeoffLabor>{
+          labor: 3,
+          laborQuantity: 5.4,
+          laborTotal: 22.5,
+        },
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = {};
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          drawingId: 'draw_123',
+        })
+      );
+    });
+
+    it('should fallback to estimateId when neither estimateLineItem.drawingId nor drawing is provided', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        pricing: <TakeoffPricing>{
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: <TakeoffLabor>{
+          labor: 3,
+          laborQuantity: 5.4,
+          laborTotal: 22.5,
+        },
+      };
+
+      const drawing = null;
+      const partialLineItem = {};
+      const estimateId = 'EST_1234';
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, estimateId, partialLineItem)).toEqual(
+        expect.objectContaining({
+          drawingId: estimateId,
+        })
+      );
+    });
   });
 });

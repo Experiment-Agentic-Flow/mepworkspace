@@ -1,7 +1,8 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
-
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
   isTakeoffManagerLoaded: boolean;
@@ -9,12 +10,14 @@ export interface QuantityTakeoffManagerState {
   isGridEdited: boolean;
   quantityTakeoffIdsForDeletion: string[];
   objects3DToBeHighlighted: number[];
-  isQuantityRestored: boolean;
+  propertyCellDataToReset: PropertyResetRequest;
+  isPropertyChangesetRemoved: boolean;
   isTakeoffItemDeleted: boolean;
   isDrawingSelected: boolean;
   show3DView: boolean;
   connectModelsDataDownloaded: boolean;
   connectModelsDataProcessed: boolean;
+  fieldsToProject?: (keyof ConnectFileItem)[];
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -24,12 +27,14 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isGridEdited: false,
   quantityTakeoffIdsForDeletion: undefined,
   objects3DToBeHighlighted: undefined,
-  isQuantityRestored: undefined,
+  propertyCellDataToReset: undefined,
+  isPropertyChangesetRemoved: undefined,
   isTakeoffItemDeleted: undefined,
   isDrawingSelected: false,
   show3DView: true,
   connectModelsDataDownloaded: false,
   connectModelsDataProcessed: false,
+  fieldsToProject: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -82,13 +87,15 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     objects3DToBeHighlighted: undefined,
   })),
-  on(quantityTakeoffManagerAction.restoreQuantity, (state) => ({
+  on(quantityTakeoffManagerAction.resetProperty, (state, action) => ({
     ...state,
-    isQuantityRestored: undefined,
+    propertyCellDataToReset: action.propertyResetRequest,
+    isPropertyChangesetRemoved: undefined,
   })),
-  on(quantityTakeoffManagerAction.restoreQuantitySuccess, (state, action) => ({
+  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalResult, (state, action) => ({
     ...state,
-    isQuantityRestored: action.restoreStatus,
+    propertyCellDataToReset: undefined,
+    isPropertyChangesetRemoved: action.isSuccess,
   })),
   on(quantityTakeoffManagerAction.setDrawingSelected, (state, action) => ({
     ...state,
@@ -126,5 +133,9 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.processModelUpdates, (state) => ({
     ...state,
     connectModelsDataProcessed: false,
-  }))
+  })),
+  on(quantityTakeoffManagerAction.setFieldsToProject, (state, action) => ({
+    ...state,
+    fieldsToProject: action.value,
+  })),
 );

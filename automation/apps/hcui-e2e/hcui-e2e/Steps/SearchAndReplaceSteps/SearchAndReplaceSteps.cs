@@ -64,7 +64,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void GivenTheEstimatorCreatesACountBasedCustomItemAndLengthBasedCustomItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem1);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem1);
     }
@@ -73,7 +73,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void GivenTheEstimatorCreatesALengthBasedCustomItemAndCountBasedCustomItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem1);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem1);
     }
@@ -82,7 +82,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void GivenTheEstimatorCreatesTwoCountBasedCustomItems()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem1);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem2);
     }
@@ -91,7 +91,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void GivenTheEstimatorCreatesTwoLengthBasedCustomItems()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem1);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem2);
     }

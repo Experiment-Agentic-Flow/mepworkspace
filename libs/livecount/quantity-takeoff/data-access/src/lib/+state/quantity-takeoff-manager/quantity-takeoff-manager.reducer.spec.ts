@@ -124,26 +124,37 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('restoreQuantity', () => {
-    it('should restore quantity', () => {
-      const restoreRequest: RestoreTakeoffQuantity = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+  describe('resetProperty', () => {
+    it('should set the reset property cell data', () => {
+      const cellData = { 
+        column: { name: 'count' }, 
+        data: { 
+          id: '1', 
+          count: { 
+            value: '10', 
+            originalValue: '5',
+            isManuallyEdited: true
+          } 
+        } 
+      };
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.restoreQuantity({ restoreRequest })
+        quantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData })
       );
 
-      expect(result.isQuantityRestored).toBeUndefined();
+      expect(result.propertyCellDataToReset).toEqual(cellData);
+      expect(result.isPropertyChangesetRemoved).toBeUndefined();
     });
   });
 
-  describe('restoreQuantitySuccess', () => {
-    it('should restore quantity success', () => {
+  describe('setPropertyChangesetRemovalResult', () => {
+    it('should update property reset status', () => {
       const restoreStatus = true;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus })
+        quantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: restoreStatus })
       );
-      expect(result.isQuantityRestored).toBe(restoreStatus);
+      expect(result.isPropertyChangesetRemoved).toBe(restoreStatus);
     });
   });
 
@@ -166,7 +177,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     it('should reset quantityTakeoffIdsForDeletion and isTakeoffItemDeleted', () => {
       state.quantityTakeoffIdsForDeletion = ['1', '2'];
       state.isTakeoffItemDeleted = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted()
+      );
       expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
       expect(result.isTakeoffItemDeleted).toBeUndefined();
     });
@@ -246,5 +260,18 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       );
       expect(result.connectModelsDataProcessed).toBe(false);
     });
-  })
+  });
+
+  describe('setFieldsToProject', () => {
+    it('should set FieldsToProject to value on setFieldsToProject Action', () => {
+      state.fieldsToProject = undefined;
+      const fields = ['count', 'length', 'area'];
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.setFieldsToProject({ value: fields })
+      );
+      expect(result.fieldsToProject).toEqual(fields);
+    });
+  });
 });

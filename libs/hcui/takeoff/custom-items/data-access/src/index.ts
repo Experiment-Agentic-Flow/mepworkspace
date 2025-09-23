@@ -9,3 +9,4 @@ export * from './lib/+state/create-custom-item-panel/create-custom-item-panel.fa
 export * from './lib/+state/custom-items-takeoff-panel/custom-items-takeoff-panel.facade';
 export * from './lib/+state/custom-items-takeoff-detail/custom-items-takeoff-detail.facade';
 export * from './lib/+state/custom-item-grid/custom-item-grid.facade';
+export * from './lib/api-service/custom-items-takeoff-api.service';

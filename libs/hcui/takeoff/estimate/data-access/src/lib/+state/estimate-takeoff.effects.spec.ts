@@ -58,9 +58,6 @@ describe('EstimateTakeoffEffects', () => {
       deleteEstimateLineItems() {
         return EMPTY;
       },
-      updateEstimateItemsOnScaleChange() {
-        return EMPTY;
-      },
       getDataSourceConfiguration() {
         return undefined;
       },
@@ -315,43 +312,6 @@ describe('EstimateTakeoffEffects', () => {
       effect.getAssemblyLineItemDetails$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.expandedRowItemDetailsError());
       });
-    });
-  });
-
-  describe('deleteEstimateLineItems$', () => {
-    it('should call deleteEstimateLineItems() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
-
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith(['12345']);
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.deleteEstimateLineItems = jest
-        .fn()
-        .mockName('deleteEstimateLineItems')
-        .mockReturnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
-
-      const emits = [];
-      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
     });
   });
 
@@ -710,7 +670,7 @@ describe('EstimateTakeoffEffects', () => {
       ];
       const annotationGroupIds = ['annotationGroup1'];
       const selectedItems = [{ id: '485', itemDescription: 'item2', estimateId: '1' }];
-      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId: '1' }));
 
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue(selectedItems);
@@ -735,7 +695,8 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should dispatch estimateTakeoffError action and show error message on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
       const annotationGroupIds = ['annotationGroup1'];
-      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+      const estimateId = 'estimate-id-1';
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId }));
 
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue([]);
@@ -808,7 +769,7 @@ describe('EstimateTakeoffEffects', () => {
         <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
       ]);
       expect(emits[0]).toEqual(
-        EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'] })
+        EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'], estimateId: '1' })
       );
     });
   });

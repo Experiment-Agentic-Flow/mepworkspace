@@ -14,7 +14,6 @@
 
   .bottom-panel-container {
     flex-grow: 1;
-    height: calc(100% - 40px); // Subtract the toolbar height
     overflow: hidden;
 
     &.disabled-takeoff-panel {
@@ -31,12 +30,18 @@
 
       .search-toolbar {
         display: flex;
+        flex: 0 0 auto;
         align-items: center;
         border-bottom: 1px solid $col_gray_1;
 
         mep-takeoff-toolbar {
           flex: 1 1 auto;
         }
+      }
+
+      .search-content {
+        flex: 1 1 auto;
+        overflow: auto;
       }
     }
   }

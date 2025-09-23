@@ -9,12 +9,22 @@ describe('Uploads Selectors', () => {
   beforeEach(() => {
     storeState = {
       uploads: {
-        isCsvUploading: false,
-        isCsvUploaded: false,
+        isFileUploading: false,
+        isFileUploaded: false,
         uploadingFileName: null,
         lastLoadedAt: null,
-        reloadUploads: false,
-        uploads: {
+        reloadFileUploadsGrid: false,
+        reloadResultUploadsGrid: false,
+        fileUploads: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+          loading: false,
+        },
+        resultUploads: {
           items: [],
           itemCount: null,
           totalPages: null,
@@ -24,44 +34,28 @@ describe('Uploads Selectors', () => {
           loading: false,
         },
         failedToLoadUploads: false,
-        failedToUploadCSVFile: false,
+        failedToUploadFile: false,
+        isResumed: false,
+        isPaused: false,
+        isCancelled: false,
       },
     };
   });
 
   describe('getUploadsState', () => {
     it('should select the feature state', () => {
-      const mockUploadsState: UploadsState = {
-        isCsvUploading: false,
-        isCsvUploaded: false,
-        uploadingFileName: null,
-        lastLoadedAt: null,
-        reloadUploads: false,
-        uploads: {
-          items: [],
-          itemCount: null,
-          totalPages: null,
-          totalItems: null,
-          pageNumber: null,
-          pageSize: null,
-          loading: false,
-        },
-        failedToLoadUploads: false,
-        failedToUploadCSVFile: false,
-      };
+      const mockUploadsState: UploadsState = { ...storeState.uploads };
       const state = {
         [UPLOADS_FEATURE_KEY]: mockUploadsState,
       };
-
       const result = getUploadsState(state);
-
       expect(result).toBe(mockUploadsState);
     });
   });
 
-  describe('getIsCsvUploading', () => {
-    it('should return the loading state', () => {
-      const result = uploadsQuery.getIsCsvUploading(storeState);
+  describe('getIsFileUploading', () => {
+    it('should return the uploading state', () => {
+      const result = uploadsQuery.getIsFileUploading(storeState);
       expect(result).toEqual(false);
     });
   });
@@ -73,23 +67,23 @@ describe('Uploads Selectors', () => {
     });
   });
 
-  describe('getIsCsvUploaded', () => {
+  describe('getIsFileUploaded', () => {
     it('should return the uploaded state', () => {
-      const result = uploadsQuery.getIsCsvUploaded(storeState);
+      const result = uploadsQuery.getIsFileUploaded(storeState);
       expect(result).toEqual(false);
     });
   });
 
   describe('getUploadedFileName', () => {
-    it('should return the uploaded file name state', () => {
+    it('should return the uploading file name state', () => {
       const result = uploadsQuery.getUploadedFileName(storeState);
       expect(result).toEqual(null);
     });
   });
 
-  describe('getUploads', () => {
-    it('should return the uploads state', () => {
-      const result = uploadsQuery.getUploads(storeState);
+  describe('getFileUploads', () => {
+    it('should return the fileUploads state', () => {
+      const result = uploadsQuery.getFileUploads(storeState);
       expect(result).toEqual({
         items: [],
         itemCount: null,
@@ -102,9 +96,31 @@ describe('Uploads Selectors', () => {
     });
   });
 
-  describe('getReloadUploads', () => {
-    it('should return the reloadUploads state', () => {
-      const result = uploadsQuery.getReloadUploads(storeState);
+  describe('getResultUploads', () => {
+    it('should return the resultUploads state', () => {
+      const result = uploadsQuery.getResultUploads(storeState);
+      expect(result).toEqual({
+        items: [],
+        itemCount: null,
+        totalPages: null,
+        totalItems: null,
+        pageNumber: null,
+        pageSize: null,
+        loading: false,
+      });
+    });
+  });
+
+  describe('getReloadFileUploadsGrid', () => {
+    it('should return the reloadFileUploadsGrid state', () => {
+      const result = uploadsQuery.getReloadFileUploadsGrid(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getReloadResultUploadsGrid', () => {
+    it('should return the reloadResultUploadsGrid state', () => {
+      const result = uploadsQuery.getReloadResultUploadsGrid(storeState);
       expect(result).toEqual(false);
     });
   });
@@ -116,9 +132,30 @@ describe('Uploads Selectors', () => {
     });
   });
 
-  describe('getFailedToUploadCSVFile', () => {
-    it('should return the failedToUploadCSVFile state', () => {
-      const result = uploadsQuery.getFailedToUploadCSVFile(storeState);
+  describe('getFailedToUploadFile', () => {
+    it('should return the failedToUploadFile state', () => {
+      const result = uploadsQuery.getFailedToUploadFile(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsResumed', () => {
+    it('should return the resume state', () => {
+      const result = uploadsQuery.getIsResumed(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsPaused', () => {
+    it('should return the pause state', () => {
+      const result = uploadsQuery.getIsPaused(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsCancelled', () => {
+    it('should return the cancel state', () => {
+      const result = uploadsQuery.getIsCancelled(storeState);
       expect(result).toEqual(false);
     });
   });
