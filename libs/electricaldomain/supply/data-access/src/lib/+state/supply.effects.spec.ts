@@ -19,13 +19,12 @@ describe('SupplyEffects', () => {
   let effects: SupplyEffects;
   let supplyService: jest.Mocked<SupplyService>;
   let applyService: jest.Mocked<ApplyStateService>;
-  let supplyFacade: SupplyFacade;
 
   const supplyFacadeStub = {
     projectId$: of(''),
     supplyId$: of(''),
     supply$: of({}),
-    fetchedSupply$: of({}),
+    fetchedSupply$: of({id: 'supplyId'}),
     fetchedNominalThreePhaseVoltageOptions$: of({
       minValue: 0,
       minValueInclusive: true,
@@ -172,11 +171,14 @@ describe('SupplyEffects', () => {
         decimalPlaces: 3
       }
     }),
-    fetchedProjectId$: of(''),
-    fetchedSupplyId$: of(''),
+    fetchedProjectId$: of('projectId'),
+    fetchedSupplyId$: of('supplyId'),
   } as Partial<SupplyFacade>;
 
   beforeEach(() => {
+    supplyService = { getSupplyOptions: jest.fn() } as unknown as jest.Mocked<SupplyService>;
+    applyService = { applyAfterChangeState: true } as unknown as jest.Mocked<ApplyStateService>;
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
@@ -236,9 +238,9 @@ describe('SupplyEffects', () => {
       actions$ = hot('-a', { a: action });
       const expected = cold('-a', {
         a: SupplyActions.updateSupply({
-          projectId: 'p1',
-          supplyId: 's1',
-          viewSupply: { id: 's1' }
+          projectId: 'projectId',
+          supplyId: 'supplyId',
+          viewSupply: {id: 'supplyId'} // Added at least the id property for a more complete test
         })
       });
       expect(effects.applyAfterUpdateSupplyOptionsSuccess$).toBeObservable(expected);
@@ -255,9 +257,9 @@ describe('SupplyEffects', () => {
       actions$ = hot('-a', { a: action });
       const expected = cold('-a', {
         a: SupplyActions.updateSupply({
-          projectId: 'p1',
-          supplyId: 's1',
-          viewSupply: { id: 's1' }
+          projectId: 'projectId',
+          supplyId: 'supplyId',
+          viewSupply: {id: 'supplyId'} // Added at least the id property for a more complete test
         })
       });
       expect(effects.applyAfterUpdateSupplyOptionsSuccess$).toBeObservable(expected);
