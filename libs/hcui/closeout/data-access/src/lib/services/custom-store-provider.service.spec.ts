@@ -6,6 +6,7 @@ import { CustomStoreProviderService } from './custom-store-provider.service';
 import { CloseoutFacade } from '../+state/closeout.facade';
 import { CloseoutQuote } from '../models';
 import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
+import { Guid } from 'guid-typescript';
 
 describe('CustomStoreProviderService', () => {
   beforeEach(() => {
@@ -33,15 +34,18 @@ describe('CustomStoreProviderService', () => {
 
   describe('Custom store', () => {
     describe('Insert', () => {
-      it('should request the new quote be created', () => {
+      it('should request the new quote be created with newly created id', () => {
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        var guid = Guid.create();
+        jest.spyOn(Guid, 'create').mockReturnValue(guid);
         closeoutQuotesFacade.quoteCreated = jest.fn();
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
         const store = customStoreProviderService.createCustomStore('estimateId');
-        const newQuote = { description: 'item', source: 'source', sourceIdentifier: 'source-identifier' };
+        const newQuote = { id: null, description: 'item', source: 'source', sourceIdentifier: 'source-identifier' };
         store.insert({ ...newQuote });
 
+        newQuote.id = guid.toString();
         expect(closeoutQuotesFacade.quoteCreated).toHaveBeenCalledWith(newQuote);
       });
 

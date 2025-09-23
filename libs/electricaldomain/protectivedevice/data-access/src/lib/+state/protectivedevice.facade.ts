@@ -80,6 +80,7 @@ export class ProtectivedeviceFacade {
         this.changeDevice(projectId, ownerId, locationId,
           this.navigationService.deviceDataId, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
         break;
+      case NavigationServiceAction.Reload:
       default:
         this.getCombinationOptions(projectId, ownerId, locationId);
         break;

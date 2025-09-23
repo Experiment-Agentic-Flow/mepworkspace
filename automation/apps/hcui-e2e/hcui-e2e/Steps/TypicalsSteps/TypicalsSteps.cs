@@ -559,7 +559,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then("items added to typicals exist in estimate items grid")]
     public void ThenItemsAddedToTypicalsExistInEstimateItemsGrid()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
       _projectHelper.DeleteAllProjects();

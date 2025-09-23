@@ -31,6 +31,7 @@ export interface MEPGridOptions
   showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;
   showSelectedItemsCount?: boolean;
+  onEditorPreparing?: (event: any) => void;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {

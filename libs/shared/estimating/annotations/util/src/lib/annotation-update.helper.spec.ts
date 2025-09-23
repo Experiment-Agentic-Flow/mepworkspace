@@ -21,10 +21,31 @@ import {
   PolygonWorkspaceAnnotation,
   RectangleAnnotation,
   RectangularWorkspaceAnnotation,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper } from './annotation-update.helper';
+import { AnnotationSerializer } from './annotation.serializer';
+import { AnnotationQuantityProcessor, Quantities } from './annotation-quantity.processor';
+import { MockService } from 'ng-mocks';
 
 describe('AnnotationUpdateHelper', () => {
+  let annotationSerializer: AnnotationSerializer;
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
+
+  beforeEach(() => {
+    annotationSerializer = MockService(AnnotationSerializer);
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
+      getQuantities: jest.fn(),
+    });
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+      ],
+    });
+  });
+
   describe('updateGroup_setProperties', () => {
     const testCases: Record<
       string,
@@ -1370,6 +1391,253 @@ describe('AnnotationUpdateHelper', () => {
         { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, id: 'line2', elevation: 4 },
         { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, id: 'circle3', elevation: 4 },
       ]);
+    });
+  });
+
+  describe('afterUpdateGroup_updateMultiDrawingLink', () => {
+    it('should update multi drawing link for selected length takeoff circles', () => {
+      const group = {
+        id: 'group-id-2',
+        multiPageId: 'multi-page-id',
+        annotations: [
+          {
+            groupType: AnnotationGroupType.lengthTakeoff,
+            type: AnnotationType.circle,
+            id: 'continuation-point-2',
+            multiDrawingLink: {
+              allCounts: [
+                {
+                  revisionId: 'drawing-1',
+                  groupId: 'group-id-1',
+                  linkPointId: 'continuation-point-1',
+                  length: 111,
+                  count: 11,
+                  segment: 1,
+                },
+                {
+                  revisionId: 'drawing-2',
+                  groupId: 'group-id-2',
+                  linkPointId: 'continuation-point-2',
+                  length: 222,
+                  count: 22,
+                  segment: 2,
+                },
+                {
+                  revisionId: 'drawing-2',
+                  groupId: 'group-id-2',
+                  linkPointId: 'continuation-point-3',
+                  length: 222,
+                  count: 22,
+                  segment: 2,
+                },
+                {
+                  revisionId: 'drawing-3',
+                  groupId: 'group-id-3',
+                  linkPointId: 'continuation-point-4',
+                  length: 333,
+                  count: 33,
+                  segment: 3,
+                },
+              ],
+            },
+          },
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, id: 'line1' },
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, id: 'circle2' },
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, id: 'line2' },
+          {
+            groupType: AnnotationGroupType.lengthTakeoff,
+            type: AnnotationType.circle,
+            id: 'continuation-point-3',
+            multiDrawingLink: {
+              allCounts: [
+                {
+                  revisionId: 'drawing-1',
+                  groupId: 'group-id-1',
+                  linkPointId: 'continuation-point-1',
+                  length: 111,
+                  count: 11,
+                  segment: 1,
+                },
+                {
+                  revisionId: 'drawing-2',
+                  groupId: 'group-id-2',
+                  linkPointId: 'continuation-point-2',
+                  length: 222,
+                  count: 22,
+                  segment: 2,
+                },
+                {
+                  revisionId: 'drawing-2',
+                  groupId: 'group-id-2',
+                  linkPointId: 'continuation-point-3',
+                  length: 222,
+                  count: 22,
+                  segment: 2,
+                },
+                {
+                  revisionId: 'drawing-3',
+                  groupId: 'group-id-3',
+                  linkPointId: 'continuation-point-4',
+                  length: 333,
+                  count: 33,
+                  segment: 3,
+                },
+              ],
+            },
+          },
+        ],
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((g) => {
+        if (g === group) {
+          return g.annotations as UngroupedAnnotation[];
+        }
+        return [];
+      });
+      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockImplementation((annotations) => {
+        if (annotations === group.annotations) {
+          return {
+            countedLength: 999,
+            countedCount: 99,
+            countedSegments: 9,
+          } as Quantities;
+        }
+        return undefined;
+      });
+
+      TestBed.inject(AnnotationUpdateHelper).afterUpdateGroup_updateMultiDrawingLink(group);
+
+      expect(group.annotations).toEqual([
+        {
+          groupType: AnnotationGroupType.lengthTakeoff,
+          type: AnnotationType.circle,
+          id: 'continuation-point-2',
+          multiDrawingLink: {
+            allCounts: [
+              {
+                revisionId: 'drawing-1',
+                groupId: 'group-id-1',
+                linkPointId: 'continuation-point-1',
+                length: 111,
+                count: 11,
+                segment: 1,
+              },
+              {
+                revisionId: 'drawing-2',
+                groupId: 'group-id-2',
+                linkPointId: 'continuation-point-2',
+                length: 999,
+                count: 99,
+                segment: 9,
+              },
+              {
+                revisionId: 'drawing-2',
+                groupId: 'group-id-2',
+                linkPointId: 'continuation-point-3',
+                length: 999,
+                count: 99,
+                segment: 9,
+              },
+              {
+                revisionId: 'drawing-3',
+                groupId: 'group-id-3',
+                linkPointId: 'continuation-point-4',
+                length: 333,
+                count: 33,
+                segment: 3,
+              },
+            ],
+          },
+        },
+        {
+          groupType: AnnotationGroupType.lengthTakeoff,
+          type: AnnotationType.line,
+          id: 'line1',
+        },
+        {
+          groupType: AnnotationGroupType.lengthTakeoff,
+          type: AnnotationType.circle,
+          id: 'circle2',
+        },
+        {
+          groupType: AnnotationGroupType.lengthTakeoff,
+          type: AnnotationType.line,
+          id: 'line2',
+        },
+        {
+          groupType: AnnotationGroupType.lengthTakeoff,
+          type: AnnotationType.circle,
+          id: 'continuation-point-3',
+          multiDrawingLink: {
+            allCounts: [
+              {
+                revisionId: 'drawing-1',
+                groupId: 'group-id-1',
+                linkPointId: 'continuation-point-1',
+                length: 111,
+                count: 11,
+                segment: 1,
+              },
+              {
+                revisionId: 'drawing-2',
+                groupId: 'group-id-2',
+                linkPointId: 'continuation-point-2',
+                length: 999,
+                count: 99,
+                segment: 9,
+              },
+              {
+                revisionId: 'drawing-2',
+                groupId: 'group-id-2',
+                linkPointId: 'continuation-point-3',
+                length: 999,
+                count: 99,
+                segment: 9,
+              },
+              {
+                revisionId: 'drawing-3',
+                groupId: 'group-id-3',
+                linkPointId: 'continuation-point-4',
+                length: 333,
+                count: 33,
+                segment: 3,
+              },
+            ],
+          },
+        },
+      ]);
+    });
+
+    it('should do nothing if group is not multi-page', () => {
+      const group = {
+        id: 'group-id',
+        multiPageId: undefined, // not multi-page
+        annotations: [
+          {
+            id: 'circle1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            styleId: 'old-style-id',
+            connectionIds: [{ attach: 'start', lineId: 'line1' }],
+          },
+          {
+            id: 'line1',
+            type: AnnotationType.line,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            styleId: 'old-style-id',
+          },
+          {
+            id: 'circle2',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            styleId: 'old-style-id',
+            connectionIds: [{ attach: 'end', lineId: 'line1' }],
+          },
+        ],
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
+
+      TestBed.inject(AnnotationUpdateHelper).afterUpdateGroup_updateMultiDrawingLink(group);
+
+      expect(annotationQuantityProcessor.getQuantities).not.toHaveBeenCalled();
     });
   });
 });
