@@ -606,6 +606,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
+      shouldDisplayAnnotationLinkIcon: this.gridConfig.shouldDisplayAnnotationLinkIcon
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
@@ -996,7 +997,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private validateAddRow(event: FocusedCellChangingEvent<any, any>) {
     if (!event) return;
     const focusedOutColumn = event.columns[event.prevColumnIndex] as any;
-    const isItemDescriptionCell = focusedOutColumn.dataField === 'itemDescription';
+    const isItemDescriptionCell = focusedOutColumn?.dataField === 'itemDescription';
     if (isItemDescriptionCell) {
       setTimeout(() => {
         const data = this.extractInsertedRowData();
