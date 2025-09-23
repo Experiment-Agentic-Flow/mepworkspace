@@ -2791,7 +2791,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2822,7 +2822,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2856,17 +2856,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: false,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: undefined, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: undefined, itemDescription: '' },
       },
     ].forEach((testcase) => {
       it(`should not call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${testcase.linkSuccessResult}`, () => {
@@ -3915,7 +3915,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   it('should call deleteSelectedRows when isMultipleDeleteEnabled is false', () => {
     let dialogService = TestBed.inject(MepDialogService);
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
+    jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(false);
@@ -3938,7 +3938,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   it('should open delete dialog and call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is true', () => {
     let dialogService = TestBed.inject(MepDialogService);
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(true) });
+    const dialogSpy =jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
@@ -3955,13 +3955,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
     jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
 
     toolbarItem.itemClicked({});
-
+    expect(dialogSpy).toHaveBeenCalled();
+    const dialogOptions = (dialogSpy as jest.Mock).mock.calls[0][0];
+    expect(dialogOptions.title).toEqual('estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle');
+    expect(dialogOptions.message).toEqual('estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage');
+    expect(dialogOptions.primaryButtonText).toEqual('estimateTakeoffFeature.deleteMultipleItemsConfirmationButton');
+    expect(dialogOptions.secondaryButtonText).toEqual('estimateTakeoffFeature.deleteMultipleItemsCancelButton');
+    expect(dialogOptions.dialogWidth).toEqual('380px');
+    expect(dialogOptions.useInnerHTML).toEqual(true);
+    expect(dialogOptions.wrapperClass).toEqual('delete-items-dialog');
     expect(component.deleteSelectedRows).toHaveBeenCalled();
   });
 
   it('should not call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is false', () => {
     let dialogService = TestBed.inject(MepDialogService);
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
+    jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
@@ -4450,7 +4458,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       jest.advanceTimersByTime(1);
       expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
-      
+
       jest.useRealTimers();
     });
 

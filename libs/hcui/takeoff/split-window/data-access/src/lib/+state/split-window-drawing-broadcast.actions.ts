@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 export const broadcastCombineWindowDrawing = createAction('[Split Window Drawing Broadcast] Combine Window Drawing');
 
@@ -20,13 +21,14 @@ export const broadcastLinkLineItemAnnotation = createAction(
   '[Split Window Drawing Broadcast] Link LineItem Annotation',
   (payload: {
     linkItem: {
-      annotationGroupId: string;
+      measurementId: string;
       count: number;
       estimateId: string;
       estimateLineItemId: string;
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     };
   }) => ({ payload })
 );
@@ -98,9 +100,14 @@ export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
     batchToSend: {
       itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-      actionType: ActionType;
     }[];
+    actionType: ActionType;
   }) => ({ payload })
+);
+
+export const broadcastUpdateTakeoffWithSaga = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff With Saga',
+  (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }) => ({ payload })
 );
 
 export const broadcastUpdateAnnotationGroupsSuccess = createAction(
@@ -172,7 +179,7 @@ export const broadcastUnlinkLineItemAnnotationSuccess = createAction(
 
 export const broadcastLinkLineItemAnnotationSuccess = createAction(
   '[Split Window Drawing Broadcast] Link Line Item Annotation Success',
-  props<{ estimateLineItemId: string; annotationGroupId: string; itemDescription: string }>()
+  props<{ estimateLineItemId: string; measurementId: string; itemDescription: string }>()
 );
 
 export const broadcastDeleteTakeoffSuccess = createAction(
@@ -227,6 +234,7 @@ export const SplitWindowBroadcastActions = {
   broadcastCountCleared,
   broadcastLengthCleared,
   broadcastUpdateLineItemsByChangingAnnotationGroups,
+  broadcastUpdateTakeoffWithSaga,
   broadcastDeleteLineItemsByAnnotationsSuccess,
   broadcastUpdateLineItemsByChangingAnnotationGroupsFailure,
   broadcastCancelLinkAnnotation,
@@ -249,5 +257,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffByScaleChangeSuccess,
   broadcastUpdateTakeoffByScaleChangeFailed,
   broadcastEndRunThroughCanvasManager,
-  broadcastEditTypicalSuccess
+  broadcastEditTypicalSuccess,
 };

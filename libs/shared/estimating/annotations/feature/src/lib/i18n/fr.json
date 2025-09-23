@@ -35,6 +35,7 @@
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
+    "autoBranchLink": "Définir comme point de terminaison",
     "style": "Style",
     "layer": "Calque",
     "highlighter": "Surligneur à main levée",

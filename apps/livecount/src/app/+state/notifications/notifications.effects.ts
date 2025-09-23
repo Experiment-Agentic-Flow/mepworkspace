@@ -5,6 +5,7 @@ import {
   SIGNALR_DISCONNECTED,
   SIGNALR_HUB_UNSTARTED,
   SIGNALR_RECONNECTING,
+  SIGNALR_ERROR,
   SignalRExtendedConnectionOptions,
   createReconnectEffect,
   findHub,
@@ -148,6 +149,23 @@ export class NotificationEffects {
         ofType(SIGNALR_DISCONNECTED),
         tap(() => {
           this.notificationsFacade.disconnected.set(true);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  error$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SIGNALR_ERROR),
+        map(({ hubName, url, error }) => {
+          this.logger.error(SIGNALR_ERROR, error, {
+            extra: {
+              hubName,
+              url,
+              error,
+            },
+          });
         })
       ),
     { dispatch: false }

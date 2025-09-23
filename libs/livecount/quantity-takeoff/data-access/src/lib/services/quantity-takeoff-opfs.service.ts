@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
-import { map, catchError, takeUntil, switchMap, take } from 'rxjs/operators';
+import { map, catchError, takeUntil, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
 
 /**
  * Simple UUID generator that works in both browser and test environments
@@ -47,7 +47,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
-
   /**
    * Getter to always retrieve the current selected estimate ID
    * This ensures we always work with the most up-to-date estimate
@@ -62,11 +61,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private quantityTakeoffService: QuantityTakeoffService,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
-    if (isFeatureEnabled()) {
-      this.initializeOPFS();
-      this.initializeWorker();
-    }
+    this.featureFlagsApi.featureFlagData$
+      .pipe(
+        map((flags) => !!flags?.LC_3dQuantityTakeoff),
+        filter(Boolean),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeOPFS();
+        this.initializeWorker();
+      });
   }
 
   /**

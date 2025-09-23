@@ -11,6 +11,7 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { combineLatest } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -137,13 +138,20 @@ export class AnnotationDetailsComponent {
     ].includes(this.groupType())
   );
 
+  readonly canEnableAutoBranching = computed(
+    () =>
+      [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].includes(this.groupType()) &&
+      this.sharedGraphicalTakeoffFeatures.autoBranching()
+  );
+
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsFacade: AnnotationsFacade,
     private drawingsApi: DrawingsApi,
     private formBuilder: FormBuilder,
     private scalesService: ScalesService,
-    private stateService: StateService
+    private stateService: StateService,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
     effect(() => {
       const firstAnnotation = this.firstAnnotation();

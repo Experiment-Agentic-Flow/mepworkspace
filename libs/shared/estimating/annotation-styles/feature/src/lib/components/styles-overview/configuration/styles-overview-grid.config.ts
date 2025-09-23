@@ -16,6 +16,7 @@ export class StylesOverviewGridConfig {
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
+    this.options.stateStoring.enabled = false;
   }
 
   public getGridOptions() {
@@ -23,31 +24,8 @@ export class StylesOverviewGridConfig {
   }
 
   private getGridColumns() {
-    const {
-      name,
-      industries,
-      pointStyle,
-      pointSize,
-      strokeWidth,
-      lineColor,
-      linePattern,
-      highlighterColor,
-      highlighterWidth,
-      fillColor,
-      pointColor,
-    } = this.columnDefinitions;
-    return [
-      name,
-      industries,
-      pointStyle,
-      pointSize,
-      strokeWidth,
-      lineColor,
-      linePattern,
-      highlighterColor,
-      highlighterWidth,
-      fillColor,
-      pointColor,
-    ];
+    const { name, industries, pointStyle, pointSize, strokeWidth, lineStyle, highlighterColor, highlighterWidth } =
+      this.columnDefinitions;
+    return [name, industries, pointStyle, pointSize, strokeWidth, lineStyle, highlighterColor, highlighterWidth];
   }
 }

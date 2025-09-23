@@ -17,14 +17,15 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   DescriptionByTakeoffIds,
+  CommonContinuationPointProps,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -54,6 +55,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -71,6 +73,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private annotationsApi = inject(AnnotationsApi);
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+  private annotationPersistencePreparationService = inject(AnnotationPersistencePreparationService);
   private autocountFacade = inject(AutocountFacade);
   private autoRenameApi = inject(AutoRenameApi);
   private canvasManager = inject(CanvasManager);
@@ -243,6 +246,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.endRun();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.handleMultiPageRunToolActivation();
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
@@ -503,6 +507,15 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
   }
 
+  private handleMultiPageRunToolActivation() {
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      if (this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
+        this.collapseBottomPanel();
+        this.isBottomPanelVisible.set(false);
+      }
+    });
+  }
+
   private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
     if (prev?.id !== curr?.id) {
       return false;
@@ -516,72 +529,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     return true;
-  }
-
-  private updateLineItemsAnnotationGroups(
-    updateLineItemsAnnotationGroupsBatch: {
-      annotationGroup: AnnotationGroup;
-      lineItemIdsToDelete: string[];
-      actionType?: any;
-      qty: Quantities;
-    }[]
-  ) {
-    if (this.isUpdateFaultToleranceEnabled()) {
-      const uniqueItemsMap = updateLineItemsAnnotationGroupsBatch.reduce(
-        (accumulator, item) => {
-          const itemId = item.annotationGroup.estimateLineItemId;
-          const currentCount = item.qty.countedCount;
-          const currentLength = item.qty.countedLength;
-
-          // Invariant: For any given itemId, the last duplicate (there are elements from the array
-          // that could have the same itemId) has the highest count/length.
-          // Therefore, we simply overwrite on each occurrence so the last one wins.
-          accumulator[itemId] = {
-            itemId,
-            count: currentCount,
-            length: currentLength,
-          };
-          return accumulator;
-        },
-        {} as { [itemId: string]: { itemId: string; count: number; length: number } }
-      );
-
-      const distinctLineItemUpdates = Object.values(uniqueItemsMap).map((item) => ({
-        estimateLineItemId: item.itemId,
-        length: item.length,
-        count: item.count,
-      }));
-
-      const allAnnotationGroups = updateLineItemsAnnotationGroupsBatch.map((item) => item.annotationGroup);
-
-      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
-        estimateId: updateLineItemsAnnotationGroupsBatch[0].annotationGroup.estimateId,
-        estimateLineItemQuantityUpdates: distinctLineItemUpdates,
-        annotationGroups: allAnnotationGroups,
-      };
-
-      this.graphicalTakeoffFacade.updateTakeoff(
-        updateTakeoffInformation,
-        updateLineItemsAnnotationGroupsBatch[0].actionType
-      );
-    } else {
-      const batchToSend: {
-        itemIds: string[];
-        annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-      }[] = [];
-
-      updateLineItemsAnnotationGroupsBatch.forEach((data) => {
-        batchToSend.push({
-          itemIds: data.lineItemIdsToDelete,
-          annotationDetails: {
-            annotationGroup: data.annotationGroup,
-            countedCount: data.qty.countedCount,
-            countedLength: data.qty.countedLength,
-          },
-        });
-      });
-      this.graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups(batchToSend);
-    }
   }
 
   onSelectItemIdFromAuditTrail(id: string) {
@@ -635,36 +582,24 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
-    // save linked groups individually and remember unlinked groups to batch save via AnnotationsFacade
-    const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
-      groupsToSave: [],
-      groupIdsToDelete: allData.groupIdsToDelete, // at the moment this only includes unlinked groups (linked groups are handled via prompt with confirmation)
-      takeoffIdsToDelete: [],
-      actionType: allData.actionType,
-    };
+    if (this.isUpdateFaultToleranceEnabled()) {
+      // Process all annotation groups (both linked and unlinked) in a single batch using AnnotationPersistencePreparationService
+      const updateTakeoffSagaRequest =
+        this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
+          allData,
+          this.estimatesApi.selectedEstimateId()
+        );
 
-    const updateLineItemsAnnotationGroupsBatch: {
-      annotationGroup: AnnotationGroup;
-      lineItemIdsToDelete: string[];
-      actionType?: any;
-      qty: Quantities;
-    }[] = [];
+      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest, allData.actionType);
+    }
+    // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
+    else {
+      const { unlinkedPersistenceData, linkedPersistenceData } =
+        this.annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage(allData);
 
-    allData.groupsToSave.forEach((groupToSave) => {
-      if (groupToSave.estimateLineItemId) {
-        updateLineItemsAnnotationGroupsBatch.push({
-          annotationGroup: groupToSave,
-          lineItemIdsToDelete: allData.takeoffIdsToDelete,
-          actionType: allData.actionType,
-          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToSave),
-        });
-      } else {
-        unlinkedPersistenceData.groupsToSave.push(groupToSave);
-      }
-    });
-
-    this.updateLineItemsAnnotationGroups(updateLineItemsAnnotationGroupsBatch);
-    this.annotationsApi.persistGroups(unlinkedPersistenceData);
+      this.graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups(linkedPersistenceData);
+      this.annotationsApi.persistGroups(unlinkedPersistenceData);
+    }
   }
 
   private deleteLinkedAnnotationGroup(estimateLineItemId: string, annotationGroupId: string) {
@@ -690,14 +625,24 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
 
+    const drawingId = this.selectedAnnotationGroup.multiPageId ?
+        (this.selectedAnnotationGroup.annotations.find(
+            (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
+          ) as CommonContinuationPointProps
+        )?.multiDrawingLink.allCounts[0].revisionId
+      : this.selectedAnnotationGroup.drawingId;
+
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      annotationGroupId: this.selectedAnnotationGroup.id,
+      measurementId: this.selectedAnnotationGroup.multiPageId
+        ? this.selectedAnnotationGroup.multiPageId
+        : this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
       annotationSourceName: this.selectedAnnotationGroup.sourceName,
+      drawingId: drawingId,
     });
   }
 
