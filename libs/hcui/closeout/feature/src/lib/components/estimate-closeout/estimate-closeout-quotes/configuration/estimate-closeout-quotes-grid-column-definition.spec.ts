@@ -52,7 +52,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataField: 'supplier',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowSorting: false,
           allowFiltering: true,
           allowEditing: true,
           width: '15%',
@@ -178,6 +178,19 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cssClass: 'read-only-cell',      
         },
       },
+      {
+        propertyName: 'createdDate',
+        expected: { 
+          dataField: 'createdDate',
+          dataType: 'date',
+          caption: 'Created Date',
+          visible: false,
+          allowSorting: true,
+          sortOrder: 'desc',
+          sortIndex: 0,
+          width: '0%'
+        }
+      }
      
     ];
     cases.forEach((testData) => {
