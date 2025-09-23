@@ -231,7 +231,6 @@ export const SplitWindowBroadcastActions = {
   broadcastLengthCleared,
   broadcastUpdateLineItemsByChangingAnnotationGroups,
   broadcastUpdateTakeoffWithSaga,
-  broadcastDeleteLineItemsByAnnotationsSuccess,
   broadcastUpdateLineItemsByChangingAnnotationGroupsFailure,
   broadcastCancelLinkAnnotation,
   broadcastToggleTakeoffOnDrawingCompare,
