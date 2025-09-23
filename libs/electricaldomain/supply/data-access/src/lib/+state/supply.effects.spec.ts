@@ -5,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { SupplyDataAccessConfig } from '../config/supply.config';
 import * as SupplyActions from './supply.actions';
 import { SupplyEffects } from './supply.effects';
@@ -15,7 +15,7 @@ import { SupplyService } from './supply.services';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 describe('SupplyEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: Observable<Action>;
   let effects: SupplyEffects;
   let supplyService: jest.Mocked<SupplyService>;
   let applyService: jest.Mocked<ApplyStateService>;
@@ -221,6 +221,20 @@ describe('SupplyEffects', () => {
       expect(effects.getSupplyOptions$).toBeObservable(expected);
 
     });
+  });  
+  
+  it('should fail and return an action with the error', () => {
+    const action = SupplyActions.initializeSupply({projectId: '', supplyId: '' });
+    const error = new Error('some error') as any;
+    const errorText = 'SomeError' as any;
+    const outcome = SupplyActions.initializeSupplyFailure({error});
+
+    actions$ = hot('-a|', { a: action });
+    const response = cold('-#|', {}, error);
+    supplyService.getSupplyOptions.mockReturnValue(response);
+
+    const expected = cold('--(b|)', { b: outcome });
+    expect(effects.getSupplyOptions$).toBeObservable(expected);
   });
   
   describe('applyAfterUpdateSupplyOptionsSuccess$', () => {
