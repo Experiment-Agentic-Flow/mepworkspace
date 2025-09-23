@@ -114,10 +114,6 @@ export const broadcastUpdateTakeoffSuccess = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
-  '[Split Window Drawing Broadcast] Delete Line Items By Annotations Success'
-);
-
 export const broadcastUpdateLineItemsByChangingAnnotationGroupsFailure = createAction(
   '[Split Window Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
@@ -228,7 +224,6 @@ export const SplitWindowBroadcastActions = {
   broadcastCountCleared,
   broadcastLengthCleared,
   broadcastUpdateLineItemsByChangingAnnotationGroups,
-  broadcastDeleteLineItemsByAnnotationsSuccess,
   broadcastUpdateLineItemsByChangingAnnotationGroupsFailure,
   broadcastCancelLinkAnnotation,
   broadcastToggleTakeoffOnDrawingCompare,

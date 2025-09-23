@@ -114,54 +114,20 @@ export class GraphicalTakeoffEffects {
     )
   );
 
-  deleteLineItemsByAnnotationGroup$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup),
-        tap((action) => {
-          this.estimateTakeoffFacade.deleteLineItemsByAnnotationGroup(action.itemIds, action.fittingId);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  deleteLineItemsByAnnotations$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotations),
-        tap((action) => {
-          this.estimateTakeoffFacade.deleteLineItemsByAnnotations(
-            action.annotationIdsToDelete,
-            action.annotationsDetails
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
   updateLineItemsByChangingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups),
-      map((action) => {
-        const deleteLineItemsAnnotationGroups = action.updateLineItemsBatch
-          .filter((item) => item.annotationIdsToDelete && item.annotationIdsToDelete.length > 0)
-          .map((item) => item);
-
-        if (this.featureAutomaticFittings() && deleteLineItemsAnnotationGroups.length > 0) {
-          return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-            annotationIdsToDelete: deleteLineItemsAnnotationGroups[0].annotationIdsToDelete,
-            annotationsDetails: deleteLineItemsAnnotationGroups.map((item) => item.annotationDetails),
-          });
-        } else {
+      map((action) => {        
           return GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
             updateLineItemsBatch: action.updateLineItemsBatch.map((data) => ({
               annotationDetails: data.annotationDetails,
             })),
           });
-        }
+        
       })
     )
   );
+  
   updateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateTakeoff),

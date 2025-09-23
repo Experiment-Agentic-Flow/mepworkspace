@@ -56,39 +56,6 @@ export const expandedRowItemDetailsError = createAction('[EstimateTakeoff] Expan
 
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
-export const deleteLineItemsByAnnotations = createAction(
-  '[EstimateTakeoff] Delete Line Items By Annotations',
-  props<{
-    annotationIdsToDelete: string[];
-    annotationDetails: {
-      annotationGroup: AnnotationGroup;
-      countedCount: number;
-      countedLength: number;
-    }[];
-  }>()
-);
-
-export const deleteLineItemsByAnnotationsSuccess = createAction(
-  '[EstimateTakeoff] Delete Line Items By Annotations Success',
-  props<{
-    annotationDetails: {
-      annotationGroup: AnnotationGroup;
-      countedCount: number;
-      countedLength: number;
-    }[];
-  }>()
-);
-
-export const deleteLineItemsByAnnotationGroup = createAction(
-  '[EstimateTakeoff] Delete Line Items By Annotation Group',
-  props<{ itemIds: string[]; fittingId: string }>()
-);
-
-export const deleteLineItemsByAnnotationGroupSuccess = createAction(
-  '[EstimateTakeoff] Delete Line Items By Annotation Group Success',
-  props<{ fittingId: string }>()
-);
-
 export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
 export const duplicateEstimateLineItems = createAction(
@@ -193,10 +160,6 @@ const estimateTakeoffActions = union({
   createAssemblySuccess,
   deleteLineItem,
   deleteLineItemSuccess,
-  deleteLineItemsByAnnotations,
-  deleteLineItemsByAnnotationsSuccess,
-  deleteLineItemsByAnnotationGroup,
-  deleteLineItemsByAnnotationGroupSuccess,
   duplicateEstimateLineItems,
   duplicateEstimateLineItemsSuccess,
   resetIsDuplicatedSuccessfully,

@@ -13,37 +13,8 @@ import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 export class TakeoffWorkflowsOrchestrationEffects {
   constructor(
     private actions$: Actions,
-    private annotationsFacade: AnnotationsFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
-
-  updateLineItemsAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
-      map((action) => {
-        return GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: action.annotationDetails.map((detail) => ({
-            annotationDetails: {
-              annotationGroup: detail.annotationGroup,
-              countedCount: detail.countedCount,
-              countedLength: detail.countedLength,
-            },
-          })),
-        });
-      })
-    )
-  );
-
-  deleteLineItemsByAnnotationGroupSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess),
-        tap((action) => {
-          this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
-        })
-      ),
-    { dispatch: false }
-  );
 
   takeoffCreated$ = createEffect(() =>
     this.actions$.pipe(
