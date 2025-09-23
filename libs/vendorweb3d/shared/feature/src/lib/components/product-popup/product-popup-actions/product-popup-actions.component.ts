@@ -1,5 +1,6 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, SimpleChange, SimpleChanges, ViewChild } from '@angular/core';
 import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
+import { DxDropDownBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-product-popup-actions',
@@ -12,11 +13,32 @@ export class ProductPopupActionsComponent {
   @Input() isDownloading: boolean;
   @Input() downloadProgressPercent: number;
   @Input() isDownloadingSingleFile: boolean;
+  @Input() toastNotification: boolean;
   @Output() add = new EventEmitter<DownloadOptions>();
   @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId?: number }>();
 
   isAddDownloadsExpanded: boolean = false;
   isDownloadExpanded: boolean = false;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['toastNotification']?.previousValue && changes['toastNotification'].currentValue === false) {
+      if (this.isAddDownloadsExpanded) {
+        this.isAddDownloadsExpanded = false;
+
+        setTimeout(() => {
+          this.isAddDownloadsExpanded = true;
+        });
+      }
+
+      if (this.isDownloadExpanded) {
+        this.isDownloadExpanded = false;
+
+        setTimeout(() => {
+          this.isDownloadExpanded = true;
+        });
+      }
+    }
+  }
 
   addToDownloadList(event: DownloadOptions): void {
     this.isAddDownloadsExpanded = false;
