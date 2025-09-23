@@ -153,45 +153,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  deleteLineItemsByAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotations),
-      concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems(action.annotationIdsToDelete).pipe(
-          map(() => {
-            return EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-              annotationDetails: action.annotationDetails,
-            });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
-  deleteLineItemsByAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup),
-      concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
-          map(() => {
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
-            );
-            return EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: action.fittingId });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
   getAssemblyLineItemDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getAssemblyLineItemDetails),

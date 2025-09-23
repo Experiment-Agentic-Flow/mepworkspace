@@ -41,12 +41,6 @@ export class GraphicalTakeoffFacade {
     );
   }
 
-  deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: itemIds, fittingId: fittingId })
-    );
-  }
-
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }

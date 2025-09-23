@@ -215,18 +215,6 @@ export class EstimateLineItemService {
     });
   }
 
-  deleteEstimateLineItems(keys: string[]) {
-    const request = {
-      keys,
-    };
-
-    const httpOptions = {
-      body: request,
-    };
-
-    return this.httpClient.delete(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, httpOptions);
-  }
-
   updateEstimateLineItemsWbs(wbsUpdaterequest: WbsUpdate): Observable<boolean> {
     return this.httpClient.post<boolean>(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/wbsupdate`, {
       EstimateId: wbsUpdaterequest.estimateId,
