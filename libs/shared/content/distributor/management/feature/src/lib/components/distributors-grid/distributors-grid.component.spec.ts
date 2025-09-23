@@ -249,6 +249,14 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.columns.length).toEqual(7);
       expect(loadContactsSpy).toHaveBeenCalledWith(1, 100);
     });
+
+    it('should set no data graphic info when there is no data', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic).toBeDefined();
+      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toBeDefined();
+      expect(mepGrid.gridOptions.noDataInfoGraphic.title).toBeDefined();
+      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toBeDefined();
+    });
   });
 
   describe('onCloseEditDialog', () => {
@@ -319,21 +327,15 @@ describe('DistributorsGridComponent', () => {
     });
 
     it('should stop the spinner and display a tost error message when the GET relationship operation failed', fakeAsync(() => {
-      const fixture = TestBed.createComponent(DistributorsGridComponent);
-      const component = fixture.componentInstance;
-      let isLoadedRelationshipFailureSubject: Subject<any>;
-
-      fixture.detectChanges();
-
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
 
-      isLoadedRelationshipFailureSubject = new Subject();
+      let isLoadedRelationshipFailureSubject = new Subject<any>();
       distributorManagementFacade.isLoadedRelationshipFailure$ = isLoadedRelationshipFailureSubject.asObservable();
 
       jest.spyOn(distributorManagementFacade, 'loadRelationships');
-      const translocoSpy = jest.spyOn(translocoService, 'translateObject').mockImplementation((key: any) => {
+      jest.spyOn(translocoService, 'translateObject').mockImplementation((key: any) => {
         switch (key) {
           case 'distributorManagement.distributorsGrid.loadDistributorsFailure':
             return 'Failed to load distributors' as any;
@@ -343,8 +345,12 @@ describe('DistributorsGridComponent', () => {
             return 'Message' as any;
         }
       });
-
       jest.spyOn(toastService, 'error');
+
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
 
       component.loadData({ skip: 0, take: 100 } as any);
       isLoadedRelationshipFailureSubject.next(true);
