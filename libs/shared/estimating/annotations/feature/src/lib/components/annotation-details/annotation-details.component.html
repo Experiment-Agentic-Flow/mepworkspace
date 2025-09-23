@@ -35,7 +35,7 @@
       </div>
     }
   </div>
-  @if (enableAutoBranching) {
+  @if (canEnableAutoBranching()) {
     <div id="annotation-auto-branching-container">
       <i class="ticons small-icon endpointIcon"></i>
       <span class="autoBranchLink">{{ t('autoBranchLink') }}</span>
