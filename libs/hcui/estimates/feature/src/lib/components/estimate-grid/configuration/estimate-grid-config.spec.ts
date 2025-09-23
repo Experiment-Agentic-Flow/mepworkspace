@@ -12,8 +12,8 @@ describe('EstimateGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     });
@@ -25,7 +25,16 @@ describe('EstimateGridConfig', () => {
   });
 
   it('should provide the right columns to Estimate grid', () => {
-    const dataFields = ['name', 'estimateid', 'status', 'dueDate', 'industry', 'createdDate', 'estimatorName'];
+    const dataFields = [
+      'name',
+      'estimateid',
+      'status',
+      'dueDate',
+      'industry',
+      'createdDate',
+      'estimatorName',
+      'lastOpenedDate',
+    ];
     const config = TestBed.inject(EstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

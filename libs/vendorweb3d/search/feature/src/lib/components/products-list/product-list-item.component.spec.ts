@@ -228,6 +228,7 @@ describe('ProductListItemComponent', () => {
 
       component.ngOnChanges({
         isMaxSelectionReached: new SimpleChange(null, true, false),
+        toggleTreeView: new SimpleChange(false, true, false),
       });
 
       expect(component.isDisabled).toBe(true);
@@ -238,6 +239,7 @@ describe('ProductListItemComponent', () => {
 
       component.ngOnChanges({
         isMaxSelectionReached: new SimpleChange(null, true, false),
+        toggleTreeView: new SimpleChange(false, true, false),
       });
 
       expect(component.isDisabled).toBe(false);
@@ -248,6 +250,7 @@ describe('ProductListItemComponent', () => {
 
       component.ngOnChanges({
         isMaxSelectionReached: new SimpleChange(null, false, false),
+        toggleTreeView: new SimpleChange(false, true, false),
       });
 
       expect(component.isDisabled).toBe(false);
@@ -258,6 +261,7 @@ describe('ProductListItemComponent', () => {
 
       component.ngOnChanges({
         isMaxSelectionReached: new SimpleChange(null, true, false),
+        toggleTreeView: new SimpleChange(false, true, false),
       });
 
       expect(component.isDisabled).toBe(false);
@@ -268,6 +272,7 @@ describe('ProductListItemComponent', () => {
 
       component.ngOnChanges({
         isMaxSelectionReached: new SimpleChange(null, true, false),
+        toggleTreeView: new SimpleChange(false, true, false),
       });
 
       expect(component.isDisabled).toBe(false);

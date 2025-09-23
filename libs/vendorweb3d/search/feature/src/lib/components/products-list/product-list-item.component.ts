@@ -1,4 +1,15 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, ElementRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  SimpleChanges,
+  OnChanges,
+  ElementRef,
+  ViewChild,
+  HostListener,
+} from '@angular/core';
+import { CheckTruncationDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
@@ -13,20 +24,33 @@ export class ProductListItemComponent implements OnChanges {
   @Input() hasExtendedAccess: boolean;
   @Input() selected = false;
   @Input() isMaxSelectionReached: boolean;
+  @Input() toggleTreeView: boolean;
   @Output() productClicked = new EventEmitter<ProductDetails>();
   @Output() selectProducts = new EventEmitter<{ product: ProductDetails; isShiftPressed: boolean }>();
   @Output() removeSelectedProduct = new EventEmitter<{ product: ProductDetails; isShiftPressed: boolean }>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
+  @ViewChild(CheckTruncationDirective) checkTruncationDirective: CheckTruncationDirective;
+
   isProductImageLoaded = false;
   isChecked = false;
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
+  descriptionTooltip: boolean = false;
 
   constructor(private elementRef: ElementRef) {}
 
-  ngOnChanges({ isMaxSelectionReached }: SimpleChanges): void {
-    this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
+  ngOnChanges(changes: SimpleChanges): void {
+    this.isDisabled = this.selected === false && changes['isMaxSelectionReached']?.currentValue;
+
+    if (changes['toggleTreeView'].currentValue !== changes['toggleTreeView'].previousValue) {
+      this.checkTruncationDirective?.checkTruncation();
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.checkTruncationDirective?.checkTruncation();
   }
 
   handleProductClick(event: MouseEvent, product: ProductDetails) {

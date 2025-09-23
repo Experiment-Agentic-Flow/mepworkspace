@@ -381,11 +381,11 @@ describe('ItemLibrarySearchConfigFactory', () => {
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       
-      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));
+      subject.getSearchConfig('NA' as Region, LaborUnits.Labor2).subscribe((config) => (searchConfig = config));
 
       searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad();
 
-      expect(spy).toHaveBeenCalledWith('item-library-content-search-grid-user-state-user_123');
+      expect(spy).toHaveBeenCalledWith('item-library-content-search-grid-laborUnit-Labor 2-user-state-user_123');
     });
 
     it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
@@ -395,14 +395,14 @@ describe('ItemLibrarySearchConfigFactory', () => {
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       
-      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));      
+      subject.getSearchConfig('NA' as Region, LaborUnits.Labor2).subscribe((config) => (searchConfig = config));      
       
       const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
 
       searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave(gridState);
 
       expect(spy).toHaveBeenCalledWith(
-        'item-library-content-search-grid-user-state-user_123',
+        'item-library-content-search-grid-laborUnit-Labor 2-user-state-user_123',
         JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
       );
     });
@@ -423,12 +423,12 @@ describe('ItemLibrarySearchConfigFactory', () => {
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       
-      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));
+      subject.getSearchConfig('NA' as Region, LaborUnits.Labor2).subscribe((config) => (searchConfig = config));
 
       const customLoadFn = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad;
       const loadedState = customLoadFn() as any;
       
-      expect(localStorage.getItem).toHaveBeenCalledWith('item-library-content-search-grid-user-state-user_123');
+      expect(localStorage.getItem).toHaveBeenCalledWith('item-library-content-search-grid-laborUnit-Labor 2-user-state-user_123');
       expect(loadedState).toBeDefined();
       expect(loadedState.columns).toBeDefined();
       expect(loadedState.selectedRowKeys).toBeDefined();
