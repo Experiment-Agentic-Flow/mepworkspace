@@ -13,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { SummaryApi } from '@hcworkspace/hcui/takeoff/summary/api';
+import { CloseoutQuotesService } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('ExportEstimateEffects', () => {
   let actions$: Observable<any>;
@@ -42,6 +43,12 @@ describe('ExportEstimateEffects', () => {
       }
     });
 
+    const closeoutQuotesServiceStub = {
+      getQuotes(estimateId: string) {
+        return of(<any>{ quotes: [] });
+      }
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoLocaleModule,
         TranslocoTestingModule.forRoot({
@@ -59,6 +66,7 @@ describe('ExportEstimateEffects', () => {
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
         { provide: SummaryApi, useFactory: () => summaryApiStub },
+        { provide: CloseoutQuotesService, useFactory: () => closeoutQuotesServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -92,7 +100,12 @@ describe('ExportEstimateEffects', () => {
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
 
       actions$ = hot('a', {
-        a: EstimateExportActions.ExportEstimate({ resource: <any>{ type: 'type'}, selectedEstimate: <any>{name: 'selected estimate'}, bomItems: <any>{} }),
+        a: EstimateExportActions.ExportEstimate({ 
+          resource: <any>{ type: 'type'}, 
+          selectedEstimate: <any>{name: 'selected estimate'}, 
+          bomItems: <any>{}, 
+          quotes: <any>{} 
+        }),
       });
 
       expect(subject.exportEstimate$).toBeObservable(hot('a', { a: EstimateExportActions.ExportEstimateSuccess() }));
@@ -112,6 +125,7 @@ describe('ExportEstimateEffects', () => {
           resource: <any>{},
           selectedEstimate: estimate,
           bomItems: <any>{},
+          quotes: <any>{},
         }),
       });
 
@@ -153,6 +167,54 @@ describe('ExportEstimateEffects', () => {
 
       expect(subject.getSummaryInfo$).toBeObservable(
         hot('a', { a: EstimateExportActions.ExportEstimateError({ error: 'error!' }) })
+      );
+    });
+
+    it('should emit ExportEstimate action when getSummary and getQuotes succeed', () => {
+      const resource = <any>{ resource: 'test' };
+      const selectedEstimate = <Estimate>{ id: 'id', name: 'selected estimate' };
+      const estimateLineItemList = { data: [{
+        itemType: 'type',
+        catalogNumber: 'cat123',
+        itemDescription: 'desc',
+      }] } as any;
+      const bomSummary = [{
+        itemType: 'type',
+        catalogNumber: 'cat123',
+        itemDescription: 'desc',
+      }] as any;
+      const quotes = [{
+        id: 'qid',
+        estimateId: 'id',
+        description: 'desc',
+      }] as any;
+
+      const summaryApi: SummaryApi = TestBed.inject(SummaryApi);
+      jest.spyOn(summaryApi, 'getSummary').mockReturnValue(of(estimateLineItemList));
+
+      const closeoutQuotesService: CloseoutQuotesService = TestBed.inject(CloseoutQuotesService);
+      jest.spyOn(closeoutQuotesService, 'getQuotes').mockReturnValue(of(quotes));
+
+      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
+      jest.spyOn(estimateExportService, 'getBomListSummary').mockReturnValue(bomSummary);
+
+      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+      actions$ = hot('a', {
+        a: EstimateExportActions.GetSummaryInfo({
+          resource: resource,
+          selectedEstimate: selectedEstimate,
+        }),
+      });
+
+      expect(subject.getSummaryInfo$).toBeObservable(
+        hot('a', {
+          a: EstimateExportActions.ExportEstimate({
+            resource: resource,
+            selectedEstimate: selectedEstimate,
+            bomItems: bomSummary,
+            quotes: quotes,
+          })
+        })
       );
     });
 });
