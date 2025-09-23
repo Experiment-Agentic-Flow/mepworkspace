@@ -5,12 +5,13 @@ import { MockService } from 'ng-mocks';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionboardNoofwaysComponent } from './distributionboard-noofways.component';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 describe('DistributionboardNoofwaysComponent', () => {
   let component: DistributionboardNoofwaysComponent;
   let fixture: ComponentFixture<DistributionboardNoofwaysComponent>;
   const dbFacadeStub = MockService(DistributionBoardFacade, {
-    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
+    updateDetailsValidationErrors: jest.fn(),
   });
   const pdFacadeStub = MockService(ProtectivedeviceFacade);
   
@@ -36,6 +37,11 @@ describe('DistributionboardNoofwaysComponent', () => {
     fixture = TestBed.createComponent(DistributionboardNoofwaysComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });  
+  
+  afterEach(() => {
+    // restore the spy created with spyOn
+    jest.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -56,7 +62,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       preferredAlternativeValue: 1,
       additionalInfo: ""
     };
-    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeTrue();
+    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBe(true);
   });
 
   it('should no of ways be invalid', ()=>{
@@ -73,7 +79,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       preferredAlternativeValue: 8,
       additionalInfo: ""
     };
-    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeFalse();
+    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBe(false);
   });
 
   it('should update no of ways be called', ()=>{
@@ -91,7 +97,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       additionalInfo: ""
     };
 
-    var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
+    var spy = jest.spyOn(dbFacadeStub, 'updateNoOfWays');
     component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).toHaveBeenCalled();
   });
@@ -111,7 +117,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       additionalInfo: ""
     };
 
-    var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
+    var spy = jest.spyOn(dbFacadeStub, 'updateNoOfWays');
     component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).not.toHaveBeenCalled();
   });

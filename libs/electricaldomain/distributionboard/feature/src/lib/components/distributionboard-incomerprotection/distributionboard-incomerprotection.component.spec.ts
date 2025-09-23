@@ -7,21 +7,27 @@ import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { Subscription } from 'rxjs';
 import { DistributionBoardIncomerProtectionComponent } from './distributionboard-incomerprotection.component';
+import { EventEmitter } from '@angular/core';
 
 describe('DistributionBoardIncomerProtectionComponent', () => {
   let component: DistributionBoardIncomerProtectionComponent;
   let fixture: ComponentFixture<DistributionBoardIncomerProtectionComponent>;
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
-  let saveService: ProtectivedeviceSaveService;
+  let saveService: jest.Mocked<ProtectivedeviceSaveService>;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
-      handleNavigationAction: jasmine.createSpy('handleNavigationAction'),
-      applyCombinationChanges: jasmine.createSpy('applyCombinationChanges'),
-      addDevice: jasmine.createSpy('addDevice'),
-      removeDevice: jasmine.createSpy('removeDevice'),
+      handleNavigationAction: jest.fn(),
+      applyCombinationChanges: jest.fn(),
+      addDevice: jest.fn(),
+      removeDevice: jest.fn(),
     };
+    const mockService = {
+      saveProtectionEvent: new EventEmitter<void>()
+    };
+
+    saveService = mockService as unknown as jest.Mocked<ProtectivedeviceSaveService>;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -29,7 +35,8 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
         RouterModule.forRoot([])
       ],
       providers: [
-        { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
+        { provide: ProtectivedeviceFacade, useFactory: () => protectivedeviceFacadeStub },
+        { provide: ProtectivedeviceSaveService, useValue: saveService },
         provideMockStore()
       ]
     }).compileComponents();
@@ -38,11 +45,10 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
     component = fixture.componentInstance;
 
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
-    navigationService.showPdc = jasmine.createSpy('showPdc');
-
-    saveService = TestBed.inject(ProtectivedeviceSaveService);
+    navigationService.showPdc = jest.fn();
 
     fixture.detectChanges();
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -64,7 +70,7 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
   });
 
   it('should ngOnInit -> saveService', () => {
-    component.saveDbIncomerProtection = jasmine.createSpy('saveDbIncomerProtection')
+    component.saveDbIncomerProtection = jest.fn();
 
     saveService.saveProtectionEvent.next();
     expect(component.saveDbIncomerProtection).toHaveBeenCalled();
@@ -73,7 +79,7 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
   it('should unsubscribe from subscription on ngOnDestroy', () => {
     const subscription = new Subscription();
     component.subscriptions.push(subscription);
-    subscription.unsubscribe = jasmine.createSpy('unsubscribe');
+    subscription.unsubscribe = jest.fn();
 
     component.ngOnDestroy();
     expect(subscription.unsubscribe).toHaveBeenCalled();
