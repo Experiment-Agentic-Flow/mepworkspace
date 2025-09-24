@@ -49,7 +49,7 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
-  entityId: string;
+  estimateId: string;
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
@@ -104,7 +104,7 @@ export class AssembliesComponent {
           ];
         });
     }
-    this.entityId = this.estimatesApi.selectedEstimateId();
+    this.estimateId = this.estimatesApi.selectedEstimateId();
     this.categories =
       this.assemblyCategory === AssemblyCategory.Designation
         ? ['Estimating:Designations']

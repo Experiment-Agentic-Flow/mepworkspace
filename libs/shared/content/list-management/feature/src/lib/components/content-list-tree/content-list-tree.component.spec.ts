@@ -1272,7 +1272,7 @@ describe('ContentListTreeComponent', () => {
       expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
     });
 
-    it('should set the entityId if entityId input is provided when adding a list', () => {
+    it('should set the entityId when adding a list', () => {
       contentListFacade.selectedList = signal({} as ContentList);
       jest.spyOn(contentListFacade, 'listAdded');
       initComponent();
