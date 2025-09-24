@@ -9,13 +9,12 @@ import { closeoutReducer, CLOSEOUT_FEATURE_KEY, initialCloseoutState } from './+
 import { CloseoutApi } from './api-services/closeout-api';
 import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
 import { CloseoutQuotesEffects } from './+state/closeout-quotes/closeout-quotes.effects';
-import { CloseoutQuotesService } from './services/closeout-quotes.service';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
-    EffectsModule.forFeature([CloseoutEffects, CloseoutQuotesEffects, CloseoutQuotesService])
+    EffectsModule.forFeature([CloseoutEffects, CloseoutQuotesEffects])
   ],
   providers: [
     { provide: HcuiCloseoutApi, useClass: CloseoutApi },
