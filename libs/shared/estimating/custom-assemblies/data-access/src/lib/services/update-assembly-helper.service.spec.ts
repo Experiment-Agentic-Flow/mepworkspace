@@ -628,8 +628,8 @@ describe('UpdateAssemblyHelperService', () => {
     it('should not include items which marked only as unmodified in the request', () => {
       const service = TestBed.inject(UpdateAssemblyHelperService);
       request.assemblyCategory = AssemblyCategory.Designation;
-      request.assemblyItems = request.assemblyItems.filter((i) => i.sourceId === 'content-item-2');
-      trackingAssemblyItems = trackingAssemblyItems.filter((i) => i.sourceId === 'content-item-2');
+      request.assemblyItems = request.assemblyItems.filter((i) => i.sourceId === 'content-item-1');
+      trackingAssemblyItems = trackingAssemblyItems.filter((i) => i.sourceId === 'content-item-1');
       service
         .setupUpdateAssemblyRequest(request, selectedList, trackingAssemblyItems, LaborUnits.TrimbleLabor)
         .subscribe((result) => (updateAssemblyRequest = result));
