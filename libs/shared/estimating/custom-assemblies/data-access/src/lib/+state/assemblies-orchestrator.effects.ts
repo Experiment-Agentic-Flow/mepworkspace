@@ -13,7 +13,16 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { catchError, filter, map, merge, mergeMap, of, switchMap, withLatestFrom } from 'rxjs';
+import {
+  catchError,
+  filter,
+  map,
+  merge,
+  mergeMap,
+  of,
+  switchMap,
+  withLatestFrom,
+} from 'rxjs';
 import {
   updateAssemblyFailed,
   updateAssemblyStarted,
@@ -30,13 +39,13 @@ import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimatin
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesService } from '../services/assemblies.service';
 import { Assembly } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssembliesHelper } from './assemblies.helper';
 import { Guid } from 'guid-typescript';
-import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-items-request';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { UpdateAssemblyHelperService } from '../services/update-assembly-helper.service';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -60,6 +69,8 @@ export class AssembliesOrchestratorEffects {
     private assembliesService: AssembliesService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    private estimatesApi: EstimatesApi,
+    private updateAssemblyHelperService: UpdateAssemblyHelperService,
     @Inject(ASSEMBLIES_SAGA_HUB_HOST_URI_BASE) private assembliesSagaHub
   ) {}
 
@@ -89,34 +100,31 @@ export class AssembliesOrchestratorEffects {
   orchestrateUpdateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateUpdateAssembly),
-      withLatestFrom(this.assembliesFacade.selectedList$, this.assembliesFacade.trackingAssemblyItems$),
-      switchMap(([action, selectedList, trackingAssemblyItems]) => {
-        let itemRequests = AssembliesHelper.computeItemRequests(
-          action.assemblyRequest.assemblyItems,
-          trackingAssemblyItems
-        );
-
-        const updateAssemblyRequest: UpdateAssemblyRequest = {
-          transactionId: action.assemblyRequest.transactionId,
-          description: action.assemblyRequest.name,
-          listId: selectedList.id,
-          assemblyCategory: action.assemblyRequest.assemblyCategory,
-          items: itemRequests,
-          assemblyId: action.assemblyRequest.assemblyId,
-          correlationId: Guid.create().toString(),
-          assemblyType: action.assemblyRequest.assemblyType,
-        };
-
-        return this.assembliesService.orchestrateUpdateAssembly(updateAssemblyRequest).pipe(
-          map((_) => {
-            return updateAssemblyStarted();
-          }),
-          catchError((error) => {
-            return of(
-              updateAssemblyFailed({ errorMessage: error.message, transactionId: action.assemblyRequest.transactionId })
-            );
-          })
-        );
+      withLatestFrom(
+        this.assembliesFacade.selectedList$,
+        this.assembliesFacade.trackingAssemblyItems$,
+        this.estimatesApi.laborUnits$
+      ),
+      switchMap(([action, selectedList, trackingAssemblyItems, laborUnits]) => {
+        return this.updateAssemblyHelperService
+          .setupUpdateAssemblyRequest(action.assemblyRequest, selectedList, trackingAssemblyItems, laborUnits)
+          .pipe(
+            switchMap((updateAssemblyRequest) => {
+              return this.assembliesService.orchestrateUpdateAssembly(updateAssemblyRequest).pipe(
+                map((_) => {
+                  return updateAssemblyStarted();
+                }),
+                catchError((error) => {
+                  return of(
+                    updateAssemblyFailed({
+                      errorMessage: error.message,
+                      transactionId: action.assemblyRequest.transactionId,
+                    })
+                  );
+                })
+              );
+            })
+          );
       })
     )
   );
@@ -340,5 +348,4 @@ export class AssembliesOrchestratorEffects {
       automaticReconnect: true,
     });
   }
-  
 }
