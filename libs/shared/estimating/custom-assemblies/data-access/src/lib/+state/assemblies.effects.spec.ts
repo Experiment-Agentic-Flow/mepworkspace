@@ -1101,6 +1101,7 @@ describe('AssembliesEffects', () => {
         listId: 'listId',
         assemblyId: 'assemblyId',
         assemblyCategory: '',
+        assemblyType: AssemblyType.Count,
       };
       actions$ = hot('-a', {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),

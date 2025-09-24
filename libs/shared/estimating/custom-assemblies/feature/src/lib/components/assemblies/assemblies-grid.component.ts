@@ -231,6 +231,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
             assemblyId: this.selectedAssembly.id,
             description: this.selectedAssembly.description,
             assemblyCategory: this.assemblyCategory,
+            assemblyType: this.selectedAssembly.assemblyType,
           };
           this.assembliesFacade.duplicateAssembly(createAssemblyRequest);
           this.mepGridApi.deactivateReordering();
