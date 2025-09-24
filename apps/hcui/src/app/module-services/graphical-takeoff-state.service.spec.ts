@@ -32,7 +32,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
-      deleteLineItem(itemId: string) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(),
       isLineItemError$: of(),
@@ -60,9 +59,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
-      deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
       reloadItems() {},
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 

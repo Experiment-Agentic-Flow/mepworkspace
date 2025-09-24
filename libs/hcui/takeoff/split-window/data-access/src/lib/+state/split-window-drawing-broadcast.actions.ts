@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 export const broadcastCombineWindowDrawing = createAction('[Split Window Drawing Broadcast] Combine Window Drawing');
 
@@ -99,9 +100,14 @@ export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
     batchToSend: {
       itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-      actionType: ActionType;
     }[];
+    actionType: ActionType;
   }) => ({ payload })
+);
+
+export const broadcastUpdateTakeoffWithSaga = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff With Saga',
+  (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }) => ({ payload })
 );
 
 export const broadcastUpdateAnnotationGroupsSuccess = createAction(
@@ -228,6 +234,7 @@ export const SplitWindowBroadcastActions = {
   broadcastCountCleared,
   broadcastLengthCleared,
   broadcastUpdateLineItemsByChangingAnnotationGroups,
+  broadcastUpdateTakeoffWithSaga,
   broadcastDeleteLineItemsByAnnotationsSuccess,
   broadcastUpdateLineItemsByChangingAnnotationGroupsFailure,
   broadcastCancelLinkAnnotation,

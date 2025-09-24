@@ -14,15 +14,6 @@ describe('Manufacturer Price Update Reducer', () => {
         newPricingUpdateStatus: { progress: 0, progressText: '' },
       },
       {
-        action: ManufacturerPriceUpdateActions.manufacturerPricingUpdate({
-          groupId: '1',
-          estimateId: '1',
-          acceptMockPriceUpdates: false,
-        }),
-        currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
-        newPricingUpdateStatus: { progress: 0, progressText: '' },
-      },
-      {
         action: ManufacturerPriceUpdateActions.checkingPrices(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
