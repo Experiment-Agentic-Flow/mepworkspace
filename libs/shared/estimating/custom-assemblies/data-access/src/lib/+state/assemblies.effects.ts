@@ -543,6 +543,7 @@ export class AssembliesEffects {
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
               category: action.createAssemblyRequest.assemblyCategory,
+              assemblyType: action.createAssemblyRequest.assemblyType,
             };
             return AssembliesActions.duplicateAssemblySuccess({ assembly });
           }),
