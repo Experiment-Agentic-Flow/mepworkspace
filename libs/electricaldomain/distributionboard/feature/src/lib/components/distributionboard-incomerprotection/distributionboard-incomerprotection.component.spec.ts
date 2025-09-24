@@ -13,7 +13,7 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
   let component: DistributionBoardIncomerProtectionComponent;
   let fixture: ComponentFixture<DistributionBoardIncomerProtectionComponent>;
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
-  let navigationService: ProtectivedeviceSelectorNavigationService;
+  let navigationService: jest.Mocked<ProtectivedeviceSelectorNavigationService>;
   let saveService: jest.Mocked<ProtectivedeviceSaveService>;
 
   beforeEach(async () => {
@@ -28,6 +28,7 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
     };
 
     saveService = mockService as unknown as jest.Mocked<ProtectivedeviceSaveService>;
+    navigationService = { showPdc: jest.fn() } as unknown as jest.Mocked<ProtectivedeviceSelectorNavigationService>;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -37,15 +38,13 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
       providers: [
         { provide: ProtectivedeviceFacade, useFactory: () => protectivedeviceFacadeStub },
         { provide: ProtectivedeviceSaveService, useValue: saveService },
+        { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationService },
         provideMockStore()
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionBoardIncomerProtectionComponent);
     component = fixture.componentInstance;
-
-    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
-    navigationService.showPdc = jest.fn();
 
     fixture.detectChanges();
     jest.clearAllMocks();
