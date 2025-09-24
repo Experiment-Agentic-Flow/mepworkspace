@@ -43,6 +43,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.cost'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    editorOptions: {
+      format: '#,##0.##',
+    },
     allowSorting: false,  
     allowEditing: true,
     validationRules: [
@@ -64,6 +67,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.costAdjPercent'),
     cellTemplate: 'precisionTwoCell',
+     editorOptions: {
+      format: '#,##0.##',
+    },
     allowSorting: false,  
     allowEditing: true,
     validationRules: [
@@ -82,6 +88,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.costAdjAmount'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    editorOptions: {
+      format: '#,##0.##',
+    },
     allowSorting: false,
     allowEditing: true,
     validationRules: [
@@ -108,6 +117,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.tax'),
     cellTemplate: 'precisionTwoCell',
+    editorOptions: {
+      format: '#,##0.##',
+    },
     allowSorting: false,
     allowEditing: true,
     validationRules: [
@@ -125,6 +137,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.overhead'),
     cellTemplate: 'precisionTwoCell',
+    editorOptions: {
+      format: '#,##0.##',
+    },
     allowSorting: false,
     allowEditing: true, 
     validationRules: [
@@ -142,6 +157,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.markup'),
     cellTemplate: 'precisionTwoCell',
+    editorOptions: {
+      format: '#,##0.##',
+    },
     allowSorting: false,
     allowEditing: true,   
     validationRules: [
