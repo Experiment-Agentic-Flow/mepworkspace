@@ -1073,7 +1073,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.systemInfo$ = of(this.dockedState.systemList);
     this.categoryList$ = of(this.dockedState.categoryList);
     this.selectedItems = [];
-    this.onCategoryChanged({ value: this.dockedState.selectedCategory });
+    this.updateFittingsList();
     this.updateCopyPasteValues();
   }
 
