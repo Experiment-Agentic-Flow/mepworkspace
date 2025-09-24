@@ -1,5 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
-import { ElementRef, SimpleChange, QueryList } from '@angular/core';
+import { ElementRef, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -1634,9 +1634,8 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   describe('focusFirstVariableFieldIfNeeded', () => {
-
     beforeEach(() => {
-         // Setup - create a variable list and mock input elements
+      //Setup variables list with one variable
       const variable = new Variable('1', 'Test Var', 'ft');
       const takeoffVariable = new TakeoffVariable(variable);
       component.variablesList = [takeoffVariable];
@@ -1647,7 +1646,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     it('should call focus on the first input element when conditions are met', fakeAsync(() => {
       component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-      // Mock the QueryList of variable inputs
+
       const mockInputElement = {
         nativeElement: jasmine.createSpyObj('nativeElement', ['focus'])
       };
@@ -1671,10 +1670,8 @@ describe('TakeoffCalculatorComponent', () => {
     }));
 
     it('should not call focus when component is still loading', fakeAsync(() => {
-      // Set status to Loading - this should prevent focus from being called
       component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
       
-      // Mock the QueryList of variable inputs
       const mockInputElement = {
         nativeElement: jasmine.createSpyObj('nativeElement', ['focus'])
       };

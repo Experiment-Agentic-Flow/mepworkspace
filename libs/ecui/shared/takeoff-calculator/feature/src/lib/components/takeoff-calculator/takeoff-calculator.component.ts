@@ -90,7 +90,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input("isActive") set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {     
-    
       let idOfFirstVariable = "";
       if (this.variablesList && this.variablesList.length) 
         idOfFirstVariable = this.variablesList[0].id;
@@ -919,13 +918,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.focusFirstVariableFieldIfNeeded();
   }
 
-  /**
-   * Focus on the first variable field if needed
-   * Only focuses once after the variables are loaded
-   * For components inside side panels, this will only focus when the panel becomes active
-   */
   private focusFirstVariableFieldIfNeeded(): void {
-    // Only focus if needed and all conditions are met
+    // Only focus if needed and all conditions are met: 
+    // The panel was just opened and fully loaded, we have formulas and variables and 
+    // it's not graphical takeoff (this.canLinkVariables)
     if (this.focusFirstVariable && !this.isLoading && 
         !this.noCalculatorFormulaLoaded && !this.hideVariables &&
         this.variableInputs && !this.canLinkVariables) {
