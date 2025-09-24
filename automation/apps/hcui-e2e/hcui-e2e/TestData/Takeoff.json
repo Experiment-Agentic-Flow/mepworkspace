@@ -168,23 +168,23 @@
   // 13 Takeoff a Trimble Recommended list from drill down "Valves"
   {
     "CatalogNumber": "PC413-Y-LF_3/4",
-    "DiscountMultiplier": "",
+    "DiscountMultiplier": "1.000",
     "Manufacturer": "Nibco",
     "Drawing": "No drawing",
     "ItemDescription": "Nibco BRZ PC413-Y-LF Check Valve P x P",
-    "Labor": "0.135",
+    "Labor": "0.450",
     "MeasureType": "Count Based",
-    "NetPrice": "0.00",
+    "NetPrice": "114.20",
     "Origin": "Manual",
-    "Price": "0.00",
-    "PriceUnit": "1",
+    "Price": "114.20",
+    "PriceUnit": "20",
     "LaborUnit": "1",
     "Count": "10.00",
     "Length": "",
-    "TotalLabor": "1.350",
+    "TotalLabor": "0.450",
     "Size": "3/4",
     "Source": "Trade Service",
-    "TotalPrice": "0.00",
+    "TotalPrice": "57.10",
     "Area": "Area 1"
   }
 ]
