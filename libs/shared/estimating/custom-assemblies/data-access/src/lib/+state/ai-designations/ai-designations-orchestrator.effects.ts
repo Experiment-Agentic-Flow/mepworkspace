@@ -131,8 +131,22 @@ export class AiDesignationsOrchestratorEffects {
                   aiSchedule: this.getSchedule(result.schedules)
               })
           }));
+        const onGetAiDesignationsNoDesignationsFound$ = hub
+          .on<{
+            schedules;
+          }>('GetAIDesignationsNoDesignationsFound')
+          .pipe(
+              map((result) => {
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                );
+                return AiDesignationsActions.getAiDesignationsFailed({
+                  errorMessage: this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+              })
+          }));
         return merge(
           onGetAiDesignationsSuccess$,
+          onGetAiDesignationsNoDesignationsFound$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })
