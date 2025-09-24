@@ -380,7 +380,7 @@ const assembliesReducer = createReducer(
       currentAssemblies = [action.assembly, ...currentAssemblies];
 
       let currentAssemblyItems = [...state.assemblyItems];
-      if (action.itemsResponse.createdItems) {
+      if (action.itemsResponse?.createdItems) {
         action.itemsResponse.createdItems.forEach((responseItem) => {
           currentAssemblyItems[responseItem.index] = {
             ...currentAssemblyItems[responseItem.index],
