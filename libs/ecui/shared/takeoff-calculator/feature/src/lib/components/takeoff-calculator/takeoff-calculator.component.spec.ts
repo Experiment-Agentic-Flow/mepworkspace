@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
-import { ElementRef, SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElementRef, SimpleChange, QueryList } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
@@ -1631,5 +1631,71 @@ describe('TakeoffCalculatorComponent', () => {
 
     expect(component.isNearlyEqual(1, 1.000001)).toBe(true);
     expect(component.isNearlyEqual(1, 1.02)).toBe(false);
+  });
+
+  describe('focusFirstVariableFieldIfNeeded', () => {
+
+    beforeEach(() => {
+         // Setup - create a variable list and mock input elements
+      const variable = new Variable('1', 'Test Var', 'ft');
+      const takeoffVariable = new TakeoffVariable(variable);
+      component.variablesList = [takeoffVariable];
+      component.canLinkVariables = false;
+      component.hideVariables = false;
+      component['focusFirstVariable'] = true;
+    }); 
+
+    it('should call focus on the first input element when conditions are met', fakeAsync(() => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      // Mock the QueryList of variable inputs
+      const mockInputElement = {
+        nativeElement: jasmine.createSpyObj('nativeElement', ['focus'])
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as any;
+      
+      // Act
+      component.ngAfterViewChecked();
+      tick(10); // Wait for the setTimeout inside focusFirstVariableFieldIfNeeded
+      
+      // Assert
+      expect(mockInputElement.nativeElement.focus).toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(false); 
+    }));
+
+    it('should not call focus when component is still loading', fakeAsync(() => {
+      // Set status to Loading - this should prevent focus from being called
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
+      
+      // Mock the QueryList of variable inputs
+      const mockInputElement = {
+        nativeElement: jasmine.createSpyObj('nativeElement', ['focus'])
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as any;
+      
+      // Act
+      component.ngAfterViewChecked();
+      tick(10); // Wait for the setTimeout inside focusFirstVariableFieldIfNeeded
+      
+      // Assert
+      expect(mockInputElement.nativeElement.focus).not.toHaveBeenCalled();
+      // The flag should still be true since focusing was skipped
+      expect(component['focusFirstVariable']).toBe(true);
+    }));
   });
 });

@@ -10,6 +10,8 @@ import {
   SimpleChanges,
   OnInit,
   signal,
+  ViewChildren,
+  QueryList
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
@@ -87,7 +89,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   
   @Input("isActive") set isActive(newActiveState: boolean) {
     // if activating, set focus
-    if (newActiveState && newActiveState !== this.isActiveState) {
+    if (newActiveState && newActiveState !== this.isActiveState) {     
+    
       let idOfFirstVariable = "";
       if (this.variablesList && this.variablesList.length) 
         idOfFirstVariable = this.variablesList[0].id;
@@ -96,6 +99,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         this.focusHelper.requestFocusOnId(idOfFirstVariable);
       } else {
         this.focusHelper.requestFocusOnId(this.closeButtonId);
+      }
+    } else {
+      if (this.variablesList && this.variablesList.length > 0) {
+        this.focusFirstVariable = true;
       }
     }
 
@@ -169,7 +176,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       let linkable = variableUnitTypeName == UnitTypeTypeName.Count || variableUnitTypeName == UnitTypeTypeName.Length || variableUnitTypeName == UnitTypeTypeName.Area;
       let takeoffVariable = new TakeoffVariable(variable, linkable);
 
-      //this.prepareVariableLinkValue(variable, takeoffVariable);
       this.variablesList.push(takeoffVariable);
     });
 
@@ -333,6 +339,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
+  @ViewChildren('variableInput') variableInputs: QueryList<any>;
 
   public isActiveState = false;
   private focusHelper = new FocusHelper();
@@ -368,6 +375,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private formulaCalculationCompleteSubscription: Subscription;
   
   heightOfVariablesList = signal('300px');
+
+  // Flag to track if we need to focus the first formula field
+  private focusFirstVariable = true;
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
@@ -905,6 +915,31 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   ngAfterViewChecked() {
     this.focusHelper.setFocus();
+
+    this.focusFirstVariableFieldIfNeeded();
+  }
+
+  /**
+   * Focus on the first variable field if needed
+   * Only focuses once after the variables are loaded
+   * For components inside side panels, this will only focus when the panel becomes active
+   */
+  private focusFirstVariableFieldIfNeeded(): void {
+    // Only focus if needed and all conditions are met
+    if (this.focusFirstVariable && !this.isLoading && 
+        !this.noCalculatorFormulaLoaded && !this.hideVariables &&
+        this.variableInputs && !this.canLinkVariables) {
+      
+      const firstInputComponent = this.variableInputs.first;
+      if (firstInputComponent && firstInputComponent.input) {
+        // Focus the element using setTimeout to ensure it happens after rendering
+        setTimeout(() => {
+          firstInputComponent.input.nativeElement.focus();
+          // Clear the flag so we don't focus again
+          this.focusFirstVariable = false;
+        });
+      }
+    }
   }
 
   onFocusVariable(variable: TakeoffVariable) {
