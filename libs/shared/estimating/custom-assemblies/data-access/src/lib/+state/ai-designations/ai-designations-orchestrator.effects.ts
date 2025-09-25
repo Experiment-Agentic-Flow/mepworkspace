@@ -124,7 +124,7 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
-                if (result.schedules[0].designations.length == 0) {
+                if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
                   this.toastService.error(
                     this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
                   );
@@ -192,7 +192,7 @@ export class AiDesignationsOrchestratorEffects {
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name ? schedule.name 
     : `${this.aiDesignationsFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.aiDesignationsFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
-    schedule.designations = schedule.designations ?? [];
+    schedule.designations = schedule.designations;
 
     schedule.designations = schedule.designations.map(d => {
       return {
