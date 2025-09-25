@@ -18,7 +18,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../split-window-flags';

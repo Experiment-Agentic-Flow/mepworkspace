@@ -56,7 +56,7 @@ import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 
 describe('GraphicalTakeoffComponent', () => {
   // Window size constants for all tests
