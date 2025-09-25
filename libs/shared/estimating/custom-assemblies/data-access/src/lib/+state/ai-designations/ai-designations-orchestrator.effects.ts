@@ -120,33 +120,25 @@ export class AiDesignationsOrchestratorEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onGetAiDesignationsSuccess$ = hub
           .on<{
-            schedule;
+            schedules;
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
-                this.toastService.success(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
-                );
-                return AiDesignationsActions.getAiDesignationsReturned({
-                  aiSchedule: this.getSchedule(result.schedule)
-              })
-          }));
-        const onGetAiDesignationsNoDesignationsFound$ = hub
-          .on<{
-            schedule;
-          }>('GetAIDesignationsNoResultsFound')
-          .pipe(
-              map((result) => {
-                this.toastService.error(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
-                );
-                return AiDesignationsActions.getAiDesignationsNoResultsFound({
-                  aiSchedule: result.schedule
-              })
+                if (result.schedules[0].designations.length == 0) {
+                  this.toastService.error(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                  );
+                  return AiDesignationsActions.getAiDesignationsNoResultsFound({aiSchedule: result.schedules[0]});
+                }
+                else{
+                  this.toastService.success(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                  );
+                  return AiDesignationsActions.getAiDesignationsReturned({aiSchedule: this.getSchedule(result.schedules)});
+                }
           }));
         return merge(
           onGetAiDesignationsSuccess$,
-          onGetAiDesignationsNoDesignationsFound$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })
@@ -194,7 +186,8 @@ export class AiDesignationsOrchestratorEffects {
 
   //Temporary solution to show the key and description of the designations in the schedule
   //This will be removed when we implement they key and description columns in the UI
-  private getSchedule(schedule): AISchedule{   
+  private getSchedule(schedules): AISchedule{
+    const schedule = schedules[0];
     const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name ? schedule.name 

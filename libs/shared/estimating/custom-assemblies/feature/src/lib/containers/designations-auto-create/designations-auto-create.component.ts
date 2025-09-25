@@ -75,16 +75,16 @@ export class DesignationsAutoCreateComponent {
       if (selectedDrawing && aiSchedules && aiSchedules.length > 0) {
         //At the moment we are only expecting one schedule back from the AI so this will always be the first item in the array
         const schedule = aiSchedules.find(s => s.drawingId == selectedDrawing.id);
-        if (schedule) {
+        if (schedule && schedule.designations && schedule.designations.length > 0) {
           this.currentSchedule = {...schedule};
           this.scheduleLoaded = true;
           this.aiScheduleTitle = this.currentSchedule.name;
-          this.createDesignationsButtonDisabled = false;
-          if (schedule.designations && schedule.designations.length > 0) {
-            this.getAiSchedulesSuccess = true;
-          }else{
-            this.noResultsFound = true;
-          }
+          this.createDesignationsButtonDisabled = false;          
+          this.noResultsFound = false;
+          this.getAiSchedulesSuccess = true;
+        }else{
+           this.noResultsFound = true;
+           this.scheduleLoaded = false;
         }
       }
 
