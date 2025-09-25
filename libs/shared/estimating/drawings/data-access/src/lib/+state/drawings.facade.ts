@@ -103,10 +103,11 @@ export class DrawingsFacade {
     );
   }
   
+  private readonly extractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo');
+  private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut');
+  
   private readonly runTitleBlockExtraction = computed(() => {
-    const extractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo');
-    const optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut');
-    return extractTitleBlock() && !optOutExtractTitleBlock();
+    return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
