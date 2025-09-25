@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-generate-analytics',
@@ -8,8 +8,10 @@ import { Component, Input } from '@angular/core';
 })
 export class GenerateAnalyticsComponent {
   @Input() hasSelectedReports: boolean;
+  @Input() analyticsGeneratingInProgress: boolean;
+  @Output() generate: EventEmitter<void> = new EventEmitter<void>();
 
-  // generateAnalytics() {
-  //   // Logic to generate analytics
-  // }
+  generateAnalytics(): void {
+    this.generate.emit();
+  }
 }
