@@ -378,7 +378,10 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations] Delete Annotation Groups By Item ids from typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({
+    deletedLineItemIdsWithLinkedAnnotations,
+    typicalHeaderId,
+  })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(

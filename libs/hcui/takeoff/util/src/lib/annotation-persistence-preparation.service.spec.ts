@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationPersistencePreparationService } from './annotation-persistence-preparation.service';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationDeleteTarget } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationPersistencePreparationService } from './annotation-persistence-preparation.service';
 
 class MockAnnotationQuantityProcessor {
   getGroupQuantities(group: any) {
@@ -38,15 +39,18 @@ describe('AnnotationPersistencePreparationService', () => {
           { id: 'g4', annotations: [] } as any,
         ],
         groupIdsToDelete: ['del1'],
-        takeoffIdsToDelete: ['t1', 't2'],
+        annotationDeleteTargets: [
+          { measurementId: 'm-1', annotationId: 'a-1' },
+          { measurementId: 'm-2', annotationId: 'a-2' },
+        ],
         actionType: 'bulk' as any,
       };
 
       const { linkedPersistenceData, unlinkedPersistenceData } = service.prepareAnnotationGroupsByLinkage(data);
 
       expect(linkedPersistenceData.length).toBe(2);
-      expect(linkedPersistenceData.map(l => l.annotationDetails.annotationGroup.id)).toEqual(['g1', 'g3']);
-      expect(unlinkedPersistenceData.groupsToSave.map(g => g.id)).toEqual(['g2', 'g4']);
+      expect(linkedPersistenceData.map((l) => l.annotationDetails.annotationGroup.id)).toEqual(['g1', 'g3']);
+      expect(unlinkedPersistenceData.groupsToSave.map((g) => g.id)).toEqual(['g2', 'g4']);
       expect(unlinkedPersistenceData.groupIdsToDelete).toEqual(['del1']);
     });
   });
@@ -62,14 +66,14 @@ describe('AnnotationPersistencePreparationService', () => {
           { id: 'u2', annotations: [] } as any,
         ],
         groupIdsToDelete: ['d1', 'd2'],
-        takeoffIdsToDelete: [],
+        annotationDeleteTargets: [{ measurementId: 'measurement1', annotationId: 'annot1' } as AnnotationDeleteTarget],
         actionType: 'bulk' as any,
       };
 
       const result: UpdateTakeoffSagaRequest = service.prepareAnnotationGroupsForPersistence(data, estimateId);
 
       // Should include all saved and deletion placeholder groups
-      expect(result.annotationGroups.map(g => g.id)).toEqual(['c1', 'c2', 'u1', 'u2', 'd1', 'd2']);
+      expect(result.annotationGroups.map((g) => g.id)).toEqual(['c1', 'c2', 'u1', 'u2', 'd1', 'd2']);
 
       // Quantity updates only for linked groups (c1, u1)
       expect(result.estimateLineItemQuantityUpdates).toEqual([
@@ -77,9 +81,11 @@ describe('AnnotationPersistencePreparationService', () => {
         { estimateLineItemId: 'li2', length: 8, count: 2 },
       ]);
 
+      expect(result.annotationIdentifierList).toEqual(data.annotationDeleteTargets);
+
       // Deletion placeholder groups should have estimateId set
-      const deletionGroups = result.annotationGroups.filter(g => ['d1', 'd2'].includes(g.id));
-      deletionGroups.forEach(g => expect((g as AnnotationGroup).estimateId).toBe(estimateId));
+      const deletionGroups = result.annotationGroups.filter((g) => ['d1', 'd2'].includes(g.id));
+      deletionGroups.forEach((g) => expect((g as AnnotationGroup).estimateId).toBe(estimateId));
     });
   });
 });

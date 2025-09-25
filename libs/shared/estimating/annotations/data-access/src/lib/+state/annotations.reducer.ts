@@ -741,8 +741,8 @@ export function annotationsReducer(
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
-        (annotationGroup) => annotationGroup.id === action.measurementId
-                            || annotationGroup.multiPageId === action.measurementId
+        (annotationGroup) =>
+          annotationGroup.id === action.measurementId || annotationGroup.multiPageId === action.measurementId
       );
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;

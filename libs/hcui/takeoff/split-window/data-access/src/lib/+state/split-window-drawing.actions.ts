@@ -1,9 +1,5 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 

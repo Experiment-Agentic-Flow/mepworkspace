@@ -249,26 +249,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastDeleteLineItemsByAnnotationsSuccess$', () => {
-    it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess action', () => {
-      const message = 'Update successful';
-      const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
-      const translateSpy = jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation((args) => {})
-        .mockReturnValue(message);
-
-      actions$ = hot('-a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess(),
-      });
-
-      expect(effects.broadcastDeleteLineItemsByAnnotationsSuccess$).toSatisfyOnFlush(() => {
-        expect(mepToastService.success).toHaveBeenCalledWith(message);
-        expect(translateSpy).toHaveBeenCalledWith(args);
-      });
-    });
-  });
-
   describe('broadcastUpdateAnnotationGroupsSuccess$', () => {
     it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess action
       and call  syncSavedAnnotationGroups from AnnotationCommands`, () => {

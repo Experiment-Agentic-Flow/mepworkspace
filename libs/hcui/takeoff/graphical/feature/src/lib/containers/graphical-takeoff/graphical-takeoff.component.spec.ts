@@ -8,6 +8,8 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -55,8 +57,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
 
 describe('GraphicalTakeoffComponent', () => {
   // Window size constants for all tests
@@ -1571,11 +1571,9 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      const idsToDelete = ['id1', 'id2', 'id3'];
       const annotationGroupPersistenceData = {
         groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: idsToDelete
       } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
@@ -1620,7 +1618,7 @@ describe('GraphicalTakeoffComponent', () => {
             unlinkedAnnotationGroupToUpdate,
           ],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationDeleteTargets: [],
           actionType: ActionType.createGroup,
         };
 
@@ -1645,13 +1643,15 @@ describe('GraphicalTakeoffComponent', () => {
         const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
           groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationDeleteTargets: [],
           actionType: ActionType.createGroup,
         };
 
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
-          flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
-        );
+        jest
+          .spyOn(featureFlagsApi, 'getFlagStatus')
+          .mockImplementation((flag) =>
+            flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
+          );
         jest
           .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
           .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
@@ -1686,7 +1686,7 @@ describe('GraphicalTakeoffComponent', () => {
         const sourcePersistenceData: AnnotationGroupPersistenceData = {
           groupsToSave: [...createGroups, ...updateGroups],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationDeleteTargets: [],
           actionType: ActionType.createGroup,
         };
 
@@ -1706,13 +1706,15 @@ describe('GraphicalTakeoffComponent', () => {
         ];
         const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
           groupsToSave: [],
-            groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
-            actionType: ActionType.createGroup,
+          groupIdsToDelete: [],
+          annotationDeleteTargets: [],
+          actionType: ActionType.createGroup,
         };
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
-          flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
-        );
+        jest
+          .spyOn(featureFlagsApi, 'getFlagStatus')
+          .mockImplementation((flag) =>
+            flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
+          );
         jest
           .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
           .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
@@ -1760,12 +1762,9 @@ describe('GraphicalTakeoffComponent', () => {
 
         const actionType = ActionType.createGroup;
 
-        const idsToDelete = ['id1', 'id2', 'id3'];
-
         const annotationGroupPersistenceData = {
           groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
           groupIdsToDelete: [],
-          takeoffIdsToDelete: idsToDelete,
           actionType: actionType,
         } as AnnotationGroupPersistenceData;
 
@@ -2023,10 +2022,10 @@ describe('GraphicalTakeoffComponent', () => {
         annotations: [
           {
             multiDrawingLink: {
-              allCounts: [{ revisionId: 'revision-1' }]
-            }
-          }
-        ]
+              allCounts: [{ revisionId: 'revision-1' }],
+            },
+          },
+        ],
       } as AnnotationGroup;
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;

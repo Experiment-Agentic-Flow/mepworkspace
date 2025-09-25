@@ -117,17 +117,16 @@ export class GraphicalTakeoffEffects {
   updateLineItemsByChangingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups),
-      map((action) => {        
-          return GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-            updateLineItemsBatch: action.updateLineItemsBatch.map((data) => ({
-              annotationDetails: data.annotationDetails,
-            })),
-          });
-        
+      map((action) => {
+        return GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: action.updateLineItemsBatch.map((data) => ({
+            annotationDetails: data.annotationDetails,
+          })),
+        });
       })
     )
   );
-  
+
   updateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateTakeoff),
