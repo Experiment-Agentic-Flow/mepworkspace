@@ -55,7 +55,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 

@@ -6,7 +6,8 @@
     "declaration": true,
     "inlineSources": true,
     "types": [],
-    "lib": ["dom", "es2018"]
+    "lib": ["dom", "es2018"],
+    "isolatedModules": true
   },
   "angularCompilerOptions": {
     "annotateForClosureCompiler": true,
@@ -16,6 +17,6 @@
     "strictInjectionParameters": true,
     "enableResourceInlining": true
   },
-  "exclude": ["src/**/*spec.ts", "jest.config.ts", "src/**/*.test.ts"],
+  "exclude": ["src/test.ts", "src/**/*spec.ts", "jest.config.ts", "src/**/*.test.ts"],
   "include": ["**\\*.ts"]
 }
