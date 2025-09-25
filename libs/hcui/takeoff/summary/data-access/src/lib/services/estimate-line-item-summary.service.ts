@@ -89,13 +89,6 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  applyEstimateLineItemsForPriceUpdate(
-    estimateId: string,
-    updates: EstimateLineItemPriceUpdate[]
-  ): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.estimateLineItemBaseURI}/summary/priceupdate/${estimateId}`, updates);
-  }
-
   private onBeforeSend(method: any, options: any, requestOptions: SummaryRequestOptions): any {
     options.headers = {
       Authorization: `Bearer ${requestOptions.authorizationToken}`,

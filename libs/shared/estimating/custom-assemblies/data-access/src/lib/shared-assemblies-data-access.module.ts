@@ -18,6 +18,8 @@ import { AssembliesOrchestratorEffects } from './+state/assemblies-orchestrator.
 import { SignalREffects } from 'ngrx-signalr-core';
 import { AiDesignationsFacade } from './+state/ai-designations/ai-designations.facade';
 import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-designations-orchestrator.effects';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @NgModule({
   imports: [
@@ -38,6 +40,7 @@ import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-d
     TopazAssemblyItemConverterService,
     WorkbenchAssemblyItemConverterService,
     AssembliesContentSearchProviders,
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService }
   ],
 })
 export class SharedAssembliesDataAccessModule {}

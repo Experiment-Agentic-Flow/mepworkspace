@@ -91,7 +91,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    public void ManualCountPropertiesValidation(CommonAnnotationData expectedStyleData, CommonAnnotationData expectedAnnotationType, CommonAnnotationData expectedLinkState, ManualCountData expectedTotalCount)
+    public void ManualCountPropertiesValidation(CommonAnnotationData expectedStyleData, CommonAnnotationData expectedAnnotationType, ManualCountData expectedTotalCount)
     {
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(expectedAnnotationType);
@@ -147,7 +147,7 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
       _waitHelper.PowerNap("medium");
-      ManualCountPropertiesValidation(expectedStyleData, expectedAnnotationType, expectedLinkState, expectedTotalCount);
+      ManualCountPropertiesValidation(expectedStyleData, expectedAnnotationType, expectedTotalCount);
     }
   }
 }
