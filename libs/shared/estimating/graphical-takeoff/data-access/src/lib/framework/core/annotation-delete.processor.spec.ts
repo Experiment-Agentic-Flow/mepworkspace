@@ -864,6 +864,34 @@ describe('AnnotationDeleteProcessor', () => {
           { attach: 'end', line: previousCircleEndLine },
         ]);
       });
+
+      it('should call saveObjects with annotationIdentifierToDeleteList populated', () => {
+        // Arrange a connected line where deleting a middle circle triggers saveObjects
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
+
+        // pick a middle circle to delete so the group remains and saveObjects is invoked
+        const objectToDelete = connectedLine[4];
+        const previousLine = connectedLine[3];
+        previousLine.counted = true; // any mix that allows deletion
+        const nextLine = connectedLine[5];
+        nextLine.counted = false;
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        // Act
+        annotationDeleteProcessor.deleteObject(objectToDelete);
+
+        // Assert
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const lastCall = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
+        const options = lastCall[1];
+        expect(options.annotationIdentifierToDeleteList).toEqual([
+          {
+            measurementId: objectToDelete.multiPageId ?? objectToDelete.groupId,
+            annotationId: objectToDelete.id,
+          },
+        ]);
+      });
     });
 
     describe('delete legend', () => {
@@ -912,6 +940,8 @@ describe('AnnotationDeleteProcessor', () => {
         expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
     });
+
+
   });
 
   describe('deleteLinkedView', () => {
