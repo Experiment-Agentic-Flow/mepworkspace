@@ -139,7 +139,6 @@ export default class DataSerializer {
       this.annotationsApi.handleGroupPersistence({
         groupsToSave,
         groupIdsToDelete,
-        takeoffIdsToDelete: options.takeoffIdsToDelete,
         annotationDeleteTargets: options.annotationDeleteTargets,
         actionType: options.actionType,
       });
@@ -370,7 +369,6 @@ interface CanvasDataSaveOptions {
   recalcOrdinal?: boolean;
   runEnded?: boolean;
   actionType: ActionType;
-  takeoffIdsToDelete?: string[];
   annotationDeleteTargets?: AnnotationDeleteTarget[];
   action?: FabricAction;
 }

@@ -60,7 +60,7 @@ export class IsoQuantityPopupComponent {
     this.annotationsApi.handleGroupPersistence({
       groupsToSave: [group],
       groupIdsToDelete: [],
-      takeoffIdsToDelete: [],
+      annotationDeleteTargets: [],
       actionType: undefined,
     });
 
