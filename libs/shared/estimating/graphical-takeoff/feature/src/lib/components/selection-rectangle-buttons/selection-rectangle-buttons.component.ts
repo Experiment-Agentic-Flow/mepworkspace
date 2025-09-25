@@ -55,7 +55,7 @@ export class SelectionRectangleButtonsComponent {
     if (changes['noResultsFound'] && changes['noResultsFound'].currentValue === true && this.isLoading) {
       this.isLoading = false;
       this.resetSelectionRectangleColor();
-      this.isLoading = false;
+      this.isDesignationCreated = false;
     }
   }
 
