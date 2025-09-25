@@ -35,6 +35,7 @@ export class DistributorsGridComponent implements OnInit {
   allContacts = [];
   displayEditDialog: boolean = false;
   isErpVendorVisible: boolean = false;
+  private relationships: RelationshipResponse[] = [];
 
   constructor(
     private router: Router,
@@ -141,6 +142,7 @@ export class DistributorsGridComponent implements OnInit {
   }
 
   private setupDatasource(options) {
+    this.relationships = [];
     options.dataSource = new CustomStore({
       load: this.loadData,
     });
@@ -162,23 +164,22 @@ export class DistributorsGridComponent implements OnInit {
     });
 
     return new Promise((resolve) => {
-      let relationships: RelationshipResponse[] = [];
-
       this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
-        if (response && response.items && response.totalPages) {
+        if (response && response.items && response.totalPages >= 0) {
           response.items.forEach((item) => {
             let contactsOfRelationship = this.allContacts?.find((x) => x.relationshipId === item.id);
             const newItem = {
               ...item,
               contacts: contactsOfRelationship?.contacts ?? [],
             };
-            relationships.push(newItem);
+            this.relationships.push(newItem);
           });
-          resolve({ data: relationships, totalCount: response.totalItems });
-        } else{
-          resolve({ data: [], totalCount: 0 });
+          resolve({
+            data: this.relationships,
+            totalCount: response.totalItems === 0 ? this.relationships.length : response.totalItems,
+          });
+          this.showBusy = false;
         }
-        this.showBusy = false;
       });
     });
   };
