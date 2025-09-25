@@ -145,7 +145,10 @@ export class AnnotationDeleteProcessor {
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     let annotationDeleteTargets: AnnotationDeleteTarget[] = [];
     objects.forEach((object) =>
-      annotationDeleteTargets.push({ measurementId: object.multiPageId ?? object.groupId, annotationId: object.id })
+      annotationDeleteTargets.push({
+        measurementId: object.multiPageId ?? object.groupId,
+        annotationId: object.id,
+      } as AnnotationDeleteTarget)
     );
 
     if (updatedGroup.length > 0) {

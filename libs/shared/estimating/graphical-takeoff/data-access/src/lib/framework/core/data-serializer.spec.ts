@@ -19,6 +19,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
+  FabricAnnotation,
   FabricLegend,
   FabricNoteAnnotation,
   FabricObjectWith,
@@ -37,7 +38,6 @@ import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
-import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('DataSerializer', () => {
   let annotationsApi: AnnotationsApi;
@@ -649,7 +649,7 @@ describe('DataSerializer', () => {
           },
         ],
       });
-      expect((mockOtherGroups.group2[0] as any).multiDrawingLink ).toEqual({
+      expect((mockOtherGroups.group2[0] as any).multiDrawingLink).toEqual({
         allCounts: [
           {
             revisionId: 'draw_1',
@@ -700,7 +700,7 @@ describe('DataSerializer', () => {
         actionType: ActionType.split,
         groupsToSave: [{ annotations: [{ id: 'testAnnotationsId' }] }],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: undefined,
+        annotationDeleteTargets: undefined,
       });
       expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
         [{ id: '12345' } as SerializedAnnotationObject],
@@ -765,7 +765,7 @@ describe('DataSerializer', () => {
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         groupsToSave: [{ annotations: [{ id: 'testAnnotationsId' }] }],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: undefined,
+        annotationDeleteTargets: undefined,
       });
     });
 
@@ -803,7 +803,7 @@ describe('DataSerializer', () => {
           { annotations: [{ id: 'testAnnotationsId' }] },
         ],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: undefined,
+        annotationDeleteTargets: undefined,
       });
     });
 
@@ -1009,7 +1009,7 @@ describe('DataSerializer', () => {
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         groupsToSave,
         groupIdsToDelete: [],
-        takeoffIdsToDelete: undefined,
+        annotationDeleteTargets: undefined,
         actionType: ActionType.addToRun,
       });
     });

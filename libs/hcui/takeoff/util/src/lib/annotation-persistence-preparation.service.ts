@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 
 @Injectable({
   providedIn: 'root',
@@ -62,7 +62,7 @@ export class AnnotationPersistencePreparationService {
     estimateId: string
   ): UpdateTakeoffSagaRequest {
     const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
-      estimateId,      
+      estimateId,
       annotationIdentifierList: allData.annotationDeleteTargets,
       estimateLineItemQuantityUpdates: [],
       annotationGroups: [],

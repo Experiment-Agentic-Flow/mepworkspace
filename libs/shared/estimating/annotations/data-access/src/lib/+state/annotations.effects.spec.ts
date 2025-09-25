@@ -1524,7 +1524,7 @@ describe('AnnotationsEffects', () => {
         groupsToSave: [annotationGroup],
         actionType: ActionType.commitPendingAnnotations,
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationDeleteTargets: [],
       };
 
       stateService = TestBed.inject(StateService);
@@ -2135,7 +2135,7 @@ describe('AnnotationsEffects', () => {
           },
         ],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationDeleteTargets: [],
       });
 
       // it should not modify existing reference because that would be mutating state

@@ -3,10 +3,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
@@ -18,6 +20,7 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import {
   CancelRunData,
@@ -26,6 +29,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -34,13 +38,9 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { Action } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { FeatureFlags } from '../../../../../split-window-flags';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { FeatureFlags } from '../../../../../split-window-flags';
 
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
@@ -155,7 +155,7 @@ describe('SplitWindowDrawingComponent', () => {
     estimatesApi = MockService(EstimatesApi);
 
     flagStatusMap = {
-      [FeatureFlags.TruEst_DEV_FaultToleranceUpdate]: false,     
+      [FeatureFlags.TruEst_DEV_FaultToleranceUpdate]: false,
     };
     featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
@@ -942,7 +942,6 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     describe('saveAnnotationGroups', () => {
-     
       it('should call updateTakeoffWithSaga when isUpdateFaultToleranceEnabled is true', () => {
         flagStatusMap[FeatureFlags.TruEst_DEV_FaultToleranceUpdate] = true;
         initComponent();
@@ -953,10 +952,10 @@ describe('SplitWindowDrawingComponent', () => {
         } as AnnotationGroup;
 
         const actionType = ActionType.addToRun;
-         const allData: AnnotationGroupPersistenceData = {
+        const allData: AnnotationGroupPersistenceData = {
           groupsToSave: [annotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationDeleteTargets: [],
           actionType,
         };
         const updateTakeoffSagaRequest = {
@@ -997,17 +996,17 @@ describe('SplitWindowDrawingComponent', () => {
         } as AnnotationGroup;
 
         const actionType = ActionType.addToRun;
-       const allData: AnnotationGroupPersistenceData = {
+        const allData: AnnotationGroupPersistenceData = {
           groupsToSave: [annotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationDeleteTargets: [],
           actionType,
         };
         const linkageResult = {
           unlinkedPersistenceData: {
             groupsToSave: [],
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationDeleteTargets: [],
             actionType,
           } as AnnotationGroupPersistenceData,
           linkedPersistenceData: [
@@ -1218,15 +1217,17 @@ describe('SplitWindowDrawingComponent', () => {
         annotations: [
           {
             multiDrawingLink: {
-              allCounts: [{ revisionId: 'revision-1' }]
-            }
-          }
-        ]
+              allCounts: [{ revisionId: 'revision-1' }],
+            },
+          },
+        ],
       } as any;
 
       initComponent();
 
-      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(
+        selectedAnnotationGroup
+      );
 
       (
         splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
@@ -1240,8 +1241,8 @@ describe('SplitWindowDrawingComponent', () => {
         payload: {
           selectedLineItemId: 'estimateLineItemId',
           itemDescription: 'itemDescription',
-          lineItemType: AnnotationGroupType.manualCountTakeoff
-        }
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
+        },
       });
 
       component.onAnnotationLinkBtnClicked();
@@ -1275,12 +1276,14 @@ describe('SplitWindowDrawingComponent', () => {
         estimateId: 'estimateId',
         sourceName: 'recepticle',
         drawingId: 'drawing-1',
-        annotations: []
+        annotations: [],
       } as any;
 
       initComponent();
 
-      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(
+        selectedAnnotationGroup
+      );
 
       (
         splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
@@ -1294,8 +1297,8 @@ describe('SplitWindowDrawingComponent', () => {
         payload: {
           selectedLineItemId: 'estimateLineItemId',
           itemDescription: 'itemDescription',
-          lineItemType: AnnotationGroupType.manualCountTakeoff
-        }
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
+        },
       });
 
       component.onAnnotationLinkBtnClicked();
@@ -1327,9 +1330,11 @@ describe('SplitWindowDrawingComponent', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         sourceName: 'recepticle',
-        annotations: []
+        annotations: [],
       } as any;
-      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
+      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(
+        selectedAnnotationGroup
+      );
 
       (
         splitWindowDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
@@ -1343,8 +1348,8 @@ describe('SplitWindowDrawingComponent', () => {
         payload: {
           selectedLineItemId: 'estimateLineItemId',
           itemDescription: 'itemDescription',
-          lineItemType: AnnotationGroupType.manualCountTakeoff
-        }
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
+        },
       });
 
       component.isSpinnerVisible = false;

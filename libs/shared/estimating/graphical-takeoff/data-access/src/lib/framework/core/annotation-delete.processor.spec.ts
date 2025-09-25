@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationDeleteTarget,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   MiscFabricGroupType,
@@ -884,13 +885,20 @@ describe('AnnotationDeleteProcessor', () => {
         // Assert
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const lastCall = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
-        const options = lastCall[1];
-        expect(options.annotationIdentifierToDeleteList).toEqual([
+        const options = lastCall[1] as {
+          annotationDeleteTargets: AnnotationDeleteTarget[];
+          actionType: ActionType;
+        };
+        const targets = options.annotationDeleteTargets as AnnotationDeleteTarget[];
+        expect(Array.isArray(targets)).toBe(true);
+        expect(targets.length).toBe(1);
+        expect(targets).toEqual([
           {
             measurementId: objectToDelete.multiPageId ?? objectToDelete.groupId,
             annotationId: objectToDelete.id,
           },
         ]);
+        expect(options.actionType).toBe(ActionType.deleteAnnotations);
       });
     });
 
@@ -940,8 +948,6 @@ describe('AnnotationDeleteProcessor', () => {
         expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
     });
-
-
   });
 
   describe('deleteLinkedView', () => {
@@ -958,7 +964,7 @@ describe('AnnotationDeleteProcessor', () => {
       const annotationsPersistenceGroup = {
         groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        takeoffIdsToDelete: [],
+        annotationDeleteTargets: [],
         actionType: ActionType.deleteLinkedView,
       };
 
@@ -992,7 +998,7 @@ describe('AnnotationDeleteProcessor', () => {
       const annotationsPersistenceGroup = {
         groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        takeoffIdsToDelete: [],
+        annotationDeleteTargets: [],
         actionType: ActionType.deleteLinkedView,
       };
 
@@ -1027,7 +1033,7 @@ describe('AnnotationDeleteProcessor', () => {
       const annotationsPersistenceGroup = {
         groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        takeoffIdsToDelete: [],
+        annotationDeleteTargets: [],
         actionType: ActionType.deleteLinkedView,
       };
 

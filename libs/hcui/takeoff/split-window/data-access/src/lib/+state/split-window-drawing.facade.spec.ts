@@ -4,14 +4,14 @@ import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/s
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as SplitWindowDrawingBroadcastedActions from './split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from './split-window-drawing.facade';
 import { WindowDrawingPartialState, initialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
-import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
-import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 describe('WindowDrawingFacade', () => {
   let facade: SplitWindowDrawingFacade;
@@ -253,7 +253,6 @@ describe('WindowDrawingFacade', () => {
 
     const batchToSend = [
       {
-        itemIds: ['1'],
         annotationDetails: {
           annotationGroup: null,
           countedCount: 10,
@@ -261,7 +260,6 @@ describe('WindowDrawingFacade', () => {
         },
       },
       {
-        itemIds: null,
         annotationDetails: {
           annotationGroup: {} as AnnotationGroup,
           countedCount: 5,

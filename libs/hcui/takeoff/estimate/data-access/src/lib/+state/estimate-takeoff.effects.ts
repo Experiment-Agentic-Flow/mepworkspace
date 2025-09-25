@@ -135,7 +135,7 @@ export class EstimateTakeoffEffects {
       })
     )
   );
-  
+
   getAssemblyLineItemDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getAssemblyLineItemDetails),

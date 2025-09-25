@@ -4906,7 +4906,10 @@ describe('Annotations Reducer', () => {
         isAnnotationGroupDeleted: false,
       } as AnnotationsState;
 
-      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['123456'], "typicalHeaderId");
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
+        ['123456'],
+        'typicalHeaderId'
+      );
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
@@ -4938,7 +4941,7 @@ describe('Annotations Reducer', () => {
 
       const result = annotationsReducer(
         state,
-        annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'], "typicalHeaderId")
+        annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'], 'typicalHeaderId')
       );
 
       expect(result.annotationsDeleted).toEqual({

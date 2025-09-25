@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
@@ -11,10 +12,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
@@ -30,7 +30,6 @@ describe('GraphicalTakeoffEffects', () => {
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
       deleteLineItem(itemId: string) {},
-      deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(false),
       isLineItemError$: of(false),
@@ -39,7 +38,6 @@ describe('GraphicalTakeoffEffects', () => {
       isLineItemQuantityUpdated$: of(false),
       isLineItemsQuantitiesUpdated$: of(false),
       resetIsAuditTrailLoaded() {},
-      deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {},
     };
 
     const annotationsFacadeStub = {
@@ -89,26 +87,6 @@ describe('GraphicalTakeoffEffects', () => {
   it('should be created', () => {
     effects = TestBed.inject(GraphicalTakeoffEffects);
     expect(effects).toBeTruthy();
-  });
-
-  describe('deleteLineItemsByAnnotationGroup$', () => {
-    it('should call estimateTakeoffFacade.deleteLineItemsByAnnotationGroup method when there are no errors', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({
-          itemIds: ['id1', 'id2'],
-          fittingId: 'id1',
-        }),
-      });
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      effects.deleteLineItemsByAnnotationGroup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(estimateTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['id1', 'id2'], 'id1');
-    });
   });
 
   describe('updateLineItemsAnnotationGroups', () => {
@@ -532,41 +510,6 @@ describe('GraphicalTakeoffEffects', () => {
     });
   });
 
-  describe('deleteLineItemsByAnnotations$', () => {
-    it('should call estimateTakeoffFacade.deleteLineItemsByAnnotations method', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotations');
-
-      const annotationGroup = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
-
-      const annotationDetails = {
-        annotationGroup: annotationGroup,
-        countedCount: 5,
-        countedLength: 2,
-      };
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-          itemIds: ['id1', 'id2'],
-          annotationsDetails: [annotationDetails],
-        }),
-      });
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      effects.deleteLineItemsByAnnotations$.subscribe();
-      getTestScheduler().flush();
-
-      expect(estimateTakeoffFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
-        ['id1', 'id2'],
-        [annotationDetails]
-      );
-    });
-  });
-
   describe('updateLineItemsByChangingAnnotationGroups$', () => {
     [
       { featureAutomaticFittings: true, itemIds: undefined },
@@ -614,43 +557,6 @@ describe('GraphicalTakeoffEffects', () => {
           })
         );
       });
-    });
-
-    it('should dispatch action GraphicalTakeoffActions.deleteLineItemsByAnnotations when there are items to delete and featureAutomaticFittings is active ', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      const annotationGroup = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
-      const annotationDetails = {
-        annotationGroup: annotationGroup,
-        countedCount: 5,
-        countedLength: 2,
-      };
-      const itemIds = ['id1'];
-
-      const updateBatch = [
-        {
-          itemIds,
-          annotationDetails,
-        },
-      ];
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
-          updateLineItemsBatch: updateBatch,
-        }),
-      });
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.updateLineItemsByChangingAnnotationGroups$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-            itemIds: itemIds,
-            annotationsDetails: [annotationDetails],
-          }),
-        })
-      );
     });
   });
 

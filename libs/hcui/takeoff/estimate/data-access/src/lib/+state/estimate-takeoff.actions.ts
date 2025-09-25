@@ -1,6 +1,6 @@
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
