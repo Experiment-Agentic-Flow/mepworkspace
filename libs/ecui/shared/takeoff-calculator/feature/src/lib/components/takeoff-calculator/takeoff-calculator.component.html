@@ -349,7 +349,36 @@
         </div>
 
       </div>
-
+     <div
+        *ngIf="!isAnEmptyRow"
+        class="row"
+      >
+        <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
+          <div class="row">
+            <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
+              <text-input
+                id="calculationResultInputId"
+                [textInput]="getPassTableTotal()"
+                [includeMagicLabel]="true"
+                [label]="calculationResultLabel"
+                [alwaysShowLabel]="true"
+                [placeHolder]="resultPlaceholder"
+                [maxLength]=""
+                [rightLabel]="true"
+                [rightPlaceholder]="resultUnit ? resultUnit : missingUnitPlaceholderText"
+                [rightTextTitle]="resultUnit"
+                [isRightLabelReadOnly]="true"
+                rightTextSize="12px"
+                [isCssMedium]="true"
+                [restoreFocusOnError]="false"
+                [isReadOnly]="true"
+                [backgroundColor]="'grey'"
+              >
+              </text-input>
+            </div>
+          </div>
+        </div>
+      </div>
         <div *ngIf="showPassControls && ! noCalculatorFormulaLoaded" class="row"> 
           <div style="font-size: 16px" class="col cursor-pointer" click-on-enter-or-space (click)="passPanelExpancCollapeClicked()"> 
             {{passesHeaderTitle}} 
