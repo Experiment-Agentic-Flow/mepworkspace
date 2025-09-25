@@ -16,7 +16,7 @@ import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import * as AnnotationActions from '../annotations.actions';
 import { AnnotationsFacade } from '../annotations.facade';
 import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
@@ -38,8 +38,10 @@ describe('ConsumeAnnotationCommandsEffects', () => {
 
     translocoServiceStub = MockService(TranslocoService);
 
-    annotationsFacadeStub = MockService(AnnotationsFacade);
-    annotationsFacadeStub.drawingId$ = of('drawing-123');
+    annotationsFacadeStub = MockService(AnnotationsFacade, {
+      drawingId$: of('drawing-123'),
+      resetCurrentAnnotationGroup: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -183,33 +185,32 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   });
 
   describe('reloadAnnotationGroups$', () => {
-    it('should reload annotation groups with the current drawing ID from the facade', () => {
-      const drawingId = 'drawing-123';
-      annotationsFacadeStub.drawingId$ = of(drawingId);
+    it('should reload annotation groups with the current drawing ID from the facade', async () => {
+      annotationsFacadeStub.drawingId$ = of('drawing-123');
+      actions$ = of(AnnotationCommands.reloadAnnotationGroups());
+
+      effects = TestBed.inject(ConsumeAnnotationCommandsEffects);
+      const result = await firstValueFrom(effects.reloadAnnotationGroups$);
+
+      expect(result.type).toEqual(AnnotationActions.loadDrawingAnnotations.type);
+      expect(result.drawingId).toEqual('drawing-123');
+      expect(annotationsFacadeStub.resetCurrentAnnotationGroup).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadAnnotationGroupsForDrawing$', () => {
+    it('should dispatch loadDrawingAnnotations action with the drawing ID from the action', () => {
+      const drawingId = 'drawing-456';
+
       actions$ = hot('a', {
-        a: AnnotationCommands.reloadAnnotationGroups(),
+        a: AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId),
       });
-      let expected = hot('a', {
+
+      const expected = hot('a', {
         a: AnnotationActions.loadDrawingAnnotations(drawingId),
       });
 
-      expect(effects.reloadAnnotationGroups$).toBeObservable(expected);
-    });
-
-    describe('loadAnnotationGroupsForDrawing$', () => {
-      it('should dispatch loadDrawingAnnotations action with the drawing ID from the action', () => {
-        const drawingId = 'drawing-456';
-
-        actions$ = hot('a', {
-          a: AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId),
-        });
-
-        const expected = hot('a', {
-          a: AnnotationActions.loadDrawingAnnotations(drawingId),
-        });
-
-        expect(effects.loadAnnotationGroupsForDrawing$).toBeObservable(expected);
-      });
+      expect(effects.loadAnnotationGroupsForDrawing$).toBeObservable(expected);
     });
   });
 });
