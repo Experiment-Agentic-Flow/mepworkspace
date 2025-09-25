@@ -143,9 +143,7 @@ export class AnnotationDeleteProcessor {
     }
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
-    let takeoffIdsToDelete = [];
     let annotationDeleteTargets: AnnotationDeleteTarget[] = [];
-    objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
     objects.forEach((object) =>
       annotationDeleteTargets.push({ measurementId: object.multiPageId ?? object.groupId, annotationId: object.id })
     );
@@ -157,7 +155,6 @@ export class AnnotationDeleteProcessor {
         notify: true,
         context: null,
         recalcOrdinal: true,
-        takeoffIdsToDelete,
         annotationDeleteTargets: annotationDeleteTargets,
         actionType: ActionType.deleteAnnotations,
       });
@@ -280,7 +277,7 @@ export class AnnotationDeleteProcessor {
     this.annotationsApi.persistGroups({
       groupsToSave: [],
       groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
-      takeoffIdsToDelete: [],
+      annotationDeleteTargets: [],
       actionType: ActionType.deleteLinkedView,
     });
 

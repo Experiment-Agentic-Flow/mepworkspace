@@ -27,7 +27,7 @@ export class AnnotationPersistencePreparationService {
     const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
       groupsToSave: [],
       groupIdsToDelete: allData.groupIdsToDelete,
-      takeoffIdsToDelete: [],
+      annotationDeleteTargets: [],
       actionType: allData.actionType,
     };
 

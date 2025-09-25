@@ -8,8 +8,7 @@ import { Observable } from 'rxjs';
 export interface AnnotationGroupPersistenceData {
   groupsToSave: AnnotationGroup[];
   groupIdsToDelete: string[];
-  takeoffIdsToDelete: string[];
-  annotationDeleteTargets?: AnnotationDeleteTarget[];
+  annotationDeleteTargets: AnnotationDeleteTarget[];
   actionType: ActionType;
 }
 

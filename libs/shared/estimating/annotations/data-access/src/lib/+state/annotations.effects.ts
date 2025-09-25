@@ -213,7 +213,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             groupsToSave: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
             actionType: ActionType.commitPendingAnnotations,
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationDeleteTargets: [],
           };
           return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
         } else {
@@ -570,7 +570,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           actionType: ActionType.linkGroup,
           groupsToSave: [group],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationDeleteTargets: [],
         };
         return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
       })
