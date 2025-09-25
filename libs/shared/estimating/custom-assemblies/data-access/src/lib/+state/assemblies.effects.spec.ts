@@ -45,9 +45,6 @@ import { ItemConverterFactoryService } from '../services/item-converter-factory.
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { Action } from 'rxjs/internal/scheduler/Action';
-import { Actions } from '@ngrx/effects';
-import { createdAssembly } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 describe('AssembliesEffects', () => {
   let actions$: ReplaySubject<any>;
