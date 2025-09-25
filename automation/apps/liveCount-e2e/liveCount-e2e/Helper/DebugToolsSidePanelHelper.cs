@@ -18,6 +18,7 @@ namespace liveCount_e2e.Helper
     private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private DebugToolsSidePanelPage _debugToolsSidePanelPage;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
@@ -31,6 +32,7 @@ namespace liveCount_e2e.Helper
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(webDriverManager);
       _debugToolsSidePanelPage = new DebugToolsSidePanelPage(webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
+      _graphicalTakeoffAnnotationDrawHelper = new GraphicalTakeoffAnnotationDrawHelper(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
     }
@@ -89,8 +91,9 @@ namespace liveCount_e2e.Helper
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
       _debugToolsSidePanelPage.ClickSelectExistingButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(xyPointCoords);
-      _canvasContextMenuPage.ClickLinkToEstimatingContextMenu();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       SetDebugDrawStateToDefault();
     }
 

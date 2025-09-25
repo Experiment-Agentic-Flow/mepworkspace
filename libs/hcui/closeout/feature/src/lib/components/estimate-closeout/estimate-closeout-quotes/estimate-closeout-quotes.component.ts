@@ -59,12 +59,19 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
     this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(
       takeUntilDestroyed())
-      .subscribe(() => {
+      .subscribe((quote) => {
         //get the count of items on the grid
         const count = (this.gridOptions?.dataSource as DataSource)?.items().length ?? 0;
         //Only refresh the grid if the its the first quote being added. This is to hide the noDataInfoGraphic
         if (count === 0) {
           (this.gridOptions?.dataSource as DataSource)?.reload();
+        }
+        else { // Otherwise just push the new quote to the grid with any updates (calcs) from the server
+          (this.gridOptions.dataSource as DataSource).store().push([{
+          type: 'update',
+          key: quote.id,
+          data: quote
+        }]);
         }
       });
   }
@@ -80,6 +87,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private configureGridOptions() {
+    this.gridOptions.sorting = { mode: 'single' };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
