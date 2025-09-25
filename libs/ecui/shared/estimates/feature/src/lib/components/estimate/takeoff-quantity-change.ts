@@ -30,7 +30,7 @@ import {
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
-interface LinkUnlinkStateService {
+export interface LinkUnlinkStateService {
   linkAnnotationGroup: (groupId: string, takeoffId: string) => void; 
   unlinkTakeoffs: (unlinkTakeoffIds: UnlinkTakeoffId[]) => void;  
 }
@@ -47,33 +47,48 @@ export class TakeoffQuantityChange {
     public unitRepository: UnitRepository,
     public snackbarService: SnackbarService,   
     public estimateDataAccess: EstimateDataAccess,
-    //public reportAnnotationsChanged: (changes: AnnotationsChange[]) => void,
     public undoRedoStack: UndoRedoStack,
     public uiContext: { components: { component: any; data: any }[]}) {
   }
 
   showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
-    this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
+    TakeoffQuantityChange.showSnackbarStatic(this.snackbarService, message, messageType, actionType);
+  }
+
+  private static showSnackbarStatic(snackbarService: SnackbarService, message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
+    snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
   }
 
   public applyAnnotationsChangesToService(changes: AnnotationsChange[]) {
-    GraphicalTakeoffUtils.annotationsChanged(this.linkUnlinkStateService, changes);
+    TakeoffQuantityChange.staticApplyAnnotationsChangesToServiceStatic(this.linkUnlinkStateService, changes);
   }  
 
+  private static staticApplyAnnotationsChangesToServiceStatic(linkUnlinkStateService: LinkUnlinkStateService, changes: AnnotationsChange[]) {
+    GraphicalTakeoffUtils.annotationsChanged(linkUnlinkStateService, changes);
+  } 
 
   // tell the takeoff calcultor service about these changes
   public annotationsChanged(takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]) {
+    TakeoffQuantityChange.annotationsChangedStatic(this.linkUnlinkStateService, this.takeoffCalculatorService, takeoffId, annotationsBefore, annotationsAfter);
+  }
+
+  // tell the takeoff calcultor service about these changes
+  private static annotationsChangedStatic(
+    linkUnlinkStateService: LinkUnlinkStateService, 
+    takeoffCalculatorService: TakeoffCalculatorService, 
+    takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]
+  ) {
     if (annotationsBefore.length !== 0 || annotationsAfter.length !== 0) {
       const changes = [new AnnotationsChange(takeoffId, annotationsBefore, annotationsAfter)];
     
       // send to graphical takeoff window so it can update
-      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
+      takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
 
-      this.applyAnnotationsChangesToService(changes);
+      TakeoffQuantityChange.staticApplyAnnotationsChangesToServiceStatic(linkUnlinkStateService, changes);
     }
   }
 
-  public getLinkedAnnotationsFromPasses(estimateItem: EstimateItem): string[] {
+  public static getLinkedAnnotationsFromPasses(estimateItem: EstimateItem): string[] {
     const passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
     const annotations: { [annotation: string]: boolean } = {};
     passes.forEach(pass => { 
@@ -96,6 +111,38 @@ export class TakeoffQuantityChange {
     passRemark: string,
     passNumberReplaced: number
   ) {
+    TakeoffQuantityChange.replaceItemTakeoffQtyStatic(
+      estimateItem,
+      resultValue,
+      resultUnit,
+      variableValues,
+      passRemark,
+      passNumberReplaced,
+      this.unitRepository,
+      this.translation,
+      this.snackbarService,
+      this.viewState,
+      this.linkUnlinkStateService,
+      this.takeoffCalculatorService,
+      this.uiContext
+    );
+  }
+
+  public static replaceItemTakeoffQtyStatic(
+    estimateItem: EstimateItem,
+    resultValue: number,
+    resultUnit: string,
+    variableValues: VariableValue[],
+    passRemark: string,
+    passNumberReplaced: number,
+    unitRepository: UnitRepository,
+    translation: TranslocoService,
+    snackbarService: SnackbarService,
+    viewState: ViewState,
+    linkUnlinkStateService: LinkUnlinkStateService,
+    takeoffCalculatorService: TakeoffCalculatorService,
+    uiContext: { components: { component: any; data: any }[]}
+  ) {
     const passKey = Pass.composePassNumberFieldName(passNumberReplaced);
     const replacedPass = estimateItem.passesByNumber[passKey];
 
@@ -103,7 +150,7 @@ export class TakeoffQuantityChange {
       const fieldName = EstimateItem.nameof("takeoffQuantity");
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const takeoffUnit = estimateItem.takeoffUnit ?? "";
-      const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
+      const annotationsBefore = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
       const oldValue = takeoffQuantity;
       const passValues: PassValue[] = [];
       const passResult = new PassValue(
@@ -123,10 +170,10 @@ export class TakeoffQuantityChange {
 
       const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
       
-      const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+      const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
 
       if (newValue === undefined) {
-        this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+        TakeoffQuantityChange.showSnackbarStatic(snackbarService, translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
       } else {
         estimateItem.takeoffQuantity = newValue;
         estimateItem.passesByNumber = passTable.passesByNumber;
@@ -144,7 +191,7 @@ export class TakeoffQuantityChange {
         trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
         trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: newPass };
 
-        const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+        const annotationsAfter = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
         if (! estimateItem.takeoffId) {
           if (annotationsAfter.length) {
             estimateItem.takeoffId = FieldUtils.createGuidString();
@@ -153,9 +200,9 @@ export class TakeoffQuantityChange {
           }
         }
 
-        this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
+        viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, uiContext);
 
-        this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+        TakeoffQuantityChange.annotationsChangedStatic(linkUnlinkStateService, takeoffCalculatorService, estimateItem.takeoffId, annotationsBefore, annotationsAfter);
       }
     }
   }
@@ -171,7 +218,7 @@ export class TakeoffQuantityChange {
       const fieldName = EstimateItem.nameof("takeoffQuantity");
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const takeoffUnit = estimateItem.takeoffUnit ?? "";
-      const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
+      const annotationsBefore = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
       const oldValue = takeoffQuantity;
       
       let passTable = new PassTable(estimateItem.passesByNumber);
@@ -192,7 +239,7 @@ export class TakeoffQuantityChange {
           
           this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
 
-          const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+          const annotationsAfter = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
           this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);    
       }  
     }
@@ -296,6 +343,36 @@ export class TakeoffQuantityChange {
     }
   }
 
+  applyTakeoffCalculatorResults(resultsArray: {estimateItem: EstimateItem, takeoffCalculatorResult: TakeoffCalculatorResult}[], changeMethod: ChangeMethod) {
+    try {
+      this.estimateDataAccess.batchUpdateBegin();
+      this.undoRedoStack.startBlock(
+        this.uiContext,
+        ChangeType.Update,
+        changeMethod
+      );
+
+      // TODOSS - apply as many results as possible or stop at first failure?
+      for (const {estimateItem, takeoffCalculatorResult} of resultsArray) {
+        const formulaResult: FormulaResult = takeoffCalculatorResult.results[0];
+
+        let value = formulaResult.value;
+        let unit = formulaResult.unit;
+        let formulaId = "";
+
+        this.updateItemTakeoffQty(estimateItem, value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, formulaId, takeoffCalculatorResult.passNumber, changeMethod);
+      }
+    } catch (error) {
+      TwineException.logException(error);
+    } finally {
+      this.undoRedoStack.endBlock();
+      this.estimateDataAccess.batchUpdateEnd(() => {});
+
+      // TODOSS - what to do with this?
+      //this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));
+    }
+  }
+
   updateItemTakeoffQty(
     estimateItem: EstimateItem,
     resultValue: number,
@@ -324,7 +401,7 @@ export class TakeoffQuantityChange {
       
       if (convertedValue != undefined) {
         const fieldName = EstimateItem.nameof("takeoffQuantity");
-        const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
+        const annotationsBefore = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
         const oldValue = takeoffQuantity;
 
         const passValues: PassValue[] = [];
@@ -359,7 +436,7 @@ export class TakeoffQuantityChange {
           const passKey = Pass.composePassNumberFieldName(pass.passNumber);
           trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
           
-          const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+          const annotationsAfter = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
           if (! estimateItem.takeoffId) {
             if (annotationsAfter.length) {
               estimateItem.takeoffId = FieldUtils.createGuidString();

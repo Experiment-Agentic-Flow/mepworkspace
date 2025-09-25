@@ -6,4 +6,5 @@ export class EstimateItemCommandNames {
   static get ChooseWbsItem(): string { return "estimateItem.ChooseWbsItem"; }
   static get RepriceEstimateItem(): string { return "estimateItem.RepriceEstimateItem"; }
   static get RepriceCostLibraryItem(): string { return "estimateItem.RepriceCostLibraryItem"; }
+  static get UpdateEstimateItemsFromLinkedAnnotations(): string { return 'estimateItem.UpdateEstimateItemsFromLinkedAnnotations'; }
 }
