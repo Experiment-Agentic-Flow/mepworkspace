@@ -13,6 +13,7 @@ import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-s
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
+import { countFilterExpression, lengthFilterExpression } from '@hcworkspace/hcui/takeoff/shared/util';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -162,14 +163,31 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'quantity',
+        propertyName: 'quantityCountLength',
         expected: {
-          dataField: 'quantity',
+          dataField: undefined,
+          alignment: 'center',
+          isBand: true
+        },
+      },
+      {
+        propertyName: 'quantityCount',
+        expected: {
+          dataField: 'quantityCount',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
           allowFiltering: true,
+          calculateFilterExpression: countFilterExpression
+        },
+      },
+      {
+        propertyName: 'quantityLength',
+        expected: {
+          dataField: 'quantityLength',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
+          allowFiltering: true,
+          calculateFilterExpression: lengthFilterExpression
         },
       },
       {
@@ -633,6 +651,46 @@ describe('SummaryGridColumnDefinition', () => {
         expect(result).toBe('someItemType');
       });
     });
+
+    describe('quantityCount column', () => {
+      it('should return the value when greater than 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityCount: 100 };
+
+        const result = definitions.quantityCount.calculateCellValue(data);
+
+        expect(result).toBe(100);
+      });
+
+      it('should return null when equal to 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityCount: 0 };
+
+        const result = definitions.quantityCount.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+    })
+
+    describe('quantityLength column', () => {
+      it('should return the value when greater than 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityLength: 200 };
+
+        const result = definitions.quantityLength.calculateCellValue(data);
+
+        expect(result).toBe(200);
+      });
+
+      it('should return null when equal to 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityLength: 0 };
+
+        const result = definitions.quantityLength.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+    })
   });
 
   it('ngOnDestroy set isAlive false', () => {

@@ -14,6 +14,7 @@ import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-de
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { countFilterExpression, lengthFilterExpression } from '@hcworkspace/hcui/takeoff/shared/util';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -205,12 +206,39 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get quantity(): MEPColumnOptions {
+  quantityCountLength = createColumnOptions({
+    alignment: 'center',
+    dataField: undefined,
+    name: 'countlength',
+    isBand: true,
+    caption: this.translocoService.translate('summary.grid.quantity'),
+    columns: [this.quantityCount, this.quantityLength]
+  });
+
+  get quantityCount(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
-      dataField: 'quantity',
-      caption: this.translocoService.translate('summary.grid.quantity'),
+      dataField: 'quantityCount',
+      caption: this.translocoService.translate('summary.grid.quantityCount'),
       cellTemplate: 'precisionTwoCell',
+      calculateCellValue(rowData) {
+        return rowData.quantityCount == 0 ? null :rowData.quantityCount;
+      },
+      calculateFilterExpression: countFilterExpression,
+      allowFiltering: true,
+    });
+  }
+
+  get quantityLength(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'quantityLength',
+      caption: this.translocoService.translate('summary.grid.quantityLength'),
+      cellTemplate: 'precisionTwoCell',
+      calculateCellValue(rowData) {
+        return rowData.quantityLength == 0 ? null :rowData.quantityLength;
+      },
+      calculateFilterExpression: lengthFilterExpression,
       allowFiltering: true,
     });
   }
