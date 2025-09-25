@@ -63,7 +63,7 @@ export class AnnotationPersistencePreparationService {
   ): UpdateTakeoffSagaRequest {
     const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
       estimateId,      
-      annotationIdentifierList: allData.annotationIdentifierToDeleteList,
+      annotationIdentifierList: allData.annotationDeleteTargets,
       estimateLineItemQuantityUpdates: [],
       annotationGroups: [],
     };

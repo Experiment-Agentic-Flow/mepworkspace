@@ -288,9 +288,8 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   onAnnotationLinkBtnClicked() {
     this.isSpinnerVisible = true;
 
-    const drawingId = this.selectedAnnotationGroup.multiPageId
-      ? (
-          this.selectedAnnotationGroup.annotations.find(
+    const drawingId = this.selectedAnnotationGroup.multiPageId ?
+        (this.selectedAnnotationGroup.annotations.find(
             (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
           ) as CommonContinuationPointProps
         )?.multiDrawingLink.allCounts[0].revisionId
