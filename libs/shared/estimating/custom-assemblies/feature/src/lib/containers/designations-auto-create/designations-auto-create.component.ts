@@ -115,6 +115,7 @@ export class DesignationsAutoCreateComponent {
 
   onSelectionRectangleSubmit(e) {
     this.getAiSchedulesSuccess = false;
+    this.noResultsFound = false;
 
     this.aiDesignationsFacade.getAiDesignations({
       drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
