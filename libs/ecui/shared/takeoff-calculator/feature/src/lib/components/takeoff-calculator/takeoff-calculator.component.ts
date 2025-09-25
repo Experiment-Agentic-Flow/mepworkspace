@@ -1381,29 +1381,16 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return value;
   }
   
-  getPassTableTotal(): TextInputLogic {
+  getTakeoffQuantityTotal(): TextInputLogic {
+    const takeoffQuantityLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
     if (this.passTable && this.resultUnit) {
-      // Create a TextInputLogic to hold the total value
-      const totalLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
+      const total = this.passTable.getTotal(this.resultUnit,
+         (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
       
-      // Use the convertValue method as the unit conversion function for getTotal
-      const doUnitConversionFn = (value: number, fromUnit: string, toUnit: string): number => {
-        return this.convertValue(value, fromUnit, toUnit);
-      };
-      
-      // Get the total using the required parameters
-      const total = this.passTable.getTotal(this.resultUnit, doUnitConversionFn);
-      
-      // Set the value in the TextInputLogic
-      totalLogic.setValueDirect(total || 0);
-      
-      return totalLogic;
+      takeoffQuantityLogic.setValueDirect(total);
     }
-    
-    // Return a default TextInputLogic with value 0 if we don't have necessary data
-    const defaultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
-    defaultLogic.setValueDirect(0);
-    return defaultLogic;
+
+    return takeoffQuantityLogic;
   }
 
   onPassPreviousClicked() {
