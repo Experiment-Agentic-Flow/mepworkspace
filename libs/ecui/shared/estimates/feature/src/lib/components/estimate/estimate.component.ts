@@ -392,6 +392,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
     new ToolbarItem('combineLikeItems', 'items_equal.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
+    new ToolbarItem('updateEstimateItemsFromLinkedAnnotations', 'update-from-linked-annotations.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedAnnotations, true),
     new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
     new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     
@@ -3246,7 +3247,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   public estimateItemsDeleted(estimateItems: EstimateItem[]) {
     const changes: {takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]}[] = [];
     estimateItems.forEach(estimateItem => {
-      const annotationsBefore = this.takeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
+      const annotationsBefore = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
 
       if (annotationsBefore.length) {
         const otherWithSameTakeoffId = this.estimate.estimateItems.firstOrDefault(

@@ -47,6 +47,8 @@ import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases
 import { UserAppSettingsReprice } from '@hcworkspace/ecui/ui-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
+import { UpdateEstimateItemsFromLinkedAnnotationsCommand } from './update-estimateitems-from-linkedannotations.command';
+import { EnvironmentInjector, inject } from '@angular/core';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -62,6 +64,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private _costTypeService: CosttypeService;
     private _costLibraryFacade: CostLibrariesFacade;
     private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
+    private environmentInjector = inject(EnvironmentInjector); // TODOSS - check the alternatives (e.g. pass viewstate in the command itself)
 
     constructor(
       public commandRouter: CommandRouter,      
@@ -402,6 +405,36 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         return true;
       }
       return false;
+    }
+
+    public queryUpdateEstimateItemsFromLinkedAnnotations(state: CommandState, arg?: any): boolean {        
+      const command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+        this.viewState, 
+        this.undoRedoStack, 
+        this.translation,
+        this.stateService,
+        this.snackbarService,
+        (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
+        null,
+        this._modalAdapters, 
+        this.environmentInjector);
+        
+      return command.queryCommand(state, arg);
+    }
+
+    public executeUpdateEstimateItemsFromLinkedAnnotations(arg?: any): boolean {
+      const command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+        this.viewState, 
+        this.undoRedoStack, 
+        this.translation,
+        this.stateService,
+        this.snackbarService,
+        (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
+        null,
+        this._modalAdapters, 
+        this.environmentInjector);
+
+      return command.executeCommand(arg);
     }
 
     public costLibraryItemsBatchUpdate(

@@ -144,8 +144,6 @@ export class ViewTable {
         this.createRows();
     }
 
-    //filteringService: FilteringService;
-
     // if you want to specify a default order field, which acts as a final sort, do do here
     public set orderFieldName(value: string | undefined) {
         this._orderFieldName = value;

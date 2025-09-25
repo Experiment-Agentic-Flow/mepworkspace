@@ -1904,6 +1904,7 @@
       "estimateItem.EstimateItemExplorer": "Edit Estimate Item...",
       "estimateItem.RepriceEstimateItem": "Reprice Estimate Items from Cost Library...",
       "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate...",
+      "estimateItem.UpdateEstimateItemsFromLinkedAnnotations": "Update from Linked Annotations",
       "spreadsheetRowCell.ExpandAllRows": "Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",

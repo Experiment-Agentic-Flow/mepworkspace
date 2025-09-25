@@ -955,9 +955,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     if (this.editingExistingPass) {
       let formulaId = this.passTable.currentPass.formulaId;
-      if (!formulaId) // actually, passes now should always track the formulaId but we might have some existsing estimates where it is not true
-        formulaId = estimateItem.formulaId;
-        
       result = this.formulaRepository.getById(formulaId);
     } else if (this.useSelectedFormula) {
       result = of(this.formula);
@@ -980,7 +977,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+      const unitNumber = this.allUnits.find((unitWithCode) => unitWithCode.code === "");
       const unitTypeNameOfNumber = unitNumber.unitTypeDisplayName;
       formula = FormulaTools.createAutoFormula(
         estimateItem.takeoffUnit,
@@ -992,28 +989,30 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return formula;
   }
 
-  createAutoFormulaFromFormulaId(formulaId: string): Formula {
+  // TODOSS - what's the difference between allUnitsWithCode and unitByCodeRepository? allUnitsWithCode come from UnitRepository, is it different than RepositoryByKey<UnitWithCode>?
+  // it's also possible to use UnitRepository.getRepositoryByKey()
+  private static createAutoFormulaFromFormulaId(formulaId: string, allUnitsWithCode: UnitWithCode[], unitByCodeRepository: RepositoryByKey<UnitWithCode>): Formula {
     let formula: Formula = undefined;
     let unit = Formula.decomposeAutoFormulaId(formulaId);
-    const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+    const unitNumber = allUnitsWithCode.find((unitWithCode) => unitWithCode.code === "");
     const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
     formula = FormulaTools.createAutoFormula(
       unit,
-      (code: string) => this.unitByCodeRepository.getByKey(code),
+      (code: string) => unitByCodeRepository.getByKey(code),
       unitTypeNameOfNumber
     );
 
     return formula;
   }
 
-  getFormulaForPass(formulaId: string): Observable<Formula> {
+  public static getFormulaForPass(formulaId: string, formulaRepository: FormulaRepository, allUnitsWithCode: UnitWithCode[], unitByCodeRepository: RepositoryByKey<UnitWithCode>): Observable<Formula> {
     let result: Observable<Formula> = of(undefined);
 
     if (Formula.isAutoFormulaId(formulaId)) {
-      const formula = this.createAutoFormulaFromFormulaId(formulaId);
+      const formula = TakeoffCalculatorComponent.createAutoFormulaFromFormulaId(formulaId, allUnitsWithCode, unitByCodeRepository);
       result = of(formula);
     } else if (formulaId) {
-      result = this.formulaRepository.getById(formulaId);
+      result = formulaRepository.getById(formulaId);
     }
 
     return result;
@@ -1407,7 +1406,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else if (!pass.formulaId || this.formula?.id === pass.formulaId) {
       this.changedCurrentPass();
     } else {
-      this.getFormulaForPass(pass.formulaId).subscribe((formula) => {
+      TakeoffCalculatorComponent.getFormulaForPass(pass.formulaId, this.formulaRepository, this.allUnits, this.unitByCodeRepository).subscribe((formula) => {
         if (formula) {
           this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
           this.initializeFromFormula(formula);
