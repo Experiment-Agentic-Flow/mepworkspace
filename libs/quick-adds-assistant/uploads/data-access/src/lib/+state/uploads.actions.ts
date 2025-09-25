@@ -24,22 +24,34 @@ export const uploadResultFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const loadResultUploads = createAction('[Uploads] Load Result Uploads', props<{ pageSize: number; pageNumber: number }>());
+export const loadResultUploads = createAction(
+  '[Uploads] Load Result Uploads',
+  props<{ pageSize: number; pageNumber: number }>()
+);
 export const loadResultUploadsSuccess = createAction(
   '[Uploads] Load Result Uploads Success',
   props<{ uploads: PaginatedResultUploads }>()
 );
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const loadResultUploadsFailure = createAction('[Uploads] Load Result Uploads Failure', props<{ errorMessage: any }>());
+export const loadResultUploadsFailure = createAction(
+  '[Uploads] Load Result Uploads Failure',
+  props<{ errorMessage: any }>()
+);
 export const clearResultUploads = createAction('[Uploads] Clear Result Uploads');
 
-export const loadFileUploads = createAction('[Uploads] Load File Uploads', props<{ pageSize: number; pageNumber: number }>());
+export const loadFileUploads = createAction(
+  '[Uploads] Load File Uploads',
+  props<{ pageSize: number; pageNumber: number }>()
+);
 export const loadFileUploadsSuccess = createAction(
   '[Uploads] Load File Uploads Success',
   props<{ uploads: PaginatedFileUploads }>()
 );
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const loadFileUploadsFailure = createAction('[Uploads] Load File Uploads Failure', props<{ errorMessage: any }>());
+export const loadFileUploadsFailure = createAction(
+  '[Uploads] Load File Uploads Failure',
+  props<{ errorMessage: any }>()
+);
 export const clearFileUploads = createAction('[Uploads] Clear File Uploads');
 
 export const reloadFileUploadsGrid = createAction('[Uploads] Reload File Uploads Grid');
@@ -48,7 +60,10 @@ export const resetReloadFileUploads = createAction('[Uploads] Reset Reload File 
 export const reloadResultUploadsGrid = createAction('[Uploads] Reload Result Uploads Grid');
 export const resetReloadResultUploads = createAction('[Uploads] Reset Reload Result Uploads');
 
-export const pauseFileUpload = createAction('[Uploads] Pause File', props<{ fileUploadId: number, fileName: string }>());
+export const pauseFileUpload = createAction(
+  '[Uploads] Pause File',
+  props<{ fileUploadId: number; fileName: string }>()
+);
 export const pauseFileUploadSuccess = createAction('[Uploads] Pause File Success');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const pauseFileUploadFailure = createAction('[Uploads] Pause File Failure', props<{ errorMessage: any }>());
@@ -58,12 +73,43 @@ export const resumeFileUploadSuccess = createAction('[Uploads] Resume File Succe
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const resumeFileUploadFailure = createAction('[Uploads] Resume File Failure', props<{ errorMessage: any }>());
 
-export const cancelFileUpload = createAction('[Uploads] Cancel File', props<{ fileUploadId: number, fileName: string }>());
+export const cancelFileUpload = createAction(
+  '[Uploads] Cancel File',
+  props<{ fileUploadId: number; fileName: string }>()
+);
 export const cancelFileUploadSuccess = createAction('[Uploads] Cancel File Success');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const cancelFileUploadFailure = createAction('[Uploads] Cancel File Failure', props<{ errorMessage: any }>());
 
-export const cancelResultUpload = createAction('[Uploads] Cancel Result', props<{ resultUploadId: number, fileName: string }>());
+export const cancelResultUpload = createAction(
+  '[Uploads] Cancel Result',
+  props<{ resultUploadId: number; fileName: string }>()
+);
 export const cancelResultUploadSuccess = createAction('[Uploads] Cancel Result Success');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const cancelResultUploadFailure = createAction('[Uploads] Cancel Result Failure', props<{ errorMessage: any }>());
+export const cancelResultUploadFailure = createAction(
+  '[Uploads] Cancel Result Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const selectedResultUploadIds = createAction(
+  '[Uploads] Select Result Uploads',
+  props<{ resultUploadIds: string[] }>()
+);
+export const clearSelectedResultUploads = createAction('[Uploads] Clear Selected Result Uploads');
+
+export const generateAnalyticsReport = createAction(
+  '[Uploads] Generate Analytics Report',
+  props<{ resultUploadIds: string[] }>()
+);
+export const generateAnalyticsReportSuccess = createAction(
+  '[Uploads] Generate Analytics Report Success',
+  props<{ downloadUrl: string }>()
+);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const generateAnalyticsReportFailure = createAction(
+  '[Uploads] Generate Analytics Report Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const clearAnalyticsReportDownloadUrl = createAction('[Uploads] Clear Analytics Report Download URL');

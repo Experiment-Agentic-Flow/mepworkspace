@@ -17,6 +17,10 @@ export const getFailedToUploadFile = createSelector(getUploadsState, (state) => 
 export const getIsResumed = createSelector(getUploadsState, (state) => state.isResumed);
 export const getIsPaused = createSelector(getUploadsState, (state) => state.isPaused);
 export const getIsCancelled = createSelector(getUploadsState, (state) => state.isCancelled);
+export const getSelectedResultUploadIds = createSelector(getUploadsState, (state) => state.selectedResultUploadIds);
+export const getAnalyticsDownloadUrl = createSelector(getUploadsState, (state) => state.analyticsDownloadUrl);
+export const getAnalyticsGeneratingInProgress = createSelector(getUploadsState, (state) => state.analyticsGeneratingInProgress);
+export const getSelectionCleared = createSelector(getUploadsState, (state) => state.selectionCleared);
 
 export const uploadsQuery = {
   getIsFileUploading,
@@ -31,5 +35,9 @@ export const uploadsQuery = {
   getFailedToUploadFile,
   getIsResumed,
   getIsPaused,
-  getIsCancelled
+  getIsCancelled,
+  getSelectedResultUploadIds,
+  getAnalyticsDownloadUrl,
+  getAnalyticsGeneratingInProgress,
+  getSelectionCleared,
 };
