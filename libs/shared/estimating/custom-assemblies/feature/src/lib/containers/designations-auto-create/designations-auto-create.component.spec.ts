@@ -18,6 +18,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { EMPTY, Subject } from 'rxjs';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -42,6 +43,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
       aiSchedules: signal([]),
+      createAiDesignationsSuccess$: EMPTY
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -110,6 +112,21 @@ describe('DesignationsAutoCreateComponent ', () => {
   });
 
   describe('Constructor effect', () => {
+    describe('createAiDesignationsSuccess$', () => {
+      it('should set createAiDesignationsInProgress to false when createAiDesignationsSuccess$ emits', () => {
+        const aiDesignationsFacade: AiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+        const createAiDesignationsSubject = new Subject<any>();
+        aiDesignationsFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
+        initComponent();
+        component.createAiDesignationsInProgress = true;
+
+        createAiDesignationsSubject.next({drawingId: '123456'});
+
+        expect(component.createAiDesignationsInProgress).toBe(false);
+      });
+    });
+
+
     it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes and is for the current drawing', () => {
       const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
       const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
@@ -269,6 +286,31 @@ describe('DesignationsAutoCreateComponent ', () => {
 
       // Verify the event was emitted
       expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCreateDesignationsButtonClicked', () => {
+    it('should call createAiDesignations with current schedule information', () => {
+      initComponent();
+      component.currentSchedule = { id: 'schedule-1', drawingId: 'drawing-1', designations: [<any>{id: "12345"}], name: 'Schedule 1' };
+      estimatesApi.selectedEstimateId = signal('estimate-1');
+      aiDesignationsFacade.aiSelectedDrawing = signal({ id: 'drawing-1' } as Drawing);
+
+      // Spy on the facade method
+      jest.spyOn(aiDesignationsFacade, 'createAiDesignations');
+
+      // Call the method
+      component.onCreateDesignationsButtonClicked({});
+
+      // Verify the facade method was called
+      expect(aiDesignationsFacade.createAiDesignations)
+      .toHaveBeenCalledWith(
+        'estimate-1',
+        [<any>{id: "12345"}],
+        {description: 'Schedule 1', parentId: null },
+        'Estimating:Designations_estimate-1',
+        'drawing-1'
+      );
     });
   });
 

@@ -59,7 +59,8 @@ export class CloseoutQuotesEffects {
               tax: quote.tax,
               overhead: quote.overhead,
               markup: quote.markup,
-              total: quote.total
+              total: quote.total,
+              createdDate: quote.createdDate
             }));
             return CloseoutActions.loadQuotesSuccess({ quotes: quoteData });
           }),
@@ -90,7 +91,8 @@ export class CloseoutQuotesEffects {
               tax: quote.tax,
               overhead: quote.overhead,
               markup: quote.markup,
-              total: quote.total
+              total: quote.total,
+              createdDate: quote.createdDate
             };
             return CloseoutActions.quoteCreatedSuccess({ quote: quoteData });
           }),
