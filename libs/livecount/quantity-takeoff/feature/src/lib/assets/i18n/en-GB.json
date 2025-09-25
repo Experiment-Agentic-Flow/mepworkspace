@@ -35,6 +35,8 @@
     "addTakeoffButtonText": "Add Takeoff",
     "cancel": "Cancel",
     "commit": "Commit",
+    "addTakeoffEntrySuccessMessage": "Successfully created",
+    "addTakeoffEntryFailureMessage": "Failed to create",
     "addTakeoffPanel": {
       "panelHeader": "New Takeoff Item",
       "itemDescription": "Item Description",
@@ -73,6 +75,7 @@
   "restoreQuantities": "Restore model-based quantities",
   "recalculateQuantities": "Undo manual override",
   "manualOverwrittenValue": "Value has been manually overwritten",
+  "linkToAnnotation": "Link to annotation",
   "views": {
     "defaultView": "Default",
     "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."

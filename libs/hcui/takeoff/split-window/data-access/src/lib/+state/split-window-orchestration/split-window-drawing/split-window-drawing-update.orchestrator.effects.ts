@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable, signal, Signal } from '@angular/core';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
@@ -28,31 +28,24 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups),
       map((action) => {
-        if (this.isUpdateFaultToleranceEnabled()) {
-          const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
-            estimateId: action.payload.batchToSend[0].annotationDetails.annotationGroup.estimateId,
-            ...action.payload.batchToSend.reduce(
-              (result, item) => {
-                result.estimateLineItemQuantityUpdates.push({
-                  estimateLineItemId: item.annotationDetails.annotationGroup.estimateLineItemId,
-                  length: item.annotationDetails.countedLength,
-                  count: item.annotationDetails.countedCount,
-                });
-                result.annotationGroups.push(item.annotationDetails.annotationGroup);
-                return result;
-              },
-              { estimateLineItemQuantityUpdates: [], annotationGroups: [] }
-            ),
-          };
-          return GraphicalTakeoffActions.updateTakeoff({
-            updateTakeoffInformation: updateTakeoffInformation,
-            actionType: action.payload.batchToSend[0].actionType,
-          });
-        } else {
-          return GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
-            updateLineItemsBatch: action.payload.batchToSend,
-          });
-        }
+        return GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+          updateLineItemsBatch: action.payload.batchToSend,
+        });
+      })
+    )
+  );
+
+  /* This effect is used to dispatch updateTakeoff action from graphical takeoff module when broadcastUpdateTakeoffWithSaga action is dispatched
+   * broadcastUpdateTakeoffWithSaga action is dispatched from split window drawing module only in separate window scenario
+   */
+  broadcastUpdateTakeoffWithSaga$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowBroadcastActions.broadcastUpdateTakeoffWithSaga),
+      map((action) => {
+        return GraphicalTakeoffActions.updateTakeoff({
+          updateTakeoffInformation: action.payload.updateTakeoffInformation,
+          actionType: action.payload.actionType,
+        });
       })
     )
   );

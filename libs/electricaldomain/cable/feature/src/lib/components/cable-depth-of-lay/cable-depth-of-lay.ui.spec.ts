@@ -5,7 +5,8 @@ import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcw
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
 import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { defNumberOptions } from '../../../test';
+import { defNumberOptions } from '../../../test-setup';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 describe('CableDepthOfLayUi', () => {
   let component: CableDepthOfLayUi;
@@ -77,7 +78,9 @@ describe('CableDepthOfLayUi', () => {
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     overrideCdWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     inputEnabledSignal: signal(true),
+    depthOfLayUpdated: jest.fn(),
   };
+  let applyService = { applyAfterChangeState: false, mouseOverApplyState: false } as unknown as jest.Mocked<ApplyStateService>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -85,15 +88,42 @@ describe('CableDepthOfLayUi', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         })],
-        providers: [{provide: CableFacade, useValue: cableFacade}]
+        providers: [
+          {provide: CableFacade, useValue: cableFacade},
+          {provide: ApplyStateService, useValue: applyService}
+        ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableDepthOfLayUi);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('onDepthOfLayEditComplete', () => {
+    const opts: NumberWithOptions = { value: 1, options: defNumberOptions };
+
+    it.each`
+      depthOfLay        | isValid   | shouldCall
+      ${1.5}            | ${true}   | ${true}
+      ${'notANumber'}   | ${false}  | ${false}
+      ${null}           | ${false}  | ${false}
+    `('when depthOfLay=$depthOfLay and isValid=$isValid: call depthOfLayUpdated=$shouldCall', ({ depthOfLay, isValid, shouldCall }) => {
+      jest.spyOn(component, 'checkIfDepthOfLayValid').mockReturnValue(isValid);
+
+        component.onDepthOfLayEditComplete(depthOfLay as number, opts.options);
+      
+        expect(component.checkIfDepthOfLayValid).toHaveBeenCalledWith(depthOfLay, opts.options);
+        if (shouldCall) {
+          expect(cableFacade.depthOfLayUpdated).toHaveBeenCalledWith(depthOfLay);
+        } else {
+          expect(cableFacade.depthOfLayUpdated).not.toHaveBeenCalled();
+        }
+    });
+  });
 });
+

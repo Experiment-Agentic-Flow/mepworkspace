@@ -19,7 +19,6 @@
     "deleteAnnotation": "Delete",
     "copy": "Copy",
     "paste": "Paste",
-    "linkToEstimating": "Link to Estimating",
     "multiPageRun": "Multi-Page Run",
     "adder": {
       "enable": "Enable Adders",
@@ -123,7 +122,7 @@
     "setActiveLayer": "Set Active Layer"
   },
   "aiSchedules": {
-    "previewPanelTooltip": "Preview Results"
+    "previewPanelTooltip": "Preview"
   },
   "canvas": {
     "endRun": "End Run",
@@ -138,7 +137,7 @@
     "measurementSummary": "Measurement Summary",
     "addImage": "Add Image",
     "downloadActiveDrawing": "Download Active Drawing",
-    "lassoNotInUseToolTip": "Enable lasso mode to select a schedule table",
+    "lassoNotInUseToolTip": "Enable rectangular selection to select a schedule table",
     "lassoActiveToolTip": "Only one schedule can be selected at a time",
     "selection": {
       "onlyPoints": "Only points can be selected",
@@ -179,5 +178,8 @@
         "splitSelectADifferentPoint": "To complete the split operation, please select a different point than the one that was used to initiate the split operation"
       }
     }
+  },
+  "selectionRectangleButtons": {
+    "removeSelectionTootlip": "Remove selection area and clear associated results"
   }
 }

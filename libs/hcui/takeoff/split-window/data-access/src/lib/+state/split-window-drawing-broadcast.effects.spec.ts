@@ -6,8 +6,8 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -78,13 +78,14 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('linkLineItemAnnotation$', () => {
     it('should publish broadcastLinkLineItemAnnotation action when linkLineItemAnnotation action has been dispatched', () => {
       const linkItem = {
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawingId',
       };
       const action = SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem });
 
@@ -189,7 +190,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             countedCount: 5,
             countedLength: 10,
           },
-          actionType: actionType,
         },
         {
           itemIds: null,
@@ -198,12 +198,12 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             countedCount: 8,
             countedLength: 15,
           },
-          actionType: actionType,
         },
       ];
 
       const action = SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
         batchToSend: batchToSend,
+        actionType: actionType,
       });
 
       actions$ = hot('-a', { a: action });
@@ -213,6 +213,36 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
             batchToSend: batchToSend,
+            actionType: actionType,
+          })
+        );
+      });
+    });
+  });
+
+  describe('broadcastUpdateTakeoffWithSaga$', () => {
+    it('should publish broadcastUpdateTakeoffWithSaga when updateTakeoffWithSaga action is dispatched', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estId1',
+        annotationGroups: [],
+        userId: 'userId1',
+        additionalData: {},
+      };
+      const actionType = ActionType.addToRun;
+
+      const action = SplitWindowDrawingActions.updateTakeoffWithSaga({
+        updateTakeoffInformation,
+        actionType,
+      });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastUpdateTakeoffWithSaga$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
+            updateTakeoffInformation,
+            actionType,
           })
         );
       });

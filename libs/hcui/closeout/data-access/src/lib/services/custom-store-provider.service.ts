@@ -4,6 +4,7 @@ import { Observable, Observer, of } from 'rxjs';
 import { filter, map, raceWith, take, tap } from 'rxjs/operators';
 import { CloseoutQuote } from '../models';
 import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class CustomStoreProviderService {
@@ -17,6 +18,7 @@ export class CustomStoreProviderService {
     const dataSource = new CustomStore({
       key: 'id',
       insert: (newQuote: CloseoutQuote) => {
+        newQuote.id = Guid.create().toString();
         this.closeoutQuotesFacade.quoteCreated(newQuote);
         const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
         const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
@@ -24,7 +26,7 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       update: (key: string, values: Partial<CloseoutQuote>) => {
-        if (key && values.cost) {
+        if (key && values.cost !== undefined) {
           this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
@@ -36,6 +38,11 @@ export class CustomStoreProviderService {
         if (key && values.markup !== undefined) {
           if (values.markup === null) values.markup = 0;
           this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
+        }
+
+        if (key && values.overhead !== undefined) {
+          if (values.overhead === null) values.overhead = 0;
+          this.closeoutQuotesFacade.updateQuoteOverhead(estimateId, key, values.overhead);
         }
 
         if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
@@ -61,24 +68,25 @@ export class CustomStoreProviderService {
           map((quotes) => {
             if (!quotes) {
               this.cachedItems = [];
-              return { data: [], totalCount: 0 };
+              return [];
             }
             this.cachedItems = quotes;
-            return { data: quotes, totalCount: quotes.length };
+            quotes.sort((a, b) => (a.createdDate && b.createdDate) ? (new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()) : 0);
+            return quotes;
           })
         );
         const failure$ = this.closeoutQuotesFacade.quoteLoadedFailure$.pipe(
           tap(() => (this.cachedItems = [])),
           map(() => {
-            return { data: [], totalCount: 0 };
+            return [];
           })
         );
         return this.convertToPromise(success$, failure$);
       },
       remove: (key) => {
-        // Add delete functionality HON-32002
-        const success$ = of(true);
-        const failure$ = of(false);
+        this.closeoutQuotesFacade.quoteDeleted(estimateId, key);
+        const success$ = this.closeoutQuotesFacade.quoteDeletedSuccess$.pipe(filter((quote) => quote.quoteId === key));
+        const failure$ = this.closeoutQuotesFacade.quoteDeletedFailure$.pipe(filter((quoteId) => quoteId === key));
         return this.convertToPromise(success$, failure$);
       },
     });

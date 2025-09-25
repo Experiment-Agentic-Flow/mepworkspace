@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ContentList, ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ErrorMessage, ListDeletionHandler } from '@hcworkspace/shared/content/list-management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, Subject, delay, of } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
-import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
+import { ListDeletionHandlerProvider } from '../../services/list-deletion-handler-provider.service';
 import * as ContentListActions from './content-list.actions';
 import * as ContentListSelectors from './content-list.selectors';
 import * as ContextSelectors from '../context/context.selectors';
@@ -18,9 +18,6 @@ describe('ContentListEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    const resolverProviderMock = MockService(ListItemResolverProvider, {
-      getCurrentResolver: () => ({ scope: '', resolveSearchItem: () => of() }),
-    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -28,7 +25,7 @@ describe('ContentListEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
-        { provide: ListItemResolverProvider, useFactory: () => resolverProviderMock },
+        { provide: ListDeletionHandlerProvider, useFactory: () => MockService(ListDeletionHandlerProvider) },
       ],
     });
   });
@@ -566,6 +563,59 @@ describe('ContentListEffects', () => {
 
       expect(emits[0]).toEqual(ContentListActions.cancelExistingCategoryEffects());
     }));
+
+    it('should dispatch an action to listDeletedSuccess when there is a deletionHandler set and deleting content list is allowed', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+
+      jest.spyOn(serviceStub, 'deleteList').mockReturnValue(of(true));
+      jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
+
+      const deletionHandlerMock = {
+        scope: 'test',
+        canDelete: jest.fn().mockReturnValue(of(true)),
+      } as ListDeletionHandler;
+      const listDeletionHandlerProvider = TestBed.inject(ListDeletionHandlerProvider);
+      jest.spyOn(listDeletionHandlerProvider, 'getCurrentHandler').mockReturnValue(deletionHandlerMock);
+
+      actions$ = hot('-a', {
+        a: ContentListActions.listDeleted({
+          listId: '1234',
+        }),
+      }) as any;
+
+      expect(subject.listDeleted$).toBeObservable(
+        hot('-a', {
+          a: ContentListActions.listDeletedSuccess({ listId: '1234' }),
+        })
+      );
+      expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
+      expect(listDeletionHandlerProvider.getCurrentHandler).toHaveBeenCalled();
+      expect(listDeletionHandlerProvider.getCurrentHandler().canDelete).toHaveBeenCalledWith(['1234']);
+      expect(serviceStub.deleteList).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to listDeletedRejected when there is a deletionHandler set and deleting content list is not allowed', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+
+      const deletionHandlerMock = {
+        scope: 'test',
+        canDelete: jest.fn().mockReturnValue(of(false)),
+      } as ListDeletionHandler;
+      const listDeletionHandlerProvider = TestBed.inject(ListDeletionHandlerProvider);
+      jest.spyOn(listDeletionHandlerProvider, 'getCurrentHandler').mockReturnValue(deletionHandlerMock);
+
+      jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
+
+      actions$ = hot('-a', {
+        a: ContentListActions.listDeleted({
+          listId: '1234',
+        }),
+      }) as any;
+
+      expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedRejected() }));
+    });
   });
 
   describe('listMoved$', () => {
@@ -743,4 +793,62 @@ describe('ContentListEffects', () => {
       expect(emits[0]).toEqual(ContentListActions.cancelExistingCategoryEffects());
     }));
   });
+
+   describe('checkListExists$', () => {      
+      it('should call the contentListManagementService and return if a list already exists', () => {
+        const listManagementService = TestBed.inject(ContentListManagementService);
+        jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(of(true));
+        const subject = TestBed.inject(ContentListEffects);
+        subject.checkListExists$.subscribe();
+  
+        // Act
+        actions$ = hot('-a', {
+          a: ContentListActions.checkListExists({
+            categories: ['category_1'], 
+            description: 'description_123',
+            parentId: 'parent_id_123'
+          }),
+        }) as any;
+
+        expect(subject.checkListExists$).toBeObservable(
+          hot('-a', {
+            a: ContentListActions.checkListExistsComplete({
+              exists: true,
+              parentId: 'parent_id_123',
+              categories: ['category_1'], 
+              description: 'description_123',
+            }),
+          })
+        );
+  
+        // Assert
+        expect(listManagementService.checkListExists).toHaveBeenCalledWith('description_123', ['category_1'], 'parent_id_123');
+      });
+  
+      it('should dispatch an action to checkListExistsFailure when there has been error checking if the list exists', () => {
+        const listManagementService = TestBed.inject(ContentListManagementService);
+        const subject = TestBed.inject(ContentListEffects);
+        const errorResponse = new HttpErrorResponse({
+          error: '404 error',
+          status: 404,
+          statusText: 'Not Found',
+        });
+
+        const listResponse = cold('#', {}, errorResponse);
+        jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(listResponse);
+        actions$ = hot('-a', {
+          a: ContentListActions.checkListExists({
+            categories: ['category_1'], 
+            description: 'description_123',
+            parentId: 'parent_id_123'
+          }),
+        }) as any;
+
+        expect(subject.checkListExists$).toBeObservable(hot('-a', { a: ContentListActions.checkListExistsFailure(
+          { parentId: 'parent_id_123', categories: ['category_1'], description: 'description_123' }
+        )}));
+    });
+
+      
+    });
 });

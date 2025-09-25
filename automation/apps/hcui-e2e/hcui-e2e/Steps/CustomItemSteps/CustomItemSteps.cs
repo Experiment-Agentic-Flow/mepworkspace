@@ -74,42 +74,42 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator creates a custom item")]
     public void GivenTheEstimatorCreatesACustomItem()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
     }
 
     [Given(@"the estimator creates a custom item with empty labor")]
     public void GivenTheEstimatorCreatesACustomItemWithEmptyLabor()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _customLengthItemEmtpyLabor);
     }
 
     [Given(@"the estimator creates a custom item with empty price")]
     public void GivenTheEstimatorCreatesACustomItemWithEmptyPrice()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _customLengthItemEmtpyPrice);
     }
 
     [Given(@"the estimator creates and commits a count based Custom item")]
     public void GivenTheEstimatorCreatesAndCommitsACountBasedCustomItem()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
     }
 
     [Given(@"the estimator creates and commits a empty size Custom item")]
     public void GivenTheEstimatorCreatesAndCommitsAEmptySizeCustomItem()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _customItemWithEmptySize);
     }
 
     [Given(@"the estimator creates and commits a length based Custom item")]
     public void GivenTheEstimatorCreatesAndCommitsALengthBasedCustomItem()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
     }
 
@@ -168,7 +168,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator selects to Create and Takeoff Custom Item slider")]
     public void GivenTheEstimatorSelectsToCreateAndTakeoffCustomItemSlider()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.OpenCreateAndTakeoffEstimateItemSlider();
     }
 
@@ -205,8 +205,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the count based custom item is displayed in audit trail grid")]
     public void ThenTheCountBasedCustomItemIsDisplayedInAuditTrailGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
@@ -214,8 +212,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item is committed again in audit trail")]
     public void ThenTheCustomItemIsCommittedAgainInAuditTrail()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCountBasedCustomItemAsCountBased, 0);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
@@ -232,7 +228,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item is deleted in custom items page")]
     public void ThenTheCustomItemIsDeletedInCustomItemsPage()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _customItemPage.WaitForCatalogNumberHeaderToBeVisible();
       Assert.Equal(0, _customItemPage.ReturnNoOfRowsInGrid());
@@ -256,8 +252,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item values are updated in audit trail page grid")]
     public void ThenTheCustomItemValuesAreUpdatedInAuditTrailPageGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
@@ -284,8 +278,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the length based custom item is displayed in audit trail grid")]
     public void ThenTheLengthBasedCustomItemIsDisplayedInAuditTrailGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
@@ -299,14 +291,14 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator creates and commits a count custom item")]
     public void WhenTheEstimatorCreatesAndCommitsACountCustomItem()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
     }
 
     [When(@"the estimator creates and commits a length custom item")]
     public void WhenTheEstimatorCreatesAndCommitsALengthCustomItem()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
     }
 
@@ -319,8 +311,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator navigates to audit trail")]
     public void WhenTheEstimatorNavigatesToAuditTrail()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
 
     [When(@"the estimator selects a custom item and click on takeoff button enters quantity to retakeoff item")]
@@ -338,7 +328,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When("the estimator edits typicals estimate item in Estimate items tab")]
     public void WhenTheEstimatorEditsTypicalsEstimateItemInEstimateItemsTab()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.UpdateEstimateItem(_editCustomItem);
     }
   }

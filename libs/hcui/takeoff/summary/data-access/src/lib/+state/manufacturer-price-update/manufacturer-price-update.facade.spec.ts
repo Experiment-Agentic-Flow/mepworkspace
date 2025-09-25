@@ -50,25 +50,6 @@ describe('ManufacturerPriceUpdateFacade', () => {
     );
   });
 
-  [true, false].forEach((acceptMockPriceUpdates) => {
-    it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-      const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
-
-      subject.manufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates);
-      const action = dispatchSpy.mock.calls[0][0];
-
-      expect(action).toEqual(
-        ManufacturerPriceUpdateActions.manufacturerPricingUpdate({
-          groupId: 'groupId',
-          estimateId: 'estimateId',
-          acceptMockPriceUpdates,
-        })
-      );
-    });
-  });
-
   it('applyManufacturerPriceUpdates should dispatch a summary ApplyManufacturerPriceUpdates action', () => {
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 

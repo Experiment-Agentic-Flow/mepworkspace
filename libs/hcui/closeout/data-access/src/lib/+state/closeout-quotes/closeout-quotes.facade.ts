@@ -35,6 +35,15 @@ export class CloseoutQuotesFacade {
     ofType(CloseoutQuotesActions.loadQuotesFailure),
     map((action) => action.error)
   );
+  quoteDeletedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteDeletedSuccess),
+    map((action) => ({ quoteId: action.quoteId }))
+  );
+
+  quoteDeletedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteDeletedFailure),
+    map((action) => action.error)
+  );
 
   quoteCostUpdatedSuccess$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.updateQuoteCostSuccess), // Add other update successes here once added to trigger update on the UI
@@ -42,8 +51,6 @@ export class CloseoutQuotesFacade {
       return {
         quoteId: action.quoteId,
         cost: action.cost,
-        costAdjPercent: action.costAdjPercent,
-        costAdjAmount: action.costAdjAmount,
         netCost: action.netCost,
         quoteTotal: action.quoteTotal
       };
@@ -76,7 +83,7 @@ export class CloseoutQuotesFacade {
   );
 
   quoteMarkupUpdatedSuccess$ = this.actions$.pipe(
-    ofType(CloseoutQuotesActions.updateQuoteMarkupSuccess), // Add other update successes here once added to trigger update on the UI
+    ofType(CloseoutQuotesActions.updateQuoteMarkupSuccess),
     map((action) => {
       return {
         quoteId: action.quoteId,
@@ -86,6 +93,19 @@ export class CloseoutQuotesFacade {
       };
     })
   );
+
+  quoteOverheadUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteOverheadSuccess), // Add other update successes here once added to trigger update on the UI
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        overhead: action.overhead,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
 
   startQuotesSignalR(estimateId: string) {
     this.store.dispatch(CloseoutQuotesActions.createQuotesSignalR({ estimateId }));
@@ -114,7 +134,15 @@ export class CloseoutQuotesFacade {
   updateQuoteMarkup(estimateId: string, quoteId: string, markup: number) {
     this.store.dispatch(CloseoutQuotesActions.updateQuoteMarkup({ estimateId, quoteId, markup }));
   }
-  
+
+  quoteDeleted(estimateId: string, quoteId: string) {
+    this.store.dispatch(CloseoutQuotesActions.quoteDeleted({ estimateId, quoteId }));
+  }
+
+  updateQuoteOverhead(estimateId: string, quoteId: string, overhead: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteOverhead({ estimateId, quoteId, overhead }));
+  }
+
   disconnectQuotesSignalR(estimateId: string) {
     this.store.dispatch(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId }));
   }

@@ -6,7 +6,6 @@ import {
   LoadSummaryNotification,
   PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
-  ApplyPricingUpdateforEstimateLineItems,
   FilterSummaryPricingUpdateItems,
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
@@ -88,16 +87,6 @@ describe('SummaryFacade', () => {
         ])
       );
     });
-  });
-
-  it('applyEstimateLineItemsPricingUpdate should dispatch a summary ApplyPricingUpdateforEstimateLineItems action', () => {
-    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-    const subject = new SummaryFacade(<any>storeStub);
-
-    subject.applyEstimateLineItemsPricingUpdate();
-    const action = dispatchSpy.mock.calls[0][0];
-
-    expect(action).toEqual(new ApplyPricingUpdateforEstimateLineItems());
   });
 
   it('filterSummaryPricingUpdateItems should dispatch a summary FilterSummaryPricingUpdateItems action', () => {

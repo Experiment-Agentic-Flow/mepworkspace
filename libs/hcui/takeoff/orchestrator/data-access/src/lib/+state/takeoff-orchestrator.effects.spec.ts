@@ -7,7 +7,6 @@ import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orches
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
@@ -37,12 +36,6 @@ describe('TakeoffOrchestratorEffects', () => {
   beforeEach(() => {
     const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
       createAssemblyLineItemAnnotations() {
-        return EMPTY;
-      },
-    });
-
-    const annotationsFacadeStub = MockService(AnnotationsFacade, {
-      get annotationGroups$() {
         return EMPTY;
       },
     });
@@ -82,7 +75,6 @@ describe('TakeoffOrchestratorEffects', () => {
         provideMockStore({}),
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
@@ -1130,6 +1122,7 @@ describe('TakeoffOrchestratorEffects', () => {
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawingId',
       };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
@@ -1153,6 +1146,7 @@ describe('TakeoffOrchestratorEffects', () => {
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawingId',
       };
 
       actions$ = hot('a', {
@@ -1263,6 +1257,77 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
+    it('should dispatch modifyAnnotations when there the ActionType is commitPendingAnnotations', () => {
+      // This scenario currently (Sep 2025) covers AddToRun + MultiPageRun operations and updates from the annotations
+      // side panel.
+
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const actionType = ActionType.commitPendingAnnotations;
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.modifyAnnotations({ updateTakeoffInformation }),
+        })
+      );
+    });
+
+    it('should dispatch addPoint when there the ActionType is addPoint', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const actionType = ActionType.addPoint;
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.addPoint({ updateTakeoffInformation }),
+        })
+      );
+    });
+
     it('should dispatch deleteAnnotations when there the ActionType is deleteAnnotations', () => {
       const updateTakeoffInformation = {
         estimateId: 'estimateId',
@@ -1297,72 +1362,68 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
-    [ActionType.excludeCount, ActionType.excludeLength].forEach((actionType) => {
-      it(`should dispatch excludeAnnotation when there the ActionType is ${actionType}`, () => {
-        const updateTakeoffInformation = {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [
-            {
-              id: 'annotationGroup1Id',
-              estimateId: 'estimate1Id',
-              estimateLineItemId: 'estimateLineItemId',
-            } as AnnotationGroup,
-          ],
-        };
+    it(`should dispatch excludeAnnotation when the ActionType is ${ActionType.excludeCount}`, () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
 
-        actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
-        });
-
-        const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-        expect(effect.updateTakeoff$).toBeObservable(
-          hot('a', {
-            a: TakeoffOrchestratorActions.excludeAnnotation({ updateTakeoffInformation }),
-          })
-        );
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType: ActionType.excludeCount }),
       });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.excludeAnnotation({ updateTakeoffInformation }),
+        })
+      );
     });
 
-    [ActionType.includeCount, ActionType.includeLength].forEach((actionType) => {
-      it(`should dispatch includeAnnotation when there the ActionType is ${actionType}`, () => {
-        const updateTakeoffInformation = {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [
-            {
-              id: 'annotationGroup1Id',
-              estimateId: 'estimate1Id',
-              estimateLineItemId: 'estimateLineItemId',
-            } as AnnotationGroup,
-          ],
-        };
+    it(`should dispatch includeAnnotation when the ActionType is ${ActionType.includeCount}`, () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
 
-        actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
-        });
-
-        const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-        expect(effect.updateTakeoff$).toBeObservable(
-          hot('a', {
-            a: TakeoffOrchestratorActions.includeAnnotation({ updateTakeoffInformation }),
-          })
-        );
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType: ActionType.includeCount }),
       });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.includeAnnotation({ updateTakeoffInformation }),
+        })
+      );
     });
 
     it('should dispatch modifyAnnotations when there the ActionType is modifyAnnotations', () => {
@@ -1483,6 +1544,96 @@ describe('TakeoffOrchestratorEffects', () => {
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.addToRunFailed$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
+        })
+      );
+    });
+  });
+
+  describe('addPoint$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using addPoint() method', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+      const transactionId = 'transactionId';
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.addPoint({ updateTakeoffInformation }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const takeoffOrchastratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchastratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'addPoint').mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.addPoint$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(updateTakeoffInformation, transactionId);
+    });
+
+    it('should dispatch addPointFailed when there is an error thrown by takeoffOrchestratorService.addPoint()', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.addPoint({ updateTakeoffInformation }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const error = 'Server error';
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'addPoint').mockReturnValue(throwError(error));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.addPoint$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.addPointFailed({ errorMessage: error }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch updateTakeoffFailed on addPointFailed action', () => {
+      const error = { errorMessage: 'Server error' };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.addPointFailed(error),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.addPointFailed$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
         })
@@ -1753,6 +1904,98 @@ describe('TakeoffOrchestratorEffects', () => {
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.includeAnnotationFailed$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
+        })
+      );
+    });
+  });
+
+  describe('updateWorkspaceScale$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using updateWorkspaceScale() method', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+      const transactionId = 'transactionId';
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateWorkspaceScale({ updateTakeoffInformation }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const takeoffOrchastratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchastratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateWorkspaceScale').mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateWorkspaceScale$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(updateTakeoffInformation, transactionId);
+    });
+
+    it('should dispatch updateWorkspaceScaleFailed when there is an error thrown by takeoffOrchestratorService.updateWorkspaceScale()', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateWorkspaceScale({ updateTakeoffInformation }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const error = 'Server error';
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'updateWorkspaceScale')
+        .mockReturnValue(throwError(error));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateWorkspaceScale$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.updateWorkspaceScaleFailed({ errorMessage: error }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch updateTakeoffFailed on excludeAnnotationFailed action', () => {
+      const error = { errorMessage: 'Server error' };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.excludeAnnotationFailed(error),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.excludeAnnotationFailed$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
         })
@@ -2342,6 +2585,35 @@ describe('TakeoffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(translocoService.translate).toHaveBeenCalledWith('estimateTakeoffFeature.update.failedUpdate');
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(message);
+    });
+  });
+
+  describe('editTypicalFailed$', () => {
+    it('should show error toast and dispatch editTypicalFailed event', () => {
+      const message = 'Edit Typical Failed';
+      const errorMessage = 'test error';
+
+      const toastService = TestBed.inject(MepToastService);
+      toastService.error = jest.fn(() => 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.editTypicalFailed({ errorMessage }),
+      });
+
+      const expected = hot('a', {
+        a: TakeoffOrchestratorEvents.editTypicalFailed({ errorMessage }),
+      });
+
+      const effects = TestBed.inject(TakeoffOrchestratorEffects);
+      expect(effects.editTypicalFailed$).toBeObservable(expected);
+      getTestScheduler().flush();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('estimateTakeoffFeature.editTypical.failedEditTypical');
       expect(toastService.error).toHaveBeenCalledTimes(1);
       expect(toastService.error).toHaveBeenCalledWith(message);
     });

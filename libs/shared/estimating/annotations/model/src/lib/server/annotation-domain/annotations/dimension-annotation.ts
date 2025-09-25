@@ -10,7 +10,10 @@ type CommonDimensionAnnotationProps = CommonAnnotationProps & {
   groupType: AnnotationGroupType.dimension;
 };
 
-export type DimensionLineAnnotation = CommonDimensionAnnotationProps & CommonLineAnnotationProps;
+export type DimensionLineAnnotation = CommonDimensionAnnotationProps &
+  CommonLineAnnotationProps & {
+    baseStrokeDashArray: number[];
+  };
 
 export type DimensionVertexAnnotation = CommonDimensionAnnotationProps &
   CommonConnectedAnnotationProps & {

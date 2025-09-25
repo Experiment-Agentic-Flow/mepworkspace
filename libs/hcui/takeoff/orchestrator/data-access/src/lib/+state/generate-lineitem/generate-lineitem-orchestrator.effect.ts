@@ -48,13 +48,15 @@ export class GenerateLineItemOrchestratorEffects {
         ).pipe(
           take(1),
           map(([activeTakeoff, drawing, estimateId, suggestedTags, isAutoFittingsEnabled, fittingsSolutions]) => {
-            const primaryAnnotationGroup = action.annotationGroups?.[0];
+            const firstAnnotationGroup = action.annotationGroups?.[0];
+            const measurementId = firstAnnotationGroup?.multiPageId || firstAnnotationGroup?.id;
+
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...this.lineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
-              annotationGroupId: primaryAnnotationGroup?.annotations.length > 0 ? primaryAnnotationGroup.id : undefined,
+              annotationGroupId: firstAnnotationGroup?.annotations.length > 0 ? measurementId : undefined,
               annotationProperties: {
-                annotationSourceName: primaryAnnotationGroup?.sourceName,
+                annotationSourceName: firstAnnotationGroup?.sourceName,
               },
             };
 

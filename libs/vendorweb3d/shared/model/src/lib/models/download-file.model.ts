@@ -17,7 +17,6 @@ export interface DownloadFile {
 
 export interface FileDownloadParams {
   productId: number;
-  fileTypes?: string[];
   items?: FileDownloadItem[];
 }
 
@@ -61,6 +60,7 @@ export interface ScreenDownloads {
   screenType: string;
   addedItemsCount: number;
   testField?: string;
+  previousDownloadsListLength?: number;
 }
 
 export interface DownloadPath {

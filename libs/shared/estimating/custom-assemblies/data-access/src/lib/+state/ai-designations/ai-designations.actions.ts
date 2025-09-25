@@ -2,20 +2,21 @@ import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 import {AiDesignationsOrchestrationRequest} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI Schedules Preview Panel');
 
 export const drawingSelected = createAction('[AISchedules] Drawing Selected', props<{ drawing: Drawing }>());
 
+export const getAiDesignationsReturned = createAction(
+  '[AISchedules] Get AISchedules Returned', 
+  props<{ aiSchedule: AISchedule }>()
+);
 
-//AI Designations
-//Temoprary actions to get AISchedules these will be replaced with a more specific action later
-export const getAiDesignations = createAction('[AISchedules] Get AISchedules', props<{ drawingUrl: string }>());
-export const getAiDesignationsSuccess = createAction('[AISchedules] Get AISchedules Success', props<{ aiSchedules: AISchedule[] }>());
-
-export const startGetAiDesignations = createAction(
-  '[Designations AI Orchestrator] Start Get AI Designations',
-  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
+export const getAiDesignationsSuccess = createAction(
+  '[AISchedules] Get AISchedules Success', 
+  props<{ listName: string}>()
 );
 
 export const orchestrateGetAiDesignations = createAction(
@@ -36,5 +37,22 @@ export const aiDesignationDescriptionChanged = createAction(
    '[Designations AI Orchestrator] AI Designation Description Changed',
   props<{scheduleId: string, designationId: string, newDescription: string }>()
 );
+
+export const createAiDesignations = createAction(
+  '[Designations AI Orchestrator] Create AI Designations',
+  props<{ estimateId: string, designations: Designation[], contentList: ContentList, listCategories: string, drawingId: string }>()
+);
+
+export const createAiDesignationsSuccess = createAction(
+  '[Designations AI Orchestrator] Create AI Designations Success',
+  props<{ drawingId: string }>()
+);
+
+export const createAiDesignationsCancelled = createAction(
+  '[Designations AI Orchestrator] Create AI Designations Cancelled',
+  props<{ drawingId: string }>()
+);
+
+
 
 
