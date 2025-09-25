@@ -193,4 +193,56 @@ describe('RequestStatusPopupGridComponent', () => {
       });
     });
   });
+
+  describe('onTruncationChange', () => {
+    it('should update manufacturerToolTips when type is "manufacturer"', () => {
+      component.addToTooltipMaps(true, 1, 'manufacturer');
+      expect(component.manufacturerToolTips.get(1)).toBe(true);
+
+      component.addToTooltipMaps(false, 1, 'manufacturer');
+      expect(component.manufacturerToolTips.get(1)).toBe(false);
+    });
+
+    it('should update userEmailToolTips when type is "userEmail"', () => {
+      component.addToTooltipMaps(true, 2, 'userEmail');
+      expect(component.userEmailToolTips.get(2)).toBe(true);
+
+      component.addToTooltipMaps(false, 2, 'userEmail');
+      expect(component.userEmailToolTips.get(2)).toBe(false);
+    });
+
+    it('should update descriptionTooltip when type is "description"', () => {
+      component.addToTooltipMaps(true, 3, 'description');
+      expect(component.descriptionTooltips.get(3)).toBe(true);
+
+      component.addToTooltipMaps(false, 3, 'description');
+      expect(component.descriptionTooltips.get(3)).toBe(false);
+    });
+  });
+
+  describe('isTooltipVisible', () => {
+    it('should return the correct visibility for manufacturerToolTips', () => {
+      component.manufacturerToolTips.set(1, true);
+      expect(component.isTooltipVisible(1, 'manufacturer')).toBe(true);
+
+      component.manufacturerToolTips.set(1, false);
+      expect(component.isTooltipVisible(1, 'manufacturer')).toBe(false);
+    });
+
+    it('should return the correct visibility for userEmailToolTips', () => {
+      component.userEmailToolTips.set(2, true);
+      expect(component.isTooltipVisible(2, 'userEmail')).toBe(true);
+
+      component.userEmailToolTips.set(2, false);
+      expect(component.isTooltipVisible(2, 'userEmail')).toBe(false);
+    });
+
+    it('should return the correct visibility for descriptionTooltips', () => {
+      component.descriptionTooltips.set(3, true);
+      expect(component.isTooltipVisible(3, 'description')).toBe(true);
+
+      component.descriptionTooltips.set(3, false);
+      expect(component.isTooltipVisible(3, 'description')).toBe(false);
+    });
+  });
 });

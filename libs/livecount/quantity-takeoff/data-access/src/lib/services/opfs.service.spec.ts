@@ -1155,6 +1155,23 @@ describe('OPFSService', () => {
         expect(consoleErrorSpy).toHaveBeenCalled();
         consoleErrorSpy.mockRestore();
       });
+
+      it('should handle general errors in getEstimateRecordById and return null', async () => {
+        jest.spyOn(service as any, 'loadEstimateFile').mockRejectedValueOnce(new Error('General error'));
+
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.getEstimateItemById(estimateId, 'item-1');
+
+        expect(result).toBeNull();
+
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Failed to get items.json record with ID item-1 for estimate ${estimateId}:`,
+          expect.any(Error)
+        );
+
+        consoleErrorSpy.mockRestore();
+      });
     });
   });
 

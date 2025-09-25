@@ -83,13 +83,17 @@
     "finish" :"Finition",
     "totalPrice": "Prix total",
     "totalLabor": "Total de la main d'œuvre",
-    "source": "Source"
+    "source": "Source",
+    "baseCountDesignationValidationMessage": "Une désignation basée sur le comptage qui a déjà été supprimée ne peut pas inclure de composant de longueur",
+    "baseLengthDesignationValidationMessage": "Une désignation basée sur la longueur qui a déjà été supprimée ne peut pas inclure un composant de comptage"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Quitter?",
     "closeDialogMessage": "Votre travail ne sera pas enregistré",
     "closeDialogLeaveButton": "Oui, quitter",
-    "closeDialogStayButton": "Rester"
+    "closeDialogStayButton": "Rester",
+    "takeoffTypeChangesDialogMessage": "Le type de décollage de la désignation a été automatiquement mis à jour pour refléter une modification du composant dans",
+    "takeoffTypeChangesDialogButton": "D'Accord"
   },
   "assembliesContentSearch": {
     "library": "Bibliothèque",
@@ -116,7 +120,10 @@
     "takeoffType_C": "Compter",
     "takeoffType_L": "Longueur",
     "takeoffType_LnC": "Nombre et longueur",
-    "takeoffTypeIsRequiredMessage": "Au moins un type de décollage est requis"
+    "takeoffTypeIsRequiredMessage": "Au moins un type de décollage est requis",
+    "takeoffTypeCountValidationMessage": "Cette désignation a été supprimée de la catégorie « Compte ». Les éléments basés sur le comptage sont absents.",
+    "takeoffTypeLengthValidationMessage": "Cette désignation a été supprimée de la catégorie Longueur. Les éléments basés sur la longueur sont absents.",
+    "takeoffTypeCountLengthValidationMessage": "Cette désignation a été remplacée par Longueur et Nombre. Les éléments basés sur la Longueur ou le Nombre sont absents."
   },
   "designationsAutoCreate": {
     "createDesignationsFromSchedules": "Créer une liste de désignation à partir des horaires",
@@ -128,7 +135,9 @@
     "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de",
     "listPreview": "Aperçu de la liste",
     "description": "Description",
-    "getAiDesignationsSuccess": "Désignations reconnues avec succès."
+    "getAiDesignationsSuccess": "Désignations reconnues avec succès.",
+    "page": "page",
+    "schedule": "Calendrier"
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",

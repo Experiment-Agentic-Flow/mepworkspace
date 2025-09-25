@@ -16,11 +16,6 @@ export const disconnectManufacturerPriceUpdate = createAction(
   props<{ manufacturerPriceUpdateId: string }>()
 );
 
-export const manufacturerPricingUpdate = createAction(
-  '[ManufacturerPriceUpdate] Manufacturer Pricing Update',
-  props<{ groupId: string; estimateId: string; acceptMockPriceUpdates: boolean }>()
-);
-
 export const applyManufacturerPriceUpdates = createAction(
   '[ManufacturerPriceUpdate] Apply Manufacturer Prices Updates',
   props<{ groupId: string; estimateId: string; requestId: string }>()
