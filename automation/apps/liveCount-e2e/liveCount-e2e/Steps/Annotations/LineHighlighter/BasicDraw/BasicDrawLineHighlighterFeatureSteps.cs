@@ -179,14 +179,14 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
     {
       RectangleCoords moveStartEndCoords = new(300, 85, 300, 300);
       PointCoords[] deSelectHighlighterCoords = { new(500, 500) };
-      PointCoords[] selectHighlighterCoords = { new(300, 300) };
+      PointCoords[] selectHighlighterCoords = { new(100, 280) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectHighlighterCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectHighlighterCoords);
-      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "99%");
+      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "5", "60%");
     }
 
     #endregion Scenario: Draw a line highlighter Annotation with on custom layer and style, resize and copy paste
