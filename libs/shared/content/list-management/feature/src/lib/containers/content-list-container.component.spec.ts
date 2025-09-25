@@ -5,7 +5,6 @@ import {
   ContentListFacade,
   ContentListManagementFacade,
   ContextFacade,
-  ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -21,7 +20,6 @@ describe('ContentListContainerComponent', () => {
   let fixture: ComponentFixture<ContentListContainerComponent>;
 
   beforeEach(waitForAsync(() => {
-    const scopeService = MockService(ScopeService);
     const contentListFacade = MockService(ContentListFacade);
     const contextFacade = MockService(ContextFacade, {
       isSanitizedContentShown: signal(false),
@@ -37,7 +35,6 @@ describe('ContentListContainerComponent', () => {
         MockDirective(SplitAreaDirective),
       ],
       providers: [
-        { provide: ScopeService, useFactory: () => scopeService },
         { provide: ContentListFacade, useFactory: () => contentListFacade },
         { provide: ContextFacade, useFactory: () => contextFacade },
         { provide: ContentListManagementFacade, useFactory: () => contentListManagementFacade },
@@ -81,19 +78,6 @@ describe('ContentListContainerComponent', () => {
 
       // Act
       expect(() => fixture.detectChanges()).toThrow();
-    });
-
-    it('should set the current consumer scope context', () => {
-      setupFixture();
-      component.options.scope = 'consumer-scope';
-      const scopeService = TestBed.inject(ScopeService);
-      jest.spyOn(scopeService, 'setScope');
-
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      expect(scopeService.setScope).toHaveBeenCalledWith('consumer-scope');
     });
 
     it('should show ordered content', () => {
@@ -243,6 +227,8 @@ describe('ContentListContainerComponent', () => {
         columnOptions: columnOptions,
         isCreateItemEnabled: signal(false),
         isAddItemEnabled: signal(false),
+        isReorderingEnabled: signal(false),
+        storageKey: 'storageKey',
       } as ListItemOptions;
       fixture.detectChanges();
 

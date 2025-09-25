@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
-import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
+import { map, catchError, takeUntil, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
 
 /**
  * Simple UUID generator that works in both browser and test environments
@@ -47,7 +47,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
-  
   /**
    * Getter to always retrieve the current selected estimate ID
    * This ensures we always work with the most up-to-date estimate
@@ -55,18 +54,24 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private get estimateId(): string {
     return this.estimatesApi.selectedEstimateId();
   }
-  
+
   constructor(
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
     private quantityTakeoffService: QuantityTakeoffService,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
-    if (isFeatureEnabled()) {
-      this.initializeOPFS();
-      this.initializeWorker();
-    }
+    this.featureFlagsApi.featureFlagData$
+      .pipe(
+        map((flags) => !!flags?.LC_3dQuantityTakeoff),
+        filter(Boolean),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.initializeOPFS();
+        this.initializeWorker();
+      });
   }
 
   /**
@@ -266,9 +271,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param projectFields Optional array of field names to include in the result (projection)
    * @returns Observable of the loaded parent items
    */
-  loadEstimateItems(
-    projectFields?: (keyof ConnectFileItem)[]
-  ): Observable<ConnectFileItem[]> {
+  loadEstimateItems(projectFields?: (keyof ConnectFileItem)[]): Observable<ConnectFileItem[]> {
     return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
       switchMap((items) => {
         // If no projection needed or no items to process, return as-is
@@ -345,17 +348,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // 3. Save the updated array back to OPFS
     return await firstValueFrom(this.saveEstimateItems(this.estimateId, items));
   }
-  
+
   /**
    * Replaces an entire item in the items.json file with an updated version
-   * 
+   *
    * @param updatedItem The updated item to replace the existing one
    * @returns Promise resolving to true if replacement was successful
    */
   replaceEstimateItem(updatedItem: ConnectFileItem): Promise<boolean> {
     return this.opfsService.replaceEstimateItem(this.estimateId, updatedItem);
   }
-  
 
   /**
    * Applies a parent item's property to all its child elements
@@ -458,6 +460,31 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
 
+  /**
+   * add takeoff items or elements in OPFS based on the data provided
+   * @param takeoffData Array of ConnectFileItem objects to create (can include both items and elements)
+   * @returns Observable<boolean> indicating whether all creation operations were successful
+   */
+  addTakeoffEntries(takeoffData: ConnectFileItem[]): Observable<boolean> {
+    if (!takeoffData?.length) {
+      return of(false);
+    }
+    // Process each item based on whether it's a parent item or element
+    const createOperations = takeoffData.map((item) => {
+      return item.parentId
+        ? this.opfsService.addTakeoffElement(this.estimateId, item)
+        : this.opfsService.addTakeoffItem(this.estimateId, item);
+    });
+
+    // Execute all operations and return true only if all succeed
+    return forkJoin(createOperations).pipe(
+      map((results) => results.every((result) => result === true)),
+      catchError((error) => {
+        console.error('Error creating takeoff entries:', error);
+        return of(false);
+      })
+    );
+  }
   /**
    * Cleans up the estimate directory before downloading models
    * @param estimateId The ID of the estimate whose directory should be deleted
@@ -580,8 +607,14 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           return of([] as ChangeSetDetails[]); // Return empty array on error
         })
       ),
+      manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
+        catchError((error) => {
+          console.error('Error loading manual takeoff data:', error);
+          return of([] as ConnectFileItem[]); // Return empty array on error
+        })
+      ),
     }).pipe(
-      switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
+      switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails, manualTakeoffData }) =>
         this.loadConnectFilesForProcessing(connectFileIds).pipe(
           switchMap((connectFilesData) =>
             this.processDataInWorker({
@@ -590,6 +623,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
               isMetricJob,
               psetDefinitionsForConnectFileIds,
               changeSetDetails: ChangeSetDetails, // pass change set details for processing
+              manualTakeoffData, // pass manual takeoff data for processing
             })
           ),
           switchMap((processedData) => this.saveProcessedData(processedData))
@@ -689,7 +723,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       })
     );
   }
-  
+
   /**
    * Recomputes item properties from a list of `ConnectFileItem` elements using the worker thread
    * @param elements Array of `ConnectFileItem` elements to compute item properties from
@@ -699,33 +733,33 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // If no elements to aggregate, return default values
     if (!elements || !elements.length) {
       return of({
-        propertyValues: {}
+        propertyValues: {},
       });
     }
-    
+
     // Ensure worker is available
     if (!this.dataProcessorWorker) {
       return of({
-        propertyValues: {}
+        propertyValues: {},
       }).pipe(
         catchError(() => {
           throw new Error('Data processor worker not initialized for item property recomputation');
         })
       );
     }
-    
+
     // Use the worker to perform property recomputation with the specialized method
     return this.sendToDataProcessor<RecomputeItemPropertiesResponse, RecomputeItemPropertiesRequest>(
       DataProcessorMessageType.RecomputeItemProperties,
       {
-        elements: elements
+        elements: elements,
       }
     ).pipe(
       map((response) => response.recomputedValues),
       catchError((error) => {
         console.error('Error recomputing item properties:', error);
         return of({
-          propertyValues: {}
+          propertyValues: {},
         });
       })
     );

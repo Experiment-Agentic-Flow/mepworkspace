@@ -24,6 +24,7 @@ export class EstimateCloseoutQuotesGridConfig {
     this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntilDestroyed()).subscribe((currencySymbol) => {
       this.options = createGridOptions({
         columns: this.getGridColumns(),
+        columnAutoWidth: false,
       });
       this.options.currencySymbol = currencySymbol;
     });
@@ -31,6 +32,7 @@ export class EstimateCloseoutQuotesGridConfig {
 
   private getGridColumns() {
     return [
+        this.columnDefinitions.createdDate,
         this.columnDefinitions.description, 
         this.columnDefinitions.supplier, 
         this.columnDefinitions.cost,
@@ -40,7 +42,7 @@ export class EstimateCloseoutQuotesGridConfig {
         this.columnDefinitions.tax,
         this.columnDefinitions.overhead,
         this.columnDefinitions.markup,
-        this.columnDefinitions.total
+        this.columnDefinitions.total,
     ];
   }
 }

@@ -22,7 +22,8 @@ export class QuantityTakeoffManagerFacade {
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
-  isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
+  getPropertyCellDataToReset$ = this.store.select(quantityTakeoffManagerQuery.getPropertyCellDataToReset);
+  isPropertyChangesetRemoved$ = this.store.select(quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
@@ -35,6 +36,16 @@ export class QuantityTakeoffManagerFacade {
     ),
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataFailure),
+      map(() => ({ isSuccess: false }))
+    )
+  );
+  addTakeoffEntryResponse$ = merge(
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.addTakeoffEntrySuccess),
+      map(() => ({ isSuccess: true }))
+    ),
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.addTakeoffEntryFailure),
       map(() => ({ isSuccess: false }))
     )
   );
@@ -76,8 +87,12 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.clear3DObjectsToHighlight());
   }
 
-  restoreQuantity(restoreRequest: RestoreTakeoffQuantity) {
-    this.store.dispatch(quantityTakeoffManagerAction.restoreQuantity({ restoreRequest: restoreRequest }));
+  resetProperty(propertyResetRequest: any) {
+    this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest }));
+  }
+
+  removePropertyChangeset(removePropertyChangesetRequest: ChangeSetUpdateRequest) {
+    this.store.dispatch(quantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest }));
   }
 
   clearDrawingSelection() {
@@ -102,6 +117,10 @@ export class QuantityTakeoffManagerFacade {
 
   setFieldsToProject(value: (keyof ConnectFileItem)[]) {
     this.store.dispatch(quantityTakeoffManagerAction.setFieldsToProject({ value }));
+  }
+
+  addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
   }
 
   ngOnDestroy() {

@@ -1,102 +1,62 @@
 import {
+  ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   EventEmitter,
   Input,
-  OnChanges,
-  OnDestroy,
-  OnInit,
   Output,
-  SimpleChanges,
+  signal,
   ViewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { LineStyleViewerComponent, PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { DropdownPosition, NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { DxTooltipModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-style-selector',
+  imports: [
+    DxTooltipModule,
+    FormsModule,
+    LineStyleViewerComponent,
+    NgSelectModule,
+    PointStyleViewerComponent,
+    TranslocoDirective,
+  ],
   templateUrl: './style-selector.component.html',
   styleUrls: ['./style-selector.component.scss'],
-  standalone: false
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
+export class StyleSelectorComponent {
   @ViewChild('styleComponent') styleComponent: NgSelectComponent;
   @ViewChild('searchField') searchField: ElementRef;
-  selectedStyleId: string = null;
-  filteredStyles: Style[] = [];
-  searchValue = '';
 
-  private allStyles: Style[] = [];
-  private unsubscribe$ = new Subject<void>();
+  private readonly allStyles = toSignal(this.stylesFacade.jobStyles$);
+
+  readonly searchValue = signal('');
+  readonly filteredStyles = computed(() => {
+    return this.allStyles().filter((style) =>
+      this.searchValue() ? style.name.toLocaleLowerCase().indexOf(this.searchValue().toLocaleLowerCase()) > -1 : true
+    );
+  });
 
   @Input() selectedStyle: string;
-  @Input() dropdownPosition: string = 'auto';
+  @Input() dropdownPosition: DropdownPosition = 'auto';
 
   @Output() styleSelectionChanged = new EventEmitter<string>();
 
-  constructor(public stylesFacade: StylesFacade, private router: Router) {}
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
-  /**
-   * see: https://levelup.gitconnected.com/why-angular-input-setter-is-only-being-fired-once-53f1a66b1716
-   */
-  ngOnChanges(changes: SimpleChanges) {
-    for (const propName in changes) {
-      if (changes.hasOwnProperty(propName)) {
-        if (propName === 'selectedStyle') {
-          const changedProp = changes[propName];
-          this.selectedStyleId = changedProp.currentValue || 'default';
-        }
-      }
-    }
-  }
-
-  ngOnInit(): void {
-    this.setupStyles();
-  }
-
-  onStyleSelectionChanged(style: Style) {
-    if (!style?.id) {
-      return;
-    }
-
-    this.styleSelectionChanged.emit(style.id);
-
-    // In order to trigger the change event and call "changeFilter" function it is needed to lose focus from the
-    // input search.
-    // https://ultimatecourses.com/blog/difference-change-ngmodelchange-angular#:~:text=the%20user%20has-,blurred,
-    // -the%20input
-    this.searchField?.nativeElement.blur();
-  }
-
-  filterStyles(searchValue: string) {
-    this.searchValue = searchValue;
-    this.filteredStyles = this.allStyles.filter((style) =>
-      searchValue ? style.name.toLocaleLowerCase().indexOf(searchValue.toLocaleLowerCase()) > -1 : true
-    );
-  }
-
-  changeFilter($event) {
-    // this is needed because ngModel is bound in both ng-select and the child input so it emits twice
-    $event.stopPropagation();
-  }
-
-  setupStyles() {
-    this.stylesFacade.jobStyles$.pipe(takeUntil(this.unsubscribe$)).subscribe((styles) => {
-      this.allStyles = this.filteredStyles = styles;
-    });
-  }
+  constructor(
+    private stylesFacade: StylesFacade,
+    private router: Router
+  ) {}
 
   clearStyleSearch() {
-    this.searchValue = '';
-    this.filterStyles(this.searchValue);
+    this.searchValue.set('');
   }
 
   onManageStyleClicked() {
@@ -109,7 +69,7 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
     this.styleComponent.blur();
   }
 
-  public openStyleSelector() {
+  openStyleSelector() {
     this.styleComponent.open();
   }
 }

@@ -199,6 +199,89 @@ describe('FlexGridUpdatableWrapper', () => {
         expect(flexGridUpdatableWrapper.getSelectedColumnIndexes()).toEqual([]);
     });
 
+    describe('setSelectionToRowsByIndexes', () => {
+        let viewState: ViewState;
+        let flexGridMock: FlexGridMock;
+        let flexGridUpdatableWrapper: FlexGridUpdatableWrapper;
+        let scrollIntoViewSpy: jest.SpyInstance;
+        let viewStateGridSelectionChangedHandlerSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+            viewState = new ViewState();
+            flexGridMock = new FlexGridMock();
+            flexGridMock.columns.length = 3;
+            flexGridMock.rows.length = 10;
+            
+            viewStateGridSelectionChangedHandlerSpy = jest.spyOn(viewState, 'gridSelectionChangedHandler');
+            
+            flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+            
+            scrollIntoViewSpy = jest.spyOn(flexGridMock, 'scrollIntoView');
+        });
+
+        it('should select multiple non-consecutive rows by indexes', () => {
+            const rowIndexes = [1, 3, 5, 6, 7];
+            flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
+            
+            // Should create 3 ranges: [1,1], [3,3], [5,7]
+            
+            // Should scroll to the first row of the first range
+            expect(scrollIntoViewSpy).toHaveBeenCalledWith(rowIndexes[0], 0);
+            expect(scrollIntoViewSpy).toHaveBeenCalledWith(-1, 0);
+        });
+
+        it('should select a single row', () => {
+            const rowIndexes = [5];
+            flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
+            
+            expect(flexGridMock.selectedRanges.length).toBe(1);
+            expect(flexGridMock.selectedRanges[0].row).toBe(5);
+            expect(flexGridMock.selectedRanges[0].row2).toBe(5);
+        });
+
+        it('should handle consecutive row indexes as a single range', () => {
+            const rowIndexes = [2, 3, 4, 5];
+            flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
+            
+            expect(flexGridMock.selectedRanges.length).toBe(1);
+            expect(flexGridMock.selectedRanges[0].row).toBe(2);
+            expect(flexGridMock.selectedRanges[0].row2).toBe(5);
+
+            expect(flexGridUpdatableWrapper.currentSelection).not.toBeNull();
+            expect(viewStateGridSelectionChangedHandlerSpy).toHaveBeenCalledWith(flexGridUpdatableWrapper.currentSelection);
+        });
+
+        it('should handle duplicate row indexes', () => {
+            const rowIndexes = [1, 2, 3, 5];
+            flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
+            
+            // Should create 2 ranges: [1,2,3], [5]
+            expect(flexGridMock.selectedRanges.length).toBe(2);
+            
+            expect(flexGridMock.selectedRanges[0].row).toBe(1);
+            expect(flexGridMock.selectedRanges[0].row2).toBe(3);
+            
+            expect(flexGridMock.selectedRanges[1].row).toBe(5);
+            expect(flexGridMock.selectedRanges[1].row2).toBe(5);
+        });
+
+        it('should handle empty array input', () => {
+            flexGridUpdatableWrapper.setSelectionToRowsByIndexes([]);
+            
+            expect(flexGridMock.selectedRanges.length).toBe(0);
+        });
+
+        it('should handle null or undefined input', () => {
+            flexGridUpdatableWrapper.setSelectionToRowsByIndexes(null);
+            
+            expect(flexGridMock.selectedRanges.length).toBe(0);
+            
+            flexGridUpdatableWrapper.setSelectionToRowsByIndexes(undefined);
+            
+            expect(flexGridMock.selectedRanges.length).toBe(0);
+        });
+    });
+
     describe('contextMenuHitTest',()=> {
         const viewState = new ViewState();
         const flexGridMock = new FlexGridMock();

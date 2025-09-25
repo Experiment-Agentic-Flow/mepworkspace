@@ -120,14 +120,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsAfterEditingAssemblyAfterTakeoff();
     }
 
-    [Given(@"the estimator edits the assembly in the edit takeoff assembly slider")]
-    public void GivenTheEstimatorEditsTheAssemblyInTheEditTakeoffAssemblySlider()
-    {
-      _assembliesHelper.OpenAssemblyInSlider(0);
-      _assembliesHelper.EditAssemblyHowMany(contentData[38].HowMany);
-      _commonHelper.CommonStepsAfterEditingAssemblyAfterTakeoff();
-    }
-
     [When(@"the estimator edits the length and count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheLengthAndCountInTheEditTakeoffAssemblySlider()
     {
@@ -143,7 +135,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator opens the edit takeoff assembly slider")]
     public void WhenTheEstimatorOpensTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.OpenAssemblyInSlider(0);
+      _assembliesHelper.OpenAssemblyInSlider(0, true);
     }
   }
 }

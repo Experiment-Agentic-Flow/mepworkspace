@@ -43,6 +43,13 @@
     }
   }
 
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
   .manufacturers {
     font-size: $font-size-12;
     font-weight: $font-weight-bold;
@@ -57,6 +64,7 @@
     font-weight: $font-weight-bold;
     letter-spacing: 0.15px;
     color: $col_neutral_gray_10;
+    overflow: hidden;
   }
 
   .product-line {
@@ -70,7 +78,7 @@
   .product-main-info-container {
     display: flex;
     align-items: center;
-    width: 40%;
+    width: 42%;
   }
 
   .product-line-info-container {
@@ -85,8 +93,8 @@
     display: -webkit-box;
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
-    overflow: hidden;
     line-height: 1.7;
+    text-overflow: ellipsis;
   }
 
   .review {

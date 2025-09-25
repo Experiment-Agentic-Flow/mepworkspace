@@ -4,13 +4,11 @@ import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
-  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -28,7 +26,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, tap } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
@@ -45,7 +43,6 @@ export class TakeoffOrchestratorEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private takeoffOrchestratorService: TakeoffOrchestratorService,
-    private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private authenticateApi: AuthenticateApi,
@@ -101,7 +98,7 @@ export class TakeoffOrchestratorEffects {
           .on<{
             success: boolean;
             estimateLineItemId: string;
-            annotationGroupId: string;
+            measurementId: string;
             itemDescription: string;
           }>('LinkLineItemAnnotationCompleted')
           .pipe(
@@ -481,26 +478,32 @@ export class TakeoffOrchestratorEffects {
       map((action) => {
         switch (action.actionType) {
           case ActionType.addToRun:
-          case ActionType.addPoint:
             return TakeoffOrchestratorActions.addToRun({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
+          case ActionType.addPoint:
+            return TakeoffOrchestratorActions.addPoint({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
           case ActionType.modifyAnnotations:
+          case ActionType.commitPendingAnnotations:
             return TakeoffOrchestratorActions.modifyAnnotations({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.includeCount:
-          case ActionType.includeLength:
             return TakeoffOrchestratorActions.includeAnnotation({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.excludeCount:
-          case ActionType.excludeLength:
             return TakeoffOrchestratorActions.excludeAnnotation({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.deleteAnnotations:
             return TakeoffOrchestratorActions.deleteAnnotations({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.updateWorkspaceScale:
+            return TakeoffOrchestratorActions.updateWorkspaceScale({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
         }
@@ -529,6 +532,33 @@ export class TakeoffOrchestratorEffects {
   addToRunFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  addPoint$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addPoint),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .addPoint(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.addPointFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  addPointFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addPointFailed),
       switchMap((action) => {
         return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })
@@ -616,6 +646,33 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
+  updateWorkspaceScale$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateWorkspaceScale),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .updateWorkspaceScale(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.updateWorkspaceScaleFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  updateWorkspaceScaleFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateWorkspaceScaleFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
   updateTakeoffByScaleChange$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChange),
@@ -654,6 +711,18 @@ export class TakeoffOrchestratorEffects {
             })
           )
       )
+    )
+  );
+
+  editTypicalFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.editTypicalFailed),
+      switchMap((action) => {
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoffFeature.editTypical.failedEditTypical')
+        );
+        return of(TakeoffOrchestratorEvents.editTypicalFailed({ errorMessage: action.errorMessage }));
+      })
     )
   );
 

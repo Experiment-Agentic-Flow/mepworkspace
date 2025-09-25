@@ -19,7 +19,6 @@
     "deleteAnnotation": "Supprimer",
     "copy": "Copier",
     "paste": "Coller",
-    "linkToEstimating": "[Link to Estimating]",
     "multiPageRun": "Multipage exécution",
     "adder": {
       "enable": "Activer les additionneurs",
@@ -123,7 +122,7 @@
     "setActiveLayer": "Définir le calque actif"
   },
   "aiSchedules": {
-    "previewPanelTooltip": "Aperçu des résultats"
+    "previewPanelTooltip": "Aperçu"
   },
   "canvas": {
     "endRun": "Moyen détourné",
@@ -138,7 +137,7 @@
     "measurementSummary": "Aperçu des mesures",
     "addImage": "Ajouter une image",
     "downloadActiveDrawing": "Télécharger le dessin actif",
-    "lassoNotInUseToolTip": "Activer le mode lasso pour sélectionner une table de planification",
+    "lassoNotInUseToolTip": "Activer la sélection rectangulaire pour sélectionner une table de planification",
     "lassoActiveToolTip": "Un seul horaire peut être sélectionné à la fois",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
@@ -179,5 +178,8 @@
         "splitSelectADifferentPoint": "Pour terminer l'opération de division, veuillez sélectionner un autre point que celui utilisé pour initier l'opération de division"
       }
     }
+  },
+   "selectionRectangleButtons": {
+    "removeSelectionTootlip": "Supprimer la zone de sélection et effacer les résultats associés"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "split": {
+    "success": "Annotatie is met succes gesplitst",
+    "failure": "Annotatie is niet met succes gesplitst"
+  },
+  "merge": {
+    "success": "Annotaties zijn succesvol samengevoegd",
+    "failure": "Annotaties zijn niet succesvol samengevoegd"
+  },
+  "failedSoftDeleteAnnotations": "Kan de annotatie(s) niet verwijderen",
+  "failedToSaveAnnotations": "Kan de annotaties niet opslaan",
+  "drawingCompare": {
+    "drawingCompareFailed": "Het vergelijkingsproces was niet succesvol. Probeer het opnieuw."
+  },
+  "linkItemToAnnotation": {
+    "successLink": "[Successfully linked item to annotation]"
+  },
+  "unlinkItemFromAnnotation": {
+    "successUnlink": "[Successfully unlinked item from annotation]"
+  },
+  "successfullyLinkedAnnotation": "Annotatie is succesvol gekoppeld.",
+  "failedToLinkAnnotation": "Het koppelen van de annotatie is mislukt."
+}

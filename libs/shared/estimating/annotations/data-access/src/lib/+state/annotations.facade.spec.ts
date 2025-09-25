@@ -12,9 +12,14 @@ import {
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationUpdateHelper,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -28,8 +33,9 @@ import { AnnotationsSelectors } from './annotations.selectors';
 describe('AnnotationsFacade', () => {
   let actions$: Observable<any>;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationsSelectors: AnnotationsSelectors;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsSelectors: AnnotationsSelectors;
+  let annotationUpdateHelper: AnnotationUpdateHelper;
   let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
@@ -47,6 +53,9 @@ describe('AnnotationsFacade', () => {
       totalCount: 4,
     });
 
+    annotationUpdateHelper = MockService(AnnotationUpdateHelper);
+    spyOnAllFunctions(annotationUpdateHelper);
+
     estimatesApi = MockService(EstimatesApi, {
       selectedSubJob$: EMPTY,
     });
@@ -55,6 +64,7 @@ describe('AnnotationsFacade', () => {
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationUpdateHelper, useValue: annotationUpdateHelper },
         { provide: EstimatesApi, useValue: estimatesApi },
         AnnotationsFacade,
         provideMockStore(),
@@ -235,6 +245,23 @@ describe('AnnotationsFacade', () => {
         annotationsActions.commitPendingAnnotationGroupById('group-id', patchFn)
       );
     });
+
+    it('should be callable without a patch function', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.commitPendingAnnotationGroupById('group-id');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.commitPendingAnnotationGroupById('group-id', expect.any(Function))
+      );
+      const patchFn = (dispatchSpy.mock.lastCall[0] as any).patch;
+      expect(typeof patchFn).toBe('function');
+      expect(() => {
+        patchFn({ id: 'test-group-id' } as AnnotationGroup);
+      }).not.toThrow();
+    });
   });
 
   describe('discardPendingAnnotationGroup', () => {
@@ -326,7 +353,7 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedViewAnnotations(annotationGroups));
     });
 
-    [{ actionType: ActionType.addPoint }, { actionType: ActionType.updateLinkedView }].forEach((testCase) => {
+    [{ actionType: ActionType.addPoint }].forEach((testCase) => {
       it(`should dispatch an action to save annotation group if action type is ${testCase.actionType}`, () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
@@ -657,8 +684,8 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('annotationCount$', () => {
-    it('if selected group is countable, should return its counted count and total count', async () => {
+  describe('annotationCount', () => {
+    it('if selected group is countable, should return its counted count and total count', () => {
       (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(true);
       const group = {
         annotations: [],
@@ -667,12 +694,12 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const result = await firstValueFrom(subject.annotationCount$);
+      const result = subject.annotationCount();
 
       expect(result).toEqual({ counted: 3, totalCount: 4 });
     });
 
-    it('if selected group is NOT countable, should return undefined', async () => {
+    it('if selected group is NOT countable, should return undefined', () => {
       (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(false);
       const group = {
         annotations: [],
@@ -681,18 +708,18 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const result = await firstValueFrom(subject.annotationCount$);
+      const result = subject.annotationCount();
 
       expect(result).toBeUndefined();
     });
 
-    it('if selected group is null, should return undefined', async () => {
+    it('if selected group is null, should return undefined', () => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const result = await firstValueFrom(subject.annotationCount$);
+      const result = subject.annotationCount();
 
       expect(result).toEqual(undefined);
     });
@@ -736,8 +763,8 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('selectedAnnotationSegmentsCount$', () => {
-    it('should return segments of a selected connected line', async () => {
+  describe('selectedAnnotationSegmentsCount', () => {
+    it('should return segments of a selected connected line', () => {
       const group = {
         annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
@@ -745,23 +772,23 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const result = await firstValueFrom(subject.selectedAnnotationSegmentsCount$);
+      const result = subject.selectedAnnotationSegmentsCount();
 
       expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
     });
 
-    it(`if selected group is null or groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, async () => {
+    it(`if selected group is null or groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, () => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const result = await firstValueFrom(subject.selectedAnnotationSegmentsCount$);
+      const result = subject.selectedAnnotationSegmentsCount();
 
       expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
     });
 
-    it(`if groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, async () => {
+    it(`if groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, () => {
       const group = {
         annotations: [{ groupType: 'not_' + AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
@@ -769,7 +796,7 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const result = await firstValueFrom(subject.selectedAnnotationSegmentsCount$);
+      const result = subject.selectedAnnotationSegmentsCount();
 
       expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
     });
@@ -828,49 +855,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('selectedAnnotationStyleChanged', () => {
-    it('should dispatch a annotationJobStyleChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.selectedAnnotationJobStyleChanged('id-1');
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationJobStyleChanged('id-1'));
-    });
-  });
-
-  describe('includeInCount', () => {
-    it('includeInCount should dispatch a includeInCount action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-      facade.includeInCount(true);
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.includeInCount(true));
-    });
-  });
-
-  describe('includeInLength', () => {
-    it('includeInLength should dispatch a includeInLength action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-      facade.includeInLength(true);
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.includeInLength(true));
-    });
-  });
-
-  describe('selectedAnnotationWorkspaceLabelChanged', () => {
-    it('should dispatch a annotationWorkspaceLabelChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-      const label = 'workspace test';
-
-      facade.selectedAnnotationWorkspaceLabelChanged(label);
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationWorkspaceLabelChanged(label));
-    });
-  });
-
   describe('selectedAnnotationWorkspaceDetailScaleChanged', () => {
     it('should dispatch a annotationWorkspaceDetailScaleChanged action', () => {
       const storeStub = TestBed.inject(Store);
@@ -885,15 +869,143 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('selectedAnnotationNoteTextChanged', () => {
-    it('should dispatch a annotationNoteTextChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
+  describe('scheduleAnnotationGroupUpdate', () => {
+    beforeAll(() => {
+      jest.useFakeTimers();
+    });
+    afterAll(() => {
+      jest.useRealTimers();
+    });
 
-      facade.selectedAnnotationNoteTextChanged(text);
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
+    it('happy', () => {
+      const group1 = { id: 'test-group-id1' } as AnnotationGroup;
+      const group2 = { id: 'test-group-id2' } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getAnnotationGroups, of([group1, group2]));
+
+      const facade = TestBed.inject(AnnotationsFacade);
+      jest.spyOn(facade, 'setPendingAnnotationGroup');
+      jest.spyOn(facade, 'commitPendingAnnotationGroupById');
+
+      // @0
+      // update 1 (expect commit @1000)
+      // => nothing committed yet
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+        group.description = 'update1for1';
+      });
+      expect(group1).toEqual({ id: 'test-group-id1' }); // it should not update reference to state
+      expect(group2).toEqual({ id: 'test-group-id2' });
+      expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
+        id: 'test-group-id1',
+        description: 'update1for1',
+      });
+      expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
+
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
+      jest.advanceTimersByTime(500);
+      // @500
+      // update 2 (expect commit @1500)
+      // => nothing committed yet
+      facade.scheduleAnnotationGroupUpdate('test-group-id2', (group) => {
+        group.description = 'update1for2';
+      });
+      expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
+        id: 'test-group-id2',
+        description: 'update1for2',
+      });
+      expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
+
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
+      jest.advanceTimersByTime(250);
+      // @750
+      // update 1 again (delay commit by another 1000, expected @1750)
+      // => nothing committed yet
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+        group.description = 'update2for1';
+      });
+      expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
+        id: 'test-group-id1',
+        description: 'update2for1',
+      });
+      expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
+
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
+      jest.advanceTimersByTime(750);
+      // @1500
+      // => expect update 2 to be committed
+      expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id2');
+      expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalledWith('test-group-id1');
+
+      (facade.setPendingAnnotationGroup as jest.Mock).mockReset();
+      (facade.commitPendingAnnotationGroupById as jest.Mock).mockReset();
+      jest.advanceTimersByTime(250);
+      // @1750
+      // => expect update 1 to be committed
+      expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id1');
+    });
+
+    it('should update multiDrawingLink after given update', () => {
+      const group1 = { id: 'test-group-id1' } as AnnotationGroup;
+      const group2 = { id: 'test-group-id2' } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getAnnotationGroups, of([group1, group2]));
+
+      const facade = TestBed.inject(AnnotationsFacade);
+      jest.spyOn(facade, 'setPendingAnnotationGroup');
+      jest.spyOn(facade, 'commitPendingAnnotationGroupById');
+
+      jest.spyOn(annotationUpdateHelper, 'afterUpdateGroup_updateMultiDrawingLink').mockImplementation((group) => {
+        expect(group.id).toBe('test-group-id1');
+        expect(group.description).toBe('updated'); // it's important that multi drawing link update runs after
+        group.customDescription = 'multi drawing link updated';
+      });
+
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+        group.description = 'updated';
+      });
+
+      expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
+        id: 'test-group-id1',
+        description: 'updated',
+        customDescription: 'multi drawing link updated',
+      });
+
+      jest.advanceTimersByTime(1000);
+
+      expect(facade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('test-group-id1');
+    });
+
+    it('should log error if group does not exist', () => {
+      const group1 = { id: 'test-group-id1' } as AnnotationGroup;
+      const group2 = { id: 'test-group-id2' } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getAnnotationGroups, of([group1, group2]));
+
+      const facade = TestBed.inject(AnnotationsFacade);
+      jest.spyOn(facade, 'setPendingAnnotationGroup');
+      jest.spyOn(facade, 'commitPendingAnnotationGroupById');
+
+      facade.scheduleAnnotationGroupUpdate('test-group-id3', (group) => {
+        group.description = 'update';
+      });
+
+      expect(TestBed.inject(Logger).error).toHaveBeenCalled();
+      expect(facade.setPendingAnnotationGroup).not.toHaveBeenCalled();
+      expect(facade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('scheduleAnnotationGroupsUpdate', () => {
+    it('happy', () => {
+      const facade = TestBed.inject(AnnotationsFacade);
+      jest.spyOn(facade, 'scheduleAnnotationGroupUpdate').mockImplementation();
+
+      const update = () => {};
+      facade.scheduleAnnotationGroupsUpdate([{ id: 'group-id-1' }, { id: 'group-id-2' }] as AnnotationGroup[], update);
+
+      expect(facade.scheduleAnnotationGroupUpdate).toHaveBeenCalledTimes(2);
+      expect(facade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('group-id-1', update);
+      expect(facade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('group-id-2', update);
     });
   });
 
@@ -907,41 +1019,15 @@ describe('AnnotationsFacade', () => {
     expect(emits[0]).toEqual(expectedLayerId);
   });
 
-  describe('selectedAnnotationLayerChanged', () => {
-    it('should dispatch a annotationLayerChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.selectedAnnotationLayerChanged('id-1');
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
-    });
-  });
-
-  describe('selectedAnnotationAdderElevationChanged', () => {
-    it('should dispatch a annotationAdderElevationValueChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const facade = TestBed.inject(AnnotationsFacade);
-      const value = 12;
-
-      facade.selectedAnnotationAdderElevationChanged(value, 'adder');
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(
-        annotationsActions.annotationAdderElevationValueChanged(value, 'adder')
-      );
-    });
-  });
-
-  describe('selectedAnnotationAdderElevationValue$', () => {
+  describe('selectedAnnotationAdderElevationValue', () => {
     it('should return selected annotations adder or elevation value', () => {
       const adderElevation = [12, 11];
       fakeSelector(annotationsSelectors.getSelectedAnnotationsAdderElevation, of(adderElevation));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const emits = [];
-      subject.selectedAnnotationsAdderElevation$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(adderElevation);
+      const result = subject.selectedAnnotationsAdderElevation();
+      expect(result).toEqual(adderElevation);
     });
   });
 
@@ -1223,20 +1309,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('updateAnnotationProperties', () => {
-    it('should dispatch updateAnnotationProperties', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' });
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' })
-      );
-    });
-  });
-
   describe('toggleAnnotationDetailsPanel', () => {
     it('should dispatch action to toggle annotation details panel', () => {
       const storeStub = TestBed.inject(Store);
@@ -1369,8 +1441,7 @@ describe('AnnotationsFacade', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
       } as AnnotationGroupPersistenceData;
 
       subject.handleGroupPersistence(annotationGroupPersistenceData);
@@ -1390,8 +1461,7 @@ describe('AnnotationsFacade', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [],
-        groupsToUpdate: [annotationGroup],
+        groupsToSave: [annotationGroup],
       } as AnnotationGroupPersistenceData;
 
       subject.handleGroupPersistence(annotationGroupPersistenceData);
@@ -1410,8 +1480,7 @@ describe('AnnotationsFacade', () => {
         estimateId: 'estimateId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
       } as AnnotationGroupPersistenceData;
 
       jest.spyOn(subject, 'persistGroups').mockImplementation();
@@ -1424,7 +1493,7 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('persistGroups', () => {
-    it('should call saveAnnotationGroupsByAction for groups to create', () => {
+    it('should call saveAnnotationGroupsByAction for groups to save', () => {
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -1432,35 +1501,7 @@ describe('AnnotationsFacade', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
-        groupIdsToDelete: [],
-        actionType: ActionType.split,
-      } as AnnotationGroupPersistenceData;
-
-      jest.spyOn(subject, 'saveAnnotationGroupsByAction').mockImplementation();
-
-      subject.persistGroups(annotationGroupPersistenceData);
-
-      expect(subject.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
-        {
-          annotationGroup: annotationGroup,
-          actionType: annotationGroupPersistenceData.actionType,
-          crudOperation: CrudOperation.save,
-        },
-      ] as AnnotationGroupSaveObject[]);
-    });
-
-    it('should call saveAnnotationGroupsByAction for groups to update', () => {
-      const subject = TestBed.inject(AnnotationsFacade);
-      const annotationGroup = {
-        id: 'annotationGroupId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [],
-        groupsToUpdate: [annotationGroup],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
         actionType: ActionType.split,
       } as AnnotationGroupPersistenceData;
@@ -1483,8 +1524,7 @@ describe('AnnotationsFacade', () => {
       const idsToDelete = ['id'];
       const groupsToDelete = { id: idsToDelete[0], annotations: [] } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [],
-        groupsToUpdate: [],
+        groupsToSave: [],
         groupIdsToDelete: idsToDelete,
         actionType: ActionType.split,
       } as AnnotationGroupPersistenceData;

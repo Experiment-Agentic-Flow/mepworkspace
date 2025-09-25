@@ -15,8 +15,10 @@ namespace liveCount_e2e.Helper
     private ActionsHelper _actionsHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private DebugToolsSidePanelPage _debugToolsSidePanelPage;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
@@ -25,10 +27,12 @@ namespace liveCount_e2e.Helper
     {
       _actionsHelper = new ActionsHelper(webDriverManager);
       _canvasAnnotationHelper = new CanvasAnnotationHelper(webDriverManager);
+      _canvasContextMenuPage = new CanvasContextMenuPage(webDriverManager);
       _canvasContextMenuHelper = new CanvasContextMenuHelper(webDriverManager);
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(webDriverManager);
       _debugToolsSidePanelPage = new DebugToolsSidePanelPage(webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
+      _graphicalTakeoffAnnotationDrawHelper = new GraphicalTakeoffAnnotationDrawHelper(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
     }
@@ -86,9 +90,11 @@ namespace liveCount_e2e.Helper
     public void LinkAnnotationToEstimating(string takeoffMode, PointCoords[] xyPointCoords)
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
-      _debugToolsSidePanelPage.ClickLinkExistingTakeoffAnnotationButton();
+      _debugToolsSidePanelPage.ClickSelectExistingButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _debugToolsSidePanelPage.ClickLinkExistingTakeoffAnnotationButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      SetDebugDrawStateToDefault();
     }
 
     public void UnlinkAnnotaton()
@@ -113,6 +119,13 @@ namespace liveCount_e2e.Helper
       _waitHelper.PowerNap("large");
       _debugToolsSidePanelPage.ClickDebugToolsButton();
       _waitHelper.PowerNap("large");
+    }
+
+    private void SetDebugDrawStateToDefault()
+    {
+      LaunchDebugToolsAndSetDrawMode("Length");
+      _debugToolsSidePanelPage.ClickDrawNewButton();
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
     }
   }
 }

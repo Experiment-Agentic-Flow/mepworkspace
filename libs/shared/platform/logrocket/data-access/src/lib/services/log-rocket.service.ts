@@ -54,4 +54,8 @@ export class LogRocketService {
     // otherwise log the request normally
     return request;
   }
+
+  track(eventName: string, properties?: Record<string, any>) {
+    LogRocket.track(eventName, properties);
+  }
 }

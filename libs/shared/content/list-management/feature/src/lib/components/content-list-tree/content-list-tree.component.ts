@@ -19,8 +19,13 @@ import {
   ContentListFacade,
   ContentListItemFacade,
   ContextFacade,
+  ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ContentList,
+  listAddedEvent,
+  listEditedEvent,
+} from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -51,6 +56,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
   @Input() customAddActions: DropDownButtonItem[] = [];
+  @Input() scope: string;
 
   // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
@@ -88,7 +94,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private translocoService: TranslocoService,
     private contentListFacade: ContentListFacade,
     private contentListItemFacade: ContentListItemFacade,
-    private contextFacade: ContextFacade
+    private contextFacade: ContextFacade,
+    private scopeService: ScopeService
   ) {
     this.onAdd = this.onAdd.bind(this);
 
@@ -157,6 +164,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.scopeService.setScope(this.scope);
     this.setupToolbarItems();
   }
 
@@ -270,7 +278,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     lowerBoundList: DxTreeListTypes.Node,
     upperBoundList: DxTreeListTypes.Node
   ) {
-    if (lowerBoundList?.data.isSeeded){
+    if (lowerBoundList?.data.isSeeded) {
       this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, upperBoundList?.data.parentId);
       return;
     }
@@ -290,19 +298,19 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   private showErrorToast(movedSeededList: boolean, movedIntoSeededList: boolean, movedAboveSeededList: boolean) {
-    if(movedSeededList){
+    if (movedSeededList) {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.seededListMoveError`)
       );
       return;
     }
-    if(movedIntoSeededList) {
+    if (movedIntoSeededList) {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listToSeededListMoveError`)
       );
       return;
     }
-    if(movedAboveSeededList) {
+    if (movedAboveSeededList) {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listAboveSeededListMoveError`)
       );
@@ -400,7 +408,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
           this.isEditModeEnabled = true;
           this.isManageListPopUpVisible = true;
         },
-      }),     
+      }),
     ] as MEPToolbarItem[];
 
     if (this.customAddActions?.length > 0) {
@@ -408,35 +416,38 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         ...defaultAddDropDownButtonItem,
         id: 'addListDropDownButton',
         items: [
-        {
-          id: 'addList',
-          text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.createList`),
-          itemClicked: (action) => {
+          {
+            id: 'addList',
+            text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.createList`),
+            itemClicked: (action) => {
               this.isEditModeEnabled = false;
               this.isManageListPopUpVisible = true;
               this.customAddActionClicked.emit(action);
             },
-        },
-        ...this.customAddActions.map((item) => ({
-          ...item,
-          itemClicked: (action) => {
-            this.customAddActionClicked.emit(action);
-          }
-        }))
-      ]});   
+          },
+          ...this.customAddActions.map((item) => ({
+            ...item,
+            itemClicked: (action) => {
+              this.customAddActionClicked.emit(action);
+            },
+          })),
+        ],
+      });
     } else {
       this.toolbarItems.push(
         getAddToolbarItem({
           id: 'addListButton',
           text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
           isDisabled: computed(() => this.isListReadOnly() || this.isListManagementDisabledSignal()),
-          tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
+          tooltip: signal(
+            this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)
+          ),
           itemClicked: (action: MEPToolbarItem) => {
             this.isEditModeEnabled = false;
             this.isManageListPopUpVisible = true;
           },
-        }),
-      )
+        })
+      );
     }
   }
 

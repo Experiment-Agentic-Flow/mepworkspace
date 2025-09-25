@@ -45,7 +45,7 @@ namespace hcui_e2e.Steps.WBSSteps
     [Given(@"the estimator choose to create a Custom Item")]
     public void GivenTheEstimatorNavigatesToCustomItemsAndOpensCreateItemSlider()
     {
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _customItemPage.ClickCreateButton();
     }
 

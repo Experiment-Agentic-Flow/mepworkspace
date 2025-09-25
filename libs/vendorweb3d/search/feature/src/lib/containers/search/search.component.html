@@ -113,7 +113,13 @@
 
       <ng-container *ngIf="items.length">
         <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
-          <div class="search-results-wrapper" #productContainer>
+          <div
+            class="search-results-wrapper"
+            [ngClass]="{
+              'popup-visible': isPopupVisible() | async,
+            }"
+            #productContainer
+          >
             <div
               *ngIf="!areProductsLoading"
               class="search-results-grid"
@@ -137,7 +143,13 @@
         </ng-container>
 
         <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
-          <div class="search-results-wrapper" #productContainer>
+          <div
+            class="search-results-wrapper"
+            [ngClass]="{
+              'popup-visible': isPopupVisible() | async,
+            }"
+            #productContainer
+          >
             <div *ngIf="!areProductsLoading" class="search-results-list">
               <div
                 *ngFor="let item of items; let last = last; trackBy: trackProducts; let i = index"
@@ -149,6 +161,7 @@
                   [hasExtendedAccess]="hasExtendedAccess"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                   [isMaxSelectionReached]="isMaxSelectionReached"
+                  [toggleTreeView]="toggleTreeView"
                   (productClicked)="fetchAndShowProductDetails($event)"
                   (selectProducts)="productSelected($event, i)"
                   (removeSelectedProduct)="productSelectRemoved($event, i)"
