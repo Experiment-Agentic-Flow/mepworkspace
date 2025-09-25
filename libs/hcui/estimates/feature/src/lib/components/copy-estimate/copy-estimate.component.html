@@ -1,6 +1,6 @@
 <div *transloco="let t">
   <dx-popup
-    [width]="415"
+    [width]="300"
     [height]="'auto'"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
@@ -13,7 +13,7 @@
     (onShowing)="onShowing()"
     (onShown)="onShown()"
     (onContentReady)="onContentReady($event)"
-    [wrapperAttr]="{ class: 'estimate-hidden-overflow' }"
+    [wrapperAttr]="{ class: 'duplicate-estimate-popup' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">

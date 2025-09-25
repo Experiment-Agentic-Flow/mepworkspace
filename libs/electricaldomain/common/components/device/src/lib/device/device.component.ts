@@ -149,7 +149,7 @@ export class DeviceComponent implements OnInit {
 
   showMsgWhenCheckHidden(): boolean {
     if (!this.shouldShowSpinner()) {
-      return this.showSwitch && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
+      return !this.showSwitch && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
     }
     return false;
   }

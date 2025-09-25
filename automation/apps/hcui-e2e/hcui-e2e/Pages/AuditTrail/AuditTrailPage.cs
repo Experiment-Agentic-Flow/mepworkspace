@@ -81,7 +81,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void ClickAuditTrailLink() => ActionsHelper.Click(_byAuditTrailLink);
 
-    public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
+    public void ClickEstimateItemsLink() => ActionsHelper.Click(_byCustomItemLink);
 
     public void ClickDuplicateButton() => ActionsHelper.Click(_byDuplicateButton);
 

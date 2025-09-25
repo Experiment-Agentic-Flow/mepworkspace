@@ -1083,11 +1083,66 @@ describe('CategoryScopeFacade', () => {
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
-      const updateDestPropertySpy = jest.spyOn(electricalServiceState, 'updateDestProperty');
-
+    
       facade.updateManageDestStateFittingListPropertyForCopiedItem(state, item);
 
       expect(destState.fittingList[0].isCopyState).toBe(false);
+  });
+
+    it('should update the fitting list for copy state when selectedSystem do not match', () => {
+      const state: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [fittingList],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCopyState: true,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
+      };
+      const item: Item = { id: '1' } as Item;
+      fittingList.id = '1';
+      const destState: SysqueElectricalState = {
+        selectedSystem: 'system2',
+        fittingList: [fittingList],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
+      };
+
+      jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
+    
+      facade.updateManageDestStateFittingListPropertyForCopiedItem(state, item);
+
+      expect(destState.fittingList[0].isCopyState).toBe(true);
   });
 
   it('should update the fitting list when selectedSystem matches', () => {
