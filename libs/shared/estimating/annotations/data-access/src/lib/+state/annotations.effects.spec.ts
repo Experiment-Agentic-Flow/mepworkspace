@@ -192,39 +192,6 @@ describe('AnnotationsEffects', () => {
     });
   });
 
-  describe('deleteAnnotationGroupByEstimateLineItemId$', () => {
-    it('should call deleteAnnotationGroupByEstimateLineItemId and dispatch deleteAnnotationGroupByEstimateLineItemIdSuccess() action when service result is valid', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId'));
-
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId')
-        .mockReturnValue(of(true));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$);
-      expect(result.type).toEqual(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess.type);
-      expect((result as any).payload).toEqual('lineItemId');
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call deleteAnnotationGroupByEstimateLineItemId$ method and dispatch loadDrawingAnnotationsError when the service errors', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId'));
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId')
-        .mockReturnValue(throwError(() => 'Delete annotations error'));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$);
-      expect(result.type).toEqual(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError.type);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('deleteLinkedViewAnnotations$', () => {
     it('should call saveAnnotationGroups and dispatch deleteLinkedViewAnnotationsSuccess() action when service result is valid', async () => {
       const annotationGroupSaveObjects = [
