@@ -90,4 +90,8 @@ export class UploadsService {
   cancelResultUpload(resultUploadId: number): Observable<void> {
     return this.httpClient.post<void>(`${this.baseUri}/resultUploads/Cancel`, { resultUploadId });
   }
+
+  generateAnalyticsReport(resultUploadIds: string[]): Observable<{downloadUrl: string}> {
+    return this.httpClient.post<{downloadUrl: string}>(`${this.baseUri}/resultUploads/TrendReport`, { resultUploadIds });
+  }
 }
