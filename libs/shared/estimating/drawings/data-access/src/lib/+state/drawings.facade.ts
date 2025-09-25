@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -102,9 +102,12 @@ export class DrawingsFacade {
       )
     );
   }
-  private readonly runTitleBlockExtraction = this.featureFlagsApi.getFlagStatus(
-    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'
-  );
+  
+  private readonly runTitleBlockExtraction = computed(() => {
+    const extractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo');
+    const optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut');
+    return extractTitleBlock() && !optOutExtractTitleBlock();
+  });
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
