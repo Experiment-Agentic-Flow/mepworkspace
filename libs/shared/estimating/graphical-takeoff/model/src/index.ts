@@ -41,4 +41,5 @@ export * from './lib/multi-page-run-info';
 export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';
 export * from './lib/select-takeoffs-request';
+export * from './lib/annotation-delete-target.model';
 import './lib/fabric-objects/fabric-types';

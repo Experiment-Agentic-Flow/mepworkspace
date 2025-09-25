@@ -7,6 +7,7 @@ import {
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationDeleteTarget,
   FabricObject,
   FabricObjectWith,
   FabricPolygonCircle,
@@ -143,10 +144,10 @@ export class AnnotationDeleteProcessor {
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     let takeoffIdsToDelete = [];
-    let annotationIdentifierToDeleteList: { measurementId: string; annotationId: string }[] = [];
+    let annotationDeleteTargets: AnnotationDeleteTarget[] = [];
     objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
     objects.forEach((object) =>
-      annotationIdentifierToDeleteList.push({ measurementId: object.multiPageId ?? object.groupId, annotationId: object.id })
+      annotationDeleteTargets.push({ measurementId: object.multiPageId ?? object.groupId, annotationId: object.id })
     );
 
     if (updatedGroup.length > 0) {
@@ -157,7 +158,7 @@ export class AnnotationDeleteProcessor {
         context: null,
         recalcOrdinal: true,
         takeoffIdsToDelete,
-        annotationIdentifierToDeleteList: annotationIdentifierToDeleteList,
+        annotationDeleteTargets: annotationDeleteTargets,
         actionType: ActionType.deleteAnnotations,
       });
     } else {
