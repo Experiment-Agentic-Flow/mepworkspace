@@ -21,11 +21,12 @@ export class SelectionRectangleButtonsComponent {
   isLoading: boolean = false;
   isDesignationCreated: boolean = false;
 
- @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
- @Output() onCancel = new EventEmitter();
- @Input() drawingPngPath: string = "";
- @Input() getAiSchedulesSuccess: boolean = false;
- @Input() aiScheduleTitle: string = '';
+  @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
+  @Output() onCancel = new EventEmitter();
+  @Input() drawingPngPath: string = "";
+  @Input() getAiSchedulesSuccess: boolean = false;
+  @Input() noResultsFound: boolean = false;
+  @Input() aiScheduleTitle: string = '';
 
   constructor(
     private selectionRectangleService: SelectionRectangleService,
@@ -35,22 +36,26 @@ export class SelectionRectangleButtonsComponent {
         const selectionRectangle: SelectionRectangle = this.selectionRectangleService.selectionRectangle();
 
         if (!!selectionRectangle) {
-          this.showPanel(selectionRectangle);
+          this.showButtonPanel(selectionRectangle);
         }
         else {
-          this.hidePanel();
+          this.hideButtonPanel();
         }
       });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     // Stop the spinner once successful
-    if (changes['getAiSchedulesSuccess'] &&
-        changes['getAiSchedulesSuccess'].currentValue === true &&
-        this.isLoading) {
+    if (changes['getAiSchedulesSuccess'] && changes['getAiSchedulesSuccess'].currentValue === true && this.isLoading) {
       this.isLoading = false;
       this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
       this.isDesignationCreated = true;
+    }
+
+    if (changes['noResultsFound'] && changes['noResultsFound'].currentValue === true && this.isLoading) {
+      this.isLoading = false;
+      this.resetSelectionRectangleColor();
+      this.isLoading = false;
     }
   }
 
@@ -78,7 +83,7 @@ export class SelectionRectangleButtonsComponent {
     this.onCancel.emit();
   }
 
-  showPanel(selectionRectangle: SelectionRectangle): void {
+  showButtonPanel(selectionRectangle: SelectionRectangle): void {
     const relativeWidth = selectionRectangle.rectCoords.tr.x - selectionRectangle.rectCoords.tl.x;
     const halfWidth = relativeWidth / 2;
     let leftPosition: number;
@@ -96,7 +101,7 @@ export class SelectionRectangleButtonsComponent {
     this.displayButtonPanel = true;
   }
 
-  hidePanel(): void {
+  hideButtonPanel(): void {
     this.displayButtonPanel = false;
     this.isDesignationCreated = false;
   }
