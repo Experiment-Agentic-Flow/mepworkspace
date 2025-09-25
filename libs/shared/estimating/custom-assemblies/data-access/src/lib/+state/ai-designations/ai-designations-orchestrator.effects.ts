@@ -120,7 +120,7 @@ export class AiDesignationsOrchestratorEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onGetAiDesignationsSuccess$ = hub
           .on<{
-            schedules;
+            schedule;
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
@@ -128,20 +128,20 @@ export class AiDesignationsOrchestratorEffects {
                   this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
                 );
                 return AiDesignationsActions.getAiDesignationsReturned({
-                  aiSchedule: this.getSchedule(result.schedules)
+                  aiSchedule: this.getSchedule(result.schedule)
               })
           }));
         const onGetAiDesignationsNoDesignationsFound$ = hub
           .on<{
-            schedules;
-          }>('GetAIDesignationsNoDesignationsFound')
+            schedule;
+          }>('GetAIDesignationsNoResultsFound')
           .pipe(
               map((result) => {
                 this.toastService.error(
                   this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
                 );
-                return AiDesignationsActions.getAiDesignationsFailed({
-                  errorMessage: this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                return AiDesignationsActions.getAiDesignationsNoResultsFound({
+                  aiSchedule: result.schedule
               })
           }));
         return merge(
@@ -194,8 +194,7 @@ export class AiDesignationsOrchestratorEffects {
 
   //Temporary solution to show the key and description of the designations in the schedule
   //This will be removed when we implement they key and description columns in the UI
-  private getSchedule(schedules): AISchedule{
-    const schedule = schedules[0];
+  private getSchedule(schedule): AISchedule{   
     const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name ? schedule.name 

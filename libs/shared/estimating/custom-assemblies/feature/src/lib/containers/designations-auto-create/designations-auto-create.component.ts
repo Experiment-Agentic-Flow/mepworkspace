@@ -50,6 +50,7 @@ export class DesignationsAutoCreateComponent {
   aiScheduleTitle: string = '';
   createDesignationsButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
+  noResultsFound: boolean = false;
   scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
   createAiDesignationsInProgress: boolean = false;
@@ -79,7 +80,11 @@ export class DesignationsAutoCreateComponent {
           this.scheduleLoaded = true;
           this.aiScheduleTitle = this.currentSchedule.name;
           this.createDesignationsButtonDisabled = false;
-          this.getAiSchedulesSuccess = true;
+          if (schedule.designations && schedule.designations.length > 0) {
+            this.getAiSchedulesSuccess = true;
+          }else{
+            this.noResultsFound = true;
+          }
         }
       }
 
