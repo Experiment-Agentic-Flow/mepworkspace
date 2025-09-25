@@ -122,7 +122,7 @@
     "setActiveLayer": "Set Active Layer"
   },
   "aiSchedules": {
-    "previewPanelTooltip": "Preview Results"
+    "previewPanelTooltip": "Preview"
   },
   "canvas": {
     "endRun": "End Run",
@@ -137,7 +137,7 @@
     "measurementSummary": "Measurement Summary",
     "addImage": "Add Image",
     "downloadActiveDrawing": "Download Active Drawing",
-    "lassoNotInUseToolTip": "Enable lasso mode to select a schedule table",
+    "lassoNotInUseToolTip": "Enable rectangular selection to select a schedule table",
     "lassoActiveToolTip": "Only one schedule can be selected at a time",
     "selection": {
       "onlyPoints": "Only points can be selected",

@@ -35,6 +35,7 @@ export class AssemblyDetailsComponent implements OnInit {
   @Input() takeOffTypeValidationError: string;
   @Input() hasItems: boolean;
   @Input() assemblyCategory: string;
+  @Input() isDesignationInUse: boolean;
 
   @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent;
   assemblyDetailsForm: FormGroup;

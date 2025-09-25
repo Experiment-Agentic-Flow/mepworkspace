@@ -3,26 +3,18 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/cable/feature/src",
-  "prefix": "mep",
+  "prefix": "lib",
+  "tags": [],
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/electricaldomain/cable/feature/**/*.ts",
-          "libs/electricaldomain/cable/feature/**/*.html"
-        ]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-feature"],
       "options": {
-        "main": "libs/electricaldomain/cable/feature/src/test.ts",
-        "tsConfig": "libs/electricaldomain/cable/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/cable/feature/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-feature"]
+        "jestConfig": "libs/electricaldomain/cable/feature/jest.config.ts"
+      }
     }
-  },
-  "tags": ["scope:electricaldomain", "type:feature"]
+  }
 }

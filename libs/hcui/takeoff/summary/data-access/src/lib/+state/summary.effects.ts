@@ -7,9 +7,6 @@ import {
   SummaryNotificationLoaded,
   SummaryNotificationError,
   LoadSummaryNotification,
-  ApplyPricingUpdateforEstimateLineItems,
-  ApplyPricingUpdateforEstimateLineItemsSuccess,
-  ApplyPricingUpdateforEstimateLineItemsError,
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
@@ -48,35 +45,6 @@ export class SummaryEffects {
         },
         onError: (action: LoadSummaryNotification, error) => {
           return new SummaryNotificationError(error);
-        },
-      })
-    )
-  );
-
-  applyPricingUpdateforEstimateLineItems$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems),
-      fetch({
-        run: () => {
-          return combineLatest([
-            this.estimatesFacade.selectedEstimateId$,
-            this.summaryFacade.priceUpdateEstimateLineItems$,
-          ]).pipe(
-            take(1),
-            switchMap(([estimateId, updates]) => {
-              return this.lineItemSummaryService
-                .applyEstimateLineItemsForPriceUpdate(estimateId, updates)
-                .pipe(
-                  mergeMap(() => [
-                    new ApplyPricingUpdateforEstimateLineItemsSuccess(estimateId),
-                    new LoadSummaryNotification(),
-                  ])
-                );
-            })
-          );
-        },
-        onError: (action: ApplyPricingUpdateforEstimateLineItems, error) => {
-          return new ApplyPricingUpdateforEstimateLineItemsError(error);
         },
       })
     )

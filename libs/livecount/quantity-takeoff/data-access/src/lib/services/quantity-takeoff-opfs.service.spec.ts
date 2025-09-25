@@ -114,7 +114,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     // Add mock for feature flags API
     featureFlagsApiMock = {
-      getFlagStatus: jest.fn().mockReturnValue(() => true),
+      featureFlagData$: of({ LC_3dQuantityTakeoff: true })
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
     TestBed.configureTestingModule({
@@ -146,7 +146,6 @@ describe('QuantityTakeoffOPFSService', () => {
       // So we just verify the expected calls were made
       expect(opfsServiceMock.initialize).toHaveBeenCalled();
     });
-
     it('should handle initialization failure', async () => {
       opfsServiceMock.initialize.mockRejectedValueOnce(new Error('Failed to initialize OPFS'));
 
@@ -257,7 +256,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
       // First create a new mock with the disabled flag
       const disabledFeatureFlagsMock = {
-        getFlagStatus: jest.fn().mockReturnValue(createMockSignal(false)),
+        featureFlagData$: of({ LC_3dQuantityTakeoff: false }),
       } as unknown as jest.Mocked<FeatureFlagsApi>;
 
       // Then create a new instance with the disabled feature flag mock
@@ -270,6 +269,26 @@ describe('QuantityTakeoffOPFSService', () => {
 
       // Verify initialization was not called
       expect(opfsServiceMock.initialize).not.toHaveBeenCalled();
+    });
+    it('should not initialize OPFS and worker when feature flag data is unavailable', () => {
+      // Clear any previous calls to initialize
+      jest.clearAllMocks();
+
+      // First create a new mock with the disabled flag
+      const testFeatureFlagsMock = {
+        featureFlagData$: of({ TestFlag: true }),
+      } as unknown as jest.Mocked<FeatureFlagsApi>;
+
+      // Then create a new instance with the disabled feature flag mock
+      const quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
+        estimatesApiMock,
+        opfsServiceMock,
+        quantityTakeoffService,
+        testFeatureFlagsMock
+      );
+
+      // Verify initialization was not called
+      expect(opfsServiceMock.initialize).not.toHaveBeenCalled();  
     });
   });
 

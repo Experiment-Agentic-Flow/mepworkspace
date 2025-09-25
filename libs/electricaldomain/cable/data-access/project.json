@@ -3,26 +3,18 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/cable/data-access/src",
-  "prefix": "mep",
+  "prefix": "lib",
+  "tags": [],
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/electricaldomain/cable/data-access/**/*.ts",
-          "libs/electricaldomain/cable/data-access/**/*.html"
-        ]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/electricaldomain/cable/data-access/src/test.ts",
-        "tsConfig": "libs/electricaldomain/cable/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/cable/data-access/karma.conf.js"
+        "jestConfig": "libs/electricaldomain/cable/data-access/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-data-access"]
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"]
     }
-  },
-  "tags": ["scope:electricaldomain", "type:data-access"]
+  }
 }

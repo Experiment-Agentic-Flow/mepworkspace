@@ -138,7 +138,11 @@ export class AnnotationDetailsComponent {
     ].includes(this.groupType())
   );
 
-  readonly enableAutoBranching = this.sharedGraphicalTakeoffFeatures.autoBranching();
+  readonly canEnableAutoBranching = computed(
+    () =>
+      [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].includes(this.groupType()) &&
+      this.sharedGraphicalTakeoffFeatures.autoBranching()
+  );
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,

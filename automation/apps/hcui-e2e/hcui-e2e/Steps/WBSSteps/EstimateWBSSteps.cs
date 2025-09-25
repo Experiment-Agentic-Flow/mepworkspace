@@ -102,7 +102,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
       _estimateWbsHelper.AddWBSTag(takeoffItemWithWbsTag,0);
       _navigationMenuPage.ClickTakeoffLink();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, true, takeoffItemWithWbsTag);
     }
     [Then(@"estimate item displayed with right estimate level wbs in audit trail")]
