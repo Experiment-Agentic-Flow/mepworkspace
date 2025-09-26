@@ -147,7 +147,7 @@ export class AiDesignationsOrchestratorEffects {
         const onGetAiDesignationsFailed$ = hub
           .on<{
             drawingId;
-          }>('GetAIDesignationsFailed')
+          }>('GetAiDesignationsFailed')
           .pipe(
               map((result) => {
               this.toastService.error(
