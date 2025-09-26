@@ -605,6 +605,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         }
         break;
       case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+      case GlobalConstants.REFRESH_ADD_FITTING_DIALOG_DATA:
         this.onCategoryChanged({ value: this.selectedCategory });
         break;
     }
