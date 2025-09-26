@@ -292,7 +292,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           width: 50,
           allowEditing: false,
           allowSorting: false,
-        }
+        },
       },
       {
         propertyName: 'laborUnit',
@@ -302,18 +302,18 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           width: 50,
           allowEditing: false,
           allowSorting: false,
-        }
+        },
       },
       {
-       propertyName: 'createdDate',
-       expected: {
+        propertyName: 'createdDate',
+        expected: {
           dataField: 'metadata.createdDate',
           width: 50,
           allowSorting: true,
           visible: false,
           sortOrder: 'desc',
           sortIndex: 0,
-       }
+        },
       },
       {
         propertyName: 'origin',
@@ -438,7 +438,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       ]);
     });
 
-     it('should apply with Catalog=AssemblyLibrary and AssemblyCategory<>Designation on AssemblyLibrary filtering', () => {
+    it('should apply with Catalog=AssemblyLibrary and AssemblyCategory<>Designation on AssemblyLibrary filtering', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.AssemblyLibrary);
 
@@ -449,7 +449,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       ]);
     });
 
-     it('should apply with Catalog=TopazNaElectrical or Catalog=TopazComponent on Trade Service filtering', () => {
+    it('should apply with Catalog=TopazNaElectrical or Catalog=TopazComponent on Trade Service filtering', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.TopazNaElectrical);
 
@@ -505,7 +505,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: WbsTagSelectCellTemplateComponent,
           },
           allowEditing: true,
-          allowSorting:false,
+          allowSorting: false,
           width: 100,
           allowFiltering: true,
           lookup: {
@@ -561,7 +561,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
-        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression(-1, "=", 'workBreakdown2');
+        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression(
+          -1,
+          '=',
+          'workBreakdown2'
+        );
         expect(filterExpression).toEqual(['workBreakdown2', '=', null]);
       });
 
@@ -579,7 +583,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
-        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression('Tag1', "=", 'workBreakdown2');
+        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression(
+          'Tag1',
+          '=',
+          'workBreakdown2'
+        );
 
         expect(filterExpression).toEqual(['workBreakdown2', '=', 'Tag1']);
       });
@@ -701,8 +709,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         <any>{
           id: '1',
           name: 'Drawing1',
-          numberText: 'A-101'
-        }
+          numberText: 'A-101',
+        },
       ];
       const lineItem = {
         origin: Origin.Manual,
@@ -722,8 +730,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         <any>{
           id: '1',
           name: 'Drawing1',
-          numberText: null
-        }
+          numberText: null,
+        },
       ];
       const lineItem = {
         origin: Origin.Manual,
@@ -743,8 +751,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         <any>{
           id: '1',
           name: 'Drawing1',
-          numberText: ''
-        }
+          numberText: '',
+        },
       ];
       const lineItem = {
         origin: Origin.Manual,
@@ -782,7 +790,160 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
   });
 
- 
+  describe('countFilterExpression', () => {
+    [
+      {
+        filterValue: '10',
+        selectedFilterOperation: null,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
+      },
+      {
+        filterValue: '10',
+        selectedFilterOperation: undefined,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyCount', '=', '10'], 'and', [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
+      },
+      {
+        filterValue: ['10', '20'],
+        selectedFilterOperation: 'between',
+        expectedQuery: [
+          [
+            ['quantity', '>=', '10'],
+            'and',
+            ['quantity', '<=', '20'],
+            'and',
+            ['measureType', '=', 'count'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyCount', '>=', '10'],
+            'and',
+            ['assemblyCount', '<=', '20'],
+            'and',
+            [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should return the correct query', () => {
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.countFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
+    });
+  });
+
+  describe('lengthFilterExpression', () => {
+    [
+      {
+        filterValue: '10',
+        selectedFilterOperation: null,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
+      },
+      {
+        filterValue: '10',
+        selectedFilterOperation: undefined,
+        expectedQuery: [
+          [
+            ['quantity', '=', '10'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [['assemblyLength', '=', '10'], 'and', [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']]],
+        ],
+      },
+      {
+        filterValue: ['10', '20'],
+        selectedFilterOperation: 'between',
+        expectedQuery: [
+          [
+            ['quantity', '>=', '10'],
+            'and',
+            ['quantity', '<=', '20'],
+            'and',
+            ['measureType', '=', 'length'],
+            'and',
+            ['assemblyType', '<>', 'C'],
+            'and',
+            ['assemblyType', '<>', 'L'],
+            'and',
+            ['assemblyType', '<>', 'LnC'],
+          ],
+          'or',
+          [
+            ['assemblyLength', '>=', '10'],
+            'and',
+            ['assemblyLength', '<=', '20'],
+            'and',
+            [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+          ],
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should return the correct query', () => {
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        const result = definitions.lengthFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
+
+        expect(result).toEqual(testCase.expectedQuery);
+      });
+    });
+  });
+
   describe('drawing column lookup.displayExpr', () => {
     let definitions: TakeoffAuditTrailGridColumnDefinition;
     beforeEach(() => {
@@ -828,7 +989,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         <WorkBreakdownTree>{
           id: '1232-1312-3123-4587',
           name: 'WorkBreakdown2',
-        }
+        },
       ];
       hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
 
@@ -844,7 +1005,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         <WorkBreakdownTree>{
           id: treeId,
           name: 'WorkBreakdown2',
-        }
+        },
       ];
       hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
 
@@ -874,7 +1035,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     it('should return only blank tag when no tags exist for the tree', () => {
       const tree = <WorkBreakdownTree>{
         id: 'tree-with-no-tags',
-        name: 'EmptyTree'
+        name: 'EmptyTree',
       };
 
       hcuiWbsApi.wbsNodesList = signal([
@@ -894,7 +1055,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const treeId = 'test-tree-id';
       const tree = <WorkBreakdownTree>{
         id: treeId,
-        name: 'TestTree'
+        name: 'TestTree',
       };
 
       const tagsList = [
@@ -920,14 +1081,13 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     it('should translate the blank tag value correctly', () => {
       const tree = <WorkBreakdownTree>{
         id: 'test-tree-id',
-        name: 'TestTree'
+        name: 'TestTree',
       };
 
       hcuiWbsApi.wbsNodesList = signal([]);
 
       const blankTranslation = '(Blank)';
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(blankTranslation);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(blankTranslation);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.getFilterTagsForTree(tree);
@@ -936,5 +1096,4 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('estimateTakeoffFeature.grid.blank');
     });
   });
-
 });
