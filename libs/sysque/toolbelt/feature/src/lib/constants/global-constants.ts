@@ -78,6 +78,7 @@ export class GlobalConstants {
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
+  public static REFRESH_ADD_FITTING_DIALOG_DATA = 'refreshAddFittingDialogData';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
   public static ACRYLIC_OVERLAY = 'acrylicOverlay';
   public static RESET_DOCK_TO_INITIAL_STATE = 'ResetDockToTheInitialState';
