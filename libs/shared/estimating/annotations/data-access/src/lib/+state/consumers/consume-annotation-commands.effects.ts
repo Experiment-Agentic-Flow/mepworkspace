@@ -77,7 +77,6 @@ export class ConsumeAnnotationCommandsEffects {
       ofType(AnnotationCommands.reloadAnnotationGroups),
       withLatestFrom(this.annotationsFacade.drawingId$),
       map(([_, drawingId]) => {
-        this.annotationsFacade.resetCurrentAnnotationGroup();
         return AnnotationActions.loadDrawingAnnotations(drawingId);
       })
     )
