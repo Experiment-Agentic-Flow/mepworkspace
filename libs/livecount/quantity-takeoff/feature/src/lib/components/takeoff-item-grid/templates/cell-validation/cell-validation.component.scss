@@ -103,6 +103,17 @@
         .annotation-link-icon {
           cursor: pointer;
         }
+
+        &.annotation-in-progress {
+          opacity: 1;
+          background-color: rgba(0, 123, 255, 0.1);
+          border-radius: 4px;
+          padding: 2px;
+          
+          .annotation-link-icon {
+            opacity: 1;
+          }
+        }
       }
   
       &:hover {

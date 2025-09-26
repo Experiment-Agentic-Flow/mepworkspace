@@ -21,6 +21,8 @@ import {
   ConnectFilePsetDefinition,
   PsetDefinition,
   OriginType,
+  QuantityAnnotationType,
+  PropertyDetail,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -32,10 +34,11 @@ import {
 import {
   ConnectFileItem,
   QuantityTakeoffFacade,
+  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, of, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -65,6 +68,10 @@ import {
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffDataPublishRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/takeoff-publish-data-request';
 import { Guid } from 'guid-typescript';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
+import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -132,6 +139,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activePropertiesList: ActivePropertiesInfo[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
+  activeQuantity: { name: string; annotationType: QuantityAnnotationType };
+  activeQuantityTakeoffId: string;
+  minCountValue = 0;
+  
+  // Store information about the last clicked cell for more reliable updates
+  private lastClickedCellInfo: {
+    rowId?: string;
+    rowKey?: any;
+    fieldName?: string;
+    rowIndex?: number;
+    columnIndex?: number;
+    data?: any;
+  } = {};
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -147,7 +167,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private modelsApi: ModelsApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
   ) {}
 
   ngOnInit(): void {
@@ -432,6 +455,53 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
         this.endCustomLoading();
       });
+
+       this.quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantity$
+      .pipe(
+        map((quantityInfo) => (quantityInfo.quantity.value ? quantityInfo : undefined)),
+        filter(quantityInfo => !!quantityInfo),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((quantityInfo) => {
+        console.log('Updating cell with quantity info:', quantityInfo);
+        console.log('Using lastClickedCellInfo:', this.lastClickedCellInfo);
+        
+        // Update the grid cell with the new quantity value after drawing is completed
+        this.updateCellValueInGrid(quantityInfo.quantityName, quantityInfo.quantity);
+        
+        // Clear the lastClickedCellInfo after using it to prevent stale data issues
+        setTimeout(() => {
+          this.lastClickedCellInfo = {};
+        }, 500);
+      });
+
+    this.stateService.currentAnnotationLinkedQty$
+      .pipe(
+        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((qty) => {
+        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+            quantityTakeoffId: this.activeQuantityTakeoffId,
+            value: qty.countedCount,
+          });
+        }
+      });
+
+
+    this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
+      .pipe(
+        filter((activeQuantity) => !!activeQuantity),
+        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([activeQuantity, takeoff]) => {
+        this.activeQuantity = activeQuantity;
+        this.activeQuantityTakeoffId = Guid.create().toString();
+
+        this.setTakeoffTool();
+      });
   }
 
   ngOnDestroy() {
@@ -472,6 +542,37 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
   }
+
+
+  private setTakeoffTool() {
+    const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
+      this.activeQuantity.annotationType
+    );
+
+    if (annotationGroupType) {
+      this.sharedGraphicalTakeoffApi.startTakeoff({
+        takeoffId: this.activeQuantityTakeoffId,
+        itemDescription: undefined,
+        annotationGroupType,
+        isLinkToEstimatingStep: false,
+        canDraw: true,
+      });
+    }
+  }
+
+  private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
+      switch (annotationType) {
+        case 'count': {
+          return AnnotationGroupType.manualCountTakeoff;
+        }
+        case 'length': {
+          return AnnotationGroupType.lengthTakeoff;
+        }
+        case 'area': {
+          return AnnotationGroupType.areaTakeoff;
+        }
+      }
+    }
 
   /**
    * Generates active and inactive column lists
@@ -1043,6 +1144,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
       if (data) {
         let cellData = data[column];
+        
+        // Store detailed information about the clicked cell
+        this.lastClickedCellInfo = {
+          rowId: data.id,
+          rowKey: event.key,
+          fieldName: column,
+          rowIndex: event.rowIndex,
+          columnIndex: event.columnIndex,
+          data: data
+        };
+        
+        console.log('Cell clicked:', this.lastClickedCellInfo);
+        
         //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
         this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
       }
@@ -1475,6 +1589,66 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.selectedRow = null;
     this.selectedRows.next([]);
   }
+  
+  /**
+   * Updates a specific cell's value in the grid when quantity values are updated through annotations
+   * @param fieldName The name of the field/column to update
+   * @param valueInfo The property detail containing the new value and other metadata
+   */
+  private updateCellValueInGrid(fieldName: string, valueInfo: PropertyDetail): void {
+    if (!this.hasValidGridInstance() || !fieldName || !valueInfo) {
+      return;
+    }
+
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    
+    // First try to use lastClickedCellInfo if available and matching
+    if (this.lastClickedCellInfo && 
+        this.lastClickedCellInfo.fieldName === fieldName) {
+      
+      console.log('Using lastClickedCellInfo for cell update:', this.lastClickedCellInfo);
+      
+      // Get the row data using the stored information
+      gridInstance.getDataSource().store().load().then((data: any[]) => {
+        // Try to find the row using the stored rowId or rowIndex
+        let rowData: any;
+        
+        if (this.lastClickedCellInfo.rowId) {
+          // First try to find by ID
+          rowData = data.find(row => row.id === this.lastClickedCellInfo.rowId);
+        }
+        
+        if (!rowData && this.lastClickedCellInfo.rowIndex !== undefined) {
+          // Then try by index if valid
+          if (this.lastClickedCellInfo.rowIndex >= 0 && 
+              this.lastClickedCellInfo.rowIndex < data.length) {
+            rowData = data[this.lastClickedCellInfo.rowIndex];
+          }
+        }
+        
+        if (rowData) {
+          // Create updated field data with the new value and hasAnnotation flag
+          const updatedFieldData = {
+            ...rowData[fieldName],
+            value: valueInfo.value,
+            hasAnnotation: true,
+            quantityTakeoffId: valueInfo.quantityTakeoffId // Update the ID as well
+          };
+
+          // Update the specific cell
+          rowData[fieldName] = updatedFieldData;
+          
+          // Refresh the grid to show the updated data
+          gridInstance.refresh();
+          this.changeDetectorRef.detectChanges();
+          return; // Exit early as we've updated successfully
+        }
+      });
+    }
+    
+   
+  }
+  
 }
 
 function is3DProperty(property?: string): boolean {

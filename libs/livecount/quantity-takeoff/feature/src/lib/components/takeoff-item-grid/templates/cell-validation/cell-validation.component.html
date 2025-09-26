@@ -123,7 +123,7 @@
     <div *ngIf="cell.column.dataType === 'number'" class="number-cell-container">
       <div class="annotation-icon-container" *ngIf="!cell.data?.id && extensionMethods.shouldDisplayAnnotationLinkIcon?.(cell)">
         <svg-icon [id]="'annotation-link-' + cell.rowIndex + '-' + cell.columnIndex" class="annotation-link-icon"
-          src="/assets/images/annotation-link.svg" [svgStyle]="{'height': '18px', 'width': '18px'}">
+          src="/assets/images/annotation-link.svg" [svgStyle]="{'height': '18px', 'width': '18px'}" (click)="onAnnotationLinkIconClick(cell)">
         </svg-icon>
         <dx-tooltip [target]="'#annotation-link-' + cell.rowIndex + '-' + cell.columnIndex" position="top"
           showEvent="dxhoverstart" hideEvent="dxhoverend">
