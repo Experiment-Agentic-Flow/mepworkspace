@@ -7,6 +7,7 @@ using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
+using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
@@ -16,8 +17,12 @@ using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
+using Dynamitey.DynamicObjects;
+using System.Threading;
+using System.Collections.Generic;
 
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+//[assembly: CollectionBehavior(DisableTestParallelization = false, MaxParallelThreads = 2)]
 
 namespace liveCount_e2e.Hooks
 {
@@ -64,6 +69,9 @@ namespace liveCount_e2e.Hooks
 
     #region BeforeScenario
 
+    // new dictionary
+    private Dictionary<Thread, WebDriverManager> WebDriveManagerDictionary = new Dictionary<Thread, WebDriverManager>();
+
     [BeforeScenario()]
     public static void BeforeScenarioRun
       (
@@ -85,14 +93,29 @@ namespace liveCount_e2e.Hooks
       }
 
       outputHelper.WriteLine($"Starting WebDriver for: {featureContext.FeatureInfo.Title}");
-      webDriverManager.StartWebDriver(scenarioRegionIndustry);
+
+      string filePath = "SauceLabs/SauceLabsSettings.json";
+      string jsonContent = File.ReadAllText(filePath);
+      ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
+      string executionType = config.RunSettings.ExecutionType;
+
+      //WebDriverManager webDriverManager = new WebDriverManager();
+
+      if (executionType.Equals("remote"))
+      {
+        webDriverManager.StartWebDriverSauceLabs(scenarioRegionIndustry);
+      }
+      else if (executionType.Equals("local"))
+      {
+        webDriverManager.StartLocalLiveCountWebDriver(scenarioRegionIndustry);
+      }
 
       var projectsPage = new ProjectsPage(webDriverManager);
       var waitHelper = new WaitHelper(webDriverManager);
       var spinners = new Spinners(webDriverManager);
 
       // IF you are not logged in, then login
-      if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+      if (executionType.Equals("remote") || !webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
       {
         Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
       }
@@ -120,7 +143,7 @@ namespace liveCount_e2e.Hooks
       }
       // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
       DeleteAllProjects();
-      webDriverManager.ReleaseWebDrivers();
+      webDriverManager.ReleaseLiveCountWebDrivers();
     }
 
     #endregion AfterScenario

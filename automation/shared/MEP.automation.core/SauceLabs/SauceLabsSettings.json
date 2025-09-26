@@ -1,0 +1,15 @@
+{
+  "RunSettings": {
+    "ExecutionType": "remote",
+    "ParallelExecution": true,
+    "Browser": "Chrome",
+    "BrowserVersion": "latest",
+    "PlatformName": "Windows 11",
+    "SauceLabs": {
+      "Username": "sso-Ryan_Kamp-6e78e",
+      "AccessKey": "949c74ae-e497-4193-81e4-718628871928",
+      "Region": "us-west-1",
+      "screenResolution": "1920x1080"
+    }
+  }
+}
