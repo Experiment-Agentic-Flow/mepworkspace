@@ -107,10 +107,10 @@ export class TakeoffContainerComponent implements OnInit {
     this.set3DViewerStatus();
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.onTakeoffStarted();
-    this.createRunOnQuantityFieldChanged();
+    // this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
     this.resetOnQuantityCleared();
-    this.updateTakeoffCountOnAnnotationDrawn();
+    // this.updateTakeoffCountOnAnnotationDrawn();
   }
 
   ngOnDestroy(): void {
@@ -127,20 +127,20 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private createRunOnQuantityFieldChanged() {
-    this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
-      .pipe(
-        filter((activeQuantity) => !!activeQuantity),
-        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([activeQuantity, takeoff]) => {
-        this.activeQuantity = activeQuantity;
-        this.activeQuantityTakeoffId = Guid.create().toString();
+  // private createRunOnQuantityFieldChanged() {
+  //   this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
+  //     .pipe(
+  //       filter((activeQuantity) => !!activeQuantity),
+  //       withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+  //       takeUntil(this.unsubscribe$)
+  //     )
+  //     .subscribe(([activeQuantity, takeoff]) => {
+  //       this.activeQuantity = activeQuantity;
+  //       this.activeQuantityTakeoffId = Guid.create().toString();
 
-        this.setTakeoffTool();
-      });
-  }
+  //       this.setTakeoffTool();
+  //     });
+  // }
 
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
