@@ -21,6 +21,7 @@ using System.IO;
 using Dynamitey.DynamicObjects;
 using System.Threading;
 using System.Collections.Generic;
+using OpenQA.Selenium.Remote;
 
 //[assembly: CollectionBehavior(DisableTestParallelization = false, MaxParallelThreads = 2)]
 
@@ -141,6 +142,14 @@ namespace liveCount_e2e.Hooks
         CreateScreenshot();
         _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
       }
+
+      if (webDriverManager.WebDriver is RemoteWebDriver)
+      {
+        bool isTestPassed = _scenarioContext.TestError == null;
+        var jsExecutor = (IJavaScriptExecutor)webDriverManager.WebDriver;
+        jsExecutor.ExecuteScript($"sauce:job-result={(isTestPassed ? "passed" : "failed")}");
+      }
+
       // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
       DeleteAllProjects();
       webDriverManager.ReleaseLiveCountWebDrivers();
