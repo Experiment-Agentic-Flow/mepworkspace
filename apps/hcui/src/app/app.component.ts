@@ -98,6 +98,10 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.renderer.listen('window', 'storage', (event) => {
+      if (event.key.startsWith('ngxmw_w')) {
+        return; // Ignore multi-window events to prevent pollution of the redux dev tools action log
+      }
+      
       this.store.dispatch(new Storage(event.key));
     });
 
