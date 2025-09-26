@@ -81,6 +81,14 @@ describe('AddFittingsReceiveController', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+    it('should call updateDispatchLocalStorage of LocalStorageService when RefreshAddFittingDialogData is called', () => {
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.RefreshAddFittingDialogData();
+
+    expect(spy).toHaveBeenCalled();
+   });
+
   it('should call updateDispatchLocalStorage of LocalStorageService when CloseAction is called', () => {
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     const electricalState = new SysqueElectricalState();
