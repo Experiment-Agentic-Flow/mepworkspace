@@ -192,7 +192,6 @@ export class AiDesignationsOrchestratorEffects {
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name ? schedule.name 
     : `${this.aiDesignationsFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.aiDesignationsFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
-    schedule.designations = schedule.designations;
 
     schedule.designations = schedule.designations.map(d => {
       return {
