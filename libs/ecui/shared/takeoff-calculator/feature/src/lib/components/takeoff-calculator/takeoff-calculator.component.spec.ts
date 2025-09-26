@@ -1644,11 +1644,12 @@ describe('TakeoffCalculatorComponent', () => {
       component['focusFirstVariable'] = true;
     }); 
 
-    it('should call focus on the first input element when conditions are met', fakeAsync(() => {
+    it('should call requestFocusOnElement and set focusFirstVariable to false when conditions are met', () => {
+      // Arrange
       component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
 
       const mockInputElement = {
-        nativeElement: jasmine.createSpyObj('nativeElement', ['focus'])
+        nativeElement: {}
       };
       
       const mockFirstInputComponent = {
@@ -1660,20 +1661,84 @@ describe('TakeoffCalculatorComponent', () => {
         toArray: () => [mockFirstInputComponent]
       } as any;
       
+      // Even though focusHelper is private, we can access it using reflection and spy on its methods
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
       // Act
       component.ngAfterViewChecked();
-      tick(10); // Wait for the setTimeout inside focusFirstVariableFieldIfNeeded
       
       // Assert
-      expect(mockInputElement.nativeElement.focus).toHaveBeenCalled();
-      expect(component['focusFirstVariable']).toBe(false); 
-    }));
+      expect(focusHelper.requestFocusOnElement).toHaveBeenCalledWith(mockInputElement.nativeElement);
+      expect(component['focusFirstVariable']).toBe(false); // Should be set to false after focus is requested
+    });
 
-    it('should not call focus when component is still loading', fakeAsync(() => {
+    it('should not call requestFocusOnElement when component is still loading', () => {
+      // Arrange
       component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
       
       const mockInputElement = {
-        nativeElement: jasmine.createSpyObj('nativeElement', ['focus'])
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as any;
+      
+      // Access the focusHelper via reflection and spy on it
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(true); // Should remain true since focus was skipped
+    });
+
+    it('should not call requestFocusOnElement when noCalculatorFormulaLoaded is true', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      Object.defineProperty(component, 'noCalculatorFormulaLoaded', { get: () => true });
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as any;
+      
+      // Access the focusHelper via reflection and spy on it
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(true);
+    });
+
+    it('should not set focusFirstVariable to false when hideVariables is true', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.hideVariables = true;
+      
+      const mockInputElement = {
+        nativeElement: {}
       };
       
       const mockFirstInputComponent = {
@@ -1687,12 +1752,75 @@ describe('TakeoffCalculatorComponent', () => {
       
       // Act
       component.ngAfterViewChecked();
-      tick(10); // Wait for the setTimeout inside focusFirstVariableFieldIfNeeded
       
       // Assert
-      expect(mockInputElement.nativeElement.focus).not.toHaveBeenCalled();
-      // The flag should still be true since focusing was skipped
       expect(component['focusFirstVariable']).toBe(true);
-    }));
+    });
+
+    it('should not set focusFirstVariable to false when canLinkVariables is true', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.canLinkVariables = true;
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as any;
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(component['focusFirstVariable']).toBe(true);
+    });
+
+    it('should not attempt to focus if variableInputs is undefined', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.variableInputs = undefined;
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(component['focusFirstVariable']).toBe(true); // Should remain true as no focus was attempted
+    });
+
+    it('should not attempt to focus if focusFirstVariable is false', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component['focusFirstVariable'] = false;
+      
+      const mockInputElement = {
+        nativeElement: {}
+      };
+      
+      const mockFirstInputComponent = {
+        input: mockInputElement
+      };
+      
+      component.variableInputs = {
+        first: mockFirstInputComponent,
+        toArray: () => [mockFirstInputComponent]
+      } as any;
+      
+      // Create a spy to verify the method was called but no focus was requested
+      const focusFirstVariableFieldIfNeededSpy = spyOn<any>(component, 'focusFirstVariableFieldIfNeeded').and.callThrough();
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusFirstVariableFieldIfNeededSpy).toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(false); // Should remain false
+    });
   });
 });
