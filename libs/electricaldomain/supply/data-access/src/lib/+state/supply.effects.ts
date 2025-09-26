@@ -324,8 +324,7 @@ export class SupplyEffects {
   callSupplyActionsUpdateSupplyOptionsWithUlteriorGetFaultLevels$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess,
-        SupplyActions.setFaultLevelPowerFactor, SupplyActions.setFaultLevelZe,
-        SupplyActions.setFaultLevelRe, SupplyActions.setFaultLevelXe
+        SupplyActions.setFaultLevelPowerFactor
       ),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
