@@ -59,6 +59,14 @@ namespace MEP.automation.core
       set => _threadSafeDriver.Value = value;
     }
 
+    private bool IsDriverActiveForCurrentThread
+    {
+      get
+      {
+        return IWebDriverDictionary.ContainsKey(Thread.CurrentThread);
+      }
+    }
+
     public bool IsWebDriverLoggedin(string driverKey)
     {
       var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(driverKey);
@@ -67,23 +75,26 @@ namespace MEP.automation.core
 
     public void ReleaseLiveCountWebDrivers()
     {
-      // 🚀 NEW: Get the driver for the current thread via the thread-safe property
-      IWebDriver currentDriver = chromeDriver;
+      Thread currentThread = Thread.CurrentThread;
 
-      if (currentDriver != null)
+      // Use the actual static dictionary name
+      if (IWebDriverDictionary.TryGetValue(currentThread, out IWebDriver driver))
       {
-        currentDriver.Quit();
-        currentDriver.Dispose();
-
-        // Clear the ThreadLocal value to ensure the next scenario in this thread gets a fresh start
-        _threadSafeDriver.Value = null;
-      }
-
-      // The logic below cleans up the shared static login status dictionary entries (acceptable).
-      foreach (var key in WebDriverLoginStatus.Keys)
-      {
-        bool isLoggedIn;
-        WebDriverLoginStatus.Remove(key, out isLoggedIn);
+        try
+        {
+          // 1. Quit the browser instance
+          driver.Quit();
+        }
+        catch (Exception)
+        {
+          // Suppress or log exceptions during quit to ensure cleanup continues.
+        }
+        finally
+        {
+          // 2. *** CRITICAL STEP: REMOVE THE KEY ***
+          // This prevents the "Key already added" error when this thread starts the next test.
+          IWebDriverDictionary.Remove(currentThread);
+        }
       }
     }
 
@@ -388,7 +399,14 @@ namespace MEP.automation.core
 
     public void SwitchWebDriver(string driverKey)
     {
-      StartWebDriver(driverKey);
+      ActiveDriverKey = driverKey;
+
+      // Check if the current thread already has a driver started/registered.
+      if (!IsDriverActiveForCurrentThread)
+      {
+        // Only call StartWebDriver (which creates the driver) if one does NOT exist.
+        StartWebDriver(driverKey);
+      }
     }
 
     private void ResponseHandler(object sender, NetworkResponseReceivedEventArgs e)
