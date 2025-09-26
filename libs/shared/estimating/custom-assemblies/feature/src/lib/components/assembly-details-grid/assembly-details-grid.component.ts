@@ -92,6 +92,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.assembliesFacade.selectedDesignationInUse$.pipe(takeUntil(this.unsubscribe$)).subscribe((inUse) => {
+      this.isDesignationInUse = inUse;
+    });
+
     this.setupGridOptions();
 
     this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
@@ -144,10 +148,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.assembliesFacade.selectedAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((assembly) => {
       this.selectedAssemblyType = this.assemblyTypeToCalculationBaseType(assembly?.assemblyType);
     });
-
-    this.assembliesFacade.selectedDesignationInUse$.pipe(takeUntil(this.unsubscribe$)).subscribe((inUse) => {
-      this.isDesignationInUse = inUse;
-    });
   }
 
   setupGridOptions(): void {
@@ -195,18 +195,11 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   validateBaseCallback(eventArg): boolean {
-    if (!this.selectedAssemblyType) {
-      return true;
-    }
-
-    // absolute items are ignored
-    const currentGridItems = this.mepGrid?.dxGrid?.instance?.getDataSource()?.items();
-    const itemsWithAssemblyTakeoffType = currentGridItems?.filter((item) =>
-      item.id === eventArg?.data.id
-        ? eventArg?.value === this.selectedAssemblyType || eventArg?.value === CalculationBaseType.Absolute
-        : item.calculationBase === this.selectedAssemblyType || item.calculationBase === CalculationBaseType.Absolute
+    return (
+      !this.selectedAssemblyType || // length and count designation allows all types of items
+      eventArg?.value === CalculationBaseType.Absolute || // absolute items are ignored
+      eventArg?.value === this.selectedAssemblyType
     );
-    return itemsWithAssemblyTakeoffType.length === currentGridItems.length;
   }
 
   private assemblyTypeToCalculationBaseType(assemblyType: AssemblyType): CalculationBaseType {
