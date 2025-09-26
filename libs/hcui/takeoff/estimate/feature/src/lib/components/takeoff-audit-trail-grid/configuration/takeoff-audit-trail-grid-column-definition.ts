@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, Signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -22,7 +22,6 @@ import { CountLengthEditCellTemplateComponent } from '../../templates/count-leng
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { countFilterExpression, lengthFilterExpression } from '@hcworkspace/hcui/takeoff/shared/util';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -36,9 +35,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   drawings: Drawing[];
   selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
-  constructor(
-    private translocoService: TranslocoService
-  ) {
+  constructor(private translocoService: TranslocoService) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
 
@@ -203,7 +200,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
     showInColumnChooser: false,
-    calculateFilterExpression: lengthFilterExpression,
+    calculateFilterExpression: this.lengthFilterExpression,
     filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
@@ -239,7 +236,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
     showInColumnChooser: false,
-    calculateFilterExpression: countFilterExpression,
+    calculateFilterExpression: this.countFilterExpression,
     filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
   });
 
@@ -451,4 +448,109 @@ export class TakeoffAuditTrailGridColumnDefinition {
       })),
     ];
   }
+
+  countFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
+
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'count'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyCount', '>=', filterValue[0]],
+          'and',
+          ['assemblyCount', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'count'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyCount', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
+  }
+
+  lengthFilterExpression(filterValue, selectedFilterOperation) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
+
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'length'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyLength', '>=', filterValue[0]],
+          'and',
+          ['assemblyLength', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'length'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyLength', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
+  }
+  
 }

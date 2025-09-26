@@ -13,7 +13,6 @@ import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-s
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
-import { countFilterExpression, lengthFilterExpression } from '@hcworkspace/hcui/takeoff/shared/util';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -177,7 +176,6 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           allowFiltering: true,
-          calculateFilterExpression: countFilterExpression
         },
       },
       {
@@ -187,7 +185,6 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           allowFiltering: true,
-          calculateFilterExpression: lengthFilterExpression
         },
       },
       {
