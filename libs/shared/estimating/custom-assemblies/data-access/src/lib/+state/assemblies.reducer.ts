@@ -194,7 +194,8 @@ const assembliesReducer = createReducer(
       currentSchedule: null,
     };
   }),
-   on(AiDesignationsActions.getAiDesignationsNoResultsFound, (state, action) => {
+   on(AiDesignationsActions.getAiDesignationsNoResultsFound, 
+      AiDesignationsActions.getAiDesignationsFailed, (state, action) => {
     const aiSchedulesFiltered = state.aiSchedules.filter(
       (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
     );

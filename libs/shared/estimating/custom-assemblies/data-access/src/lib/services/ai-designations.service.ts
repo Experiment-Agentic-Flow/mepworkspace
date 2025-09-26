@@ -10,7 +10,7 @@ export class AiDesignationsService {
 
   constructor(@Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI, private httpClient: HttpClient) { }
 
-  orchestrateGetAiDesignations(request: AiDesignationsOrchestrationRequest) {
+  getAiDesignations(request: AiDesignationsOrchestrationRequest) {
     return this.httpClient.post<any>(`${this.assemblyBaseURI}/aiDesignationsOrchestrator/getAiDesignations`, request);
   }
 
