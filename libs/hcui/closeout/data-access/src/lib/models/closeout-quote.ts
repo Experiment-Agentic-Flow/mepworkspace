@@ -12,6 +12,7 @@ export interface CloseoutQuote {
     overhead: number;
     markup: number;
     total: number;
+    createdDate?: string;
 }
 
 export interface CloseoutQuoteResponse
@@ -30,6 +31,7 @@ export interface CloseoutQuoteResponse
     markup: number;
     total: number;
     quoteType: QuoteType;
+    createdDate?: string;
 }
 
 export enum QuoteType {

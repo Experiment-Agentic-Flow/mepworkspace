@@ -14,6 +14,7 @@ import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pr
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
 import { filter, switchMap, take } from 'rxjs/operators';
+import { CloseoutQuoteResponse } from '@hcworkspace/hcui/closeout/data-access';
 
 type fileSaverType = { saveAs: Function };
 
@@ -39,31 +40,42 @@ export class EstimateExportService {
     resource: Blob,
     estimate: Estimate,
     allDrawings: Drawing[],
-    bomList: Bom[]
+    bomList: Bom[],
+    quotes: CloseoutQuoteResponse[]
   ): Observable<any> {
 
     this.closeoutApi.loadSubcontractors(estimate.id);
     this.closeoutApi.loadEquipment(estimate.id);
     this.closeoutApi.loadGeneralExpense(estimate.id);
-    return combineLatest([this.closeoutApi.closeoutState$, this.closeoutApi.loadedSub$, this.closeoutApi.loadedEquipment$, this.closeoutApi.loadedGeneralExpense$])
-    .pipe(
-      filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
-      take(1),
-      switchMap(([closeoutStateReloaded]) => {
-      const workbook: Workbook = new Workbook();
-      const arrayBuffer = new Response(resource).arrayBuffer();
-      return from(
-        arrayBuffer
-          .then((data) => workbook.xlsx.load(data))
-          .then(() => {
-            new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutStateReloaded, estimate);
-            new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
-            new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, closeoutStateReloaded, estimate);
-
-            return workbook.xlsx.writeBuffer();
-          })
+    return combineLatest([
+      this.closeoutApi.closeoutState$,
+      this.closeoutApi.loadedSub$,
+      this.closeoutApi.loadedEquipment$,
+      this.closeoutApi.loadedGeneralExpense$
+    ])
+      .pipe(
+        filter(([closeoutStateReloaded, loadedSubcontractors, loadedEquipment, loadedGeneralExpense]) =>
+          loadedSubcontractors && loadedEquipment && loadedGeneralExpense
+        ),
+        take(1),
+        switchMap(([closeoutStateReloaded]) => {
+          const workbook: Workbook = new Workbook();
+          const arrayBuffer = new Response(resource).arrayBuffer();
+          return from(
+            arrayBuffer
+              .then((data) => workbook.xlsx.load(data))
+              .then(() => {
+                new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService)
+                  .export(workbook, closeoutStateReloaded, estimate, quotes);
+                new DrawingsWorksheet(this.translocoService)
+                  .export(workbook, allDrawings, estimate);
+                new BomWorksheet(this.translocoService, this.translocoLocaleService)
+                  .export(workbook, bomList, closeoutStateReloaded, estimate);
+                return workbook.xlsx.writeBuffer();
+              })
+          );
+        })
       );
-    }))
   }
 
   getBomListSummary(estimateLineItems: EstimateLineItem[]): Bom[] {

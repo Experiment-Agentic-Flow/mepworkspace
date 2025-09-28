@@ -17,9 +17,11 @@
       [columnAutoWidth]="true"
       [paging]="{ pageSize: 15 }"
       [scrolling]="{ useNative: false }"
+      (onSelectionChanged)="onSelectionChanged($event)"
+      (onContentReady)="onContentReady($event)"
     >
       <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
-      <!-- <dxo-selection [selectAllMode]="'page'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-selection> -->
+      <dxo-selection mode="multiple" [showCheckBoxesMode]="'always'"> </dxo-selection>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
@@ -32,10 +34,7 @@
       >
         <div *dxTemplate="let mkc of 'fileNamesTpl'">
           <ng-container *ngIf="mkc.data.fileNames as fileNames">
-            <span
-              [id]="'file-names-' + mkc.data.id"
-              class="file-names-with-tooltip"
-            >
+            <span [id]="'file-names-' + mkc.data.id" class="file-names-with-tooltip">
               {{ fileNames | resultFileNames }}
             </span>
             <dx-tooltip
