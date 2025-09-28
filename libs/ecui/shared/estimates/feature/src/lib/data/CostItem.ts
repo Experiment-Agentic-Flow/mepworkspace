@@ -582,16 +582,17 @@ export class CostItem extends CostItemBase {
     }
 
     public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
-        switch (fieldName) {
-            case CostItem.nameof("grossTotal"):
-            case CostItem.nameof("grossUnitCost"):
-            {
-                return false; //not allowed, these are cacluated by the totals page
-            }
+        return CostItem.fieldChangeAllowed(this, this.costType, fieldName, changeMethod);
+    }
 
+    // This static method can be called even when we don't have a live costItem record, because an estimate item might have, for example, no Labor costItem yet and the
+    // user wants to type into a labor field, for example Labor Producttivity to make the estimateItem now include Labor.  So having a costType 
+    // in that case is enough.
+    public static fieldChangeAllowed(costItem: CostItem | undefined, costType: CostType | undefined, fieldName: string, changeMethod: ChangeMethod) {
+        switch (fieldName) {
             case CostItem.nameof("costAdjustment"):
             {
-                if (this.costAdjustmentMethod === AdjustmentMethod.MarginPercent && this.costAdjustment >= 100) {
+                if (costItem && costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
                     return false; //not allowed
                 }
 
@@ -600,7 +601,7 @@ export class CostItem extends CostItemBase {
 
             case CostItem.nameof("quantityAdjustment"):
             {
-                if (this.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && this.quantityAdjustment >= 100)
+                if (costItem && costItem.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.quantityAdjustment >= 100)
                     return false; //not allowed
 
                 break;
@@ -608,12 +609,8 @@ export class CostItem extends CostItemBase {
 
             case CostItem.nameof("conversionUnit"): 
             {
-                if ( ! this.costType.hasHours || ! this.conversion) {
+                if (!costType?.hasHours || !costItem?.conversion) {
                     return false; //not allowed
-                }
-
-                if (this.estimateItem.isCombinedTotalItem) {
-                    return false;
                 }
 
                 break;
@@ -622,72 +619,17 @@ export class CostItem extends CostItemBase {
             case CostItem.nameof("conversion"):
             case CostItem.nameof("conversionAdjusted"):
             case CostItem.nameof("conversionByUnit"): {
-                if ( ! this.costType.hasHours || ! this.conversion) {
+                if (!costType?.hasHours || !costItem?.conversion) {
                     return false; //not allowed
                 }
 
                 break;
-            }            
-
-            case CostItem.nameof("rate"): {
-                if (this.estimateItem.isCombinedTotalItem) {
-                    const costTypeCode = this.costType?.code ?? "";
-                    const firstRate = this.estimateItem.childItems[0].costItemsByCode[costTypeCode]?.rate ?? 0;
-                    const allChildrenSame = this.estimateItem.childItems.every((child, index) => {
-                        if (index === 0)
-                            return true;
-                        
-                        const childRate = child.costItemsByCode[costTypeCode]?.rate ?? 0;
-                        return childRate === firstRate;
-                    });
-
-                    if (!allChildrenSame) {
-                        return false;
-                    }
-                }
-                break;
-            }  
-
-            case CostItem.nameof("rateAdjusted"): {
-                if (this.estimateItem.isCombinedTotalItem) {
-                    const costTypeCode = this.costType?.code ?? "";
-                    const firstCostItem = this.estimateItem?.childItems[0]?.costItemsByCode[costTypeCode];
-                    const firstRate = firstCostItem?.rateAdjusted ?? 0;
-                    const firstCostAdjustment = firstCostItem?.costAdjustment ?? 0;
-                    const firstCostAdjustmentMethod = firstCostItem?.costAdjustmentMethod ?? 0;
-                    const allChildrenSame = this.estimateItem.childItems.every((child, index) => {
-                        if (index === 0)
-                            return true;
-                        
-                        const childCostItem = child.costItemsByCode[costTypeCode];
-
-                        const childRate = childCostItem?.rateAdjusted ?? 0;
-                        const childCostAdjustment = childCostItem?.costAdjustment ?? 0;
-                        const childCostAdjustmentMethod = childCostItem?.costAdjustmentMethod ?? 0;
-                        return childRate === firstRate && childCostAdjustment === firstCostAdjustment && childCostAdjustmentMethod === firstCostAdjustmentMethod;
-                    });
-
-                    if (!allChildrenSame) {
-                        return false;
-                    }
-                }
-                break;
-            }  
-
-            case CostItem.nameof("quantityAdjusted"):
-            case CostItem.nameof("quantity"):
-            case CostItem.nameof("total"):
-            case CostItem.nameof("totalAdjusted"):
-            {
-                if (this.estimateItem.isCombinedTotalItem) {
-                    return false;
-                }
-
-                // TODO: we will allow this and set takeoffQuantityAdjusted to 1 where appropriate
-                //if (this.estimateItem && this.estimateItem.takeoffQuantityAdjusted == 0)
-                //    return false;
-
-                break;
+            } 
+            
+            case CostItem.nameof("grossUnitCost"):
+            case CostItem.nameof("grossTotal"):
+            case CostItem.nameof("isCostItemPopulated"): {
+                return false; // not allowed
             }
         }
 

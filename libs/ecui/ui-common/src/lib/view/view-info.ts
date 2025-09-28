@@ -88,10 +88,10 @@ export enum GroupMode {
 
 export class CombineLikeItemsInfo {
   constructor(
-    public fieldInfos: FieldInfoBase[],
-    public copyIfIdenticalFieldNames: string[],
-    public prefixTemplate: string,
-    public prefixFixedFieldName: string
+    public criteriaFieldInfos: FieldInfoBase[] = [],
+    public copyIfIdenticalFieldNames: string[] = [],
+    public prefixTemplate: string = '',
+    public prefixedFieldName: string = ''
   ) {
   }
 }
