@@ -34,6 +34,7 @@
     "clientCompanyContact": "Client company contact name",
     "workDescription": "Work description",
     "subContractors": "Sub-contractors",
+    "quotes": "Quotes",
     "estimateExportError": "Failed to export estimate",
     "readExcelTemplateError": "Failed to read Excel template",
     "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",

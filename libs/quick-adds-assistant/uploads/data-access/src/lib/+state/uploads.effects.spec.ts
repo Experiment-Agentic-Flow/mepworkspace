@@ -73,6 +73,7 @@ describe('UploadsEffects', () => {
       resumeFileUpload: jest.fn().mockReturnValue(of({})),
       cancelFileUpload: jest.fn().mockReturnValue(of({})),
       cancelResultUpload: jest.fn().mockReturnValue(of({})),
+      generateAnalyticsReport: jest.fn().mockReturnValue(of({})),
     };
 
     TestBed.configureTestingModule({
@@ -147,7 +148,14 @@ describe('UploadsEffects', () => {
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockedUploadsData }));
     });
     it('should dispatch loadFileUploadsSuccess with mockUploadsResponse if response.status === 204', () => {
-      const mockUploadsResponse = { items: [], itemCount: 0, totalPages: 1, totalItems: 0, pageNumber: 1, pageSize: 15 };
+      const mockUploadsResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 1,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 15,
+      };
       const response = { status: 204 } as HttpResponse<PaginatedFileUploads>;
       jest.spyOn(uploadsService, 'getFileUploads').mockReturnValue(of(response));
       // Patch the effect to use mockUploadsResponse for this test
@@ -178,7 +186,14 @@ describe('UploadsEffects', () => {
       expect(result).toEqual(UploadsActions.loadResultUploadsSuccess({ uploads: mockedResultUploadsData }));
     });
     it('should dispatch loadResultUploadsSuccess with mockResultUploadsResponse if response.status === 204', () => {
-      const mockResultUploadsResponse = { items: [], itemCount: 0, totalPages: 1, totalItems: 0, pageNumber: 1, pageSize: 15 };
+      const mockResultUploadsResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 1,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 15,
+      };
       const response = { status: 204 } as HttpResponse<any>;
       jest.spyOn(uploadsService, 'getResultUploads').mockReturnValue(of(response));
       // Patch the effect to use mockResultUploadsResponse for this test
@@ -354,6 +369,33 @@ describe('UploadsEffects', () => {
         }
       });
       actions$.next(UploadsActions.uploadResult({ files: [new File(['a'], 'a.txt')] }));
+    });
+  });
+
+  describe('generateAnalyticsReport$', () => {
+    it('should call generateAnalyticsReport and dispatch generateAnalyticsReportSuccess', (done) => {
+      const downloadUrl = 'http://test.com/report.xlsx';
+      jest.spyOn(uploadsService, 'generateAnalyticsReport').mockReturnValue(of({ downloadUrl }));
+      const emitted: Action[] = [];
+      effects.generateAnalyticsReport$.subscribe((action) => {
+        emitted.push(action);
+        if (emitted.length === 1) {
+          expect(uploadsService.generateAnalyticsReport).toHaveBeenCalledWith(['id1', 'id2']);
+          expect(emitted[0]).toEqual(UploadsActions.generateAnalyticsReportSuccess({ downloadUrl }));
+          done();
+        }
+      });
+      actions$.next(UploadsActions.generateAnalyticsReport({ resultUploadIds: ['id1', 'id2'] }));
+    });
+
+    it('should dispatch generateAnalyticsReportFailure on error', (done) => {
+      const error = new Error('fail');
+      jest.spyOn(uploadsService, 'generateAnalyticsReport').mockReturnValue(throwError(() => error));
+      effects.generateAnalyticsReport$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.generateAnalyticsReportFailure({ errorMessage: error }));
+        done();
+      });
+      actions$.next(UploadsActions.generateAnalyticsReport({ resultUploadIds: ['id1', 'id2'] }));
     });
   });
 });

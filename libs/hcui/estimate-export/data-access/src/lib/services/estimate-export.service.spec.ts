@@ -60,6 +60,7 @@ describe('EstimateExportService', () => {
       const estimate = <any>{ id: '9101112' };
       const allActiveDrawings = <any>{ id: '13141516' };
       const bomList = <any>{ id: '171819' };
+      const quotes = <any>{ id: '202122' };
       jest.spyOn(closeoutApi, 'loadSubcontractors');
       jest.spyOn(closeoutApi, 'loadEquipment');
       jest.spyOn(closeoutApi, 'loadGeneralExpense');
@@ -72,7 +73,7 @@ describe('EstimateExportService', () => {
       let resource;
       estimateExportService.getExcelTemplate().subscribe((blob) => {
         resource = blob;
-        estimateExportService.exportEstimate(resource, estimate, allActiveDrawings, bomList);
+        estimateExportService.exportEstimate(resource, estimate, allActiveDrawings, bomList, quotes);
         expect(Workbook.prototype.xlsx.load).toHaveBeenCalled();
         expect(FinalPricingWorksheet.prototype.export).toHaveBeenCalled();
         expect(DrawingsWorksheet.prototype.export).toHaveBeenCalled();

@@ -11,7 +11,9 @@ export enum ToastMessage {
   FailedToUpload = 'was failed to upload.',
   FailedToLoad = 'Unable to load uploads. Please try again later.',
   Paused = 'was paused.',
-  Cancelled = 'was cancelled.'
+  Cancelled = 'was cancelled.',
+  GenerateAnalyticsReportSuccess = 'Analytics has been generated successfully.',
+  GeneratingAnalyticsReportInProgress = 'Generating analytics. Do not close the window.'
 }
 
 export enum ActionType {
@@ -22,4 +24,6 @@ export enum ActionType {
   UploadingFailed = 'UploadingFailed',
   Cancelled = 'Cancelled',
   Paused = 'Paused',
+  GenerateAnalyticsReportSuccess = 'GenerateAnalyticsReportSuccess',
+  GeneratingAnalyticsReportInProgress = 'GeneratingAnalyticsReportInProgress',
 }

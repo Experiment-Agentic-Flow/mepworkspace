@@ -135,7 +135,9 @@
     "selectDrawingDescription": "Select a drawing with schedules to automatically create designations from",
     "listPreview": "List Preview",
     "description": "Description",
-    "getAiDesignationsSuccess": "Designation entries successfully recognised."
+    "getAiDesignationsSuccess": "Designation entries successfully recognised.",
+    "page": "page",
+    "schedule": "Schedule"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",
