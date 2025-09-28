@@ -1,8 +1,11 @@
+import { Injectable } from '@angular/core';
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
-import { LaborCustomDataField } from "./labor-custom-data-field";
 import { LaborValues } from '@hcworkspace/shared/content/provider/model';
-import { LaborItemProps } from "./labor-item-props";
+import { LaborCustomDataField, LaborItemProps } from "@hcworkspace/shared/estimating/content-provider/item-library/model";
 
+@Injectable({
+  providedIn: 'root'
+})
 export class LaborHelperService {
 
   constructor() { }

@@ -2,7 +2,7 @@ import { LaborOrigin, Origin, PriceOrigin } from "@hcworkspace/takeoff/estimate/
 import { CalculationBaseType } from "./calculation-base-type";
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
 
-export interface AssemblyComponent {
+export interface DesignationComponent {
     calculationBaseType: CalculationBaseType;
     catalog: string;
     catalogNumber: string;
