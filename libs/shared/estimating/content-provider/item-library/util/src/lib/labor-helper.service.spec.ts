@@ -1,8 +1,8 @@
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
-import { LaborCustomDataField } from "./labor-custom-data-field";
 import { LaborValues } from '@hcworkspace/shared/content/provider/model';
 import { LaborHelperService } from "./labor-helper.service";
 import { TestBed } from "@angular/core/testing";
+import { LaborCustomDataField } from "@hcworkspace/shared/estimating/content-provider/item-library/model";
 
 describe('LaborHelperService', () => {
   let laborHelperService:LaborHelperService; 

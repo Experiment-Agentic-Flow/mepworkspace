@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
-  AssemblyComponent,
+  DesignationComponent,
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
   ContentList,
@@ -21,7 +21,7 @@ import { Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 import { AssembliesHelper } from '../+state/assemblies.helper';
 @Injectable({
   providedIn: 'root',
@@ -92,7 +92,7 @@ export class UpdateAssemblyHelperService {
   private getExtendedProperties(
     itemRequests: Array<ItemRequest>,
     laborUnits: LaborUnits
-  ): Observable<Array<AssemblyComponent>> {
+  ): Observable<Array<DesignationComponent>> {
     const lengthCountAssemblyComponents = [
       ...new Set(
         itemRequests.map(
@@ -149,7 +149,7 @@ export class UpdateAssemblyHelperService {
     });
   }
 
-  private convertToAssemblyComponent(components: ContentItem[]): AssemblyComponent[] {
+  private convertToAssemblyComponent(components: ContentItem[]): DesignationComponent[] {
     return components.map(
       (item) =>
         ({
@@ -181,7 +181,7 @@ export class UpdateAssemblyHelperService {
           sizeString: item.size,
           unitPrice: item.unitPrice,
           upc: item.itemProps?.upc,
-        }) as AssemblyComponent
+        }) as DesignationComponent
     );
   }
 

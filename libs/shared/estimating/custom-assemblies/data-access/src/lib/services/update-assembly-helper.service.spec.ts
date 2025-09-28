@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { UpdateAssemblyHelperService } from './update-assembly-helper.service';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 import {
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
