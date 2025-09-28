@@ -247,7 +247,7 @@ describe('ViewTable', () => {
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(6);
       expect(rows[0].dataItem.name).toEqual('(x 3) hello4');
@@ -272,7 +272,7 @@ describe('ViewTable', () => {
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(6);
       expect(rows[0].dataItem.name).toEqual('');
@@ -298,7 +298,7 @@ describe('ViewTable', () => {
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(5);
       expect(rows[0].dataItem.name).toEqual('(x 2) hello1');
@@ -333,7 +333,7 @@ describe('ViewTable', () => {
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(10);
       expect(rows[1].dataItem.name).toEqual('(x 2) hello1');
