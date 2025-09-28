@@ -720,12 +720,11 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         it("should execute CombineLikeItems", () => {
             viewState.viewRecTypeId = EstimateItem.typeId;
-            expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
+            expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
             subject.executeCombineLikeItems();
-            expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
+            expect(subject.viewState.combineLikeItemsIsEnabled).toBeTrue();
         });        
     }); 
-
 
     describe('AddNew command', () => {
         it("should query AddNew", () => {

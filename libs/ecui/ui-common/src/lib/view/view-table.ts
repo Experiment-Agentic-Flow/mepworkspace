@@ -820,7 +820,7 @@ export class ViewTable {
         if (noSorts && grandTotalRowInfo === undefined && noConditions && ! addOrderField) {
             let createdRows = this.createRows();
 
-            if (combineLikeItemsInfo?.fieldInfos.length && createdRows.length) {
+            if (combineLikeItemsInfo?.criteriaFieldInfos.length && createdRows.length) {
                 createdRows = this.combineLikeItems(createdRows, totalingFieldNames, combineLikeItemsInfo);
             }
 
@@ -996,7 +996,7 @@ export class ViewTable {
             TwineException.logException(error);
         }
 
-        if (combineLikeItemsInfo?.fieldInfos?.length && newRows?.length) {
+        if (combineLikeItemsInfo?.criteriaFieldInfos?.length && newRows?.length) {
             newRows = this.combineLikeItems(newRows, totalingFieldNames, combineLikeItemsInfo);
         }
 
@@ -1008,7 +1008,7 @@ export class ViewTable {
 
     // copy the input sortedRows element one by one into a new array and combine like items as we go
     combineLikeItems(sortedRows: ViewRow[], totalingFieldNames: string[], combineLikeItemsInfo: CombineLikeItemsInfo): ViewRow[] {
-        const fieldInfos = combineLikeItemsInfo.fieldInfos;
+        const fieldInfos = combineLikeItemsInfo.criteriaFieldInfos;
         const newRows: ViewRow[] = [];
         
         if (sortedRows.length === 0)
@@ -1079,14 +1079,14 @@ export class ViewTable {
         // contain all their children
         newRows.forEach((row) => {
             if (row.dataItem?.groupType === ViewRecGroupType.CombinedTotal) {
-                if (combineLikeItemsInfo.prefixFixedFieldName) {
+                if (combineLikeItemsInfo.prefixedFieldName) {
                     const countText = row.combinedLikeItems.length.toString();
                     const prefix = combineLikeItemsInfo.prefixTemplate.replace("2", countText);
                     const firstChildItem = row.combinedLikeItems[0].dataItem;
-                    // grab the value of the first child item's prefixFixedFieldName (normally this would the description field)
-                    const descripOrName = firstChildItem[combineLikeItemsInfo.prefixFixedFieldName] ?? "";
+                    // grab the value of the first child item's prefixedFieldName (normally this would the description field)
+                    const descripOrName = firstChildItem[combineLikeItemsInfo.prefixedFieldName] ?? "";
                     // make the same field on the combine row be the childs value but prefixed with the count
-                    row.dataItem[combineLikeItemsInfo.prefixFixedFieldName] = prefix + " " + descripOrName;
+                    row.dataItem[combineLikeItemsInfo.prefixedFieldName] = prefix + " " + descripOrName;
                 }
 
                 // inform the row that any totaling action is done, so the row can do any internal recalculations

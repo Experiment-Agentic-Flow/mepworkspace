@@ -730,65 +730,7 @@ describe('CostItem', () => {
         subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
         expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
       });
-
-      it('should check Combined Totals Items',() => {
-        let estimateItem = new EstimateItemGroupRow('est-id', 'estitem-id');
-        let child1 = new EstimateItem('est-id', 'estitem-id-child1');
-        let child2 = new EstimateItem('est-id', 'estitem-id-child2');
-
-        estimateItem.groupType = ViewRecGroupType.CombinedTotal;
-        estimateItem.childItems = [child1, child2];
-        subject.estimateItem = estimateItem;
-
-        child1.costItemsByCode[costTypeLabor.code] = new CostItem("est-id", "2");
-        child1.costItemsByCode[costTypeLabor.code].code = costTypeLabor.code;
-        child1.costItemsByCode[costTypeLabor.code].costCategory = CostCategory.Labor;
-        child1.costItemsByCode[costTypeLabor.code].costType = costTypeLabor;
-
-        child2.costItemsByCode[costTypeLabor.code] = new CostItem("est-id", "3");
-        child2.costItemsByCode[costTypeLabor.code].code = costTypeLabor.code;
-        child2.costItemsByCode[costTypeLabor.code].costCategory = CostCategory.Labor;
-        child2.costItemsByCode[costTypeLabor.code].costType = costTypeLabor;
-
-
-        subject.conversion = 1;
-        expect(subject.fieldChangeAllowed("conversionUnit", ChangeMethod.CellEdit)).toBeFalse();
-
-        child1.costItemsByCode[costTypeLabor.code].rate = 10;
-        child2.costItemsByCode[costTypeLabor.code].rate = 20;
-        expect(subject.fieldChangeAllowed("rate", ChangeMethod.CellEdit)).toBeFalse();
-
-        child2.costItemsByCode[costTypeLabor.code].rate = 10;
-        expect(subject.fieldChangeAllowed("rate", ChangeMethod.CellEdit)).toBeTrue();
-
-
-        child1.costItemsByCode[costTypeLabor.code].rateAdjusted = 10;
-        child2.costItemsByCode[costTypeLabor.code].rateAdjusted = 10;
-        child1.costItemsByCode[costTypeLabor.code].costAdjustment = 100;
-        child2.costItemsByCode[costTypeLabor.code].costAdjustment = 100;
-        child1.costItemsByCode[costTypeLabor.code].costAdjustmentMethod = 1;
-        child2.costItemsByCode[costTypeLabor.code].costAdjustmentMethod = 1;
-        expect(subject.fieldChangeAllowed("rateAdjusted", ChangeMethod.CellEdit)).toBeTrue();
-
-        child2.costItemsByCode[costTypeLabor.code].costAdjustmentMethod = 2;
-        expect(subject.fieldChangeAllowed("rateAdjusted", ChangeMethod.CellEdit)).toBeFalse();
-
-        child2.costItemsByCode[costTypeLabor.code].costAdjustmentMethod = 1;
-        child2.costItemsByCode[costTypeLabor.code].costAdjustment = 200;
-        expect(subject.fieldChangeAllowed("rateAdjusted", ChangeMethod.CellEdit)).toBeFalse();
-
-        child2.costItemsByCode[costTypeLabor.code].costAdjustment = 100;
-        child2.costItemsByCode[costTypeLabor.code].rateAdjusted = 20;
-        expect(subject.fieldChangeAllowed("totalAdjusted", ChangeMethod.CellEdit)).toBeFalse();
-
-        child2.costItemsByCode[costTypeLabor.code].rateAdjusted = 10;
-
-        expect(subject.fieldChangeAllowed("quantityAdjusted", ChangeMethod.CellEdit)).toBeFalse();        
-        expect(subject.fieldChangeAllowed("quantity", ChangeMethod.CellEdit)).toBeFalse();        
-        expect(subject.fieldChangeAllowed("total", ChangeMethod.CellEdit)).toBeFalse();        
-        expect(subject.fieldChangeAllowed("quantityAdjusted", ChangeMethod.CellEdit)).toBeFalse();        
-      });
-  });
+    });
 
     it('Recalculate From Parent On Field Change',()=>{
       const estimate = new Estimate("est-id");

@@ -200,6 +200,20 @@ describe('estimateViewRecManager', () => {
       expect(child2.costItemsByCode[costType.code].conversion).toBe(777);
       expect(child3.costItemsByCode[costType.code].conversion).toBe(777);
       expect(combinetotalItem.costItemsByCode[costType.code].conversion).toBe(777);
+
+      let wbsType = estimate.wbsTypes.getAll().last();
+      let wbsItem = wbsType.wbsItems.getAll()[0];
+      // check cost item field change
+      resolved = estimateViewRecManager.fieldWasChanged(
+        combinetotalItem,
+        EstimateItem.composeWbsItemFieldName(wbsType, "name"),
+        wbsItem,
+        ChangeMethod.CellPaste
+      );
+      expect(child1.wbsItemsByCode[wbsType.code].name).toBe(wbsItem.name);
+      expect(child2.wbsItemsByCode[wbsType.code].name).toBe(wbsItem.name);
+      expect(child3.wbsItemsByCode[wbsType.code].name).toBe(wbsItem.name);
+      expect(combinetotalItem.wbsItemsByCode[wbsType.code].name).toBe(wbsItem.name);
     });
   });
 
@@ -407,6 +421,13 @@ describe('estimateViewRecManager', () => {
     dataItemCombinedTotalItem.takeoffUnit = "LF";
     dataItemCombinedTotalItem.costItemsByCode["Labor"] = costItem;
 
+    let wbsItem = new WbsItem(estimate, "wbsitemid", "wbsitemcode", "wbsitemname");
+    let wbsType = new WbsType(estimate, "wbstypeid", "UniFormat#3", "UniFormat#3");
+    wbsType.wbsItems.add(wbsItem);
+    wbsItem.wbsType = wbsType;
+
+    dataItemCombinedTotalItem.wbsItemsByCode[wbsType.code] = wbsItem;
+
     it('should test boolean values', () => {
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, true, "isTaxable", DataType.Boolean, "", undefined)).toBe("");
     });
@@ -421,6 +442,8 @@ describe('estimateViewRecManager', () => {
       const hourText = "productivityUnit.hourText"; // won't get translated, will return the key
       const conversionUnit = hourText + "/" + dataItemCombinedTotalItem.takeoffUnit;
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, ConversionUnitKey.TimePerQty, EstimateItem.composeCostItemFieldName(costType, "conversionUnit"), DataType.String, "", undefined)).toBe(conversionUnit);
+
+      expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, "wbsitemname", EstimateItem.composeWbsItemFieldName(wbsType, "name"), DataType.String, "", undefined)).toBe("wbsitemname");
     });
 
     it('should test number values', () => {

@@ -1400,7 +1400,7 @@ describe('EstimateComponent', () => {
 
   it('should query combined like items on combinedLikeItemsInfoChanged via viewTableCriteriaChanged', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
-    component.viewState.combinedLikeItemsInfoChanged();
+    component.viewState.combineLikeItemsInfoChanged();
     expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 
