@@ -3130,8 +3130,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const wifn = item.getWbsItemAndFieldName(fieldName);
       if (wifn) {
         obj.isChoosableColumn = true;
-        obj.canOpenChooser = item.isNormalItem || item.isCombinedTotalItem && !(item instanceof EstimateItemParentFooter);
-        obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
+        obj.canOpenChooser = (item.isNormalItem || item.isCombinedTotalItem) && !(item instanceof EstimateItemParentFooter);
+        obj.isReadOnly = !item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
       } else if (
         EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) ||
         EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))

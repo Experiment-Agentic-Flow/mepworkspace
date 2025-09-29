@@ -873,7 +873,7 @@ export class EstimateItem extends EstimateItemBase {
     return '';
   }
 
-  static composeWbsItemFieldName(wbsItemOrTypeOrCode: WbsItem | WbsType | string, fieldName?: string) {
+  static composeWbsItemFieldName(wbsItemOrTypeOrCode: WbsItem | WbsType | string, fieldName?: keyof WbsItem) {
     let name = '';
     let wbsTypeCode = '';
     if (typeof wbsItemOrTypeOrCode === 'string') wbsTypeCode = wbsItemOrTypeOrCode;
@@ -2292,11 +2292,13 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
   sorts: ViewSortInfo[];
   groupType: ViewRecGroupType;
 
-  constructor(estimateOrEstimateId: string | Estimate, id: string) {
+  constructor(estimateOrEstimateId: string | Estimate, id: string, groupType?: ViewRecGroupType) {
     super(estimateOrEstimateId, id);
     this._takeoffQuantity = 0;
     this._takeoffUnit = '';
     this.isNormalItem = false;
+    if (groupType !== undefined)
+      this.groupType = groupType;
   }
 
   static factory(
@@ -2311,12 +2313,8 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     }
 
     const estimate = params as Estimate;
-    const rand = Guid.create().toString();
-
-    const dataItem = new EstimateItemGroupRow(estimate, '@' + rand);
-    if (viewRecGroupType !== undefined) {
-      dataItem.groupType = viewRecGroupType;
-    }
+    const guid = Guid.create().toString();
+    const dataItem = new EstimateItemGroupRow(estimate, '@' + guid, viewRecGroupType);
 
     if (viewRecGroupType === ViewRecGroupType.CombinedTotal) {
       const templateEstimateItem = template as EstimateItem;

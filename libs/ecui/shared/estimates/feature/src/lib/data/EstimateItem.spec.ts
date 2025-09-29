@@ -413,8 +413,7 @@ describe('EstimateItem', () => {
         beforeEach(() => {
             recs = estimate.estimateItems.getAll();
             costTypeLabor = estimate.costTypes.firstOrDefault((ct) => ct.costCategory === CostCategory.Labor);
-            item = new EstimateItemGroupRow(estimate, "@combined-total-id");
-            item.groupType = ViewRecGroupType.CombinedTotal;
+            item = new EstimateItemGroupRow(estimate, "@combined-total-id", ViewRecGroupType.CombinedTotal);
             item.childItems = [recs[0], recs[1], recs[2]];
             item.childItems[0].createCostItem(costTypeLabor); 
             item.childItems[1].createCostItem(costTypeLabor); 
@@ -837,12 +836,10 @@ describe('EstimateItem', () => {
         });
 
         it('should work with combined total items', () => {
-            const item = new EstimateItemGroupRow(estimate, "@combined-total-id");
+            const item = new EstimateItemGroupRow(estimate, "@combined-total-id", ViewRecGroupType.CombinedTotal);
             const wbsType = estimate.wbsTypes.getAll()[0];
             const wbsItem = item.getWbsItemsAsArray()[0];
             let trackableChange: TrackableChangeUpdate;
-
-            item.groupType = ViewRecGroupType.CombinedTotal;
 
             if (wbsType && wbsItem) {
                 trackableChange = item.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
@@ -944,6 +941,13 @@ describe(EstimateItemGroupRow.name, () => {
 
         EstimateDataSource.buildMockEstimate(estimate);
         record = new EstimateItemGroupRow(estimate, '1');
+    });
+
+    it('should create with and without groupType argument',()=>{
+        const recordWithGroupType = new EstimateItemGroupRow(estimate, '1', ViewRecGroupType.CombinedTotal);
+        expect(recordWithGroupType.groupType).toEqual(ViewRecGroupType.CombinedTotal);
+        const recordWithOutGroupType = new EstimateItemGroupRow(estimate, '1');
+        expect(recordWithOutGroupType.groupType).toBeUndefined();
     });
 
     it('totalsComplete',()=>{
