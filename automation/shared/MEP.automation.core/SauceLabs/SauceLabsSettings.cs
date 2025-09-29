@@ -10,7 +10,6 @@ namespace MEP.automation.core
     public string Browser { get; set; }
     public string BrowserVersion { get; set; }
     public string ExecutionType { get; set; }
-    public bool ParallelExecution { get; set; }
     public string PlatformName { get; set; }
     public SauceLabsSettings SauceLabs { get; set; }
   }

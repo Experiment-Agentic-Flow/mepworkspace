@@ -268,65 +268,6 @@ namespace MEP.automation.core
       WebDriver = WebDriversCache.GetValueOrDefault(featureDriverKey);
     }
 
-    //public void StartWebDriverSauceLabs(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
-    //{
-    //  string filePath = "SauceLabs/SauceLabsSettings.json";
-
-    //  string jsonContent = File.ReadAllText(filePath);
-    //  ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
-
-    //  string username = config.RunSettings.SauceLabs.Username;
-    //  string accessKey = config.RunSettings.SauceLabs.AccessKey;
-    //  string region = config.RunSettings.SauceLabs.Region;
-    //  string platformName = config.RunSettings.PlatformName;
-    //  string browserVersion = config.RunSettings.BrowserVersion;
-    //  string screenResolution = config.RunSettings.SauceLabs.screenResolution;
-
-    //  var featureDriverKey = driverKey;
-    //  var env = ConfigurationHelper.EnvironmentConfiguration;
-
-    //  if (!WebDriversCache.ContainsKey(featureDriverKey))
-    //  {
-    //    var browserOptions = new ChromeOptions();
-    //    browserOptions.PlatformName = platformName;
-    //    browserOptions.BrowserVersion = browserVersion;
-    //    var sauceOptions = new Dictionary<string, object>();
-    //    sauceOptions.Add("username", username);
-    //    sauceOptions.Add("accessKey", accessKey);
-    //    sauceOptions.Add("screenResolution", screenResolution);
-    //    sauceOptions.Add("build", "LiveCountTestBuild");
-    //    sauceOptions.Add("name", _scenarioContext.ScenarioInfo.Title);
-    //    browserOptions.AddAdditionalOption("sauce:options", sauceOptions);
-
-    //    browserOptions.AddArguments(
-    //      "--lang=en-US" // to set the region to US region for dev/stg run
-    //    );
-
-    //    var uri = new Uri("https://ondemand.us-west-1.saucelabs.com:443/wd/hub");
-    //    var webDriver = new RemoteWebDriver(uri, browserOptions);
-
-    //    var allowsFileDetection = (IAllowsFileDetection)webDriver;
-    //    allowsFileDetection.FileDetector = new LocalFileDetector();
-
-    //    // setting this to a private gloabl variable to be used outside this method to log API calls
-    //    chromeDriver = webDriver;
-
-    //    webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
-
-    //    WebDriversCache.TryAdd(featureDriverKey, webDriver);
-
-    //    webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
-    //  }
-
-    //  ActiveDriverKey = featureDriverKey;
-    //  if (!WebDriverLoginStatus.ContainsKey(featureDriverKey))
-    //  {
-    //    WebDriverLoginStatus.TryAdd(featureDriverKey, false);
-    //  }
-
-    //  WebDriver = WebDriversCache.GetValueOrDefault(featureDriverKey);
-    //}
-
     public void StartWebDriverSauceLabs(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
       // 1. Load Configuration
