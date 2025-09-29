@@ -5154,9 +5154,9 @@ describe('Annotations Reducer', () => {
           Unknown: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         layers: {
-          layerId1: { checked: true, isVisible: true },
-          layerId3: { checked: true, isVisible: true },
-          default: { checked: true, isVisible: true },
+          layerId1: { checked: true, isVisible: true, name: undefined },
+          layerId3: { checked: true, isVisible: true, name: undefined },
+          default: { checked: true, isVisible: true, name: undefined },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {
           workspaces1: { checked: true, isVisible: true },

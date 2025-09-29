@@ -387,7 +387,7 @@ export function annotationsReducer(
         if (baseFilters.layers[layerId]) {
           baseFilters.layers[layerId].isVisible = true;
         } else {
-          baseFilters.layers[layerId] = { checked: true, isVisible: true };
+          baseFilters.layers[layerId] = { checked: true, isVisible: true, name: undefined };
         }
 
         const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
@@ -769,8 +769,8 @@ export function annotationsReducer(
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
-        (annotationGroup) => annotationGroup.id === action.measurementId
-                            || annotationGroup.multiPageId === action.measurementId
+        (annotationGroup) =>
+          annotationGroup.id === action.measurementId || annotationGroup.multiPageId === action.measurementId
       );
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;
