@@ -210,7 +210,7 @@ describe('RelationshipManagerService', () => {
 
       let emits = [];
       relationshipManagerService.getRelationships(1, 100, '').subscribe((data) => {
-        emits = [];
+        emits = data.items;
       });
 
       const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=1&PageSize=100`);
