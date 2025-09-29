@@ -77,5 +77,15 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
       _waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.SelectFirstItemInTheTakeoffManagerTable(0);
     }
+
+    [When(@"the estimator selects an element in the Takeoff Manager Table")]
+    public void WhenTheEstimatorSelectsAnElementInTheTakeoffManagerTable()
+    {
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
+      _takeoffManagerTablePage.SelectFirstElementInTheTakeoffManagerTable(0);
+    }
   }
 }
