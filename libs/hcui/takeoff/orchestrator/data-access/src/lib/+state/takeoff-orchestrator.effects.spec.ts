@@ -542,7 +542,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith(message);
     });
 
-    fit('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed event', () => {
+    it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed event', () => {
       const error = { updateTakeoffErrorInformation: { errorMessage: 'Error message' } };
 
       const hub: any = {
