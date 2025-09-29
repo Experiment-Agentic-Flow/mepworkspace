@@ -35,6 +35,7 @@ wijmo-license.ts
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+!.vscode/mcp.json
 
 # misc
 /.sass-cache
@@ -63,6 +64,9 @@ bld/
 [Bb]in/
 [Oo]bj/
 [Ll]og/
+
+# logs
+*.log
 
 # Visual Studio 2015 cache/options directory
 .vs/
@@ -97,4 +101,5 @@ angular.json
 
 .angular
 .cursor/rules/nx-rules.mdc
-.github/instructions/nx.instructions.md
+
+

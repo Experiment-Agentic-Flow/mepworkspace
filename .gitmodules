@@ -1,0 +1,3 @@
+[submodule "tools/mcp/bitbucket-server-mcp-server"]
+	path = tools/mcp/bitbucket-server-mcp-server
+	url = https://github.com/jnhyperion/bitbucket-server-mcp-server.git

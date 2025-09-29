@@ -1,0 +1,14 @@
+{
+  "servers": {
+   "bitbucket": {
+      "command": "node",
+      "args": ["./tools/mcp/bitbucket-server-mcp-server/build/index.js"],
+      "env": {
+        "BITBUCKET_URL": "${env:BITBUCKET_URL_MCP}",
+        "BITBUCKET_TOKEN": "${env:BITBUCKET_TOKEN_MCP}",
+        "BITBUCKET_DEFAULT_PROJECT": "MP",
+        "BITBUCKET_READ_ONLY": "true"
+      }
+    }
+  }
+}
