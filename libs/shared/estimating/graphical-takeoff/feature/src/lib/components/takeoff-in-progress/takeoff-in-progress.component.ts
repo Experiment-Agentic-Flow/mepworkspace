@@ -1,15 +1,17 @@
 import { Component, computed, effect, linkedSignal } from '@angular/core';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { LinkToEstimatingComponent } from '../link-to-estimating/link-to-estimating.component';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 @Component({
-  selector: 'mep-link-takeoff',
-  templateUrl: './link-takeoff.component.html',
-  styleUrls: ['./link-takeoff.component.scss'],
-  standalone: false,
+  selector: 'mep-takeoff-in-progress',
+  imports: [TranslocoDirective, LinkToEstimatingComponent, SharedUserInterfaceMepSnackbarModule],
+  templateUrl: './takeoff-in-progress.component.html',
+  styleUrls: ['./takeoff-in-progress.component.scss'],
 })
-export class LinkTakeoffComponent {
+export class TakeoffInProgressComponent {
   private IS_LINK_TO_ESTIMATE_STEP_KEY = 'isLinkToEstimatingStep';
 
   readonly takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress;
@@ -20,7 +22,7 @@ export class LinkTakeoffComponent {
   readonly snackbarConfig = computed(() => {
     const takeoffInProgress = this.takeoffInProgress();
 
-    return takeoffInProgress
+    return takeoffInProgress && !this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()
       ? {
           id: 'takeoffInProgressSnackbar',
           content: this.translocoService.translate(
@@ -41,7 +43,7 @@ export class LinkTakeoffComponent {
   ) {
     effect(() => {
       const takeoffInProgress = this.takeoffInProgress();
-      if (!takeoffInProgress) {
+      if (!takeoffInProgress || !takeoffInProgress.canDraw) {
         return;
       }
 
