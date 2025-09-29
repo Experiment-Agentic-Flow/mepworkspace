@@ -111,12 +111,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void SetHighlighterWidth(string highlighterWidth)
     {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStrokeWidthField();
       _graphicalTakeoffAnnotationSidePanelPage.ClearStrokeWidthField();
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth("");
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(highlighterWidth);
-      // Sleep needed to allow for the stroke width to be applied and update the canvas annotation
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth(highlighterWidth);
     }
@@ -216,12 +212,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void SetStrokeWidth(string strokeWidth)
     {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStrokeWidthField();
       _graphicalTakeoffAnnotationSidePanelPage.ClearStrokeWidthField();
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth("");
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
-      // Sleep needed to allow for the stroke width to be applied and update the canvas annotation
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth(strokeWidth);
     }

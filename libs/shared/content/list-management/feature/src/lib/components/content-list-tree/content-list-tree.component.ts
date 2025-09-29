@@ -62,6 +62,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
   @Input() customDataTestField: string = undefined;
   isImportEnabled = input(false);
+  entityId = input<string | undefined>(undefined);
 
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
@@ -209,7 +210,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const contentList = {
       description: e.description,
       parentId: e.isRootList ? null : this.selectedList()?.id,
+      entityId: this.entityId()
     } as ContentList;
+
     this.contentListFacade.listAdded(this.categories, contentList);
   }
 

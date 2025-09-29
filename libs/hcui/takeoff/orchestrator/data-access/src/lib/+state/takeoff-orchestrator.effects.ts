@@ -175,7 +175,7 @@ export class TakeoffOrchestratorEffects {
 
         const onUpdateTakeoffError$ = hub.on<{ errorMessage: string }>('UpdateTakeoffError').pipe(
           map((errorMessage) => {
-            return TakeoffOrchestratorEvents.updateTakeoffFailed(errorMessage);
+            return TakeoffOrchestratorEvents.updateTakeoffFailed({ updateTakeoffErrorInformation: errorMessage });
           })
         );
 
@@ -514,7 +514,7 @@ export class TakeoffOrchestratorEffects {
   addToRun$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addToRun),
-      switchMap((action) =>
+      mergeMap((action) =>
         this.takeoffOrchestratorService
           .addToRun(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
           .pipe(
@@ -533,7 +533,11 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addToRunFailed),
       switchMap((action) => {
-        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+        return of(
+          TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: action.errorMessage },
+          })
+        );
       })
     )
   );
@@ -560,7 +564,11 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addPointFailed),
       switchMap((action) => {
-        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+        return of(
+          TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: action.errorMessage },
+          })
+        );
       })
     )
   );
@@ -587,7 +595,11 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteAnnotationsFailed),
       switchMap((action) => {
-        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+        return of(
+          TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: action.errorMessage },
+          })
+        );
       })
     )
   );
@@ -614,7 +626,11 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.excludeAnnotationFailed),
       switchMap((action) => {
-        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+        return of(
+          TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: action.errorMessage },
+          })
+        );
       })
     )
   );
@@ -641,7 +657,11 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.includeAnnotationFailed),
       switchMap((action) => {
-        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+        return of(
+          TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: action.errorMessage },
+          })
+        );
       })
     )
   );
@@ -668,7 +688,11 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateWorkspaceScaleFailed),
       switchMap((action) => {
-        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+        return of(
+          TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: action.errorMessage },
+          })
+        );
       })
     )
   );
@@ -827,19 +851,22 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.modifyAnnotationsFailed),
       switchMap((action) => {
-        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+        return of(
+          TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: action.errorMessage },
+          })
+        );
       })
     )
   );
 
-  updateTakeoffFailed$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
-        tap(() => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.update.failedUpdate'));
-        })
-      ),
-    { dispatch: false }
+  updateTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
+      switchMap(() => {
+        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.update.failedUpdate'));
+        return of(AnnotationCommands.reloadAnnotationGroups());
+      })
+    )
   );
 }
