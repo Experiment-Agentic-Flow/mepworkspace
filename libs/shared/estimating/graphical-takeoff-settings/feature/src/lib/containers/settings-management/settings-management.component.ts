@@ -67,7 +67,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       dataProductId: 'userSettingsTakeoffLink',
     });
 
-    if (this.isTruEst_DEV_Company_Details() && this.graphicalTakeoffSettingsFeatures.feature_FEA_MEP_CORE()) {
+    if (this.isTruEst_DEV_Company_Details() && this.graphicalTakeoffSettingsFeatures.companyDetails()) {
       companySettingsSection.links.push({
         template: 'companyDetails',
         name: 'companyDetails',
