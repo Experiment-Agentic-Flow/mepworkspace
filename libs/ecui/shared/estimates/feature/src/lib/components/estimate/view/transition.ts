@@ -118,7 +118,7 @@ export class Transition {
               } 
 
               wbsCode = wbsCodeParts[1] + "#" + levelIndex.toString();
-              fieldName = EstimateItem.composeWbsItemFieldName(wbsCode, parts[2]);
+              fieldName = EstimateItem.composeWbsItemFieldName(wbsCode, parts[2] as keyof WbsItem);
             }
           } 
       }
