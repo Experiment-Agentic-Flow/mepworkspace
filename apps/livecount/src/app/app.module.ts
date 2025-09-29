@@ -352,11 +352,7 @@ import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estim
     }),
       provideGraphicalTakeoffSettingsConfig(() => {
         return {
-          feature_FEA_MEP_CORE: computed(() => {
-            const feature_FEA_MEP_CORE = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
-
-            return feature_FEA_MEP_CORE !== -1;
-          }),
+          feature_companyDetails : signal(false),
         };
       }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
