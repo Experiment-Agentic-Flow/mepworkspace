@@ -149,7 +149,7 @@ describe('SummaryComponent', () => {
       })
     );
     expect(component.toolbarItems[1].templateClass()).toEqual('theme-button-secondary btn-sm ticons ticons-autorenew');
-    expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesTooltip');
+    expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesEmptyListTooltip');
   });
 
   describe('send bom button SX 1.0', () => {
@@ -274,21 +274,43 @@ describe('SummaryComponent', () => {
       });
     });
 
-    [
-      { updatePriceHidden: true, disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
-      { updatePriceHidden: false, disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
-    ].forEach((input) => {
-      it('should set tooltipText based on button state ${enabled}', () => {
-        const fixture = TestBed.createComponent(SummaryComponent);
-        fixture.detectChanges();
-        const component = fixture.componentInstance;
-        component.isGridEmpty.set(input.disabled);
-        component.updatePricesHidden.set(input.updatePriceHidden);
+    it('should show empty list tooltip when grid is empty', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesEmptyListTooltip');
+    });
 
-        expect(component.toolbarItems.length).toBe(2);
-        expect(component.toolbarItems[1].tooltip()).toEqual(input.tooltipText);
-        expect(component.toolbarItems[1].isVisible()).toEqual(!input.updatePriceHidden);
-      });
+    it('should show UK tooltip when grid not empty and region is UK', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of({
+        region: 'UK',
+        industry: 'Mechanical',
+        createdDate: '2025-01-01',
+      } as any);
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.isGridEmpty.set(false);
+
+      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesUKTooltip');
+    });
+
+    it('should show NA tooltip when grid not empty and region is US', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of({
+        region: 'US',
+        industry: 'Mechanical',
+        createdDate: '2025-01-01',
+      } as any);
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.isGridEmpty.set(false);
+
+      expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesNATooltip');
     });
 
     it('should handle item click', () => {

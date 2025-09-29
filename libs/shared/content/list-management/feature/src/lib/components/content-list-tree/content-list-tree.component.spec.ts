@@ -1272,6 +1272,25 @@ describe('ContentListTreeComponent', () => {
       expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
     });
 
+    it('should set the entityId when adding a list', () => {
+      contentListFacade.selectedList = signal({} as ContentList);
+      jest.spyOn(contentListFacade, 'listAdded');
+      initComponent();
+
+      fixture.componentRef.setInput('entityId', 'entity-1');
+      fixture.detectChanges();
+
+      const expectedList = {
+        description: 'description-1',
+        parentId: null,
+        entityId: 'entity-1',
+      } as ContentList;
+
+      component.onListAdded({ description: 'description-1', isRootList: true });
+
+      expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
+    });
+
     it('should show success toast when a list has been added with success', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.listAddedSuccess$ = of({} as any);

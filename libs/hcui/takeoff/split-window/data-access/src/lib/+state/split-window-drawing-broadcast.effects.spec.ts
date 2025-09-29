@@ -19,7 +19,7 @@ import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broadcast.effects';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
@@ -358,7 +358,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$', () => {
-    it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure action', () => {
+    it('should show failure toast message and call reloadAnnotationGroups', async () => {
       const message = 'Failed to update the Audit Trail';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
       const translateSpy = jest
@@ -366,15 +366,13 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .mockImplementation((args) => {})
         .mockReturnValue(message);
 
-      actions$ = hot('-a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure(),
-      });
+      actions$ = of(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure());
 
-      effects.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(mepToastService.error).toHaveBeenCalledWith(message);
-        expect(translateSpy).toHaveBeenCalledWith(args);
-      });
+      const result = await firstValueFrom(effects.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$);
+
+      expect(mepToastService.error).toHaveBeenCalledWith(message);
+      expect(translateSpy).toHaveBeenCalledWith(args);
+      expect(result.type).toEqual(AnnotationCommands.reloadAnnotationGroups.type);
     });
   });
 
