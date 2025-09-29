@@ -4,6 +4,7 @@
  */
 
 import { ConnectFileProcessor } from './connect-file-processor';
+import { OPFSService } from '../services/opfs.service';
 import {
   DataProcessorMessage,
   DataProcessorMessageType,
@@ -17,11 +18,14 @@ import {
   ConnectFileProcessingRequest,
   RecomputeItemPropertiesRequest,
   RecomputeItemPropertiesResponse,
+  ConnectFileDataProcessingRequest
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
+import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ChangeSetDetails } from '../models/change-set-details';
 
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
@@ -90,21 +94,36 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
       }
 
       case DataProcessorMessageType.ProcessConnectFileData: {
-        // Process full dataset from multiple connect files
+        // Process data from OPFS and save results back to OPFS
         const request = payload as ProcessConnectFileDataRequest;
+        const opfsService = new OPFSService();
 
-        // Process the data and get the results
-        const { parentItems, childItems } = processConnectFileDataForModels(request);
-
-        // Send processed data back to main thread
-        sendResponse<ProcessConnectFileDataResponse>(
-          DataProcessorMessageType.Success,
-          {
-            parentItems,
-            childItems,
-          },
-          requestId
-        );
+        // Use a more optimized nested try/catch for better error handling
+        // and to avoid duplicate code in the response path
+        try {
+          await opfsService.initialize();
+          const success = await loadAndProcessConnectFiles(request, opfsService);
+          
+          // Send success response
+          sendResponse<ProcessConnectFileDataResponse>(
+            DataProcessorMessageType.Success,
+            { success },
+            requestId
+          );
+        } catch (error) {
+          // Handle errors and send failure response
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          console.error('Error processing connect file data:', errorMessage);
+          
+          sendResponse<ProcessConnectFileDataResponse>(
+            DataProcessorMessageType.Success,
+            {
+              success: false,
+              errorMessage
+            },
+            requestId
+          );
+        }
         break;
       }
 
@@ -161,7 +180,7 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
  * @param request - The request containing connect file data and model configurations
  * @returns Segregated connect file items (parent items and child items by parent ID)
  */
-function processConnectFileDataForModels(request: ProcessConnectFileDataRequest): SegregatedConnectFileItems {
+function processConnectFileDataForModels(request: ConnectFileDataProcessingRequest): SegregatedConnectFileItems {
   // Create a model processing configuration map
   const modelProcessingConfigMap = createModelProcessingConfigMap(request.modelsList);
 
@@ -198,7 +217,7 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
  * @returns Array of processed connect file items
  */
 function processAllModels(
-  request: ProcessConnectFileDataRequest,
+  request: ConnectFileDataProcessingRequest,
   modelProcessingConfigMap: ModelProcessingConfigMap
 ): ConnectFileItem[] {
   let allItems: ConnectFileItem[] = [];
@@ -206,9 +225,9 @@ function processAllModels(
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
     const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
-    const items = request.connectFilesData[connectFileId];
+    const items = request.connectFilesData ? request.connectFilesData[connectFileId] : [];
     const psetDefinitions =
-      request.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)?.pSetDefinitions ||
+      (request.psetDefinitionsForConnectFileIds?.find((def) => def.connectFileId === connectFileId)?.pSetDefinitions) ||
       [];
 
     if (!items?.length) return;
@@ -226,16 +245,20 @@ function processAllModels(
       groupBy: groupByFields,
       modelId,
       isMetricJob: request.isMetricJob,
-      changeSetDetails: request.changeSetDetails,
+      changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
     };
-    // Converts item propert values based on the unit of measurement
+    // Converts item property values based on the unit of measurement
     // and aggregates items based on the grouping definition
     const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(processingRequest);
 
     allItems = allItems.concat(groupedItems);
   });
-  allItems = [...request.manualTakeoffData, ...allItems];
+  
+  // Include manual takeoff data if available
+  if (request.manualTakeoffData && request.manualTakeoffData.length > 0) {
+    allItems = [...request.manualTakeoffData, ...allItems];
+  }
 
   return allItems;
 }
@@ -272,3 +295,130 @@ function processItemKeys(items: ConnectFileItem[], modelId: string): ConnectFile
     return processedItem;
   });
 }
+
+/**
+ * Main orchestration function for connect file processing
+ * Coordinates loading data, processing it, and saving results back to OPFS
+ * 
+ * @param request The data processing request with minimal information
+ * @param opfsService The OPFS service to use for file access
+ * @returns Promise resolving to a boolean indicating success or failure
+ */
+async function loadAndProcessConnectFiles(
+  request: ProcessConnectFileDataRequest,
+  opfsService: OPFSService
+): Promise<boolean> {
+  try {
+    const { connectFileIds, modelsList, isMetricJob, estimateId } = request;
+    
+    // Step 1: Load all required data from OPFS in parallel
+    const fileData = await loadRequiredFileData(connectFileIds, estimateId, opfsService);
+    
+    // Step 2: Process the data directly using the loaded file data
+    const dataProcessingRequest: ConnectFileDataProcessingRequest = {
+      modelsList,
+      isMetricJob,
+      connectFilesData: fileData.connectFilesData,
+      psetDefinitionsForConnectFileIds: fileData.psetDefinitionsForConnectFileIds,
+      changeSetDetails: fileData.changeSetDetails,
+      manualTakeoffData: fileData.manualTakeoffData
+    };
+    
+    const processedData = processConnectFileDataForModels(dataProcessingRequest);
+    
+    // Step 3: Save processed data back to OPFS
+    return await saveProcessedData(estimateId, processedData, opfsService);
+  } catch (error) {
+    console.error('Error processing connect files from OPFS:', error);
+    return false;
+  }
+}
+
+/**
+ * Loads all required file data from OPFS storage
+ * 
+ * @param connectFileIds Array of connect file IDs to load data for
+ * @param estimateId The estimate ID to load data for
+ * @param opfsService The OPFS service to use for file access
+ * @returns Promise resolving to an object containing all loaded data
+ */
+async function loadRequiredFileData(
+  connectFileIds: string[],
+  estimateId: string,
+  opfsService: OPFSService
+): Promise<{
+  connectFilesData: Record<string, ConnectFileItem[]>;
+  psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[];
+  changeSetDetails: ChangeSetDetails[];
+  manualTakeoffData: ConnectFileItem[];
+}> {
+
+  // Load all data in parallel for maximum efficiency
+  const [
+    connectFilesEntries,
+    pSetDefinitions,
+    changeSetDetails = [],
+    manualTakeoffData = []
+  ] = await Promise.all([
+    // Load connect files data
+    Promise.all(connectFileIds.map(async id => {
+      const data = await opfsService.loadConnectFileData(id);
+      return [id, data] as [string, ConnectFileItem[]];
+    })),
+    
+    // Load PSet definitions
+    opfsService.loadPSetDefinitions(connectFileIds),
+    
+    // Load change sets
+    opfsService.loadChangesets(estimateId),
+    
+    // Load manual takeoff data
+    opfsService.loadManualTakeoffData(estimateId)
+  ]);
+  
+  // Convert connect files entries to a record manually instead of using Object.fromEntries
+  // which is not available in older TypeScript target libraries
+  const connectFilesData: Record<string, ConnectFileItem[]> = connectFilesEntries.reduce(
+    (acc, [id, data]) => {
+      acc[id] = data;
+      return acc;
+    }, 
+    {} as Record<string, ConnectFileItem[]>
+  );
+  
+  return {
+    connectFilesData,
+    psetDefinitionsForConnectFileIds: pSetDefinitions,
+    changeSetDetails,
+    manualTakeoffData
+  };
+}
+
+/**
+ * Saves processed data back to OPFS storage
+ * 
+ * @param estimateId The estimate ID to save data for
+ * @param processedData The processed data to save
+ * @param opfsService The OPFS service to use for file access
+ * @returns Promise resolving to a boolean indicating success or failure
+ */
+async function saveProcessedData(
+  estimateId: string,
+  processedData: SegregatedConnectFileItems,
+  opfsService: OPFSService
+): Promise<boolean> {
+  // Save items and elements in parallel for better performance
+  const [itemsSaved, elementsSaved] = await Promise.all([
+    opfsService.saveEstimateItems(estimateId, processedData.parentItems),
+    opfsService.saveEstimateElements(estimateId, processedData.childItems)
+  ]);
+  
+  const success = itemsSaved && elementsSaved;
+  
+  if (!success) {
+    console.error('Failed to save processed data to OPFS');
+  }
+  
+  return success;
+}
+
