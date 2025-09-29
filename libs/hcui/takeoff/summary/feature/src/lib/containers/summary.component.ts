@@ -43,6 +43,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   updatePricesHidden = signal(false);
   isGridEmpty = signal(true);
   isSX10UnsupportedEstimate = signal(false);
+  selectedEstimateRegion = signal<Discriminator>(null);
   cannotDeactivate = false;
   toolbarItems = [];
   estimateId: string;
@@ -86,6 +87,7 @@ export class SummaryComponent implements CanComponentDeactivate {
 
       this.estimateId = selectedEstimate.id;
       this.estimateName = selectedEstimate.name;
+      this.selectedEstimateRegion.set(selectedEstimateRegion);
 
       this.setSendBomButtonState(selectedEstimateRegion);
       this.setUpdatePricesButtonState(selectedEstimateIndustry);
@@ -176,9 +178,13 @@ export class SummaryComponent implements CanComponentDeactivate {
         isVisible: computed(() => !this.updatePricesHidden()),
         isDisabled: computed(() => !this.manufacturerPriceUpdateFacade.signalRConnected() || this.isGridEmpty()),
         tooltip: computed(() => {
-          return this.translocoService.translate(
-            this.isGridEmpty() === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
-          );
+          if (this.isGridEmpty()) {
+            return this.translocoService.translate('summaryFeature.updatePricesEmptyListTooltip');
+          }
+
+          return this.selectedEstimateRegion() === Discriminator.UK
+            ? this.translocoService.translate('summaryFeature.updatePricesUKTooltip')
+            : this.translocoService.translate('summaryFeature.updatePricesNATooltip');
         }),
         useSignals: true,
       })
