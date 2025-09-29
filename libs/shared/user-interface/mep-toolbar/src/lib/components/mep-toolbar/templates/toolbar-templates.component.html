@@ -231,8 +231,8 @@
       @if (item.imageSrc) {
         <svg-icon [src]="item.imageSrc" class="dropdown-menu-item-svg"></svg-icon>
       }
-      @if (item.class) {
-        <a class="dropdown-menu-item-icon" [ngClass]="item.class"></a>
+      @if (item.iconClass) {
+        <a class="dropdown-menu-item-icon" [ngClass]="item.iconClass"></a>
       }
       <a id="{{ item.id }}" class="dropdown-menu-item-text">{{ item.text }}</a>
     </div>
