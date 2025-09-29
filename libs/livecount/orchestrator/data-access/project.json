@@ -1,0 +1,8 @@
+{
+  "name": "livecount-orchestrator-data-access",
+  "root": "libs/livecount/orchestrator/data-access",
+  "sourceRoot": "libs/livecount/orchestrator/data-access/src",
+  "projectType": "library",
+  "targets": {},
+  "tags": ["domain:livecount","type:data-access","scope:lib"]
+}
