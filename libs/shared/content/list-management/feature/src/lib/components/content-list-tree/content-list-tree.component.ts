@@ -210,9 +210,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const contentList = {
       description: e.description,
       parentId: e.isRootList ? null : this.selectedList()?.id,
+      entityId: this.entityId()
     } as ContentList;
-
-      contentList.entityId = this.entityId();
 
     this.contentListFacade.listAdded(this.categories, contentList);
   }
