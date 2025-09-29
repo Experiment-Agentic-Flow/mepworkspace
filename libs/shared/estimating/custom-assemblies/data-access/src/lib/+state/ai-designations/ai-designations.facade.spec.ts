@@ -91,7 +91,7 @@ describe('AiDesignationsFacade', () => {
         drawingId: 'drawing-123',
       }));
 
-      expect(emits[0]).toEqual({ drawingId: 'drawing-123', type: "[Designations AI Orchestrator] Create AI Designations Success" });
+      expect(emits[0]).toEqual({ drawingId: 'drawing-123', type: "[AI Designations] Create AI Designations Success" });
     });
   });
 

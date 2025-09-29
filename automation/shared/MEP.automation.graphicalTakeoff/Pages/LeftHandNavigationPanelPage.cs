@@ -16,7 +16,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byDocumentManagerLink = By.Id("menuDocumentManager");
     private By _byDrawingsLink = By.Id("menuDrawings");
-    private By _byJobsLink = By.CssSelector("menuJobs");
+    private By _byJobsLink = By.Id("menuJobs");
     private By _byModelsLink = By.Id("menuModels");
     private By _byQuantityTakeoffLink = By.Id("menuQuantityTakeoff");
     private By _bySettingsLink = By.Id("menuSettings");
