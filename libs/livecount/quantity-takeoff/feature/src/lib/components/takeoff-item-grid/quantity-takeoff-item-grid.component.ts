@@ -142,16 +142,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   activeQuantityTakeoffId: string;
   minCountValue = 0;
-  
-  // Store information about the last clicked cell for more reliable updates
-  private lastClickedCellInfo: {
-    rowId?: string;
-    rowKey?: any;
-    fieldName?: string;
-    rowIndex?: number;
-    columnIndex?: number;
-    data?: any;
-  } = {};
+
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -463,16 +454,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((quantityInfo) => {
-        console.log('Updating cell with quantity info:', quantityInfo);
-        console.log('Using lastClickedCellInfo:', this.lastClickedCellInfo);
         
         // Update the grid cell with the new quantity value after drawing is completed
         this.updateCellValueInGrid(quantityInfo.quantityName, quantityInfo.quantity);
-        
-        // Clear the lastClickedCellInfo after using it to prevent stale data issues
-        setTimeout(() => {
-          this.lastClickedCellInfo = {};
-        }, 500);
       });
 
     this.stateService.currentAnnotationLinkedQty$
@@ -1145,18 +1129,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       if (data) {
         let cellData = data[column];
         
-        // Store detailed information about the clicked cell
-        this.lastClickedCellInfo = {
-          rowId: data.id,
-          rowKey: event.key,
-          fieldName: column,
-          rowIndex: event.rowIndex,
-          columnIndex: event.columnIndex,
-          data: data
-        };
-        
-        console.log('Cell clicked:', this.lastClickedCellInfo);
-        
         //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
         this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
       }
@@ -1596,58 +1568,33 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
    * @param valueInfo The property detail containing the new value and other metadata
    */
   private updateCellValueInGrid(fieldName: string, valueInfo: PropertyDetail): void {
-    if (!this.hasValidGridInstance() || !fieldName || !valueInfo) {
-      return;
-    }
-
-    const gridInstance = this.mepGrid.dxGrid.instance;
-    
-    // First try to use lastClickedCellInfo if available and matching
-    if (this.lastClickedCellInfo && 
-        this.lastClickedCellInfo.fieldName === fieldName) {
-      
-      console.log('Using lastClickedCellInfo for cell update:', this.lastClickedCellInfo);
-      
-      // Get the row data using the stored information
-      gridInstance.getDataSource().store().load().then((data: any[]) => {
-        // Try to find the row using the stored rowId or rowIndex
-        let rowData: any;
-        
-        if (this.lastClickedCellInfo.rowId) {
-          // First try to find by ID
-          rowData = data.find(row => row.id === this.lastClickedCellInfo.rowId);
-        }
-        
-        if (!rowData && this.lastClickedCellInfo.rowIndex !== undefined) {
-          // Then try by index if valid
-          if (this.lastClickedCellInfo.rowIndex >= 0 && 
-              this.lastClickedCellInfo.rowIndex < data.length) {
-            rowData = data[this.lastClickedCellInfo.rowIndex];
-          }
-        }
-        
-        if (rowData) {
-          // Create updated field data with the new value and hasAnnotation flag
-          const updatedFieldData = {
-            ...rowData[fieldName],
-            value: valueInfo.value,
-            hasAnnotation: true,
-            quantityTakeoffId: valueInfo.quantityTakeoffId // Update the ID as well
-          };
-
-          // Update the specific cell
-          rowData[fieldName] = updatedFieldData;
-          
-          // Refresh the grid to show the updated data
-          gridInstance.refresh();
-          this.changeDetectorRef.detectChanges();
-          return; // Exit early as we've updated successfully
-        }
-      });
-    }
-    
-   
+  if (!this.hasValidGridInstance() || !fieldName || !valueInfo) {
+    return;
   }
+
+  const gridInstance = this.mepGrid.dxGrid.instance;
+  
+  // First check if there are any editing changes (newly added rows)
+  const editingChanges = gridInstance.option('editing')?.changes;
+  const insertedRow = editingChanges?.find(e => e.type === 'insert');
+  
+  if (insertedRow?.data) {
+    // This is likely a newly added row at the top
+    console.log('Updating newly added row:', insertedRow.data);
+    
+    // Update the cell in the editing data
+    insertedRow.data[fieldName] = {
+      value: valueInfo.value,
+      hasAnnotation: true,
+      quantityTakeoffId: valueInfo.quantityTakeoffId
+    };
+    
+    // Refresh grid to show updates
+    gridInstance.refresh();
+    this.changeDetectorRef.detectChanges();
+    return;
+  }
+}
   
 }
 
