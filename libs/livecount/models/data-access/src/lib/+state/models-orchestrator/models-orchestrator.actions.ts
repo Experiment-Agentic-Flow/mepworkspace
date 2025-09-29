@@ -1,4 +1,5 @@
 import { createAction, props } from '@ngrx/store';
+import { ModelComversionResponse } from '@hcworkspace/livecount/models/model';
 
 export enum ModelsOrchestratorActionTypes {
   CreateHubConnection = '[Models] Create SignalR Hub Connection',
@@ -24,7 +25,7 @@ export const modelConversionStarted = createAction(
 );
 export const modelConversionCompleted = createAction(
   ModelsOrchestratorActionTypes.ModelConversionCompleted,
-  props<{ message: { jobModelId: string; fileDownloadUrl: string } }>()
+  props<{ message: ModelComversionResponse }>()
 );
 export const modelConversionFailed = createAction(
   ModelsOrchestratorActionTypes.ModelConversionFailed,

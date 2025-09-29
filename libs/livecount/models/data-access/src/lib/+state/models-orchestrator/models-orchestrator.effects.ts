@@ -18,6 +18,7 @@ import {} from '../../api-services/models-orchestrator-api.service';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { of, merge } from 'rxjs';
 import { ModelsFacade } from '../models.facade';
+import { ModelComversionResponse } from '@hcworkspace/livecount/models/model';
 
 const ngrxSignalr = {
   switchMapHubToAction,
@@ -70,11 +71,11 @@ export class ModelsOrchestratorEffects {
           })
         );
         const onModelConversionSuccess$ = hub
-          .on<{ jobModelId: string; fileDownloadUrl: string }>('ModelConversionCompleted')
+          .on<ModelComversionResponse>('ModelConversionCompleted')
           .pipe(
             map((message) => {
               console.log('ModelConversionCompleted: ', message);
-              this.modelsFacade.updateJobModelFileDownloadUrl(message.jobModelId, message.fileDownloadUrl);
+              this.modelsFacade.updateJobModelFileDownloadUrl(message.jobModelId, message.modelFileDownloadUrl);
               return ModelsOrchestratorActions.modelConversionCompleted({ message });
             })
           );
