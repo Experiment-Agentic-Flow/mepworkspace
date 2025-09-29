@@ -87,17 +87,15 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   public showTakeoff2DButton = false;
   
-  @Input("isActive") set isActive(newActiveState: boolean) {
+ @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus
-    if (newActiveState && newActiveState !== this.isActiveState) {     
-      let idOfFirstVariable = "";
-      if (this.variablesList && this.variablesList.length) 
+    if (newActiveState && newActiveState !== this.isActiveState) {
+      let idOfFirstVariable = '';
+      if (this.variablesList && this.variablesList.length) {
         idOfFirstVariable = this.variablesList[0].id;
-
-      if (idOfFirstVariable) { 
-        this.focusHelper.requestFocusOnId(idOfFirstVariable);
-      } else {
-        this.focusHelper.requestFocusOnId(this.closeButtonId);
+        if (!idOfFirstVariable) {
+          this.focusHelper.requestFocusOnId(this.closeButtonId);
+        }
       }
     } else {
       if (this.variablesList && this.variablesList.length > 0) {
@@ -919,22 +917,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   private focusFirstVariableFieldIfNeeded(): void {
-    // Only focus if needed and all conditions are met: 
-    // The panel was just opened and fully loaded, we have formulas and variables and 
+    // Only focus if needed and all conditions are met:
+    // The panel was just opened and fully loaded, we have formulas and variables and
     // it's not graphical takeoff (this.canLinkVariables)
-    if (this.focusFirstVariable && !this.isLoading && 
-        !this.noCalculatorFormulaLoaded && !this.hideVariables &&
-        this.variableInputs && !this.canLinkVariables) {
-      
+    if (
+      this.focusFirstVariable && !this.isLoading &&
+      !this.noCalculatorFormulaLoaded &&!this.hideVariables &&
+      this.variableInputs && !this.canLinkVariables
+    ) {
       const firstInputComponent = this.variableInputs.first;
-      if (firstInputComponent && firstInputComponent.input) {
-        // Focus the element using setTimeout to ensure it happens after rendering
-        setTimeout(() => {
-          firstInputComponent.input.nativeElement.focus();
-          // Clear the flag so we don't focus again
-          this.focusFirstVariable = false;
-        });
-      }
+      this.focusHelper.requestFocusOnElement(firstInputComponent.input.nativeElement);
+      this.focusFirstVariable = false;
     }
   }
 
