@@ -215,8 +215,8 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'] };
-    subject.addItemsToTypical(typicalInfo.typicalHeaderId, typicalInfo.typicalDefinitionIds);
+    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'], estimateId: 'est-001' };
+    subject.addItemsToTypical(typicalInfo.typicalHeaderId, typicalInfo.typicalDefinitionIds, typicalInfo.estimateId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.addItemsToTypical({ typicalInfo }));
   });

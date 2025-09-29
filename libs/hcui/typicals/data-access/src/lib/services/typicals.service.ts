@@ -42,7 +42,7 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', editTypicalRequest);
   }
 
-  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] }): Observable<any> {
+  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[], estimateId: string }): Observable<any> {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/addItems', typicalInfo);
   }
 

@@ -32,7 +32,7 @@ export const editTypical = createAction(
 
 export const addItemsToTypical = createAction(
   '[Typicals] Add Items To Typical',
-  props<{ typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] } }>()
+  props<{ typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[], estimateId: string } }>()
 );
 
 export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ typicalHeaderId: string }>());
