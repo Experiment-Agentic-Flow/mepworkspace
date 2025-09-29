@@ -63,11 +63,14 @@ describe('TypicalDropdownComponent', () => {
     const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
     const addItemsToTypicalSpy  = jest.spyOn(typicalsFacade, 'addItemsToTypical');
     const expectedSelectedItemIds = ['itemId1', 'itemId2'];
-
     component.itemIdsToAdd = expectedSelectedItemIds;
+
+    const typicalsService: TypicalsService = TestBed.inject(TypicalsService);
+    typicalsService.selectedEstimateId = 'estimate123';
+
     component.itemClick(event);
 
-    expect(addItemsToTypicalSpy).toHaveBeenCalledWith('1', expectedSelectedItemIds);
+    expect(addItemsToTypicalSpy).toHaveBeenCalledWith('1', expectedSelectedItemIds, 'estimate123');
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 
