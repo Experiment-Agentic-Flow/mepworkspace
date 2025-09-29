@@ -167,6 +167,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -349,6 +350,15 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
       };
     }),
+      provideGraphicalTakeoffSettingsConfig(() => {
+        return {
+          feature_FEA_MEP_CORE: computed(() => {
+            const feature_FEA_MEP_CORE = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
+
+            return feature_FEA_MEP_CORE !== -1;
+          }),
+        };
+      }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
