@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import {
   getReloadResultUploadsGrid,
+  getSelectionCleared,
   QuickAddsAssistantUploadsFacade,
   UploadsService,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
@@ -29,7 +30,6 @@ export class ReportsGridComponent {
   showDownloadOptionsPopup = false;
   cancelResultName: string;
   cancelResultId: number;
-  downloadResultId: number;
 
   constructor(
     private uploadsService: UploadsService,
@@ -39,6 +39,7 @@ export class ReportsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
+    this.subscribeToClearSelection();
     this.uploadsFacade.clearResultUploads();
     this.dataSource = new CustomStore({
       key: 'id',
@@ -69,7 +70,9 @@ export class ReportsGridComponent {
   }
 
   download(event: RowClickEvent): void {
-    const accuracyReport = event.data.reports.find((report: { type: ReportTypes }) => report.type === ReportTypes.Accuracy);
+    const accuracyReport = event.data.reports.find(
+      (report: { type: ReportTypes }) => report.type === ReportTypes.Accuracy
+    );
     this.uploadsService.downloadFile(accuracyReport.downloadUrl);
   }
 
@@ -99,79 +102,78 @@ export class ReportsGridComponent {
       });
   }
 
-  // onSelectionChanged(event: any): void {
-  //   // Only allow selection of rows with status Completed on the current page
-  //   const visibleRows = this.dataGrid.instance.getVisibleRows();
-  //   const completedIds = visibleRows
-  //     .filter(
-  //       (row: any) =>
-  //         row.data && row.data.status === this.uploadStatus.Completed && event.selectedRowKeys.includes(row.data.id)
-  //     )
-  //     .map((row: any) => row.data.id);
-  //   const allCompletedIds = visibleRows
-  //     .filter((row: any) => row.data && row.data.status === this.uploadStatus.Completed)
-  //     .map((row: any) => row.data.id);
-  //   // Deselect any non-completed rows on the current page
-  //   const nonCompletedIds = visibleRows
-  //     .filter(
-  //       (row: any) =>
-  //         row.data && row.data.status !== this.uploadStatus.Completed && event.selectedRowKeys.includes(row.data.id)
-  //     )
-  //     .map((row: any) => row.data.id);
-  //   if (nonCompletedIds.length > 0) {
-  //     this.dataGrid.instance.deselectRows(nonCompletedIds);
-  //   }
+  private subscribeToClearSelection(): void {
+    this.store
+      .select(getSelectionCleared)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((cleared) => {
+        if (cleared) {
+          this.dataGrid.instance.pageIndex(0);
+          this.dataGrid.instance.clearSelection();
+        }
+      });
+  }
 
-  //   // Check header checkbox state
-  //   const headerCheckbox = event.element.querySelector('.dx-datagrid-headers .dx-select-checkbox') as HTMLElement;
-  //   const isHeaderChecked = headerCheckbox?.classList.contains('dx-checkbox-checked');
-  //   console.log(isHeaderChecked, allCompletedIds, event.selectedRowKeys, nonCompletedIds);
-  //   if (completedIds.length > 0 && !isHeaderChecked) {
-  //     console.log(completedIds);
-  //     // Reselect completedIds to ensure selection state only if some are selected
-  //     this.dataGrid.instance.selectRows(completedIds, true);
-  //   }
+  onSelectionChanged(event: { selectedRowKeys: string[]; element: HTMLElement; currentSelectedRowKeys: string }): void {
+    const MAX_SELECTION = 5;
+    type Row = { data: { id: string; status: UploadStatus } };
+    const visibleRows = this.dataGrid.instance.getVisibleRows() as Row[];
+    // Only allow selection of rows with status Completed across all selectedRowKeys
+    let completedIds = event.selectedRowKeys.filter((id: string) => {
+      let row = visibleRows.find((row) => row.data && row.data.id === id);
+      if (!row) {
+        return true;
+      }
+      return row.data.status === this.uploadStatus.Completed;
+    });
 
-  //   // Set the select-all checkbox state based on completed selection
-  //   setTimeout(() => {
-  //     const checkboxWrapper = event.element.querySelector('.dx-datagrid-headers .dx-select-checkbox') as HTMLElement;
-  //     if (checkboxWrapper) {
-  //       checkboxWrapper.classList.remove('dx-checkbox-checked', 'dx-checkbox-indeterminate');
-  //       if (completedIds.length === 0) {
-  //       } else if (completedIds.length === allCompletedIds.length && allCompletedIds.length > 0 && !isHeaderChecked) {
-  //         checkboxWrapper.classList.add('dx-checkbox-checked');
-  //       } else if (!isHeaderChecked) {
-  //         checkboxWrapper.classList.add('dx-checkbox-indeterminate');
-  //       }
-  //     }
-  //   });
-  // }
+    // Disable checkboxes for completed rows that cannot be selected due to the 5-item limit
+    setTimeout(() => {
+      visibleRows.forEach((row) => {
+        if (row.data && row.data.status === this.uploadStatus.Completed) {
+          const rowIndex = this.dataGrid.instance.getRowIndexByKey(row.data.id);
+          const rowElements = this.dataGrid.instance.getRowElement(rowIndex);
+          const rowElement = Array.isArray(rowElements) ? rowElements[0] : rowElements;
+          if (rowElement) {
+            const htmlRowElement = rowElement as HTMLElement;
+            const checkbox = htmlRowElement.querySelector('.dx-select-checkbox');
+            if (completedIds.length >= MAX_SELECTION && !completedIds.includes(row.data.id)) {
+              htmlRowElement.style.pointerEvents = 'none';
+              if (checkbox) {
+                checkbox.classList.add('dx-state-disabled');
+              }
+            } else {
+              htmlRowElement.style.pointerEvents = '';
+              if (checkbox) {
+                checkbox.classList.remove('dx-state-disabled');
+              }
+            }
+          }
+        }
+      });
+    });
 
-  // onCellPrepared(e: any) {
-  //   if (e.rowType === 'data' && e.column.command === 'select') {
-  //     if (e.data.status !== this.uploadStatus.Completed) {
-  //       const cellElement = e.cellElement as HTMLElement;
-  //       const checkbox = cellElement.querySelector('.dx-select-checkbox');
-  //       cellElement.style.pointerEvents = 'none';
-  //       if (checkbox) {
-  //         checkbox.classList.add('dx-state-disabled');
-  //       }
-  //     }
-  //   }
-  // }
+    this.uploadsFacade.selectResultUploads(completedIds);
+  }
 
-  // onContentReady(e: any) {
-  //   const visibleRows = e.component.getVisibleRows();
-  //   const hasCompleted = visibleRows.some((row) => row.data?.status === this.uploadStatus.Completed);
-
-  //   const headerCheckbox = e.element.querySelector('.dx-datagrid-checkbox-size') as HTMLElement;
-
-  //   if (headerCheckbox && !hasCompleted) {
-  //     headerCheckbox.classList.add('dx-state-disabled');
-  //     const input = headerCheckbox.querySelector('input') as HTMLInputElement;
-  //     if (input) {
-  //       input.disabled = true;
-  //     }
-  //   }
-  // }
+  // Note: DevExtreme DataGrid instance methods are not typed on DxDataGridComponent, so 'any' is used for e.component
+  onContentReady(e: { component: any; element: HTMLElement }): void {
+    const visibleRows = e.component.getVisibleRows() as Array<{ data: { id: string; status: UploadStatus } }>;
+    // Always disable checkboxes for non-completed rows
+    visibleRows.forEach((row) => {
+      if (row.data && row.data.status !== this.uploadStatus.Completed) {
+        const rowIndex = e.component.getRowIndexByKey(row.data.id);
+        const rowElements = e.component.getRowElement(rowIndex);
+        const rowElement = Array.isArray(rowElements) ? rowElements[0] : rowElements;
+        if (rowElement) {
+          const htmlRowElement = rowElement as HTMLElement;
+          const checkbox = htmlRowElement.querySelector('.dx-select-checkbox');
+          htmlRowElement.style.pointerEvents = 'none';
+          if (checkbox) {
+            checkbox.classList.add('dx-state-disabled');
+          }
+        }
+      }
+    });
+  }
 }

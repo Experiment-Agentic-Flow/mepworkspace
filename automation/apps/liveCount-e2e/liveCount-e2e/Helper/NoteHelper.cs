@@ -101,25 +101,18 @@ namespace liveCount_e2e.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysNoteTextField("UpdatedText");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesHeaderText();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
 
-    // PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdateNoteStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SelectNoteFont();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SelectNoteFontSize();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SelectNoteFontWeight();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
   }
 }

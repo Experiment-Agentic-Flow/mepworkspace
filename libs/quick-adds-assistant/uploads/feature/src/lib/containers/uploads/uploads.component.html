@@ -18,7 +18,7 @@
     </dx-tabs>
     <div *ngIf="totalResultCount && !loading" class="uploads-actions">
       <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
-      <!-- <mep-generate-analytics *ngIf="selectedTabIndex === UploadTypesTab.Reports" [hasSelectedReports]="hasSelectedReports"></mep-generate-analytics> -->
+      <mep-generate-analytics *ngIf="selectedTabIndex === UploadTypesTab.Reports" [hasSelectedReports]="resultUploadIds.length >= 2" (generate)="generateAnalytics()" [analyticsGeneratingInProgress]="analyticsGeneratingInProgress"></mep-generate-analytics>
       <mep-upload-csv-file [isCsvUploading]="isCsvUploading" [allowMultiple]="selectedTabIndex === UploadTypesTab.Reports"></mep-upload-csv-file>
     </div>
   </div>

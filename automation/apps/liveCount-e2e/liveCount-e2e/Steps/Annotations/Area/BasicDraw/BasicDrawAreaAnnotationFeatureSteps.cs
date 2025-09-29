@@ -285,9 +285,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     public void ThenEstimatorCalibratesTheDrawingsScaleForTheAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
+      PointCoords[] deselectAreaCoords = { new(350, 350) };
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _assertHelper.AreaAssertHelper(_areaPerimeterCalibratedScale);
     }
@@ -305,7 +308,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-
       _assertHelper.AreaAssertHelper(_updatedDrawingPageScale);
     }
 
