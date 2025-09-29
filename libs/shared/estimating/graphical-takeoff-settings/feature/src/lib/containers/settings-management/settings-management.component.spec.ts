@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -28,6 +28,8 @@ import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/m
 import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
 import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
 import { SettingsManagementComponent } from './settings-management.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { GraphicalTakeoffFSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -47,18 +49,20 @@ describe('SettingsManagementComponent', () => {
   }
 
   @Component({
-    selector: 'mep-performance-settings', template: '',
-    standalone: false
-})
+    selector: 'mep-performance-settings',
+    template: '',
+    standalone: false,
+  })
   class MockPerformanceSettingsComponent {
     @Input() performanceSettingsViewModel;
     @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
   @Component({
-    selector: 'mep-keyboard-shortcuts-management', template: '',
-    standalone: false
-})
+    selector: 'mep-keyboard-shortcuts-management',
+    template: '',
+    standalone: false,
+  })
   class MockKeyboardShortcutsManagementComponent {
     @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -93,6 +97,8 @@ describe('SettingsManagementComponent', () => {
   const locationStub = {
     back: jest.fn(() => 'back'),
   };
+  let featureFlagsApi: FeatureFlagsApi;
+  let graphicalTakeoffSettingsFeatures: GraphicalTakeoffFSettingsFeatures;
 
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
@@ -103,6 +109,13 @@ describe('SettingsManagementComponent', () => {
 
     userSettingsApi = MockService(UserSettingsApi, {
       updateUserSettings: jest.fn(),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+    graphicalTakeoffSettingsFeatures = MockService(GraphicalTakeoffFSettingsFeatures, {
+      feature_FEA_MEP_CORE: signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -135,6 +148,11 @@ describe('SettingsManagementComponent', () => {
         { provide: Location, useValue: locationStub },
         { provide: SharedGraphicalTakeoffSettingsFacade, useValue: sharedGraphicalTakeoffSettingsFacade },
         { provide: UserSettingsApi, useValue: userSettingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        {
+          provide: GraphicalTakeoffFSettingsFeatures,
+          useValue: graphicalTakeoffSettingsFeatures,
+        },
       ],
     }).compileComponents();
   });
@@ -207,6 +225,62 @@ describe('SettingsManagementComponent', () => {
         expect(actualLink.dataProductId).toBe(expectedLink.dataProductId);
       });
     });
+  });
+
+  it('should add company details link when feature flags TruEst_DEV_Company_Details are enabled and have FEA_MEP_CORE', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
+
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      if (flag === 'TruEst_DEV_Company_Details') {
+        return signal(true);
+      }
+    });
+
+    jest.spyOn(graphicalTakeoffSettingsFeatures, 'feature_FEA_MEP_CORE').mockReturnValue(true);
+
+    createComponent();
+
+    const companySettingsSection = component.settingsToolbarSections[1];
+    const companyLinks = companySettingsSection.links;
+
+    expect(companyLinks[0]).toEqual({
+      template: 'companyDetails',
+      name: 'companyDetails',
+      dataProductId: 'companySettingsDetailsLink',
+    });
+    expect(companyLinks.length).toBe(5);
+  });
+  it('should not add company details link when feature flags TruEst_DEV_Company_Details is disabled', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      if (flag === 'TruEst_DEV_Company_Details') {
+        return signal(false);
+      }
+    });
+    jest.spyOn(graphicalTakeoffSettingsFeatures, 'feature_FEA_MEP_CORE').mockReturnValue(true);
+    createComponent();
+    const companySettingsSection = component.settingsToolbarSections[1];
+    const companyLinks = companySettingsSection.links;
+    expect(companyLinks.find((link) => link.template === 'companyDetails')).toBeUndefined();
+    expect(companyLinks.length).toBe(4);
+  });
+
+  it('should not add company details link when feature flags FEA_MEP_CORE is false', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      if (flag === 'TruEst_DEV_Company_Details') {
+        return signal(true);
+      }
+    });
+    jest.spyOn(graphicalTakeoffSettingsFeatures, 'feature_FEA_MEP_CORE').mockReturnValue(false);
+    createComponent();
+    const companySettingsSection = component.settingsToolbarSections[1];
+    const companyLinks = companySettingsSection.links;
+    expect(companyLinks.find((link) => link.template === 'companyDetails')).toBeUndefined();
+    expect(companyLinks.length).toBe(4);
   });
 
   describe('user settings form changes', () => {
