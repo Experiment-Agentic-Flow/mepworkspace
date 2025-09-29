@@ -360,6 +360,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public showPassRemark = false; 
   public resultLabel: string;
   public calculationResultLabel: string;
+  public takeoffQuantityLabel: string;
   public enteredValueLabel: string;
   public quantityResultLabel: string;
 
@@ -570,6 +571,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.quantityResultLabel = this.translation.translate("takeoffCalculator.quantityResult");
     this.resultLabel = this.translation.translate("takeoffCalculator.result");
     this.calculationResultLabel = this.resultLabel;
+
+    this.takeoffQuantityLabel = this.translation.translate("takeoffCalculator.quantityTakeoffLabel");
 
     this.loadStatusLabels();
     this.calculationResultLogic.localeChanged();
