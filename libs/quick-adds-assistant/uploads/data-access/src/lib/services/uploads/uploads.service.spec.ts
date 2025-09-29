@@ -73,7 +73,15 @@ describe('UploadsService', () => {
     });
 
     it('should get file uploads', () => {
-      const mockResponse = { items: [], itemCount: 0, totalPages: 0, totalItems: 0, pageNumber: 1, pageSize: 10, loading: false };
+      const mockResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
       uploadsService.getFileUploads(10, 1).subscribe((resp) => {
         expect(resp.body).toEqual(mockResponse);
       });
@@ -89,7 +97,15 @@ describe('UploadsService', () => {
     });
 
     it('should get result uploads', () => {
-      const mockResponse = { items: [], itemCount: 0, totalPages: 0, totalItems: 0, pageNumber: 1, pageSize: 10, loading: false };
+      const mockResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
       uploadsService.getResultUploads(10, 1).subscribe((resp) => {
         expect(resp.body).toEqual(mockResponse);
       });
@@ -144,13 +160,17 @@ describe('UploadsService', () => {
     it('should throw if files and sasUrls length mismatch', async () => {
       const files = [new File(['a'], 'a.txt', { type: 'text/plain' })];
       const sasUrls = ['url1', 'url2'];
-      await expect(uploadsService.uploadMultipleFilesToBlob(files, sasUrls)).rejects.toThrow('Files and SAS URLs count mismatch');
+      await expect(uploadsService.uploadMultipleFilesToBlob(files, sasUrls)).rejects.toThrow(
+        'Files and SAS URLs count mismatch'
+      );
     });
     it('should throw if any upload fails', async () => {
       const files = [new File(['a'], 'a.txt', { type: 'text/plain' })];
       const sasUrls = ['url1'];
       (window as any).fetch = jest.fn().mockResolvedValue({ ok: false });
-      await expect(uploadsService.uploadMultipleFilesToBlob(files, sasUrls)).rejects.toThrow('Upload failed for file: a.txt');
+      await expect(uploadsService.uploadMultipleFilesToBlob(files, sasUrls)).rejects.toThrow(
+        'Upload failed for file: a.txt'
+      );
     });
   });
 
@@ -283,6 +303,33 @@ describe('UploadsService', () => {
         },
       });
       const req = httpTestingController.expectOne(`${baseUri}/resultUploads/Cancel`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('generateAnalyticsReport', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+    it('should generate analytics report', () => {
+      const resultUploadIds = ['42'];
+      uploadsService.generateAnalyticsReport(resultUploadIds).subscribe((data) => {
+        expect(data).toBeUndefined();
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/TrendReport`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({ resultUploadIds });
+      req.flush(null);
+    });
+    it('should handle errors when generating analytics report', () => {
+      const resultUploadIds = ['42'];
+      uploadsService.generateAnalyticsReport(resultUploadIds).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/TrendReport`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
