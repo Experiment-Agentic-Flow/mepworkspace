@@ -115,7 +115,7 @@ describe('SettingsManagementComponent', () => {
       getFlagStatus: () => signal(false),
     });
     graphicalTakeoffSettingsFeatures = MockService(GraphicalTakeoffFSettingsFeatures, {
-      feature_FEA_MEP_CORE: signal(false),
+      companyDetails : signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -227,7 +227,7 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
-  it('should add company details link when feature flags TruEst_DEV_Company_Details are enabled and have FEA_MEP_CORE', () => {
+  it('should add company details link when feature flags TruEst_DEV_Company_Details are enabled and have companyDetails feature', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
 
@@ -237,7 +237,7 @@ describe('SettingsManagementComponent', () => {
       }
     });
 
-    jest.spyOn(graphicalTakeoffSettingsFeatures, 'feature_FEA_MEP_CORE').mockReturnValue(true);
+    jest.spyOn(graphicalTakeoffSettingsFeatures, 'companyDetails').mockReturnValue(true);
 
     createComponent();
 
@@ -259,7 +259,7 @@ describe('SettingsManagementComponent', () => {
         return signal(false);
       }
     });
-    jest.spyOn(graphicalTakeoffSettingsFeatures, 'feature_FEA_MEP_CORE').mockReturnValue(true);
+    jest.spyOn(graphicalTakeoffSettingsFeatures, 'companyDetails').mockReturnValue(true);
     createComponent();
     const companySettingsSection = component.settingsToolbarSections[1];
     const companyLinks = companySettingsSection.links;
@@ -267,7 +267,7 @@ describe('SettingsManagementComponent', () => {
     expect(companyLinks.length).toBe(4);
   });
 
-  it('should not add company details link when feature flags FEA_MEP_CORE is false', () => {
+  it('should not add company details link when feature flags companyDetails is false', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
@@ -275,7 +275,7 @@ describe('SettingsManagementComponent', () => {
         return signal(true);
       }
     });
-    jest.spyOn(graphicalTakeoffSettingsFeatures, 'feature_FEA_MEP_CORE').mockReturnValue(false);
+    jest.spyOn(graphicalTakeoffSettingsFeatures, 'companyDetails').mockReturnValue(false);
     createComponent();
     const companySettingsSection = component.settingsToolbarSections[1];
     const companyLinks = companySettingsSection.links;
