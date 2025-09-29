@@ -130,6 +130,12 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
+                //Only show messages if schedule is in the list of schedules in progress
+                //This is to avoid showing messages for old requests that are no longer relevant
+                const schedulesInProgress = this.aiDesignationsFacade.aiSchedulesInProgress();
+                if (!schedulesInProgress || !schedulesInProgress.find(d => d == result.schedules[0].drawingId)){
+                  return { type: 'NO_ACTION' };
+                }
                 if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
                   this.toastService.error(
                     this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
