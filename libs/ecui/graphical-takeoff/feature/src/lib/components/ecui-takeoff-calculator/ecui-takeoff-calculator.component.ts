@@ -213,6 +213,12 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.Update, results);
   }
 
+  onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
+    this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.MoveToNextItem);
+
+    this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.MoveToNextItem, event);
+  }
+
   onShowPassReview(pass: { passNumber: number; type: string }) {
     this.showingPassReview = pass != undefined;
   }
