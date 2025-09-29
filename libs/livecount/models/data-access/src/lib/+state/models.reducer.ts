@@ -1,6 +1,11 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
+import {
+  modelsOrchestratorInitialState,
+  modelsOrchestratorReducer,
+  ModelsOrchestratorState,
+} from './models-orchestrator/models-orchestrator.reducer';
 
 export const MODELS_FEATURE_KEY = 'models';
 export const MODELS_TEMPLATE_APP_SETTING_KEY = 'ModelTemplates';
@@ -15,6 +20,7 @@ export interface ModelsState {
   properties: PropertyInfo[];
   templates: Template[];
   templatesLoaded?: boolean;
+  modelsOrchestratorState: ModelsOrchestratorState;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -26,9 +32,10 @@ export const initialState: ModelsState = {
   properties: undefined,
   templates: [],
   templatesLoaded: false,
+  modelsOrchestratorState: modelsOrchestratorInitialState
 };
 
-export const modelsReducer = createReducer<ModelsState>(
+export const partialModelsReducer  = createReducer<ModelsState>(
   initialState,
   on(ModelsActions.loadModels, (state, action) => {
     return {
@@ -39,6 +46,7 @@ export const modelsReducer = createReducer<ModelsState>(
       model3DTakeoffItemsAdded: undefined,
       model3DTakeoffItemsAdding: false,
       selectedConnectFileId: state.selectedConnectFileId,
+      modelsOrchestratorState: modelsOrchestratorInitialState,
     };
   }),
   on(ModelsActions.modelsLoaded, (state, action) => ({
@@ -60,8 +68,8 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
-    model3DTakeoffItemsAdded: action.isSuccess,
-    model3DTakeoffItemsAdding: false,
+    model3DTakeoffItemsAdded: action.model.IsModelConverted,
+    model3DTakeoffItemsAdding: !action.model.IsModelConverted,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
@@ -115,5 +123,25 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     templates: action.templates,
     templatesLoaded: true,
+   })),
+  on(ModelsActions.updateJobModelFileDownloadUrl, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.map((model) =>
+      model.id === action.jobModelId ? { ...model, fileDownloadUrl: action.downloadUrl } : model
+    ),
+    model3DTakeoffItemsAdded: true,
+    model3DTakeoffItemsAdding: false,
   }))
 );
+
+// // If you want to combine reducers, export a root reducer function instead:
+export function rootModelsReducer(state: ModelsState | undefined, action: any): ModelsState {
+  // Apply orchestrator reducer to the orchestrator slice
+  const intermediateState = partialModelsReducer(state, action);
+  return {
+    ...intermediateState,
+    modelsOrchestratorState: modelsOrchestratorReducer(intermediateState.modelsOrchestratorState, action),
+  };
+}
+
+export const modelsReducer = rootModelsReducer;

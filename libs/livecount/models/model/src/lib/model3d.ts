@@ -1,4 +1,4 @@
-import { PsetDefinition } from "@hcworkspace/livecount/quantity-takeoff/model";
+import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface Model3D {
   id: string;
@@ -15,6 +15,7 @@ export interface Model3D {
   selectedItemTypes: string[];
   activeProperties: PsetDefinition[];
   fileDownloadUrl?: string;
+  IsModelConverted: boolean;
 }
 
 export enum StatusType {
@@ -38,4 +39,6 @@ export interface add3DModelTakeoffItemsInput {
   thumbnailPath: string;
   createdDate: string;
   status: string;
+  transactionId: string;
+  notificationGroupId: string;
 }

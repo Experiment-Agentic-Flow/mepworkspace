@@ -34,7 +34,7 @@ export const MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI = new InjectionToken<
       const region = inject(ENVIRONMENT_REGION);
       const uriFactory = inject(PLATFORM_SERVICES_URI_FACTORY);
       return {
-        hubName: 'QuantityTakeoffHub',
+        hubName: 'quantitytakeoffhub',
         url: `${serviceHostOverrideURI || uriFactory(envType, region)}/quantitytakeofforchestrator/quantitytakeoffhub`,
       };
     },

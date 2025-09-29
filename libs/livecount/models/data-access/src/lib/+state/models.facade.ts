@@ -59,12 +59,12 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.loadModels({ estimateId }));
   }
 
-  addModelsButtonClicked(estimateId: string) {
-    this.store.dispatch(ModelsOrchestratorActions.createHubConnection({ estimateId }));
+  addModelsButtonClicked() {
+    this.store.dispatch(ModelsOrchestratorActions.createHubConnection());
   }
 
-  CancelAddModel(estimateId: string) {
-    this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection({ estimateId}));
+  CancelAddModel() {
+    this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection());
   }
 
   addModel(model: AddModelDetails) {
@@ -101,5 +101,9 @@ export class ModelsFacade {
 
   getAllTemplates() {
     this.store.dispatch(ModelsActions.getAllTemplates());
+  }
+
+  updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
+    this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
   }
 }

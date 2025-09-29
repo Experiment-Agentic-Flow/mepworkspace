@@ -1,17 +1,14 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
-import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
-import {
-  MepDialogService,
-  createDialogOptions,
-} from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, takeUntil } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -20,9 +17,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
   styleUrls: ['./model-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class ModelGridComponent implements OnInit, AfterViewInit {
+export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
@@ -35,6 +32,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   private unsubscribe$ = new Subject<void>();
   isSpinnerVisible$: Observable<boolean> = of(false);
   selectedEstimateId: string;
+  isHubConnected: boolean;
 
   constructor(
     private newModelListGridConfig: ModelGridConfig,
@@ -43,56 +41,66 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     private router: Router,
     private dialogService: MepDialogService,
     private toastService: MepToastService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private modelsOrchestratorFacade: ModelsOrchestratorFacade
   ) {
     this.configureGridOptions();
+    this.modelsOrchestratorFacade.resetHubConnection();
+    this.modelsOrchestratorFacade.isHubConnected$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((isHubConnected) => isHubConnected !== undefined)
+      )
+      .subscribe((isHubConnected) => {
+        console.log('models component - isHubConnected', isHubConnected);
+        this.isHubConnected = isHubConnected;
+      });
   }
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = this.modelsFacade.model3DTakeoffItemsAdding$;
-  
+
     // Get the selected estimate ID
-    this.estimatesApi.selectedEstimateId$.pipe(
-      takeUntil(this.unsubscribe$)
-    ).subscribe(selectedEstimateId => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
     });
-  
+
     // Handle models data with proper memory management
-    this.modelsFacade.models$.pipe(
-      takeUntil(this.unsubscribe$)
-    ).subscribe(models => {
+    this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       // Create a new array reference with immutable copies of each model
-      this.models = models?.map(model => ({ ...model })) ?? [];
-      
+      this.models = models?.map((model) => ({ ...model })) ?? [];
+
       // Update grid data source
       this.gridOptions.dataSource = this.models;
     });
-  
+
     // Handle model takeoff items added status
-    this.modelsFacade.model3DTakeoffItemsAdded$.pipe(
-      takeUntil(this.unsubscribe$),
-      filter(status => status !== undefined)
-    ).subscribe(success => {
-      // Show appropriate toast message
-      if (success) {
-        this.toastService.success(
-          this.translocoService.translate(`${featureScopeName}.newModelList.addModelSuccessMessage`)
-        );
-      } else {
-        this.toastService.error(
-          this.translocoService.translate(`${featureScopeName}.newModelList.addModelFailureMessage`)
-        );
-      }
-      
-      // Reset status
-      this.modelsFacade.resetModel3DTakeoffItemsAdded();
-    });
+    this.modelsFacade.model3DTakeoffItemsAdded$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((status) => status !== undefined)
+      )
+      .subscribe((success) => {
+        // Show appropriate toast message
+        if (success) {
+          this.toastService.success(
+            this.translocoService.translate(`${featureScopeName}.newModelList.addModelSuccessMessage`)
+          );
+        } else {
+          this.toastService.error(
+            this.translocoService.translate(`${featureScopeName}.newModelList.addModelFailureMessage`)
+          );
+        }
+
+        // Reset status
+        this.modelsFacade.resetModel3DTakeoffItemsAdded();
+      });
   }
 
   ngAfterViewInit(): void {}
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+     this.modelsOrchestratorFacade.disconnectHub();
   }
   private configureGridOptions() {
     this.gridOptions = this.newModelListGridConfig.getGridOptions();
@@ -136,7 +144,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
         ...defaultCreateToolbarItem,
         id: this.addModelsButtonId,
         text: this.translocoService.translate(`${featureScopeName}.newModelList.addModel`),
-        itemClicked: () => this.toggleAddModelModal(),
+        itemClicked: () => this.openAdddModal(),
       },
     ];
 
@@ -144,9 +152,16 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
+   openAdddModal() {
+    this.toggleAddModelModal();
+    if (!this.isHubConnected) {
+      this.modelsFacade.addModelsButtonClicked();
+    }
+  }
+
   toggleAddModelModal() {
     this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
-    this.modelsFacade.addModelsButtonClicked(this.selectedEstimateId);
+    this.modelsFacade.addModelsButtonClicked();
   }
 
   onRowUpdating = (event) => {
@@ -156,7 +171,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
         id: event.key,
         fieldName: updatePropertyName,
         updatedValue: event.newData[updatePropertyName],
-      }
+      },
     ];
     this.modelsFacade.updateModels(updateModelRequest);
   };
