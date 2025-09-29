@@ -1201,6 +1201,39 @@ describe('TakeoffCalculatorComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should return correct TextInputLogic when getTakeoffQuantityTotal is called', () => {
+    // Setup
+    component.resultUnit = 'ft';
+    const mockTotal = 10.5;
+    component.passTable = new PassTable();
+    
+    spyOn(component.passTable, 'getTotal').and.returnValue(mockTotal);
+    spyOn(component.unitRepository, 'doUnitConversion').and.callThrough();
+    
+    // Act
+    const result = component.getTakeoffQuantityTotal();
+    
+    // Assert
+    expect(result).toBeTruthy();
+    expect(result instanceof TextInputLogic).toBe(true);
+    expect(result.value).toEqual(mockTotal.toString());
+    expect(component.passTable.getTotal).toHaveBeenCalledWith('ft', jasmine.any(Function));
+  });
+
+  it('should return correct TextInputLogic when getTakeoffQuantityTotal is called and no passTable', () => {
+    // Setup
+    component.resultUnit = undefined;
+    component.passTable = undefined
+    
+    // Act
+    const result = component.getTakeoffQuantityTotal();
+    
+    // Assert
+    expect(result).toBeTruthy();
+    expect(result instanceof TextInputLogic).toBe(true);
+    expect(result.value).toEqual(undefined);
+  });
+
   it('should set_formula', () => {
     component.formulaId = undefined;
     component.formula = undefined;
