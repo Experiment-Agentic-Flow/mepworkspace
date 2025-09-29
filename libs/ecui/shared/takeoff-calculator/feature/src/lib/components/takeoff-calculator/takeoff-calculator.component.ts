@@ -87,7 +87,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   public showTakeoff2DButton = false;
   
- @Input('isActive') set isActive(newActiveState: boolean) {
+  @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
       let idOfFirstVariable = '';
