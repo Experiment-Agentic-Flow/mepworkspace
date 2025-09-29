@@ -1190,7 +1190,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   getDefaultViewColumns(): MEPColumnOptions[] {
-    const currentVisibleColumns = [...this.gridConfig.quantityTakeoffItemDetailColumns];
+     const currentVisibleColumns = [...this.gridConfig.quantityTakeoffItemDetailColumns];
 
     let visibilityStartIndex = 1;
     return this.gridOptions.columns.map((column) => {
@@ -1207,8 +1207,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         visibilityStartIndex++;
       }
       return newColumn;
-    });
-  }
+  });
+}
 
   private handlePropertiesColumnConfigurations(
     currentVisibleColumnsInTheGrid: string[],

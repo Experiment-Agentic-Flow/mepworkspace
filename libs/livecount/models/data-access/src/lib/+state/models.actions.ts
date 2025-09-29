@@ -33,6 +33,7 @@ export enum ModelsActionTypes {
   updateTemplateFailure = '[Models] Update Template Failure',
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
+  updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
