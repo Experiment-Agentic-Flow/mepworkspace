@@ -24,6 +24,7 @@
    - [Wijmo Setup](#wijmo-setup)
    - [Environment Variables](#environment-variables)
    - [GitHub Copilot Setup](#github-copilot-setup)
+   - [AI Automatic Review Submodule Setup](#ai-automatic-review-submodule-setup)
 5. [About Code Owners](#about-code-owners)
 6. [Troubleshooting Problems](#troubleshooting-problems-building-apps-in-the-monorepo)
 7. [Helpful Links](#helpful-links)
@@ -237,6 +238,33 @@ Example `.copilotrc`:
 ```
 
 For more details, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot).
+
+### AI Automatic Review Submodule Setup
+
+The AI automatic review tooling (Bitbucket MCP server) lives as a git submodule at:
+
+`tools/mcp/bitbucket-server-mcp-server`
+
+Initialize, install dependencies, and build it with:
+
+```bash
+npm run setup-ai-review
+```
+
+This runs:
+
+1. `git submodule update --init --recursive`
+2. `npm ci --legacy-peer-deps` (or `npm install --legacy-peer-deps` if no lock file)
+3. `npm run build` inside the submodule directory
+
+
+You can also invoke the underlying Node script directly if needed:
+
+```bash
+node scripts/setup-ai-automatic-review.js
+```
+
+Re-run after pulling changes that update the submodule or its `package-lock.json`.
 
 ## Getting Started
 
