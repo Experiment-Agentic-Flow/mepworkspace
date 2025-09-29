@@ -257,11 +257,13 @@
       </div>
       <div class="row">
         <div class="col">
-          <div *ngIf="showAddSubButtons && (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)"
+          @if (showAddSubButtons && (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)) 
+          {
+          <div
             class="row"
             #addSubtractButton
             id="addSubtractButton"
-            style="margin-top: 25px; padding-bottom: 25px"
+            [ngClass]="canLinkVariables ? 'addSubtractButton-canvas' : 'addSubtractButton-spreadsheet'"
           >
             <!-- <div class="col mr-4">
               <span height="2.5em">{{statusText}}</span>
@@ -309,6 +311,8 @@
               <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
             </div>
           </div>
+          }
+
           <div *ngIf="showReplaceRemoveButtons"
             class="row"
             #replaceRemoveButtons
@@ -347,36 +351,35 @@
             </div>
           </div>
         </div>
-
       </div>
-     <div
-        *ngIf="!isAnEmptyRow"
-        class="row"
-      >
-        <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
-          <div class="row">
-            <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
-              <text-input
-                [textInput]="getTakeoffQuantityTotal()"
-                [includeMagicLabel]="true"
-                [label]="calculationResultLabel"
-                [alwaysShowLabel]="true"
-                [placeHolder]="resultPlaceholder"
-                [rightLabel]="true"
-                [rightPlaceholder]="resultUnit ? resultUnit : missingUnitPlaceholderText"
-                [rightTextTitle]="resultUnit"
-                [isRightLabelReadOnly]="true"
-                rightTextSize="12px"
-                [isCssMedium]="true"
-                [restoreFocusOnError]="false"
-                [isReadOnly]="true"
-                [backgroundColor]="'grey'"
-              >
-              </text-input>
+      @if (!isAnEmptyRow && canLinkVariables) 
+      {
+      <div class="row total-quantity-row">
+          <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
+            <div class="row">
+              <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
+                <text-input
+                  [textInput]="getTakeoffQuantityTotal()"
+                  [includeMagicLabel]="true"
+                  [label]="takeoffQuantityLabel"
+                  [alwaysShowLabel]="true"
+                  [placeHolder]="resultPlaceholder"
+                  [rightLabel]="true"
+                  [rightPlaceholder]="resultUnit ? resultUnit : missingUnitPlaceholderText"
+                  [rightTextTitle]="resultUnit"
+                  [isRightLabelReadOnly]="true"
+                  rightTextSize="12px"
+                  [isCssMedium]="true"
+                  [restoreFocusOnError]="false"
+                  [isReadOnly]="true"
+                  [backgroundColor]="'grey'"
+                >
+                </text-input>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      }
         <div *ngIf="showPassControls && ! noCalculatorFormulaLoaded" class="row"> 
           <div style="font-size: 16px" class="col cursor-pointer" click-on-enter-or-space (click)="passPanelExpancCollapeClicked()"> 
             {{passesHeaderTitle}} 
