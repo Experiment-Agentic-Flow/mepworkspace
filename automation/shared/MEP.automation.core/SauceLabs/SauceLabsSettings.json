@@ -1,7 +1,6 @@
 {
   "RunSettings": {
     "ExecutionType": "remote",
-    "ParallelExecution": true,
     "Browser": "Chrome",
     "BrowserVersion": "latest",
     "PlatformName": "Windows 11",

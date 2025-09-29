@@ -9,21 +9,20 @@ using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Remote;
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
 using Xunit;
 using Xunit.Abstractions;
-using System.IO;
-using Dynamitey.DynamicObjects;
-using System.Threading;
-using System.Collections.Generic;
-using OpenQA.Selenium.Remote;
 
-//[assembly: CollectionBehavior(DisableTestParallelization = false, MaxParallelThreads = 2)]
+//[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace liveCount_e2e.Hooks
 {
@@ -36,16 +35,18 @@ namespace liveCount_e2e.Hooks
     private readonly ISpecFlowOutputHelper _specFlowOutputHelper;
     private readonly Spinners _spinners;
     private readonly WebDriverManager _webDriverManager;
+    private Dictionary<Thread, WebDriverManager> WebDriveManagerDictionary = new Dictionary<Thread, WebDriverManager>();
 
     public RegionHooks
       (
-      ScenarioContext scenarioContext,
-      ISpecFlowOutputHelper specFlowOutputHelper,
-      WebDriverManager webDriverManager,
-      ProjectHelper projectHelper,
-      Spinners spinners,
-      JobsHelper jobsHelper
-      )
+     ScenarioContext scenarioContext,
+     ISpecFlowOutputHelper specFlowOutputHelper,
+     WebDriverManager webDriverManager,
+     ProjectHelper projectHelper,
+     Spinners spinners,
+     JobsHelper jobsHelper
+     )
+
     {
       _scenarioContext = scenarioContext;
       _specFlowOutputHelper = specFlowOutputHelper;
@@ -68,31 +69,28 @@ namespace liveCount_e2e.Hooks
       LcSeleniumProject
     }
 
-    #region BeforeScenario
+    #region BeforeScenario
 
-    // new dictionary
-    private Dictionary<Thread, WebDriverManager> WebDriveManagerDictionary = new Dictionary<Thread, WebDriverManager>();
-
+    // new dictionary
     [BeforeScenario()]
     public static void BeforeScenarioRun
-      (
-      FeatureContext featureContext,
-      ScenarioContext scenarioContext,
-      WebDriverManager webDriverManager,
-      ITestOutputHelper outputHelper
-      )
+     (
+     FeatureContext featureContext,
+     ScenarioContext scenarioContext,
+     WebDriverManager webDriverManager,
+     ITestOutputHelper outputHelper
+     )
     {
       const string defaultRegionIndustry = "LcSelenium";
       var scenarioRegionIndustry = scenarioContext.GetRegionIndustry() ?? defaultRegionIndustry;
 
-      // Checks to see if you have passed in valid credentials for login
-      if (!Enum.GetValues(typeof(RegionIndustry))
-               .Cast<RegionIndustry>()
-               .Any(ri => ri.ToString() == scenarioRegionIndustry))
+      // Checks to see if you have passed in valid credentials for login
+      if (!Enum.GetValues(typeof(RegionIndustry))
+       .Cast<RegionIndustry>()
+       .Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
         throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
       }
-
       outputHelper.WriteLine($"Starting WebDriver for: {featureContext.FeatureInfo.Title}");
 
       string filePath = "SauceLabs/SauceLabsSettings.json";
@@ -100,9 +98,9 @@ namespace liveCount_e2e.Hooks
       ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
       string executionType = config.RunSettings.ExecutionType;
 
-      //WebDriverManager webDriverManager = new WebDriverManager();
+      //WebDriverManager webDriverManager = new WebDriverManager();
 
-      if (executionType.Equals("remote"))
+      if (executionType.Equals("remote"))
       {
         webDriverManager.StartWebDriverSauceLabs(scenarioRegionIndustry);
       }
@@ -115,28 +113,36 @@ namespace liveCount_e2e.Hooks
       var waitHelper = new WaitHelper(webDriverManager);
       var spinners = new Spinners(webDriverManager);
 
-      // IF you are not logged in, then login
-      if (executionType.Equals("remote") || !webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+      // IF you are not logged in, then login
+      // this works 9.26
+      //if (executionType.Equals("remote") || !webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+      //{
+      //  Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
+      //}
+      //else
+      //{
+      //  WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+      //}
+      if (executionType.Equals("remote") && webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+      {
+        // Only skip login if running remote AND already logged in
+        WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+      }
+      else // This runs for ALL local tests, and ALL remote tests that need a login
       {
         Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
       }
-      else
-      {
-        WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
-      }
-
       Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
     }
 
-    #endregion BeforeScenario
+    #endregion BeforeScenario
 
-    #region AfterScenario
+    #region AfterScenario
 
-    [AfterScenario]
+    [AfterScenario]
     public void AfterScenarioActions(WebDriverManager webDriverManager)
     {
       CloseOtherTabs();
-
       if (_scenarioContext.TestError is Exception error)
       {
         CreateScreenshot();
@@ -150,96 +156,107 @@ namespace liveCount_e2e.Hooks
         jsExecutor.ExecuteScript($"sauce:job-result={(isTestPassed ? "passed" : "failed")}");
       }
 
-      // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
-      DeleteAllProjects();
+      // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
+      DeleteAllProjects();
       webDriverManager.ReleaseLiveCountWebDrivers();
     }
 
-    #endregion AfterScenario
+    #endregion AfterScenario
 
-    private static void Login
-      (
-      FeatureContext featureContext,
-      ScenarioContext scenarioContext,
-      WebDriverManager webDriverManager,
-      ITestOutputHelper outputHelper,
-      string scenarioRegionIndustry,
-      ProjectsPage _projectsPage,
-      WaitHelper _waitHelper,
-      Spinners _spinners
-      )
+    private static void Login
+   (
+   FeatureContext featureContext,
+   ScenarioContext scenarioContext,
+   WebDriverManager webDriverManager,
+   ITestOutputHelper outputHelper,
+   string scenarioRegionIndustry,
+   ProjectsPage _projectsPage,
+   WaitHelper _waitHelper,
+   Spinners _spinners
+   )
     {
       outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
-
       var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-
-      // Perform the login
-      var loginHelper = new LoginHelper(webDriverManager);
+      // Perform the login
+      var loginHelper = new LoginHelper(webDriverManager);
       loginHelper.LoginToSite(login.UserName, login.Password);
-
-      // Wait for the landing page to load
-      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper, _spinners);
-
-      // Set  the WebDriver as logged in
-      webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
+      // Wait for the landing page to load
+      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper, _spinners);
+      // Set  the WebDriver as logged in
+      webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
     }
 
     private static void WaitForLandingPage
-      (
+     (
     ScenarioContext _scenarioContext,
     ProjectsPage _projectsPage,
     WaitHelper _waitHelper,
     Spinners _spinners
-      )
+     )
     {
-      // Wait until the URL contains the 'all-jobs' path.
-      _waitHelper.WaitUntilUrlContains("all-jobs");
-
-      // Ensure that the spinners are not visible before continuing
-      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      // Wait until the URL contains the 'all-jobs' path.
+      _waitHelper.WaitUntilUrlContains("all-jobs");
+      // Ensure that the spinners are not visible before continuing
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _spinners.WaitForBackgroundSpinnerToBeInvisible();
 
-      // Only perform this if the 'LcProjects' tag is present
-      if (_scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
+      // Only perform this if the 'LcProjects' tag is present
+
+      if (_scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
       {
-        // This ensures that the system only goes to the Projects page if it's explicitly required by the scenario tag
-        _projectsPage.ClickProjectsLink();
+        // This ensures that the system only goes to the Projects page if it's explicitly required by the scenario tag
+        _projectsPage.ClickProjectsLink();
         _projectsPage.WaitUntilCreateButtonVisible();
       }
     }
 
     private void CloseOtherTabs()
+
     {
       try
+
       {
         if (_scenarioContext.ScenarioInfo.Tags.Contains("secondaryDrawingWindow"))
+
         {
           var _secondaryDrawingWindowHelper = new SecondaryDrawingWindowHelper(_webDriverManager);
+
           _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
         }
       }
       catch (Exception e)
+
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to close secondary drawing tabs:\n{e}");
       }
     }
 
     private void CreateScreenshot()
+
     {
       try
+
       {
         var fileNameBuilder = new StringBuilder();
 
         string scenarioTitle = _scenarioContext.ScenarioInfo.Title
-          .Replace(' ', '_')
-          .Replace("/", string.Empty);
+
+         .Replace(' ', '_')
+
+         .Replace("/", string.Empty);
+
         fileNameBuilder.Append(scenarioTitle);
 
         fileNameBuilder.Append('_');
+
         var scenarioArguments = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>()
-          .Select(argument => argument.Value?.ToString())
-          .Where(text => !string.IsNullOrWhiteSpace(text))
-          .Select(text => text.Replace(" ", string.Empty).Replace("/", string.Empty));
+
+         .Select(argument => argument.Value?.ToString())
+
+         .Where(text => !string.IsNullOrWhiteSpace(text))
+
+         .Select(text => text.Replace(" ", string.Empty).Replace("/", string.Empty));
+
         fileNameBuilder.AppendJoin('_', scenarioArguments);
 
         fileNameBuilder.Append(".png");
@@ -247,34 +264,43 @@ namespace liveCount_e2e.Hooks
         var fileName = fileNameBuilder.ToString();
 
         Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+
         ss.SaveAsFile(fileName);
+
         _specFlowOutputHelper.AddAttachment(fileName);
       }
       catch (Exception e)
+
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
       }
     }
 
     private void DeleteAllJobs()
+
     {
       try
+
       {
         _jobsHelper.DeleteAllJobs();
       }
       catch (Exception e)
+
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all jobs:\n{e}");
       }
     }
 
     private void DeleteAllProjects()
+
     {
       try
+
       {
         _projectHelper.DeleteAllProjects();
       }
       catch (Exception e)
+
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
       }
