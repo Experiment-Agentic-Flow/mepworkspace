@@ -1,4 +1,3 @@
-
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -90,7 +89,9 @@ describe('QuickAddsAssistantUploadsFacade', () => {
 
   it('should dispatch pauseFileUpload action', () => {
     facade.pauseFileUpload(1, 'file.txt');
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.pauseFileUpload({ fileUploadId: 1, fileName: 'file.txt' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.pauseFileUpload({ fileUploadId: 1, fileName: 'file.txt' })
+    );
   });
 
   it('should dispatch resumeFileUpload action', () => {
@@ -100,11 +101,37 @@ describe('QuickAddsAssistantUploadsFacade', () => {
 
   it('should dispatch cancelFileUpload action', () => {
     facade.cancelFileUpload(3, 'cancel.txt');
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.cancelFileUpload({ fileUploadId: 3, fileName: 'cancel.txt' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.cancelFileUpload({ fileUploadId: 3, fileName: 'cancel.txt' })
+    );
   });
 
   it('should dispatch cancelResultUpload action', () => {
     facade.cancelResultUpload(4, 'result.txt');
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.cancelResultUpload({ resultUploadId: 4, fileName: 'result.txt' }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.cancelResultUpload({ resultUploadId: 4, fileName: 'result.txt' })
+    );
+  });
+
+  it('should dispatch selectResultUploads action', () => {
+    const resultUploadIds = ['id1', 'id2', 'id3'];
+    facade.selectResultUploads(resultUploadIds);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.selectedResultUploadIds({ resultUploadIds }));
+  });
+
+  it('should dispatch clearSelectedResultUploads action', () => {
+    facade.clearSelectedResultUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearSelectedResultUploads());
+  });
+
+  it('should dispatch generateAnalyticsReport action', () => {
+    const resultUploadIds = ['id1', 'id2'];
+    facade.generateAnalyticsReport(resultUploadIds);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.generateAnalyticsReport({ resultUploadIds }));
+  });
+
+  it('should dispatch clearAnalyticsReportDownloadUrl action', () => {
+    facade.clearAnalyticsReportDownloadUrl();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearAnalyticsReportDownloadUrl());
   });
 });

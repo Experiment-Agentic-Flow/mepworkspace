@@ -8,7 +8,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import {
-  COPYJOB_SAGA_HUB_HOST_URI_BASE,
   ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
 } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -42,11 +41,6 @@ describe('HcuiEstimatesEffects', () => {
   let toastService: ToastService;
   let projectApi: ProjectsApi;
   let applicationSettingsApi: ApplicationSettingsApi;
-
-  const copyJobOrchestratorConfigStub = {
-    hubName: 'createEstimateHub',
-    url: 'http://copyJobOrchestrator.service',
-  };
 
   const estimateDataConfigStub = {
     hubName: 'createEstimateHub',
@@ -130,7 +124,6 @@ describe('HcuiEstimatesEffects', () => {
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
         { provide: HcuiEstimateDataService, useValue: hcuiEstimateDataService },
-        { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
         { provide: ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE, useFactory: () => estimateDataConfigStub },
         { provide: ApplicationSettingsApi, useFactory: () => appSettingsApiStub },
         { provide: ProjectsApi, useFactory: () => projectApi },
@@ -383,8 +376,8 @@ describe('HcuiEstimatesEffects', () => {
 
       actions$ = hot('a|', {
         a: signalrHubUnstarted({
-          url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
-          hubName: copyJobOrchestratorConfigStub.hubName,
+          url: `${estimateDataConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
+          hubName: estimateDataConfigStub.hubName,
         }),
       });
 
@@ -431,8 +424,8 @@ describe('HcuiEstimatesEffects', () => {
 
       actions$ = hot('a|', {
         a: signalrHubUnstarted({
-          url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
-          hubName: copyJobOrchestratorConfigStub.hubName,
+          url: `${estimateDataConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
+          hubName: estimateDataConfigStub.hubName,
         }),
       });
 
@@ -694,8 +687,8 @@ describe('HcuiEstimatesEffects', () => {
 
         actions$ = hot('a', {
           a: signalrError({
-            hubName: copyJobOrchestratorConfigStub.hubName,
-            url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionid=${transactionId}`,
+            hubName: estimateDataConfigStub.hubName,
+            url: `${estimateDataConfigStub.url}?userId=${userId}&transactionid=${transactionId}`,
             error: errorMessage.message,
           } as any),
         });
@@ -1024,8 +1017,8 @@ describe('HcuiEstimatesEffects', () => {
 
         actions$ = hot('a', {
           a: signalrConnected({
-            hubName: copyJobOrchestratorConfigStub.hubName,
-            url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionid=${transactionId}`,
+            hubName: estimateDataConfigStub.hubName,
+            url: `${estimateDataConfigStub.url}?userId=${userId}&transactionid=${transactionId}`,
             error: '',
           } as any),
         });

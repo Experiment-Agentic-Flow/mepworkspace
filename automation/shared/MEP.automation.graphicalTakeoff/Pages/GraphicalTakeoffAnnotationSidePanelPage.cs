@@ -28,7 +28,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationDetailsToolbarButton = By.CssSelector("[data-test-id='annotationDetails']");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
-    private By _byAnnotationPropertiesHeaderText = By.Id("style-sub-title");
     private By _byAnnotationStateBadge = By.XPath("//span[contains(@class, 'annotation-badge')]");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.ClassName("annotation-detail-value");
@@ -76,7 +75,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byStyleFilter = By.CssSelector("[class=\"style-select-filter\"]");
     private By _byStyleFilterActivated = By.CssSelector("[placeholder=\"Filter styles\"]");
-    private By _byStyleHeaderText = By.Id("style-sub-title");
+    private By _byStyleHeaderText = By.CssSelector("[data-test-id='annotation-details-style-section'] > header > div");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
@@ -93,8 +92,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region Click Methods
 
     public void ClickAnnotationDescriptionField() => ActionsHelper.Click(_byAnnotationDescriptionField);
-
-    public void ClickAnnotationPropertiesHeaderText() => ActionsHelper.Click(_byAnnotationPropertiesHeaderText);
 
     public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown);
 
