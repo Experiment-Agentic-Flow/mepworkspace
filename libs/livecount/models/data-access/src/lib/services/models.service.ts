@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +15,7 @@ export class ModelsService {
     @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
     private httpClient: HttpClient,
     @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
-    @Inject(TRIMBLE_MODEL_API_URI) private trimbleModelsBaseURI: string
+     private modelsOrchestratorApi: ModelsOrchestratorApi
   ) {}
 
   loadModels(estimateId: string): Observable<Model3D[]> {
@@ -74,6 +74,8 @@ export class ModelsService {
       activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
+      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
+      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
     };
     return model3DInput;
   }

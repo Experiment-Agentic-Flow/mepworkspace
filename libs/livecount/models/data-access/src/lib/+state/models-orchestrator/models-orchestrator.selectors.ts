@@ -1,10 +1,17 @@
-// Selectors skeleton
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { ModelsOrchestratorState } from './models-orchestrator.reducer';
+import { createSelector } from '@ngrx/store';
+import { getModelOrchestratorState } from '../models.selectors';
 
-export const selectModelsOrchestratorState = createFeatureSelector<ModelsOrchestratorState>('ModelsOrchestrator');
-
-export const selectDummy = createSelector(
-  selectModelsOrchestratorState,
-  (state) => state.dummy
+export const getHubConnectionStatus = createSelector(
+  getModelOrchestratorState,
+  (state) => state.hubConnected
 );
+
+export const isModelConversionInProgress = createSelector(
+  getModelOrchestratorState,
+  (state) => state.modelConversionInProgress
+);
+
+export const ModelsOrchestratorQuery = {
+  getHubConnectionStatus,
+  isModelConversionInProgress,
+};
