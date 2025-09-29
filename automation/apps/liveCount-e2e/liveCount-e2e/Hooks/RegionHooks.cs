@@ -72,57 +72,106 @@ namespace liveCount_e2e.Hooks
     #region BeforeScenario
 
     // new dictionary
+    //[BeforeScenario()]
+    //public static void BeforeScenarioRun
+    // (
+    // FeatureContext featureContext,
+    // ScenarioContext scenarioContext,
+    // WebDriverManager webDriverManager,
+    // ITestOutputHelper outputHelper
+    // )
+    //{
+    //  const string defaultRegionIndustry = "LcSelenium";
+    //  var scenarioRegionIndustry = scenarioContext.GetRegionIndustry() ?? defaultRegionIndustry;
+
+    //  // Checks to see if you have passed in valid credentials for login
+    //  if (!Enum.GetValues(typeof(RegionIndustry))
+    //   .Cast<RegionIndustry>()
+    //   .Any(ri => ri.ToString() == scenarioRegionIndustry))
+    //  {
+    //    throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
+    //  }
+    //  outputHelper.WriteLine($"Starting WebDriver for: {featureContext.FeatureInfo.Title}");
+
+    //  string filePath = "SauceLabs/SauceLabsSettings.json";
+    //  string jsonContent = File.ReadAllText(filePath);
+    //  ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
+    //  string executionType = config.RunSettings.ExecutionType;
+
+    //  //WebDriverManager webDriverManager = new WebDriverManager();
+
+    //  if (executionType.Equals("remote"))
+    //  {
+    //    webDriverManager.StartWebDriverSauceLabs(scenarioRegionIndustry);
+    //  }
+    //  else if (executionType.Equals("local"))
+    //  {
+    //    webDriverManager.StartLocalLiveCountWebDriver(scenarioRegionIndustry);
+    //  }
+
+    //  var projectsPage = new ProjectsPage(webDriverManager);
+    //  var waitHelper = new WaitHelper(webDriverManager);
+    //  var spinners = new Spinners(webDriverManager);
+
+    //  // IF you are not logged in, then login
+    //  // this works 9.26
+    //  //if (executionType.Equals("remote") || !webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+    //  //{
+    //  //  Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
+    //  //}
+    //  //else
+    //  //{
+    //  //  WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+    //  //}
+    //  if (executionType.Equals("remote") && webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+    //  {
+    //    // Only skip login if running remote AND already logged in
+    //    WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+    //  }
+    //  else // This runs for ALL local tests, and ALL remote tests that need a login
+    //  {
+    //    Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
+    //  }
+    //  Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
+    //}
+
     [BeforeScenario()]
     public static void BeforeScenarioRun
-     (
-     FeatureContext featureContext,
-     ScenarioContext scenarioContext,
-     WebDriverManager webDriverManager,
-     ITestOutputHelper outputHelper
-     )
+        (
+         FeatureContext featureContext,
+         ScenarioContext scenarioContext,
+         WebDriverManager webDriverManager,
+         ITestOutputHelper outputHelper
+        )
     {
-      const string defaultRegionIndustry = "LcSelenium";
-      var scenarioRegionIndustry = scenarioContext.GetRegionIndustry() ?? defaultRegionIndustry;
+      // 1. UNIFIED START: Acquire login (if remote) and start the driver
+      // This method handles the 'remote' vs 'local' decision and thread-local storage of the driver and login ID.
+      webDriverManager.StartSessionAndAcquireLogin(scenarioContext, outputHelper);
 
-      // Checks to see if you have passed in valid credentials for login
-      if (!Enum.GetValues(typeof(RegionIndustry))
-       .Cast<RegionIndustry>()
-       .Any(ri => ri.ToString() == scenarioRegionIndustry))
-      {
-        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
-      }
-      outputHelper.WriteLine($"Starting WebDriver for: {featureContext.FeatureInfo.Title}");
+      // 2. Retrieve the now-determined login ID from the WebDriverManager's thread-safe storage
+      // This guarantees we use the correct unique ID for the session.
+      string scenarioRegionIndustry = webDriverManager.CurrentThreadLoginId;
 
-      string filePath = "SauceLabs/SauceLabsSettings.json";
-      string jsonContent = File.ReadAllText(filePath);
-      ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
-      string executionType = config.RunSettings.ExecutionType;
+      outputHelper.WriteLine($"Starting WebDriver for: {featureContext.FeatureInfo.Title} with user: {scenarioRegionIndustry}");
 
-      //WebDriverManager webDriverManager = new WebDriverManager();
-
-      if (executionType.Equals("remote"))
-      {
-        webDriverManager.StartWebDriverSauceLabs(scenarioRegionIndustry);
-      }
-      else if (executionType.Equals("local"))
-      {
-        webDriverManager.StartLocalLiveCountWebDriver(scenarioRegionIndustry);
-      }
-
+      // The rest of the setup logic must now use the webDriverManager instance directly
+      // since we removed it from the constructor (or risk premature driver access).
       var projectsPage = new ProjectsPage(webDriverManager);
       var waitHelper = new WaitHelper(webDriverManager);
       var spinners = new Spinners(webDriverManager);
 
-      // IF you are not logged in, then login
-      // this works 9.26
-      //if (executionType.Equals("remote") || !webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
-      //{
-      //  Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
-      //}
-      //else
-      //{
-      //  WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
-      //}
+      // Fetch execution type (assuming ConfigurationHelper.GetExecutionType() works here)
+      string executionType = ConfigurationHelper.GetExecutionType();
+
+      // Check if the determined login is valid (Safety Check)
+      if (!Enum.GetValues(typeof(RegionIndustry))
+          .Cast<RegionIndustry>()
+          .Any(ri => ri.ToString() == scenarioRegionIndustry))
+      {
+        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
+      }
+
+      // 3. Login Decision (Uses the acquired ID)
       if (executionType.Equals("remote") && webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
       {
         // Only skip login if running remote AND already logged in
@@ -130,16 +179,41 @@ namespace liveCount_e2e.Hooks
       }
       else // This runs for ALL local tests, and ALL remote tests that need a login
       {
+        // Ensure your Login() method uses the determined scenarioRegionIndustry
         Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
       }
+
       Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
     }
+
 
     #endregion BeforeScenario
 
     #region AfterScenario
 
-    [AfterScenario]
+    //[AfterScenario]
+    //public void AfterScenarioActions(WebDriverManager webDriverManager)
+    //{
+    //  CloseOtherTabs();
+    //  if (_scenarioContext.TestError is Exception error)
+    //  {
+    //    CreateScreenshot();
+    //    _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
+    //  }
+
+    //  if (webDriverManager.WebDriver is RemoteWebDriver)
+    //  {
+    //    bool isTestPassed = _scenarioContext.TestError == null;
+    //    var jsExecutor = (IJavaScriptExecutor)webDriverManager.WebDriver;
+    //    jsExecutor.ExecuteScript($"sauce:job-result={(isTestPassed ? "passed" : "failed")}");
+    //  }
+
+    //  // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
+    //  DeleteAllProjects();
+    //  webDriverManager.ReleaseLiveCountWebDrivers();
+    //}
+
+    [AfterScenario(Order = 1)] // Run existing cleanup first
     public void AfterScenarioActions(WebDriverManager webDriverManager)
     {
       CloseOtherTabs();
@@ -156,9 +230,31 @@ namespace liveCount_e2e.Hooks
         jsExecutor.ExecuteScript($"sauce:job-result={(isTestPassed ? "passed" : "failed")}");
       }
 
-      // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
-      DeleteAllProjects();
+      // DeleteAllJobs(); 
+      DeleteAllProjects();
+
+      // Release the driver instance
       webDriverManager.ReleaseLiveCountWebDrivers();
+    }
+
+    // *** NEW HOOK: Release the unique login after all cleanup ***
+    [AfterScenario(Order = 2)]
+    public void ReleaseUniqueLogin()
+    {
+      string executionType = ConfigurationHelper.GetExecutionType();
+
+      // Only release the login if a unique one was acquired for remote execution
+      if (executionType.Equals("remote"))
+      {
+        // Check if the unique session ID was registered in the ScenarioContainer
+        if (_scenarioContext.ScenarioContainer.IsRegistered<string>("UniqueSessionId"))
+        {
+          string sessionId = _scenarioContext.ScenarioContainer.Resolve<string>("UniqueSessionId");
+          ParallelLoginManager.ReleaseLoginFromSession(sessionId);
+          _specFlowOutputHelper.WriteLine($"[PARALLEL] Released unique login for session: {sessionId}");
+        }
+      }
+      // No action needed for local runs
     }
 
     #endregion AfterScenario
