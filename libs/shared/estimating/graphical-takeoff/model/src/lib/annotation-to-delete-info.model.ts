@@ -1,8 +1,8 @@
 /**
- * Represents a target annotation to delete, uniquely identified by
+ * Represents an annotation to delete, uniquely identified by
  * a measurement (group/multiPage) id and an annotation id.
  */
-export interface AnnotationDeleteTarget {
+export interface AnnotationToDeleteInfo {
 	/**
 	 * Measurement-level id that groups the annotation (multiPageId if present, otherwise groupId).
 	 */

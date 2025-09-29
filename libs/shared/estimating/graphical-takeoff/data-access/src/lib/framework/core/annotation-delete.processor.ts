@@ -7,7 +7,7 @@ import {
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  AnnotationDeleteTarget,
+  AnnotationToDeleteInfo,
   FabricObject,
   FabricObjectWith,
   FabricPolygonCircle,
@@ -143,12 +143,12 @@ export class AnnotationDeleteProcessor {
     }
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
-    let annotationDeleteTargets: AnnotationDeleteTarget[] = [];
+    let annotationsToDeleteInfo: AnnotationToDeleteInfo[] = [];
     objects.forEach((object) =>
-      annotationDeleteTargets.push({
+      annotationsToDeleteInfo.push({
         measurementId: object.multiPageId ?? object.groupId,
         annotationId: object.id,
-      } as AnnotationDeleteTarget)
+      } as AnnotationToDeleteInfo)
     );
 
     if (updatedGroup.length > 0) {
@@ -158,7 +158,7 @@ export class AnnotationDeleteProcessor {
         notify: true,
         context: null,
         recalcOrdinal: true,
-        annotationDeleteTargets: annotationDeleteTargets,
+        annotationsToDeleteInfo: annotationsToDeleteInfo,
         actionType: ActionType.deleteAnnotations,
       });
     } else {
@@ -280,7 +280,7 @@ export class AnnotationDeleteProcessor {
     this.annotationsApi.persistGroups({
       groupsToSave: [],
       groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
-      annotationDeleteTargets: [],
+      annotationsToDeleteInfo: [],
       actionType: ActionType.deleteLinkedView,
     });
 

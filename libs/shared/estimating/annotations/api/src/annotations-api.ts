@@ -2,13 +2,13 @@ import { Signal } from '@angular/core';
 import { ActionType, AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { AnnotationDeleteTarget } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export interface AnnotationGroupPersistenceData {
   groupsToSave: AnnotationGroup[];
   groupIdsToDelete: string[];
-  annotationDeleteTargets: AnnotationDeleteTarget[];
+  annotationsToDeleteInfo: AnnotationToDeleteInfo[];
   actionType: ActionType;
 }
 
