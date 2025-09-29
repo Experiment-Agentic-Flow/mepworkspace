@@ -226,13 +226,21 @@
   </button>
 
   <div id="AddDropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
-    <a
-      *ngFor="let item of action.items"
-      id="{{ item.id }}"
-      class="dropdown-item"
-      (click)="onItemClicked(item.text, item)"
-      >{{ item.text }}</a
-    >
+   <div *ngFor="let item of action.items">
+    <div class="dropdown-item">
+      @if (item.imageSrc) {
+        <svg-icon [src]="item.imageSrc"></svg-icon>
+      }
+      @if (item.class) {
+        <a class="dropdown-menu-item-icon" [ngClass]="item.class"></a>
+      }
+      <a 
+        id="{{ item.id }}"
+        class="dropdown-menu-item-text"
+        (click)="onItemClicked(item.text, item)"
+      >{{ item.text }}</a>
+    </div>
+   </div> 
   </div>
 </div>
 
