@@ -72,6 +72,11 @@
     align-items: center;
     padding-left: 16px;
   }
+
+  & .dropdown-menu-item-icon {
+    font-size: 16px;
+    margin-right: 8px;
+  }
 }
 
 #DropDownMenu {
@@ -94,6 +99,7 @@
     align-items: center;
     padding-left: 16px;
   }
+ 
 }
 
 .add-dropdown-button{
