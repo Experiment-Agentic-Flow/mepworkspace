@@ -79,7 +79,7 @@ export class SelectionRectangleButtonsComponent {
 
   onCancelButtonClicked(event: MouseEvent): void {
     if (this.isLoading){
-       this.isLoading = false;
+      this.isLoading = false;
       this.resetSelectionRectangleColor();
       this.isDesignationCreated = false;
     }

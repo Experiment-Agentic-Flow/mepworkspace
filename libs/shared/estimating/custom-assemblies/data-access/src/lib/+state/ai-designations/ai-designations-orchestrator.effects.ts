@@ -136,6 +136,7 @@ export class AiDesignationsOrchestratorEffects {
                 if (!schedulesInProgress || !schedulesInProgress.find(d => d == result.schedules[0].drawingId)){
                   return { type: 'NO_ACTION' };
                 }
+
                 if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
                   this.toastService.error(
                     this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
@@ -156,17 +157,24 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAiDesignationsFailed')
           .pipe(
               map((result) => {
-              this.toastService.error(
-                this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
-              );
-              return AiDesignationsActions.getAiDesignationsFailed({
-                aiSchedule: {
-                  id: '',
-                  drawingId: result.drawingId, 
-                  name: '', 
-                  designations: []
+                //Only show messages if schedule is in the list of schedules in progress
+                //This is to avoid showing messages for old requests that are no longer relevant
+                const schedulesInProgress = this.aiDesignationsFacade.aiSchedulesInProgress();
+                if (!schedulesInProgress || !schedulesInProgress.find(d => d == result.drawingId)){
+                  return { type: 'NO_ACTION' };
+                }
+
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+                );
+                return AiDesignationsActions.getAiDesignationsFailed({
+                  aiSchedule: {
+                    id: '',
+                    drawingId: result.drawingId, 
+                    name: '', 
+                    designations: []
                 }});
-          }));
+            }));
         return merge(
           onGetAiDesignationsSuccess$,
           onGetAiDesignationsFailed$,

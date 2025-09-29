@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons.component';
-import { signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('SelectionRectangleButtonsComponent', () => {
@@ -22,6 +22,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       providers: [
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
+      schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
   });
 
@@ -82,7 +83,7 @@ describe('SelectionRectangleButtonsComponent', () => {
   });
 
   describe('onCancelButtonClicked', () => {
-    it('should call cancelSelectionRectangle on Cancel button click', () => {
+    it('should call cancelSelectionRectangle on Cancel button click and loading is not in progress', () => {
       initComponent();
       component.displayButtonPanel = true; // Ensure the panel is displayed
 
@@ -95,6 +96,23 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
       expect(component.onCancel.emit).toHaveBeenCalled();
+    });
+
+    it('should reset the Selection Rectangle Color and cancel loading on Cancel button click if loading is in progress', () => {
+      initComponent();
+      component.displayButtonPanel = true; // Ensure the panel is displayed
+      component.isLoading = true;
+
+      fixture.detectChanges();
+      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+      jest.spyOn(component.onCancel, 'emit');
+     
+      component.onCancelButtonClicked(new MouseEvent('click'));
+      
+      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
+      expect(component.isDesignationCreated).toBe(false);
+      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.isLoading).toBe(false);
     });
 
   });
