@@ -10,6 +10,7 @@ using System.IO;
 using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
+using Xunit.Abstractions;
 
 namespace MEP.automation.core
 {
@@ -35,6 +36,7 @@ namespace MEP.automation.core
       _specFlowOutputHelper = specFlowOutputHelper;
       //ScenarioContextDictionary.Add(Thread.CurrentThread, scenarioContext);
       _scenarioContext = scenarioContext;
+   
     }
 
     public static ConcurrentDictionary<string, bool> WebDriverLoginStatus { get; private set; } = new ConcurrentDictionary<string, bool>();
@@ -45,7 +47,8 @@ namespace MEP.automation.core
     {
       get
       {
-        return IWebDriverDictionary[Thread.CurrentThread];
+        if (_threadSafeDriver.Value == null) { return null; }
+        return _threadSafeDriver.Value;
       }
       private set
       {
@@ -75,15 +78,13 @@ namespace MEP.automation.core
 
     public void ReleaseLiveCountWebDrivers()
     {
-      Thread currentThread = Thread.CurrentThread;
-
-      // Use the actual static dictionary name
-      if (IWebDriverDictionary.TryGetValue(currentThread, out IWebDriver driver))
+      // Use the thread-safe field to check if a driver exists for the current thread.
+      if (_threadSafeDriver.Value != null)
       {
         try
         {
           // 1. Quit the browser instance
-          driver.Quit();
+          _threadSafeDriver.Value.Quit();
         }
         catch (Exception)
         {
@@ -91,9 +92,10 @@ namespace MEP.automation.core
         }
         finally
         {
-          // 2. *** CRITICAL STEP: REMOVE THE KEY ***
-          // This prevents the "Key already added" error when this thread starts the next test.
-          IWebDriverDictionary.Remove(currentThread);
+          // 2. CRITICAL STEP: Clear the thread-local state.
+          // This marks the thread as "free" and prevents the next test on this thread 
+          // from trying to use a closed driver or from failing the null check.
+          _threadSafeDriver.Value = null;
         }
       }
     }
@@ -356,6 +358,55 @@ namespace MEP.automation.core
       {
         _specFlowOutputHelper.WriteLine($"!!! Http status: {e.ResponseStatusCode} !!! ResponseUrl: {e.ResponseUrl} !!!");
       }
+    }
+
+    private readonly System.Threading.ThreadLocal<string> _threadLoginId = new System.Threading.ThreadLocal<string>();
+
+    // --- NEW PUBLIC PROPERTY: Used by your Login/Test Helper classes to get the ID ---
+    public string CurrentThreadLoginId
+    {
+      get
+      {
+        if (_threadLoginId.Value == null)
+        {
+          throw new InvalidOperationException("CurrentThreadLoginId accessed before the driver was started.");
+        }
+        return _threadLoginId.Value;
+      }
+    }
+
+    // --- UNIFIED START METHOD ---
+    public void StartSessionAndAcquireLogin(ScenarioContext scenarioContext, ITestOutputHelper outputHelper)
+    {
+      string executionType = ConfigurationHelper.GetExecutionType();
+      string acquiredId;
+      string sessionId = Guid.NewGuid().ToString();
+
+      if (executionType.Equals("remote"))
+      {
+        // 1. REMOTE (PARALLEL) ACQUISITION
+        acquiredId = ParallelLoginManager.AcquireLoginForSession(sessionId);
+        scenarioContext.ScenarioContainer.RegisterInstanceAs(sessionId, "UniqueSessionId");
+        outputHelper.WriteLine($"[REMOTE/PARALLEL] Acquired unique login: {acquiredId}");
+
+        // 2. START SAUCE LABS DRIVER using the acquired ID
+        StartWebDriverSauceLabs(acquiredId);
+      }
+      else
+      {
+        // 1. LOCAL ACQUISITION (Bypasses resource manager)
+        acquiredId = ParallelLoginManager.GetLocalLoginId(); // "LcSelenium"
+        outputHelper.WriteLine($"[LOCAL/SEQUENTIAL] Using default login: {acquiredId}");
+
+        // 2. START LOCAL DRIVER using the default ID
+        StartLocalLiveCountWebDriver(acquiredId);
+      }
+
+      // 3. STORE THE LOGIN ID for retrieval by login/test helpers
+      _threadLoginId.Value = acquiredId;
+
+      // NOTE: Ensure your StartWebDriverSauceLabs and StartLocalLiveCountWebDriver 
+      // methods accept and use the acquiredId parameter instead of hardcoding the user.
     }
   }
 }
