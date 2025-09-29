@@ -166,9 +166,14 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
+    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.aiSchedule.drawingId
+    );
+    
     return {
       ...state,
-      currentSchedule: {...action.aiSchedule}
+      currentSchedule: {...action.aiSchedule},
+      aiSchedulesInProgress: [...schedulesInProgressFiltered],
     };
   }),
   on(AiDesignationsActions.orchestrateGetAiDesignations, (state, action) => {
@@ -184,16 +189,12 @@ const assembliesReducer = createReducer(
       (schedule) => schedule.drawingId !== currentSchedule.drawingId
     );
 
-    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
-      (drawingId) => drawingId !== currentSchedule.drawingId
-    );
-
     return {
       ...state,
       aiSchedules: [...aiSchedulesFiltered, currentSchedule],
       showAISchedulesPreviewPanel: true,
       currentSchedule: null,
-      aiSchedulesInProgress: [...schedulesInProgressFiltered],
+      
     };
   }),
   on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
