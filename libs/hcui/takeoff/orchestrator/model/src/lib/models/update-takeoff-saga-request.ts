@@ -1,12 +1,12 @@
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationDeleteTarget } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 /**
  * Interface for the 'UpdateTakeoffSagaRequest' data
  */
 export interface UpdateTakeoffSagaRequest {
   estimateId?: string;
-  annotationIdentifierList?: AnnotationDeleteTarget[];
+  annotationIdentifierList?: AnnotationToDeleteInfo[];
   estimateLineItemQuantityUpdates?: {
     estimateLineItemId?: string;
     length?: number;

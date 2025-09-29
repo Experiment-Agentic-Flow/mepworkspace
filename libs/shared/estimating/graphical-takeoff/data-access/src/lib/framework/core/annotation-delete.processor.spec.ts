@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  AnnotationDeleteTarget,
+  AnnotationToDeleteInfo,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   MiscFabricGroupType,
@@ -886,10 +886,10 @@ describe('AnnotationDeleteProcessor', () => {
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
         const lastCall = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
         const options = lastCall[1] as {
-          annotationDeleteTargets: AnnotationDeleteTarget[];
+          annotationsToDeleteInfo: AnnotationToDeleteInfo[];
           actionType: ActionType;
         };
-        const targets = options.annotationDeleteTargets as AnnotationDeleteTarget[];
+        const targets = options.annotationsToDeleteInfo as AnnotationToDeleteInfo[];
         expect(Array.isArray(targets)).toBe(true);
         expect(targets.length).toBe(1);
         expect(targets).toEqual([
@@ -964,7 +964,7 @@ describe('AnnotationDeleteProcessor', () => {
       const annotationsPersistenceGroup = {
         groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        annotationDeleteTargets: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.deleteLinkedView,
       };
 
@@ -998,7 +998,7 @@ describe('AnnotationDeleteProcessor', () => {
       const annotationsPersistenceGroup = {
         groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        annotationDeleteTargets: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.deleteLinkedView,
       };
 
@@ -1033,7 +1033,7 @@ describe('AnnotationDeleteProcessor', () => {
       const annotationsPersistenceGroup = {
         groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        annotationDeleteTargets: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.deleteLinkedView,
       };
 

@@ -16,7 +16,7 @@ import {
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
-  AnnotationDeleteTarget,
+  AnnotationToDeleteInfo,
   FabricAnnotation,
   FabricLegend,
   FabricObjectWith,
@@ -139,7 +139,7 @@ export default class DataSerializer {
       this.annotationsApi.handleGroupPersistence({
         groupsToSave,
         groupIdsToDelete,
-        annotationDeleteTargets: options.annotationDeleteTargets,
+        annotationsToDeleteInfo: options.annotationsToDeleteInfo,
         actionType: options.actionType,
       });
     }
@@ -369,6 +369,6 @@ interface CanvasDataSaveOptions {
   recalcOrdinal?: boolean;
   runEnded?: boolean;
   actionType: ActionType;
-  annotationDeleteTargets?: AnnotationDeleteTarget[];
+  annotationsToDeleteInfo?: AnnotationToDeleteInfo[];
   action?: FabricAction;
 }

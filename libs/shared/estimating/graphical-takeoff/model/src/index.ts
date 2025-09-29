@@ -1,4 +1,4 @@
-export * from './lib/annotation-delete-target.model';
+export * from './lib/annotation-to-delete-info.model';
 export * from './lib/canvas-panel-context';
 export * from './lib/canvas-style';
 export * from './lib/canvas-tool';

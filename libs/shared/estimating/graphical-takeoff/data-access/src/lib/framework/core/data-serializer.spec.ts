@@ -700,7 +700,7 @@ describe('DataSerializer', () => {
         actionType: ActionType.split,
         groupsToSave: [{ annotations: [{ id: 'testAnnotationsId' }] }],
         groupIdsToDelete: [],
-        annotationDeleteTargets: undefined,
+        annotationsToDeleteInfo: undefined,
       });
       expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
         [{ id: '12345' } as SerializedAnnotationObject],
@@ -765,7 +765,7 @@ describe('DataSerializer', () => {
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         groupsToSave: [{ annotations: [{ id: 'testAnnotationsId' }] }],
         groupIdsToDelete: [],
-        annotationDeleteTargets: undefined,
+        annotationsToDeleteInfo: undefined,
       });
     });
 
@@ -803,7 +803,7 @@ describe('DataSerializer', () => {
           { annotations: [{ id: 'testAnnotationsId' }] },
         ],
         groupIdsToDelete: [],
-        annotationDeleteTargets: undefined,
+        annotationsToDeleteInfo: undefined,
       });
     });
 
@@ -1009,7 +1009,7 @@ describe('DataSerializer', () => {
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         groupsToSave,
         groupIdsToDelete: [],
-        annotationDeleteTargets: undefined,
+        annotationsToDeleteInfo: undefined,
         actionType: ActionType.addToRun,
       });
     });

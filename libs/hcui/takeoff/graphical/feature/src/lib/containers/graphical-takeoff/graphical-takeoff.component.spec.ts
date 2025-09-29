@@ -1618,7 +1618,7 @@ describe('GraphicalTakeoffComponent', () => {
             unlinkedAnnotationGroupToUpdate,
           ],
           groupIdsToDelete: [],
-          annotationDeleteTargets: [],
+          annotationsToDeleteInfo: [],
           actionType: ActionType.createGroup,
         };
 
@@ -1643,7 +1643,7 @@ describe('GraphicalTakeoffComponent', () => {
         const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
           groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
-          annotationDeleteTargets: [],
+          annotationsToDeleteInfo: [],
           actionType: ActionType.createGroup,
         };
 
@@ -1686,7 +1686,7 @@ describe('GraphicalTakeoffComponent', () => {
         const sourcePersistenceData: AnnotationGroupPersistenceData = {
           groupsToSave: [...createGroups, ...updateGroups],
           groupIdsToDelete: [],
-          annotationDeleteTargets: [],
+          annotationsToDeleteInfo: [],
           actionType: ActionType.createGroup,
         };
 
@@ -1707,7 +1707,7 @@ describe('GraphicalTakeoffComponent', () => {
         const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
           groupsToSave: [],
           groupIdsToDelete: [],
-          annotationDeleteTargets: [],
+          annotationsToDeleteInfo: [],
           actionType: ActionType.createGroup,
         };
         jest

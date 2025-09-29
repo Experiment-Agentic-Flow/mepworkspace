@@ -191,7 +191,7 @@ describe('AnnotationsApiService', () => {
       const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
         groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-        annotationDeleteTargets: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.merge,
       };
       actions$.next(
@@ -275,7 +275,7 @@ describe('AnnotationsApiService', () => {
       const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
         groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-        annotationDeleteTargets: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.merge,
       };
 
@@ -298,7 +298,7 @@ describe('AnnotationsApiService', () => {
       const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
         groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-        annotationDeleteTargets: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.merge,
       };
 

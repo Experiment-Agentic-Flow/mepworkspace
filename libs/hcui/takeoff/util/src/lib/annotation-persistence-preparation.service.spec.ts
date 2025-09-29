@@ -3,7 +3,7 @@ import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator
 import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationDeleteTarget } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationPersistencePreparationService } from './annotation-persistence-preparation.service';
 
 class MockAnnotationQuantityProcessor {
@@ -39,7 +39,7 @@ describe('AnnotationPersistencePreparationService', () => {
           { id: 'g4', annotations: [] } as any,
         ],
         groupIdsToDelete: ['del1'],
-        annotationDeleteTargets: [
+        annotationsToDeleteInfo: [
           { measurementId: 'm-1', annotationId: 'a-1' },
           { measurementId: 'm-2', annotationId: 'a-2' },
         ],
@@ -66,7 +66,7 @@ describe('AnnotationPersistencePreparationService', () => {
           { id: 'u2', annotations: [] } as any,
         ],
         groupIdsToDelete: ['d1', 'd2'],
-        annotationDeleteTargets: [{ measurementId: 'measurement1', annotationId: 'annot1' } as AnnotationDeleteTarget],
+        annotationsToDeleteInfo: [{ measurementId: 'measurement1', annotationId: 'annot1' } as AnnotationToDeleteInfo],
         actionType: 'bulk' as any,
       };
 
@@ -81,7 +81,7 @@ describe('AnnotationPersistencePreparationService', () => {
         { estimateLineItemId: 'li2', length: 8, count: 2 },
       ]);
 
-      expect(result.annotationIdentifierList).toEqual(data.annotationDeleteTargets);
+      expect(result.annotationIdentifierList).toEqual(data.annotationsToDeleteInfo);
 
       // Deletion placeholder groups should have estimateId set
       const deletionGroups = result.annotationGroups.filter((g) => ['d1', 'd2'].includes(g.id));

@@ -27,7 +27,7 @@ export class AnnotationPersistencePreparationService {
     const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
       groupsToSave: [],
       groupIdsToDelete: allData.groupIdsToDelete,
-      annotationDeleteTargets: [],
+      annotationsToDeleteInfo: [],
       actionType: allData.actionType,
     };
 
@@ -63,7 +63,7 @@ export class AnnotationPersistencePreparationService {
   ): UpdateTakeoffSagaRequest {
     const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
       estimateId,
-      annotationIdentifierList: allData.annotationDeleteTargets,
+      annotationIdentifierList: allData.annotationsToDeleteInfo,
       estimateLineItemQuantityUpdates: [],
       annotationGroups: [],
     };
