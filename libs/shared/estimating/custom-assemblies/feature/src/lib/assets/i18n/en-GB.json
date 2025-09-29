@@ -136,6 +136,7 @@
     "listPreview": "List Preview",
     "description": "Description",
     "getAiDesignationsSuccess": "Designation entries successfully recognised.",
+    "getAiDesignationsNoResultsFound": "No results were returned, please try defining a different area",
     "page": "page",
     "schedule": "Schedule"
   },
