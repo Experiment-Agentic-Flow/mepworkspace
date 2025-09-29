@@ -1,6 +1,6 @@
-import { selectDummy } from './quantity-takeoff-orchestrator.selectors';
+import { selectDummy } from './models-orchestrator.selectors';
 
-describe('QuantityTakeoffOrchestratorSelectors', () => {
+describe('ModelsOrchestratorSelectors', () => {
   it('should select dummy', () => {
     const result = selectDummy.projector({ dummy: true });
     expect(result).toBe(true);

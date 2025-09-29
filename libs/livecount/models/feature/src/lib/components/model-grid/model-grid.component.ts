@@ -146,6 +146,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   toggleAddModelModal() {
     this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
+    this.modelsFacade.addModelsButtonClicked(this.selectedEstimateId);
   }
 
   onRowUpdating = (event) => {

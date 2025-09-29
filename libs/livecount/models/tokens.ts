@@ -23,3 +23,28 @@ export const MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE = new InjectionToken<str
     factory: () => '',
   }
 );
+
+export const MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI = new InjectionToken<{ hubName: string; url: string }>(
+  'MODEL3D_QUANTITY_TAKEOFF_SAGA_HUB_HOST_URI',
+  {
+    providedIn: 'root',
+    factory: () => {
+      const serviceHostOverrideURI = inject(MODEL3D_QUANTITY_TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE);
+      const envType = inject(ENVIRONMENT_TYPE);
+      const region = inject(ENVIRONMENT_REGION);
+      const uriFactory = inject(PLATFORM_SERVICES_URI_FACTORY);
+      return {
+        hubName: 'QuantityTakeoffHub',
+        url: `${serviceHostOverrideURI || uriFactory(envType, region)}/quantitytakeofforchestrator/quantitytakeoffhub`,
+      };
+    },
+  }
+);
+
+export const MODEL3D_QUANTITY_TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE = new InjectionToken<string>(
+  'MODEL3D_QUANTITY_TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);

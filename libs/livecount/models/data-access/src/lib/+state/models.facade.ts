@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
+import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import { ModelsQuery } from './models.selectors';
 import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { map, merge } from 'rxjs';
@@ -56,6 +57,14 @@ export class ModelsFacade {
 
   loadModels(estimateId: string) {
     this.store.dispatch(ModelsActions.loadModels({ estimateId }));
+  }
+
+  addModelsButtonClicked(estimateId: string) {
+    this.store.dispatch(ModelsOrchestratorActions.createHubConnection({ estimateId }));
+  }
+
+  CancelAddModel(estimateId: string) {
+    this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection({ estimateId}));
   }
 
   addModel(model: AddModelDetails) {
