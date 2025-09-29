@@ -229,7 +229,7 @@
    <div *ngFor="let item of action.items">
     <div class="dropdown-item">
       @if (item.imageSrc) {
-        <svg-icon [src]="item.imageSrc"></svg-icon>
+        <svg-icon [src]="item.imageSrc" class="dropdown-menu-item-svg"></svg-icon>
       }
       @if (item.class) {
         <a class="dropdown-menu-item-icon" [ngClass]="item.class"></a>

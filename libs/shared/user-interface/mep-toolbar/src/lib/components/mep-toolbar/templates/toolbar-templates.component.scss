@@ -71,11 +71,17 @@
     display: flex;
     align-items: center;
     padding-left: 16px;
+    gap: 8px
   }
 
   & .dropdown-menu-item-icon {
     font-size: 16px;
-    margin-right: 8px;
+  }
+  & .dropdown-menu-item-svg{
+    & svg {
+      width: 16px;
+      height: 16px;
+    } 
   }
 }
 
