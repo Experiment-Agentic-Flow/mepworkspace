@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
   UngroupedAnnotation,
@@ -14,19 +15,32 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
-import { MockService } from 'ng-mocks';
+import { Mock, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 describe('SharedGraphicalTakeoffApiService', () => {
+  let annotationsApi: AnnotationsApi;
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      get currentAnnotation$() {
+        return of(undefined);
+      },
+      selectedAnnotationGroups: signal([]),
+    });
+
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffInProgress$: EMPTY,
       takeoffInProgress: signal(undefined),
@@ -79,6 +93,8 @@ describe('SharedGraphicalTakeoffApiService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedGraphicalTakeoffApiService,
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
@@ -94,6 +110,104 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('takeoffInProgress should be sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.takeoffInProgress).toBe(sharedGraphicalTakeoffFacade.takeoffInProgress);
+  });
+
+  describe('takeoffInProgressQty', () => {
+    it('if takeoff is NOT in progress, should return undefined', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockImplementation(signal(undefined));
+      const currentAnnotation = { id: 'current-group-id', annotations: [{ id: 'c1' }] } as AnnotationGroup;
+      const selectedAnnotationGroups = [{ id: 'selected-group-id', annotations: [{ id: 's1' }] }] as AnnotationGroup[];
+      jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
+      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({ countedCount: 5 } as Quantities);
+
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      expect(api.takeoffInProgressQty()).toBeUndefined();
+    });
+
+    describe('if takeoff is in progress', () => {
+      describe('if in link to estimating step (select existing)', () => {
+        it('should return selected annotation group quantities if a group is selected', () => {
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+            .mockImplementation(signal({ isLinkToEstimatingStep: true } as TakeoffInProgress));
+          const currentAnnotation = { id: 'current-group-id', annotations: [{ id: 'c1' }] } as AnnotationGroup;
+          const selectedAnnotationGroups = [
+            { id: 'selected-group-id', annotations: [{ id: 's1' }] },
+          ] as AnnotationGroup[];
+          jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
+          jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group, b) => {
+            if (group === selectedAnnotationGroups[0] && b === true) {
+              return { countedCount: 5 } as Quantities;
+            }
+            return undefined;
+          });
+
+          const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+          expect(api.takeoffInProgressQty()).toEqual({ countedCount: 5 } as Quantities);
+        });
+
+        it('should return undefined if no group is selected', () => {
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+            .mockImplementation(signal({ isLinkToEstimatingStep: true } as TakeoffInProgress));
+          const currentAnnotation = { id: 'current-group-id', annotations: [{ id: 'c1' }] } as AnnotationGroup;
+          const selectedAnnotationGroups = [
+            // no selected groups
+          ] as AnnotationGroup[];
+          jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
+          jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
+          jest
+            .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+            .mockReturnValue({ countedCount: 5 } as Quantities);
+
+          const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+          expect(api.takeoffInProgressQty()).toBeUndefined();
+        });
+      });
+
+      describe('if NOT in link to estimating step (draw new)', () => {
+        it('should return current group quantities if group is valid', () => {
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+            .mockImplementation(signal({ isLinkToEstimatingStep: false } as TakeoffInProgress));
+          const currentAnnotation = { id: 'current-group-id', annotations: [{ id: 'c1' }] } as AnnotationGroup;
+          const selectedAnnotationGroups = [
+            { id: 'selected-group-id', annotations: [{ id: 's1' }] },
+          ] as AnnotationGroup[];
+          jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
+          jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group, b) => {
+            if (group === currentAnnotation && b === true) {
+              return { countedCount: 5 } as Quantities;
+            }
+            return undefined;
+          });
+
+          const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+          expect(api.takeoffInProgressQty()).toEqual({ countedCount: 5 } as Quantities);
+        });
+
+        it('should return undefined if current group is not valid', () => {
+          jest
+            .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+            .mockImplementation(signal({ isLinkToEstimatingStep: false } as TakeoffInProgress));
+          const currentAnnotation = { id: 'current-group-id' /* no annotations: not valid */ } as AnnotationGroup;
+          const selectedAnnotationGroups = [
+            { id: 'selected-group-id', annotations: [{ id: 's1' }] },
+          ] as AnnotationGroup[];
+          jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(currentAnnotation));
+          jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal(selectedAnnotationGroups));
+          jest
+            .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+            .mockReturnValue({ countedCount: 5 } as Quantities);
+
+          const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+          expect(api.takeoffInProgressQty()).toBeUndefined();
+        });
+      });
+    });
   });
 
   it('isMigratingCompanyStylesInProgress$ should be sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$', () => {
@@ -408,12 +522,40 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  it('endRun should call sharedGraphicalTakeoffFacade.endRun', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+  describe('commitTakeoff', () => {
+    it('should do nothing if takeoff is not in progress', () => {
+      sharedGraphicalTakeoffFacade.takeoffInProgress = signal(undefined);
 
-    api.endRun();
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.commitTakeoff();
 
-    expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.endRun).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.linkToEstimating).not.toHaveBeenCalled();
+    });
+
+    it('should link to estimating if takeoff is in progress and in link to estimating step', () => {
+      sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
+        isLinkToEstimatingStep: true,
+      } as TakeoffInProgress);
+
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.commitTakeoff();
+
+      expect(sharedGraphicalTakeoffFacade.endRun).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.linkToEstimating).toHaveBeenCalled();
+    });
+
+    it('should end run if takeoff is in progress and not in link to estimating step', () => {
+      sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
+        isLinkToEstimatingStep: false,
+      } as TakeoffInProgress);
+
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.commitTakeoff();
+
+      expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.linkToEstimating).not.toHaveBeenCalled();
+    });
   });
 
   describe('setShowAddEndpointPopup()', () => {

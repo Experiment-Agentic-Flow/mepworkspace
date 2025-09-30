@@ -16,6 +16,7 @@ export * from './lib/components/keyboard-shortcuts/keyboard-shortcuts.component'
 export * from './lib/components/link-to-estimating/link-to-estimating.component';
 export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 export * from './lib/components/selection-rectangle-buttons/selection-rectangle-buttons.component';
+export * from './lib/components/takeoff-in-progress/takeoff-in-progress.component';
 export * from './lib/detached-graphical-takeoff.module';
 export * from './lib/services/drawing-canvas-snackbar-service';
 export * from './lib/services/tool-hotkey.service';

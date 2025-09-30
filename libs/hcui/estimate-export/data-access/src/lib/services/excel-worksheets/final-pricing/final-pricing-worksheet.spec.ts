@@ -12,6 +12,7 @@ import { LabourSection } from './sections/labour-section';
 import { MaterialSection } from './sections/material-section';
 import { SubContractorsSection } from './sections/sub-contractors-section';
 import { CellFormat } from '../../../models/cell-format.enum';
+import { QuotesSection } from './sections/quotes-section';
 
 describe('FinalPricingWorksheet', () => {
   beforeEach(() => {
@@ -70,6 +71,11 @@ describe('FinalPricingWorksheet', () => {
           translatedHeader: 'Sub Contractor Data',
         },
       };
+      const quotessData = <any>{
+        quotes: <any>{
+          translatedHeader: 'Quotes Data',
+        },
+      };
 
       jest.spyOn(EstimateDetailsAndTotalsSection.prototype, 'getData').mockReturnValue(estimateDetailsAndTotalsData);
       jest.spyOn(FinalMarkupSection.prototype, 'getData').mockReturnValue(finalMarkupData);
@@ -78,6 +84,7 @@ describe('FinalPricingWorksheet', () => {
       jest.spyOn(EquipmentSection.prototype, 'getData').mockReturnValue(equipmentData);
       jest.spyOn(ExpensesSection.prototype, 'getData').mockReturnValue(expensesData);
       jest.spyOn(SubContractorsSection.prototype, 'getData').mockReturnValue(subContractorsData);
+      jest.spyOn(QuotesSection.prototype, 'getData').mockReturnValue(quotessData);
 
       const closeOutState = <any>{
         labor: <any>{
@@ -85,8 +92,11 @@ describe('FinalPricingWorksheet', () => {
         },
       };
       const estimate = <any>{ id: '123456' };
+      const quotes = <any>{
+        quotes: [{ description: "Test Quote", total: 1000 }]
+      };
       const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
-      const finalPricingData = finalPricingWorksheet.getFinalPricingData(closeOutState, estimate);
+      const finalPricingData = finalPricingWorksheet.getFinalPricingData(closeOutState, estimate, quotes);
 
       expect(EstimateDetailsAndTotalsSection.prototype.getData).toHaveBeenCalledWith(closeOutState, estimate);
       expect(FinalMarkupSection.prototype.getData).toHaveBeenCalledWith(closeOutState, estimate);
@@ -95,6 +105,7 @@ describe('FinalPricingWorksheet', () => {
       expect(EquipmentSection.prototype.getData).toHaveBeenCalledWith(closeOutState, estimate);
       expect(ExpensesSection.prototype.getData).toHaveBeenCalledWith(closeOutState, estimate);
       expect(SubContractorsSection.prototype.getData).toHaveBeenCalledWith(closeOutState, estimate);
+      expect(QuotesSection.prototype.getData).toHaveBeenCalledWith(closeOutState, estimate, quotes);
 
       expect(finalPricingData).toEqual(<any>{
         estimateName: <any>{
@@ -117,6 +128,9 @@ describe('FinalPricingWorksheet', () => {
         },
         subContractors: <any>{
           translatedHeader: 'Sub Contractor Data',
+        },
+        quotes: <any>{
+          translatedHeader: 'Quotes Data',
         },
       });
     });
@@ -199,8 +213,11 @@ describe('FinalPricingWorksheet', () => {
             closeoutState = {sub: {groups: [{name: "Flooring", subContractors: [{lumpSum: 2000, using: true}]}]}};
           }
           const estimate = <any>{ region: testCase.region };
+          const quotes = <any>{
+            quotes: [{ description: "Test Quote", total: 1000 }]
+          };
 
-          finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate);
+          finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate, quotes);
 
           expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('Final Pricing');
           expect(worksheet.name).toEqual('estimateExport.finalPricing.finalPricingSheet');

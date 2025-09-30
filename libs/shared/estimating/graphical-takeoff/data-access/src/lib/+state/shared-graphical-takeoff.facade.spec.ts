@@ -678,7 +678,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
-      expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
     });
 
     describe('clearSelectedAnnotations', () => {
@@ -803,6 +802,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.resetActiveTool();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.resetCanvasTool());
+      expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
     });
   });
 
@@ -819,6 +819,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
         canDraw: true,
+        presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
 
@@ -853,6 +854,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
         canDraw: true,
+        presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
 

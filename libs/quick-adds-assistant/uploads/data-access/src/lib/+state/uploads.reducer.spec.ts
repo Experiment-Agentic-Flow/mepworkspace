@@ -332,4 +332,54 @@ describe('Uploads Reducer', () => {
     expect(result.fileUploads).toEqual({ ...uploads, loading: false });
     expect(result.lastLoadedAt).toBe(previousDate);
   });
+
+  it('should set selectedResultUploadIds with unique values', () => {
+    const ids = ['a', 'b', 'a', 'c'];
+    const action = UploadsActions.selectedResultUploadIds({ resultUploadIds: ids });
+    const result = uploadsReducer(initialState, action);
+    expect(result.selectedResultUploadIds).toEqual(['a', 'b', 'c']);
+  });
+
+  it('should overwrite previous selectedResultUploadIds', () => {
+    const prevState = { ...initialState, selectedResultUploadIds: ['x', 'y'] };
+    const ids = ['y', 'z'];
+    const action = UploadsActions.selectedResultUploadIds({ resultUploadIds: ids });
+    const result = uploadsReducer(prevState, action);
+    expect(result.selectedResultUploadIds).toEqual(['y', 'z']);
+  });
+
+  it('should clear selectedResultUploadIds', () => {
+    const prevState = { ...initialState, selectedResultUploadIds: ['a', 'b', 'c'] };
+    const action = UploadsActions.clearSelectedResultUploads();
+    const result = uploadsReducer(prevState, action);
+    expect(result.selectedResultUploadIds).toEqual([]);
+  });
+
+  it('should set analyticsGeneratingInProgress true on generateAnalyticsReport', () => {
+    const action = UploadsActions.generateAnalyticsReport({ resultUploadIds: ['id1', 'id2'] });
+    const result = uploadsReducer(initialState, action);
+    expect(result.analyticsGeneratingInProgress).toBe(true);
+  });
+
+  it('should set analyticsDownloadUrl and analyticsGeneratingInProgress false on generateAnalyticsReportSuccess', () => {
+    const prevState = { ...initialState, analyticsGeneratingInProgress: true };
+    const action = UploadsActions.generateAnalyticsReportSuccess({ downloadUrl: 'http://test.com/report.xlsx' });
+    const result = uploadsReducer(prevState, action);
+    expect(result.analyticsDownloadUrl).toBe('http://test.com/report.xlsx');
+    expect(result.analyticsGeneratingInProgress).toBe(false);
+  });
+
+  it('should set analyticsGeneratingInProgress false on generateAnalyticsReportFailure', () => {
+    const prevState = { ...initialState, analyticsGeneratingInProgress: true };
+    const action = UploadsActions.generateAnalyticsReportFailure({ errorMessage: 'fail' });
+    const result = uploadsReducer(prevState, action);
+    expect(result.analyticsGeneratingInProgress).toBe(false);
+  });
+
+  it('should clear analyticsDownloadUrl on clearAnalyticsReportDownloadUrl', () => {
+    const prevState = { ...initialState, analyticsDownloadUrl: 'http://test.com/report.xlsx' };
+    const action = UploadsActions.clearAnalyticsReportDownloadUrl();
+    const result = uploadsReducer(prevState, action);
+    expect(result.analyticsDownloadUrl).toBeNull();
+  });
 });

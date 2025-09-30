@@ -51,6 +51,10 @@ export interface FinalPricingSheetTemplate {
   subContractors_total: RowTemplate;
   subContractors_subtotal: RowTemplate;
   subContractors_adjustment: RowTemplate;
+  quotes: RowTemplate;
+  quotes_total: RowTemplate;
+  quotes_subtotal: RowTemplate;
+  quotes_adjustment: RowTemplate;
 }
 
 export interface DrawingsSheetTemplate {

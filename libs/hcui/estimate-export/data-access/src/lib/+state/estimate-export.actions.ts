@@ -1,6 +1,7 @@
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 import { Bom } from '../models/bom.model';
+import { CloseoutQuoteResponse } from 'libs/hcui/closeout/data-access/src/lib/models/closeout-quote';
 
 export const ReadExportEstimateTemplate = createAction(
   '[EstimateExport] ReadExportEstimateTemplate',
@@ -9,7 +10,7 @@ export const ReadExportEstimateTemplate = createAction(
 
 export const ExportEstimate = createAction(
   '[EstimateExport] ExportEstimate',
-  props<{ resource: Blob; selectedEstimate: Estimate; bomItems: Bom[] }>()
+  props<{ resource: Blob; selectedEstimate: Estimate; bomItems: Bom[] ; quotes: CloseoutQuoteResponse[] }>()
 );
 
 export const ExportEstimateSuccess = createAction('[EstimateExport] ExportEstimateSuccess');

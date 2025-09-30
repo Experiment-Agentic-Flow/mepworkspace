@@ -543,7 +543,7 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed event', () => {
-      const error = { errorMessage: 'Error message' };
+      const error = { updateTakeoffErrorInformation: { errorMessage: 'Error message' } };
 
       const hub: any = {
         on: jest.fn(),
@@ -551,7 +551,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       hub.on.mockImplementation((eventName) => {
         if (eventName === 'UpdateTakeoffError') {
-          return of(error);
+          return of(error.updateTakeoffErrorInformation);
         } else {
           return EMPTY;
         }
@@ -1115,7 +1115,7 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('linkLineItemAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using linkLineItemAnnotation() method', () => {
       const item = {
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
@@ -1536,9 +1536,9 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should dispatch updateTakeoffFailed on addToRunFailed action', () => {
-      const error = { errorMessage: 'Server error' };
+      const error = { updateTakeoffErrorInformation: { errorMessage: 'Server error' } };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.addToRunFailed(error),
+        a: TakeoffOrchestratorActions.addToRunFailed(error.updateTakeoffErrorInformation),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -1626,9 +1626,9 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should dispatch updateTakeoffFailed on addPointFailed action', () => {
-      const error = { errorMessage: 'Server error' };
+      const error = { updateTakeoffErrorInformation: { errorMessage: 'Server error' } };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.addPointFailed(error),
+        a: TakeoffOrchestratorActions.addPointFailed(error.updateTakeoffErrorInformation),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -1716,9 +1716,9 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should dispatch updateTakeoffFailed on deleteAnnotationsFailed action', () => {
-      const error = { errorMessage: 'Server error' };
+      const error = { updateTakeoffErrorInformation: { errorMessage: 'Server error' } };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteAnnotationsFailed(error),
+        a: TakeoffOrchestratorActions.deleteAnnotationsFailed(error.updateTakeoffErrorInformation),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -1806,9 +1806,9 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should dispatch updateTakeoffFailed on excludeAnnotationFailed action', () => {
-      const error = { errorMessage: 'Server error' };
+      const error = { updateTakeoffErrorInformation: { errorMessage: 'Server error' } };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.excludeAnnotationFailed(error),
+        a: TakeoffOrchestratorActions.excludeAnnotationFailed(error.updateTakeoffErrorInformation),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -1896,9 +1896,9 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should dispatch updateTakeoffFailed on includeAnnotationFailed action', () => {
-      const error = { errorMessage: 'Server error' };
+      const error = { updateTakeoffErrorInformation: { errorMessage: 'Server error' } };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.includeAnnotationFailed(error),
+        a: TakeoffOrchestratorActions.includeAnnotationFailed(error.updateTakeoffErrorInformation),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -1988,9 +1988,9 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should dispatch updateTakeoffFailed on excludeAnnotationFailed action', () => {
-      const error = { errorMessage: 'Server error' };
+      const error = { updateTakeoffErrorInformation: { errorMessage: 'Server error' } };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.excludeAnnotationFailed(error),
+        a: TakeoffOrchestratorActions.excludeAnnotationFailed(error.updateTakeoffErrorInformation),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -2550,9 +2550,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
   describe('modifyAnnotationsFailed$', () => {
     it('should dispatch updateTakeoffFailed on modifyAnnotationsFailed action', () => {
-      const error = { errorMessage: 'Server error' };
+      const errorMessage = 'Server error';
+      const error = { updateTakeoffErrorInformation: { errorMessage } };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.modifyAnnotationsFailed(error),
+        a: TakeoffOrchestratorActions.modifyAnnotationsFailed({ errorMessage }),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
@@ -2576,7 +2577,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorEvents.updateTakeoffFailed({
-          errorMessage: 'Server error',
+          updateTakeoffErrorInformation: {
+            errorMessage: 'Server error',
+          },
         }),
       });
 

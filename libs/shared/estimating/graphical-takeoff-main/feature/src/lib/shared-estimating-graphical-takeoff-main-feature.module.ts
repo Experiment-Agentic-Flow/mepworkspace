@@ -12,6 +12,7 @@ import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/draw
 import {
   AddEndpointComponent,
   SharedEstimatingGraphicalTakeoffFeatureModule,
+  TakeoffInProgressComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/measurements/feature';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
@@ -47,6 +48,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     SharedEstimatingGraphicalTakeoffFeatureModule,
     MeasurementSummaryComponent,
     AddEndpointComponent,
+    TakeoffInProgressComponent,
   ],
   declarations: [MainGraphicalTakeoffComponent],
   exports: [MainGraphicalTakeoffComponent],

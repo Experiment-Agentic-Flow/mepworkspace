@@ -28,8 +28,7 @@
     "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"
   },
   "linkTakeoff": {
-    "cancel": "[Cancel]",
-    "linkToEstimating": "[Link to Estimating]",
+    "cancel": "Annuler",
     "drawNewAnnotationAndCommit": "Dessinez une nouvelle annotation et engagez-vous à lier votre élément.",
     "linkToEstimatingToast": "Sélectionnez une annotation existante pour la lier à votre élément."
   },
