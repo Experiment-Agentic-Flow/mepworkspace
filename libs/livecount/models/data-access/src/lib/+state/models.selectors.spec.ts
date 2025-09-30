@@ -24,12 +24,13 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
+        IsModelConverted: false,
       },
       {
         id: 'id2',
@@ -39,12 +40,13 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
+        IsModelConverted: false,
       },
       {
         id: 'id3',
@@ -54,12 +56,13 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
+        IsModelConverted: false,
       },
     ];
     const results = ModelsQuery.getAllModels(storeState);
@@ -153,5 +156,14 @@ describe('models selectors', () => {
     modelsState.templatesLoaded = true;
     const results = ModelsQuery.getTemplatesLoaded(storeState);
     expect(results).toBe(true);
+  });
+
+  it('getModelOrchestratorState() should return the modelsOrchestratorState', () => {
+    modelsState.modelsOrchestratorState = {
+      hubConnected: false,
+      modelConversionInProgress: true,
+    };
+    const results = ModelsQuery.getModelOrchestratorState(storeState);
+    expect(results).toEqual(modelsState.modelsOrchestratorState);
   });
 });

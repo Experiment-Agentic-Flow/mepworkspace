@@ -18,7 +18,7 @@ import {} from '../../api-services/models-orchestrator-api.service';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { of, merge } from 'rxjs';
 import { ModelsFacade } from '../models.facade';
-import { ModelComversionResponse } from '@hcworkspace/livecount/models/model';
+import { ModelConversionResponse } from '@hcworkspace/livecount/models/model';
 
 const ngrxSignalr = {
   switchMapHubToAction,
@@ -59,19 +59,19 @@ export class ModelsOrchestratorEffects {
 
   listenToAddModelEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(signalrHubUnstarted),
+      ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName == this.modelSagaHubURI.hubName),
-      switchMapHubToAction(({ hub }) => {
-        const onModelConversionStart$ = hub.on<{ status: string; progress: string }>('ModelConversionStatus').pipe(
-          map((message) => {
-            console.log('Received message for ModelConversionStatus: ', message);
-            if (message.status === 'Started') {
-              return ModelsOrchestratorActions.modelConversionStarted({ message });
-            }
-          })
-        );
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        // const onModelConversionStart$ = hub.on<{ status: string; progress: string }>('ModelConversionStatus').pipe(
+        //   map((message) => {
+        //     console.log('Received message for ModelConversionStatus: ', message);
+        //     if (message.status === 'Started') {
+        //       return ModelsOrchestratorActions.modelConversionStarted({ message });
+        //     }
+        //   })
+        // );
         const onModelConversionSuccess$ = hub
-          .on<ModelComversionResponse>('ModelConversionCompleted')
+          .on<ModelConversionResponse>('ModelConversionCompleted')
           .pipe(
             map((message) => {
               console.log('ModelConversionCompleted: ', message);
@@ -86,10 +86,10 @@ export class ModelsOrchestratorEffects {
           })
         );
         return merge(
-          onModelConversionStart$,
+          //onModelConversionStart$,
           onModelConversionSuccess$,
           onModelConversionFailure$,
-          of(startSignalRHub(hub))
+          of(ngrxSignalr.startSignalRHub(hub))
         ); // this dispatches signalrConnected
       })
     )

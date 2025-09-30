@@ -6,11 +6,22 @@ import { Models3DConfig } from '../config/models.config';
 import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
+import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
     psetsURI: 'https://pset-test.uri.comlibs/',
   };
+
+   const modelsOrchestratorApi = MockService(ModelsOrchestratorApi, {
+      transactionIdSignal: signal(''),
+      notificationGroupIdSignal: signal(''),
+      createHubConnection: jest.fn(),
+      disconnectHub: jest.fn(),
+    });
+
   beforeEach(() => {
     const store: Store<any> = <any>{
       select: () => {},
@@ -22,7 +33,7 @@ describe('ModelsService', () => {
         { provide: Store, useFactory: () => store },
         { provide: Models3DConfig, useFactory: () => models3DConfig },
         { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
-        { provide: TRIMBLE_MODEL_API_URI, useFactory: () => ({}) },
+        { provide: ModelsOrchestratorApi, useValue: modelsOrchestratorApi },
       ],
     });
   });
@@ -124,11 +135,12 @@ describe('ModelsService', () => {
         createdDate: '',
         status: '',
         groupingDefinition: [],
-        itemTypes: [],
+        selectedItemTypes: [],
         activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
+        IsModelConverted: false,
       };
 
       subject.deleteModel(model).subscribe();
@@ -154,7 +166,7 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: ['other', 'beam', 'column'],
+        selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
       };

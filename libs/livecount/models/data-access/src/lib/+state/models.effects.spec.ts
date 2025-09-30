@@ -34,9 +34,10 @@ describe(ModelsEffects.name, () => {
     customerId: 'customerId',
     connectFileId: 'connectFileId',
     groupingDefinition: [],
-    itemTypes: [],
+    selectedItemTypes: [],
     activeProperties: [],
     versionId: '1',
+    IsModelConverted: false,
   };
   let addModel: AddModelDetails = {
     id: 'id1',
@@ -48,7 +49,7 @@ describe(ModelsEffects.name, () => {
     projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
-    itemTypes: ['other', 'beam', 'column'],
+    selectedItemTypes: ['other', 'beam', 'column'],
     groupingDefinition: ['Class,Tekla Common'],
     activeProperties: [],
   };
@@ -91,11 +92,12 @@ describe(ModelsEffects.name, () => {
           createdDate: '',
           status: '',
           groupingDefinition: [],
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
+          IsModelConverted: false,
         },
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
@@ -123,7 +125,7 @@ describe(ModelsEffects.name, () => {
     it('should dispatch addModelSuccess with isSuccess=true when response is not null', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const addModelResponse: Model3D = { 
-        ...addModel, 
+        ...model, 
         fileDownloadUrl: 'https://example.com/model-download',
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));

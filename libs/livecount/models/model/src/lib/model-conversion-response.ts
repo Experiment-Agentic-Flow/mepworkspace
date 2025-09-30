@@ -1,4 +1,4 @@
-export interface ModelComversionResponse {
+export interface ModelConversionResponse {
   jobModelId: string;
   modelFileDownloadUrl: string;
   processingTimeSeconds: string;

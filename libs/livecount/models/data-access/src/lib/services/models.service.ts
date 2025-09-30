@@ -1,6 +1,18 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest, Update3DModelRequestCollection, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  AdditionalPsets,
+  Model3D,
+  PresentationLayersPsetProperties,
+  ProductPsetProperties,
+  PropertyInfo,
+  PropertyType,
+  ReferenceObjectPsetProperties,
+  Update3DModelRequest,
+  Update3DModelRequestCollection,
+  add3DModelTakeoffItemsInput,
+} from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
@@ -15,7 +27,7 @@ export class ModelsService {
     @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
     private httpClient: HttpClient,
     @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
-     private modelsOrchestratorApi: ModelsOrchestratorApi
+    private modelsOrchestratorApi: ModelsOrchestratorApi
   ) {}
 
   loadModels(estimateId: string): Observable<Model3D[]> {
@@ -89,6 +101,10 @@ export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): Proper
         ? ProductPsetProperties
         : PresentationLayersPsetProperties;
 
-  return Object.values(propertyType)
-    .map((name) => ({ id: `${name},${setName}`, name, setName, type: PropertyType.StringValue }));
+  return Object.values(propertyType).map((name) => ({
+    id: `${name},${setName}`,
+    name,
+    setName,
+    type: PropertyType.StringValue,
+  }));
 }
