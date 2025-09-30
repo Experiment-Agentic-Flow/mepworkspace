@@ -182,10 +182,14 @@ export class TakeoffItemGridConfig {
   };
 
   shouldDisplayAnnotationLinkIcon = (cell) => {
-    if (this.is3DViewerVisible) return false;
-    if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return true;
+    // Return a property type when annotation icon should be shown.
+    // Consumers can use truthiness to determine visibility, or inspect the type to pick the correct annotation tool.
+    if (this.is3DViewerVisible) return undefined;
+    // For the count column return Number so callers know it's a count-type quantity
+    if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;
     const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
-    return [PropertyType.LengthMeasure, PropertyType.AreaMeasure].includes(propertyInfo?.propertyType);
+    // Return the property type (e.g., LengthMeasure, AreaMeasure) or undefined when not applicable
+    return propertyInfo?.propertyType;
   };
 
   getPropertiesColumnConfiguration(columnName: string) {

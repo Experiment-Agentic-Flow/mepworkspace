@@ -69,25 +69,25 @@ export class TakeoffContainerComponent implements OnInit {
   ) {
     this.handleCancelRunSuccess();
 
-    this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
-      .pipe(takeUntilDestroyed())
-      .subscribe((data) => {
-        if (this.isNewTakeoffInProgress) {
-          const groupToSave = data.groupsToSave[0];
+    // this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
+    //   .pipe(takeUntilDestroyed())
+    //   .subscribe((data) => {
+    //     if (this.isNewTakeoffInProgress) {
+    //       const groupToSave = data.groupsToSave[0];
 
-          // Update area annotation quantity takeoff state
-          // TODO: Temporarily disabled - not in current scope, will be re-enabled at a later stage if area annotation functionality is implemented
-          // this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
+    //       // Update area annotation quantity takeoff state
+    //       // TODO: Temporarily disabled - not in current scope, will be re-enabled at a later stage if area annotation functionality is implemented
+    //       // this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
 
-          // Save committed annotation group to state
-          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToSave);
+    //       // Save committed annotation group to state
+    //       this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToSave);
 
-          this.quantitiesResolvedWithAnnotation = true;
-          this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
-        } else {
-          this.annotationsApi.persistGroups(data);
-        }
-      });
+    //       this.quantitiesResolvedWithAnnotation = true;
+    //       this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
+    //     } else {
+    //       this.annotationsApi.persistGroups(data);
+    //     }
+    //   });
 
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;

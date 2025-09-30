@@ -5,8 +5,9 @@ import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
+import * as quantityTakeoffManagerAction from './quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { switchMap, take } from 'rxjs/operators';
+import { map, shareReplay, withLatestFrom } from 'rxjs/operators';
 
 /**
  * Ngrx facade provides access to takeoff feature state
@@ -27,8 +28,11 @@ export class QuantityTakeoffFacade {
     this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
 
     this.quantityTakeoffStarted$ = this.actions$.pipe(
-      ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel),
-      switchMap(() => this.store.select(QuantityTakeoffQuery.getQuantityTakeoff).pipe(take(1)))
+      ofType(quantityTakeoffManagerAction.set3DView),
+      withLatestFrom(this.store.select(QuantityTakeoffQuery.getQuantityTakeoff)),
+      map(([_, takeoff]) => takeoff),
+      // keep last emission for late subscribers; unsubscribes when no subscribers
+      shareReplay({ bufferSize: 1, refCount: true })
     );
 
     this.quantityTakeoffCancelled$ = this.actions$.pipe(
@@ -38,7 +42,7 @@ export class QuantityTakeoffFacade {
       )
     );
 
-    this.quantityTakeoffCommitted$ = this.actions$.pipe(ofType(QuantityTakeoffAction.quantityTakeoffCommitSuccess));
+    this.quantityTakeoffCommitted$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.addTakeoffEntrySuccess));
   }
 
   cancelQuantityTakeoff() {
