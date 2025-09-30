@@ -98,7 +98,7 @@ describe('SettingsManagementComponent', () => {
     back: jest.fn(() => 'back'),
   };
   let featureFlagsApi: FeatureFlagsApi;
-  let graphicalTakeoffSettingsFeatures: GraphicalTakeoffFSettingsFeatures;
+  let graphicalTakeoffSettingsFeatures: GraphicalTakeoffSettingsFeatures;
 
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
@@ -114,7 +114,7 @@ describe('SettingsManagementComponent', () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
-    graphicalTakeoffSettingsFeatures = MockService(GraphicalTakeoffFSettingsFeatures, {
+    graphicalTakeoffSettingsFeatures = MockService(GraphicalTakeoffSettingsFeatures, {
       companyDetails : signal(false),
     });
 
@@ -150,7 +150,7 @@ describe('SettingsManagementComponent', () => {
         { provide: UserSettingsApi, useValue: userSettingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
-          provide: GraphicalTakeoffFSettingsFeatures,
+          provide: GraphicalTakeoffSettingsFeatures,
           useValue: graphicalTakeoffSettingsFeatures,
         },
       ],
@@ -229,7 +229,7 @@ describe('SettingsManagementComponent', () => {
 
   it('should add company details link when feature flags TruEst_DEV_Company_Details are enabled and have companyDetails feature', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
+    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffSettingsFeatures);
 
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === 'TruEst_DEV_Company_Details') {
@@ -253,7 +253,7 @@ describe('SettingsManagementComponent', () => {
   });
   it('should not add company details link when feature flags TruEst_DEV_Company_Details is disabled', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
+    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffSettingsFeatures);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === 'TruEst_DEV_Company_Details') {
         return signal(false);
@@ -269,7 +269,7 @@ describe('SettingsManagementComponent', () => {
 
   it('should not add company details link when feature flags companyDetails is false', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffFSettingsFeatures);
+    const graphicalTakeoffSettingsFeatures = TestBed.inject(GraphicalTakeoffSettingsFeatures);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === 'TruEst_DEV_Company_Details') {
         return signal(true);

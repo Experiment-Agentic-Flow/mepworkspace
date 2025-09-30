@@ -41,7 +41,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     private location: Location,
     private userSettingsApi: UserSettingsApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private graphicalTakeoffSettingsFeatures: GraphicalTakeoffFSettingsFeatures
+    private graphicalTakeoffSettingsFeatures: GraphicalTakeoffSettingsFeatures
   ) {}
 
   ngOnInit() {
