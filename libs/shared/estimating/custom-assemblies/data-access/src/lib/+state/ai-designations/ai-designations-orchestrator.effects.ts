@@ -124,12 +124,18 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
-                this.toastService.success(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
-                );
-                return AiDesignationsActions.getAiDesignationsReturned({
-                  aiSchedule: this.getSchedule(result.schedules)
-              })
+                if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
+                  this.toastService.error(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                  );
+                  return AiDesignationsActions.getAiDesignationsNoResultsFound({aiSchedule: result.schedules[0]});
+                }
+                else{
+                  this.toastService.success(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                  );
+                  return AiDesignationsActions.getAiDesignationsReturned({aiSchedule: this.getSchedule(result.schedules)});
+                }
           }));
         return merge(
           onGetAiDesignationsSuccess$,
@@ -186,7 +192,6 @@ export class AiDesignationsOrchestratorEffects {
     const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
     schedule.name = !!schedule.name ? schedule.name 
     : `${this.aiDesignationsFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.aiDesignationsFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
-    schedule.designations = schedule.designations ?? [];
 
     schedule.designations = schedule.designations.map(d => {
       return {

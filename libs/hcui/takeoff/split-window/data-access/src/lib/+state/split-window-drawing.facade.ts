@@ -1,18 +1,14 @@
 import { Injectable } from '@angular/core';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  AnnotationGroupType,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 import { Observable } from 'rxjs';
 import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
-import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -47,8 +43,8 @@ export class SplitWindowDrawingFacade {
     isWindowDrawingLoaded: boolean;
   }>;
 
-  broadcastEndRunThroughCanvasManager$ = this.actions$.pipe(
-    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager)
+  broadcastCommitGraphicalTakeoff$ = this.actions$.pipe(
+    ofType(SplitWindowBroadcastActions.broadcastCommitGraphicalTakeoff)
   );
 
   constructor(
@@ -143,8 +139,8 @@ export class SplitWindowDrawingFacade {
     this.store.dispatch(SplitWindowActions.cancelTakeoff());
   }
 
-  setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
-    this.store.dispatch(SplitWindowActions.setCurrentAnnotationGroup({ currentAnnotation }));
+  setTakeoffInProgressQty(qty: Quantities) {
+    this.store.dispatch(SplitWindowActions.setTakeoffInProgressQty({ qty }));
   }
 
   cancelLinkAnnotation() {
@@ -171,8 +167,8 @@ export class SplitWindowDrawingFacade {
     );
   }
 
-  endRunThroughCanvasManager() {
-    this.store.dispatch(SplitWindowActions.endRunThroughCanvasManager());
+  commitGraphicalTakeoff() {
+    this.store.dispatch(SplitWindowActions.commitGraphicalTakeoff());
   }
 
   selectDrawing(drawingId: string) {

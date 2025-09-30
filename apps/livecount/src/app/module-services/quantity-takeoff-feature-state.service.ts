@@ -13,8 +13,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
-  currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   selectedEstimateId$: Observable<string> = this.estimatesFacade.selectedEstimateId$;
   activeDrawingId$: Observable<string> = this.drawingsFacade.selectedId$;
   userId$: Observable<string>;

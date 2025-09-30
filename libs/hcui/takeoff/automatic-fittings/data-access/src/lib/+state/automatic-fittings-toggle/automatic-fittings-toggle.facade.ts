@@ -6,12 +6,9 @@ import * as AutomaticFittingQuery from './automatic-fittings-toggle.selectors';
 @Injectable({ providedIn: 'any' })
 export class AutomaticFittingsToggleFacade {
   isFittingGenerationEnabled$ = this.store.select(AutomaticFittingQuery.getIsFittingGenerationEnabled);
+  isFittingGenerationSupported = this.store.selectSignal(AutomaticFittingQuery.getIsFittingGenerationSupported);
 
   constructor(private readonly store: Store) {}
-
-  generateFittingsToggleInit() {
-    this.store.dispatch(AutomaticFittingsAction.generateFittingsToggleInit());
-  }
 
   generateFittingsToggled() {
     this.store.dispatch(AutomaticFittingsAction.generateFittingsToggled());

@@ -9,7 +9,7 @@ export const updateTakeoffSuccess = createAction(
 
 export const updateTakeoffFailed = createAction(
   '[TakeoffOrchestrator API] Update Takeoff Failed',
-  props<{ errorMessage: string }>()
+  props<{ updateTakeoffErrorInformation: { errorMessage?: string } }>()
 );
 
 export const updateTakeoffByScaleChangeSuccess = createAction(

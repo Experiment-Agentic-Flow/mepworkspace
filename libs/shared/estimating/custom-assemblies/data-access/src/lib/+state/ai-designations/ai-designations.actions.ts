@@ -10,46 +10,51 @@ export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI S
 export const drawingSelected = createAction('[AISchedules] Drawing Selected', props<{ drawing: Drawing }>());
 
 export const getAiDesignationsReturned = createAction(
-  '[AISchedules] Get AISchedules Returned', 
+  '[AI Designations] Get AI Designations Returned', 
+  props<{ aiSchedule: AISchedule }>()
+);
+
+export const getAiDesignationsNoResultsFound = createAction(
+  '[AI Designations] Get AI Designations No Results Found', 
   props<{ aiSchedule: AISchedule }>()
 );
 
 export const getAiDesignationsSuccess = createAction(
-  '[AISchedules] Get AISchedules Success', 
+  '[AI Designations] Get AI Designations Success', 
   props<{ listName: string}>()
 );
 
 export const orchestrateGetAiDesignations = createAction(
-  '[Designations AI Orchestrator] Get AI Designations',
+  '[AI Designations] Get AI Designations',
   props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
 );
 
 export const getAiDesignationsStarted = createAction(
- '[Designations AI Orchestrator] Get AI Designations started',
+ '[AI Designations] Get AI Designations started',
 );
 
 export const getAiDesignationsFailed = createAction(
-   '[Designations AI Orchestrator] Get AI Designations failed',
+   '[AI Designations] Get AI Designations failed',
   props<{ errorMessage: string }>()
 );
 
 export const aiDesignationDescriptionChanged = createAction(
-   '[Designations AI Orchestrator] AI Designation Description Changed',
+   '[AI Designations] Description Changed',
   props<{scheduleId: string, designationId: string, newDescription: string }>()
 );
 
 export const createAiDesignations = createAction(
-  '[Designations AI Orchestrator] Create AI Designations',
+  '[AI Designations] Create AI Designations',
   props<{ estimateId: string, designations: Designation[], contentList: ContentList, listCategories: string, drawingId: string }>()
 );
 
 export const createAiDesignationsSuccess = createAction(
-  '[Designations AI Orchestrator] Create AI Designations Success',
+  '[AI Designations] Create AI Designations Success',
   props<{ drawingId: string }>()
 );
 
 export const createAiDesignationsCancelled = createAction(
-  '[Designations AI Orchestrator] Create AI Designations Cancelled',
+  '[AI Designations] Create AI Designations Cancelled',
   props<{ drawingId: string }>()
 );
 

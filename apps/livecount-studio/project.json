@@ -10,7 +10,7 @@
       "executor": "@angular-devkit/build-angular:application",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/livecount-studio",
+        "outputPath": "dist/apps/livecount-studio",
         "index": "apps/livecount-studio/src/index.html",
         "browser": "apps/livecount-studio/src/main.ts",
         "polyfills": ["zone.js"],
@@ -75,7 +75,8 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "livecount-studio:build",
-        "staticFilePath": "dist/livecount-studio/browser",
+        "staticFilePath": "dist/apps/livecount-studio/browser",
+        "port": 4301,
         "spa": true
       }
     }

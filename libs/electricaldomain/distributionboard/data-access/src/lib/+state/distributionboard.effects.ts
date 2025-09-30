@@ -1,12 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, withLatestFrom } from 'rxjs';
+import { switchMap, catchError, of, map, withLatestFrom, filter } from 'rxjs';
 import * as DistributionBoardActions from './distributionboard.actions';
 import { DistributionBoardService } from '../services/distributionboard.services';
 import { DistributionBoardEntity } from './distributionboard.models';
 import { ApplyResponse } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from './distributionboard.facade';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Injectable()
 export class DistributionBoardEffects {
@@ -14,6 +15,7 @@ export class DistributionBoardEffects {
   private service$ = inject(DistributionBoardService);
   private facade$ = inject(DistributionBoardFacade);
   private webViewService = inject(WebViewService);
+  private applyService = inject(ApplyStateService);
 
   getDbOptions$ = createEffect(() =>
     this.actions$.pipe(
@@ -103,14 +105,45 @@ export class DistributionBoardEffects {
 
   callDbActionsUpdateDbOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DistributionBoardActions.setDiversityMode,
-        DistributionBoardActions.setConnectionType, DistributionBoardActions.setNoOfWays),
-      withLatestFrom(this.facade$.projectId$),
-      withLatestFrom(this.facade$.dbId$),
-      withLatestFrom(this.facade$.distributionBoard$),
-      switchMap(([[[action, projectId], dbId], distributionBoard]) => [
-        DistributionBoardActions.updateDbOptions({ projectId: projectId!, dbId: dbId!, distributionBoard: distributionBoard! }),
+      ofType(
+        DistributionBoardActions.setDiversityMode,
+        DistributionBoardActions.setConnectionType,
+        DistributionBoardActions.setNoOfWays
+      ),
+      withLatestFrom(
+        this.facade$.projectId$,
+        this.facade$.dbId$,
+        this.facade$.distributionBoard$
+      ),
+      switchMap(([action, projectId, dbId, distributionBoard]) => [
+        DistributionBoardActions.updateDbOptions({
+          projectId: projectId!,
+          dbId: dbId!,
+          distributionBoard: distributionBoard!
+        }),
       ])
+    )
+  );
+
+  applyAfterUpdateDbOptionsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributionBoardActions.updateDbOptionsSuccess),
+      withLatestFrom(
+        this.facade$.projectId$,
+        this.facade$.dbId$,
+        this.facade$.distributionBoard$
+      ),
+      filter(() => this.applyService.applyAfterChangeState),
+      switchMap(([, projectId, dbId, distributionBoard]) => {
+        this.applyService.applyAfterChangeState = false;
+        return [
+          DistributionBoardActions.applyDbChanges({
+            projectId: projectId!,
+            dbId: dbId!,
+            distributionBoard: distributionBoard!
+          })
+        ];
+      })
     )
   );
 }
