@@ -38,14 +38,14 @@ export class PrimaryButtonComponent extends TextButton {
         super();
     }
 
-    buttonClicked() {
+    buttonClicked(event: Event) {
         if (this.routerLink)
             this.router.navigate([this.routerLink]);
         else
-            super.buttonClicked();
+            super.buttonClicked(event);
     }
     onKeyUp(event: KeyboardEvent) {
        if(event.key === KeyboardEventKey.Enter)
-          this.buttonClicked()
+          this.buttonClicked(event)
     }
 }
