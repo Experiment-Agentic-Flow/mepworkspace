@@ -8,7 +8,7 @@ import {
   AssemblyOrchestrationRequest,
   ContentList,
   CalculationBaseType,
-  AssemblyComponent,
+  DesignationComponent,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyCategory, AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -304,7 +304,7 @@ describe('UpdateAssemblyHelperService', () => {
     beforeEach(() => {
       const service = TestBed.inject(UpdateAssemblyHelperService);
       service
-        .setupUpdateAssemblyRequest(request, selectedList, trackingAssemblyItems, LaborUnits.TrimbleLabor)
+        .setupUpdateAssemblyRequest(request, selectedList, trackingAssemblyItems, LaborUnits.TrimbleLabor, 'estimateId')
         .subscribe((result) => (updateAssemblyRequest = result));
     });
 
@@ -368,7 +368,7 @@ describe('UpdateAssemblyHelperService', () => {
       const service = TestBed.inject(UpdateAssemblyHelperService);
       request.assemblyCategory = AssemblyCategory.Designation;
       service
-        .setupUpdateAssemblyRequest(request, selectedList, trackingAssemblyItems, LaborUnits.TrimbleLabor)
+        .setupUpdateAssemblyRequest(request, selectedList, trackingAssemblyItems, LaborUnits.TrimbleLabor, 'estimateId')
         .subscribe((result) => (updateAssemblyRequest = result));
     });
 
@@ -382,6 +382,10 @@ describe('UpdateAssemblyHelperService', () => {
 
     it('should create update assembly request with a correlation ID', () => {
       expect(updateAssemblyRequest.correlationId).toBeDefined();
+    });
+
+    it('should create update assembly request with the estimate ID', () => {
+      expect(updateAssemblyRequest.estimateId).toEqual('estimateId');
     });
 
     it('should create update assembly request with the transaction ID', () => {
@@ -438,7 +442,7 @@ describe('UpdateAssemblyHelperService', () => {
           itemType: 'product-class-4',
           laborValues: {},
           upc: 'upc-4',
-        } as AssemblyComponent)
+        } as DesignationComponent)
       );
     });
 
@@ -475,7 +479,7 @@ describe('UpdateAssemblyHelperService', () => {
           laborOrigin: LaborOrigin.CompanyDefined,
           itemType: 'product-class-2',
           laborValues: {},
-        } as AssemblyComponent)
+        } as DesignationComponent)
       );
     });
 
@@ -512,7 +516,7 @@ describe('UpdateAssemblyHelperService', () => {
           laborOrigin: LaborOrigin.CompanyDefined,
           itemType: 'product-class-1',
           laborValues: {},
-        } as AssemblyComponent)
+        } as DesignationComponent)
       );
     });
 
@@ -631,7 +635,7 @@ describe('UpdateAssemblyHelperService', () => {
       request.assemblyItems = request.assemblyItems.filter((i) => i.sourceId === 'content-item-1');
       trackingAssemblyItems = trackingAssemblyItems.filter((i) => i.sourceId === 'content-item-1');
       service
-        .setupUpdateAssemblyRequest(request, selectedList, trackingAssemblyItems, LaborUnits.TrimbleLabor)
+        .setupUpdateAssemblyRequest(request, selectedList, trackingAssemblyItems, LaborUnits.TrimbleLabor, 'estimateId')
         .subscribe((result) => (updateAssemblyRequest = result));
 
       expect(updateAssemblyRequest.items.length).toEqual(0);
