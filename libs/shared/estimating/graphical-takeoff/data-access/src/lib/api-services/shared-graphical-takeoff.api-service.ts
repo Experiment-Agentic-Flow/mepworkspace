@@ -7,7 +7,6 @@ import {
   DrawingViewport,
   LeftCanvasPanelContext,
   RightCanvasPanelData,
-  SelectionRectangle,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
@@ -74,10 +73,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffFacade.rightCanvasPanelData;
 
+  readonly showAddEndpointPopup = this.sharedGraphicalTakeoffFacade.showAddEndpointPopup;
+
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
-    private selectionRectangleService: SelectionRectangleService,
+    private selectionRectangleService: SelectionRectangleService
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -162,5 +163,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   cancelSelectionRectangle(): void {
     this.selectionRectangleService.cancelSelectionRectangle();
+  }
+
+  setShowAddEndpointPopup(show: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
   }
 }

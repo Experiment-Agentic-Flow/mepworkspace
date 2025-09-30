@@ -173,5 +173,12 @@
         "splitSelectADifferentPoint": "Om het splitsen te voltooien, selecteer een ander punt dan dat is gebruikt tijdens het initiëren van het splitsen"
       }
     }
+  },
+  "endPoint": {
+    "endPointName": "Eindpuntnaam",
+    "namePlaceholder": "Eindpuntnaam invoeren",
+    "nameRequired": "Eindpuntnaam is vereist",
+    "cancelButton": "Annuleren",
+    "confirmButton": "Bevestigen"
   }
 }
