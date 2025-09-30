@@ -598,7 +598,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
 
       expect(emits).toEqual([ContentListManagementCommands.checkListExists({
         description: 'Schedule 1',
-        categories: ['Estimating:Designations_1098765'],
+        categories: ['Estimating:Designations'],
+        entityId: '1098765',
         parentId: null,
       })]);
     });
@@ -617,12 +618,12 @@ describe('AiDesignationsOrchestratorEffects', () => {
       jest.useRealTimers();
     });
 
-    it('should filter on only designation categories and then check if the list exists and if so append the date a time to the new list', () => {
+    it('should filter on only designation categories and the estimate id and then check if the list exists and if so append the date a time to the new list', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
 
       const action = ContentListManagementEvents.checkListExistsComplete({ 
-        categories: ['Estimating:Designations_1098765'], description: 'Schedule 1', exists: true, parentId: null });
+        categories: ['Estimating:Designations'], description: 'Schedule 1', exists: true, parentId: null, entityId: '1098765' });
       actions$ = of(action);
 
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
@@ -639,7 +640,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
       estimatesApi.selectedEstimateId = signal('1098765');
 
       const action = ContentListManagementEvents.checkListExistsComplete({ 
-        categories: ['Estimating:Designations_1098765'], description: 'Schedule 1', exists: false, parentId: null });
+        categories: ['Estimating:Designations'], description: 'Schedule 1', exists: false, parentId: null, entityId: '1098765' });
       actions$ = of(action);
 
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
@@ -657,6 +658,21 @@ describe('AiDesignationsOrchestratorEffects', () => {
 
       const action = ContentListManagementEvents.checkListExistsComplete({ 
         categories: ['Estimating:Test_1098765'], description: 'Schedule 1', exists: false, parentId: null });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(0);
+    });
+
+    it('should not emit if for a different estimate', () => {
+     const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Designations'], description: 'Schedule 1', exists: false, parentId: null, entityId: '4578641' });
       actions$ = of(action);
 
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);

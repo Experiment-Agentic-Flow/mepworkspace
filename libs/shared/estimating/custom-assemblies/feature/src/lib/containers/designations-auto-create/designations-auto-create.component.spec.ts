@@ -336,8 +336,8 @@ describe('DesignationsAutoCreateComponent ', () => {
       .toHaveBeenCalledWith(
         'estimate-1',
         [<any>{id: "12345"}],
-        {description: 'Schedule 1', parentId: null },
-        'Estimating:Designations_estimate-1',
+        {description: 'Schedule 1', parentId: null, entityId: 'estimate-1'} as any,
+        'Estimating:Designations',
         'drawing-1'
       );
     });
