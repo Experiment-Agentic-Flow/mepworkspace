@@ -20,18 +20,55 @@ const submodulePath = resolve(repoRoot, 'tools/mcp/bitbucket-server-mcp-server')
 function log(msg) { process.stdout.write(`[ai-review-setup] ${msg}\n`); }
 function fail(msg) { process.stderr.write(`[ai-review-setup][error] ${msg}\n`); process.exit(1); }
 
+/**
+ * Core command runner with enhanced Windows resilience for npm.*
+ * Adds layered fallbacks & richer diagnostics (opt-in via AI_REVIEW_SETUP_DEBUG=1).
+ */
 function run(cmd, args, opts = {}) {
-  let res = spawnSync(cmd, args, { stdio: opts.capture ? 'pipe' : 'inherit', cwd: opts.cwd || repoRoot, shell: opts.shell || false, encoding: 'utf-8' });
+  const debug = process.env.AI_REVIEW_SETUP_DEBUG === '1';
+  const cwd = opts.cwd || repoRoot;
+  const baseSpawn = (command, a, override = {}) => {
+    if (debug) log(`DEBUG spawn: ${command} ${a.join(' ')} (shell=${override.shell ?? opts.shell ?? false})`);
+    return spawnSync(command, a, {
+      stdio: opts.capture ? 'pipe' : 'inherit',
+      cwd,
+      shell: override.shell ?? opts.shell ?? false,
+      encoding: 'utf-8'
+    });
+  };
 
-  // Windows-specific fallback for npm ENOENT (some environments don't resolve shim without shell)
-  if (res.error && res.error.code === 'ENOENT' && process.platform === 'win32') {
-    if (cmd === 'npm') {
-      log('Primary spawn of "npm" failed with ENOENT on Windows. Attempting fallbacks (npm.cmd, cmd /c npm)...');
-      // Try npm.cmd directly
-      res = spawnSync('npm.cmd', args, { stdio: opts.capture ? 'pipe' : 'inherit', cwd: opts.cwd || repoRoot, shell: false, encoding: 'utf-8' });
-      if (res.error && res.error.code === 'ENOENT') {
-        // Final fallback: run through command shell
-        res = spawnSync('cmd', ['/c', 'npm', ...args], { stdio: opts.capture ? 'pipe' : 'inherit', cwd: opts.cwd || repoRoot, shell: false, encoding: 'utf-8' });
+  let res = baseSpawn(cmd, args);
+
+  // Windows-specific fallback logic for npm resolution issues (ENOENT or EINVAL)
+  if (process.platform === 'win32' && (cmd === 'npm' || cmd === 'npm.cmd')) {
+    const needsFallback = res.error && (res.error.code === 'ENOENT' || res.error.code === 'EINVAL');
+    if (needsFallback) {
+      log(`Primary spawn of "${cmd}" failed with ${res.error.code} on Windows. Attempting extended fallbacks...`);
+
+      const candidateExecutions = [];
+      // 1. Direct npm.cmd (if not already tried)
+      if (cmd !== 'npm.cmd') candidateExecutions.push({ kind: 'npm.cmd', fn: () => baseSpawn('npm.cmd', args) });
+      // 2. Shell execution (quoting handles edge paths)
+      candidateExecutions.push({ kind: 'shell npm', fn: () => baseSpawn(`npm`, args, { shell: true }) });
+      // 3. cmd /c (legacy path)
+      candidateExecutions.push({ kind: 'cmd /c npm', fn: () => baseSpawn('cmd', ['/c', 'npm', ...args]) });
+      // 4. Use npx (sometimes works if npm shim blocked)
+      candidateExecutions.push({ kind: 'npx passthrough', fn: () => baseSpawn('npx.cmd', ['--yes', 'npm', ...args]) });
+
+      const errors = [];
+      for (const attempt of candidateExecutions) {
+        const r = attempt.fn();
+        if (r.error) {
+          errors.push(`${attempt.kind}: ${r.error.code || r.error.message}`);
+          continue;
+        }
+        if (r.status === 0) { res = r; break; }
+        errors.push(`${attempt.kind}: exit ${r.status}`);
+      }
+
+      if (res.error || res.status !== 0) {
+        const pathDump = debug ? `PATH=${process.env.PATH}\n` : '';
+        fail(`Unable to execute npm after fallbacks. Details: ${errors.join(' | ')}\n${pathDump}See troubleshooting steps: 1) Ensure Node.js installed and PATH includes npm directory 2) Run "where npm" manually 3) Check antivirus / endpoint protection blocking child process 4) Try launching a new PowerShell with Admin rights.`);
       }
     }
   }
