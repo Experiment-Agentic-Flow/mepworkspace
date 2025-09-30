@@ -58,11 +58,11 @@ describe('SelectionRectangleButtonsComponent', () => {
         get: jest.fn().mockReturnValue(mockSelectionRectangleSignal),
       });
 
-      jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'showPanel');
+      jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'showButtonPanel');
 
       initComponent();
 
-      expect(component.showPanel).toHaveBeenCalledWith(testRectangle);
+      expect(component.showButtonPanel).toHaveBeenCalledWith(testRectangle);
     });
 
     it ('should hide the buttons if selectionRectangle is falsy', () => {
@@ -73,11 +73,11 @@ describe('SelectionRectangleButtonsComponent', () => {
         get: jest.fn().mockReturnValue(mockSelectionRectangleSignal),
       });
 
-      jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'hidePanel');
+      jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'hideButtonPanel');
 
       initComponent();
 
-      expect(component.hidePanel).toHaveBeenCalled();
+      expect(component.hideButtonPanel).toHaveBeenCalled();
     });
   });
 
@@ -146,7 +146,7 @@ describe('SelectionRectangleButtonsComponent', () => {
     });
   });
 
-  describe('showPanel', () => {
+  describe('showButtonPanel', () => {
     it('should set buttonPanelPosition and displayButtonPanel when isDesignationCreated is false', () => {
       const mockAnnotation = {
         rectCoords: {
@@ -160,7 +160,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       component.displayButtonPanel = false; // Ensure the panel is hidden initially
       component.isDesignationCreated = false;
 
-      component.showPanel(mockAnnotation);
+      component.showButtonPanel(mockAnnotation);
 
       expect(component.buttonPanelPosition.left).toBe('222px'); //  200 + ((300 - 200) / 2) - 28)
       expect(component.buttonPanelPosition.top).toBe('300px');
@@ -180,7 +180,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       component.displayButtonPanel = false;
       component.isDesignationCreated = true;
 
-      component.showPanel(mockAnnotation);
+      component.showButtonPanel(mockAnnotation);
 
       expect(component.buttonPanelPosition.left).toBe('200px'); // bl.x directly when isDesignationCreated is true
       expect(component.buttonPanelPosition.top).toBe('300px');
@@ -188,12 +188,12 @@ describe('SelectionRectangleButtonsComponent', () => {
     });
   });
 
-  describe('hidePanel', () => {
+  describe('hideButtonPanel', () => {
     it('should set displayButtonPanel to false, and set isDesignationCreated to false', () => {
       initComponent();
       component.displayButtonPanel = true;
 
-      component.hidePanel();
+      component.hideButtonPanel();
 
       expect(component.displayButtonPanel).toBe(false);
       expect(component.isDesignationCreated).toBe(false);
@@ -212,75 +212,104 @@ describe('SelectionRectangleButtonsComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should update component state when getAiSchedulesSuccess changes to true and isLoading is true', () => {
-      // Arrange
-      initComponent();
-      component.isLoading = true;
-      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+    describe('getAiSchedulesSuccess changes', () => {
+      it('should update component state when getAiSchedulesSuccess changes to true and isLoading is true', () => {
+        // Arrange
+        initComponent();
+        component.isLoading = true;
+        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
 
-      const changes = {
-        getAiSchedulesSuccess: {
-          currentValue: true,
-          previousValue: false,
-          firstChange: false,
-          isFirstChange: () => false
-        }
-      };
+        const changes = {
+          getAiSchedulesSuccess: {
+            currentValue: true,
+            previousValue: false,
+            firstChange: false,
+            isFirstChange: () => false
+          }
+        };
 
-      // Act
-      component.ngOnChanges(changes);
+        // Act
+        component.ngOnChanges(changes);
 
-      // Assert
-      expect(component.isLoading).toBe(false);
-      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
-      expect(component.isDesignationCreated).toBe(true);
+        // Assert
+        expect(component.isLoading).toBe(false);
+        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
+        expect(component.isDesignationCreated).toBe(true);
+      });
+
+      it('should not update component state when getAiSchedulesSuccess is true but isLoading is false', () => {
+        // Arrange
+        initComponent();
+        component.isLoading = false;
+        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+
+        const changes = {
+          getAiSchedulesSuccess: {
+            currentValue: true,
+            previousValue: false,
+            firstChange: false,
+            isFirstChange: () => false
+          }
+        };
+
+        // Act
+        component.ngOnChanges(changes);
+
+        // Assert
+        expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
+        expect(component.isDesignationCreated).toBe(false);
+      });
     });
 
-    it('should not update component state when getAiSchedulesSuccess is true but isLoading is false', () => {
-      // Arrange
-      initComponent();
-      component.isLoading = false;
-      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+    describe('noResultsFound changes', () => {
+      it('should update component state when noResultsFound changes to true and isLoading is true', () => {
+        // Arrange
+        initComponent();
+        component.isLoading = true;
+        component.isDesignationCreated = true;
+        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
 
-      const changes = {
-        getAiSchedulesSuccess: {
-          currentValue: true,
-          previousValue: false,
-          firstChange: false,
-          isFirstChange: () => false
-        }
-      };
+        const changes = {
+          noResultsFound: {
+            currentValue: true,
+            previousValue: false,
+            firstChange: false,
+            isFirstChange: () => false
+          }
+        };
 
-      // Act
-      component.ngOnChanges(changes);
+        // Act
+        component.ngOnChanges(changes);
 
-      // Assert
-      expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-      expect(component.isDesignationCreated).toBe(false);
-    });
+        // Assert
+        expect(component.isLoading).toBe(false);
+        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
+         expect(component.isDesignationCreated).toBe(false);
+      });
 
-    it('should not update component state when getAiSchedulesSuccess is false', () => {
-      // Arrange
-      initComponent();
-      component.isLoading = true;
-      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+      it('should not update component state when noResultsFound is true but isLoading is false', () => {
+        // Arrange
+        initComponent();
+        component.isLoading = false;
+        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+        component.isDesignationCreated = true;
 
-      const changes = {
-        getAiSchedulesSuccess: {
-          currentValue: false,
-          previousValue: false,
-          firstChange: false,
-          isFirstChange: () => false
-        }
-      };
+        const changes = {
+          noResultsFound: {
+            currentValue: true,
+            previousValue: false,
+            firstChange: false,
+            isFirstChange: () => false
+          }
+        };
 
-      // Act
-      component.ngOnChanges(changes);
+        // Act
+        component.ngOnChanges(changes);
 
-      // Assert
-      expect(component.isLoading).toBe(true);
-      expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-      expect(component.isDesignationCreated).toBe(false);
+        // Assert
+        expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
+        expect(component.isDesignationCreated).toBe(true);
+      });
     });
 
     it('should not update component state when changes do not include getAiSchedulesSuccess', () => {

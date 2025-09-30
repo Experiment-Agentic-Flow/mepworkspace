@@ -174,21 +174,21 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
   });
 
   it('should voltage drop reserve available', () => {
-    expect(component.isVoltageDropReserveAvailable(DiversityMode.DefineLoad, voltageDropReserveInPercentOptions)).toBeTrue();
+    expect(component.isVoltageDropReserveAvailable(DiversityMode.DefineLoad, voltageDropReserveInPercentOptions)).toBe(true);
   });
 
   it('should voltage drop reserve not available', () => {
-    expect(component.isVoltageDropReserveAvailable(DiversityMode.Manual, voltageDropReserveInPercentOptions)).toBeFalse();
+    expect(component.isVoltageDropReserveAvailable(DiversityMode.Manual, voltageDropReserveInPercentOptions)).toBe(false);
   });
 
   it('should voltage drop reserve in percent be valid', () => {
     voltageDropReserveInPercent = 28;
-    expect(component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)).toBeTrue();
+    expect(component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)).toBe(true);
   });
 
   it('should voltage drop reserve in percent be invalid', () => {
     voltageDropReserveInPercent = 100;
-    expect(component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)).toBeFalse();
+    expect(component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)).toBe(false);
   });
 
   it('should give voltage drop reserve error message', () => {
@@ -198,7 +198,7 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
   });
 
   it('should update voltage drop reserve', () => {
-    let spy = spyOn(dbFacadeStub, 'updateVoltageDropReserve');
+    let spy = jest.spyOn(dbFacadeStub, 'updateVoltageDropReserve');
     component.onVoltageDropReserveInPercentEditComplete(50, voltageDropReserveInPercentOptions);
     expect(spy).toHaveBeenCalled();
   });
