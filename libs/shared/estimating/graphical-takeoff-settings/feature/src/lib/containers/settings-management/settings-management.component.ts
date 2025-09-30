@@ -13,7 +13,7 @@ import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../featureFlags';
-import { GraphicalTakeoffFSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @Component({
   selector: 'mep-settings-management',

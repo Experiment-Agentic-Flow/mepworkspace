@@ -15,7 +15,7 @@ export function provideGraphicalTakeoffSettingsConfig(configFactory: () => Graph
 @Injectable({
   providedIn: 'root',
 })
-export class GraphicalTakeoffFSettingsFeatures {
+export class GraphicalTakeoffSettingsFeatures {
   constructor(@Optional() @Inject(GRAPHICAL_TAKEOFF_SETTINGS_CONFIG) private config: GraphicalTakeoffSettingsConfig) {}
 
   readonly companyDetails  = this.config?.feature_companyDetails   || signal(false);

@@ -29,7 +29,7 @@ import { PolarSettingsComponent } from '../../components/polar-settings/polar-se
 import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
 import { SettingsManagementComponent } from './settings-management.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { GraphicalTakeoffFSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
