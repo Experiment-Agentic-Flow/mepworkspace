@@ -3,12 +3,11 @@ Feature: EditTakeoffItem
 
 As an estimator, I want to be able to edit the takeoff item after I have added it to the Takeoff Manager
 @LcProjects
-Scenario: Update Description of a 3D Takeoff element in the Takeoff Manager Table
+Scenario: Update Description of a 3D Takeoff element in the Takeoff Manager Table1
   Given the estimator for <regionIndustry> has logged in
   And the estimator created a job within an existing project using <unitOfMeasure>
-  And the estimator clicks the Add Model button on the Models page
-  And added a model into a job
-  And the estimator navigates to the newly added model
+  And the estimator adds 3D model to the current job
+  And the estimator navigates to quantity takeoff page
   When the estimator modifies the description for the first takeoff element of a takeoff item
   And presses the tab key
   Then the updated description should be displayed in the takeoff manger
@@ -21,9 +20,8 @@ Examples:
 Scenario: Update Description of a 3D Takeoff Item in the Takeoff Manager Table
   Given the estimator for <regionIndustry> has logged in
   And the estimator created a job within an existing project using <unitOfMeasure>
-  And the estimator clicks the Add Model button on the Models page
-  And added a model into a job
-  And the estimator navigates to the newly added model
+  And the estimator adds 3D model to the current job
+  And the estimator navigates to quantity takeoff page
   When the estimator modifies the description for the first takeoff item
   And presses the tab key
   Then the updated description should be displayed in the takeoff manger
@@ -37,9 +35,9 @@ Examples:
 Scenario: Add New Element with Updated Item Level Description
   Given the estimator for <regionIndustry> has logged in
   And the estimator created a job within an existing project using <unitOfMeasure>
-  And the estimator clicks the Add Model button on the Models page
-  And added a model into a job
-  And the estimator navigates to the newly added model
+  And the estimator created a job within an existing project using <unitOfMeasure>
+  And the estimator adds 3D model to the current job
+  And the estimator navigates to quantity takeoff page
   When the estimator modifies the description for the first takeoff item
   And presses the tab key
   And the estimator clicking the Add New Takeoff Element to Selected Takeoff Item button

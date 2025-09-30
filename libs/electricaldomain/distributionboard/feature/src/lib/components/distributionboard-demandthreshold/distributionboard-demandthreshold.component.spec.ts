@@ -148,8 +148,12 @@ describe('DistributionboardDemandthresholdComponent', () => {
 
     fixture = TestBed.createComponent(DistributionboardDemandthresholdComponent);
     component = fixture.componentInstance;
-    spyOn(component, 'isInputEnabledSignal').and.returnValue(true);
+    jest.spyOn(component, 'isInputEnabledSignal').mockReturnValue(true);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -158,30 +162,30 @@ describe('DistributionboardDemandthresholdComponent', () => {
 
   it('should local demand threshold be true', () => {
     let localDemandThreshold = 100;
-    expect(component.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions)).toBeTrue();
+    expect(component.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions)).toBe(true);
   });
 
   it('should local demand threshold be false', () => {
     let localDemandThreshold = 10001;
-    expect(component.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions)).toBeFalse();
+    expect(component.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions)).toBe(false);
   });
 
   it('should defined load diversity be true', () => {
     let diversity = {diversityMode: DiversityMode.DefineLoad};
     component.diversity = diversity;
-    expect(component.isDefinedLoadDiversity()).toBeTrue();
+    expect(component.isDefinedLoadDiversity()).toBe(true);
   });
 
   it('should defined load diversity be false', () => {
     let diversity = {diversityMode: DiversityMode.Manual};
     component.diversity = diversity;
-    expect(component.isDefinedLoadDiversity()).toBeFalse();
+    expect(component.isDefinedLoadDiversity()).toBe(false);
   });
  
   it('should update local demand threshold be called', () => {
     const localDemandThreshold = 100;
 
-    const spy = spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
+    const spy = jest.spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
 
     component.onLocalDemandThresholdEditComplete(localDemandThreshold, numberOptions);
 
@@ -190,7 +194,7 @@ describe('DistributionboardDemandthresholdComponent', () => {
 
   it('should update local demand threshold not be called', () => {
     let localDemandThreshold = 1001; 
-    var spy = spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
+    var spy = jest.spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
     component.onLocalDemandThresholdEditComplete(localDemandThreshold, numberOptions);
     expect(spy).not.toHaveBeenCalled();
   });

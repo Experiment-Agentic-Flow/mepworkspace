@@ -2,8 +2,8 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadLists = createAction(
-  '[Content List Management] Load Lists By Categories',
-  props<{ categories: string[] }>()
+  '[Content List Management] Load Lists By Categories and Entity Id',
+  props<{ categories: string[]; entityId: string | undefined }>()
 );
 
 export const cancelExistingCategoryEffects = createAction('[Content List Management] Cancel Existing Category Effects');

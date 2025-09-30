@@ -9,7 +9,10 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/aut
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
-import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  SharedEstimatingGraphicalTakeoffFeatureModule,
+  TakeoffInProgressComponent,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/measurements/feature';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
@@ -43,6 +46,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     SharedStylesFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     MeasurementSummaryComponent,
+    TakeoffInProgressComponent,
   ],
   declarations: [MainGraphicalTakeoffComponent],
   exports: [MainGraphicalTakeoffComponent],
