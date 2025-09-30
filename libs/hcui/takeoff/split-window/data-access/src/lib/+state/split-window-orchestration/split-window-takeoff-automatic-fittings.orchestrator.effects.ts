@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import {
   AutomaticFittingsActions,
   AutomaticFittingsBroadcastActions,
@@ -8,7 +7,8 @@ import {
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
@@ -18,15 +18,15 @@ export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
     private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {}
 
-  generateFittingsToggleInit$ = createEffect(
+  setAutoFittingsSupported$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AutomaticFittingsToggleActions.generateFittingsToggleInit),
+        ofType(AutomaticFittingsActions.setAutoFittingsSupported),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
-        map(() => {
-          return this.broadcastService.publish(
-            AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit()
+        tap(([{ isSupported }]) => {
+          this.broadcastService.publish(
+            AutomaticFittingsToggleBroadcastActions.broadcastSetAutoFittingsSupported({ isSupported })
           );
         })
       ),

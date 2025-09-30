@@ -58,6 +58,7 @@ export class ContentListManagementService {
 
   loadLists(
     categories: string[],
+    entityId: string = undefined,
     parentId: string = undefined,
     orderBy: string = undefined
   ): Observable<ContentList[]> {
@@ -69,6 +70,10 @@ export class ContentListManagementService {
 
     if (orderBy) {
       queryParams.append('orderBy', orderBy);
+    }
+
+    if (entityId) {
+      queryParams.append('entityId', entityId);
     }
 
     return this.httpClient.get<ContentList[]>(

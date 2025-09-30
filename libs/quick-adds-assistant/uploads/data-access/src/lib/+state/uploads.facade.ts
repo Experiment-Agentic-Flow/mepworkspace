@@ -74,4 +74,20 @@ export class QuickAddsAssistantUploadsFacade {
   uploadResult(files: File[]): void {
     this.store.dispatch(UploadsActions.uploadResult({ files }));
   }
+
+  selectResultUploads(resultUploadIds: string[]): void {
+    this.store.dispatch(UploadsActions.selectedResultUploadIds({ resultUploadIds }));
+  }
+
+  clearSelectedResultUploads(): void {
+    this.store.dispatch(UploadsActions.clearSelectedResultUploads());
+  }
+
+  generateAnalyticsReport(resultUploadIds: string[]): void {
+    this.store.dispatch(UploadsActions.generateAnalyticsReport({ resultUploadIds }));
+  }
+
+  clearAnalyticsReportDownloadUrl(): void {
+    this.store.dispatch(UploadsActions.clearAnalyticsReportDownloadUrl());
+  }
 }

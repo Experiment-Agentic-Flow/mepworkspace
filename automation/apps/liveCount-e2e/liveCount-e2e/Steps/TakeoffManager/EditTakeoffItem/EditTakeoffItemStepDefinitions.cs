@@ -72,8 +72,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       Assert.True(_takeoffManagerTablePage.IsActiveItemTypeCellEnabled());
     }
 
-    [Then(@"the updated description should be displayed in the takeoff manger")]
-    public void ThenTheUpdatedDescriptionShouldBeDisplayedInTheTakeoffManager()
+    [Then(@"the updated description should be displayed in the takeoff manager grid")]
+    public void ThenTheUpdatedDescriptionShouldBeDisplayedInTheTakeoffManagerGrid()
     {
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();

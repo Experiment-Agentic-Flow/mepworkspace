@@ -6,16 +6,13 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareAlignContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
-import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
+import { Subject } from 'rxjs';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
@@ -59,7 +56,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         LiveCountGraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(DrawingCompareAlignContainerComponent),
-        MockComponent(LinkTakeoffComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
@@ -91,15 +87,13 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-      };
+        groupsToSave: [annotationGroup],
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });

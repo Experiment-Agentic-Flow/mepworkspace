@@ -12,7 +12,8 @@ import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
-import { filter, switchMap, take, tap } from 'rxjs/operators';
+import { filter, switchMap, take } from 'rxjs/operators';
+import { CloseoutQuoteResponse } from '@hcworkspace/hcui/closeout/data-access';
 
 type fileSaverType = { saveAs: Function };
 
@@ -33,7 +34,14 @@ export class EstimateExportService {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplateNew.xlsx', { responseType: 'blob' });
   }
 
-  exportEstimate(resource: Blob, estimate: Estimate, allDrawings: Drawing[], bomList: Bom[]): Observable<any> {
+  exportEstimate(
+    resource: Blob,
+    estimate: Estimate,
+    allDrawings: Drawing[],
+    bomList: Bom[],
+    quotes: CloseoutQuoteResponse[]
+  ): Observable<any> {
+
     this.closeoutApi.loadSubcontractors(estimate.id);
     this.closeoutApi.loadEquipment(estimate.id);
     this.closeoutApi.loadGeneralExpense(estimate.id);
@@ -57,7 +65,8 @@ export class EstimateExportService {
               new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(
                 workbook,
                 closeoutStateReloaded,
-                estimate
+                estimate,
+                quotes
               );
               new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
               new BomWorksheet(this.translocoService).export(workbook, bomList, closeoutStateReloaded, estimate);

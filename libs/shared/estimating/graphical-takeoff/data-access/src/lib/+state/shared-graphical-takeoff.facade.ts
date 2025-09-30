@@ -272,7 +272,6 @@ export class SharedGraphicalTakeoffFacade {
       this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
-    this.annotationsApi.resetCurrentAnnotationGroup();
   }
 
   endRun() {
@@ -310,6 +309,7 @@ export class SharedGraphicalTakeoffFacade {
 
   resetActiveTool() {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
+    this.annotationsApi.resetCurrentAnnotationGroup();
   }
 
   toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext) {
@@ -644,9 +644,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   linkToEstimating() {
-    const selectedAnnotationGroup = this.annotationsApi
-      .selectedAnnotationGroups()
-      .find((group) => group.id === this.selectionInfo().groupId);
+    const selectedAnnotationGroup = this.annotationsApi.selectedAnnotationGroups()[0];
 
     const { takeoffId } = this.takeoffInProgress();
 

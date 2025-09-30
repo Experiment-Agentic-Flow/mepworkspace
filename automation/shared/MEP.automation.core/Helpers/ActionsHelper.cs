@@ -619,5 +619,9 @@ namespace MEP.automation.core.Helpers
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
     }
+    public void RefreshPage()
+    {
+      _webDriverManager.WebDriver.Navigate().Refresh();
+    }
   }
 }

@@ -1,17 +1,16 @@
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { HttpClientTestingModule, HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { Workbook } from 'exceljs';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { Bom } from '../models/bom.model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateExportService } from './estimate-export.service';
-import { MockService } from 'ng-mocks';
-import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
-import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
-import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
+import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
+import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 
 describe('EstimateExportService', () => {
   let closeoutApiStub: HcuiCloseoutApi;
@@ -67,6 +66,7 @@ describe('EstimateExportService', () => {
       const estimate = <any>{ id: '9101112' };
       const allActiveDrawings = <any>{ id: '13141516' };
       const bomList = <any>{ id: '171819' };
+      const quotes = <any>{ id: '202122' };
       jest.spyOn(closeoutApi, 'loadSubcontractors');
       jest.spyOn(closeoutApi, 'loadEquipment');
       jest.spyOn(closeoutApi, 'loadGeneralExpense');
@@ -76,7 +76,7 @@ describe('EstimateExportService', () => {
       jest.spyOn(Workbook.prototype.xlsx, 'load').mockImplementation(() => {});
 
       const estimateExportService = TestBed.inject(EstimateExportService);
-      estimateExportService.exportEstimate(mockBlob, estimate, allActiveDrawings, bomList).subscribe(() => {
+      estimateExportService.exportEstimate(mockBlob, estimate, allActiveDrawings, bomList, quotes).subscribe(() => {
         expect(closeoutApi.loadSubcontractors).toHaveBeenCalledWith(estimate.id);
         expect(closeoutApi.loadEquipment).toHaveBeenCalledWith(estimate.id);
         expect(closeoutApi.loadGeneralExpense).toHaveBeenCalledWith(estimate.id);

@@ -36,6 +36,10 @@
     "linkButton": "Associer",
     "cancelButton": "Annuler"
   },
+  "linkTakeoff": {
+    "drawNewAnnotation": "Dessiner un nouveau",
+    "selectExistingAnnotation": "Sélectionner existant"
+  },
   "drawings": {
     "manualRenameDrawing": "Renommer manuellement",
     "autoRenameDrawing": "Renommer automatiquement",
@@ -179,7 +183,7 @@
       }
     }
   },
-   "selectionRectangleButtons": {
+  "selectionRectangleButtons": {
     "removeSelectionTootlip": "Supprimer la zone de sélection et effacer les résultats associés"
   }
 }
