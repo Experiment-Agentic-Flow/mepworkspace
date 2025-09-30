@@ -2,12 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  ActionType,
-  Annotation,
-  AnnotationGroup,
-  CrudOperation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -19,6 +14,7 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
+
 describe('GraphicalTakeoffEffects', () => {
   const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
@@ -41,7 +37,6 @@ describe('GraphicalTakeoffEffects', () => {
     };
 
     const annotationsFacadeStub = {
-      currentAnnotation$: of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] }),
       deleteAnnotationGroupByEstimateLineItemId(item) {},
       get flattenedAnnotations$() {
         return of({ objects: [{ id: '1234' }] });

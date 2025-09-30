@@ -36,6 +36,7 @@ export class TakeoffCalculatorService implements OnDestroy {
     if (event.key == TakeoffCalculatorMessageKey.Add || 
       event.key == TakeoffCalculatorMessageKey.Subtract || 
       event.key == TakeoffCalculatorMessageKey.Update || 
+      event.key == TakeoffCalculatorMessageKey.MoveToNextItem || 
       event.key == TakeoffCalculatorMessageKey.ReplacePass ||
       event.key == TakeoffCalculatorMessageKey.RemovePass ||
       event.key == TakeoffCalculatorMessageKey.PassesChanged ||

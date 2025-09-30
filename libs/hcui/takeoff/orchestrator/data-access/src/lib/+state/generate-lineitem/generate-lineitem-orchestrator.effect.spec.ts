@@ -54,7 +54,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       selectedEstimateId$: of(estimateId),
       selectedDrawing$: of(createMockDrawing()),
       annotationGroups$: of([]),
-      currentAnnotation$: of(createMockAnnotationGroup()),
     };
 
     activeTakeoff = createMockActiveTakeoff();
@@ -309,9 +308,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
       const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
-
-      const currentAnnotationBehaviorSubject = new BehaviorSubject(undefined);
-      stateService.currentAnnotation$ = currentAnnotationBehaviorSubject.asObservable();
 
       const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();

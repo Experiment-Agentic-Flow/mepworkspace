@@ -36,6 +36,10 @@
     "linkButton": "Linken",
     "cancelButton": "Annuleren"
   },
+  "linkTakeoff": {
+    "drawNewAnnotation": "Teken nieuw",
+    "selectExistingAnnotation": "Selecteer bestaande"
+  },
   "drawings": {
     "manualRenameDrawing": "Handmatig hernoemen",
     "autoRenameDrawing": "Automatisch hernoemen",

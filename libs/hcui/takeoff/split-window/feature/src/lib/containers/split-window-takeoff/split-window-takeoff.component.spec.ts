@@ -54,7 +54,6 @@ describe('SplitWindowTakeoffComponent', () => {
     stateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(stateService);
     stateService.selectedEstimateId$ = EMPTY;
-    stateService.currentAnnotationLinkedQty$ = EMPTY;
 
     authenticateApi = MockService(AuthenticateApi);
     spyOnAllFunctions(authenticateApi);
@@ -165,58 +164,6 @@ describe('SplitWindowTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(spy).not.toHaveBeenCalled();
-    });
-
-    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffCount with updated quantity when currentAnnotationLinkedQty emits', () => {
-      const expectedCount = 1;
-      const expectedLength = 2;
-      const mockQuantity = {
-        countedCount: expectedCount,
-        countedLength: expectedLength,
-      } as Quantities;
-      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
-
-      component.ngOnInit();
-
-      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(expectedCount);
-    });
-
-    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffCount with null when currentAnnotationLinkedQty emits without countedCount', () => {
-      const expectedLength = 2;
-      const mockQuantity = {
-        countedLength: expectedLength,
-      } as Quantities;
-      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
-
-      component.ngOnInit();
-
-      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(null);
-    });
-
-    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with updated quantity when currentAnnotationLinkedQty emits', () => {
-      const expectedCount = 1;
-      const expectedLength = 2;
-      const mockQuantity = {
-        countedCount: expectedCount,
-        countedLength: expectedLength,
-      } as Quantities;
-      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
-
-      component.ngOnInit();
-
-      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(expectedLength);
-    });
-
-    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with null when currentAnnotationLinkedQty emits without countedLenght', () => {
-      const expectedCount = 1;
-      const mockQuantity = {
-        countedCount: expectedCount,
-      } as Quantities;
-      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
-
-      component.ngOnInit();
-
-      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(null);
     });
 
     [true, false].forEach((toggleTakeoff) => {
@@ -431,12 +378,12 @@ describe('SplitWindowTakeoffComponent', () => {
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
     });
 
-    it('should call endRunThroughCanvasManager when takeoff is linked and in Add mode', () => {
+    it('should call commitGraphicalTakeoff when takeoff is linked and in Add mode', () => {
       component.ngOnInit();
       activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Add } as ActiveTakeoff);
       panelCommittedSubject.next();
 
-      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).toHaveBeenCalled();
+      expect(splitWindowDrawingFacade.commitGraphicalTakeoff).toHaveBeenCalled();
       expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
     });
 
@@ -445,7 +392,7 @@ describe('SplitWindowTakeoffComponent', () => {
       activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Add } as ActiveTakeoff);
       panelCommittedSubject.next();
 
-      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+      expect(splitWindowDrawingFacade.commitGraphicalTakeoff).not.toHaveBeenCalled();
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
     });
 
@@ -454,7 +401,7 @@ describe('SplitWindowTakeoffComponent', () => {
       activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Edit } as ActiveTakeoff);
       panelCommittedSubject.next();
 
-      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+      expect(splitWindowDrawingFacade.commitGraphicalTakeoff).not.toHaveBeenCalled();
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
     });
 
@@ -463,7 +410,7 @@ describe('SplitWindowTakeoffComponent', () => {
       activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Edit } as ActiveTakeoff);
       panelCommittedSubject.next();
 
-      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+      expect(splitWindowDrawingFacade.commitGraphicalTakeoff).not.toHaveBeenCalled();
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
     });
   });

@@ -5,7 +5,9 @@
   "sendBomEmptyListTooltip": "Pour envoyer au Fournisseur Xchange, le devis doit contenir des éléments",
   "sendBomOldEstimateTooltip": "Les estimations plus anciennes ne peuvent pas être envoyées",
   "updatePricesText": "Mettre à jour les prix",
-  "updatePricesTooltip": "Pour mettre à jour les prix, le devis doit contenir des articles",
+  "updatePricesEmptyListTooltip": "Pour mettre à jour les prix, le devis doit contenir des articles",
+  "updatePricesNATooltip": "Mettez à jour les articles Trade Service avec les derniers prix fournis par Trade Service. Les prix nets définis manuellement et les prix fournisseurs ne seront pas écrasés.",
+  "updatePricesUKTooltip": "Mettez à jour les articles Luckins avec les derniers prix fournis par Luckins. Les prix nets définis manuellement et les prix fournisseurs ne seront pas écrasés.",
   "grid": {
     "originalItem": {
       "title": "Article original",

@@ -1,5 +1,6 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -36,9 +37,9 @@ export const startDeleteTakeoff = createAction(
 
 export const deleteTakeoffCompleted = createAction('[Split Window Drawing] Delete Takeoff Completed');
 
-export const setCurrentAnnotationGroup = createAction(
-  '[Split Window Drawing] Set Current Annotation',
-  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
+export const setTakeoffInProgressQty = createAction(
+  '[Split Window Drawing] Set Takeoff In Progress Qty',
+  (payload: { qty: Quantities }) => payload
 );
 
 export const commitTakeoff = createAction(
@@ -93,7 +94,7 @@ export const updateTakeoffByScaleChange = createAction(
   props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
 );
 
-export const endRunThroughCanvasManager = createAction('[Split Window Drawing] End Run Through Canvas Manager');
+export const commitGraphicalTakeoff = createAction('[Split Window Drawing] Commit Graphical Takeoff');
 
 export const selectDrawing = createAction('[Split Window Drawing] Select Drawing', props<{ drawingId: string }>());
 
@@ -105,7 +106,7 @@ export const SplitWindowActions = {
   linkLineItemAnnotationCompleted,
   startDeleteTakeoff,
   deleteTakeoffCompleted,
-  setCurrentAnnotationGroup,
+  setTakeoffInProgressQty,
   commitTakeoff,
   cancelTakeoff,
   updateLineItemsByChangingAnnotationGroups,
@@ -115,7 +116,7 @@ export const SplitWindowActions = {
   setIsWindowDrawingDisabled,
   selectAnnotationByEstimateLineItemId,
   updateTakeoffByScaleChange,
-  endRunThroughCanvasManager,
+  commitGraphicalTakeoff,
   selectDrawing,
   updateTakeoffWithSaga,
 };
