@@ -19,6 +19,7 @@ import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 defineCustomElements();
 
@@ -70,7 +71,8 @@ export class DistributionBoardComponent {
     route: ActivatedRoute,
     private saveService: ProtectivedeviceSaveService,
     translocoService: TranslocoService,
-    private uiConfigReaderService: UiConfigReaderService
+    private uiConfigReaderService: UiConfigReaderService,
+    private applyService: ApplyStateService
   ) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.snapshot.paramMap.get('dbId') ?? '';
@@ -125,5 +127,13 @@ export class DistributionBoardComponent {
     this.distributionBoardFacade.applyDbChanges(this.projectId, this.dbId, this.distributionBoard);
 
     this.saveService.emitSaveProtectionEvent();
+  }
+  
+  onMouseOverApply() {
+    this.applyService.mouseOverApplyState = true;
+  }
+
+  onMouseOutApply() {
+    this.applyService.mouseOverApplyState = false;
   }
 }
