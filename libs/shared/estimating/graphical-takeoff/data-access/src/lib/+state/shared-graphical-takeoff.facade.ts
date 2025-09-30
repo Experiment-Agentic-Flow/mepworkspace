@@ -644,9 +644,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   linkToEstimating() {
-    const selectedAnnotationGroup = this.annotationsApi
-      .selectedAnnotationGroups()
-      .find((group) => group.id === this.selectionInfo().groupId);
+    const selectedAnnotationGroup = this.annotationsApi.selectedAnnotationGroups()[0];
 
     const { takeoffId } = this.takeoffInProgress();
 

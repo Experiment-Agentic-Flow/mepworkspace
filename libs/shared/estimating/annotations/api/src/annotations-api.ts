@@ -71,7 +71,7 @@ export abstract class AnnotationsApi {
   readonly isAnnotationGroupDeleted$: Observable<boolean>;
 
   /**
-   * Emits annotation groups to save, update and/or delete if at least one of those groups is linked.
+   * Emits annotation groups to save and/or delete if at least one of those groups is linked.
    *
    * `persistGroups` can be used to finalize this operations with the Annotation service.
    *

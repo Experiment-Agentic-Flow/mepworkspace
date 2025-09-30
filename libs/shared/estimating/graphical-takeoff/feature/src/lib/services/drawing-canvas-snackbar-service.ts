@@ -9,7 +9,6 @@ import { TranslocoService } from '@jsverse/transloco';
 export class DrawingCanvasSnackbarService {
   linkedViewFirstConfig: SnackbarConfig = null;
   linkedViewSecondConfig: SnackbarConfig = null;
-  annotationLinkConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
   annotationSplitConfig: SnackbarConfig = null;
   multiPageRunSelectConfig: SnackbarConfig = null;
@@ -53,22 +52,6 @@ export class DrawingCanvasSnackbarService {
       };
     } else {
       this.linkedViewSecondConfig = null;
-    }
-  }
-
-  toggleAnnotationLink(isShown) {
-    if (isShown) {
-      this.annotationLinkConfig = {
-        id: SnackbarNames.AnnotationLink,
-        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.toastContent'),
-        type: 'snack-info',
-        okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.linkButton'),
-        cancelBtnText: this.translocoService.translate(
-          'sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton'
-        ),
-      };
-    } else {
-      this.annotationLinkConfig = null;
     }
   }
 
@@ -140,7 +123,6 @@ export class DrawingCanvasSnackbarService {
   hideAllSnackbars() {
     this.toggleLinkedViewFirst(false);
     this.toggleLinkedViewSecond(false);
-    this.toggleAnnotationLink(false);
     this.toggleAnnotationMerge(false);
     this.toggleAnnotationSplit(false);
     this.toggleMultiPageRunSelect(false);

@@ -21,7 +21,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   beforeEach(() => {
     const annotationsFacadeStub: AnnotationsFacade = <any>{
       deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
-      currentAnnotation$: of(),
     };
 
     const estimateTakeoffFacadeStub = <any>{
