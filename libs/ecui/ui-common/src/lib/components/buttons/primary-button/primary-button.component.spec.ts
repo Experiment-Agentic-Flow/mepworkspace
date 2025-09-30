@@ -64,7 +64,7 @@ describe(PrimaryButtonComponent.name, () => {
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
-    component.buttonClicked();
+    component.buttonClicked(new Event('click'));
     expect(routerSpy).toHaveBeenCalledWith(['libraries']);
   });
 
@@ -73,7 +73,7 @@ describe(PrimaryButtonComponent.name, () => {
     TextButton.prototype.buttonClicked = jest.fn(() =>'buttonClicked');
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
-    component.buttonClicked();
+    component.buttonClicked(new Event('click'));
     expect(TextButton.prototype.buttonClicked).toHaveBeenCalled();
     expect(routerSpy).not.toHaveBeenCalled();
   });

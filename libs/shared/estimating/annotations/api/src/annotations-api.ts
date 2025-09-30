@@ -2,12 +2,13 @@ import { Signal } from '@angular/core';
 import { ActionType, AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export interface AnnotationGroupPersistenceData {
   groupsToSave: AnnotationGroup[];
   groupIdsToDelete: string[];
-  takeoffIdsToDelete: string[];
+  annotationsToDeleteInfo: AnnotationToDeleteInfo[];
   actionType: ActionType;
 }
 
@@ -71,7 +72,7 @@ export abstract class AnnotationsApi {
   readonly isAnnotationGroupDeleted$: Observable<boolean>;
 
   /**
-   * Emits annotation groups to save, update and/or delete if at least one of those groups is linked.
+   * Emits annotation groups to save and/or delete if at least one of those groups is linked.
    *
    * `persistGroups` can be used to finalize this operations with the Annotation service.
    *

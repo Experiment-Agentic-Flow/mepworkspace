@@ -258,6 +258,13 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     });
   });
 
+  it('should call store function when onMoveSelectionToNextPrevItem', () => {
+    let expected = {previous: false, moveToZero: false};
+    component.onMoveSelectionToNextPrevItem(expected);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.MoveToNextItem, expected);
+  });
+
   it('should call store function on TC service when click on Add button ', () => {
     //let expected = { value: '{"resultValue":3,"subtract":false}' };
     let expected = new TakeoffCalculatorResult();

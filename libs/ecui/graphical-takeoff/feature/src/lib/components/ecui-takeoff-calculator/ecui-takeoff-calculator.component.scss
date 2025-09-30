@@ -4,6 +4,9 @@
 }
 
 :host ::ng-deep .ecuiAnnotationPropertiesContainer {
+  margin-left: 1em; 
+  margin-right: 1em;
+  
   #sidePanel {
     height: 100%;
     margin-top: 39px !important;
@@ -67,5 +70,5 @@
 
 .takeoff-action-buttons-row {
   margin-bottom: 6px;
-  padding-left: 15px;
+  padding-left: 0px;
 }
