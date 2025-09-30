@@ -21,9 +21,25 @@ function log(msg) { process.stdout.write(`[ai-review-setup] ${msg}\n`); }
 function fail(msg) { process.stderr.write(`[ai-review-setup][error] ${msg}\n`); process.exit(1); }
 
 function run(cmd, args, opts = {}) {
-  const res = spawnSync(cmd, args, { stdio: 'inherit', cwd: opts.cwd || repoRoot, shell: opts.shell || false });
+  let res = spawnSync(cmd, args, { stdio: opts.capture ? 'pipe' : 'inherit', cwd: opts.cwd || repoRoot, shell: opts.shell || false, encoding: 'utf-8' });
+
+  // Windows-specific fallback for npm ENOENT (some environments don't resolve shim without shell)
+  if (res.error && res.error.code === 'ENOENT' && process.platform === 'win32') {
+    if (cmd === 'npm') {
+      log('Primary spawn of "npm" failed with ENOENT on Windows. Attempting fallbacks (npm.cmd, cmd /c npm)...');
+      // Try npm.cmd directly
+      res = spawnSync('npm.cmd', args, { stdio: opts.capture ? 'pipe' : 'inherit', cwd: opts.cwd || repoRoot, shell: false, encoding: 'utf-8' });
+      if (res.error && res.error.code === 'ENOENT') {
+        // Final fallback: run through command shell
+        res = spawnSync('cmd', ['/c', 'npm', ...args], { stdio: opts.capture ? 'pipe' : 'inherit', cwd: opts.cwd || repoRoot, shell: false, encoding: 'utf-8' });
+      }
+    }
+  }
+
   if (res.error) fail(res.error.message);
+  if (opts.capture) return res; // caller handles status
   if (res.status !== 0) fail(`${cmd} ${args.join(' ')} exited with code ${res.status}`);
+  return res;
 }
 
 // Basic env validation
@@ -35,7 +51,29 @@ function run(cmd, args, opts = {}) {
 if (!existsSync(resolve(repoRoot, '.git'))) fail('Must be run from the git repository root');
 
 log('Updating submodules (recursive)...');
-run('git', ['submodule', 'update', '--init', '--recursive']);
+let submoduleAttempt = run('git', ['submodule', 'update', '--init', '--recursive'], { capture: true });
+
+const SSL_ERROR_SNIPPET = 'SSL certificate problem: self signed certificate in certificate chain';
+const SSL_ERROR_PREFIX = 'SSL certificate problem';
+if (submoduleAttempt.status !== 0) {
+  const combined = `${submoduleAttempt.stdout || ''}\n${submoduleAttempt.stderr || ''}`;
+  if (process.platform === 'win32' && (combined.includes(SSL_ERROR_SNIPPET) || combined.includes(SSL_ERROR_PREFIX))) {
+    log('Detected Git SSL certificate issue. Applying schannel backend fix automatically...');
+    run('git', ['config', '--global', 'http.sslbackend', 'schannel']);
+    log('Retrying submodule update after applying schannel backend fix...');
+    submoduleAttempt = run('git', ['submodule', 'update', '--init', '--recursive'], { capture: true });
+  }
+  if (submoduleAttempt.status !== 0) {
+    // Emit captured output for debugging before failing
+    process.stderr.write(submoduleAttempt.stdout || '');
+    process.stderr.write(submoduleAttempt.stderr || '');
+    fail('Submodule update failed. A Git SSL certificate issue may persist even after applying the schannel backend fix. Validate corporate/root certificates or manually run: git config --global http.sslbackend schannel');
+  }
+}
+// If capture succeeded, output wasn't inherited; give a concise success note
+if (submoduleAttempt.status === 0 && submoduleAttempt.stdout) {
+  log('Submodule update completed.');
+}
 
 if (!existsSync(submodulePath)) fail(`Submodule directory missing after update: ${submodulePath}`);
 
