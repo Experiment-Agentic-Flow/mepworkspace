@@ -94,4 +94,13 @@ describe('ContentList Selectors', () => {
 
     expect(result).toEqual(contentListTreeStatesByCategory);
   });
+
+  it("getEntityId should return the 'entityId", () => {
+    const entityId = 'entity123';
+    contentListState.entityId = entityId;
+
+    const result = ContentListSelectors.getEntityId(storeState);
+
+    expect(result).toEqual(entityId);
+  });
 });
