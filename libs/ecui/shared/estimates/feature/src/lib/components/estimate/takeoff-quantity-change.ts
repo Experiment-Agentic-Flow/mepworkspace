@@ -29,11 +29,15 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import { take } from 'rxjs';
 
 export interface LinkUnlinkStateService {
   linkAnnotationGroup: (groupId: string, takeoffId: string) => void; 
   unlinkTakeoffs: (unlinkTakeoffIds: UnlinkTakeoffId[]) => void;  
 }
+
+export const PASS_NOT_FOUND = 'PASS_NOT_FOUND';
+export const CONVERSION_ERROR = 'CONVERSION_ERROR';
 
 export class TakeoffQuantityChange {
   // set this whenever user changes the focus row
@@ -111,100 +115,110 @@ export class TakeoffQuantityChange {
     passRemark: string,
     passNumberReplaced: number
   ) {
-    TakeoffQuantityChange.replaceItemTakeoffQtyStatic(
+    const passValues: PassValue[] = [];
+    if (variableValues) {
+      variableValues.forEach((value) => {
+        const passValue = new PassValue(value.name, value.unit, value.value, value.valueName, value.drawingId, value.annotationId);
+        passValues.push(passValue);
+      });
+    }
+
+    const { failureReason } = TakeoffQuantityChange.replaceItemTakeoffQtyStaticBetter(
       estimateItem,
       resultValue,
       resultUnit,
-      variableValues,
+      passValues,
       passRemark,
       passNumberReplaced,
       this.unitRepository,
-      this.translation,
-      this.snackbarService,
       this.viewState,
+      this.uiContext,
+      this.takeoffCalculatorService,      
       this.linkUnlinkStateService,
-      this.takeoffCalculatorService,
-      this.uiContext
     );
+
+    if (failureReason === CONVERSION_ERROR) {
+      TakeoffQuantityChange.showSnackbarStatic(this.snackbarService, this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+    }
   }
 
-  public static replaceItemTakeoffQtyStatic(
+  public static replaceItemTakeoffQtyStaticBetter(
     estimateItem: EstimateItem,
     resultValue: number,
     resultUnit: string,
-    variableValues: VariableValue[],
+    passValues: PassValue[],
     passRemark: string,
     passNumberReplaced: number,
     unitRepository: UnitRepository,
-    translation: TranslocoService,
-    snackbarService: SnackbarService,
     viewState: ViewState,
-    linkUnlinkStateService: LinkUnlinkStateService,
-    takeoffCalculatorService: TakeoffCalculatorService,
-    uiContext: { components: { component: any; data: any }[]}
-  ) {
+    uiContext: {components: { component: any; data: any }[]},
+    takeoffCalculatorService?: TakeoffCalculatorService, // Used to synchronize annotations with the takeoff window 
+    linkUnlinkStateService?: LinkUnlinkStateService // Only used if takeoffCalculatorService is set
+  ) : {
+    failureReason : string | undefined;
+  } {
     const passKey = Pass.composePassNumberFieldName(passNumberReplaced);
     const replacedPass = estimateItem.passesByNumber[passKey];
 
-    if (replacedPass) {
-      const fieldName = EstimateItem.nameof("takeoffQuantity");
-      const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const takeoffUnit = estimateItem.takeoffUnit ?? "";
-      const annotationsBefore = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
-      const oldValue = takeoffQuantity;
-      const passValues: PassValue[] = [];
-      const passResult = new PassValue(
-        "",
-        resultUnit,
-        resultValue
-      );
+    if (!replacedPass) {
+      return { failureReason: PASS_NOT_FOUND };
+    }
 
-      if (variableValues) {
-        variableValues.forEach((value) => {
-          const passValue = new PassValue(value.name, value.unit, value.value, value.valueName, value.drawingId, value.annotationId);
-          passValues.push(passValue);
-        });
-      }
+    const fieldName = EstimateItem.nameof("takeoffQuantity");
+    const takeoffUnit = estimateItem.takeoffUnit ?? "";
+    const annotationsBefore = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
+    const existingTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
+    const passResult = new PassValue(
+      "",
+      resultUnit,
+      resultValue
+    );
 
-      let passTable = new PassTable(estimateItem.passesByNumber);
+    let passTable = new PassTable(estimateItem.passesByNumber);
 
-      const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
-      
-      const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
+    const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
+    
+    const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
 
-      if (newValue === undefined) {
-        TakeoffQuantityChange.showSnackbarStatic(snackbarService, translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
-      } else {
-        estimateItem.takeoffQuantity = newValue;
-        estimateItem.passesByNumber = passTable.passesByNumber;
+    if (newValue === undefined) {
+      return { failureReason: CONVERSION_ERROR };
+    }
 
-        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+    estimateItem.takeoffQuantity = newValue;
+    estimateItem.passesByNumber = passTable.passesByNumber;
 
-        // special case when the takeoff qty did not chamge (maybe other fields did change)
-        if (oldValue == estimateItem.takeoffQuantity) {
-          FieldPath.setValueFromPropertyPath(trackableChangeUpdate.fromValues, fieldName, oldValue);
-          FieldPath.setValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName, estimateItem.takeoffQuantity);
+    const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, existingTakeoffQuantity, newValue);
+
+    // special case when the takeoff qty did not chamge (maybe other fields did change)
+    if (existingTakeoffQuantity == estimateItem.takeoffQuantity) {
+      FieldPath.setValueFromPropertyPath(trackableChangeUpdate.fromValues, fieldName, existingTakeoffQuantity);
+      FieldPath.setValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName, estimateItem.takeoffQuantity);
+    }
+
+    trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
+    trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
+    trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: newPass };
+
+    let annotationsAfter: string[];
+    if (takeoffCalculatorService) {
+      // Allow for communication with the takeoff calculator service in order to sync the measurment changes
+      annotationsAfter = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
+      if (!estimateItem.takeoffId) {
+        if (annotationsAfter.length) {
+          estimateItem.takeoffId = FieldUtils.createGuidString();
+          trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
+          trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
         }
-
-        trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
-
-        trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
-        trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: newPass };
-
-        const annotationsAfter = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
-        if (! estimateItem.takeoffId) {
-          if (annotationsAfter.length) {
-            estimateItem.takeoffId = FieldUtils.createGuidString();
-            trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
-            trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
-          }
-        }
-
-        viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, uiContext);
-
-        TakeoffQuantityChange.annotationsChangedStatic(linkUnlinkStateService, takeoffCalculatorService, estimateItem.takeoffId, annotationsBefore, annotationsAfter);
       }
     }
+
+    viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, uiContext);
+
+    if (takeoffCalculatorService) {
+      TakeoffQuantityChange.annotationsChangedStatic(linkUnlinkStateService, takeoffCalculatorService, estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+    }
+
+    return { failureReason: undefined  };
   }
 
   public removeItemTakeoffQty(
