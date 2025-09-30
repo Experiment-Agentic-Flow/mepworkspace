@@ -289,6 +289,7 @@ describe('AssembliesOrchestratorEffects', () => {
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.laborUnits$ = of(LaborUnits.TrimbleLabor);
+      estimatesApi.selectedEstimateId$ = of('estimateId123');
       const updateAssemblyRequest = {} as UpdateAssemblyRequest;
       const updateAssemblyHelperService = TestBed.inject(UpdateAssemblyHelperService);
       jest.spyOn(updateAssemblyHelperService, 'setupUpdateAssemblyRequest').mockReturnValue(of(updateAssemblyRequest));
