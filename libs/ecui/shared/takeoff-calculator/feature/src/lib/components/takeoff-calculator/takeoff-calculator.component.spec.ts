@@ -235,6 +235,30 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should onNextItemClicked', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: false});
+  });
+
+  it('should onPreviousItemClicked', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: false});
+  });
+
+  it('should onNextItemClicked with shift key', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: true});
+  });
+
+  it('should onPreviousItemClicked with shift key', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
+  });
+
   it('should emit onAddResult and onSubtractResult', () => {
     component.calculationResultLogic.setValueDirect(12);
     const onAddSpy = spyOn(component.addToQuantity, 'emit');

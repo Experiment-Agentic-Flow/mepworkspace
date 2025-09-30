@@ -5,12 +5,12 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { LinkTakeoffComponent } from './link-takeoff.component';
+import { TakeoffInProgressComponent } from './takeoff-in-progress.component';
 import { LinkToEstimatingComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
-describe('LinkTakeoffComponent', () => {
-  let component: LinkTakeoffComponent;
-  let fixture: ComponentFixture<LinkTakeoffComponent>;
+describe('TakeoffInProgressComponent', () => {
+  let component: TakeoffInProgressComponent;
+  let fixture: ComponentFixture<TakeoffInProgressComponent>;
 
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let userSettingsApi: UserSettingsApi;
@@ -19,6 +19,9 @@ describe('LinkTakeoffComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffInProgress() {
         return signal(undefined);
+      },
+      get isMultiPageRunInProgress() {
+        return signal(false);
       },
       startTakeoff: jest.fn().mockName('startTakeoff'),
       cancelRun: jest.fn().mockName('cancelRun'),
@@ -33,6 +36,7 @@ describe('LinkTakeoffComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        TakeoffInProgressComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -41,7 +45,7 @@ describe('LinkTakeoffComponent', () => {
           },
         }),
       ],
-      declarations: [LinkTakeoffComponent, MockComponent(SnackbarComponent), MockComponent(LinkToEstimatingComponent)],
+      declarations: [MockComponent(LinkToEstimatingComponent)],
       providers: [
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
@@ -55,7 +59,7 @@ describe('LinkTakeoffComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(LinkTakeoffComponent);
+    fixture = TestBed.createComponent(TakeoffInProgressComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     return component;
@@ -74,13 +78,14 @@ describe('LinkTakeoffComponent', () => {
 
   describe('snackbarConfig', () => {
     [false, true].forEach((isLinkToEstimatingStep) => {
-      it('should set the snackbar config if takeoff in progress', () => {
+      it('should set the snackbar config if takeoff in progress and multi-page run is not', () => {
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(
           signal({
             isLinkToEstimatingStep,
             takeoffId: 'test-takeoffId',
           } as TakeoffInProgress)
         );
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockImplementation(signal(false));
 
         expect(createComponent().snackbarConfig()).toEqual({
           id: 'takeoffInProgressSnackbar',
@@ -93,10 +98,18 @@ describe('LinkTakeoffComponent', () => {
       });
     });
 
+    it('should NOT set the snackbar config if multi-page run is in progress', () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal({} as TakeoffInProgress));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockImplementation(signal(true));
+
+      expect(createComponent().snackbarConfig()).toEqual(undefined);
+    });
+
     it('should NOT set the snackbar config if takeoff in NOT progress', () => {
       jest
         .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress')
         .mockImplementation(signal(undefined as TakeoffInProgress));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockImplementation(signal(false));
 
       expect(createComponent().snackbarConfig()).toEqual(undefined);
     });
@@ -138,10 +151,11 @@ describe('LinkTakeoffComponent', () => {
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should update isLinkToEstimatingStep if different from user settings', () => {
+      it('if can draw, should update isLinkToEstimatingStep if different from user settings', () => {
         const takeoffInProgress = {
           isLinkToEstimatingStep: false,
           takeoffId: 'test-takeoffId',
+          canDraw: true,
         } as TakeoffInProgress;
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
 
@@ -158,6 +172,23 @@ describe('LinkTakeoffComponent', () => {
           isLinkToEstimatingStep: true,
         });
       });
+
+      it('if CANNOT draw, should NOT update isLinkToEstimatingStep if different from user settings', () => {
+        const takeoffInProgress = {
+          isLinkToEstimatingStep: false,
+          takeoffId: 'test-takeoffId',
+          canDraw: false,
+        } as TakeoffInProgress;
+        jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
+
+        const userSettings = { ['isLinkToEstimatingStep']: true };
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(userSettings));
+
+        createComponent();
+
+        expect(component.isLinkedToEstimatingStepSetting()).toBeTrue();
+        expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalledWith('isLinkToEstimatingStep', true);
+      });
     });
   });
 
@@ -166,6 +197,7 @@ describe('LinkTakeoffComponent', () => {
       it(`should set isLinkToEstimatingStep to ${value}`, () => {
         const takeoffInProgress = {
           isLinkToEstimatingStep: false,
+          canDraw: true,
         } as TakeoffInProgress;
 
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));

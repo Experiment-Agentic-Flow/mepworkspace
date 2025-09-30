@@ -59,6 +59,11 @@ textarea[disabled] {
   padding: 5px;
 }
 
+.icon-button-wrapper {
+  height:30px; 
+  overflow: hidden;
+}
+
 .item-details {
   padding-top: 20px;
   font-family: 'Open Sans', sans-serif;
@@ -89,7 +94,7 @@ textarea[disabled] {
 }  
 
 .takeoff-calculator-container {
-  padding: 0px 1em 1em 1em;
+  padding: 0px 0px 1em 0px;
   overflow-y: auto;
 }
 

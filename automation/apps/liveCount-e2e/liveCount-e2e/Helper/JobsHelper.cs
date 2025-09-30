@@ -102,7 +102,6 @@ namespace liveCount_e2e.Helper
     {
       _waitHelper.PowerNap("medium");
       var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
-
       if (firstJobDisplayed == true)
       {
         var count = _jobsPage.CountOfAllJobsDisplayed();

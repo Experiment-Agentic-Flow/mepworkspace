@@ -9,5 +9,6 @@ namespace liveCount_e2e.TestData.TakeoffManager.ManagePropertiesAndColumn
   public class ManagePropertiesAndColumn
   {
     public string[] DefaultActiveItems { get; set; }
+    public string InActiveItems { get; set; }
   }
 }
