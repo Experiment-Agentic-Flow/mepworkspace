@@ -1315,12 +1315,10 @@ describe('EstimateComponent', () => {
     const entity = undefined;
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-    component.takeoffCalculator.takeoffCalculatorState.values = [];
     component.takeoffCalculator.takeoffCalculatorState.variablesList = [];
     const setupTakeoffCalculatorOnEstimateItemSpy = spyOn(component, 'setTakeoffCalculatorEstimateItem');
     component.spreadSheetSelectedItemChanged(entity);
     expect(setupTakeoffCalculatorOnEstimateItemSpy).toHaveBeenCalledWith(undefined);
-    expect(component.takeoffCalculator.takeoffCalculatorState.values.length).toBe(0);
     expect(component.takeoffCalculator.takeoffCalculatorState.variablesList.length).toBe(0);
     expect(component.takeoffCalculatorValues.length).toBe(0);
   });

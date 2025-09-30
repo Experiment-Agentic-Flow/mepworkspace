@@ -14,8 +14,6 @@ export class AssemblyFormulaRepository {
 
   private _costLibraryAssemblyService = inject(CostLibraryAssemblyService);
 
-  constructor() {}
-
   reset(): void {
     delete this._repository;
     this._repository = undefined;
@@ -75,7 +73,6 @@ export class AssemblyFormulaRepository {
         return undefined;
       })
     );
-    // TODOSS - handle http errors on the caller side
   }
 
   getAssemblyMemberFormulaById(assemblyId: string, memberId: string): Observable<Formula> {
@@ -97,7 +94,6 @@ export class AssemblyFormulaRepository {
         return undefined;
       })
     );
-    // TODOSS - handle http errors on the caller side
   }
   
   deleteAssembly(assembly: Assembly | AssemblyDto): void {

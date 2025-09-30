@@ -47,7 +47,7 @@ import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases
 import { UserAppSettingsReprice } from '@hcworkspace/ecui/ui-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
-import { UpdateEstimateItemsFromLinkedAnnotationsCommand } from './update-estimateitems-from-linkedannotations.command';
+import { UpdateEstimateItemsFromLinkedAnnotationsCommand } from './update-from-linked-annotations/update-estimateitems-from-linkedannotations.command';
 import { EnvironmentInjector, inject } from '@angular/core';
 
 interface ItemsBatchUpdateRequestCounts {
@@ -412,7 +412,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         this.viewState, 
         this.undoRedoStack, 
         this.translation,
-        this.stateService,
         this.snackbarService,
         (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
         null,
@@ -427,7 +426,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         this.viewState, 
         this.undoRedoStack, 
         this.translation,
-        this.stateService,
         this.snackbarService,
         (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
         null,
