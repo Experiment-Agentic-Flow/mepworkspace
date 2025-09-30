@@ -232,10 +232,11 @@
       "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/api": ["libs/hcui/takeoff/orchestrator/api/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/orchestrator/model": ["libs/hcui/takeoff/orchestrator/model/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/orchestrator/model": ["libs/hcui/takeoff/orchestrator/model/src/index.ts"],
       "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/api": ["libs/hcui/takeoff/split-window/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/data-access": ["libs/hcui/takeoff/split-window/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/feature": ["libs/hcui/takeoff/split-window/feature/src/index.ts"],
@@ -243,8 +244,8 @@
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
-      "@hcworkspace/hcui/takeoff/util": ["libs/hcui/takeoff/util/src/index.ts"],  
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
+      "@hcworkspace/hcui/takeoff/util": ["libs/hcui/takeoff/util/src/index.ts"],
       "@hcworkspace/hcui/typicals/api": ["libs/hcui/typicals/api/src/index.ts"],
       "@hcworkspace/hcui/typicals/data-access": ["libs/hcui/typicals/data-access/src/index.ts"],
       "@hcworkspace/hcui/typicals/feature": ["libs/hcui/typicals/feature/src/index.ts"],
@@ -295,7 +296,7 @@
       "@hcworkspace/shared-platform-mep-authenticate-feature": [
         "libs/shared/platform/mep-authenticate/feature/src/index.ts"
       ],
-      "@hcworkspace/shared-platform-mep-contacts-api": [
+       "@hcworkspace/shared-platform-mep-contacts-api": [
         "libs/shared/platform/mep-contacts/api/src/index.ts"
       ],
       "@hcworkspace/shared-platform-mep-contacts-data-access": [
@@ -780,7 +781,7 @@
       "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/utils": ["libs/sysque/toolbelt/utils/src/index.ts"],
       "@hcworkspace/takeoff/automatic-fittings/api": ["libs/hcui/takeoff/automatic-fittings/api/src/index.ts"],
-      "@hcworkspace/takeoff/estimate/api": ["libs/hcui/takeoff/estimate/api/src/index.ts"],      
+      "@hcworkspace/takeoff/estimate/api": ["libs/hcui/takeoff/estimate/api/src/index.ts"],
       "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/model": ["libs/hcui/takeoff/estimate/model/src/index.ts"],
@@ -824,7 +825,7 @@
         "libs/electricaldomain/common/components/protection/src/index.ts"
       ],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
-      "flat": ["node_modules/flat/index.js"],
+      "flat": ["node_modules/flat/index.js"],      
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]
