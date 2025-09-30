@@ -1,11 +1,11 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import {
   CanvasComponent,
   CanvasLassoToolbarComponent,
@@ -19,6 +19,7 @@ import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designa
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { EMPTY, Subject } from 'rxjs';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -37,6 +38,15 @@ describe('DesignationsAutoCreateComponent ', () => {
       },
     },
   };
+
+  @Directive({
+    selector: '[mepSpinner]',
+    standalone: true
+  })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+  }
 
   beforeEach(() => {
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
@@ -67,6 +77,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasLassoToolbarComponent),
         MockComponent(AiDesignationsPreviewPanelComponent),
+        MepSpinnerDirectiveStub,
         TranslocoTestingModule.forRoot({
           langs: { en: translations },
           translocoConfig: {
@@ -86,7 +97,7 @@ describe('DesignationsAutoCreateComponent ', () => {
     }).compileComponents();
     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
       set: {
-        imports: [TranslocoTestingModule, CommonModule],
+        imports: [TranslocoTestingModule, CommonModule, MepSpinnerDirectiveStub],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -132,7 +143,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
       const component = fixture.componentInstance;
 
-      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [<any>{id: "12345"}], name: 'Schedule 1' }];
 
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.createDesignationsButtonDisabled).toBe(true);
@@ -146,6 +157,24 @@ describe('DesignationsAutoCreateComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.createDesignationsButtonDisabled).toBe(false);
       expect(component.currentSchedule).toEqual(aiSchedules[0]);
+    });
+
+    it('should set noResultsFound to true when aiSchedules changes and is for the current drawing and there are no designations', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+      component.noResultsFound = false;
+      component.scheduleLoaded = true;
+
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(aiDesignationsFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.noResultsFound).toBe(true);
+      expect(component.scheduleLoaded).toBe(false);
     });
 
      it('should set current schedule to null if there are no schedules for the current drawing', () => {
@@ -403,6 +432,8 @@ describe('DesignationsAutoCreateComponent ', () => {
 
       // Spy on the facade method
       jest.spyOn(aiDesignationsFacade, 'getAiDesignations');
+      component.getAiSchedulesSuccess = true;
+      component.noResultsFound = true;
 
       // Call the method with a mock event
       component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
@@ -414,6 +445,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         estimateId: '456',
       });
       expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.noResultsFound).toBe(false);
     });
   });
 
