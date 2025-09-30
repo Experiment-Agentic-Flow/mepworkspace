@@ -19,6 +19,7 @@ describe('Search Reducer', () => {
     const action = {} as Action;
     const result = searchReducer(
       {
+        ...initialState,
         treeData: [],
         isBasicTreeStructure: false,
         selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
@@ -296,6 +297,30 @@ describe('Search Reducer', () => {
       const result = searchReducer(initialState, action);
 
       expect(result.products.loading).toBeFalsy();
+    });
+  });
+
+  describe('Load Product Suggestions Success', () => {
+    it('should set productSuggestions on loadProductSuggestionsSuccess', () => {
+      const suggestions: ProductDetails[] = [
+        { id: 1, description: 'Product 1' } as ProductDetails,
+        { id: 2, description: 'Product 2' } as ProductDetails,
+      ];
+
+      const action = SearchActions.loadProductSuggestionsSuccess({ suggestions });
+      const state = searchReducer(initialState, action);
+
+      expect(state.productSuggestions).toEqual(suggestions);
+    });
+  });
+  
+  describe('Load Product Suggestions Failure', () => {
+    it('should set productSuggestions to empty array on loadProductSuggestionsFailure', () => {
+      const errorMessage = 'Error loading product suggestions';
+      const action = SearchActions.loadProductSuggestionsFailure({ errorMessage });
+      const result = searchReducer(initialState, action);
+
+      expect(result.productSuggestions).toStrictEqual([]);
     });
   });
 
