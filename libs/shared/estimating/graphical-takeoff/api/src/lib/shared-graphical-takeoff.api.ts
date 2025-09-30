@@ -144,6 +144,8 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly rightCanvasPanelData: Signal<RightCanvasPanelData>;
 
+  abstract readonly showAddEndpointPopup: Signal<boolean>;
+
   /**
    * Sets the active canvas tool.
    *
@@ -264,6 +266,8 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
 
   abstract cancelSelectionRectangle(): void;
+
+  abstract setShowAddEndpointPopup(show: boolean): void;
 }
 
 /**

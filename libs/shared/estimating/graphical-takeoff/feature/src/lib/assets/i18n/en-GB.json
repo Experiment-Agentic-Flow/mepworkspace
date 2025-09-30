@@ -181,5 +181,12 @@
   },
   "selectionRectangleButtons": {
     "removeSelectionTootlip": "Remove selection area and clear associated results"
+  },
+  "endPoint": {
+    "endPointName": "Endpoint name",
+    "namePlaceholder": "Enter endpoint name",
+    "nameRequired": "Endpoint name is required",
+    "cancelButton": "Cancel",
+    "confirmButton": "Confirm"
   }
 }

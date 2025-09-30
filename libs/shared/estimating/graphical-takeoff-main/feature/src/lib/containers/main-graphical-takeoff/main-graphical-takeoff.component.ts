@@ -312,6 +312,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isManageLayersVisible = toSignal(this.annotationLayersApi.isManageLayersVisible$);
 
+  readonly showAddEndpointPopup = this.sharedGraphicalTakeoffApi.showAddEndpointPopup;
+
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
@@ -699,5 +701,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
+  }
+
+  setShowAddEndpointPopup(show: boolean) {
+    this.sharedGraphicalTakeoffApi.setShowAddEndpointPopup(show);
+  }
+
+  onAddEndpointContentReady(e) {
+    const contentElement = e.component.content();
+
+    // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
+    contentElement.parentElement.classList.remove('dx-popup-normal');
   }
 }

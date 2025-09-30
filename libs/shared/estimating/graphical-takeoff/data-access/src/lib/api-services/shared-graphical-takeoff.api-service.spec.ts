@@ -18,8 +18,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
-import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -51,8 +51,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
       isMultiPageRunInProgress: signal(undefined),
       workspaceToCreate: signal(undefined),
       canvasTooltip: signal(undefined),
-      setMergeMode: jest.fn().mockName('setMergeMode'),
-      setSplitMode: jest.fn().mockName('setSplitMode'),
       get mergeMode() {
         return signal(undefined);
       },
@@ -62,12 +60,13 @@ describe('SharedGraphicalTakeoffApiService', () => {
       get leftCanvasPanelContext() {
         return signal({ type: LeftCanvasPanelType.None });
       },
+      showAddEndpointPopup: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
-    selectionRectangleService = MockService(SelectionRectangleService);
-    selectionRectangleService.cancelSelectionRectangle = jest.fn().mockName('cancelSelectionRectangle');
-    selectionRectangleService.hideSelectionRectangleButtons = jest.fn().mockName('hideSelectionRectangleButtons');
+    selectionRectangleService = MockService(SelectionRectangleService, {
+      cancelSelectionRectangle: jest.fn().mockName('cancelSelectionRectangle'),
+    });
 
     exportService = MockService(ExportService, {
       exportDrawings() {
@@ -399,21 +398,36 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-   describe('cancelSelectionRectangle()', () => {
+  describe('cancelSelectionRectangle()', () => {
     it('should call cancelSelectionRectangle from the selection rectangle service', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      
+
       api.cancelSelectionRectangle();
 
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
-  
+
   it('endRun should call sharedGraphicalTakeoffFacade.endRun', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
     api.endRun();
 
     expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
+  });
+
+  describe('setShowAddEndpointPopup()', () => {
+    it('should set showAddEndpointPopup', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      expect(api.showAddEndpointPopup()).toBe(false);
+
+      api.setShowAddEndpointPopup(true);
+      expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(true);
+
+      (sharedGraphicalTakeoffFacade.setShowAddEndpointPopup as jest.Mock).mockReset();
+
+      api.setShowAddEndpointPopup(false);
+      expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
+    });
   });
 });
