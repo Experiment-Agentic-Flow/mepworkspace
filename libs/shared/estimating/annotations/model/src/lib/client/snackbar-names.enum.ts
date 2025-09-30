@@ -6,7 +6,6 @@ export enum SnackbarNames {
   RealignSuccess = 'RealignSuccess',
   LinkedViewFirstStep = 'linkedViewFirstStep',
   LinkedViewSecondStep = 'linkedViewSecondStep',
-  AnnotationLink = 'annotationLink',
   AnnotationMerge = 'annotationMerge',
   AnnotationSplit = 'annotationSplit',
   MultiPageRunSelect = 'multiPageRunSelect',

@@ -2,6 +2,7 @@ export * from './lib/api-services/shared-estimating-graphical-takeoff-feature.ap
 export * from './lib/application-services/state.service';
 export * from './lib/components/add-image/add-image.component';
 export * from './lib/components/calibrate-scale/calibrate-scale.component';
+export * from './lib/components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
 export * from './lib/components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 export * from './lib/components/canvas-workflow-toolbar/canvas-workflow-toolbar.component';
 export * from './lib/components/canvas/canvas.component';
@@ -13,9 +14,9 @@ export * from './lib/components/keyboard-shortcuts/graphical-takeoff-keyboard-sh
 export * from './lib/components/keyboard-shortcuts/keyboard-shortcuts.component';
 export * from './lib/components/link-to-estimating/link-to-estimating.component';
 export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+export * from './lib/components/selection-rectangle-buttons/selection-rectangle-buttons.component';
+export * from './lib/components/takeoff-in-progress/takeoff-in-progress.component';
 export * from './lib/detached-graphical-takeoff.module';
 export * from './lib/services/drawing-canvas-snackbar-service';
 export * from './lib/services/tool-hotkey.service';
 export * from './lib/shared-estimating-graphical-takeoff-feature.module';
-export * from './lib/components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
-export * from './lib/components/selection-rectangle-buttons/selection-rectangle-buttons.component';

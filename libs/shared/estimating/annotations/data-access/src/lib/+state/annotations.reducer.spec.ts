@@ -35,38 +35,34 @@ describe('Annotations Reducer', () => {
   });
 
   describe('setCurrentAnnotationGroup', () => {
-    [annotationsActions.setCurrentAnnotationGroup, AnnotationCommands.setCurrentAnnotationGroup].forEach(
-      (annotationAction) => {
-        it(`should update the current annotation in state on ${annotationAction} action`, () => {
-          const annotations = [
-            {
-              id: 'test-aid-1',
-              type: AnnotationType.circle,
-              radius: 4,
-            },
-            {
-              id: 'test-aid-2',
-              type: AnnotationType.line,
-              rawLength: 14,
-            },
-          ] as Annotation[];
-          const detailScaleMultiplier = 2.1;
-          const workspaceId = 'work-id';
+    it(`should update the current annotation`, () => {
+      const annotations = [
+        {
+          id: 'test-aid-1',
+          type: AnnotationType.circle,
+          radius: 4,
+        },
+        {
+          id: 'test-aid-2',
+          type: AnnotationType.line,
+          rawLength: 14,
+        },
+      ] as Annotation[];
+      const detailScaleMultiplier = 2.1;
+      const workspaceId = 'work-id';
 
-          const action = annotationAction({
-            annotations,
-            detailScaleMultiplier,
-            workspaceId,
-          } as AnnotationGroup);
-          const result: AnnotationsState = annotationsReducer(initialState, action);
+      const action = annotationsActions.setCurrentAnnotationGroup({
+        annotations,
+        detailScaleMultiplier,
+        workspaceId,
+      } as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
 
-          expect(result).toBeDefined();
-          expect(result.currentAnnotation.annotations).toEqual([...annotations]);
-          expect(result.currentAnnotation.detailScaleMultiplier).toBe(detailScaleMultiplier);
-          expect(result.currentAnnotation.workspaceId).toBe(workspaceId);
-        });
-      }
-    );
+      expect(result).toBeDefined();
+      expect(result.currentAnnotation.annotations).toEqual([...annotations]);
+      expect(result.currentAnnotation.detailScaleMultiplier).toBe(detailScaleMultiplier);
+      expect(result.currentAnnotation.workspaceId).toBe(workspaceId);
+    });
   });
 
   describe('resetCurrentAnnotationGroup', () => {
@@ -4994,7 +4990,7 @@ describe('Annotations Reducer', () => {
         isAnnotationGroupDeleted: false,
       } as AnnotationsState;
 
-      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['123456']);
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['123456'], undefined);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
@@ -5026,7 +5022,7 @@ describe('Annotations Reducer', () => {
 
       const result = annotationsReducer(
         state,
-        annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'])
+        annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'], undefined)
       );
 
       expect(result.annotationsDeleted).toEqual({
