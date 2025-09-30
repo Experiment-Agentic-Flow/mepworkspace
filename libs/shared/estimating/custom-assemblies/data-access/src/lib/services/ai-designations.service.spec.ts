@@ -28,7 +28,7 @@ describe('AiDesignationsService ', () => {
       };
 
       const result = [];
-      aiDesignationsService .orchestrateGetAiDesignations(updateRequest).subscribe((res) => result.push(res));
+      aiDesignationsService.getAiDesignations(updateRequest).subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
         'http://assemblies.service/aiDesignationsOrchestrator/getAiDesignations'

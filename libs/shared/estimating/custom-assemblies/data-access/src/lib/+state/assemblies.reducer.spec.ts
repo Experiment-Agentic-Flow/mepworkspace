@@ -230,6 +230,28 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('getAiDesignationsFailed', () => {
+    it('should add the returned schedule to the schedules list, set current schedule to null and hide the preview panel', () => {
+      initialState.aiSchedules = [
+        <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+      initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };     
+      initialState.showAISchedulesPreviewPanel = true;
+
+      const action = AiDesignationsActions.getAiDesignationsFailed({aiSchedule: <any>{ id: '', name: '', drawingId: 'drawing-456' }});
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedules[2]).toEqual({ id: '', name: '', drawingId: 'drawing-456' });
+      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.currentSchedule).toBeNull();
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+  });
+
   describe('getAiDesignationsReturned', () => {
     it('should set the currentSchedule', () => {
       initialState.currentSchedule = null;     

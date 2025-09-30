@@ -53,7 +53,6 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
   '[Split Window Drawing] Update Line Items By Changing Annotation Groups',
   (payload: {
     batchToSend: {
-      itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
     }[];
     actionType: ActionType;

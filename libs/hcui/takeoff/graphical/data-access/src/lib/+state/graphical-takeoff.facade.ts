@@ -30,7 +30,6 @@ export class GraphicalTakeoffFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
     }[]
   ) {
@@ -38,12 +37,6 @@ export class GraphicalTakeoffFacade {
       GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
         updateLineItemsBatch: batchToSend,
       })
-    );
-  }
-
-  deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: itemIds, fittingId: fittingId })
     );
   }
 
