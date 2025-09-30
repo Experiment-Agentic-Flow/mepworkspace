@@ -946,6 +946,8 @@
     "replacePassButtonTooltip": "nl - Replace Pass",
     "removePassButtonTooltip": "nl - Remove Pass",
     "takeoff2DButton": "nl - 2D Takeoff",
+    "nextEstimateItem": "nl - Move to the next Estimate Item",
+    "prevEstimateItem": "nl - Move to the previous Estimate Item",
     "clickToLink": "nl - Click to link",
     "clickToUnlink": "nl - Click to unlink",
     "showLink": "nl - Show linked Annotation",

@@ -38,4 +38,24 @@ describe('ConsumeContentListManagementCommandsEffects', () => {
       );
     });
   });
+
+  describe('addList$', () => {
+    it('should dispatch listAdded on addList', () => {
+      const contentList = {
+        id: 'listId',
+      };
+      actions$ = hot('a', { a: ContentListManagementCommands.addList({
+        categories: ['category1'],
+        list: <any>contentList,
+      })});
+
+      const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
+
+      expect(effects.addList$).toBeObservable(
+        hot('a', {
+          a: ContentListActions.listAdded({categories: ['category1'], list: <any>contentList }),
+        })
+      );
+    });
+  });
 });

@@ -71,22 +71,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  deleteAnnotationGroupByEstimateLineItemId$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId),
-      concatMap((action) => {
-        return this.annotationsService.deleteAnnotationGroupByEstimateLineItemId(action.payload).pipe(
-          map(() => {
-            return AnnotationActions.deleteAnnotationGroupByEstimateLineItemIdSuccess(action.payload);
-          }),
-          catchError((_) => {
-            return of(AnnotationActions.deleteAnnotationGroupByEstimateLineItemIdError());
-          })
-        );
-      })
-    )
-  );
-
   deleteAnnotationGroupById$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupById),
@@ -229,7 +213,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             groupsToSave: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
             actionType: ActionType.commitPendingAnnotations,
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationsToDeleteInfo: [],
           };
           return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
         } else {
@@ -586,7 +570,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           actionType: ActionType.linkGroup,
           groupsToSave: [group],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationsToDeleteInfo: [],
         };
         return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
       })

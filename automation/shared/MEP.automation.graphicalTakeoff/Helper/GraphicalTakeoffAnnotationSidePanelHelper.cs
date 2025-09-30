@@ -79,6 +79,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel(string styleName)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesStyleDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleFilter();
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField(styleName);
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordStyleComboBox(styleName);
       // Sleep needed to allow for the point text to be applied and update canvas annotation
       _waitHelper.PowerNap("large");
@@ -109,12 +111,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void SetHighlighterWidth(string highlighterWidth)
     {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStrokeWidthField();
       _graphicalTakeoffAnnotationSidePanelPage.ClearStrokeWidthField();
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth("");
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(highlighterWidth);
-      // Sleep needed to allow for the stroke width to be applied and update the canvas annotation
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth(highlighterWidth);
     }
@@ -133,7 +131,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickColorOrange();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForSelectedColor("#ff9900", 12);
-
     }
 
     public void SetLinePattern(string linePattern)
@@ -143,7 +140,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       // Based on the previously properties updated, this sleep appears needed for those to be saved and applied without losing the selected linePattern.
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
-      // Sleep needed to allow for the Line Pattern to be applied to the annotation 
+      // Sleep needed to allow for the Line Pattern to be applied to the annotation
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
@@ -166,7 +163,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("xlarge");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPointSize(pointSize);
-
     }
 
     public void SetPointStyleAnnotationProperties(string pointSyle)
@@ -203,7 +199,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickColorYellow();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForSelectedColor("ffff00", 53);
-
     }
 
     public void SetPointTransparency(int transparencySliderValue)
@@ -217,16 +212,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void SetStrokeWidth(string strokeWidth)
     {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStrokeWidthField();
       _graphicalTakeoffAnnotationSidePanelPage.ClearStrokeWidthField();
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth("");
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
-      // Sleep needed to allow for the stroke width to be applied and update the canvas annotation
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedStrokeWidth(strokeWidth);
-
-
     }
 
     public void UpdateLengthStyleAnnotationProperties()

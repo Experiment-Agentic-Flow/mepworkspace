@@ -19,6 +19,7 @@ import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/sr
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 defineCustomElements();
 
@@ -60,7 +61,7 @@ export class SupplyComponent {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
     route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
-    private uiConfigReaderService : UiConfigReaderService) {
+    private uiConfigReaderService : UiConfigReaderService, private applyService: ApplyStateService) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
@@ -169,5 +170,13 @@ export class SupplyComponent {
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
     return isFormValid;
+  }
+  
+  onMouseOverApply() {
+    this.applyService.mouseOverApplyState = true;
+  }
+
+  onMouseOutApply() {
+    this.applyService.mouseOverApplyState = false;
   }
 }

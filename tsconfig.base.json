@@ -243,6 +243,7 @@
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
+      "@hcworkspace/hcui/takeoff/shared/util": ["libs/hcui/takeoff/shared/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
       "@hcworkspace/hcui/typicals/api": ["libs/hcui/typicals/api/src/index.ts"],
       "@hcworkspace/hcui/typicals/data-access": ["libs/hcui/typicals/data-access/src/index.ts"],

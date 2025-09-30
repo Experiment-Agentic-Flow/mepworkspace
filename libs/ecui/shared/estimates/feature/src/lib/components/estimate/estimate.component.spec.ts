@@ -337,8 +337,8 @@ export async function estCompBeforeEachAsync() {
       ItemFormCostRowComponent,
       ItemFormGrandRowComponent,
       MockComponent(AddEstimateItemComponent),
-      MockComponent(TakeoffCalculatorComponent),
-      MockComponent(SpreadsheetComponent)
+      TakeoffCalculatorComponent,
+      SpreadsheetComponent
     ],
     providers: [
       { provide: Store },
@@ -899,7 +899,7 @@ describe('EstimateComponent', () => {
     expect(component.estimatesUrl).toBe('/projects/1/estimates');
   });
 
-  xit('should show delete option when user click on a single cell', () => {
+  it('should show delete option when user click on a single cell', () => {
     setupGrid(component);
 
     const ei = new EstimateItem(component.estimate, 'ei1');
@@ -1120,7 +1120,23 @@ describe('EstimateComponent', () => {
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
   }
 
-  xit('should Find items', () => {
+  it('should go to next and previous item', () => {
+    setupGrid(component);
+    setupRows(20, component);
+  
+    const rowCount = component.viewState.viewTable.getRowCount();
+    expect(rowCount).toBe(20);
+
+    component.moveToQuantifyNextPrevEstimateItem(0, false);
+    let cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(1);
+
+    component.moveToQuantifyNextPrevEstimateItem(1, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(0);
+  });
+
+  it('should Find items', () => {
     setupGrid(component);
     setupRows(20, component);
     const descColIndex = component.spreadsheet.viewState.columns.findIndex((col) => col.fieldName === 'description');
@@ -1190,7 +1206,6 @@ describe('EstimateComponent', () => {
     component.estimateCommands.executeCommand(FindCommandNames.ToggleFind);
     expect(component.findState.findIsExpanded).toBe(false);
   });
-
 
   describe('TotalsPage', () => {
     it('manageTotalsPage', () => {
@@ -1703,7 +1718,7 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
-  xit('should assign chosen labor crew to item', () => {
+  it('should assign chosen labor crew to item', () => {
     setupGrid(component);
     setupRows(20, component);
 

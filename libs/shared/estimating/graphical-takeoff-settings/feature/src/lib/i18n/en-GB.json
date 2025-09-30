@@ -1,6 +1,7 @@
 {
   "settings": "Settings",
   "scales": "Scales",
+  "companyDetails": "Details",
   "goBack": "Go Back",
   "performance": "Performance",
   "canvasSettings": {

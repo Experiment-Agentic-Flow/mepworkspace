@@ -1093,19 +1093,19 @@ describe(EstimateItemGroupRow.name, () => {
             // don't add when the unit is different
             normalItem.takeoffUnit = "yd";
             EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
-            expect(combinedTotalItem.takeoffQuantity).toBe(10);          
+            expect(combinedTotalItem.takeoffQuantity).toBe(10);
             
-            // undefined matches ''
+            // undefined unit should match ''
             normalItem.takeoffUnit = undefined;
             combinedTotalItem.takeoffUnit = '';
             EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
             expect(combinedTotalItem.takeoffQuantity).toBe(20);
 
-            // and '' matches undefined
+            // and '' unit should match undefined
             normalItem.takeoffUnit = '';
             combinedTotalItem.takeoffUnit = undefined;
             EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
-            expect(combinedTotalItem.takeoffQuantity).toBe(30);            
+            expect(combinedTotalItem.takeoffQuantity).toBe(30);               
         });
     });
   

@@ -68,16 +68,17 @@ export class CustomStoreProviderService {
           map((quotes) => {
             if (!quotes) {
               this.cachedItems = [];
-              return { data: [], totalCount: 0 };
+              return [];
             }
             this.cachedItems = quotes;
-            return { data: quotes, totalCount: quotes.length };
+            quotes.sort((a, b) => (a.createdDate && b.createdDate) ? (new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()) : 0);
+            return quotes;
           })
         );
         const failure$ = this.closeoutQuotesFacade.quoteLoadedFailure$.pipe(
           tap(() => (this.cachedItems = [])),
           map(() => {
-            return { data: [], totalCount: 0 };
+            return [];
           })
         );
         return this.convertToPromise(success$, failure$);

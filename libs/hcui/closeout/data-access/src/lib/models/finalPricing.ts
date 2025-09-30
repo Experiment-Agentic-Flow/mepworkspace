@@ -11,6 +11,7 @@ export interface FinalPricingPayloadModel
         rentalEquipmentPricing: RentalEquipmentPricingModel;
         generalExpensePricing: GeneralExpensePricingModel;
         subContractorsPricing: SubContractorsPricingModel;
+        quotesPricing: QuotesPricingModel;
     }
 
     export interface MaterialPricingModel
@@ -51,6 +52,13 @@ export interface FinalPricingPayloadModel
     }
 
     export interface SubContractorsPricingModel
+    {
+        subtotal: number;
+        adjustment: number;
+        total: number;
+    }
+
+    export interface QuotesPricingModel
     {
         subtotal: number;
         adjustment: number;

@@ -11,11 +11,15 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 import { HcuiEstimateExportApiService } from './api-services/hcui-estimate-export-api.service';
+import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     TranslocoModule,
-    EffectsModule.forFeature([ExportEstimateEffects])],
+    EffectsModule.forFeature([ExportEstimateEffects]),
+    HcuiCloseoutDataAccessModule
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -136,14 +136,67 @@ describe('AnnotationDetailsComponent', () => {
     describe('autoBranching feature', () => {
       it('should have autoBranching disabled by default', () => {
         createComponent();
-        expect(component.enableAutoBranching).toBe(false);
+        expect(component.canEnableAutoBranching()).toBe(false);
       });
 
-      it('should have autoBranching enabled when FF is enabled', () => {
+      it('should have autoBranching enabled when FF is enabled and annotation group type is manualCountTakeoff', () => {
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.manualCountTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
 
         createComponent();
-        expect(component.enableAutoBranching).toBe(true);
+        expect(component.canEnableAutoBranching()).toBe(true);
+      });
+
+      it('should have autoBranching enabled when FF is enabled and annotation group type is autoCountTakeoff', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.autoCountTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(true);
+      });
+
+      it('should have autoBranching disabled when FF is disabled and annotation group type is manualCountTakeoff', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.manualCountTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(false);
+      });
+
+      it('should have autoBranching disabled when FF is enabled and annotation group type is not manualCountTakeoff or autoCountTakeoff', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.rectangularWorkspace }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+        createComponent();
+        expect(component.canEnableAutoBranching()).toBe(false);
       });
     });
 

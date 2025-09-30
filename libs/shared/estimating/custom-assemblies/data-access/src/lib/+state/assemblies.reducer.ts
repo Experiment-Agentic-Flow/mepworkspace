@@ -191,6 +191,31 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       aiSchedules: [...aiSchedulesFiltered],
+      currentSchedule: null,
+    };
+  }),
+   on(AiDesignationsActions.getAiDesignationsNoResultsFound, 
+      AiDesignationsActions.getAiDesignationsFailed, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered, {...action.aiSchedule}],
+      currentSchedule: null,
+      showAISchedulesPreviewPanel: false
+    };
+  }),
+  on(AiDesignationsActions.createAiDesignationsSuccess, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
+      showAISchedulesPreviewPanel: false,
     };
   }),
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {

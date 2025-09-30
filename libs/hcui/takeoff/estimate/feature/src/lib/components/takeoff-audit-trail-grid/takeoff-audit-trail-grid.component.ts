@@ -39,7 +39,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -541,8 +541,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         ),
         itemClicked: (action: MEPToolbarItem) => {
           if (this.isMultipleDeleteEnabled()) {
-            const deleteDialog = this.dialogService.deleteMultipleItemsConfirmation();
-
+            const dialogOptions = createDialogOptions({
+              title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
+              message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
+              primaryButtonText: this.translocoService.translate(
+                `estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`
+              ),
+              secondaryButtonText: this.translocoService.translate(
+                `estimateTakeoffFeature.deleteMultipleItemsCancelButton`
+              ),
+              dialogWidth: '380px',
+              useInnerHTML: true,
+              wrapperClass: 'delete-items-dialog',
+            });
+            const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
             deleteDialog.afterClosed$.subscribe((dialogResult) => {
               if (dialogResult) {
                 this.deleteSelectedRows();
@@ -1110,6 +1122,102 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private checkEditColumnDataFieldForWbs(dataField: string) {
     const treeName = this.getWbsTreeNameFromDatafield(dataField);
     return this.estimateWbsTrees.some((tree) => tree.name === treeName);
+  }
+
+  private countFilterExpression = (filterValue: any, selectedFilterOperation?: string) => {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
+
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'count'],
+          'and',
+          ['isAssembly', '=', false],
+        ],
+        'or',
+        [
+          ['assemblyCount', '>=', filterValue[0]],
+          'and',
+          ['assemblyCount', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'count'],
+        'and',
+        ['isAssembly', '=', false],
+      ],
+      'or',
+      [
+        ['assemblyCount', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
+  };
+
+  private lengthFilterExpression(filterValue: any, selectedFilterOperation?: string) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
+
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'length'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyLength', '>=', filterValue[0]],
+          'and',
+          ['assemblyLength', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'length'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyLength', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
   }
 
   ngOnDestroy() {
