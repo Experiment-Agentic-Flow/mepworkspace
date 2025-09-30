@@ -177,20 +177,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('deleteAnnotationGroupByEstimateLineItemId', () => {
-    it('should dispatch an action to delete the annotations for an estimate line item', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.deleteAnnotationGroupByEstimateLineItemId('123456');
-
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(
-        annotationsActions.deleteAnnotationGroupByEstimateLineItemId('123456')
-      );
-    });
-  });
-
   describe('deleteAnnotationGroupById', () => {
     it('should dispatch an action to delete the annotations group by its id', () => {
       const storeStub = TestBed.inject(Store);

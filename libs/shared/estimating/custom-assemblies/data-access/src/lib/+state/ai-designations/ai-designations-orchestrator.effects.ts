@@ -63,15 +63,21 @@ export class AiDesignationsOrchestratorEffects {
           estimateId: action.aiDesignationsRequest.estimateId,
         };
 
-        return this.aiDesignationsService.orchestrateGetAiDesignations(aiDesignationsRequest).pipe(
+        return this.aiDesignationsService.getAiDesignations(aiDesignationsRequest).pipe(
           map((_) => {
             return AiDesignationsActions.getAiDesignationsStarted();
           }),
           catchError((error) => {
-              this.toastService.error(`Failed to get designations: ${error.message}`);
-            return of(
-             AiDesignationsActions.getAiDesignationsFailed({ errorMessage: error.message})
+            this.toastService.error(
+              this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
             );
+            return of(AiDesignationsActions.getAiDesignationsFailed({
+              aiSchedule: {
+                id: '',
+                drawingId: action.aiDesignationsRequest.drawingId, 
+                name: '', 
+                designations: []
+              }}));
           })
         );
       })
@@ -137,8 +143,27 @@ export class AiDesignationsOrchestratorEffects {
                   return AiDesignationsActions.getAiDesignationsReturned({aiSchedule: this.getSchedule(result.schedules)});
                 }
           }));
+
+        const onGetAiDesignationsFailed$ = hub
+          .on<{
+            drawingId;
+          }>('GetAiDesignationsFailed')
+          .pipe(
+              map((result) => {
+              this.toastService.error(
+                this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+              );
+              return AiDesignationsActions.getAiDesignationsFailed({
+                aiSchedule: {
+                  id: '',
+                  drawingId: result.drawingId, 
+                  name: '', 
+                  designations: []
+                }});
+          }));
         return merge(
           onGetAiDesignationsSuccess$,
+          onGetAiDesignationsFailed$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })

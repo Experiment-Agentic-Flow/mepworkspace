@@ -309,94 +309,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('deleteAnnotationGroupByEstimateLineItemId', () => {
-    it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
-      const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
-      const action = annotationsActions.deleteAnnotationGroupByEstimateLineItemId('payload');
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.isAnnotationGroupError).toBe(false);
-      expect(result.isAnnotationGroupDeleted).toBe(false);
-    });
-  });
-
-  describe('deleteAnnotationGroupByEstimateLineItemIdError', () => {
-    it('should set isAnnotationGroupError to true and isAnnotationGroupDeleted to false', () => {
-      const state = <any>{ ...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true };
-      const action = annotationsActions.deleteAnnotationGroupByEstimateLineItemIdError();
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.isAnnotationGroupError).toBe(true);
-      expect(result.isAnnotationGroupDeleted).toBe(false);
-    });
-  });
-  describe('deleteAnnotationGroupByEstimateLineItemIdSuccess', () => {
-    it('should remove the deleted annotation group with the passed in id when deleteAnnotationGroupByEstimateLineItemIdSuccess action is executed', () => {
-      const state = {
-        ...initialState,
-        annotationGroups: [
-          {
-            id: '111',
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '999',
-            order: 1,
-          },
-          {
-            id: '156',
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '123456',
-            order: 2,
-          },
-        ],
-        isAnnotationGroupDeleted: false,
-      } as AnnotationsState;
-
-      const action = annotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('123456');
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.annotationGroups).toEqual([
-        {
-          id: '111',
-          annotations: [],
-          drawingId: '222',
-          estimateId: '333',
-          estimateLineItemId: '999',
-          order: 1,
-        },
-      ]);
-      expect(result.isAnnotationGroupDeleted).toBe(true);
-      expect(result.annotationsDeleted).toEqual({ drawingId: '222', correlationId: 'new-guid' });
-    });
-
-    it('should not specify drawingId in annotationsDeleted if deleted group is multi-page', () => {
-      const state = {
-        ...initialState,
-        annotationGroups: [
-          {
-            id: 'test-groupId',
-            estimateLineItemId: 'test-takeoffId',
-            drawingId: 'test-drawingId',
-            multiPageId: 'test-multiPageId',
-          },
-        ] as AnnotationGroup[],
-      } as AnnotationsState;
-
-      const result = annotationsReducer(
-        state,
-        annotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('test-takeoffId')
-      );
-
-      expect(result.annotationsDeleted).toEqual({
-        drawingId: undefined,
-        correlationId: 'new-guid',
-      });
-    });
-  });
-
   describe('deleteAnnotationGroupById', () => {
     it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
       const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
@@ -414,6 +326,42 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.deleteAnnotationGroupByIdError('payload');
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
+      expect(result.isAnnotationGroupError).toBe(true);
+      expect(result.isAnnotationGroupDeleted).toBe(false);
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIds (request actions)', () => {
+    it('should reset flags when deleteAnnotationGroupsByItemIds is dispatched', () => {
+      const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
+      const action = annotationsActions.deleteAnnotationGroupsByItemIds(['takeoff-1']);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result.isAnnotationGroupError).toBe(false);
+      expect(result.isAnnotationGroupDeleted).toBe(false);
+    });
+
+    it('should reset flags when deleteAnnotationGroupsByItemIdsFromTypical is dispatched', () => {
+      const state = <any>{ ...initialState, isAnnotationGroupError: true, isAnnotationGroupDeleted: true };
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['takeoff-1'], 'typicalHeaderId');
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result.isAnnotationGroupError).toBe(false);
+      expect(result.isAnnotationGroupDeleted).toBe(false);
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIds (error actions)', () => {
+    it('should set flags when deleteAnnotationGroupsByItemIdsError is dispatched', () => {
+      const state = <any>{ ...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true };
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsError();
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result.isAnnotationGroupError).toBe(true);
+      expect(result.isAnnotationGroupDeleted).toBe(false);
+    });
+
+    it('should set flags when deleteAnnotationGroupsByItemIdsFromTypicalError is dispatched', () => {
+      const state = <any>{ ...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true };
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError();
+      const result: AnnotationsState = annotationsReducer(state, action);
       expect(result.isAnnotationGroupError).toBe(true);
       expect(result.isAnnotationGroupDeleted).toBe(false);
     });
@@ -4990,7 +4938,10 @@ describe('Annotations Reducer', () => {
         isAnnotationGroupDeleted: false,
       } as AnnotationsState;
 
-      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['123456'], undefined);
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
+        ['123456'],
+        'typicalHeaderId'
+      );
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
@@ -5022,7 +4973,7 @@ describe('Annotations Reducer', () => {
 
       const result = annotationsReducer(
         state,
-        annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'], undefined)
+        annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'], 'typicalHeaderId')
       );
 
       expect(result.annotationsDeleted).toEqual({
@@ -5031,6 +4982,7 @@ describe('Annotations Reducer', () => {
       });
     });
   });
+
   describe('syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
     it('should remove the deleted annotation group with the passed in id when syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess action is executed', () => {
       const state = {

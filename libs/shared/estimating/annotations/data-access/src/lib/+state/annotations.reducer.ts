@@ -25,9 +25,6 @@ import {
   clearSelectedAnnotations,
   commitPendingAnnotationGroups,
   commitPendingAnnotationGroupsSuccess,
-  deleteAnnotationGroupByEstimateLineItemId,
-  deleteAnnotationGroupByEstimateLineItemIdError,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess,
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
@@ -355,7 +352,6 @@ export function annotationsReducer(
       break;
     }
 
-    case deleteAnnotationGroupByEstimateLineItemId.type:
     case deleteAnnotationGroupsByItemIdsFromTypical.type:
     case deleteAnnotationGroupsByItemIds.type: {
       state = {
@@ -423,36 +419,12 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupByEstimateLineItemIdError.type:
     case deleteAnnotationGroupsByItemIdsFromTypicalError.type:
     case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
         isAnnotationGroupError: true,
         isAnnotationGroupDeleted: false,
-      };
-      break;
-    }
-    case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
-      let drawingId: string;
-
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {
-        if (group.estimateLineItemId === action.payload) {
-          drawingId = group.multiPageId
-            ? undefined // if multi-page, it saved groups on other drawings
-            : group.drawingId;
-          return false;
-        }
-        return true;
-      });
-
-      const annotationsDeleted = buildAnnotationsDeleted(drawingId, listWithDeletedGroupRemoved);
-
-      state = {
-        ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved],
-        isAnnotationGroupDeleted: true,
-        annotationsDeleted,
       };
       break;
     }
