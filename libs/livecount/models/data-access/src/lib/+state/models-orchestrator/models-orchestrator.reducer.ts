@@ -22,10 +22,6 @@ export const modelsOrchestratorReducer = createReducer<ModelsOrchestratorState>(
     ...state,
     hubConnected: true,
   })),
-  on(ModelsOrchestratorActions.modelConversionStarted, (state, action) => ({
-    ...state,
-    modelConversionInProgress: action.message.status === 'Started' ? true : state.modelConversionInProgress,
-  })),
   on(ModelsOrchestratorActions.modelConversionCompleted, (state) => ({
     ...state,
     modelConversionInProgress: false,
