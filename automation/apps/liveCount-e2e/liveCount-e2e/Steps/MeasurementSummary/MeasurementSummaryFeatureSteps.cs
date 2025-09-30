@@ -158,7 +158,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCountCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesHeaderText();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _waitHelper.PowerNap("large");
       // draw unlinked area

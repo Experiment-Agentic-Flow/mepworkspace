@@ -303,6 +303,7 @@ export class NotificationsHandler {
       annotationGroupType,
       isLinkToEstimatingStep: false,
       canDraw: true,
+      presentation: 'primary',
     });
   }
 

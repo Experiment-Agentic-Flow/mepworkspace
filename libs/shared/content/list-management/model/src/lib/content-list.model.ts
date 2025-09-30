@@ -5,6 +5,9 @@ export interface ContentList {
   /** The parent identifier of the content list */
   parentId: string;
 
+  /** Reference to the entity the content list is associated with */
+  entityId?: string;
+
   /** The description of the content list */
   description: string;
 

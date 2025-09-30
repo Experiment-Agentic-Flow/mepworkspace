@@ -54,7 +54,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       selectedEstimateId$: of(estimateId),
       selectedDrawing$: of(createMockDrawing()),
       annotationGroups$: of([]),
-      currentAnnotation$: of(createMockAnnotationGroup()),
     };
 
     activeTakeoff = createMockActiveTakeoff();
@@ -153,7 +152,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId
+                ? annotationGroups[0].multiPageId
+                : annotationGroups[0].id,
               annotationProperties: {
                 annotationSourceName: annotationGroups[0].sourceName,
               },
@@ -179,7 +180,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
           lineItem: expect.objectContaining({
             ...mappedLineItem,
-            annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
+            annotationGroupId: annotationGroups[0].multiPageId
+              ? annotationGroups[0].multiPageId
+              : annotationGroups[0].id,
             annotationProperties: {
               annotationSourceName: annotationGroups[0].sourceName,
             },
@@ -203,7 +206,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId
+                ? annotationGroups[0].multiPageId
+                : annotationGroups[0].id,
             }),
           ],
           annotationGroups: annotationGroups,
@@ -224,7 +229,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
           lineItem: expect.objectContaining({
             ...mappedLineItem,
-            annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
+            annotationGroupId: annotationGroups[0].multiPageId
+              ? annotationGroups[0].multiPageId
+              : annotationGroups[0].id,
           }),
           annotationGroups: annotationGroups,
         })
@@ -247,7 +254,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId
+                ? annotationGroups[0].multiPageId
+                : annotationGroups[0].id,
             }),
           ],
           annotationGroups: [
@@ -286,7 +295,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId
+                ? annotationGroups[0].multiPageId
+                : annotationGroups[0].id,
             }),
           ],
           annotationGroups: annotationGroups,
@@ -297,9 +308,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
       const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
-
-      const currentAnnotationBehaviorSubject = new BehaviorSubject(undefined);
-      stateService.currentAnnotation$ = currentAnnotationBehaviorSubject.asObservable();
 
       const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();
@@ -337,7 +345,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           lineItems: [
             expect.objectContaining({
               ...mappedLineItem,
-              annotationGroupId: annotationGroups[0].multiPageId ? annotationGroups[0].multiPageId : annotationGroups[0].id,
+              annotationGroupId: annotationGroups[0].multiPageId
+                ? annotationGroups[0].multiPageId
+                : annotationGroups[0].id,
             }),
           ],
           annotationGroups: annotationGroups,
