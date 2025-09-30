@@ -243,6 +243,8 @@ For more details, see the [GitHub Copilot documentation](https://docs.github.com
 
 The AI automatic review tooling (Bitbucket MCP server) lives as a git submodule at:
 
+Setup reference (internal): [AI Automatic Review Setup Guide](https://docs.google.com/document/d/1XXTVI6ll9w7Fevq4rEfMsVkoxcCUliWjbTC2ztNaFlU/edit?tab=t.0)
+
 `tools/mcp/bitbucket-server-mcp-server`
 
 Initialize, install dependencies, and build it with:
