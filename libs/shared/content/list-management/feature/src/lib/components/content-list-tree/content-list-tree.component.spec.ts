@@ -136,9 +136,8 @@ describe('ContentListTreeComponent', () => {
       ] as ContentList[];
 
       contentListFacade.lists = signal(expectedLists);
-
+      fixture.componentRef.setInput('categories', '[Electrical]');
       initComponent();
-      component.categories = ['Electrical'];
 
       const expectedContentListTreeDataSource = new DataSource({
         store: new ArrayStore({
@@ -614,28 +613,6 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       expect(scopeService.setScope).toHaveBeenCalledWith('TestScope');
-    });
-  });
-
-  describe('ngOnChanges', () => {
-    it('should update categories and set expanded row keys to empty', () => {
-      const contentListFacade = TestBed.inject(ContentListFacade);
-      jest.spyOn(contentListFacade, 'loadLists');
-
-      initComponent();
-
-      const expectedCategories = ['Mechanical'];
-      component.ngOnChanges({
-        categories: {
-          currentValue: expectedCategories,
-          isFirstChange: () => true,
-          firstChange: true,
-          previousValue: null,
-        },
-      });
-
-      expect(contentListFacade.loadLists).toHaveBeenCalledWith(expectedCategories);
-      expect(component.expandedRowKeys).toEqual([]);
     });
   });
 
@@ -1254,7 +1231,7 @@ describe('ContentListTreeComponent', () => {
 
       component.onListAdded({ description: 'description-1', isRootList: true });
 
-      expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
+      expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories(), expectedList);
     });
 
     it('should add the list under some other list', () => {
@@ -1269,7 +1246,7 @@ describe('ContentListTreeComponent', () => {
 
       component.onListAdded({ description: 'description-1', isRootList: false });
 
-      expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
+      expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories(), expectedList);
     });
 
     it('should set the entityId when adding a list', () => {
@@ -1288,7 +1265,7 @@ describe('ContentListTreeComponent', () => {
 
       component.onListAdded({ description: 'description-1', isRootList: true });
 
-      expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
+      expect(contentListFacade.listAdded).toHaveBeenCalledWith(component.categories(), expectedList);
     });
 
     it('should show success toast when a list has been added with success', () => {
