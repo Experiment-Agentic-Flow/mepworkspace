@@ -35,7 +35,6 @@ wijmo-license.ts
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-!.vscode/mcp.json
 
 # misc
 /.sass-cache
