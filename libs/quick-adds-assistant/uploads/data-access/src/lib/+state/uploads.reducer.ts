@@ -18,6 +18,10 @@ export interface UploadsState {
   isResumed: boolean;
   isPaused: boolean;
   isCancelled: boolean;
+  selectedResultUploadIds: string[];
+  analyticsDownloadUrl: string;
+  analyticsGeneratingInProgress: boolean;
+  selectionCleared: boolean;
 }
 
 export interface UploadsPartialState {
@@ -54,6 +58,10 @@ export const initialState: UploadsState = {
   isResumed: false,
   isPaused: false,
   isCancelled: false,
+  selectedResultUploadIds: [],
+  analyticsDownloadUrl: null,
+  analyticsGeneratingInProgress: false,
+  selectionCleared: false,
 };
 
 const emptyStateCopy: UploadsState = {
@@ -86,6 +94,10 @@ const emptyStateCopy: UploadsState = {
   isResumed: false,
   isPaused: false,
   isCancelled: false,
+  selectedResultUploadIds: [],
+  analyticsDownloadUrl: null,
+  analyticsGeneratingInProgress: false,
+  selectionCleared: false,
 };
 
 const emptyPaginatedState = {
@@ -142,6 +154,7 @@ export const uploadsReducer = createReducer(
       isResumed: false,
       isPaused: false,
       isCancelled: false,
+      selectionCleared: false,
     };
   }),
   on(UploadsActions.loadFileUploadsSuccess, (state, action) => ({
@@ -273,6 +286,7 @@ export const uploadsReducer = createReducer(
       failedToLoadUploads: false,
       failedToUploadCSVFile: false,
       isCancelled: false,
+      selectionCleared: false,
     };
   }),
   on(UploadsActions.loadResultUploadsSuccess, (state, action) => ({
@@ -305,4 +319,31 @@ export const uploadsReducer = createReducer(
       isCancelled: false,
     };
   }),
+  on(UploadsActions.selectedResultUploadIds, (state, { resultUploadIds }) => ({
+    ...state,
+    selectedResultUploadIds: Array.from(new Set([...resultUploadIds])),
+    selectionCleared: false
+  })),
+  on(UploadsActions.clearSelectedResultUploads, (state) => ({
+    ...state,
+    selectedResultUploadIds: [],
+    selectionCleared: true,
+  })),
+  on(UploadsActions.generateAnalyticsReport, (state) => ({
+    ...state,
+    analyticsGeneratingInProgress: true,
+  })),
+  on(UploadsActions.generateAnalyticsReportSuccess, (state, { downloadUrl }) => ({
+    ...state,
+    analyticsDownloadUrl: downloadUrl,
+    analyticsGeneratingInProgress: false,
+  })),
+  on(UploadsActions.generateAnalyticsReportFailure, (state) => ({
+    ...state,
+    analyticsGeneratingInProgress: false,
+  })),
+  on(UploadsActions.clearAnalyticsReportDownloadUrl, (state) => ({
+    ...state,
+    analyticsDownloadUrl: null,
+  }))
 );

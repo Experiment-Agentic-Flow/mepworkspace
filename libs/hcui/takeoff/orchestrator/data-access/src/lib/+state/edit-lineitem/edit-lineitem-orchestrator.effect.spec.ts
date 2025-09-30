@@ -31,10 +31,6 @@ describe('EditLineItemOrchestratorEffects', () => {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
       annotationGroups$: of([]),
-      currentAnnotation$: of(<any>{
-        id: '',
-        annotations: [],
-      }),
     };
 
     actions$ = new ReplaySubject(1);
@@ -93,7 +89,6 @@ describe('EditLineItemOrchestratorEffects', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -234,7 +229,6 @@ describe('EditLineItemOrchestratorEffects', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',

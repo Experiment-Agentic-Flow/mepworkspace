@@ -49,7 +49,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byGroupHeaderDescription = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[data-test-group-header=\"itemType\"]");
     private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[class='custom-cell-template dx-template-wrapper']");
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class'] div[class='custom-cell-template dx-template-wrapper'] span");
-    private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[class=\"row-selector read-only-cell\"][aria-colindex=\"1\"]");
+    private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[class=\"row-selector read-only-cell\"][aria-colindex=\"2\"]");
     private By _byItemTypeGroupingChip = By.CssSelector("div[class=\"item-type-class dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action\"]");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
@@ -82,6 +82,15 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byManagePropertiesAndColumnsActiveList = By.CssSelector("as-split-area#activePanelSplit div.dx-scrollable-wrapper span:not(.setNameStyle.hidden-property)");
     private By _byManagePropertiesAndColumnsInactiveList = By.CssSelector("label[class='col-7 label-style'] span");
     private By _byManagePropertiesAndColumnsPlusIcon = By.XPath("(//i[@class='modus-icons add-circle'])");
+    private By _byTakeoffItemDescription = By.CssSelector(".dx-row.dx-data-row.dx-column-lines .item-description-class.dx-hidden-cell #cellText");
+    private By _byTakeoffManagerGrid = By.Id("#takeoffItemGrid #mepGrid");
+    private By _byModelName = By.CssSelector(".trimble-model-name");
+    private By _byElementGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[class=\"row-selector read-only-cell\"][aria-colindex=\"1\"]");
+    private By _byDefineTakeoffButton = By.Id("defineTakeoffItemsButton");
+    private By _byPropertyListDropdown = By.CssSelector("dx-tag-box[itemtemplate=\"propertyListDropdown\"]");
+    private By _byPropertyListCombobox = By.CssSelector(".dx-list-items span:first-child");
+    private By _byClearChipButton = By.Id("clearChipBtn");
+    private By _byApplyChangesButton = By.Id("submitButton");
     #endregion By Elements
 
     #region Methods
@@ -340,6 +349,27 @@ namespace MEP.automation.quantityTakeoff.Pages
       WaitHelper.PowerNap("xlarge");
       return ActionsHelper.ReturnText(_byManagePropertiesAndColumnsInactiveList, index);
     }
+    public string ReturnTakeoffItemDescription(int index)
+    {
+      //WaitHelper.PowerNap("xlarge");
+      return ActionsHelper.ReturnText(_byTakeoffItemDescription, index);
+    }
+    public bool IsModelNameDisplayed() => ActionsHelper.IsElementVisible(_byModelName);
+    public bool IsTakeoffManagerGridDisplayed() => ActionsHelper.IsElementVisible(_byTakeoffManagerGrid);
+    public List<string> ReturnInActivePropertiesAndColumnsList()
+    {
+      return ActionsHelper.ReturnTextFromWebElementsCollection(_byManagePropertiesAndColumnsInactiveList);
+    }
+    public void SelectFirstElementInTheTakeoffManagerTable(int index) => ActionsHelper.Click(_byElementGrabber, index);
+    public void ClickDefineTakeoffButton() => ActionsHelper.Click(_byDefineTakeoffButton);
+    public void ClickPropertyListDropdown() => ActionsHelper.Click(_byPropertyListDropdown);
+    public void SelectProperties(string property)
+    {
+      ClickPropertyListDropdown();
+      ActionsHelper.ClickOnEqualText(_byPropertyListCombobox, property);
+    }
+    public void ClickClearChipButton(int index) => ActionsHelper.Click(_byClearChipButton,index);
+    public void ClickApplyChangesButton() => ActionsHelper.Click(_byApplyChangesButton);
 
     #endregion Methods
   }

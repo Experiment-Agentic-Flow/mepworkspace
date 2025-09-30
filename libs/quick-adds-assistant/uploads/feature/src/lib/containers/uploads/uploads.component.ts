@@ -10,6 +10,10 @@ import {
   getLastLoadedAt,
   getUploadedFileName,
   QuickAddsAssistantUploadsFacade,
+  getSelectedResultUploadIds,
+  getAnalyticsDownloadUrl,
+  UploadsService,
+  getAnalyticsGeneratingInProgress,
 } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import {
   ActionType,
@@ -38,7 +42,8 @@ export class UploadsComponent implements OnInit {
   uploadedFileName: string;
   totalResultCount: number;
   loading: boolean;
-  hasSelectedReports: boolean = false;
+  resultUploadIds: string[] = [];
+  analyticsGeneratingInProgress: boolean = false;
   UploadTypesTab = UploadTypesTab;
   tabs = [
     {
@@ -58,7 +63,8 @@ export class UploadsComponent implements OnInit {
   constructor(
     private store: Store,
     private uploadsFacade: QuickAddsAssistantUploadsFacade,
-    private toastControlService: ToastControlService
+    private toastControlService: ToastControlService,
+    private uploadsService: UploadsService
   ) {}
 
   ngOnInit(): void {
@@ -72,6 +78,9 @@ export class UploadsComponent implements OnInit {
     this.subscribeToPause();
     this.subscribeToCancel();
     this.subscribeToResume();
+    this.subscribeToSelectedReports();
+    this.subscribeToAnalyticsDownloadUrl();
+    this.subscribeToGenerateAnalyticsInProgress();
   }
 
   private subscribeToLastLoaded(): void {
@@ -190,6 +199,45 @@ export class UploadsComponent implements OnInit {
       });
   }
 
+  private subscribeToSelectedReports(): void {
+    this.store
+      .select(getSelectedResultUploadIds)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedResultUploadIds) => {
+        this.resultUploadIds = selectedResultUploadIds;
+      });
+  }
+
+  private subscribeToAnalyticsDownloadUrl(): void {
+    this.store
+      .select(getAnalyticsDownloadUrl)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((analyticsDownloadUrl) => {
+        if (analyticsDownloadUrl) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.GenerateAnalyticsReportSuccess);
+          this.showToastNotification = true;
+          this.uploadsService.downloadFile(analyticsDownloadUrl);
+          this.uploadsFacade.clearSelectedResultUploads();
+          this.uploadsFacade.clearAnalyticsReportDownloadUrl();
+        }
+      });
+  }
+
+  private subscribeToGenerateAnalyticsInProgress(): void {
+    this.store
+      .select(getAnalyticsGeneratingInProgress)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isGenerating) => {
+        this.analyticsGeneratingInProgress = isGenerating;
+        if (isGenerating) {
+          this.toastConfig = this.toastControlService.getInfoToastConfig(
+            ActionType.GeneratingAnalyticsReportInProgress
+          );
+          this.showToastNotification = true;
+        }
+      });
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
@@ -217,5 +265,9 @@ export class UploadsComponent implements OnInit {
       this.allowMultiple = this.selectedTabIndex === UploadTypesTab.Reports;
       this.previousTabIndex = this.selectedTabIndex;
     }
+  }
+
+  generateAnalytics(): void {
+    this.uploadsFacade.generateAnalyticsReport(this.resultUploadIds);
   }
 }

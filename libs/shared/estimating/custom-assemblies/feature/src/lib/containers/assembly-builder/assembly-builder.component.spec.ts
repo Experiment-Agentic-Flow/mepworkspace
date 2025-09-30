@@ -1799,6 +1799,7 @@ describe('AssemblyBuilderComponent', () => {
       component.isDesignationInUse = false;
       component.hasItems = true;
       component.takeoffType = AssemblyType.Length;
+      component.assemblyType = AssemblyType.Length;
 
       component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
 
@@ -1817,6 +1818,24 @@ describe('AssemblyBuilderComponent', () => {
       component.takeoffType = AssemblyType.Length;
 
       component.handleTakeOffType({ assemblyType: AssemblyType.Count } as Assembly);
+
+      expect(mepDialogService.customDialog).not.toHaveBeenCalled();
+    });
+
+    it('should not display takeoff type changes dialog when adding an item with the same takeoff type selected by the user for designation that has not been created yet', () => {
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: of(true),
+      });
+
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = false;
+      component.hasItems = true;
+      component.takeoffType = AssemblyType.Count;
+      component.assemblyType = AssemblyType.Count;
+      component.assemblyItems = [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi];
+
+      component.handleTakeOffType({ assemblyType: undefined } as Assembly);
 
       expect(mepDialogService.customDialog).not.toHaveBeenCalled();
     });

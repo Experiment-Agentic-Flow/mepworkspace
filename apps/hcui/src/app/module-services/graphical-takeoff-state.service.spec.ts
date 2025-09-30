@@ -48,9 +48,8 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     annotationsFacade = MockService(AnnotationsFacade, {
-      currentAnnotation$: of() as any,
       get annotationGroups$() {
-        return of({ objects: [{ id: '1234' }] } as any);
+        return of({ objects: [{ id: '1234' }] });
       },
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),

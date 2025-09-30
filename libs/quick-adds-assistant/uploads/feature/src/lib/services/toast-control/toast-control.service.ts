@@ -23,10 +23,14 @@ export class ToastControlService {
         return ToastMessage.Paused;
       case ActionType.Cancelled:
         return ToastMessage.Cancelled;
+      case ActionType.GenerateAnalyticsReportSuccess:
+        return ToastMessage.GenerateAnalyticsReportSuccess;
+      case ActionType.GeneratingAnalyticsReportInProgress:
+        return ToastMessage.GeneratingAnalyticsReportInProgress;
     }
   }
 
-  getSuccessToastConfig(actionType: ActionType, fileName: string): ToastConfig {
+  getSuccessToastConfig(actionType: ActionType, fileName?: string): ToastConfig {
     return {
       mode: ToastMode.Success,
       message: this.getToastMessage(actionType),
@@ -35,7 +39,7 @@ export class ToastControlService {
     };
   }
 
-  getInfoToastConfig(actionType: ActionType, fileName: string): ToastConfig {
+  getInfoToastConfig(actionType: ActionType, fileName?: string): ToastConfig {
     return {
       mode: ToastMode.Info,
       message: this.getToastMessage(actionType),

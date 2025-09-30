@@ -1,4 +1,4 @@
-import { signal, SimpleChange, SimpleChanges } from '@angular/core';
+import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -10,14 +10,12 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimateGridComponent } from './estimate-grid.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimateGridComponent', () => {
   let component: EstimateGridComponent;
   let fixture: ComponentFixture<EstimateGridComponent>;
   let dialogService: MepDialogService;
   let estimatesFacade: EstimatesFacade;
-  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     dialogService = MockService(MepDialogService);
@@ -25,10 +23,6 @@ describe('EstimateGridComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -44,7 +38,6 @@ describe('EstimateGridComponent', () => {
       providers: [
         { provide: MepDialogService, useValue: dialogService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -187,66 +180,15 @@ describe('EstimateGridComponent', () => {
     });
 
     it('should set hideCopyEstimateWithTakeoffButton$', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
       const simpleChanges: SimpleChanges = {
         hideCopyEstimateWithTakeoffButton: new SimpleChange([], false, true),
       };
+
       createComponent().ngOnChanges(simpleChanges);
 
       expect(component.hideCopyEstimateWithTakeoffButton$.getValue()).toBeFalsy();
     });
 
-    it('should not set hideCopyEstimateWithTakeoffButton$', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
-          return signal(false);
-        }
-        return signal(true);
-      });
-
-      const simpleChanges: SimpleChanges = {
-        hideCopyEstimateWithTakeoffButton: new SimpleChange([], false, true),
-      };
-      createComponent().ngOnChanges(simpleChanges);
-
-      expect(component.hideCopyEstimateWithTakeoffButton$.getValue()).toBeTruthy();
-    });
-
-    it('should set isCopyButtonEnabled$ on true when the feature flag is enabled', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
-      const component = createComponent();
-
-      expect(component.isCopyButtonEnabled()).toBeTruthy();
-    });
-
-    it('should set isCopyButtonEnabled$ on false when the feature flag is disabled', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
-          return signal(false);
-        }
-        return signal(true);
-      });
-
-      const component = createComponent();
-
-      expect(component.isCopyButtonEnabled()).toBeFalsy();
-    });
   });
 
   describe('copyEstimate', () => {
