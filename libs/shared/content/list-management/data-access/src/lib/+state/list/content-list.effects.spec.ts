@@ -1007,6 +1007,7 @@ describe('ContentListEffects', () => {
               parentId: 'parent_id_123',
               categories: ['category_1'],
               description: 'description_123',
+              entityId: 'entity_id_123'
             }),
           })
         );
