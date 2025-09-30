@@ -15,7 +15,7 @@ export const listSelected = createAction(
 
 export const checkListExists = createAction(
   '[Content List Management] Check List Exists',
-  props<{ description: string, categories: string[], parentId: string }>()
+  props<{ description: string, categories: string[], parentId: string, entityId?: string }>()
 );
 
 export const checkListExistsComplete = createAction(

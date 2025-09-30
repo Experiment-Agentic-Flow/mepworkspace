@@ -201,7 +201,7 @@ export class ContentListEffects {
     this.actions$.pipe(
       ofType(ContentListActions.checkListExists),
       switchMap((action) =>
-        this.contentListManagementService.checkListExists(action.description, action.categories, action.parentId).pipe(
+        this.contentListManagementService.checkListExists(action.description, action.categories, action.parentId, action.entityId).pipe(
           map((exists) => {
             return ContentListActions.checkListExistsComplete({ exists, description: action.description, categories: action.categories, parentId: action.parentId });
           }),
