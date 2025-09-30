@@ -67,6 +67,8 @@
     "vendor": "Lieferant",
     "supplier": "Lieferant",
     "quantity": "Menge",
+    "quantityCount": "Anzahl",
+    "quantityLength": "Länge",
     "price": "Preis",
     "discountMultiplier": "Rabattfaktor",
     "netPrice": "Nettopreis",

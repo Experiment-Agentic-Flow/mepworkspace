@@ -1,7 +1,15 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .grid-container ::ng-deep {
- .dx-command-select {
+  .dx-datagrid-headers .dx-datagrid-checkbox-size {
+    display: none !important;
+  }
+
+  .dx-datagrid-headers .dx-command-select {
+    pointer-events: none;
+  }
+
+  .dx-command-select {
     padding-right: 0 !important;
   }
 

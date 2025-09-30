@@ -30,12 +30,6 @@ export class ManufacturerPriceUpdateFacade {
     );
   }
 
-  manufacturerPricingUpdate(groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) {
-    this.store.dispatch(
-      ManufacturerPriceUpdateActions.manufacturerPricingUpdate({ groupId, estimateId, acceptMockPriceUpdates })
-    );
-  }
-
   applyManufacturerPriceUpdates(groupId: string, estimateId: string, requestId: string) {
     this.store.dispatch(
       ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({ groupId, estimateId, requestId })

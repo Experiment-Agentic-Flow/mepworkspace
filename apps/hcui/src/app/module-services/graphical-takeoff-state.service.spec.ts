@@ -32,7 +32,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
-      deleteLineItem(itemId: string) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(),
       isLineItemError$: of(),
@@ -49,9 +48,8 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     annotationsFacade = MockService(AnnotationsFacade, {
-      currentAnnotation$: of() as any,
       get annotationGroups$() {
-        return of({ objects: [{ id: '1234' }] } as any);
+        return of({ objects: [{ id: '1234' }] });
       },
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
@@ -60,9 +58,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
-      deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
       reloadItems() {},
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 

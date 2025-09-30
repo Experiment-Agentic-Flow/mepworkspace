@@ -4,7 +4,6 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -53,12 +52,6 @@ describe('EstimateTakeoffEffects', () => {
     };
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       createComponentLineItem() {
-        return EMPTY;
-      },
-      deleteEstimateLineItems() {
-        return EMPTY;
-      },
-      updateEstimateItemsOnScaleChange() {
         return EMPTY;
       },
       getDataSourceConfiguration() {
@@ -318,90 +311,6 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe('deleteEstimateLineItems$', () => {
-    it('should call deleteEstimateLineItems() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
-
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith(['12345']);
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.deleteEstimateLineItems = jest
-        .fn()
-        .mockName('deleteEstimateLineItems')
-        .mockReturnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
-
-      const emits = [];
-      effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteLineItemsByAnnotationGroup$', () => {
-    it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
-
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
-      const createToastSpy = jest.spyOn(toastServiceStub, 'success');
-
-      actions$.next(
-        EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' })
-      );
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.deleteLineItemsByAnnotationGroup$.subscribe(
-        (action) => emits.push(action),
-        () => {}
-      );
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }));
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
-    });
-
-    it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const errorMessage = { message: 'Server error' };
-      jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(throwError(errorMessage));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(
-        EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' })
-      );
-
-      const emits = [];
-      effect.deleteLineItemsByAnnotationGroup$.subscribe(
-        (action) => emits.push(action),
-        () => {}
-      );
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('updateLineItemsQuantities$', () => {
     it('should process batch updates with zip() and dispatch updateLineItemsQuantitiesSuccess() with all line item IDs', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -535,76 +444,6 @@ describe('EstimateTakeoffEffects', () => {
       expect(zipSpy).toHaveBeenCalled();
       expect(emittedActions[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(errorToastSpy).toHaveBeenCalledWith('estimateTakeoffFeature.updateItem.failedUpdate');
-    });
-  });
-
-  describe('deleteLineItemsByAnnotations$', () => {
-    it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsSuccess when the service result is valid', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
-
-      const annotationGroup = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
-
-      const annotationDetails = {
-        annotationGroup: annotationGroup,
-        countedCount: 5,
-        countedLength: 2,
-      };
-
-      actions$.next(
-        EstimateTakeoffActions.deleteLineItemsByAnnotations({
-          itemIds: ['id1', 'id2'],
-          annotationDetails: [annotationDetails],
-        })
-      );
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.deleteLineItemsByAnnotations$.subscribe(
-        (action) => emits.push(action),
-        () => {}
-      );
-
-      expect(emits[0]).toEqual(
-        EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: [annotationDetails] })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
-    });
-
-    it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const errorMessage = { message: 'Server error' };
-      jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(throwError(errorMessage));
-
-      const annotationDetails = {
-        annotationGroup: {} as AnnotationGroup,
-        countedCount: 5,
-        countedLength: 2,
-      };
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(
-        EstimateTakeoffActions.deleteLineItemsByAnnotations({
-          itemIds: ['id1', 'id2'],
-          annotationDetails: [annotationDetails],
-        })
-      );
-
-      const emits = [];
-      effect.deleteLineItemsByAnnotations$.subscribe(
-        (action) => emits.push(action),
-        () => {}
-      );
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
     });
   });
 
@@ -809,7 +648,10 @@ describe('EstimateTakeoffEffects', () => {
         <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
       ]);
       expect(emits[0]).toEqual(
-        EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'], estimateId: '1' })
+        EstimateTakeoffActions.getItemsByAnnotationGroupIds({
+          annotationGroupIds: ['annotationGroup1'],
+          estimateId: '1',
+        })
       );
     });
   });

@@ -28,10 +28,32 @@ describe('AiDesignationsService ', () => {
       };
 
       const result = [];
-      aiDesignationsService .orchestrateGetAiDesignations(updateRequest).subscribe((res) => result.push(res));
+      aiDesignationsService.getAiDesignations(updateRequest).subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
         'http://assemblies.service/aiDesignationsOrchestrator/getAiDesignations'
+      );
+      request.flush('');
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('createAiDesignations', () => {
+    it('should call createAiDesignations', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const aiDesignationsService : AiDesignationsService  = TestBed.inject(AiDesignationsService );
+
+      const createRequest = <any>{
+        drawingId: 'drawingId',
+        estimateId: 'estimateId'
+      };
+
+      const result = [];
+      aiDesignationsService.createAiDesignations(createRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne(
+        'http://assemblies.service/aiDesignationsOrchestrator/createAiDesignations'
       );
       request.flush('');
       expect(request.request.method).toEqual('POST');

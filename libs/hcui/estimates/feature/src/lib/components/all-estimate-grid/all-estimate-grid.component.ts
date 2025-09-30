@@ -3,15 +3,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { combineLatest, filter, timer, withLatestFrom } from 'rxjs';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { TranslocoService } from '@jsverse/transloco';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -24,6 +25,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly estimateLastOpenedService = inject(EstimateLastOpenedService);
 
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
@@ -80,7 +82,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
       showCloseBtn: true,
     };
 
-     this.estimatesFacade.isValidMCAATokenSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.estimatesFacade.isValidMCAATokenSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isCopyEstimatePopUpVisible = true;
     });
   }
@@ -95,7 +97,9 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
         takeUntilDestroyed(this.destroy)
       )
       .subscribe(([allEstimates, loaded]) => {
-        this.allEstimates = allEstimates;
+        // Enrich the estimates with their last opened dates
+        this.allEstimates = this.estimateLastOpenedService.enrichEstimatesWithLastOpenedDates(allEstimates);
+
         this.isDataLoaded = true;
       });
 
@@ -131,6 +135,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
     this.estimatesFacade.loadAndSelectEstimate(estimate.id);
+    this.estimateLastOpenedService.updateEstimateLastOpened(estimate.id);
   }
 
   onCloseCopyEstimatePopup() {
@@ -153,7 +158,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     this.resetIsOnCopyEstimateTakeoff();
   }
 
-   private resetIsOnCopyEstimateTakeoff() {
+  private resetIsOnCopyEstimateTakeoff() {
     this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false, this.duplicateEstimate?.name);
     this.estimatesFacade.clearSelectedEstimate();
     this.estimatesFacade.setIsInvalidMcaaToken(false);

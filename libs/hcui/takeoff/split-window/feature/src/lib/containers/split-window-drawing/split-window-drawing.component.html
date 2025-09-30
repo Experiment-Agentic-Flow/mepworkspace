@@ -7,22 +7,12 @@
   @if (!isDrawingCompareAlignmentInProgress()) {
     <mep-main-graphical-takeoff
       [class.disabled]="isPrimaryDrawingDisabled"
-      (scaleChanged)="onScaleChanged($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
       [takeoffIdToSelect]="selectedEstimateLineItemId$"
-    >
-    </mep-main-graphical-takeoff>
-
-    <mep-snackbar
-      *ngIf="drawingSnackbarService.annotationLinkConfig"
-      [config]="drawingSnackbarService.annotationLinkConfig"
-      (snackbarOk)="onAnnotationLinkBtnClicked()"
-      (snackbarCancel)="onAnnotationLinkCancelled()"
-      [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null"
-    ></mep-snackbar>
+    />
   } @else {
     <mep-drawing-compare-align-container
-      (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
+      (deactivateDrawingCompare)="onDeactivateDrawingCompareMode()"
       (toggleSpinner)="onToggleSpinner($event)"
     ></mep-drawing-compare-align-container>
   }

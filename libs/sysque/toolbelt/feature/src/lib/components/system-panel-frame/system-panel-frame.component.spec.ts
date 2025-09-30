@@ -1015,6 +1015,27 @@ describe('SystemPanelFrameComponent', () => {
     expect(systemOperationsService.renameSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState, component.selectedSystemIndex);
   });
 
+    it('should update observables and call updateFittingsList and updateCopyPasteValues', async () => {
+      // Spy on private method using bracket notation
+      const updateFittingsListSpy = jest.spyOn(component as any, 'updateFittingsList').mockResolvedValue(undefined);
+      const updateCopyPasteValuesSpy = jest.spyOn(component, 'updateCopyPasteValues');
+      component.selectedItems = [{ id: 1 } as any];
+      // Set dockedState with sample data
+      component.dockedState = {
+        systemList: [{ name: 'System1' }],
+        categoryList: [{ tabName: 'Category1' }]
+      } as any;
+      await component.updateStatus();
+      // Assert observables updated
+      expect(component.systemInfo$).toBeDefined();
+      expect(component.categoryList$).toBeDefined();
+      // Assert selectedItems cleared
+      expect(component.selectedItems.length).toBe(0);
+      // Assert private and public methods called
+      expect(updateFittingsListSpy).toHaveBeenCalled();
+      expect(updateCopyPasteValuesSpy).toHaveBeenCalled();
+    });
+
   it('should not call any service methods when newValue is not "true"', () => {
     const event = { newValue: 'false' };
     const storageEvent = { key: GlobalConstants.SYSTEM_CREATION_SUCCESS, ...event } as StorageEvent;
@@ -2004,4 +2025,24 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.isPanelSystem).toEqual(true);    
   });
 
+  it('should update observables and call updateFittingsList and updateCopyPasteValues', async () => {
+    // Spy on private method using bracket notation
+    const updateFittingsListSpy = jest.spyOn(component as any, 'updateFittingsList').mockResolvedValue(undefined);
+    const updateCopyPasteValuesSpy = jest.spyOn(component, 'updateCopyPasteValues');
+    component.selectedItems = [{ id: 1 } as any];
+    // Set dockedState with sample data
+    component.dockedState = {
+      systemList: [{ name: 'System1' }],
+      categoryList: [{ tabName: 'Category1' }]
+    } as any;
+    await component.updateStatus();
+    // Assert observables updated
+    expect(component.systemInfo$).toBeDefined();
+    expect(component.categoryList$).toBeDefined();
+    // Assert selectedItems cleared
+    expect(component.selectedItems.length).toBe(0);
+    // Assert private and public methods called
+    expect(updateFittingsListSpy).toHaveBeenCalled();
+    expect(updateCopyPasteValuesSpy).toHaveBeenCalled();
+  });
 });

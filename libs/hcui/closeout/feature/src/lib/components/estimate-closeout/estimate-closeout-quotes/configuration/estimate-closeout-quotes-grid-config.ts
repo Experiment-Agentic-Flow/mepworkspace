@@ -32,6 +32,7 @@ export class EstimateCloseoutQuotesGridConfig {
 
   private getGridColumns() {
     return [
+        this.columnDefinitions.createdDate,
         this.columnDefinitions.description, 
         this.columnDefinitions.supplier, 
         this.columnDefinitions.cost,
@@ -41,7 +42,7 @@ export class EstimateCloseoutQuotesGridConfig {
         this.columnDefinitions.tax,
         this.columnDefinitions.overhead,
         this.columnDefinitions.markup,
-        this.columnDefinitions.total
+        this.columnDefinitions.total,
     ];
   }
 }

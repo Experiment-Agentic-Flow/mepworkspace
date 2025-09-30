@@ -1,5 +1,10 @@
 <div id="designationsAutoCreateContainer" *transloco="let t; read: 'assemblies.designationsAutoCreate'">
-    <div id="mainContent">
+    <div
+      id="mainContent"
+      [mepSpinner]="createAiDesignationsInProgress"
+      mepSpinnerSize="large"
+      mepSpinnerPosition="centre"
+    >
       <div class="thumbnails">
         <mep-designations-drawing-thumbnails-list
         (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
@@ -26,6 +31,7 @@
           (onCancel)="onSelectionRectangleCancel()"
           [drawingPngPath]="selectedDrawing()?.pngPath"
           [getAiSchedulesSuccess]="getAiSchedulesSuccess"
+          [noResultsFound]="noResultsFound"
           [aiScheduleTitle]="aiScheduleTitle"
         ></mep-selection-rectangle-buttons>
         <mep-canvas
@@ -71,6 +77,7 @@
               form="takeoffPanelForm"
               data-product-id="commitButton"
               [disabled]="createDesignationsButtonDisabled"
+              (click)="onCreateDesignationsButtonClicked($event)"
           >
               {{ t('createDesignationsButton') }}
           </button>
