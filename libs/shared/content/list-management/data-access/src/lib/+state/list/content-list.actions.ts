@@ -20,7 +20,7 @@ export const checkListExists = createAction(
 
 export const checkListExistsComplete = createAction(
     '[Content List Management] Check List Exists Complete',
-    props<{ exists: boolean, description: string, categories: string[], parentId: string }>()
+    props<{ exists: boolean, description: string, categories: string[], parentId: string, entityId?: string }>()
 );
 
 export const checkListExistsFailure = createAction(

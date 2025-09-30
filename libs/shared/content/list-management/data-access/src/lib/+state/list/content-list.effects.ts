@@ -203,7 +203,9 @@ export class ContentListEffects {
       switchMap((action) =>
         this.contentListManagementService.checkListExists(action.description, action.categories, action.parentId, action.entityId).pipe(
           map((exists) => {
-            return ContentListActions.checkListExistsComplete({ exists, description: action.description, categories: action.categories, parentId: action.parentId });
+            return ContentListActions.checkListExistsComplete(
+              { exists, description: action.description, categories: action.categories, parentId: action.parentId, entityId: action.entityId }
+            );
           }),
           catchError(() => of(ContentListActions.checkListExistsFailure({ description: action.description, categories: action.categories, parentId: action.parentId })))
         )

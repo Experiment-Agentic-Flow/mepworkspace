@@ -995,7 +995,8 @@ describe('ContentListEffects', () => {
           a: ContentListActions.checkListExists({
             categories: ['category_1'],
             description: 'description_123',
-            parentId: 'parent_id_123'
+            parentId: 'parent_id_123',
+            entityId: 'entity_id_123'
           }),
         }) as any;
 
@@ -1011,7 +1012,7 @@ describe('ContentListEffects', () => {
         );
 
         // Assert
-        expect(listManagementService.checkListExists).toHaveBeenCalledWith('description_123', ['category_1'], 'parent_id_123');
+        expect(listManagementService.checkListExists).toHaveBeenCalledWith('description_123', ['category_1'], 'parent_id_123', 'entity_id_123');
       });
 
       it('should dispatch an action to checkListExistsFailure when there has been error checking if the list exists', () => {

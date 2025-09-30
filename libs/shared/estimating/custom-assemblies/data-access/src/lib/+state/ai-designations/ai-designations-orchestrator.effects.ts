@@ -186,7 +186,7 @@ export class AiDesignationsOrchestratorEffects {
   checkListExistsComplete$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementEvents.checkListExistsComplete),
-      filter(action => action.categories[0] == 'Estimating:Designations'),
+      filter(action => action.categories[0] === 'Estimating:Designations' && action.entityId === this.estimatesApi.selectedEstimateId()),
       map((action) => {
         const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return  AiDesignationsActions.getAiDesignationsSuccess({ listName });
