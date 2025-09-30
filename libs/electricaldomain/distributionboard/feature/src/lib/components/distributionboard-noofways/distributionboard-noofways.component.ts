@@ -11,6 +11,7 @@ import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { DeviceCombinationEntityByLocationId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
     selector: 'mep-db-noofways',
@@ -30,7 +31,7 @@ export class DistributionboardNoofwaysComponent {
   circuits$: Observable<Circuit[] | undefined>;
   deviceByLocationId$: Observable<DeviceCombinationEntityByLocationId | undefined>;
   
-  constructor(private distributionBoardFacade: DistributionBoardFacade, protectivedeviceFacade: ProtectivedeviceFacade) {
+  constructor(private distributionBoardFacade: DistributionBoardFacade, protectivedeviceFacade: ProtectivedeviceFacade, private applyService: ApplyStateService) {
 
     this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
 
@@ -73,7 +74,11 @@ export class DistributionboardNoofwaysComponent {
 
     const isValid = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
 
-    if(!isValid) { return; }
+    if(!isValid) { return; }  
+      
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
 
     this.distributionBoardFacade.updateNoOfWays(noOfWays!);
   }

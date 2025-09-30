@@ -1,6 +1,5 @@
 import {
   Component,
-  ContentChild,
   EventEmitter,
   Input,
   OnDestroy,
@@ -84,8 +83,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
 
-  @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
-
   readonly customAnnotationPropertiesPanel = input<
     { template: TemplateRef<unknown>; title: Signal<string> } | undefined
   >(undefined);
@@ -93,7 +90,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
-  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
 
   readonly unsubscribe = new Subject<void>();
 

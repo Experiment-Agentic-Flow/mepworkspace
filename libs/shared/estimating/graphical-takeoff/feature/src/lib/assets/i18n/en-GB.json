@@ -36,6 +36,10 @@
     "linkButton": "Link",
     "cancelButton": "Cancel"
   },
+  "linkTakeoff": {
+    "drawNewAnnotation": "Draw new",
+    "selectExistingAnnotation": "Select existing"
+  },
   "drawings": {
     "manualRenameDrawing": "Manual Rename",
     "autoRenameDrawing": "Auto Rename",
