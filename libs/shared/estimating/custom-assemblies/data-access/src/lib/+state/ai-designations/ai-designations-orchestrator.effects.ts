@@ -18,12 +18,13 @@ import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsService } from '../../services/ai-designations.service';
-import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {ContentListManagementEvents, ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
 import { Store } from '@ngrx/store';
 import { AssembliesPartialState } from '../assemblies.reducer';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AiDesignationsFacade } from './ai-designations.facade';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -47,6 +48,7 @@ export class AiDesignationsOrchestratorEffects {
     private translocoService: TranslocoService,
     protected store: Store<AssembliesPartialState>,
     private estimatesApi: EstimatesApi,
+     private aiDesignationsFacade: AiDesignationsFacade,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -122,12 +124,18 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
-                this.toastService.success(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
-                );
-                return AiDesignationsActions.getAiDesignationsReturned({
-                  aiSchedule: result.schedules[0]
-              })
+                if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
+                  this.toastService.error(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                  );
+                  return AiDesignationsActions.getAiDesignationsNoResultsFound({aiSchedule: result.schedules[0]});
+                }
+                else{
+                  this.toastService.success(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                  );
+                  return AiDesignationsActions.getAiDesignationsReturned({aiSchedule: this.getSchedule(result.schedules)});
+                }
           }));
         return merge(
           onGetAiDesignationsSuccess$,
@@ -159,20 +167,38 @@ export class AiDesignationsOrchestratorEffects {
       })
     ));
 
-    private getDateTimeString() {
-      const now = new Date();
+  private getDateTimeString() {
+    const now = new Date();
 
-      const year = now.getFullYear();
-      // getMonth() is 0-indexed (0=January), so we add 1
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
+    const year = now.getFullYear();
+    // getMonth() is 0-indexed (0=January), so we add 1
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
 
-      const hours = String(now.getHours()).padStart(2, '0');
-      const minutes = String(now.getMinutes()).padStart(2, '0');
-      const seconds = String(now.getSeconds()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
 
-      const formattedDateTime = `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
-      
-      return formattedDateTime
-    }
+    const formattedDateTime = `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
+    
+    return formattedDateTime
+  }
+
+  //Temporary solution to show the key and description of the designations in the schedule
+  //This will be removed when we implement they key and description columns in the UI
+  private getSchedule(schedules): AISchedule{
+    const schedule = schedules[0];
+    const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
+    const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
+    schedule.name = !!schedule.name ? schedule.name 
+    : `${this.aiDesignationsFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.aiDesignationsFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
+
+    schedule.designations = schedule.designations.map(d => {
+      return {
+        ...d,
+        description: !!d.id ? d.id + " - " + d.description : d.description
+      }
+    });
+    return schedule;
+  }
 }

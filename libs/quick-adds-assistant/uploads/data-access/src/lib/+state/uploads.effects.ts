@@ -75,7 +75,7 @@ export class QuickAddsAssistantUploadsEffects {
     this.actions$.pipe(
       ofType(UploadsActions.uploadResult),
       switchMap((action) =>
-        this.uploadsService.uploadResult(action.files.map(file => file.name)).pipe(
+        this.uploadsService.uploadResult(action.files.map((file) => file.name)).pipe(
           switchMap((response) =>
             from(this.uploadsService.uploadMultipleFilesToBlob(action.files, response.uploadUrls)).pipe(
               switchMap(() => [UploadsActions.uploadResultSuccess(), UploadsActions.reloadResultUploadsGrid()]),
@@ -209,6 +209,26 @@ export class QuickAddsAssistantUploadsEffects {
           catchError((error) => {
             return of(
               UploadsActions.cancelResultUploadFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  generateAnalyticsReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.generateAnalyticsReport),
+      concatMap((action) => {
+        return this.uploadsService.generateAnalyticsReport(action.resultUploadIds).pipe(
+          map((response) => {
+            return UploadsActions.generateAnalyticsReportSuccess({ downloadUrl: response.downloadUrl });
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.generateAnalyticsReportFailure({
                 errorMessage: error,
               })
             );

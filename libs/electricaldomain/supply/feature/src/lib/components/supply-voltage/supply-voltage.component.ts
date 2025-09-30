@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
     selector: 'mep-supply-voltage',
@@ -27,7 +28,7 @@ export class SupplyVoltageComponent implements OnInit {
 
   isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
+  constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private applyService: ApplyStateService) {
     this.options1pV$ = supplyFacade.fetchedNominalSinglePhaseVoltageOptions$;
     this.options3pV$ = supplyFacade.fetchedNominalThreePhaseVoltageOptions$;
     this.supply$ = supplyFacade.fetchedSupply$;
@@ -61,6 +62,10 @@ export class SupplyVoltageComponent implements OnInit {
 
     const isValid = this.isVoltageValid(threePhasevoltage, options);
 
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     if (isValid) {
       console.log("Called the \"set3PhaseVoltage\" action");
 
@@ -77,6 +82,10 @@ export class SupplyVoltageComponent implements OnInit {
     //   + ", optionsNotAvailableReason1pVoltage: " + options.notAvailableReason);
 
     const isValid = this.isVoltageValid(singlePhasevoltage, options);
+    
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
 
     if (isValid) {
       console.log("Called the \"set1PhaseVoltage\" action");

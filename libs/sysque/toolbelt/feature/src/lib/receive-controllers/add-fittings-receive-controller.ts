@@ -12,48 +12,43 @@ export class AddFittingsReceiveController {
   constructor(private localStorageService: LocalStorageService, private sysqueStateService: SysQueStateService) {}
 
   public AddToSystemResult(response: AddToSystemReturnCodes): void {
-    console.log("Couldn't add the item to the selected system and selected category because");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ADD_FITTING_INFO, response);
   }
 
   public CableTrayFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public ConduitFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public JunctionBoxFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public FieldFabFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public HandAndMachineBendFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public KickHandAndMachineBendFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public UserCustomContentFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public HangerSpecificationFamilyInformationResult(response: FamilyInformationItem): void {
-    console.log("This is the correct dialog that should open for the item we want to add");
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public RefreshAddFittingDialogData(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.REFRESH_ADD_FITTING_DIALOG_DATA, undefined);
   }
 
   public CloseAction(): void {

@@ -574,62 +574,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('currentAnnotationLinkedQty$', () => {
-    it('should return undefined if currentAnnotation is null', async () => {
-      const group = null as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return undefined if currentAnnotation is not linked', async () => {
-      const group = {
-        estimateLineItemId: null,
-        annotations: [],
-      } as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return undefined if currentAnnotation has no annotations', async () => {
-      const group = {
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: null,
-      } as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return counted length and counted count', async () => {
-      const group = {
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
-      fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
-
-      expect(result).toEqual(expect.objectContaining({ countedLength: 12.3456789, countedCount: 3 }));
-      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(group, true);
-    });
-  });
-
   describe('annotationGroupType$', () => {
     it('should return current annotation Type', async () => {
       fakeSelector(annotationsSelectors.getAnnotationGroupType, of('test-type'));

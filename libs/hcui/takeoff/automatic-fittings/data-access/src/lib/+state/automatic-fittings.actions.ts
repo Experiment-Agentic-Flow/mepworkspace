@@ -47,3 +47,8 @@ export const generateCustomSolutionSuccess = createAction(
 );
 
 export const skipZeroDegreesBendSolution = createAction('[Automatic Fittings] Skip Zero Degrees Bend Solution');
+
+export const setAutoFittingsSupported = createAction(
+  '[Automatic Fittings] Set Auto Fittings Supported',
+  props<{ isSupported: boolean }>()
+);
