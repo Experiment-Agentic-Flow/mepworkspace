@@ -254,7 +254,6 @@ describe('WindowDrawingFacade', () => {
 
     const batchToSend = [
       {
-        itemIds: ['1'],
         annotationDetails: {
           annotationGroup: null,
           countedCount: 10,
@@ -262,7 +261,6 @@ describe('WindowDrawingFacade', () => {
         },
       },
       {
-        itemIds: null,
         annotationDetails: {
           annotationGroup: {} as AnnotationGroup,
           countedCount: 5,

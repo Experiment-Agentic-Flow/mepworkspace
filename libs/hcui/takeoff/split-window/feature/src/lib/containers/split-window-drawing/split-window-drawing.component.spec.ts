@@ -1306,7 +1306,7 @@ describe('SplitWindowDrawingComponent', () => {
         const allData: AnnotationGroupPersistenceData = {
           groupsToSave: [annotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationsToDeleteInfo: [],
           actionType,
         };
         const updateTakeoffSagaRequest = {
@@ -1350,14 +1350,14 @@ describe('SplitWindowDrawingComponent', () => {
         const allData: AnnotationGroupPersistenceData = {
           groupsToSave: [annotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationsToDeleteInfo: [],
           actionType,
         };
         const linkageResult = {
           unlinkedPersistenceData: {
             groupsToSave: [],
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationsToDeleteInfo: [],
             actionType,
           } as AnnotationGroupPersistenceData,
           linkedPersistenceData: [
