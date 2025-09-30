@@ -13,16 +13,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import {
-  catchError,
-  filter,
-  map,
-  merge,
-  mergeMap,
-  of,
-  switchMap,
-  withLatestFrom,
-} from 'rxjs';
+import { catchError, filter, map, merge, mergeMap, of, switchMap, withLatestFrom } from 'rxjs';
 import {
   updateAssemblyFailed,
   updateAssemblyStarted,
@@ -103,11 +94,18 @@ export class AssembliesOrchestratorEffects {
       withLatestFrom(
         this.assembliesFacade.selectedList$,
         this.assembliesFacade.trackingAssemblyItems$,
-        this.estimatesApi.laborUnits$
+        this.estimatesApi.laborUnits$,
+        this.estimatesApi.selectedEstimateId$
       ),
-      switchMap(([action, selectedList, trackingAssemblyItems, laborUnits]) => {
+      switchMap(([action, selectedList, trackingAssemblyItems, laborUnits, selectedEstimateId]) => {
         return this.updateAssemblyHelperService
-          .setupUpdateAssemblyRequest(action.assemblyRequest, selectedList, trackingAssemblyItems, laborUnits)
+          .setupUpdateAssemblyRequest(
+            action.assemblyRequest,
+            selectedList,
+            trackingAssemblyItems,
+            laborUnits,
+            selectedEstimateId
+          )
           .pipe(
             switchMap((updateAssemblyRequest) => {
               return this.assembliesService.orchestrateUpdateAssembly(updateAssemblyRequest).pipe(

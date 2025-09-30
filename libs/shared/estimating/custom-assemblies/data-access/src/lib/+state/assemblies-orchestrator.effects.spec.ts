@@ -234,6 +234,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const serviceSpy = jest.spyOn(assembliesService, 'orchestrateUpdateAssembly').mockReturnValue(of({}));
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.laborUnits$ = of(LaborUnits.TrimbleLabor);
+      estimatesApi.selectedEstimateId$ = of('estimateId123');
       const updateAssemblyHelperService = TestBed.inject(UpdateAssemblyHelperService);
       const updateAssemblyRequest = {
         assemblyId: '1234567',
@@ -272,7 +273,8 @@ describe('AssembliesOrchestratorEffects', () => {
         assemblyRequest,
         selectedList,
         [trackingItemUi],
-        LaborUnits.TrimbleLabor
+        LaborUnits.TrimbleLabor,
+        'estimateId123'
       );
       expect(serviceSpy).toHaveBeenCalledWith(updateAssemblyRequest);
     });

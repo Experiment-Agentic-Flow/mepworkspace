@@ -37,7 +37,8 @@ export class UpdateAssemblyHelperService {
     assemblyRequest: AssemblyOrchestrationRequest,
     selectedList: ContentList,
     trackingAssemblyItems: AssemblyItemUi[],
-    laborUnits: LaborUnits
+    laborUnits: LaborUnits,
+    estimateId: string
   ): Observable<UpdateAssemblyRequest> {
     let itemRequests = AssembliesHelper.computeItemRequests(assemblyRequest.assemblyItems, trackingAssemblyItems);
 
@@ -49,6 +50,7 @@ export class UpdateAssemblyHelperService {
       assemblyId: assemblyRequest.assemblyId,
       correlationId: Guid.create().toString(),
       assemblyType: assemblyRequest.assemblyType,
+      estimateId: estimateId,
     };
 
     if (
