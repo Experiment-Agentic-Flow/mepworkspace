@@ -88,6 +88,8 @@ export interface BomSheetTemplate {
   manufacturer: ColumnTemplate;
   vendor: ColumnTemplate;
   quantity: ColumnTemplate;
+  quantityCount: ColumnTemplate;
+  quantityLength: ColumnTemplate;
   price: ColumnTemplate;
   discountMultiplier: ColumnTemplate;
   netPrice: ColumnTemplate;
