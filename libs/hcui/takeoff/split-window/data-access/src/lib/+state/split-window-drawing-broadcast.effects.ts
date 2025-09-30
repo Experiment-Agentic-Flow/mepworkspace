@@ -185,19 +185,18 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure),
-        map(() => {
-          this.toastService.error(
-            this.translocoService.translate(
-              'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
-            )
-          );
-        })
-      ),
-    { dispatch: false }
+  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure),
+      map(() => {
+        this.toastService.error(
+          this.translocoService.translate(
+            'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
+          )
+        );
+        return AnnotationCommands.reloadAnnotationGroups();
+      })
+    )
   );
 
   broadcastSetCurrentAnnotationGroup$ = createEffect(
