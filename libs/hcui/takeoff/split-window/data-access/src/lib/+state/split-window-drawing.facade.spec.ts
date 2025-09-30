@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -327,21 +328,19 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('setCurrentAnnotationGroup should dispatch SplitWindowDrawingActions.setCurrentAnnotationGroup action', () => {
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
+  it('setTakeoffInProgressQty should dispatch SplitWindowDrawingActions.setTakeoffInProgressQty action', () => {
+    const qty = {
+      countedCount: 4,
+    } as Quantities;
 
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.setCurrentAnnotationGroup(annotation);
+    facade.setTakeoffInProgressQty(qty);
 
     expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.setCurrentAnnotationGroup({
-        currentAnnotation: annotation,
+      SplitWindowDrawingActions.setTakeoffInProgressQty({
+        qty,
       })
     );
   });
@@ -469,26 +468,24 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager and return the action', () => {
+  it('should subscribe to SplitWindowBroadcastActions.broadcastCommitGraphicalTakeoff and return the action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const emits = [];
 
-    facade.broadcastEndRunThroughCanvasManager$.subscribe((action) => emits.push(action));
+    facade.broadcastCommitGraphicalTakeoff$.subscribe((action) => emits.push(action));
 
-    actions$.next(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager());
+    actions$.next(SplitWindowBroadcastActions.broadcastCommitGraphicalTakeoff());
 
-    expect(emits[0]).toEqual({
-      type: '[Split Window Drawing Broadcast] End Run Through Canvas Manager',
-    });
+    expect(emits[0]).toEqual(SplitWindowBroadcastActions.broadcastCommitGraphicalTakeoff());
   });
 
-  it('should dispatch endRunThroughCanvasManager action', () => {
+  it('commitGraphicalTakeoff() should dispatch commitGraphicalTakeoff', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.endRunThroughCanvasManager();
+    facade.commitGraphicalTakeoff();
 
-    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.endRunThroughCanvasManager());
+    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.commitGraphicalTakeoff());
   });
 
   it('should dispatch selectDrawing action with the correct drawingId', () => {

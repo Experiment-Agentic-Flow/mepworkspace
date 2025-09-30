@@ -170,7 +170,6 @@ export function annotationsReducer(
   action: AnnotationActionsUnion | AnnotationCommandsUnion | MeasurementEventsUnion
 ): AnnotationsState {
   switch (action.type) {
-    case AnnotationCommands.setCurrentAnnotationGroup.type:
     case setCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: action.group };
       break;

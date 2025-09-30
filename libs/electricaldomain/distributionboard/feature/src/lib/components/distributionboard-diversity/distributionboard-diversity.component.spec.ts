@@ -136,9 +136,14 @@ describe('DistributionboardDiversityComponent', () => {
     TestBed.runInInjectionContext(() => {
       fixture = TestBed.createComponent(DistributionboardDiversityComponent);
       component = fixture.componentInstance;
-      spyOn(component, 'isInputEnabledSignal').and.returnValue(true);
+      jest.spyOn(component, 'isInputEnabledSignal').mockReturnValue(true);
       fixture.detectChanges();
     });
+  });
+
+  afterEach(() => {
+    // restore the spy created with spyOn
+    jest.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -172,9 +177,9 @@ describe('DistributionboardDiversityComponent', () => {
     });
 
     it('should update manual diversity L1 L2 and L3', () => {
-      spyOn(dbFacadeStub, 'updateManualDiversityL1');
-      spyOn(dbFacadeStub, 'updateManualDiversityL2');
-      spyOn(dbFacadeStub, 'updateManualDiversityL3');
+      jest.spyOn(dbFacadeStub, 'updateManualDiversityL1');
+      jest.spyOn(dbFacadeStub, 'updateManualDiversityL2');
+      jest.spyOn(dbFacadeStub, 'updateManualDiversityL3');
 
       component.onManualDiversityL1EditComplete(1, diversityOptions);
       expect(dbFacadeStub.updateManualDiversityL1).toHaveBeenCalled();
@@ -207,19 +212,19 @@ describe('DistributionboardDiversityComponent', () => {
     });
 
     it('should update manual diversity L1', () => {
-      let spy = spyOn(dbFacadeStub, 'updateManualDiversityL1');
+      let spy = jest.spyOn(dbFacadeStub, 'updateManualDiversityL1');
       component.onManualDiversityL1EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update manual diversity L2', () => {
-      let spy = spyOn(dbFacadeStub, 'updateManualDiversityL2');
+      let spy = jest.spyOn(dbFacadeStub, 'updateManualDiversityL2');
       component.onManualDiversityL2EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update manual diversity L3', () => {
-      let spy = spyOn(dbFacadeStub, 'updateManualDiversityL3');
+      let spy = jest.spyOn(dbFacadeStub, 'updateManualDiversityL3');
       component.onManualDiversityL3EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
@@ -228,9 +233,9 @@ describe('DistributionboardDiversityComponent', () => {
   describe('should update defined loads value with lock', () => {
 
     it('should update load current L1 L2 and L3', () => {
-      spyOn(dbFacadeStub, 'updateLoadCurrentL1');
-      spyOn(dbFacadeStub, 'updateLoadCurrentL2');
-      spyOn(dbFacadeStub, 'updateLoadCurrentL3');
+      jest.spyOn(dbFacadeStub, 'updateLoadCurrentL1');
+      jest.spyOn(dbFacadeStub, 'updateLoadCurrentL2');
+      jest.spyOn(dbFacadeStub, 'updateLoadCurrentL3');
 
       component.onLoadCurrentL1EditComplete(1, diversityOptions);
       expect(dbFacadeStub.updateLoadCurrentL1).toHaveBeenCalled();
@@ -239,9 +244,9 @@ describe('DistributionboardDiversityComponent', () => {
     });
 
     it('should update power factor L1 L2 and L3', () => {
-      spyOn(dbFacadeStub, 'updatePowerFactorL1');
-      spyOn(dbFacadeStub, 'updatePowerFactorL2');
-      spyOn(dbFacadeStub, 'updatePowerFactorL3');
+      jest.spyOn(dbFacadeStub, 'updatePowerFactorL1');
+      jest.spyOn(dbFacadeStub, 'updatePowerFactorL2');
+      jest.spyOn(dbFacadeStub, 'updatePowerFactorL3');
 
       component.onPowerFactorL1EditComplete(1, diversityOptions);
       expect(dbFacadeStub.updatePowerFactorL1).toHaveBeenCalled();
@@ -250,9 +255,9 @@ describe('DistributionboardDiversityComponent', () => {
     });
 
     it('should update third harmonic L1 L2 and L3', () => {
-      spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
-      spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
-      spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
+      jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
+      jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
+      jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
 
       component.onThirdHarmonicL1EditComplete(1, diversityOptions);
       expect(dbFacadeStub.updateThirdHarmonicL1).toHaveBeenCalled();
@@ -294,86 +299,86 @@ describe('DistributionboardDiversityComponent', () => {
     });
 
     it('should update load current L1', () => {
-      let spy = spyOn(dbFacadeStub, 'updateLoadCurrentL1');
+      let spy = jest.spyOn(dbFacadeStub, 'updateLoadCurrentL1');
       component.onLoadCurrentL1EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update load current L2', () => {
-      let spy = spyOn(dbFacadeStub, 'updateLoadCurrentL2');
+      let spy = jest.spyOn(dbFacadeStub, 'updateLoadCurrentL2');
       component.onLoadCurrentL2EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update load current L3', () => {
-      let spy = spyOn(dbFacadeStub, 'updateLoadCurrentL3');
+      let spy = jest.spyOn(dbFacadeStub, 'updateLoadCurrentL3');
       component.onLoadCurrentL3EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update power factor L1', () => {
-      let spy = spyOn(dbFacadeStub, 'updatePowerFactorL1');
+      let spy = jest.spyOn(dbFacadeStub, 'updatePowerFactorL1');
       component.onPowerFactorL1EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update power factor L2', () => {
-      let spy = spyOn(dbFacadeStub, 'updatePowerFactorL2');
+      let spy = jest.spyOn(dbFacadeStub, 'updatePowerFactorL2');
       component.onPowerFactorL2EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update power factor L3', () => {
-      let spy = spyOn(dbFacadeStub, 'updatePowerFactorL3');
+      let spy = jest.spyOn(dbFacadeStub, 'updatePowerFactorL3');
       component.onPowerFactorL3EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update third harmonic L1', () => {
-      let spy = spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
+      let spy = jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
       component.onThirdHarmonicL1EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update third harmonic L2', () => {
-      let spy = spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
+      let spy = jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
       component.onThirdHarmonicL2EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
 
     it('should update third harmonic L3', () => {
-      let spy = spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
+      let spy = jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
       component.onThirdHarmonicL3EditComplete(1, diversityOptions);
       expect(spy).toHaveBeenCalled();
     });
   });
 
   it('should update diversity mode', () => {
-    var spy = spyOn(dbFacadeStub, 'updateDiversityMode');
+    var spy = jest.spyOn(dbFacadeStub, 'updateDiversityMode');
     component.updateDiversityMode(DiversityMode.DefineLoad);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should check the valid number and return true', () => {
     let manualDiversity = 1;
-    expect(component.isValid(manualDiversity, manualDiversityNumberOptions)).toBeTrue();
+    expect(component.isValid(manualDiversity, manualDiversityNumberOptions)).toBe(true);
   });
 
   it('should check the invalid number and return false', () => {
     let manualDiversity = 4;
-    expect(component.isValid(manualDiversity, manualDiversityNumberOptions)).toBeFalse();
+    expect(component.isValid(manualDiversity, manualDiversityNumberOptions)).toBe(false);
   });
 
   it('should L1  available for manual diversity and return true', () => {
-    expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeTrue();
+    expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(true);
 
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
   });
 
   it('should L1 available for defined loads and return true', () => {
-    expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeTrue();
+    expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(true);
 
-    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBe(true);
   });
 
   it('should L1 not available for manual diversity and return false', () => {
@@ -397,9 +402,9 @@ describe('DistributionboardDiversityComponent', () => {
         }
       }
     };
-    expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeFalse();
+    expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(false);
 
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(false);
   });
 
   it('should L1 not available for defined loads and return false', () => {
@@ -449,13 +454,13 @@ describe('DistributionboardDiversityComponent', () => {
         }
       }
     };
-    expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeFalse();
+    expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(false);
 
-    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
+    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBe(false);
   });
 
   it('showDiversityLabel: undefined arguments', () => {
-    expect(component.showDiversityLabel(DiversityMode.Manual, undefined)).toBeFalse();
+    expect(component.showDiversityLabel(DiversityMode.Manual, undefined)).toBe(false);
 
     let diversityOptions = {
       diversityBreakdownByPhase: {
@@ -464,7 +469,7 @@ describe('DistributionboardDiversityComponent', () => {
         singlePhaseC: undefined
       }
     };
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(false);
   });
 
   it('showDiversityLabel: defined arguments', () => {
@@ -518,83 +523,83 @@ describe('DistributionboardDiversityComponent', () => {
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(false);
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
     diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
-    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
   });
 
   it('should call update manual diversity L1', () => {
     let diversityValue = 1;
-    var spy = spyOn(dbFacadeStub, 'updateManualDiversityL1');
+    var spy = jest.spyOn(dbFacadeStub, 'updateManualDiversityL1');
     component.setManualDiversityForL1L2L3(diversityValue);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call update manual diversity L2', () => {
     let diversityValue = 1;
-    var spy = spyOn(dbFacadeStub, 'updateManualDiversityL2');
+    var spy = jest.spyOn(dbFacadeStub, 'updateManualDiversityL2');
     component.setManualDiversityForL1L2L3(diversityValue);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call update manual diversity L3', () => {
     let diversityValue = 1;
-    var spy = spyOn(dbFacadeStub, 'updateManualDiversityL3');
+    var spy = jest.spyOn(dbFacadeStub, 'updateManualDiversityL3');
     component.setManualDiversityForL1L2L3(diversityValue);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should disable L2 and L3 for manual diversity and return true', () => {
     let diversity = { diversityMode: DiversityMode.Manual, lockManualDiversity: true };
-    expect(component.disableL2andL3(diversity, diversityOptions)).toBeTrue();
+    expect(component.disableL2andL3(diversity, diversityOptions)).toBe(true);
   });
 
   it('should enable L2 and L3 for manual diversity and return false', () => {
     let diversity = { diversityMode: DiversityMode.Manual, lockManualDiversity: false };
-    expect(component.disableL2andL3(diversity, diversityOptions)).toBeFalse();
+    expect(component.disableL2andL3(diversity, diversityOptions)).toBe(false);
   });
 
   it('should disable L2 and L3 for defined load and return true', () => {
     let diversity = { diversityMode: DiversityMode.DefineLoad, lockDefinedLoads: true };
-    expect(component.disableL2andL3(diversity, diversityOptions)).toBeTrue();
+    expect(component.disableL2andL3(diversity, diversityOptions)).toBe(true);
   });
 
   it('should enable L2 and L3 for defined load and return false', () => {
     let diversity = { diversityMode: DiversityMode.DefineLoad, lockDefinedLoads: false };
-    expect(component.disableL2andL3(diversity, diversityOptions)).toBeFalse();
+    expect(component.disableL2andL3(diversity, diversityOptions)).toBe(false);
   });
 
   it('should lock manual diversity', () => {
@@ -615,10 +620,10 @@ describe('DistributionboardDiversityComponent', () => {
       }
     };
 
-    spyOn(dbFacadeStub, 'updateLockManualDiversity');
-    spyOn(dbFacadeStub, 'updateManualDiversityL1');
-    spyOn(dbFacadeStub, 'updateManualDiversityL2');
-    spyOn(dbFacadeStub, 'updateManualDiversityL3');
+    jest.spyOn(dbFacadeStub, 'updateLockManualDiversity');
+    jest.spyOn(dbFacadeStub, 'updateManualDiversityL1');
+    jest.spyOn(dbFacadeStub, 'updateManualDiversityL2');
+    jest.spyOn(dbFacadeStub, 'updateManualDiversityL3');
 
     component.onlockDiversity(true, diversity, diversityOptions);
     expect(dbFacadeStub.updateLockManualDiversity).toHaveBeenCalled();
@@ -645,10 +650,10 @@ describe('DistributionboardDiversityComponent', () => {
       }
     };
 
-    spyOn(dbFacadeStub, 'updateLockManualDiversity');
-    spyOn(dbFacadeStub, 'updateManualDiversityL1');
-    spyOn(dbFacadeStub, 'updateManualDiversityL2');
-    spyOn(dbFacadeStub, 'updateManualDiversityL3');
+    jest.spyOn(dbFacadeStub, 'updateLockManualDiversity');
+    jest.spyOn(dbFacadeStub, 'updateManualDiversityL1');
+    jest.spyOn(dbFacadeStub, 'updateManualDiversityL2');
+    jest.spyOn(dbFacadeStub, 'updateManualDiversityL3');
 
     component.onlockDiversity(false, diversity, diversityOptions);
     expect(dbFacadeStub.updateLockManualDiversity).toHaveBeenCalled();
@@ -658,18 +663,18 @@ describe('DistributionboardDiversityComponent', () => {
   });
 
   it('should lock defined loads', () => {
-    spyOn(dbFacadeStub, 'updateLockDefinedLoad');
-    spyOn(dbFacadeStub, 'updateLoadCurrentL1');
-    spyOn(dbFacadeStub, 'updateLoadCurrentL2');
-    spyOn(dbFacadeStub, 'updateLoadCurrentL3');
+    jest.spyOn(dbFacadeStub, 'updateLockDefinedLoad');
+    jest.spyOn(dbFacadeStub, 'updateLoadCurrentL1');
+    jest.spyOn(dbFacadeStub, 'updateLoadCurrentL2');
+    jest.spyOn(dbFacadeStub, 'updateLoadCurrentL3');
 
-    spyOn(dbFacadeStub, 'updatePowerFactorL1');
-    spyOn(dbFacadeStub, 'updatePowerFactorL2');
-    spyOn(dbFacadeStub, 'updatePowerFactorL3');
+    jest.spyOn(dbFacadeStub, 'updatePowerFactorL1');
+    jest.spyOn(dbFacadeStub, 'updatePowerFactorL2');
+    jest.spyOn(dbFacadeStub, 'updatePowerFactorL3');
 
-    spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
-    spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
-    spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
+    jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
+    jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
+    jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
 
     component.onlockDiversity(true, diversity, diversityOptions);
     expect(dbFacadeStub.updateLockDefinedLoad).toHaveBeenCalled();
@@ -687,18 +692,18 @@ describe('DistributionboardDiversityComponent', () => {
   });
 
   it('should not lock defined loads', () => {
-    spyOn(dbFacadeStub, 'updateLockDefinedLoad');
-    spyOn(dbFacadeStub, 'updateLoadCurrentL1');
-    spyOn(dbFacadeStub, 'updateLoadCurrentL2');
-    spyOn(dbFacadeStub, 'updateLoadCurrentL3');
+    jest.spyOn(dbFacadeStub, 'updateLockDefinedLoad');
+    jest.spyOn(dbFacadeStub, 'updateLoadCurrentL1');
+    jest.spyOn(dbFacadeStub, 'updateLoadCurrentL2');
+    jest.spyOn(dbFacadeStub, 'updateLoadCurrentL3');
 
-    spyOn(dbFacadeStub, 'updatePowerFactorL1');
-    spyOn(dbFacadeStub, 'updatePowerFactorL2');
-    spyOn(dbFacadeStub, 'updatePowerFactorL3');
+    jest.spyOn(dbFacadeStub, 'updatePowerFactorL1');
+    jest.spyOn(dbFacadeStub, 'updatePowerFactorL2');
+    jest.spyOn(dbFacadeStub, 'updatePowerFactorL3');
 
-    spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
-    spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
-    spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
+    jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL1');
+    jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL2');
+    jest.spyOn(dbFacadeStub, 'updateThirdHarmonicL3');
 
     component.onlockDiversity(false, diversity, diversityOptions);
     expect(dbFacadeStub.updateLockDefinedLoad).toHaveBeenCalled();
@@ -717,10 +722,10 @@ describe('DistributionboardDiversityComponent', () => {
 
   it('should be manual diversity', () => {
     let diversity = { diversityMode: DiversityMode.Manual };
-    expect(component.isManualDiversity(diversity)).toBeTrue();
+    expect(component.isManualDiversity(diversity)).toBe(true);
   });
 
   it('should not be manual diversity', () => {
-    expect(component.isManualDiversity(diversity)).toBeFalse();
+    expect(component.isManualDiversity(diversity)).toBe(false);
   });
 });

@@ -81,15 +81,6 @@ export class AnnotationsFacade {
     filter((result) => result.changedAnnotationGroupIds.length > 0)
   );
 
-  currentAnnotationLinkedQty$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup).pipe(
-    map((group) => {
-      if (!group?.estimateLineItemId || !group.annotations) {
-        return undefined;
-      }
-      return this.annotationQuantityProcessor.getGroupQuantities(group, true);
-    })
-  );
-
   currentAnnotation$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup);
   isAnnotationGroupsUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
