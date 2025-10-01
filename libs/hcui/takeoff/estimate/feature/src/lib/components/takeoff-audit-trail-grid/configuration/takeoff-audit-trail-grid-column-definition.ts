@@ -17,11 +17,11 @@ import {
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@jsverse/transloco';
-import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
