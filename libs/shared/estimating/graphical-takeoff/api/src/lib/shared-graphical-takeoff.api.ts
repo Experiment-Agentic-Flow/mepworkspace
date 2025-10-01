@@ -1,5 +1,6 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasTool,
@@ -31,6 +32,15 @@ export abstract class SharedGraphicalTakeoffApi {
    * If undefined, it means no takeoff is in progress.
    */
   abstract takeoffInProgress: Signal<TakeoffInProgress>;
+
+  /**
+   * When takeoff is in progress, gets quantities of:
+   * - measurement being drawing;
+   * - or, measurement selected to be linked with takeoff.
+   *
+   * If undefined, it means no takeoff is in progress or nothing was drawn/selected yet.
+   */
+  abstract readonly takeoffInProgressQty: Signal<Quantities>;
 
   /**
    * Emits the ids of the takeoffs which have had their quantities changed or were linked.
@@ -144,6 +154,8 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly rightCanvasPanelData: Signal<RightCanvasPanelData>;
 
+  abstract readonly showAddEndpointPopup: Signal<boolean>;
+
   /**
    * Sets the active canvas tool.
    *
@@ -163,6 +175,13 @@ export abstract class SharedGraphicalTakeoffApi {
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
    */
   abstract startTakeoff(takeoff: TakeoffInProgress): void;
+
+  /**
+   * Commits takeoff in progress.
+   * `AnnotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$` will emit the annotation groups to save (the new
+   * groups being drawn, or the existing group selected to be linked).
+   */
+  abstract commitTakeoff(): void;
 
   /**
    * Resets the value of the takeoff in progress, essentially cancelling an in-progress takeoff.
@@ -227,8 +246,6 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract cancelRun(isExternal: boolean): void;
 
-  abstract endRun(): void;
-
   /**
    * Enable takeoff editing.p
    */
@@ -264,6 +281,8 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
 
   abstract cancelSelectionRectangle(): void;
+
+  abstract setShowAddEndpointPopup(show: boolean): void;
 }
 
 /**
@@ -302,6 +321,18 @@ export interface TakeoffInProgress {
    * - `false`, the user should only be able selecting an existing one.
    */
   canDraw: boolean;
+
+  /**
+   * Value controls how the takeoff is presented in the user interface. When set to:
+   * - `'primary'`, it's assumed the *graphical* part of the takeoff is the primary action the user wants to take;
+   * - `'secondary'`, it's assumed the user is in a workflow where another part of the UI may show the primary action (in Estimation MEP this would be the takeoff panel when creating new takeoff).
+   *
+   * | presentation | "Select existing" shows primary link button | "Select existing" allows context menu |
+   * | ------------ | ------------------------------------------- | ------------------------------------- |
+   * | primary      | yes                                         | no                                    |
+   * | secondary    | no                                          | yes                                   |
+   */
+  presentation: 'primary' | 'secondary';
 }
 
 export interface CancelRunData {
