@@ -26,7 +26,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { TranslocoService } from '@jsverse/transloco';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -38,7 +37,6 @@ export class CanvasContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
 
-  private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
   private canvasSettings: CanvasSettings;
   isIsometric = false;
 
@@ -59,7 +57,6 @@ export class CanvasContextMenuComponent {
     private measurementsFeatures: MeasurementsFeatures,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private stateService: StateService,
     private translocoService: TranslocoService,
     private pendingSelectionManager: PendingSelectionManager
   ) {
@@ -115,14 +112,14 @@ export class CanvasContextMenuComponent {
     });
 
     this.addItemsSection(() => {
-      this.addItem_commitRun(contextInfo);
+      this.addItem_commit(contextInfo);
       this.addItem_multiPageRun(contextInfo);
       this.addItem_toggleAdderOrElevation(contextInfo);
     });
     this.addItemsSection(() => {
       this.addItem_nextInDrawingCompare(contextInfo);
       this.addItem_undoInRun(contextInfo);
-      this.addItem_cancelRun(contextInfo);
+      this.addItem_cancel(contextInfo);
     });
   }
 
@@ -130,7 +127,7 @@ export class CanvasContextMenuComponent {
     const itemsLengthBefore = this.items.length;
     addItems();
     if (itemsLengthBefore > 0 && this.items.length > itemsLengthBefore) {
-      this.items[itemsLengthBefore - 1].cssStyle = this.BORDER_BOTTOM_STYLE;
+      this.items[itemsLengthBefore - 1].bottomDivider = true;
     }
   }
 
@@ -247,12 +244,15 @@ export class CanvasContextMenuComponent {
     }
   }
 
-  private addItem_commitRun(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canEndRun(contextInfo)) {
+  private addItem_commit(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canCommit(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',
         text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.commit'),
-        callback: () => this.canvasManager.endRun(false),
+        disabled:
+          this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.isLinkToEstimatingStep &&
+          !this.sharedGraphicalTakeoffFacade.canLinkToEstimating(),
+        callback: () => this.sharedGraphicalTakeoffFacade.commit(),
       });
     }
   }
@@ -313,12 +313,12 @@ export class CanvasContextMenuComponent {
     }
   }
 
-  private addItem_cancelRun(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canCancelRun(contextInfo)) {
+  private addItem_cancel(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canCancel(contextInfo)) {
       this.items.push({
         id: 'cancelRunMenuItem',
         text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.cancel'),
-        callback: () => this.canvasManager.cancelRun(false),
+        callback: () => this.sharedGraphicalTakeoffFacade.cancelRun(false),
       });
     }
   }
@@ -435,7 +435,7 @@ export class CanvasContextMenuComponent {
 interface ContextMenuItem {
   id: string;
   text: string;
-  cssStyle?: string;
+  bottomDivider?: boolean;
   callback: () => void;
   disabled?: boolean;
 }

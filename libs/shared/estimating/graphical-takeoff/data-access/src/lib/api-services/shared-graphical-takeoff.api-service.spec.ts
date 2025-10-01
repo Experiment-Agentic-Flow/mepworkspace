@@ -523,38 +523,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
   });
 
   describe('commitTakeoff', () => {
-    it('should do nothing if takeoff is not in progress', () => {
-      sharedGraphicalTakeoffFacade.takeoffInProgress = signal(undefined);
-
+    it('should commit', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       api.commitTakeoff();
 
-      expect(sharedGraphicalTakeoffFacade.endRun).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.linkToEstimating).not.toHaveBeenCalled();
-    });
-
-    it('should link to estimating if takeoff is in progress and in link to estimating step', () => {
-      sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
-        isLinkToEstimatingStep: true,
-      } as TakeoffInProgress);
-
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.commitTakeoff();
-
-      expect(sharedGraphicalTakeoffFacade.endRun).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.linkToEstimating).toHaveBeenCalled();
-    });
-
-    it('should end run if takeoff is in progress and not in link to estimating step', () => {
-      sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
-        isLinkToEstimatingStep: false,
-      } as TakeoffInProgress);
-
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.commitTakeoff();
-
-      expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.linkToEstimating).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.commit).toHaveBeenCalled();
     });
   });
 
