@@ -155,9 +155,16 @@ function updateSubmodules() {
   const combined = `${res.stdout || ''}\n${res.stderr || ''}`;
   const sslHit = IS_WINDOWS && CONFIG.sslErrorSnippets.some(s => combined.includes(s));
 
-  if (sslHit) {
-    out('Detected Git SSL trust issue; switching to schannel backend (Windows)...');
-    run('git', ['config', '--global', 'http.sslbackend', 'schannel']);
+   if (sslHit) {
+    out('Detected Git SSL trust issue; attempting schannel backend (Windows)...');
+
+    // Prefer repo-local config first (scoped), fallback to global only if needed.
+    let cfg = run('git', ['config', 'http.sslbackend', 'schannel']);
+    if (cfg.status !== 0) {
+      out('Local git config write failed, retrying with --global...');
+      cfg = run('git', ['config', '--global', 'http.sslbackend', 'schannel']);
+    }
+
     res = run('git', ['submodule', 'update', '--init', '--recursive'], { capture: true });
   }
 
