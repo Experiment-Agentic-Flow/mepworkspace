@@ -10,7 +10,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 
-
 describe('DesignationSearchAdapter', () => {
   beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
@@ -40,7 +39,6 @@ describe('DesignationSearchAdapter', () => {
           useFactory: () => translocoServiceStub,
         },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
-        
       ],
     });
   });
@@ -81,7 +79,9 @@ describe('DesignationSearchAdapter', () => {
       const filters = [] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      jest.spyOn(assemblySearchService, 'getAssemblies').mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+      jest
+        .spyOn(assemblySearchService, 'getAssemblies')
+        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
 
       const emits = [];
       subject
@@ -97,7 +97,9 @@ describe('DesignationSearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      jest.spyOn(assemblySearchService, 'getAssemblies').mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+      jest
+        .spyOn(assemblySearchService, 'getAssemblies')
+        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
 
       const emits = [];
       subject
@@ -113,7 +115,9 @@ describe('DesignationSearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      jest.spyOn(assemblySearchService, 'getAssemblies').mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+      jest
+        .spyOn(assemblySearchService, 'getAssemblies')
+        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
 
       const emits = [];
       subject
@@ -172,6 +176,12 @@ describe('DesignationSearchAdapter', () => {
           hasChildren: true,
         })
       );
+
+      expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(
+        'Estimating:Designations',
+        null,
+        '123456'
+      );
     });
   });
 
@@ -195,6 +205,13 @@ describe('DesignationSearchAdapter', () => {
           filterKey: 'id-2',
           hasChildren: false,
         })
+      );
+
+      expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(
+        'parentId',
+        'Estimating:Designations',
+        null,
+        '123456'
       );
     });
   });

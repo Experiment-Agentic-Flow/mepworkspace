@@ -1,12 +1,9 @@
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
-import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract currentAnnotation$: Observable<AnnotationGroup>;
-  abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract selectedEstimateId$: Observable<string>;
   abstract activeDrawingId$: Observable<string>;
   abstract userId$: Observable<string>;

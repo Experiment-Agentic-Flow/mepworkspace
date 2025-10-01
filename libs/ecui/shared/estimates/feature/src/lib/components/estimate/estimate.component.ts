@@ -122,7 +122,7 @@ import {
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstimateInfo, EstimateInfoSections } from '../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common'
 import { ViewInfoLoader } from '../../views/view-info-loader';
@@ -1191,7 +1191,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.navigationFacade.setIsSidebarExpanded(false);
 
     this.takeoffCalculatorService.changes$.subscribe((change) => {
-      this.takeoffQuantityChange.processTakeoffCalculatorServiceChanges(change.key, change.value);
+      if (change.key === TakeoffCalculatorMessageKey.MoveToNextItem) {
+        if (change.value != undefined) {
+          this.onMoveSelectionToNextPrevItem(change.value)
+        }
+      } else {
+        this.takeoffQuantityChange.processTakeoffCalculatorServiceChanges(change.key, change.value);
+      }
     });
 
     // Clear undo/redo stack
@@ -3283,6 +3289,135 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.sidePanelTitle = this.translation.translate(prefix + ".panelTitle");
       if (this.sidePanelTitlePrefixes[this.selectedPanelToolbarName])
         this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + " - " + this.sidePanelTitle;            
+    }
+  }
+
+  onMoveSelectionToNextPrevItem(event: {previous: boolean, moveToZero: boolean}) {
+    if (this.viewTypeIsEstimateItem) {
+      const selection = this.viewState.getSelection();
+    
+      if (selection.range) {
+        const currentRowIndex = selection.range.row1;
+  
+        this.moveToQuantifyNextPrevEstimateItem(currentRowIndex, event.previous, event.moveToZero);
+      }
+    }
+  }
+
+  getTakeoffQuantityColumnIndex(): number {
+    let index = this.viewState.columns.findIndex((column) => column.fieldName === EstimateItem.nameof("takeoffQuantity"));
+    if (index < 0)
+      index = this.viewState.columns.findIndex((column) => column.fieldName === EstimateItem.nameof("takeoffQuantityAdjusted"));
+
+    return index;
+  }
+
+  getDescriptionColumnIndex(): number {
+    return this.viewState.columns.findIndex((column) => column.fieldName === EstimateItem.nameof("description"));
+  }
+
+  getNextQuantifiableEstimateItemRowIndex(currentRowIndex: number, moveToNextZeroTakeoffQty = false): number {
+    const currentRow = this.viewState.getRowAtIndex(currentRowIndex);
+    const rowCount = this.viewState.viewStateRows.rowCount;
+    const viewInfo = this.viewState.getViewInfo();
+    const isTakeoffView = this.isTakeoffView(viewInfo);
+    let newRowIndex = currentRowIndex;
+
+    if (currentRowIndex <= rowCount && ViewRow.isDataItemRow(currentRow)) {
+      for (let ix = currentRowIndex+1; ix < rowCount; ++ix) {
+        const row = this.viewState.getRowAtIndex(ix);
+        if (!ViewRow.isDataItemRow(row)) {
+          newRowIndex = ix;
+          break;
+        }
+
+        if (row.dataItem instanceof EstimateItem) {
+          const estimateItem = row.dataItem as EstimateItem;
+
+          if (moveToNextZeroTakeoffQty && estimateItem.takeoffQuantity !== 0 && (estimateItem.isNormalItem || estimateItem.isAssemblyHeader)) {
+            continue;
+          }
+
+          if (isTakeoffView) {
+            if (estimateItem.isAssemblyHeader) {
+              newRowIndex = ix;
+              break;
+            }
+
+            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+              continue;
+            }
+          }
+
+          newRowIndex = ix;
+          break;
+        }
+      }
+    }
+
+  return newRowIndex;
+  }
+
+  getPrevQuantifiableEstimateItemRowIndex(currentRowIndex: number, moveToPrevZeroTakeoffQty = false): number {
+    let newRowIndex = currentRowIndex;
+    const viewInfo = this.viewState.getViewInfo();
+    const isTakeoffView = this.isTakeoffView(viewInfo);
+
+    if (currentRowIndex) {
+      for (let ix = currentRowIndex; ix; --ix) {
+        const row = this.viewState.getRowAtIndex(ix-1);
+        if (row.dataItem instanceof EstimateItem) {
+          const estimateItem = row.dataItem as EstimateItem;
+
+          if (moveToPrevZeroTakeoffQty && estimateItem.takeoffQuantity !== 0 && (estimateItem.isNormalItem || estimateItem.isAssemblyHeader)) {
+            continue;
+          }
+
+          if (isTakeoffView) {
+            if (estimateItem.isAssemblyHeader) {
+              newRowIndex = ix-1;
+              break;
+            }
+
+            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+              continue;    
+            }
+          }
+
+          if (estimateItem instanceof EstimateItemGroupRow) {
+            continue;    
+          }
+
+          newRowIndex = ix-1;
+          break;
+        }
+      }
+    }
+
+  return newRowIndex;
+  }
+
+  moveToQuantifyNextPrevEstimateItem(currentRowIndex: number, previous: boolean, moveToNextZeroTakeoffQty = false) {
+    let newRowIndex: number;
+    if (previous)
+      newRowIndex = this.getPrevQuantifiableEstimateItemRowIndex(currentRowIndex, moveToNextZeroTakeoffQty);
+    else
+      newRowIndex = this.getNextQuantifiableEstimateItemRowIndex(currentRowIndex, moveToNextZeroTakeoffQty);
+
+    if (newRowIndex !== currentRowIndex) {
+      let colIndex = this.getTakeoffQuantityColumnIndex();
+      if (colIndex < 0)
+        colIndex = this.getDescriptionColumnIndex();
+
+      if (newRowIndex >= 0 && colIndex >= 0) {
+          this.viewState.setSelectionToCell(newRowIndex, colIndex);
+      } else if (newRowIndex >= 0 ) {
+          this.viewState.setSelectionToRow(newRowIndex);
+      }
+
+      if (newRowIndex >= 0) {
+          this.viewState.gridSelectedItemChangedHandler();
+      }
     }
   }
 

@@ -108,6 +108,8 @@
       "supplier": "Supplier",
       "quoteRequest": "Quote Request",
       "quantity": "Quantity",
+      "quantityCount": "Count",
+      "quantityLength": "Length",
       "price": "Price",
       "discount": "Discount",
       "net": "Net",
