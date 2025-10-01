@@ -41,7 +41,7 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.showSuggestions = false;
     
-    if(!this.filters || !this.filtersState) {
+    if(!this.filters && !this.filtersState) {
       // this is the only way to get filters by calling loadProducts(), it will return the first page 
       // with one item and the filters collection
       this.searchFacade.loadProducts(SearchLoadTypes.New, '', 1, 1);
