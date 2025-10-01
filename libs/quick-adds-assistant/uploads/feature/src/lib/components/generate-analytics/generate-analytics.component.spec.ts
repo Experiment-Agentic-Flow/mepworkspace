@@ -9,6 +9,7 @@ describe('GenerateAnalyticsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [GenerateAnalyticsComponent],
     }).compileComponents();
+
     fixture = TestBed.createComponent(GenerateAnalyticsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -16,5 +17,11 @@ describe('GenerateAnalyticsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit generate event when generateAnalytics is called', () => {
+    const emitSpy = jest.spyOn(component.generate, 'emit');
+    component.generateAnalytics();
+    expect(emitSpy).toHaveBeenCalled();
   });
 });

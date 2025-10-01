@@ -9,8 +9,8 @@
       <ng-container *ngIf="!isStructureImageLoaded">
         <mep-skeleton-image-loader
           [loaderType]=skeletonImageLoaderTypesEnum.FolderStructureLoader
-          width="408px"
-          height="186px">
+          [width]="width"
+          [height]="height">
         </mep-skeleton-image-loader>
       </ng-container>
 

@@ -31,13 +31,13 @@
   },
   "linkTakeoff": {
     "cancel": "Annuleren",
-    "linkToEstimating": "Link aan calculatie",
     "drawNewAnnotationAndCommit": "Plaats een nieuwe annotatie en koppel deze met uw item.",
     "linkToEstimatingToast": "Selecteer een bestaande annotatie om aan uw item te koppelen."
   },
   "annotationDetails": {
     "annotationProperties": "Annotatie eigenschappen",
-    "autoBranchLink": "Instellen als eindpunt",
+    "setAsEndpoint": "Instellen als eindpunt",
+    "endPointName": "Eindpuntnaam",
     "style": "Stijl",
     "layer": "Laag",
     "highlighter": "Vrije hand markeerstift",

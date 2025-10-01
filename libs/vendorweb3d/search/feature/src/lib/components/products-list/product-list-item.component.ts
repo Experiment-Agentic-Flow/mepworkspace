@@ -43,7 +43,7 @@ export class ProductListItemComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     this.isDisabled = this.selected === false && changes['isMaxSelectionReached']?.currentValue;
 
-    if (changes['toggleTreeView'].currentValue !== changes['toggleTreeView'].previousValue) {
+    if (changes['toggleTreeView']?.currentValue !== changes['toggleTreeView']?.previousValue) {
       this.checkTruncationDirective?.checkTruncation();
     }
   }
