@@ -170,22 +170,6 @@ export class SplitWindowDrawingBroadcastEffects {
     )
   );
 
-  broadcastDeleteLineItemsByAnnotationsSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess),
-
-        map(() => {
-          this.toastService.success(
-            this.translocoService.translate(
-              'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
-            )
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
   broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure),

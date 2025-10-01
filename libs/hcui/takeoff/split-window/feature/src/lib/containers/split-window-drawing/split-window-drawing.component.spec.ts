@@ -3,11 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
@@ -1306,7 +1306,7 @@ describe('SplitWindowDrawingComponent', () => {
         const allData: AnnotationGroupPersistenceData = {
           groupsToSave: [annotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationsToDeleteInfo: [],
           actionType,
         };
         const updateTakeoffSagaRequest = {
@@ -1350,14 +1350,14 @@ describe('SplitWindowDrawingComponent', () => {
         const allData: AnnotationGroupPersistenceData = {
           groupsToSave: [annotationGroupToUpdate],
           groupIdsToDelete: [],
-          takeoffIdsToDelete: [],
+          annotationsToDeleteInfo: [],
           actionType,
         };
         const linkageResult = {
           unlinkedPersistenceData: {
             groupsToSave: [],
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationsToDeleteInfo: [],
             actionType,
           } as AnnotationGroupPersistenceData,
           linkedPersistenceData: [

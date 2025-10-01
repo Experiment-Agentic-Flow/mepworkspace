@@ -108,6 +108,8 @@
       "supplier": "Fournisseur",
       "quoteRequest": "Demande d'offre",
       "quantity": "Quantité",
+      "quantityCount": "Compte",
+      "quantityLength": "Longueur",
       "price": "Prix",
       "discount": "Rabais",
       "net": "Net",

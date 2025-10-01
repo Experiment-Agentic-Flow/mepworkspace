@@ -1,0 +1,15 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+#endpoint-name {
+  width: 100%;
+  border: 1px solid $col_neutral_gray_6;
+  border-radius: 4px;
+  padding: $spacing-02;
+}
+
+.buttons-section {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-03;
+  padding-top: $spacing-02;
+}

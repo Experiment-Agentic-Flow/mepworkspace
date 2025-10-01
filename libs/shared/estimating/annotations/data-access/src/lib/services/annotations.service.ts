@@ -54,17 +54,6 @@ export class AnnotationsService {
     );
   }
 
-  deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
-    const formData = new FormData();
-    const httpOptions = {
-      body: formData,
-    };
-    return this.httpClient.delete(
-      this.annotationsBaseUri + '/annotations/line-item/' + estimateLineItemId,
-      httpOptions
-    );
-  }
-
   deleteAnnotationGroupById(id: string) {
     return this.httpClient.delete(this.annotationsBaseUri + '/annotations/' + id);
   }

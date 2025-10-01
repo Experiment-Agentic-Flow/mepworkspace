@@ -137,6 +137,7 @@
     "description": "Description",
     "getAiDesignationsSuccess": "Designation entries successfully recognised.",
     "getAiDesignationsNoResultsFound": "No results were returned, please try defining a different area",
+    "getAiDesignationsFailed": "There was a problem attempting to read the designations, please try again",
     "page": "page",
     "schedule": "Schedule"
   },
