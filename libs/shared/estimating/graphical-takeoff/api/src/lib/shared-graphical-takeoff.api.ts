@@ -327,10 +327,10 @@ export interface TakeoffInProgress {
    * - `'primary'`, it's assumed the *graphical* part of the takeoff is the primary action the user wants to take;
    * - `'secondary'`, it's assumed the user is in a workflow where another part of the UI may show the primary action (in Estimation MEP this would be the takeoff panel when creating new takeoff).
    *
-   * | presentation | "Select existing" shows primary link button | "Select existing" allows context menu |
-   * | ------------ | ------------------------------------------- | ------------------------------------- |
-   * | primary      | yes                                         | no                                    |
-   * | secondary    | no                                          | yes                                   |
+   * | presentation | "Select existing" shows primary link button | "Select existing" commit from context menu |
+   * | ------------ | ------------------------------------------- | ------------------------------------------ |
+   * | primary      | yes                                         | no                                         |
+   * | secondary    | no                                          | yes                                        |
    */
   presentation: 'primary' | 'secondary';
 }
