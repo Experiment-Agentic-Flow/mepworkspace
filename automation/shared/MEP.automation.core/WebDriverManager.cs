@@ -19,7 +19,7 @@ namespace MEP.automation.core
     public static readonly ConcurrentDictionary<string, IWebDriver> WebDriversCache = new ConcurrentDictionary<string, IWebDriver>();
     public string ActiveDriverKey;
 
-    private static Dictionary<Thread, IWebDriver> IWebDriverDictionary = new Dictionary<Thread, IWebDriver>();
+    //private static Dictionary<Thread, IWebDriver> IWebDriverDictionary = new Dictionary<Thread, IWebDriver>();
 
     //private IWebDriver chromeDriver;
     private readonly System.Threading.ThreadLocal<IWebDriver> _threadSafeDriver = new System.Threading.ThreadLocal<IWebDriver>();
@@ -47,12 +47,16 @@ namespace MEP.automation.core
     {
       get
       {
-        if (_threadSafeDriver.Value == null) { return null; }
+        // Must be null-tolerant for BasePageModel compatibility
+        if (_threadSafeDriver.Value == null)
+        {
+          return null;
+        }
         return _threadSafeDriver.Value;
       }
       private set
       {
-        IWebDriverDictionary.Add(Thread.CurrentThread, value);
+        _threadSafeDriver.Value = value;
       }
     }
 
@@ -66,7 +70,7 @@ namespace MEP.automation.core
     {
       get
       {
-        return IWebDriverDictionary.ContainsKey(Thread.CurrentThread);
+        return _threadSafeDriver.Value != null;
       }
     }
 
@@ -295,9 +299,11 @@ namespace MEP.automation.core
       sauceOptions.Add("username", username);
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);
-      sauceOptions.Add("build", "LiveCountTestBuild");
+      sauceOptions.Add("build", "LiveCountTestBuildA");
       // Ensure the job name is unique per test run
-      sauceOptions.Add("name", "dog");//_scenarioContext.ScenarioInfo.Title);
+      //sauceOptions.Add("name", _scenarioContext.ScenarioInfo.Title);
+      string jobName = (_scenarioContext?.ScenarioInfo?.Title) ?? "Unnamed Job";
+      sauceOptions.Add("name", jobName);
       browserOptions.AddAdditionalOption("sauce:options", sauceOptions);
 
       browserOptions.AddArguments(

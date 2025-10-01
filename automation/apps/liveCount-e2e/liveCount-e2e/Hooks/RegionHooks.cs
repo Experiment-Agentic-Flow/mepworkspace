@@ -7,20 +7,20 @@ using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
-using Newtonsoft.Json;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Remote;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
-using Xunit;
 using Xunit.Abstractions;
+using Xunit;
+using MEP.automation.core.SauceLabs;
+
 
 //[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
@@ -69,164 +69,156 @@ namespace liveCount_e2e.Hooks
       LcSeleniumProject
     }
 
-    #region BeforeScenario
+    #region BeforeScenario
 
-    // new dictionary
-    //[BeforeScenario()]
-    //public static void BeforeScenarioRun
-    // (
-    // FeatureContext featureContext,
-    // ScenarioContext scenarioContext,
-    // WebDriverManager webDriverManager,
-    // ITestOutputHelper outputHelper
-    // )
+    //[BeforeScenario(Order = 1)]
+    //public static void SetupLoginResource(
+    //    ScenarioContext scenarioContext,
+    //    // FINAL FIX: Use ISpecFlowOutputHelper. This resolves the dependency injection crash.
+    //    ISpecFlowOutputHelper outputHelper)
     //{
-    //  const string defaultRegionIndustry = "LcSelenium";
-    //  var scenarioRegionIndustry = scenarioContext.GetRegionIndustry() ?? defaultRegionIndustry;
+    //  // The DisposableLoginResource constructor must be updated to accept ISpecFlowOutputHelper.
+    //  var loginResource = new DisposableLoginResource(scenarioContext, outputHelper);
 
-    //  // Checks to see if you have passed in valid credentials for login
-    //  if (!Enum.GetValues(typeof(RegionIndustry))
-    //   .Cast<RegionIndustry>()
-    //   .Any(ri => ri.ToString() == scenarioRegionIndustry))
-    //  {
-    //    throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
-    //  }
-    //  outputHelper.WriteLine($"Starting WebDriver for: {featureContext.FeatureInfo.Title}");
-
-    //  string filePath = "SauceLabs/SauceLabsSettings.json";
-    //  string jsonContent = File.ReadAllText(filePath);
-    //  ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
-    //  string executionType = config.RunSettings.ExecutionType;
-
-    //  //WebDriverManager webDriverManager = new WebDriverManager();
-
-    //  if (executionType.Equals("remote"))
-    //  {
-    //    webDriverManager.StartWebDriverSauceLabs(scenarioRegionIndustry);
-    //  }
-    //  else if (executionType.Equals("local"))
-    //  {
-    //    webDriverManager.StartLocalLiveCountWebDriver(scenarioRegionIndustry);
-    //  }
-
-    //  var projectsPage = new ProjectsPage(webDriverManager);
-    //  var waitHelper = new WaitHelper(webDriverManager);
-    //  var spinners = new Spinners(webDriverManager);
-
-    //  // IF you are not logged in, then login
-    //  // this works 9.26
-    //  //if (executionType.Equals("remote") || !webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
-    //  //{
-    //  //  Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
-    //  //}
-    //  //else
-    //  //{
-    //  //  WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
-    //  //}
-    //  if (executionType.Equals("remote") && webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
-    //  {
-    //    // Only skip login if running remote AND already logged in
-    //    WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
-    //  }
-    //  else // This runs for ALL local tests, and ALL remote tests that need a login
-    //  {
-    //    Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
-    //  }
-    //  Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
+    //  // Registers the resource. This is the crucial line for the Ghost Lock Fix.
+    //  scenarioContext.ScenarioContainer.RegisterInstanceAs(loginResource);
     //}
+
+    // Inside RegionHooks.cs
+
+    [BeforeScenario(Order = 1)]
+    public static void SetupLoginResource(
+        ScenarioContext scenarioContext,
+        // Final check: Use the most stable logger type that works with the runner.
+        // Assuming you set your DisposableLoginResource to accept ITestOutputHelper:
+        ISpecFlowOutputHelper specFlowOutputHelper)
+    {
+      // 1. Instantiate the resource, which acquires the login (with 5-min wait/retry).
+      var loginResource = new DisposableLoginResource(scenarioContext, specFlowOutputHelper);
+
+      // 2. Registers the resource. This is the crucial step that links the Dispose() 
+      //    method to the test runner's automatic cleanup routine (Ghost Lock Fix).
+      // NOTE: This uses the correct property: ScenarioContainer.
+      scenarioContext.ScenarioContainer.RegisterInstanceAs(loginResource);
+    }
 
     [BeforeScenario()]
     public static void BeforeScenarioRun
-        (
-         FeatureContext featureContext,
-         ScenarioContext scenarioContext,
-         WebDriverManager webDriverManager,
-         ITestOutputHelper outputHelper
-        )
+(
+    FeatureContext featureContext,
+    ScenarioContext scenarioContext,
+    WebDriverManager webDriverManager,
+    ITestOutputHelper outputHelper
+)
     {
-      // 1. UNIFIED START: Acquire login (if remote) and start the driver
-      // This method handles the 'remote' vs 'local' decision and thread-local storage of the driver and login ID.
-      webDriverManager.StartSessionAndAcquireLogin(scenarioContext, outputHelper);
+      // Variables must be defined once at the top of the method for correct scope
+      string scenarioRegionIndustry = null;
+      string sessionId = Guid.NewGuid().ToString(); // Generate session ID for tracking
 
-      // 2. Retrieve the now-determined login ID from the WebDriverManager's thread-safe storage
-      // This guarantees we use the correct unique ID for the session.
-      string scenarioRegionIndustry = webDriverManager.CurrentThreadLoginId;
+      // Determine execution type once
+      string executionType = ConfigurationHelper.GetExecutionType();
+
+      //// 1. ACQUIRE LOGIN (Force the wait/retry for remote, or get default for local)
+      //if (executionType.Equals("remote"))
+      //{
+      //  // This call includes the 5-min wait/retry logic.
+      //  scenarioRegionIndustry = ParallelLoginManager.AcquireLoginForSession(sessionId);
+
+      //  // Store the Session ID for manual cleanup in the AfterScenario hook
+      //  scenarioContext.Set(sessionId, "UniqueSessionId");
+      //}
+      //else
+      //{
+      //  // Local execution path
+      //  scenarioRegionIndustry = ParallelLoginManager.GetLocalLoginId();
+      //}
+      // 1. RETRIEVE LOGIN ID (The correct flow)
+
+      if (executionType.Equals("remote"))
+      {
+        // Retrieve the ID stored by the Order=1 hook (using the Session ID as a key)
+        if (scenarioContext.ContainsKey("ScenarioRegionIndustry"))
+        {
+          scenarioRegionIndustry = scenarioContext.Get<string>("ScenarioRegionIndustry");
+        }
+      }
+      else
+      {
+        // Local execution path does NOT use the acquisition hook, so we default here.
+        scenarioRegionIndustry = ParallelLoginManager.GetLocalLoginId();
+      }
+
+      // Final check for retrieval failure before starting execution
+      if (string.IsNullOrEmpty(scenarioRegionIndustry))
+      {
+        throw new Exception("FATAL ERROR: Failed to acquire a valid login ID.");
+      }
 
       outputHelper.WriteLine($"Starting WebDriver for: {featureContext.FeatureInfo.Title} with user: {scenarioRegionIndustry}");
 
-      // The rest of the setup logic must now use the webDriverManager instance directly
-      // since we removed it from the constructor (or risk premature driver access).
-      var projectsPage = new ProjectsPage(webDriverManager);
-      var waitHelper = new WaitHelper(webDriverManager);
-      var spinners = new Spinners(webDriverManager);
-
-      // Fetch execution type (assuming ConfigurationHelper.GetExecutionType() works here)
-      string executionType = ConfigurationHelper.GetExecutionType();
-
-      // Check if the determined login is valid (Safety Check)
-      if (!Enum.GetValues(typeof(RegionIndustry))
-          .Cast<RegionIndustry>()
-          .Any(ri => ri.ToString() == scenarioRegionIndustry))
+      // 2. SAFETY CHECK (Existing Enum Validation)
+      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
         throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
       }
 
-      // 3. Login Decision (Uses the acquired ID)
-      if (executionType.Equals("remote") && webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+      // 3. START DRIVER (Submits the job request to Sauce Labs)
+      if (executionType.Equals("remote"))
       {
-        // Only skip login if running remote AND already logged in
+        webDriverManager.StartWebDriverSauceLabs(scenarioRegionIndustry);
+      }
+      else if (executionType.Equals("local"))
+      {
+        webDriverManager.StartLocalLiveCountWebDriver(scenarioRegionIndustry);
+      }
+
+      // 4. Login Decision and Helper Instantiation (Must be done after the driver has started)
+
+      // Declare helpers for scope
+      ProjectsPage projectsPage;
+      WaitHelper waitHelper;
+      Spinners spinners;
+
+      bool isLoggedin = webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry);
+
+      if (executionType.Equals("remote") && isLoggedin)
+      {
+        // Helpers instantiated ONLY after driver starts (Remote/Skip Login)
+        projectsPage = new ProjectsPage(webDriverManager);
+        waitHelper = new WaitHelper(webDriverManager);
+        spinners = new Spinners(webDriverManager);
+
         WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
       }
-      else // This runs for ALL local tests, and ALL remote tests that need a login
+      else // Runs for all login paths (Local or Remote Login)
       {
-        // Ensure your Login() method uses the determined scenarioRegionIndustry
+        // Helpers instantiated ONLY after driver starts (Local/Remote Login paths)
+        projectsPage = new ProjectsPage(webDriverManager);
+        waitHelper = new WaitHelper(webDriverManager);
+        spinners = new Spinners(webDriverManager);
+
         Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
       }
 
       Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
     }
 
-
     #endregion BeforeScenario
 
     #region AfterScenario
-
-    //[AfterScenario]
-    //public void AfterScenarioActions(WebDriverManager webDriverManager)
-    //{
-    //  CloseOtherTabs();
-    //  if (_scenarioContext.TestError is Exception error)
-    //  {
-    //    CreateScreenshot();
-    //    _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
-    //  }
-
-    //  if (webDriverManager.WebDriver is RemoteWebDriver)
-    //  {
-    //    bool isTestPassed = _scenarioContext.TestError == null;
-    //    var jsExecutor = (IJavaScriptExecutor)webDriverManager.WebDriver;
-    //    jsExecutor.ExecuteScript($"sauce:job-result={(isTestPassed ? "passed" : "failed")}");
-    //  }
-
-    //  // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
-    //  DeleteAllProjects();
-    //  webDriverManager.ReleaseLiveCountWebDrivers();
-    //}
 
     [AfterScenario(Order = 1)] // Run existing cleanup first
     public void AfterScenarioActions(WebDriverManager webDriverManager)
     {
       CloseOtherTabs();
-      if (_scenarioContext.TestError is Exception error)
-      {
-        CreateScreenshot();
-        _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
-      }
-
-      if (webDriverManager.WebDriver is RemoteWebDriver)
+      if (webDriverManager.WebDriver is RemoteWebDriver remoteDriver)
       {
         bool isTestPassed = _scenarioContext.TestError == null;
-        var jsExecutor = (IJavaScriptExecutor)webDriverManager.WebDriver;
+
+        // Secure the JSE execution
+        var jsExecutor = (IJavaScriptExecutor)remoteDriver;
+
+        // This execution should be safe as the driver is guaranteed to be a RemoteWebDriver instance
         jsExecutor.ExecuteScript($"sauce:job-result={(isTestPassed ? "passed" : "failed")}");
       }
 
@@ -237,24 +229,28 @@ namespace liveCount_e2e.Hooks
       webDriverManager.ReleaseLiveCountWebDrivers();
     }
 
-    // *** NEW HOOK: Release the unique login after all cleanup ***
-    [AfterScenario(Order = 2)]
-    public void ReleaseUniqueLogin()
+    [AfterScenario(Order = 2)] // Runs after AfterScenarioActions (Order 1) closes the WebDriver
+    public void ReleaseLicenseManually()
     {
       string executionType = ConfigurationHelper.GetExecutionType();
 
-      // Only release the login if a unique one was acquired for remote execution
-      if (executionType.Equals("remote"))
+      if (executionType.Equals("remote") && _scenarioContext.ContainsKey("UniqueSessionId"))
       {
-        // Check if the unique session ID was registered in the ScenarioContainer
-        if (_scenarioContext.ScenarioContainer.IsRegistered<string>("UniqueSessionId"))
+        try
         {
-          string sessionId = _scenarioContext.ScenarioContainer.Resolve<string>("UniqueSessionId");
+          // 1. Retrieve the session ID stored in the BeforeScenarioRun hook
+          string sessionId = _scenarioContext.Get<string>("UniqueSessionId");
+
+          // 2. Release the license
           ParallelLoginManager.ReleaseLoginFromSession(sessionId);
-          _specFlowOutputHelper.WriteLine($"[PARALLEL] Released unique login for session: {sessionId}");
+          _specFlowOutputHelper.WriteLine($"[FINAL RELEASE] License {sessionId} returned to pool.");
+        }
+        catch (Exception ex)
+        {
+          // IMPORTANT: If this fails, log it as the ghost lock cause, but do not re-throw.
+          _specFlowOutputHelper.WriteLine($"GHOST LOCK FAILURE: Failed to release license: {ex.Message}");
         }
       }
-      // No action needed for local runs
     }
 
     #endregion AfterScenario
