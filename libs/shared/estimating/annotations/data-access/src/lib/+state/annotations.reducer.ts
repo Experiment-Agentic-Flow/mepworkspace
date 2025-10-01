@@ -382,7 +382,7 @@ export function annotationsReducer(
         if (baseFilters.layers[layerId]) {
           baseFilters.layers[layerId].isVisible = true;
         } else {
-          baseFilters.layers[layerId] = { checked: true, isVisible: true };
+          baseFilters.layers[layerId] = { checked: true, isVisible: true, name: undefined };
         }
 
         const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
