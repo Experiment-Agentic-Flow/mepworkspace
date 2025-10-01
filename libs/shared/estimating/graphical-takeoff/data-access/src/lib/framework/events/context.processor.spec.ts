@@ -189,8 +189,8 @@ describe('ContextProcessor', () => {
         });
       });
 
-      describe('estimatingGroupType', () => {
-        it('should not be defined if there is no takeoff in progress', () => {
+      describe('takeoffInProgress', () => {
+        it('should not be set if takeoff is not in progress', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
@@ -198,103 +198,33 @@ describe('ContextProcessor', () => {
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.estimatingGroupType).not.toBeDefined();
+          expect(contextInfo.takeoffInProgress).toBe(undefined);
         });
 
-        it('should be command tool name if there is a takeoff in progress', () => {
+        it('should be set if takeoff is in progress', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
-            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-            canDraw: true,
-          } as TakeoffInProgress);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.estimatingGroupType).toBe(AnnotationGroupType.manualCountTakeoff);
-        });
-      });
-
-      describe('isLinkToEstimatingStep', () => {
-        it('should be false if there is no takeoff in progress', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(undefined);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.isLinkToEstimatingStep).toBe(false);
-        });
-
-        it('should be false if takeoff in progress is NOT in link to estimating step', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
+          const takeoffInProgress = {
             isLinkToEstimatingStep: false,
             annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
-          } as TakeoffInProgress);
+          } as TakeoffInProgress;
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(takeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.isLinkToEstimatingStep).toBe(false);
-        });
-
-        it('should be true if takeoff in progress is in link to estimating step', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
-            isLinkToEstimatingStep: true,
-            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-            canDraw: true,
-          } as TakeoffInProgress);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.isLinkToEstimatingStep).toBe(true);
-        });
-      });
-
-      describe('canDraw', () => {
-        it('should be false if there is no takeoff in progress', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(undefined);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.canDrawTakeoffInProgress).toBe(false);
-        });
-
-        [true, false].forEach((canDrawCase) => {
-          it('should have the same value as takeoffInProgress.canDraw', () => {
-            jest
-              .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-              .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
-              isLinkToEstimatingStep: false,
-              annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-              canDraw: canDrawCase,
-            } as TakeoffInProgress);
-
-            const contextInfo = contextProcessor.buildContextInfo(pointer);
-
-            expect(contextInfo.canDrawTakeoffInProgress).toBe(canDrawCase);
-          });
+          expect(contextInfo.takeoffInProgress).toBe(takeoffInProgress);
         });
       });
     });
   });
 
-  describe('canEndRun', () => {
-    it('should return false if a run is not active', () => {
-      const result = contextProcessor.canEndRun({
+  describe('canCommit', () => {
+    it('should return false if a run is not active and takeoff is not in progress', () => {
+      const result = contextProcessor.canCommit({
         activeRun: false,
+        takeoffInProgress: undefined,
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -326,13 +256,48 @@ describe('ContextProcessor', () => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}" ${
         testCase.runLength ? `and has ${testCase.runLength} objects` : ''
       }`, () => {
-        const result = contextProcessor.canEndRun({
+        const result = contextProcessor.canCommit({
           activeRun: true,
           runType: testCase.groupType,
           runLength: testCase.runLength,
         } as ContextInfo);
         expect(result).toBe(testCase.expected);
       });
+    });
+
+    it('should return true if takeoff is in progress, selecting existing and presentation is set to secondary', () => {
+      // happy
+      {
+        const result = contextProcessor.canCommit({
+          takeoffInProgress: {
+            isLinkToEstimatingStep: true,
+            presentation: 'secondary',
+          },
+        } as ContextInfo);
+        expect(result).toBe(true);
+      }
+
+      // presentation is primary => no context menu
+      {
+        const result = contextProcessor.canCommit({
+          takeoffInProgress: {
+            isLinkToEstimatingStep: true,
+            presentation: 'primary',
+          },
+        } as ContextInfo);
+        expect(result).toBe(false);
+      }
+
+      // "draw new" => cannot commit if no active run
+      {
+        const result = contextProcessor.canCommit({
+          takeoffInProgress: {
+            isLinkToEstimatingStep: false,
+            presentation: 'secondary',
+          },
+        } as ContextInfo);
+        expect(result).toBe(false);
+      }
     });
   });
 
@@ -477,42 +442,19 @@ describe('ContextProcessor', () => {
     );
   });
 
-  describe('canCancelRun', () => {
+  describe('canCancel', () => {
     it('should return false if run is not active', () => {
-      const result = contextProcessor.canCancelRun({
+      const result = contextProcessor.canCancel({
         activeRun: false,
-        runType: AnnotationGroupType.lengthTakeoff,
       } as ContextInfo);
       expect(result).toBe(false);
     });
 
-    [
-      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
-      { groupType: AnnotationGroupType.lineHighlighter, expected: true },
-      { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
-      { groupType: AnnotationGroupType.pen, expected: true },
-      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
-      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: true },
-      { groupType: AnnotationGroupType.polygon, expected: true },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
-      { groupType: AnnotationGroupType.arrow, expected: false },
-      { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
-      { groupType: AnnotationGroupType.circle, expected: false },
-      { groupType: AnnotationGroupType.dimension, expected: false },
-      { groupType: AnnotationGroupType.linkedView, expected: false },
-      { groupType: AnnotationGroupType.rectangle, expected: false },
-      { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
-      { groupType: AnnotationGroupType.note, expected: false },
-      { groupType: MiscFabricGroupType.manualDrawingAlign, expected: true },
-    ].forEach((testCase) => {
-      it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
-        const result = contextProcessor.canCancelRun({
-          activeRun: true,
-          runType: testCase.groupType,
-        } as ContextInfo);
-        expect(result).toBe(testCase.expected);
-      });
+    it('should return true if run is active', () => {
+      const result = contextProcessor.canCancel({
+        activeRun: true,
+      } as ContextInfo);
+      expect(result).toBe(true);
     });
   });
 
@@ -729,7 +671,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canToggleLock({
         selectedObject,
         groups: [[selectedObject]],
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
       } as ContextInfo);
 
       expect(result).toBe(false);
@@ -766,7 +708,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: true,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -781,7 +724,7 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -796,7 +739,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject], [{}]],
       } as ContextInfo;
@@ -811,7 +755,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -827,7 +772,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -890,7 +836,7 @@ describe('ContextProcessor', () => {
 
     it('should return false if is linking to estimating', () => {
       annotationObjectInfo.supportSplit = jest.fn().mockReturnValue(true);
-      const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
+      const contextInfo = { takeoffInProgress: {}, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
 
@@ -930,7 +876,7 @@ describe('ContextProcessor', () => {
 
     it('should return false if is linking to estimating', () => {
       annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
-      const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
+      const contextInfo = { takeoffInProgress: {}, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
 
@@ -973,7 +919,7 @@ describe('ContextProcessor', () => {
     it('should return false if linking with estimating', () => {
       const selectedObject = {} as FabricAnnotation;
       const result = contextProcessor.canDelete({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
@@ -1015,7 +961,7 @@ describe('ContextProcessor', () => {
       jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canCopy({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
@@ -1093,7 +1039,7 @@ describe('ContextProcessor', () => {
     it('should return false if linking with estimating', () => {
       jest.spyOn(annotationClipboard, 'canPaste').mockReturnValue(true);
       const result = contextProcessor.canPaste({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -1132,10 +1078,10 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return false if is linking to estimating', () => {
+    it('should return false if takeoff is in progress', () => {
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canChangeZOrder({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo);
@@ -1184,7 +1130,7 @@ describe('ContextProcessor', () => {
     it('should return true if can include in / exclude from count', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: false,
         selectedObject,
         groups: [[selectedObject]],
@@ -1199,7 +1145,7 @@ describe('ContextProcessor', () => {
     it('should return false if linking to estimating', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         activeRun: false,
         selectedObject,
         groups: [[selectedObject]],
@@ -1214,7 +1160,7 @@ describe('ContextProcessor', () => {
     it('should return false if multiple groups are selected', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: false,
         selectedObject,
         groups: [[selectedObject], [{}]],
@@ -1229,7 +1175,7 @@ describe('ContextProcessor', () => {
     it('should return false if is in active run', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: true,
         selectedObject,
         groups: [[selectedObject]],
@@ -1244,7 +1190,7 @@ describe('ContextProcessor', () => {
     it('should return false if cannot support include in count', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: false,
         selectedObject,
         groups: [[selectedObject]],
