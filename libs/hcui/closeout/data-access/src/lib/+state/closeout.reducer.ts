@@ -12,6 +12,7 @@ import {
   SubContractorsPricingModel,
   BreakdownPayloadModel,
   LaborHoursBreakdown,
+  QuotesPricingModel,
 } from '../models';
 import * as CloseoutActions from './closeout.actions';
 
@@ -31,6 +32,7 @@ export interface CloseoutState {
   laborPricing: LaborPricingModel;
   rentalEquipmentPricing: RentalEquipmentPricingModel;
   subContractorPricing: SubContractorsPricingModel;
+  quotesPricing: QuotesPricingModel; // Added for Quotes section
   breakdown: BreakdownPayloadModel;
   selectedLaborTotalId?: string | number;
   laborLoaded: boolean;
@@ -43,6 +45,7 @@ export interface CloseoutState {
   rentalEquipmentAdjusted: boolean;
   generalExpenseAdjusted: boolean;
   subcontractorAdjusted: boolean;
+  quotesPricingAdjusted: boolean; // Added for Quotes section
   finalMaterialUpdated: boolean;
   finalLaborUpdated: boolean;
   finalTotalsUpdated: boolean;
@@ -79,6 +82,7 @@ export const initialCloseoutState: CloseoutState = {
   laborPricing: null,
   rentalEquipmentPricing: null,
   subContractorPricing: null,
+  quotesPricing: null,
   breakdown: null,
   laborLoaded: false,
   equipmentLoaded: false,
@@ -90,6 +94,7 @@ export const initialCloseoutState: CloseoutState = {
   rentalEquipmentAdjusted: false,
   generalExpenseAdjusted: false,
   subcontractorAdjusted: false,
+  quotesPricingAdjusted: false,
   finalMaterialUpdated: false,
   finalLaborUpdated: false,
   finalTotalsUpdated: false,
@@ -333,6 +338,31 @@ const reducer = createReducer(
       ...state,
       finalPricing: finalPricing,
       subcontractorAdjusted: true,
+      isBusy: false,
+    };
+  }),
+
+ on(CloseoutActions.updateQuotesPricingModelUsingLineItem, (state) => ({
+    ...state,
+    quotesPricingAdjusted: false,
+    isBusy: true,
+  })),
+
+  on(CloseoutActions.updateQuotesPricingModelUsingLineItemSuccess, (state, action) => {
+    const finalPricing = cloneDeep(state.finalPricing);
+
+    finalPricing.footerProjectTotal = action.data.projectTotal;
+
+    finalPricing.quotesPricing = {
+      ...state.finalPricing.quotesPricing,
+      adjustment: action.data.adjustment,
+      subtotal: action.data.subtotal,
+      total: action.data.total,
+    };
+    return {
+      ...state,
+      finalPricing: finalPricing,
+      quotesPricingAdjusted: true,
       isBusy: false,
     };
   }),
@@ -793,6 +823,34 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
         subcontractorAdjusted: true,
         isBusy: false,
       };
+      break;
+    }
+
+     case CloseoutActions.CloseoutActionTypes.UpdateQuotesPricingModel: {
+      state = {
+        ...state,
+        isBusy: true,
+      };
+      break;
+    }
+
+     case CloseoutActions.CloseoutActionTypes.QuotesPricingUpdated: {
+      const finalPricing = cloneDeep(state.finalPricing);
+
+      finalPricing.footerProjectTotal = action.payload.projectTotal;
+      finalPricing.quotesPricing = {
+        ...state.finalPricing.quotesPricing,
+        adjustment: action.payload.adjustment,
+        subtotal: action.payload.subtotal,
+        total: action.payload.total,
+      };
+      state = {
+        ...state,
+        finalPricing: finalPricing,
+        quotesPricingAdjusted: true,
+        isBusy: false,
+      };
+
       break;
     }
 

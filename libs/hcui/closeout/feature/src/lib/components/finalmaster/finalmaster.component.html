@@ -32,7 +32,15 @@
       <div class="small-section-holder">
         <div class="grey-border">
           <mep-finalsubcontractor [subContractorsPricingModel]="subContractorsPricingModel"
-            (subContractorsChanged)="onSubContractorsChanged($event)" [currencySymbol$]="currencySymbol$" [isV2Estimate]="isV2Estimate"></mep-finalsubcontractor>
+            (subContractorsChanged)="onSubContractorsChanged($event)" [currencySymbol$]="currencySymbol$" [isV2Estimate]="isV2Estimate">
+          </mep-finalsubcontractor>
+        </div>
+      </div>
+      <div class="small-section-holder">
+        <div class="grey-border">
+          <mep-finalquotes [quotesPricingModel]="quotesPricingModel"
+            (quotesPricingChanged)="onFinalQuotesChanged($event)" [currencySymbol$]="currencySymbol$" [isV2Estimate]="isV2Estimate">
+          </mep-finalquotes>
         </div>
       </div>
     </div>

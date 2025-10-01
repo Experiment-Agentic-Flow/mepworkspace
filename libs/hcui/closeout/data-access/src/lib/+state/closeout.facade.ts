@@ -18,6 +18,7 @@ import {
   LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
+  QuotesPricingModel,
   RentalEquipmentPricingModel,
   SubContractor,
   SubContractorGroup,
@@ -53,6 +54,7 @@ export class CloseoutFacade {
   rentalEquipmentPricing$ = this.store.pipe(select(closeoutQuery.getRentalEquipmentPricing));
   generalExpensePricing$ = this.store.pipe(select(closeoutQuery.getGeneralExpensePricing));
   subContractorPricing$ = this.store.pipe(select(closeoutQuery.getSubcontractorPricing));
+  quotesPricing$ = this.store.pipe(select(closeoutQuery.getQuotesPricing));
 
   loadedBreakdown$ = this.store.pipe(select(closeoutQuery.getLoadedBreakdown));
   breakdown$ = this.store.pipe(select(closeoutQuery.getBreakdown));
@@ -214,6 +216,10 @@ export class CloseoutFacade {
   updateSubContractors(data: SubContractorsPricingModel) {
     this.store.dispatch(new CloseoutActions.UpdateSubContractorsPricingModel(data));
   }
+
+  updateQuotesPricing(data: QuotesPricingModel) {
+    this.store.dispatch(new CloseoutActions.UpdateQuotesPricingModel(data));
+  }
   //END FINAL PRICING
 
   //BEGIN BREAKDOWN
@@ -316,6 +322,11 @@ export class CloseoutFacade {
 
   updateSubContractorsUsingLineItemData(data: SubContractorsPricingModel) {
     this.store.dispatch(CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data }));
+  }
+
+  //FINAL QUOTES PRICING DELETE THIS COMMENT LATER
+  updateQuotesPricingModelUsingLineItemData(data: QuotesPricingModel) {
+    this.store.dispatch(CloseoutActions.updateQuotesPricingModelUsingLineItem({ data }));
   }
 
   updateTotalsUsingLineItemData(data: FinalPricingPayloadModel) {

@@ -18,6 +18,7 @@ import {
   LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
+  QuotesPricingModel,
   RentalEquipmentPricingModel,
   SubContractor,
   SubContractorGroup,
@@ -66,6 +67,7 @@ export enum CloseoutActionTypes {
   UpdateRentalEquipmentPricingModel = '[Closeout] Update Final Pricing Rental Equipment',
   UpdateGeneralExpensePricingModel = '[Closeout] Update Final Pricing General Expense',
   UpdateSubContractorsPricingModel = '[Closeout] Update Final Pricing Subcontractors',
+  UpdateQuotesPricingModel = '[Closeout] Update Final Pricing Quotes',
   LoadBreakdown = '[Closeout] Load Breakdown',
   BreakdownLoaded = '[Closeout] Breakdown Loaded',
   BreakdownLoadError = '[Closeout] Breakdown Load Error',
@@ -81,6 +83,7 @@ export enum CloseoutActionTypes {
   RentalEquipmentUpdated = '[Closeout] RentalEquipmentUpdated',
   GeneralExpenseUpdated = '[Closeout] GeneralExpenseUpdated',
   SubContractorUpdated = '[Closeout] SubContrctorUpdated',
+  QuotesPricingUpdated = '[Closeout] QuotesPricingUpdated',
   MaterialPricingUpdated = '[Closeout]  MaterialPricingUpdated',
   LaborPricingUpdated = '[Closeout] LaborPricingUpdated',
   ResetFinalPricing = '[Closeout] ResetFinalPricing',
@@ -327,6 +330,11 @@ export class SubContractorUpdated implements Action {
   constructor(public payload: FinalPricingAdjustmentResponse) {}
 }
 
+export class QuotesPricingUpdated implements Action {
+  readonly type = CloseoutActionTypes.QuotesPricingUpdated;
+  constructor(public payload: FinalPricingAdjustmentResponse) {}
+}
+
 export class UpdateMaterialPricingModel implements Action {
   readonly type = CloseoutActionTypes.UpdateMaterialPricingModel;
   constructor(public payload: MaterialPricingModel) {}
@@ -374,6 +382,11 @@ export class UpdateGeneralExpensePricingModel implements Action {
 export class UpdateSubContractorsPricingModel implements Action {
   readonly type = CloseoutActionTypes.UpdateSubContractorsPricingModel;
   constructor(public payload: SubContractorsPricingModel) {}
+}
+
+export class UpdateQuotesPricingModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateQuotesPricingModel;
+  constructor(public payload: QuotesPricingModel) {}
 }
 //END FINAL PRICING
 
@@ -611,6 +624,16 @@ export const updateSubContractorsPricingModelUsingLineItemSuccess = createAction
   props<{ data: FinalPricingAdjustmentResponse }>()
 );
 
+export const updateQuotesPricingModelUsingLineItem = createAction(
+  '[Closeout] Update Quotes Pricing Using Line Item',
+  props<{ data: QuotesPricingModel }>()
+);
+
+export const updateQuotesPricingModelUsingLineItemSuccess = createAction(
+  '[Closeout] Update Quotes Pricing Using Line Item Success',
+  props<{ data: FinalPricingAdjustmentResponse }>()
+);
+
 export const updateTotalsUsingLineItem = createAction(
   '[Closeout] Update Totals Using Line Item',
   props<{ data: FinalPricingPayloadModel }>()
@@ -712,9 +735,11 @@ export type CloseoutAction =
   | UpdateRentalEquipmentPricingModel
   | UpdateGeneralExpensePricingModel
   | UpdateSubContractorsPricingModel
+  | UpdateQuotesPricingModel
   | RentalEquipmentUpdated
   | GeneralExpenseUpdated
   | SubContractorUpdated
+  | QuotesPricingUpdated
   | LoadBreakdown
   | BreakdownLoaded
   | BreakdownLoadError
@@ -791,9 +816,11 @@ export const fromCloseoutActions = {
   UpdateRentalEquipmentPricingModel,
   UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel,
+  UpdateQuotesPricingModel,
   RentalEquipmentUpdated,
   GeneralExpenseUpdated,
   SubContractorUpdated,
+  QuotesPricingUpdated,
 
   LoadBreakdown,
   BreakdownLoaded,
