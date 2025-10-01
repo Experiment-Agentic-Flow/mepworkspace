@@ -179,7 +179,7 @@
       }
     }
   },
-   "selectionRectangleButtons": {
-    "removeSelectionTootlip": "Supprimer la zone de sélection et effacer les résultats associés"
+  "selectionRectangleButtons": {
+     "cancel": "Annuler"
   }
 }
