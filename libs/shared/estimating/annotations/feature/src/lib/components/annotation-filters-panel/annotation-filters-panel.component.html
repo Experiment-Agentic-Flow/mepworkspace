@@ -98,7 +98,7 @@
       <div class="filter-header">
         {{ t('layers') }}
       </div>
-      <div *ngFor="let layer of baseFilters.layers | keyvalue" class="filter-item">
+      <div *ngFor="let layer of baseFilters.layers | keyvalue: keyValueLayerNamesComparator" class="filter-item">
         @if (layer.value.isVisible) {
           <label>
             <input
@@ -107,7 +107,7 @@
               [disabled]="areBaseFiltersDisabled$ | async"
               (change)="onCheckboxChange()"
             />
-            <span>{{ layerNames[layer.key] || layer.key }}</span>
+            <span>{{ baseFilters.layers[layer.key].name }}</span>
           </label>
         }
       </div>
