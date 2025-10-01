@@ -106,7 +106,6 @@ describe('Typicals Actions', () => {
     expect(action.typicalInfo).toBeDefined();
     expect(action.typicalInfo.typicalHeaderId).toEqual('111');
     expect(action.typicalInfo.typicalDefinitionIds).toEqual(['1']);
-    expect(action.typicalInfo.estimateId).toEqual('est-001');
   });
 
   it('should create an action to signal successful adding items to a typical', () => {

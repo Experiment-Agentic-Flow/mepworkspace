@@ -55,8 +55,8 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.checkIsExistingTypical({ typicalData }));
   }
 
-  addItemsToTypical(typicalHeaderId: string, typicalDefinitionIds: string[], estimateId: string) {
-    this.store.dispatch(TypicalsActions.addItemsToTypical({ typicalInfo: { typicalHeaderId, typicalDefinitionIds, estimateId } }));
+  addItemsToTypical(typicalHeaderId: string, typicalDefinitionIds: string[]) {
+    this.store.dispatch(TypicalsActions.addItemsToTypical({ typicalInfo: { typicalHeaderId, typicalDefinitionIds } }));
   }
 
   getTypicalDefinition(estimateId: string, typicalHeaderId: string) {
