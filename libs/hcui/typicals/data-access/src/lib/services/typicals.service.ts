@@ -42,8 +42,13 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', editTypicalRequest);
   }
 
-  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[], estimateId: string }): Observable<any> {
-    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/addItems', typicalInfo);
+  addItemsToTypical(typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] }): Observable<any> {
+    var addItemsToTypicalRequest = {
+      typicalHeaderId: typicalInfo.typicalHeaderId,
+      typicalDefinitionIds: typicalInfo.typicalDefinitionIds,
+      estimateId: this.selectedEstimateId,
+    };
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/addItems', addItemsToTypicalRequest);
   }
 
   getTypicalDefinition(estimateId: string, typicalHeaderId: string): Observable<TypicalDefinition> {

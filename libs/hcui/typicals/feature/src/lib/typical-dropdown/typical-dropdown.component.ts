@@ -47,8 +47,7 @@ export class TypicalDropdownComponent {
 
   itemClick(e) {
     const typicalHeaderId = e.itemData.id.toString();
-    const estimateId = this.typicalsService.selectedEstimateId;
-    this.typicalsFacade.addItemsToTypical(typicalHeaderId, this.itemIdsToAdd, estimateId);
+    this.typicalsFacade.addItemsToTypical(typicalHeaderId, this.itemIdsToAdd);
     this.dropDownButton.instance.close();
   }
 

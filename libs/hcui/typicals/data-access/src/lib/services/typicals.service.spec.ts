@@ -182,7 +182,7 @@ describe('TypicalsService', () => {
 
     let response = [];
     subject
-      .addItemsToTypical({ typicalHeaderId: '10', typicalDefinitionIds: ['1', '2', '3'], estimateId: '123' })
+      .addItemsToTypical({ typicalHeaderId: '10', typicalDefinitionIds: ['1', '2', '3']})
       .subscribe((r) => response.push(r));
 
     const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/addItems`);
@@ -191,6 +191,7 @@ describe('TypicalsService', () => {
     expect(response[0]).toBeDefined();
     expect(response[0]).toEqual(true);
     expect(req.request.method).toEqual('POST');
+    expect(req.request.body).toEqual({ typicalHeaderId: '10', typicalDefinitionIds: ['1', '2', '3'], estimateId: '123456' });
   }));
 
   it('should fetch typical definition from API endpoint', fakeAsync(() => {
