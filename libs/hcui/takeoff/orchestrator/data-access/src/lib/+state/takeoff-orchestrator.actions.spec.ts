@@ -141,7 +141,7 @@ describe('TakeoffOrchestrator Actions', () => {
           linkInformation: {
             success: true,
             estimateLineItemId: 'estimateLineItemId',
-            annotationGroupId: 'annotationGroupId',
+            measurementId: 'measurementId',
             itemDescription: 'itemDescription',
           },
         }).type
@@ -194,54 +194,6 @@ describe('TakeoffOrchestrator Actions', () => {
     ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change');
   });
 
-  it('should return addToRun action', () => {
-    expect(
-      TakeoffOrchestratorActions.addToRun({
-        updateTakeoffInformation: {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Add To Run');
-  });
-
-  it('should return addToRunFailed action', () => {
-    expect(TakeoffOrchestratorActions.addToRunFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Add To Run Failed'
-    );
-  });
-
-  it('should return addPoint action', () => {
-    expect(
-      TakeoffOrchestratorActions.addPoint({
-        updateTakeoffInformation: {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Add Point');
-  });
-
-  it('should return addPointFailed action', () => {
-    expect(TakeoffOrchestratorActions.addPointFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Add Point Failed'
-    );
-  });
-
   it('should return deleteAnnotations action', () => {
     expect(
       TakeoffOrchestratorActions.deleteAnnotations({
@@ -258,84 +210,6 @@ describe('TakeoffOrchestrator Actions', () => {
         },
       }).type
     ).toBe('[TakeoffOrchestrator] Delete Annotations');
-  });
-
-  it('should return deleteAnnotationsFailed action', () => {
-    expect(TakeoffOrchestratorActions.deleteAnnotationsFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Delete Annotations Failed'
-    );
-  });
-
-  it('should return excludeAnnotation action', () => {
-    expect(
-      TakeoffOrchestratorActions.excludeAnnotation({
-        updateTakeoffInformation: {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Exclude Annotation');
-  });
-
-  it('should return excludeAnnotationFailed action', () => {
-    expect(TakeoffOrchestratorActions.excludeAnnotationFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Exclude Annotation Failed'
-    );
-  });
-
-  it('should return includeAnnotation action', () => {
-    expect(
-      TakeoffOrchestratorActions.includeAnnotation({
-        updateTakeoffInformation: {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Include Annotation');
-  });
-
-  it('should return includeAnnotationFailed action', () => {
-    expect(TakeoffOrchestratorActions.includeAnnotationFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Include Annotation Failed'
-    );
-  });
-
-  it('should return updateWorkspaceScale action', () => {
-    expect(
-      TakeoffOrchestratorActions.updateWorkspaceScale({
-        updateTakeoffInformation: {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Update Workspace Scale');
-  });
-
-  it('should return updateWorkspaceScaleFailed action', () => {
-    expect(TakeoffOrchestratorActions.updateWorkspaceScaleFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Update Workspace Scale Failed'
-    );
   });
 
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
@@ -400,29 +274,5 @@ describe('TakeoffOrchestrator Actions', () => {
         }).type
       ).toBe('[TakeoffOrchestrator] Edit Typical Failed');
     });
-  });
-
-  it('should return modifyAnnotations action', () => {
-    expect(
-      TakeoffOrchestratorActions.modifyAnnotations({
-        updateTakeoffInformation: {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Modify Annotations');
-  });
-
-  it('should return modifyAnnotationsFailed action', () => {
-    expect(TakeoffOrchestratorActions.modifyAnnotationsFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Modify Annotations Failed'
-    );
   });
 });
