@@ -216,7 +216,7 @@
                   #sidePanel
                   id="sidePanel"
                   class="drop-shadow-left"
-                  width="400"
+                  [width]="432"
                   [title]="sidePanelTitle"
                   style="top: 0px; right: 0;"
                   backgroundColor="#FFFFFF"
@@ -309,6 +309,7 @@
                       (removePass)="takeoffQuantityChange.onRemovePass($event)"
                       (updateQuantity)="takeoffQuantityChange.onUpdateQuantity($event)"                      
                       (showPassReview)="onShowPassReview($event)"
+                      (moveToNextPrevItem)="onMoveSelectionToNextPrevItem($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>

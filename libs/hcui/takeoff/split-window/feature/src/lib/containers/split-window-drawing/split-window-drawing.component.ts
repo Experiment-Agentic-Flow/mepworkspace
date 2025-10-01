@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener, inject, Signal } from '@angular/core';
+import { AfterViewInit, Component, effect, HostListener, inject, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
@@ -6,22 +6,21 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { Annotation, AnnotationGroup, AnnotationGroupType, CommonContinuationPointProps } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
-import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { BehaviorSubject, filter, withLatestFrom } from 'rxjs';
 import { FeatureFlags } from '../../../../../split-window-flags';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -35,23 +34,21 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   isSpinnerVisible = false;
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
-  private selectedAnnotationGroup: AnnotationGroup;
   private activeDrawing: Drawing;
   private estimateLineItemId: string;
 
-  private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
   private readonly annotationPersistencePreparationService = inject(AnnotationPersistencePreparationService);
+  private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
   private readonly annotationsApi = inject(AnnotationsApi);
-  private estimatesApi = inject(EstimatesApi);
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private readonly drawingCompareApi = inject(DrawingCompareApi);
+  private readonly drawingsApi = inject(DrawingsApi);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
-  private readonly drawingsApi = inject(DrawingsApi);
-  public drawingSnackbarService = inject(DrawingCanvasSnackbarService);
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isPrimaryDrawingDisabled = false;
@@ -84,16 +81,11 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
     this.splitWindowDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
-      this.drawingSnackbarService.toggleAnnotationLink(false);
       this.isSpinnerVisible = false;
     });
 
     this.splitWindowDrawingFacade.linkLineItemAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
-    });
-
-    this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
-      this.selectedAnnotationGroup = selectedAnnotationGroup;
     });
 
     this.stateService.selectedDrawing$
@@ -102,6 +94,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         this.activeDrawing = selectedDrawing;
         if (multiPageRunInfo == null) {
           this.splitWindowDrawingFacade.cancelTakeoff();
+          this.splitWindowDrawingFacade.cancelLinkAnnotation();
         }
         this.splitWindowDrawingFacade.selectDrawing(selectedDrawing?.id);
       });
@@ -120,11 +113,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
       });
 
-    this.stateService.currentAnnotation$
-      .pipe(takeUntilDestroyed(), distinctUntilChanged())
-      .subscribe((currentAnnotation) => {
-        this.splitWindowDrawingFacade.setCurrentAnnotationGroup(currentAnnotation);
-      });
+    effect(() => {
+      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+      this.splitWindowDrawingFacade.setTakeoffInProgressQty(qty);
+    });
 
     this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingDisabled$
       .pipe(takeUntilDestroyed())
@@ -146,15 +138,16 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
-        if (this.sharedGraphicalTakeoffApi.takeoffInProgress()) {
-          this.splitWindowDrawingFacade.commitTakeoff(data.groupsToSave);
+        const takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress();
+        if (takeoffInProgress) {
+          this.saveTakeoffInProgress(takeoffInProgress, data);
         } else {
           this.saveAnnotationGroups(data);
         }
       });
 
-    this.splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.sharedGraphicalTakeoffApi.endRun();
+    this.splitWindowDrawingFacade.broadcastCommitGraphicalTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.sharedGraphicalTakeoffApi.commitTakeoff();
     });
   }
 
@@ -168,6 +161,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       const inProgressRunCancelledWithEscapeKey = data.isExternal === undefined && !!data.groupId;
       if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
         this.splitWindowDrawingFacade.cancelTakeoff();
+        this.splitWindowDrawingFacade.cancelLinkAnnotation();
       }
     });
   }
@@ -237,8 +231,8 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
           annotationGroupType,
           isLinkToEstimatingStep: true,
           canDraw: false,
+          presentation: 'primary',
         });
-        this.drawingSnackbarService.toggleAnnotationLink(true);
       });
   }
 
@@ -285,35 +279,36 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     window.open('', PRIMARY_APPLICATION_WINDOW_NAME).focus();
   }
 
-  onAnnotationLinkBtnClicked() {
+  saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
+    if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
+      // using first group: even if the measurement is multi-page, linking is initiated from a single group
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0]);
+    } else {
+      this.splitWindowDrawingFacade.commitTakeoff(data.groupsToSave);
+    }
+  }
+
+  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup) {
     this.isSpinnerVisible = true;
 
-    const drawingId = this.selectedAnnotationGroup.multiPageId ?
-        (this.selectedAnnotationGroup.annotations.find(
-            (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
-          ) as CommonContinuationPointProps
-        )?.multiDrawingLink.allCounts[0].revisionId
-      : this.selectedAnnotationGroup.drawingId;
+    const drawingId = annotationGroup.multiPageId
+      ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
+          return Boolean('multiDrawingLink' in annotation && annotation.multiDrawingLink);
+        }).multiDrawingLink.allCounts[0].revisionId
+      : annotationGroup.drawingId;
 
-    let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
+    const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+
     this.splitWindowDrawingFacade.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      measurementId: this.selectedAnnotationGroup.multiPageId
-        ? this.selectedAnnotationGroup.multiPageId
-        : this.selectedAnnotationGroup.id,
-      estimateId: this.selectedAnnotationGroup.estimateId,
+      measurementId: annotationGroup.multiPageId || annotationGroup.id,
+      estimateId: annotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
-      annotationSourceName: this.selectedAnnotationGroup.sourceName,
+      annotationSourceName: annotationGroup.sourceName,
       drawingId: drawingId,
     });
-  }
-
-  onAnnotationLinkCancelled() {
-    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
-    this.drawingSnackbarService.toggleAnnotationLink(false);
-    this.splitWindowDrawingFacade.cancelLinkAnnotation();
   }
 
   private setTakeoffTool(measureType: ItemMeasureType, itemDescription: string) {
@@ -328,6 +323,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       annotationGroupType,
       isLinkToEstimatingStep: false,
       canDraw: true,
+      presentation: 'secondary',
     });
   }
 

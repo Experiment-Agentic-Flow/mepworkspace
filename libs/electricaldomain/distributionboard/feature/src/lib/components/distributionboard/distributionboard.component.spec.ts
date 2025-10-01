@@ -10,7 +10,7 @@ import { DistributionBoardComponent } from './distributionboard.component';
 describe('DistributionboardComponent', () => {
   let component: DistributionBoardComponent;
   let fixture: ComponentFixture<DistributionBoardComponent>;
-  let dbFacadeStub: DistributionBoardFacade;
+  const dbFacadeStub = MockService(DistributionBoardFacade);
 
   function createComponent() {
     fixture = TestBed.createComponent(DistributionBoardComponent);
@@ -19,7 +19,6 @@ describe('DistributionboardComponent', () => {
   }
 
   beforeEach(async () => {
-    dbFacadeStub = MockService(DistributionBoardFacade);
     await TestBed.configureTestingModule({
       imports: [
         DistributionBoardComponent,
@@ -33,8 +32,16 @@ describe('DistributionboardComponent', () => {
           }
         })
       ],
-      providers: [{provide: DistributionBoardFacade, dbFacadeStub}, provideMockStore()]
+      providers: [
+        { provide: DistributionBoardFacade, useValue: dbFacadeStub },
+        provideMockStore()
+      ]
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    // restore the spy created with spyOn
+    jest.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -44,8 +51,8 @@ describe('DistributionboardComponent', () => {
 
   it('should apply db changes', () => {
     createComponent();
-    var spy = spyOn(dbFacadeStub, 'applyDbChanges');
+    var spy = jest.spyOn(dbFacadeStub, 'applyDbChanges');
     component.saveDb();
-    expect(spy).toHaveBeenCalled;
+    expect(spy).toHaveBeenCalled();
   });
 });

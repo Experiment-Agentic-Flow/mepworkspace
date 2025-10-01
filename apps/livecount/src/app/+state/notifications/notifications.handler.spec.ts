@@ -167,7 +167,8 @@ describe('NotificationsHandler', () => {
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           isLinkToEstimatingStep: false,
           canDraw: true,
-        });
+          presentation: 'primary',
+        } as TakeoffInProgress);
       });
 
       it('should set pointGroup tool if takeoffMode is Count', () => {
@@ -188,7 +189,8 @@ describe('NotificationsHandler', () => {
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: false,
           canDraw: true,
-        });
+          presentation: 'primary',
+        } as TakeoffInProgress);
       });
 
       it('should throw if takeoffMode is unknown', () => {

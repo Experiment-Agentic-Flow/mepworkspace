@@ -84,20 +84,6 @@ export const loadDrawingAnnotationsSuccess = createAction(
 
 export const loadDrawingAnnotationsError = createAction('[Annotations] Load Drawing Annotations Error');
 
-export const deleteAnnotationGroupByEstimateLineItemId = createAction(
-  '[Annotations] Delete Annotation Group By Estimate Line Item',
-  (payload: string) => ({ payload })
-);
-
-export const deleteAnnotationGroupByEstimateLineItemIdSuccess = createAction(
-  '[Annotations] Delete Annotation Group By Estimate Line Item Success',
-  (payload: string) => ({ payload })
-);
-
-export const deleteAnnotationGroupByEstimateLineItemIdError = createAction(
-  '[Annotations] Delete Annotation Group By Estimate Line Item Error'
-);
-
 export const deleteAnnotationGroupById = createAction(
   '[Annotations] Delete Annotation Group By id',
   (payload: string) => ({ payload })
@@ -392,7 +378,10 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations] Delete Annotation Groups By Item ids from typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({
+    deletedLineItemIdsWithLinkedAnnotations,
+    typicalHeaderId,
+  })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
@@ -439,9 +428,6 @@ const allAnnotationActions = union({
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
   loadDrawingAnnotationsError,
-  deleteAnnotationGroupByEstimateLineItemId,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess,
-  deleteAnnotationGroupByEstimateLineItemIdError,
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupByIdError,
