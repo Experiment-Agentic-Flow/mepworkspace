@@ -8,12 +8,41 @@
 
 ::ng-deep .dx-context-menu .dx-submenu {
   box-shadow: theme-variables.$box-shadow;
+
+  border-radius: 8px;
+  border: 1px solid #6a6e79;
+
+  .dx-menu-item.dx-state-hover {
+    background-color: transparent; // reset
+  }
+
+  .dx-menu-item.dx-state-disabled {
+    opacity: 1; // reset
+
+    .menu-item {
+      color: colors.$col_neutral_gray_4;
+    }
+  }
+
+  ul > li {
+    margin-left: 8px;
+    margin-right: 8px;
+
+    &:first-child {
+      margin-top: 8px;
+    }
+
+    &:last-child {
+      margin-bottom: 8px;
+    }
+  }
 }
 
 .menu-item {
-  color: colors.$col_trimble_gray;
-  padding: 8px 15px;
-  min-width: 150px;
+  color: colors.$col_trimble_brand_neutral_gray;
+  padding: 7px 8px;
+  border-radius: 4px;
+  min-width: 278px;
   font-family: font.$primary-font;
   font-size: font.$font-size-small;
   font-weight: font.$font-weight-regular;
@@ -23,4 +52,10 @@
   &:hover {
     background-color: colors.$col_blue_pale_2;
   }
+}
+
+hr.menu-item-divider {
+  border: none;
+  border-top: 1px solid #b7b9c3;
+  margin: 7.5px 8px;
 }
