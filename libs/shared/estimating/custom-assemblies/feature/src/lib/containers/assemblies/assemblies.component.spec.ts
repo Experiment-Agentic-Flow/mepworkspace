@@ -172,6 +172,7 @@ describe('AssembliesComponent', () => {
         {
           id: 'addListFromSchedules',
           text: 'designationsAutoCreate.createDesignationsFromSchedules',
+          imageSrc: 'assets/shared/images/ai-outline.svg',
         },
       ]);
     });
