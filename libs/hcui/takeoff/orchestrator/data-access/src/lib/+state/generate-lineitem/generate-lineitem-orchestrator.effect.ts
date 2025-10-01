@@ -81,7 +81,6 @@ export class GenerateLineItemOrchestratorEffects {
                 copy.description = estimateLineItem.itemDescription;
                 return copy;
               });
-              this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupsCopy, lineItemsFittings);
 
               if (estimateLineItem.isAssembly) {
                 return TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
@@ -190,22 +189,6 @@ export class GenerateLineItemOrchestratorEffects {
       lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
       lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
       lineFitting.annotationGroupId = estimateLineItem.annotationGroupId;
-    });
-  }
-
-  private linkAnnotationsWithLineItemFittingSolutions(
-    annotationGroups: AnnotationGroup<TakeoffAnnotation>[],
-    lineItemsFittings: EstimateLineItem[]
-  ) {
-    annotationGroups.forEach((annotationGroup) => {
-      lineItemsFittings.forEach((lineItem) => {
-        const annotationToBeLinked = annotationGroup.annotations.find(
-          (annotation) => annotation.id === lineItem.annotationId
-        );
-        if (annotationToBeLinked) {
-          annotationToBeLinked.takeoffId = lineItem.id;
-        }
-      });
     });
   }
 }

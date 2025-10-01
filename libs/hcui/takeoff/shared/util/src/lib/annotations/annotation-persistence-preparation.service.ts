@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +17,6 @@ export class AnnotationPersistencePreparationService {
   public prepareAnnotationGroupsByLinkage(allData: AnnotationGroupPersistenceData): {
     unlinkedPersistenceData: AnnotationGroupPersistenceData;
     linkedPersistenceData: {
-      itemIds: string[];
       annotationDetails: {
         annotationGroup: AnnotationGroup;
         countedCount: number;
@@ -28,12 +27,11 @@ export class AnnotationPersistencePreparationService {
     const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
       groupsToSave: [],
       groupIdsToDelete: allData.groupIdsToDelete,
-      takeoffIdsToDelete: [],
+      annotationsToDeleteInfo: [],
       actionType: allData.actionType,
     };
 
     const linkedPersistenceData: {
-      itemIds: string[];
       annotationDetails: {
         annotationGroup: AnnotationGroup;
         countedCount: number;
@@ -45,7 +43,6 @@ export class AnnotationPersistencePreparationService {
       if (groupToSave.estimateLineItemId) {
         const qty = this.annotationQuantityProcessor.getGroupQuantities(groupToSave);
         linkedPersistenceData.push({
-          itemIds: allData.takeoffIdsToDelete,
           annotationDetails: {
             annotationGroup: groupToSave,
             countedCount: qty.countedCount,
@@ -66,6 +63,7 @@ export class AnnotationPersistencePreparationService {
   ): UpdateTakeoffSagaRequest {
     const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
       estimateId,
+      annotationIdentifierList: allData.annotationsToDeleteInfo,
       estimateLineItemQuantityUpdates: [],
       annotationGroups: [],
     };

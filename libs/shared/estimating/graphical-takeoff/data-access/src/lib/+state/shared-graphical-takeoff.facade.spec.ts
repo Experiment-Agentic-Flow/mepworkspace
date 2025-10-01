@@ -1,5 +1,5 @@
 import { ApplicationRef, signal } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   Annotation,
@@ -819,6 +819,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
         canDraw: true,
+        presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
 
@@ -853,6 +854,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
         canDraw: true,
+        presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
 
@@ -2044,6 +2046,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.closeRightCanvasPanel(id);
 
       expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
+    });
+  });
+
+  describe('setShowAddEndpointPopup()', () => {
+    it('should set showAddEndpointPopup', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.showAddEndpointPopup()).toBe(false);
+      facade.setShowAddEndpointPopup(true);
+      expect(facade.showAddEndpointPopup()).toBe(true);
+      facade.setShowAddEndpointPopup(false);
+      expect(facade.showAddEndpointPopup()).toBe(false);
     });
   });
 });

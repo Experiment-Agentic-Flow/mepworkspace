@@ -35,7 +35,7 @@ export const getAiDesignationsStarted = createAction(
 
 export const getAiDesignationsFailed = createAction(
    '[AI Designations] Get AI Designations failed',
-  props<{ errorMessage: string }>()
+  props<{ aiSchedule: AISchedule }>()
 );
 
 export const aiDesignationDescriptionChanged = createAction(
