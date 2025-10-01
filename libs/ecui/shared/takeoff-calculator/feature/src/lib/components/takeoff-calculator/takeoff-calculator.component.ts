@@ -911,9 +911,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngAfterViewChecked() {
-    this.focusHelper.setFocus();
-
     this.focusFirstVariableFieldIfNeeded();
+    this.focusHelper.setFocus();
   }
 
   private focusFirstVariableFieldIfNeeded(): void {
