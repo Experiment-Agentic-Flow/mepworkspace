@@ -235,6 +235,23 @@ describe('CloseoutService', () => {
     });
   });
 
+  describe('adjustQuotesPricing()', () => {
+    it('should adjust quotes pricing', () => {
+      closeoutService.adjustQuotesPricing({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/quotes");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('adjustQuotesPricingUsingLineItemData()', () => {
+    it('should adjust quotes pricing using line item data', () => {
+      closeoutService.adjustQuotesPricingUsingLineItemData({}).subscribe();
+      const req = httpTestingController.expectOne("http://service/closeouts/v2/finalpricing/quotes");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
   describe('updateMaterialPricing()', () => {
     it('should update material pricing', () => {
       closeoutService.updateMaterialPricing({}).subscribe();

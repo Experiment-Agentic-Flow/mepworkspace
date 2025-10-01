@@ -10,6 +10,7 @@ import {
   RentalEquipmentPricingModel,
   GeneralExpensePricingModel,
   SubContractorsPricingModel,
+  QuotesPricingModel
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
@@ -47,6 +48,9 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   subContractorsPricingModel: SubContractorsPricingModel;
   subModelState: SubContractorsPricingModel;
 
+  quotesPricingModel: QuotesPricingModel;
+  finalquoteState: QuotesPricingModel;
+
   key: string;
   value: number;
   index: number;
@@ -62,10 +66,13 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
         this.rentalEquipmentPricingModel = { ...finalPricing.rentalEquipmentPricing };
         this.generalExpensePricingModel = { ...finalPricing.generalExpensePricing };
         this.subContractorsPricingModel = { ...finalPricing.subContractorsPricing };
+        this.quotesPricingModel = { ...finalPricing.quotesPricing };
 
         this.geModelState = { ...finalPricing.generalExpensePricing };
         this.reModelState = { ...finalPricing.rentalEquipmentPricing };
         this.subModelState = { ...finalPricing.subContractorsPricing };
+        this.finalquoteState = { ...finalPricing.quotesPricing };
+        this.finalquoteState = { ...finalPricing.quotesPricing };
         this.laborPricingState = { ...finalPricing.laborPricing };
         this.materialPricingState = { ...finalPricing.materialPricing };
         this.isInitFinalPricing = true;
@@ -110,6 +117,13 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     this.isV2Estimate
       ? this.closeoutFacade.updateSubContractorsUsingLineItemData(e)
       : this.closeoutFacade.updateSubContractors(e);
+  }
+
+  onFinalQuotesChanged(e) {
+    this.aptrinsicHandleQuotePricingChange(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
+      : this.closeoutFacade.updateQuotesPricing(e);
   }
 
   //  ** begin aptrinsic
@@ -247,6 +261,19 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     }
     this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
       [aptrinsicEvents.Activity]: 'Subcontractors',
+      [aptrinsicEvents.Level]: 'Category',
+      [aptrinsicEvents.IsChange]: changed,
+      [aptrinsicEvents.Value]: e.adjustment,
+    });
+  }
+
+  aptrinsicHandleQuotePricingChange(e) {
+    let changed = true;
+    if (this.quotesPricingModel.adjustment === 0) {
+      changed = false;
+    }
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
+      [aptrinsicEvents.Activity]: 'Quotes',
       [aptrinsicEvents.Level]: 'Category',
       [aptrinsicEvents.IsChange]: changed,
       [aptrinsicEvents.Value]: e.adjustment,

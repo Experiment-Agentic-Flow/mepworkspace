@@ -6,6 +6,7 @@ import {
   SubContractor,
   SubContractorGroup,
   SubContractorsPricingModel,
+  QuotesPricingModel,
 } from '@hcworkspace/hcui/closeout/data-access';
 import {
   BreakdownPayloadModel,
@@ -101,6 +102,7 @@ describe('Closeout Reducer', () => {
         rentalEquipmentPricing: null,
         generalExpensePricing: null,
         subContractorsPricing: null,
+        quotesPricing: null,
       };
   });
 
@@ -478,6 +480,31 @@ describe('Closeout Reducer', () => {
       expect(result.isBusy).toBeFalsy();
     });
 
+     it('UpdateQuotesPricingModel should set isBusy true', () => {
+      const action = new CloseoutActions.UpdateQuotesPricingModel(null);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.isBusy).toBeTruthy();
+    });
+
+     it('UpdateQuotesPricingModel should set quotesPricingAdjusted to false and isBusy true', () => {
+      const action = new CloseoutActions.UpdateQuotesPricingModel(<any>{});
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.quotesPricingAdjusted).toEqual(false);
+      expect(result.isBusy).toBeTruthy();
+    });
+
+    it('should update state after adjusting quotes', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+      };
+      const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
+      const action = new CloseoutActions.QuotesPricingUpdated(payload);
+      const result: CloseoutState = closeoutReducer(mockState, action);
+      expect(result.finalPricing.quotesPricing.adjustment).toEqual(1);
+      expect(result.isBusy).toBeFalsy();
+    });
+
     it('should update state after adjusting final material', () => {
       const mockState = {
         ...initialCloseoutState,
@@ -794,6 +821,17 @@ describe('Closeout Reducer', () => {
       expect(updatedState.isBusy).toBeTruthy();
     });
 
+    it('updateQuotesPricingModelUsingLineItem should set quotesPricingAdjusted=false and isBusy=true', () => {
+      const mockState = { ...initialCloseoutState, quotesPricingAdjusted: true, isBusy: false };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: null })
+      );
+
+      expect(updatedState.quotesPricingAdjusted).toBeFalsy();
+      expect(updatedState.isBusy).toBeTruthy();
+    });
+
     it('updateRentalEquipmentPricingModelUsingLineItemSuccess should set finalPricing data, finalPricing.rentalEquipmentPricing data, and rentalEquipmentAdjusted=true and isBusy=false', () => {
       const mockState = {
         ...initialCloseoutState,
@@ -813,6 +851,28 @@ describe('Closeout Reducer', () => {
       expect(updatedState.finalPricing.rentalEquipmentPricing.subtotal).toEqual(10);
       expect(updatedState.finalPricing.rentalEquipmentPricing.total).toEqual(12);
       expect(updatedState.rentalEquipmentAdjusted).toBeTruthy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('updateQuotesPricingModelUsingLineItemSuccess should set finalPricing data, finalPricing.quotesPricing data, and quotesPricingAdjusted=true and isBusy=false', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        quotesPricing: {} as QuotesPricingModel,
+        quotesPricingAdjusted: false,
+        isBusy: true,
+      };
+      const data: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 10, total: 12, projectTotal: 100 };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateQuotesPricingModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.finalPricing.footerProjectTotal).toEqual(100);
+      expect(updatedState.finalPricing.quotesPricing.adjustment).toEqual(1);
+      expect(updatedState.finalPricing.quotesPricing.subtotal).toEqual(10);
+      expect(updatedState.finalPricing.quotesPricing.total).toEqual(12);
+      expect(updatedState.quotesPricingAdjusted).toBeTruthy();
       expect(updatedState.isBusy).toBeFalsy();
     });
 

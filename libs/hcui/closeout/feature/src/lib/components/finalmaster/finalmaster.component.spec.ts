@@ -7,6 +7,7 @@ import {
   RentalEquipmentPricingModel,
   GeneralExpensePricingModel,
   SubContractorsPricingModel,
+  QuotesPricingModel,
   FinalPricingPayloadModel,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { of, NEVER } from 'rxjs';
@@ -22,6 +23,7 @@ import { FinalrentalequipmentComponent } from '../finalrentalequipment/finalrent
 import { FinalgeneralexpenseComponent } from '../finalgeneralexpense/finalgeneralexpense.component';
 import { FinalsubcontractorComponent } from '../finalsubcontractor/finalsubcontractor.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FinalquotesComponent } from '../finalquotes/finalquotes.component';
 
 describe('FinalmasterComponent', () => {
   const dummyPayload: FinalPricingPayloadModel = {
@@ -32,6 +34,7 @@ describe('FinalmasterComponent', () => {
     rentalEquipmentPricing: new Object() as RentalEquipmentPricingModel,
     generalExpensePricing: new Object() as GeneralExpensePricingModel,
     subContractorsPricing: new Object() as SubContractorsPricingModel,
+    quotesPricing: new Object() as QuotesPricingModel,
     footerTax: -1,
     footerOverhead: -1,
     footerMarkup: -1,
@@ -68,6 +71,7 @@ describe('FinalmasterComponent', () => {
         MockComponent(FinalrentalequipmentComponent),
         MockComponent(FinalgeneralexpenseComponent),
         MockComponent(FinalsubcontractorComponent),
+        MockComponent(FinalquotesComponent),
       ],
     }).compileComponents();
 
@@ -87,12 +91,14 @@ describe('FinalmasterComponent', () => {
     expect(component.rentalEquipmentPricingModel).toEqual(dummyPayload.rentalEquipmentPricing);
     expect(component.generalExpensePricingModel).toEqual(dummyPayload.generalExpensePricing);
     expect(component.subContractorsPricingModel).toEqual(dummyPayload.subContractorsPricing);
+    expect(component.quotesPricingModel).toEqual(dummyPayload.quotesPricing);
 
     expect(component.geModelState).toEqual(dummyPayload.generalExpensePricing);
     expect(component.reModelState).toEqual(dummyPayload.rentalEquipmentPricing);
     expect(component.subModelState).toEqual(dummyPayload.subContractorsPricing);
     expect(component.laborPricingState).toEqual(dummyPayload.laborPricing);
     expect(component.materialPricingState).toEqual(dummyPayload.materialPricing);
+    expect(component.finalquoteState).toEqual(dummyPayload.quotesPricing);
   });
 
   it('closeoutFacade.finalPricing$ not set values when is value is null', () => {
@@ -106,12 +112,14 @@ describe('FinalmasterComponent', () => {
     expect(component.rentalEquipmentPricingModel).toEqual(undefined);
     expect(component.generalExpensePricingModel).toEqual(undefined);
     expect(component.subContractorsPricingModel).toEqual(undefined);
+    expect(component.quotesPricingModel).toEqual(undefined);
 
     expect(component.geModelState).toEqual(undefined);
     expect(component.reModelState).toEqual(undefined);
     expect(component.subModelState).toEqual(undefined);
     expect(component.laborPricingState).toEqual(undefined);
     expect(component.materialPricingState).toEqual(undefined);
+    expect(component.finalquoteState).toEqual(undefined);
   });
 
   [
@@ -284,6 +292,56 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateSubContractorsUsingLineItemData).toHaveBeenCalled();
   });
 
+  it('should call facade updateFinalQuotes with onFinalQuotesChanged call for v1 estimates', () => {
+    component.isV2Estimate = false;
+    component.finalquoteState = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0,
+    };
+    const fq: QuotesPricingModel = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0,
+    };
+    component.onFinalQuotesChanged(fq);
+    expect(closeoutFacadeStub.updateQuotesPricing).toHaveBeenCalled();
+  });
+
+  it('should call facade updateFinalQuotes with onFinalQuotesChanged call with finalquoteState.adjustment set to 1 for v1 estimates', () => {
+    component.isV2Estimate = false;
+    component.finalquoteState = {
+      subtotal: 0,
+      adjustment: 1,
+      total: 0,
+    };
+
+    const fq: QuotesPricingModel = {
+      subtotal: 0,
+      adjustment: 1,
+      total: 0,
+    };
+    component.onFinalQuotesChanged(fq);
+    expect(closeoutFacadeStub.updateQuotesPricing).toHaveBeenCalled();
+  });
+
+  it('should call facade updateFinalQuotesUsingLineItemData with onFinalQuotesChanged call for v2 estimates', () => {
+    component.finalquoteState = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0,
+    };
+
+    const fq: QuotesPricingModel = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0,
+    };
+    component.isV2Estimate = true;
+    component.onFinalQuotesChanged(fq);
+    expect(closeoutFacadeStub.updateQuotesPricingModelUsingLineItemData).toHaveBeenCalled();
+  });
+
   describe('aptrinsic', () => {
     it('iterate should set key to this.index if key is a number', () => {
       const testObj = { 1: 'value' };
@@ -434,7 +492,7 @@ describe('FinalmasterComponent', () => {
       });
     });
 
-    it('should show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor when isInitFinalPricing is true', () => {
+    it('should show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor, mep-finalquotes when isInitFinalPricing is true', () => {
       component.isInitFinalPricing = true;
       fixture.detectChanges();
 
@@ -452,9 +510,12 @@ describe('FinalmasterComponent', () => {
 
       const finalsubcontractorElement = fixture.debugElement.query(By.css('mep-finalsubcontractor'));
       expect(finalsubcontractorElement).not.toBeNull();
+
+      const finalquotesElement = fixture.debugElement.query(By.css('mep-finalquotes'));
+      expect(finalquotesElement).not.toBeNull();
     });
 
-    it('should not show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor when isInitFinalPricing is false', () => {
+    it('should not show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor, mep-finalquotes when isInitFinalPricing is false', () => {
       component.isInitFinalPricing = false;
       fixture.detectChanges();
 
@@ -472,6 +533,9 @@ describe('FinalmasterComponent', () => {
 
       const finalSubcontractorElement = fixture.debugElement.query(By.css('mep-finalsubcontractor'));
       expect(finalSubcontractorElement).toBeNull();
+
+      const finalQuotesElement = fixture.debugElement.query(By.css('mep-finalquotes'));
+      expect(finalQuotesElement).toBeNull();
     });
   });
 });

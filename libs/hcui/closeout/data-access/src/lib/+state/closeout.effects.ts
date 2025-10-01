@@ -560,6 +560,31 @@ export class CloseoutEffects {
       })
     )
   );
+
+  updateQuotesFinalPricing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.CloseoutActionTypes.UpdateQuotesPricingModel),
+      withLatestFrom(this.closeoutPartialStateStore$),
+      pessimisticUpdate({
+        run: (action: CloseoutActions.UpdateQuotesPricingModel, state: CloseoutPartialState) => {
+          const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+          payload.quotesPricing = action.payload;
+
+          return this.closeoutService.adjustQuotesPricing(payload).pipe(
+            map((data) => {
+              return new CloseoutActions.QuotesPricingUpdated(data);
+            })
+          );
+        },
+        onError: (action: CloseoutActions.UpdateQuotesPricingModel, error) => {
+          console.error('Error', error);
+          this.apiErrorRaise(error, 'UpdateQuotesPricingModel');
+          return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
+        },
+      })
+    )
+  );
+
   //END FINAL PRICING
 
   //BEGIN BREAKDOWN FACTORING
@@ -1080,6 +1105,27 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateSubContractorsPricingModelUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+   updateQuotesFinalPricingUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuotesPricingModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.finalPricing$),
+      switchMap(([action, payload]) => {
+        const newPayload = { ...payload };
+        newPayload.quotesPricing = action.data;
+        return this.closeoutService.adjustQuotesPricingUsingLineItemData(newPayload).pipe(
+          map((data) => {
+            return CloseoutActions.updateQuotesPricingModelUsingLineItemSuccess({ data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateQuotesPricingModelUsingLineItem');
             return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
