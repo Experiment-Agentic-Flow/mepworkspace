@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
@@ -11,6 +11,9 @@ import {
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../featureFlags';
+import { GraphicalTakeoffSettingsFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @Component({
   selector: 'mep-settings-management',
@@ -29,11 +32,16 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   selectedSettingLink: string;
   userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
   popupVisible: boolean;
+  private readonly isTruEst_DEV_Company_Details: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_Company_Details
+  );
 
   constructor(
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private location: Location,
-    private userSettingsApi: UserSettingsApi
+    private userSettingsApi: UserSettingsApi,
+    private featureFlagsApi: FeatureFlagsApi,
+    private graphicalTakeoffSettingsFeatures: GraphicalTakeoffSettingsFeatures
   ) {}
 
   ngOnInit() {
@@ -58,6 +66,14 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'takeoff',
       dataProductId: 'userSettingsTakeoffLink',
     });
+
+    if (this.isTruEst_DEV_Company_Details() && this.graphicalTakeoffSettingsFeatures.companyDetails()) {
+      companySettingsSection.links.push({
+        template: 'companyDetails',
+        name: 'companyDetails',
+        dataProductId: 'companySettingsDetailsLink',
+      });
+    }
 
     companySettingsSection.links.push({
       template: 'scalesList',

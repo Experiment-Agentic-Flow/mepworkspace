@@ -47,7 +47,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       {
         _waitHelper.WaitUntilUrlContains("quantity-takeoff");
       }
-
+      _waitHelper.PowerNap("xlarge");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }
   }

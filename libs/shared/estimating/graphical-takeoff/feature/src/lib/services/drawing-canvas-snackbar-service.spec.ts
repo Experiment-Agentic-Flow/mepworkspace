@@ -283,44 +283,6 @@ describe('DrawingCanvasSnackbarService', () => {
     });
   });
 
-  describe('toggleAnnotationLink', () => {
-    it(`should set the annotation link config if argument is true`, () => {
-      const expected: SnackbarConfig = {
-        id: SnackbarNames.AnnotationLink,
-        content: 'translatedContent',
-        type: 'snack-info',
-        okBtnText: 'translatedOk',
-        cancelBtnText: 'translatedCancel',
-      };
-
-      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = jest
-        .spyOn(translateService, 'translate')
-        .mockReturnValueOnce('translatedContent')
-        .mockReturnValueOnce('translatedOk')
-        .mockReturnValueOnce('translatedCancel');
-
-      service.toggleAnnotationLink(true);
-
-      expect(service.annotationLinkConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedGraphicalTakeoffFeature.annotationLinkToast.toastContent');
-      expect(translateSpy.mock.calls[1][0]).toEqual('sharedGraphicalTakeoffFeature.annotationLinkToast.linkButton');
-      expect(translateSpy.mock.calls[2][0]).toEqual('sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton');
-    });
-
-    it(`should set the annotation link config to null if argument is false`, () => {
-      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = jest.spyOn(translateService, 'translate');
-
-      service.toggleAnnotationLink(false);
-
-      expect(service.annotationLinkConfig).toBeNull();
-      expect(translateSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
@@ -331,7 +293,6 @@ describe('DrawingCanvasSnackbarService', () => {
       const multiPageRunSelectSpy = jest.spyOn(service, 'toggleMultiPageRunSelect');
       const multiPageRunInProgressSpy = jest.spyOn(service, 'toggleMultiPageRunInProgress');
       const multiPageRunNoScaleSpy = jest.spyOn(service, 'toggleMultiPageRunNoScale');
-      const annotationLinkTakeoffSpy = jest.spyOn(service, 'toggleAnnotationLink');
 
       service.hideAllSnackbars();
 
@@ -342,7 +303,6 @@ describe('DrawingCanvasSnackbarService', () => {
       expect(multiPageRunSelectSpy).toHaveBeenCalledExactlyOnceWith(false);
       expect(multiPageRunInProgressSpy).toHaveBeenCalledExactlyOnceWith(false);
       expect(multiPageRunNoScaleSpy).toHaveBeenCalledExactlyOnceWith(false);
-      expect(annotationLinkTakeoffSpy).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
 

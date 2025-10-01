@@ -36,6 +36,10 @@
     "linkButton": "Associer",
     "cancelButton": "Annuler"
   },
+  "linkTakeoff": {
+    "drawNewAnnotation": "Dessiner un nouveau",
+    "selectExistingAnnotation": "Sélectionner existant"
+  },
   "drawings": {
     "manualRenameDrawing": "Renommer manuellement",
     "autoRenameDrawing": "Renommer automatiquement",
@@ -181,5 +185,12 @@
   },
   "selectionRectangleButtons": {
      "cancel": "Annuler"
+  },
+  "endPoint": {
+    "endPointName": "Nom du point de terminaison",
+    "namePlaceholder": "Entrez le nom du point de terminaison",
+    "nameRequired": "Le nom du point de terminaison est requis",
+    "cancelButton": "Annuler",
+    "confirmButton": "Confirmer"
   }
 }

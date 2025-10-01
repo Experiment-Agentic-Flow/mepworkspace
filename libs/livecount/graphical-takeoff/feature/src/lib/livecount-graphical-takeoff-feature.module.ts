@@ -10,7 +10,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { LiveCountGraphicalTakeoffComponent } from './containers/graphical-takeoff/livecount-graphical-takeoff.component';
-import { LinkTakeoffComponent } from './containers/link-takeoff/link-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
 
 export const graphicalTakeoffRoutes: Route[] = [
@@ -33,7 +32,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedEstimatingGraphicalTakeoffMainFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
   ],
-  declarations: [LiveCountGraphicalTakeoffComponent, LinkTakeoffComponent],
+  declarations: [LiveCountGraphicalTakeoffComponent],
   exports: [RouterModule],
   providers: [
     {

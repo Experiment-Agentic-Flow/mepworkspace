@@ -3,7 +3,7 @@ import { UploadsComponent } from './uploads.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { QuickAddsAssistantUploadsFacade } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
+import { QuickAddsAssistantUploadsFacade, UploadsService } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import { UploadTypesTab } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 describe('UploadsComponent', () => {
@@ -11,12 +11,20 @@ describe('UploadsComponent', () => {
   let fixture: ComponentFixture<UploadsComponent>;
   let storeStub: Partial<jest.Mocked<Store<any>>>;
   let uploadsFacade: any;
+  let uploadsService: any;
 
   beforeEach(async () => {
     uploadsFacade = {
       reloadFileUploadsGrid: jest.fn(),
       reloadResultUploadsGrid: jest.fn(),
       clearFileUploaded: jest.fn(),
+      generateAnalyticsReport: jest.fn(),
+      clearSelectedResultUploads: jest.fn(),
+      clearAnalyticsReportDownloadUrl: jest.fn(),
+    };
+
+    uploadsService = {
+      downloadFile: jest.fn(),
     };
 
     storeStub = {
@@ -28,6 +36,7 @@ describe('UploadsComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
+        { provide: UploadsService, useValue: uploadsService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -36,7 +45,6 @@ describe('UploadsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -100,5 +108,47 @@ describe('UploadsComponent', () => {
     const totalResultCount = 22;
     component.setTotalResultCount(totalResultCount);
     expect(component.totalResultCount).toBe(totalResultCount);
+  });
+
+  it('should set analyticsGeneratingInProgress and show toast when generating analytics', () => {
+    const store = TestBed.inject(Store);
+    const selectSpy = jest.spyOn(store, 'select').mockReturnValueOnce(of(true));
+    const toastConfigSpy = jest
+      .spyOn(component['toastControlService'], 'getInfoToastConfig')
+      .mockReturnValue({} as any);
+    component['subscribeToGenerateAnalyticsInProgress']();
+    expect(component.analyticsGeneratingInProgress).toBe(true);
+    expect(component.showToastNotification).toBe(true);
+    expect(toastConfigSpy).toHaveBeenCalled();
+    selectSpy.mockRestore();
+  });
+
+  it('should handle analyticsDownloadUrl and call downloadFile, clearSelectedResultUploads, clearAnalyticsReportDownloadUrl', () => {
+    const store = TestBed.inject(Store);
+    const selectSpy = jest.spyOn(store, 'select').mockReturnValueOnce(of('http://test.com/report.xlsx'));
+    const toastConfigSpy = jest
+      .spyOn(component['toastControlService'], 'getSuccessToastConfig')
+      .mockReturnValue({} as any);
+    const downloadFileSpy = jest.spyOn(component['uploadsService'], 'downloadFile').mockImplementation();
+    const clearSelectedResultUploadsSpy = jest
+      .spyOn(component['uploadsFacade'], 'clearSelectedResultUploads')
+      .mockImplementation();
+    const clearAnalyticsReportDownloadUrlSpy = jest
+      .spyOn(component['uploadsFacade'], 'clearAnalyticsReportDownloadUrl')
+      .mockImplementation();
+    component['subscribeToAnalyticsDownloadUrl']();
+    expect(component.showToastNotification).toBe(true);
+    expect(toastConfigSpy).toHaveBeenCalled();
+    expect(downloadFileSpy).toHaveBeenCalledWith('http://test.com/report.xlsx');
+    expect(clearSelectedResultUploadsSpy).toHaveBeenCalled();
+    expect(clearAnalyticsReportDownloadUrlSpy).toHaveBeenCalled();
+    selectSpy.mockRestore();
+  });
+
+  it('should call uploadsFacade.generateAnalyticsReport with resultUploadIds', () => {
+    component.resultUploadIds = ['id1', 'id2'];
+    const spy = jest.spyOn(uploadsFacade, 'generateAnalyticsReport');
+    component.generateAnalytics();
+    expect(spy).toHaveBeenCalledWith(['id1', 'id2']);
   });
 });
