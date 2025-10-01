@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { 
+  SearchSuggestionService,
+  Vendorweb3dSearchFacade
+} from '@hcworkspace/vendorweb3d/search/data-access';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Router } from '@angular/router';
 import {
@@ -10,7 +13,11 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
-import { SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
+import { 
+  Filters,
+  FiltersState,
+  SearchLoadTypes
+} from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
@@ -21,6 +28,7 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 })
 export class ManufacturersComponent implements OnInit {
   private unsubscribe$ = new Subject<void>();
+
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
   areManufacturersLoading$: Observable<boolean>;
@@ -36,16 +44,20 @@ export class ManufacturersComponent implements OnInit {
   manufacturersPageNum = 1;
   manufacturersPageSize = 100;
   routePopupData: PopupState;
+  productSuggestions: string[] = [];
 
   constructor(
     private router: Router,
     private searchFacade: Vendorweb3dSearchFacade,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private searchSuggestionService: SearchSuggestionService,
   ) {}
 
   ngOnInit() {
     this.subscribeToRouteFolderPopup();
+    this.subscribeToProductSuggestions();
+
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 
     this.manufacturersItems$ = this.manufacturersFacade.manufacturersItems$;
@@ -73,6 +85,34 @@ export class ManufacturersComponent implements OnInit {
     this.popupControlService.showRouteFolderPopup
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => (this.routePopupData = data));
+  }
+
+  subscribeToProductSuggestions(): void {
+    this.searchFacade.productSuggestions$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(suggestions => {
+      this.productSuggestions = suggestions.map(item => item.description);
+    });
+  }
+
+  findProductSuggestions(searchQuery: string): void {
+    this.searchFacade.loadProductSuggestions(searchQuery.trim());
+  }
+
+  handleSuggestions(event: { suggestion: string, filters: Filters, filtersState: FiltersState }) {
+    this.searchSuggestionService.handleSuggestionSelected(
+      event.suggestion,
+      event.filters,
+      event.filtersState,
+      (state) => this.searchFacade.setFiltersState(state),
+      (key, value) => {
+        this.router.navigate(['/search'], {
+          queryParams: { [key]: value },
+          queryParamsHandling: 'merge'
+        });
+      },
+      (query) => this.startSearchProcess(query),
+    );
   }
 
   ngOnDestroy(): void {

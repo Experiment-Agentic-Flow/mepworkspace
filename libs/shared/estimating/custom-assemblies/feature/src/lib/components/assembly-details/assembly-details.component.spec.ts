@@ -207,7 +207,7 @@ describe('AssemblyDetailsComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeText"]'))).toBeDefined();
+      expect(fixture.debugElement.query(By.css('[id="takeoffTypeText"]'))).toBeDefined();
       expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeCount"]'))).toBeNull();
       expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeLength"]'))).toBeNull();
     });

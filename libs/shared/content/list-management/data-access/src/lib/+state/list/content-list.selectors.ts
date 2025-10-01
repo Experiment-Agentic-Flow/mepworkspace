@@ -13,3 +13,4 @@ export const getContentListTreeStatesByCategory = createSelector(
   getListState,
   (state) => state.contentListTreeStatesByCategory
 );
+export const getEntityId = createSelector(getListState, (state) => state.entityId);
