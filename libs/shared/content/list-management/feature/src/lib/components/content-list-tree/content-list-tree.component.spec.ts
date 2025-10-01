@@ -252,6 +252,7 @@ describe('ContentListTreeComponent', () => {
               expect.objectContaining({
                 id: 'addList',
                 text: 'listManagement.contentListsTree.toolbar.createList',
+                iconClass: 'ticons ticons-add',
               }),
               expect.objectContaining({
                 id: 'addListFromSchedules',

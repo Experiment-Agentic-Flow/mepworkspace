@@ -106,6 +106,7 @@ export class AssembliesComponent {
             {
               id: 'addListFromSchedules',
               text: translatedText,
+              imageSrc: 'assets/shared/images/ai-outline.svg',             
             },
           ];
         });
