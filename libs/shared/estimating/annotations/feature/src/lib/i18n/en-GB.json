@@ -36,7 +36,8 @@
   },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
-    "autoBranchLink": "Set as endpoint",
+    "setAsEndpoint": "Set as endpoint",
+    "endPointName": "Endpoint name",
     "style": "Style",
     "layer": "Layer",
     "highlighter": "Freehand Highlighter",

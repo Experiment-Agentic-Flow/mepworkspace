@@ -91,12 +91,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       get canvasTool$() {
         return of(undefined);
       },
-      get polarMode() {
-        return signal(false);
-      },
-      get isCrossHairEnabled() {
-        return signal(false);
-      },
       get pointText() {
         return signal(false);
       },

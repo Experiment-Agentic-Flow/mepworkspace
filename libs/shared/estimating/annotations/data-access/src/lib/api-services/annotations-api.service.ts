@@ -42,6 +42,8 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
   readonly selectedAnnotationGroups = this.annotationsFacade.selectedAnnotationGroups;
 
+  readonly selectedAnnotationIds = this.annotationsFacade.selectedAnnotationIds;
+
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
   readonly isAnnotationGroupsUpdated$ = this.annotationsFacade.isAnnotationGroupsUpdated$;

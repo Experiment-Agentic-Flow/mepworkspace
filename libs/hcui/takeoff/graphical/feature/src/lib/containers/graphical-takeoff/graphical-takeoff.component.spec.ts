@@ -9,7 +9,6 @@ import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/util';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -54,6 +53,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 
 describe('GraphicalTakeoffComponent', () => {
   // Window size constants for all tests
@@ -1735,6 +1735,7 @@ describe('GraphicalTakeoffComponent', () => {
             id: 'unlinkedUpdateId',
             estimateId: 'estimate1Id',
           } as AnnotationGroup;
+
           const sourcePersistenceData: AnnotationGroupPersistenceData = {
             groupsToSave: [
               linkedAnnotationGroupToCreate,
@@ -1743,9 +1744,10 @@ describe('GraphicalTakeoffComponent', () => {
               unlinkedAnnotationGroupToUpdate,
             ],
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationsToDeleteInfo: [],
             actionType: ActionType.createGroup,
           };
+
           const linkedPersistenceData = [
             {
               itemIds: [],
@@ -1767,9 +1769,10 @@ describe('GraphicalTakeoffComponent', () => {
           const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
             groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationsToDeleteInfo: [],
             actionType: ActionType.createGroup,
           };
+
           jest
             .spyOn(featureFlagsApi, 'getFlagStatus')
             .mockImplementation((flag) =>
@@ -1780,10 +1783,13 @@ describe('GraphicalTakeoffComponent', () => {
             .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
           jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
           jest.spyOn(annotationsApi, 'persistGroups').mockImplementation();
+
           const linkedAnnotationGroupsPersistenceRequiresHandling$ =
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
           createComponent();
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(sourcePersistenceData);
+
           expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(
             sourcePersistenceData
           );
@@ -1806,9 +1812,10 @@ describe('GraphicalTakeoffComponent', () => {
           const sourcePersistenceData: AnnotationGroupPersistenceData = {
             groupsToSave: [...createGroups, ...updateGroups],
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationsToDeleteInfo: [],
             actionType: ActionType.createGroup,
           };
+
           const linkedPersistenceData = [
             {
               itemIds: [],
@@ -1826,7 +1833,7 @@ describe('GraphicalTakeoffComponent', () => {
           const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
             groupsToSave: [],
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
+            annotationsToDeleteInfo: [],
             actionType: ActionType.createGroup,
           };
           jest
@@ -1839,10 +1846,13 @@ describe('GraphicalTakeoffComponent', () => {
             .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
           jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
           jest.spyOn(annotationsApi, 'persistGroups').mockImplementation();
+
           const linkedAnnotationGroupsPersistenceRequiresHandling$ =
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
           createComponent();
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(sourcePersistenceData);
+
           expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(
             sourcePersistenceData
           );
@@ -1862,6 +1872,7 @@ describe('GraphicalTakeoffComponent', () => {
               estimateLineItemId: 'estimateLineItemId1',
             },
           ] as AnnotationGroup[];
+
           const linkedAnnotationGroupsToCreate = [
             {
               id: 'annotationGroup2Id',
@@ -1874,13 +1885,15 @@ describe('GraphicalTakeoffComponent', () => {
               estimateLineItemId: 'estimateLineItemId1',
             },
           ] as AnnotationGroup[];
+
           const actionType = ActionType.createGroup;
+
           const annotationGroupPersistenceData = {
             groupsToSave: linkedAnnotationGroupsToCreate.concat(linkedAnnotationGroupsToUpdate),
             groupIdsToDelete: [],
-            takeoffIdsToDelete: [],
             actionType: actionType,
           } as AnnotationGroupPersistenceData;
+
           const updateTakeoffInformation = {
             estimateId: 'estimate1Id',
             estimateLineItemQuantityUpdates: [
@@ -1904,9 +1917,12 @@ describe('GraphicalTakeoffComponent', () => {
             return signal(false);
           });
           createComponent();
+
           const linkedAnnotationGroupsPersistenceRequiresHandling$ =
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
           expect(annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence).toHaveBeenCalledWith(
             annotationGroupPersistenceData,
             'estimate1Id'
@@ -1916,142 +1932,102 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
     });
-  });
 
-  describe('linkedAnnotationGroupsDeletionRequiresHandling$', () => {
-    it('should delete the linked annotation groups', () => {
-      const annotationGroupToDelete = {
-        id: 'annotationGroupId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
+    describe('linkedAnnotationGroupsDeletionRequiresHandling$', () => {
+      it('should delete the linked annotation groups', () => {
+        const annotationGroupToDelete = {
+          id: 'annotationGroupId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup;
 
-      const selectedEstimateId = signal('selectedEstimateId');
+        const selectedEstimateId = signal('selectedEstimateId');
 
-      jest.spyOn(stateService, 'startDeleteTakeoff').mockImplementation();
-      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(selectedEstimateId);
+        jest.spyOn(stateService, 'startDeleteTakeoff').mockImplementation();
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(selectedEstimateId);
 
-      const linkedAnnotationGroupsDeletionRequiresHandling$ =
-        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
-      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
+        const linkedAnnotationGroupsDeletionRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+        jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
 
-      createComponent();
+        createComponent();
 
-      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
+        linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
 
-      expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
-      expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
-        estimateLineItemIdList: [annotationGroupToDelete.estimateLineItemId],
-        annotationGroupIdList: [annotationGroupToDelete.id],
-        estimateId: 'selectedEstimateId',
+        expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
+        expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
+          estimateLineItemIdList: [annotationGroupToDelete.estimateLineItemId],
+          annotationGroupIdList: [annotationGroupToDelete.id],
+          estimateId: 'selectedEstimateId',
+        });
       });
     });
-  });
 
-  it('should call createTakeoffHubConnection with the selectedEstimateId, userId and transactionId', () => {
-    const selectedEstimateId = 'estimate112';
-    const userId = 'userId1';
-    const transactionId = 'transactionId1';
-    stateService.selectedEstimateId$ = of(selectedEstimateId);
-    stateService.userId$ = of(userId);
-    jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    fixture.componentInstance.transactionId = transactionId;
-    fixture.detectChanges();
-
-    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledTimes(1);
-    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
-      selectedEstimateId,
-      userId,
-      transactionId
-    );
-  });
-
-  describe('onDestroy', () => {
-    it('should call disconnectTakeoffHub with the selectedEstimateId, userId and transactionId', () => {
+    it('should call createTakeoffHubConnection with the selectedEstimateId, userId and transactionId', () => {
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
       const transactionId = 'transactionId1';
       stateService.selectedEstimateId$ = of(selectedEstimateId);
       stateService.userId$ = of(userId);
-      jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
+      jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
+
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.transactionId = transactionId;
+      fixture.componentInstance.transactionId = transactionId;
       fixture.detectChanges();
 
-      component.ngOnDestroy();
-
-      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledTimes(1);
-      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith(
+      expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledTimes(1);
+      expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
         selectedEstimateId,
         userId,
         transactionId
       );
     });
-  });
 
-  it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
-    jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+    describe('onDestroy', () => {
+      it('should call disconnectTakeoffHub with the selectedEstimateId, userId and transactionId', () => {
+        const selectedEstimateId = 'estimate112';
+        const userId = 'userId1';
+        const transactionId = 'transactionId1';
+        stateService.selectedEstimateId$ = of(selectedEstimateId);
+        stateService.userId$ = of(userId);
+        jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        component.transactionId = transactionId;
+        fixture.detectChanges();
 
-    const component = fixture.componentInstance;
-    const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
+        component.ngOnDestroy();
 
-    fixture.detectChanges();
-
-    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-    expect(spinner.mepSpinner).toEqual(false);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
-  });
-
-  it('should not stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
-    jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
-
-    const component = fixture.componentInstance;
-    const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
-
-    fixture.detectChanges();
-
-    expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
-  });
-
-  it('should stop the spinner when deleteErrorInformation$ is defined', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-    jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of({ errorMessage: 'error on delete' }));
-
-    const component = fixture.componentInstance;
-    const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
-
-    fixture.detectChanges();
-
-    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-    expect(spinner.mepSpinner).toEqual(false);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
-  });
-
-  [
-    { deleteErrorInformation: { errorMessage: null } },
-    { deleteErrorInformation: { errorMessage: undefined } },
-    { deleteErrorInformation: undefined },
-    { deleteErrorInformation: null },
-    { deleteErrorInformation: { errorMessage: undefined } },
-  ].forEach((item) => {
-    it(`should not stop the spinner when deleteErrorInformation$ is undefined`, () => {
+        expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledTimes(1);
+        expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith(
+          selectedEstimateId,
+          userId,
+          transactionId
+        );
+      });
+    });
+    it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+
+      const component = fixture.componentInstance;
+      const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
+
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should not stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const stateService = TestBed.inject(StateService);
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
 
       const component = fixture.componentInstance;
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
@@ -2060,260 +2036,325 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
     });
-  });
 
-  describe('setDetailWhenIsLinkToEstimateStep()', () => {
-    it('should set disableBottomPanel$ = true when nextTakeoff is defined', () => {
-      const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+    it('should stop the spinner when deleteErrorInformation$ is defined', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const stateService = TestBed.inject(StateService);
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
       jest
-        .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
-        .mockReturnValue(takeoffInProgressSubject.asObservable());
+        .spyOn(stateService, 'deleteErrorInformation$', 'get')
+        .mockReturnValue(of({ errorMessage: 'error on delete' }));
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
+      const component = fixture.componentInstance;
+      const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
+
       fixture.detectChanges();
 
-      takeoffInProgressSubject.next({
-        takeoffId: 'takeoffId',
-      } as TakeoffInProgress);
-
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
-      });
-
-      expect(results[0]).toBe(true);
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
     });
 
-    it('should set disableBottomPanel$ with false when nextTakeoff is undefined', () => {
-      const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
-      jest
-        .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
-        .mockReturnValue(takeoffInProgressSubject.asObservable());
-
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      takeoffInProgressSubject.next(null);
-
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
-      });
-
-      expect(results[0]).toBe(false);
-    });
-  });
-
-  describe('showBottomPanel$', () => {
-    it('should emit false if autocount context requires canvas', async () => {
-      autocountFacade.activeContextRequiresCanvas$ = of(true);
-
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      expect(await firstValueFrom(component.showBottomPanel$)).toBe(false);
-    });
-
-    it('can emit true if autocount context does not require canvas', async () => {
-      autocountFacade.activeContextRequiresCanvas$ = of(false);
-
-      createComponent();
-
-      expect(await firstValueFrom(component.showBottomPanel$)).toBe(true);
-    });
-  });
-
-  describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
     [
-      { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
-      { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
-      { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
-      { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
-      { linkedViewStep: undefined, expectedResults: [false, true] },
-    ].forEach((testCase) => {
-      it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
-        const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
-        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(linkingProgress$);
+      { deleteErrorInformation: { errorMessage: null } },
+      { deleteErrorInformation: { errorMessage: undefined } },
+      { deleteErrorInformation: undefined },
+      { deleteErrorInformation: null },
+      { deleteErrorInformation: { errorMessage: undefined } },
+    ].forEach((item) => {
+      it(`should not stop the spinner when deleteErrorInformation$ is undefined`, () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const stateService = TestBed.inject(StateService);
+        jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+        jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
 
-        createComponent();
-        linkingProgress$.next(testCase.linkedViewStep);
+        const component = fixture.componentInstance;
+        const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
+
+        fixture.detectChanges();
+
+        expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('setDetailWhenIsLinkToEstimateStep()', () => {
+      it('should set disableBottomPanel$ = true when nextTakeoff is defined', () => {
+        const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
+          .mockReturnValue(takeoffInProgressSubject.asObservable());
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        takeoffInProgressSubject.next({
+          takeoffId: 'takeoffId',
+        } as TakeoffInProgress);
 
         const results = [];
         component.disableBottomPanel$.subscribe((result) => {
           results.push(result);
         });
-        expect(results[0]).toBe(testCase.expectedResults[0]);
-        expect(component.isBottomPanelOpen).toBe(testCase.expectedResults[1]);
+
+        expect(results[0]).toBe(true);
+      });
+
+      it('should set disableBottomPanel$ with false when nextTakeoff is undefined', () => {
+        const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
+          .mockReturnValue(takeoffInProgressSubject.asObservable());
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        takeoffInProgressSubject.next(null);
+
+        const results = [];
+        component.disableBottomPanel$.subscribe((result) => {
+          results.push(result);
+        });
+
+        expect(results[0]).toBe(false);
       });
     });
-  });
 
-  describe('handleCancelRunSuccess', () => {
-    it('should cancel takeoff when cancel from context menu', () => {
-      jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
-      jest
-        .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
-        .mockReturnValue(of({ isExternal: false } as CancelRunData));
+    describe('showBottomPanel$', () => {
+      it('should emit false if autocount context requires canvas', async () => {
+        autocountFacade.activeContextRequiresCanvas$ = of(true);
 
-      createComponent();
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        expect(await firstValueFrom(component.showBottomPanel$)).toBe(false);
+      });
 
-      expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+      it('can emit true if autocount context does not require canvas', async () => {
+        autocountFacade.activeContextRequiresCanvas$ = of(false);
+
+        createComponent();
+
+        expect(await firstValueFrom(component.showBottomPanel$)).toBe(true);
+      });
     });
 
-    it('should cancel takeoff when cancel with escape key', () => {
-      jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
-      jest
-        .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
-        .mockReturnValue(of({ isExternal: undefined, groupId: 'group-id' } as CancelRunData));
+    describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
+      [
+        { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
+        { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
+        { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
+        { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
+        { linkedViewStep: undefined, expectedResults: [false, true] },
+      ].forEach((testCase) => {
+        it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
+          const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+          jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(linkingProgress$);
 
-      createComponent();
+          createComponent();
+          linkingProgress$.next(testCase.linkedViewStep);
 
-      expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+          const results = [];
+          component.disableBottomPanel$.subscribe((result) => {
+            results.push(result);
+          });
+          expect(results[0]).toBe(testCase.expectedResults[0]);
+          expect(component.isBottomPanelOpen).toBe(testCase.expectedResults[1]);
+        });
+      });
     });
 
-    it('should not cancel takeoff if takeoff not cancelled from context menu or escape key', () => {
-      jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
-      jest
-        .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
-        .mockReturnValue(of({ isExternal: true } as CancelRunData));
+    describe('handleCancelRunSuccess', () => {
+      it('should cancel takeoff when cancel from context menu', () => {
+        jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
+          .mockReturnValue(of({ isExternal: false } as CancelRunData));
 
-      createComponent();
+        createComponent();
 
-      expect(coreTakeoffFacade.cancelTakeoff).not.toHaveBeenCalled();
-    });
-  });
+        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+      });
 
-  it('should call loadCustomItems when the replacement is successful', () => {
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+      it('should cancel takeoff when cancel with escape key', () => {
+        jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
+          .mockReturnValue(of({ isExternal: undefined, groupId: 'group-id' } as CancelRunData));
 
-    component.onReplacementSuccess();
+        createComponent();
 
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy).toHaveBeenCalledWith();
-  });
+        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+      });
 
-  describe('Initial values', () => {
-    it('should set hasGraphicalTakeoff on true for takeoff container', () => {
-      createComponent();
-      let takeoffContainerComponent = fixture.debugElement
-        .query(By.directive(TakeoffContainerComponent))
-        .injector.get(TakeoffContainerComponent);
+      it('should not cancel takeoff if takeoff not cancelled from context menu or escape key', () => {
+        jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
+          .mockReturnValue(of({ isExternal: true } as CancelRunData));
 
-      expect(takeoffContainerComponent.hasGraphicalTakeoff).toBeTruthy();
-    });
-  });
+        createComponent();
 
-  describe('routing', () => {
-    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff ', () => {
-      router = TestBed.inject(Router);
-      jest.spyOn(router, 'events', 'get').mockReturnValue(routerEventsSubject.asObservable());
-
-      createComponent();
-      component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
-      component.activeContainer = TakeoffContainerType.CustomItem;
-      fixture.detectChanges();
-
-      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff');
-      routerEventsSubject.next(navigationStartEvent);
-
-      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
-      expect(component.activeContainer).toBe(TakeoffContainerType.AuditTrail);
+        expect(coreTakeoffFacade.cancelTakeoff).not.toHaveBeenCalled();
+      });
     });
 
-    it('should not set activeContainer with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
-      router = TestBed.inject(Router);
-      jest.spyOn(router, 'events', 'get').mockReturnValue(routerEventsSubject.asObservable());
-
-      createComponent();
-      component.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
-      component.activeContainer = TakeoffContainerType.AuditTrail;
-      fixture.detectChanges();
-
-      const setActiveContainerSpy = jest.spyOn(component, 'setActiveContainer');
-      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff');
-      routerEventsSubject.next(navigationStartEvent);
-
-      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
-      expect(component.activeContainer).toBe(TakeoffContainerType.AuditTrail);
-      expect(setActiveContainerSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('isCanvasDetached$', () => {
-    it('should hide canvas if canvas is detachable and is detached', () => {
-      const router = TestBed.inject(Router);
-      const serializeUrlSpy = jest.spyOn(router, 'serializeUrl');
-      const windowFocusSpy = { focus: jest.fn() };
-      jest.spyOn(window, 'open').mockReturnValue(windowFocusSpy as unknown as Window);
-
-      const expectedUrlTree: UrlTree = router.createUrlTree(['/drawings']);
-
-      jest.spyOn(router, 'createUrlTree').mockReturnValue(expectedUrlTree);
-      jest.spyOn(router, 'serializeUrl').mockReturnValue('mockSerializeUrl');
-
-      const testDrawingId = 'test-drawing-123';
-      drawingsApi.selectedDrawing = signal({ id: testDrawingId } as Drawing);
-      const mockWindow = { stateOptions: {} };
-
-      jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
-
+    it('should call loadCustomItems when the replacement is successful', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+      const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
 
-      const spy = jest.spyOn(router, 'navigate').mockReturnValue(<any>{});
+      component.onReplacementSuccess();
 
-      (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-
-      expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
-      expect(window.open).toHaveBeenCalledWith('mockSerializeUrl', '_blank');
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
-      expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
+      expect(spy).toHaveBeenCalledWith();
     });
-  });
 
-  describe('updateDescriptionsByTakeoffIds', () => {
-    [
-      {
-        isLineItemReplacedStatus: false,
-        selectedLineItem: <EstimateLineItem>{
-          itemDescription: 'description',
+    describe('Initial values', () => {
+      it('should set hasGraphicalTakeoff on true for takeoff container', () => {
+        createComponent();
+        let takeoffContainerComponent = fixture.debugElement
+          .query(By.directive(TakeoffContainerComponent))
+          .injector.get(TakeoffContainerComponent);
+
+        expect(takeoffContainerComponent.hasGraphicalTakeoff).toBeTruthy();
+      });
+    });
+
+    describe('routing', () => {
+      it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff ', () => {
+        router = TestBed.inject(Router);
+        jest.spyOn(router, 'events', 'get').mockReturnValue(routerEventsSubject.asObservable());
+
+        createComponent();
+        component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
+        component.activeContainer = TakeoffContainerType.CustomItem;
+        fixture.detectChanges();
+
+        const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff');
+        routerEventsSubject.next(navigationStartEvent);
+
+        expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+        expect(component.activeContainer).toBe(TakeoffContainerType.AuditTrail);
+      });
+
+      it('should not set activeContainer with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
+        router = TestBed.inject(Router);
+        jest.spyOn(router, 'events', 'get').mockReturnValue(routerEventsSubject.asObservable());
+
+        createComponent();
+        component.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
+        component.activeContainer = TakeoffContainerType.AuditTrail;
+        fixture.detectChanges();
+
+        const setActiveContainerSpy = jest.spyOn(component, 'setActiveContainer');
+        const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff');
+        routerEventsSubject.next(navigationStartEvent);
+
+        expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+        expect(component.activeContainer).toBe(TakeoffContainerType.AuditTrail);
+        expect(setActiveContainerSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('isCanvasDetached$', () => {
+      it('should hide canvas if canvas is detachable and is detached', () => {
+        const router = TestBed.inject(Router);
+        const serializeUrlSpy = jest.spyOn(router, 'serializeUrl');
+        const windowFocusSpy = { focus: jest.fn() };
+        jest.spyOn(window, 'open').mockReturnValue(windowFocusSpy as unknown as Window);
+
+        const expectedUrlTree: UrlTree = router.createUrlTree(['/drawings']);
+
+        jest.spyOn(router, 'createUrlTree').mockReturnValue(expectedUrlTree);
+        jest.spyOn(router, 'serializeUrl').mockReturnValue('mockSerializeUrl');
+
+        const testDrawingId = 'test-drawing-123';
+        drawingsApi.selectedDrawing = signal({ id: testDrawingId } as Drawing);
+        const mockWindow = { stateOptions: {} };
+
+        jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const spy = jest.spyOn(router, 'navigate').mockReturnValue(<any>{});
+
+        (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
+        expect(window.open).toHaveBeenCalledWith('mockSerializeUrl', '_blank');
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
+        expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
+      });
+    });
+
+    describe('updateDescriptionsByTakeoffIds', () => {
+      [
+        {
+          isLineItemReplacedStatus: false,
+          selectedLineItem: <EstimateLineItem>{
+            itemDescription: 'description',
+          },
+          selectItemFromAuditTrailEmit: 'selectId',
         },
-        selectItemFromAuditTrailEmit: 'selectId',
-      },
-      {
-        isLineItemReplacedStatus: true,
-        selectedLineItem: null,
-        selectItemFromAuditTrailEmit: 'selectId',
-      },
-      {
-        isLineItemReplacedStatus: true,
-        selectedLineItem: undefined,
-        selectItemFromAuditTrailEmit: 'selectId',
-      },
-      {
-        isLineItemReplacedStatus: true,
-        selectedLineItem: <EstimateLineItem>{
-          itemDescription: 'description',
+        {
+          isLineItemReplacedStatus: true,
+          selectedLineItem: null,
+          selectItemFromAuditTrailEmit: 'selectId',
         },
-        selectItemFromAuditTrailEmit: null,
-      },
-      {
-        isLineItemReplacedStatus: true,
-        selectedLineItem: <EstimateLineItem>{
-          itemDescription: 'description',
+        {
+          isLineItemReplacedStatus: true,
+          selectedLineItem: undefined,
+          selectItemFromAuditTrailEmit: 'selectId',
         },
-        selectItemFromAuditTrailEmit: undefined,
-      },
-    ].forEach((testCase) => {
-      it('should not update the annotation description when not replacing line item', () => {
-        stateService.isLineItemReplaced$ = of(testCase.isLineItemReplacedStatus);
-        const selectedLineItem: EstimateLineItem = testCase.selectedLineItem;
+        {
+          isLineItemReplacedStatus: true,
+          selectedLineItem: <EstimateLineItem>{
+            itemDescription: 'description',
+          },
+          selectItemFromAuditTrailEmit: null,
+        },
+        {
+          isLineItemReplacedStatus: true,
+          selectedLineItem: <EstimateLineItem>{
+            itemDescription: 'description',
+          },
+          selectItemFromAuditTrailEmit: undefined,
+        },
+      ].forEach((testCase) => {
+        it('should not update the annotation description when not replacing line item', () => {
+          stateService.isLineItemReplaced$ = of(testCase.isLineItemReplacedStatus);
+          const selectedLineItem: EstimateLineItem = testCase.selectedLineItem;
+          stateService.selectedLineItem$ = of(selectedLineItem);
+
+          const updateDescriptionsByTakeoffIdsSpy = jest.spyOn(stateService, 'updateDescriptionsByTakeoffIds');
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          const selectItemFromAuditTrailMock = testCase.selectItemFromAuditTrailEmit;
+          component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock);
+          fixture.detectChanges();
+
+          expect(updateDescriptionsByTakeoffIdsSpy).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should update the annotation description when replacing line item', () => {
+        const expectedPayload: DescriptionByTakeoffIds = {
+          takeoffIds: ['selectedAuditTrailItemId'],
+          description: 'description',
+        };
+        stateService.isLineItemReplaced$ = of(true);
+        const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
+          itemDescription: 'description',
+        };
         stateService.selectedLineItem$ = of(selectedLineItem);
 
         const updateDescriptionsByTakeoffIdsSpy = jest.spyOn(stateService, 'updateDescriptionsByTakeoffIds');
@@ -2322,636 +2363,612 @@ describe('GraphicalTakeoffComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const selectItemFromAuditTrailMock = testCase.selectItemFromAuditTrailEmit;
+        const selectItemFromAuditTrailMock = 'selectedAuditTrailItemId';
         component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock);
         fixture.detectChanges();
 
-        expect(updateDescriptionsByTakeoffIdsSpy).not.toHaveBeenCalled();
+        expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledTimes(1);
+        expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledWith(expectedPayload);
       });
     });
 
-    it('should update the annotation description when replacing line item', () => {
-      const expectedPayload: DescriptionByTakeoffIds = {
-        takeoffIds: ['selectedAuditTrailItemId'],
-        description: 'description',
-      };
-      stateService.isLineItemReplaced$ = of(true);
-      const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
-        itemDescription: 'description',
-      };
-      stateService.selectedLineItem$ = of(selectedLineItem);
+    describe('linkAnnotation', () => {
+      it('should set TakeoffInProgress on active canvas with lengthTakeoffAnnotation for lengthTakeoff', () => {
+        const selectedLineItemId = '1';
+        const itemDescription = 'description';
+        const lineItemType = AnnotationGroupType.lengthTakeoff;
 
-      const updateDescriptionsByTakeoffIdsSpy = jest.spyOn(stateService, 'updateDescriptionsByTakeoffIds');
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const selectItemFromAuditTrailMock = 'selectedAuditTrailItemId';
-      component.onSelectItemIdFromAuditTrail(selectItemFromAuditTrailMock);
-      fixture.detectChanges();
-
-      expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledTimes(1);
-      expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledWith(expectedPayload);
-    });
-  });
-
-  describe('linkAnnotation', () => {
-    it('should set TakeoffInProgress on active canvas with lengthTakeoffAnnotation for lengthTakeoff', () => {
-      const selectedLineItemId = '1';
-      const itemDescription = 'description';
-      const lineItemType = AnnotationGroupType.lengthTakeoff;
-
-      stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
-      createComponent();
-
-      expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledTimes(1);
-      expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
-        takeoffId: '1',
-        itemDescription: 'description',
-        annotationGroupType: AnnotationGroupType.lengthTakeoff,
-        isLinkToEstimatingStep: true,
-        canDraw: false,
-        presentation: 'primary',
-      } as TakeoffInProgress);
-    });
-
-    it('should set TakeoffInProgress on active canvas with manualCountTakeoffAnnotation for manualCountTakeoff', () => {
-      const selectedLineItemId = '1';
-      const itemDescription = 'description';
-      const lineItemType = AnnotationGroupType.manualCountTakeoff;
-
-      stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
-      createComponent();
-
-      expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledTimes(1);
-      expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
-        takeoffId: '1',
-        itemDescription: 'description',
-        annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-        isLinkToEstimatingStep: true,
-        canDraw: false,
-        presentation: 'primary',
-      } as TakeoffInProgress);
-    });
-  });
-
-  describe('onTakeoffToolbarMenuClicked', () => {
-    [
-      TakeoffContainerType.Assemblies,
-      TakeoffContainerType.AuditTrail,
-      TakeoffContainerType.CustomItem,
-      TakeoffContainerType.EstimateAssemblies,
-      TakeoffContainerType.Favorites,
-      TakeoffContainerType.HVAC,
-      TakeoffContainerType.Library,
-      TakeoffContainerType.Recommended,
-    ].forEach((testCase) => {
-      it(`should set the ${testCase} container`, () => {
+        stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
         createComponent();
-        component.activeContainer = undefined;
-        fixture.detectChanges();
 
-        component.onTakeoffToolbarMenuClicked(testCase);
-
-        expect(component.activeContainer).toBe(testCase);
-        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
-      });
-    });
-  });
-
-  describe('isDrawingEquivalent', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should return false when drawing IDs are different', () => {
-      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
-      const currDrawing = { id: 'drawing2', scaleId: 'scale1' } as Drawing;
-
-      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return true when drawings are identical', () => {
-      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
-      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
-
-      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
-
-      expect(result).toBe(true);
-    });
-
-    it('should return false when scale status changes from not set to set', () => {
-      const prevDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
-      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
-
-      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false when scale status changes from set to not set', () => {
-      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
-      const currDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
-
-      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false when scale is removed', () => {
-      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
-      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
-
-      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return true when both drawings have no scale', () => {
-      const prevDrawing = { id: 'drawing1', scaleId: null } as Drawing;
-      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
-
-      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
-
-      expect(result).toBe(true);
-    });
-
-    it('should handle undefined drawings gracefully', () => {
-      const prevDrawing = undefined;
-      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
-
-      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
-
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('DrawingsApi Integration', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should inject the DrawingsApi dependency', () => {
-      expect(drawingsApi).toBeTruthy();
-    });
-
-    it('should expose isChangeScaleInProgress$ from DrawingsApi', () => {
-      expect(component.isChangeScaleInProgress$).toBeDefined();
-    });
-
-    it('should update when isChangeScaleInProgress$ changes', fakeAsync(() => {
-      const mockSubject = new BehaviorSubject<boolean>(false);
-      drawingsApi.isChangeScaleInProgress$ = mockSubject.asObservable();
-
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
-        expect(value).toBe(false);
-      });
-      tick();
-
-      mockSubject.next(true);
-
-      component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
-        expect(value).toBe(true);
-      });
-      tick();
-    }));
-  });
-
-  describe('Spinner visibility based on isChangeScaleInProgress$', () => {
-    let isChangeScaleInProgressSubject: Subject<boolean>;
-    let showSpinnerDuringScaleChangeSubject: Subject<boolean>;
-
-    beforeEach(() => {
-      isChangeScaleInProgressSubject = new Subject<boolean>();
-
-      drawingsApi.isChangeScaleInProgress$ = isChangeScaleInProgressSubject.asObservable();
-      drawingsApi.showSpinnerDuringScaleChange = true;
-    });
-
-    it('should update spinner visibility when isChangeScaleInProgress$ changes', fakeAsync(() => {
-      createComponent();
-      let visibilityValue: boolean | undefined;
-
-      component.isChangeScaleInProgress$.subscribe((val) => {
-        visibilityValue = val;
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: '1',
+          itemDescription: 'description',
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
+          isLinkToEstimatingStep: true,
+          canDraw: false,
+          presentation: 'primary',
+        } as TakeoffInProgress);
       });
 
-      expect(visibilityValue).toBe(undefined);
+      it('should set TakeoffInProgress on active canvas with manualCountTakeoffAnnotation for manualCountTakeoff', () => {
+        const selectedLineItemId = '1';
+        const itemDescription = 'description';
+        const lineItemType = AnnotationGroupType.manualCountTakeoff;
 
-      isChangeScaleInProgressSubject.next(true);
-      tick();
-      expect(visibilityValue).toBe(true);
+        stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
+        createComponent();
 
-      isChangeScaleInProgressSubject.next(false);
-      tick();
-      expect(visibilityValue).toBe(false);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: '1',
+          itemDescription: 'description',
+          annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          isLinkToEstimatingStep: true,
+          canDraw: false,
+          presentation: 'primary',
+        } as TakeoffInProgress);
+      });
+    });
 
-      isChangeScaleInProgressSubject.next(false);
-      drawingsApi.showSpinnerDuringScaleChange = false;
-      tick();
-      expect(visibilityValue).toBe(false);
-    }));
+    describe('onTakeoffToolbarMenuClicked', () => {
+      [
+        TakeoffContainerType.Assemblies,
+        TakeoffContainerType.AuditTrail,
+        TakeoffContainerType.CustomItem,
+        TakeoffContainerType.EstimateAssemblies,
+        TakeoffContainerType.Favorites,
+        TakeoffContainerType.HVAC,
+        TakeoffContainerType.Library,
+        TakeoffContainerType.Recommended,
+      ].forEach((testCase) => {
+        it(`should set the ${testCase} container`, () => {
+          createComponent();
+          component.activeContainer = undefined;
+          fixture.detectChanges();
 
-    it('should return true if either source emits true', fakeAsync(() => {
-      createComponent();
-      let visibilityValue: boolean | undefined;
+          component.onTakeoffToolbarMenuClicked(testCase);
 
-      component.isChangeScaleInProgress$.subscribe((val) => {
-        visibilityValue = val;
+          expect(component.activeContainer).toBe(testCase);
+          expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
+        });
+      });
+    });
+
+    describe('isDrawingEquivalent', () => {
+      beforeEach(() => {
+        createComponent();
       });
 
-      isChangeScaleInProgressSubject.next(true);
-      drawingsApi.showSpinnerDuringScaleChange = true;
-      tick();
-      expect(visibilityValue).toBe(true);
-    }));
-  });
-  describe('onDragEnd', () => {
-    it('should update bottomContainerConfig size with the new value and save to localStorage', () => {
-      const localStorageService = TestBed.inject(LocalStorageService);
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
+      it('should return false when drawing IDs are different', () => {
+        const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+        const currDrawing = { id: 'drawing2', scaleId: 'scale1' } as Drawing;
 
-      createComponent();
-      const testSize = 35;
+        const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
 
-      component.onDragEnd({ sizes: [65, testSize] });
-
-      expect(component.bottomContainerConfig.size).toBe(testSize);
-      expect(component.bottomContainerConfig.isContainerVisible).toBe(true);
-      expect(localStorageSpy).toHaveBeenCalledWith(
-        `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${mepAuthenticationApi.userId()}`,
-        component.bottomContainerConfig
-      );
-    });
-
-    it('should handle panel minimization correctly', () => {
-      //Arrange
-      const localStorageService = TestBed.inject(LocalStorageService);
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
-      createComponent();
-
-      // Act
-      component.onDragEnd({ sizes: [component.canvasSplitSize, component.BOTTOM_PANEL_MIN_SIZE] });
-
-      // Assert
-      expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
-      expect(component.isBottomPanelVisible()).toBe(false);
-      expect(localStorageSpy).toHaveBeenCalled();
-    });
-
-    it('should refresh grid only for audit trail container with intermediate sizes', () => {
-      // Arrange
-      createComponent();
-      component.activeContainer = TakeoffContainerType.AuditTrail;
-      jest.clearAllMocks();
-
-      // Act
-      component.onDragEnd({ sizes: [500, 300] });
-
-      // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not refresh grid for minimized bottom panel', () => {
-      // Arrange
-      createComponent();
-      component.activeContainer = TakeoffContainerType.AuditTrail;
-      jest.clearAllMocks();
-
-      // Act
-      component.onDragEnd({ sizes: [800, component.BOTTOM_PANEL_MIN_SIZE] });
-
-      // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
-    });
-
-    it('should limit bottom panel size to maxBottomPanelSize', () => {
-      // Arrange
-      createComponent();
-      jest.clearAllMocks();
-      Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
-      const maxSize = window.innerHeight - component.MIN_CANVAS_SIZE; // 900 - 180 = 720
-      const oversizedPanel = maxSize + 100; // Try to set larger than max allowed
-
-      // Act
-      component.onDragEnd({ sizes: [100, oversizedPanel] });
-
-      // Assert
-      expect(component.bottomContainerConfig.size).toBe(maxSize);
-    });
-  });
-
-  describe('Constructor initialization', () => {
-    it('should set bottomContainerConfig with default values when localStorage has no stored value for bottomContainerConfig', () => {
-      const localStorageService = TestBed.inject(LocalStorageService);
-      jest.spyOn(localStorageService, 'get').mockReturnValue(null);
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
-      createComponent();
-
-      expect(component.bottomContainerConfig).toEqual({
-        isContainerVisible: true,
-        size: component.DEFAULT_BOTTOM_PANEL_SIZE,
+        expect(result).toBe(false);
       });
-      expect(localStorageSpy).toHaveBeenCalled();
-    });
 
-    it('should set bottomContainerConfig from localStorage when localStorage has value for bottomContainerConfig', () => {
-      const localStorageService = TestBed.inject(LocalStorageService);
-      jest.spyOn(localStorageService, 'get').mockReturnValue({
-        isContainerVisible: true,
-        size: 250,
+      it('should return true when drawings are identical', () => {
+        const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+        const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+        const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+        expect(result).toBe(true);
       });
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
-      createComponent();
 
-      expect(component.bottomContainerConfig).toEqual({
-        isContainerVisible: true,
-        size: 250,
+      it('should return false when scale status changes from not set to set', () => {
+        const prevDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+        const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+        const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+        expect(result).toBe(false);
       });
-      expect(localStorageSpy).toHaveBeenCalled();
+
+      it('should return false when scale status changes from set to not set', () => {
+        const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+        const currDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+
+        const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+        expect(result).toBe(false);
+      });
+
+      it('should return false when scale is removed', () => {
+        const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+        const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+        const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+        expect(result).toBe(false);
+      });
+
+      it('should return true when both drawings have no scale', () => {
+        const prevDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+        const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+        const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+        expect(result).toBe(true);
+      });
+
+      it('should handle undefined drawings gracefully', () => {
+        const prevDrawing = undefined;
+        const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+        const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+        expect(result).toBe(false);
+      });
     });
 
-    it('should setup window resize listener in constructor', () => {
-      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-      createComponent();
-      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
-    });
+    describe('DrawingsApi Integration', () => {
+      beforeEach(() => {
+        createComponent();
+      });
 
-    it('should not trigger collapse/expand when isBottomPanelVisible is undefined', () => {
-      createComponent();
+      it('should inject the DrawingsApi dependency', () => {
+        expect(drawingsApi).toBeTruthy();
+      });
 
-      component.isBottomPanelVisible.set(undefined);
+      it('should expose isChangeScaleInProgress$ from DrawingsApi', () => {
+        expect(component.isChangeScaleInProgress$).toBeDefined();
+      });
 
-      expect(component.canvasSplitSize).not.toBeUndefined();
-      expect(component.bottomPanelSplitSize).not.toBeUndefined();
-      expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
-    });
-
-    it('should trigger collapseBottomPanel when isBottomPanelVisible is false', () => {
-      const localStorageService = TestBed.inject(LocalStorageService);
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
-      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
-      createComponent();
-
-      component.isBottomPanelVisible.set(false);
-      fixture.detectChanges();
-
-      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
-      expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
-      expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
-      expect(localStorageSpy).toHaveBeenCalled();
-    });
-
-    it('should trigger expandBottomPanel when isBottomPanelVisible is true', () => {
-      const localStorageService = TestBed.inject(LocalStorageService);
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
-      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
-      createComponent();
-
-      component.isBottomPanelVisible.set(true);
-      fixture.detectChanges();
-
-      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
-      expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
-      expect(component.isSplitDisabled).toBeFalsy();
-      expect(component.isBottomPanelOpen).toBeTruthy();
-      expect(localStorageSpy).toHaveBeenCalled();
-    });
-    describe('effect for merge and split mode', () => {
-      it('should close and disable bottom panel when merge mode is active', () => {
-        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(true);
-        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+      it('should update when isChangeScaleInProgress$ changes', fakeAsync(() => {
+        const mockSubject = new BehaviorSubject<boolean>(false);
+        drawingsApi.isChangeScaleInProgress$ = mockSubject.asObservable();
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        jest.spyOn(component, 'closeAndDisableBottomPanel');
-        jest.spyOn(component, 'openAndEnableBottomPanel');
         fixture.detectChanges();
 
-        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
-        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+        component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
+          expect(value).toBe(false);
+        });
+        tick();
+
+        mockSubject.next(true);
+
+        component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
+          expect(value).toBe(true);
+        });
+        tick();
+      }));
+    });
+
+    describe('Spinner visibility based on isChangeScaleInProgress$', () => {
+      let isChangeScaleInProgressSubject: Subject<boolean>;
+      let showSpinnerDuringScaleChangeSubject: Subject<boolean>;
+
+      beforeEach(() => {
+        isChangeScaleInProgressSubject = new Subject<boolean>();
+
+        drawingsApi.isChangeScaleInProgress$ = isChangeScaleInProgressSubject.asObservable();
+        drawingsApi.showSpinnerDuringScaleChange = true;
       });
 
-      it('should close and disable bottom panel when split mode is active', () => {
-        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
-        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(true);
+      it('should update spinner visibility when isChangeScaleInProgress$ changes', fakeAsync(() => {
+        createComponent();
+        let visibilityValue: boolean | undefined;
 
+        component.isChangeScaleInProgress$.subscribe((val) => {
+          visibilityValue = val;
+        });
+
+        expect(visibilityValue).toBe(undefined);
+
+        isChangeScaleInProgressSubject.next(true);
+        tick();
+        expect(visibilityValue).toBe(true);
+
+        isChangeScaleInProgressSubject.next(false);
+        tick();
+        expect(visibilityValue).toBe(false);
+
+        isChangeScaleInProgressSubject.next(false);
+        drawingsApi.showSpinnerDuringScaleChange = false;
+        tick();
+        expect(visibilityValue).toBe(false);
+      }));
+
+      it('should return true if either source emits true', fakeAsync(() => {
+        createComponent();
+        let visibilityValue: boolean | undefined;
+
+        component.isChangeScaleInProgress$.subscribe((val) => {
+          visibilityValue = val;
+        });
+
+        isChangeScaleInProgressSubject.next(true);
+        drawingsApi.showSpinnerDuringScaleChange = true;
+        tick();
+        expect(visibilityValue).toBe(true);
+      }));
+    });
+    describe('onDragEnd', () => {
+      it('should update bottomContainerConfig size with the new value and save to localStorage', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
+
+        createComponent();
+        const testSize = 35;
+
+        component.onDragEnd({ sizes: [65, testSize] });
+
+        expect(component.bottomContainerConfig.size).toBe(testSize);
+        expect(component.bottomContainerConfig.isContainerVisible).toBe(true);
+        expect(localStorageSpy).toHaveBeenCalledWith(
+          `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${mepAuthenticationApi.userId()}`,
+          component.bottomContainerConfig
+        );
+      });
+
+      it('should handle panel minimization correctly', () => {
+        //Arrange
+        const localStorageService = TestBed.inject(LocalStorageService);
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
+        createComponent();
+
+        // Act
+        component.onDragEnd({ sizes: [component.canvasSplitSize, component.BOTTOM_PANEL_MIN_SIZE] });
+
+        // Assert
+        expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
+        expect(component.isBottomPanelVisible()).toBe(false);
+        expect(localStorageSpy).toHaveBeenCalled();
+      });
+
+      it('should refresh grid only for audit trail container with intermediate sizes', () => {
+        // Arrange
+        createComponent();
+        component.activeContainer = TakeoffContainerType.AuditTrail;
+        jest.clearAllMocks();
+
+        // Act
+        component.onDragEnd({ sizes: [500, 300] });
+
+        // Assert
+        expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
+      });
+
+      it('should not refresh grid for minimized bottom panel', () => {
+        // Arrange
+        createComponent();
+        component.activeContainer = TakeoffContainerType.AuditTrail;
+        jest.clearAllMocks();
+
+        // Act
+        component.onDragEnd({ sizes: [800, component.BOTTOM_PANEL_MIN_SIZE] });
+
+        // Assert
+        expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
+      });
+
+      it('should limit bottom panel size to maxBottomPanelSize', () => {
+        // Arrange
+        createComponent();
+        jest.clearAllMocks();
+        Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
+        const maxSize = window.innerHeight - component.MIN_CANVAS_SIZE; // 900 - 180 = 720
+        const oversizedPanel = maxSize + 100; // Try to set larger than max allowed
+
+        // Act
+        component.onDragEnd({ sizes: [100, oversizedPanel] });
+
+        // Assert
+        expect(component.bottomContainerConfig.size).toBe(maxSize);
+      });
+    });
+
+    describe('Constructor initialization', () => {
+      it('should set bottomContainerConfig with default values when localStorage has no stored value for bottomContainerConfig', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        jest.spyOn(localStorageService, 'get').mockReturnValue(null);
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
+        createComponent();
+
+        expect(component.bottomContainerConfig).toEqual({
+          isContainerVisible: true,
+          size: component.DEFAULT_BOTTOM_PANEL_SIZE,
+        });
+        expect(localStorageSpy).toHaveBeenCalled();
+      });
+
+      it('should set bottomContainerConfig from localStorage when localStorage has value for bottomContainerConfig', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        jest.spyOn(localStorageService, 'get').mockReturnValue({
+          isContainerVisible: true,
+          size: 250,
+        });
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
+        createComponent();
+
+        expect(component.bottomContainerConfig).toEqual({
+          isContainerVisible: true,
+          size: 250,
+        });
+        expect(localStorageSpy).toHaveBeenCalled();
+      });
+
+      it('should setup window resize listener in constructor', () => {
+        const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+        createComponent();
+        expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+      });
+
+      it('should not trigger collapse/expand when isBottomPanelVisible is undefined', () => {
+        createComponent();
+
+        component.isBottomPanelVisible.set(undefined);
+
+        expect(component.canvasSplitSize).not.toBeUndefined();
+        expect(component.bottomPanelSplitSize).not.toBeUndefined();
+        expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
+      });
+
+      it('should trigger collapseBottomPanel when isBottomPanelVisible is false', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
+        Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
+        createComponent();
+
+        component.isBottomPanelVisible.set(false);
+        fixture.detectChanges();
+
+        expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
+        expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
+        expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
+        expect(localStorageSpy).toHaveBeenCalled();
+      });
+
+      it('should trigger expandBottomPanel when isBottomPanelVisible is true', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
+        Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
+        createComponent();
+
+        component.isBottomPanelVisible.set(true);
+        fixture.detectChanges();
+
+        expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
+        expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
+        expect(component.isSplitDisabled).toBeFalsy();
+        expect(component.isBottomPanelOpen).toBeTruthy();
+        expect(localStorageSpy).toHaveBeenCalled();
+      });
+      describe('effect for merge and split mode', () => {
+        it('should close and disable bottom panel when merge mode is active', () => {
+          jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(true);
+          jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          jest.spyOn(component, 'closeAndDisableBottomPanel');
+          jest.spyOn(component, 'openAndEnableBottomPanel');
+          fixture.detectChanges();
+
+          expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+          expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+        });
+
+        it('should close and disable bottom panel when split mode is active', () => {
+          jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+          jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(true);
+
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          jest.spyOn(component, 'closeAndDisableBottomPanel');
+          jest.spyOn(component, 'openAndEnableBottomPanel');
+          fixture.detectChanges();
+
+          expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+          expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+        });
+        it('should open and enable bottom panel when neither merge nor split mode is active', () => {
+          jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
+          jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
+
+          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          component = fixture.componentInstance;
+          jest.spyOn(component, 'closeAndDisableBottomPanel');
+          jest.spyOn(component, 'openAndEnableBottomPanel');
+          fixture.detectChanges();
+
+          expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+          expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
+        });
+      });
+    });
+
+    describe('Panel expansion and collapse', () => {
+      beforeEach(() => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        jest.spyOn(component, 'closeAndDisableBottomPanel');
-        jest.spyOn(component, 'openAndEnableBottomPanel');
+        Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
         fixture.detectChanges();
-
-        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
-        expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
       });
-      it('should open and enable bottom panel when neither merge nor split mode is active', () => {
-        jest.spyOn(sharedGraphicalTakeoffApi, 'mergeMode').mockReturnValue(false);
-        jest.spyOn(sharedGraphicalTakeoffApi, 'splitMode').mockReturnValue(false);
 
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        jest.spyOn(component, 'closeAndDisableBottomPanel');
-        jest.spyOn(component, 'openAndEnableBottomPanel');
-        fixture.detectChanges();
+      it('should properly collapse the bottom panel', () => {
+        // Arrange
+        const localStorageService = TestBed.inject(LocalStorageService);
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
 
-        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
-        expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
+        // Act
+        component['collapseBottomPanel']();
+
+        // Assert
+        expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
+        expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
+        expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
+        expect(localStorageSpy).toHaveBeenCalled();
+      });
+
+      it('should properly expand the bottom panel', () => {
+        // Arrange
+        const localStorageService = TestBed.inject(LocalStorageService);
+        const localStorageSpy = jest.spyOn(localStorageService, 'set');
+        component.bottomContainerConfig.size = 300;
+
+        // Act
+        component['expandBottomPanel']();
+
+        // Assert
+        expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 300);
+        expect(component.bottomPanelSplitSize).toEqual(300);
+        expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
+        expect(localStorageSpy).toHaveBeenCalled();
+      });
+
+      it('should apply the latest split size from configuration', () => {
+        // Arrange
+        component.bottomContainerConfig.size = 250;
+
+        // Act
+        component['applyLatestSplitSize']();
+
+        // Assert
+        expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 250);
+        expect(component.bottomPanelSplitSize).toEqual(250);
+      });
+
+      it('should use default bottom panel size when no size is configured', () => {
+        // Arrange
+        component.bottomContainerConfig.size = undefined;
+
+        // Act
+        component['applyLatestSplitSize']();
+
+        // Assert
+        expect(component.canvasSplitSize).toEqual(
+          window.innerHeight - component.BREADCRUMB_HEIGHT - component.DEFAULT_BOTTOM_PANEL_SIZE
+        );
+        expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
+      });
+
+      it('should limit panel size to max allowed size', () => {
+        // Arrange
+        const OVERSIZED_PANEL_EXTRA = 100;
+        const maxSize = STANDARD_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE;
+        component.bottomContainerConfig.size = maxSize + OVERSIZED_PANEL_EXTRA; // Set size over the maximum
+
+        // Act
+        component['applyLatestSplitSize']();
+
+        // Assert
+        expect(component.bottomPanelSplitSize).toEqual(maxSize);
+        expect(component.bottomContainerConfig.size).toEqual(maxSize);
       });
     });
-  });
 
-  describe('Panel expansion and collapse', () => {
-    beforeEach(() => {
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      Object.defineProperty(window, 'innerHeight', { value: STANDARD_WINDOW_HEIGHT, writable: true });
-      fixture.detectChanges();
+    describe('Window Resize Handling', () => {
+      beforeEach(() => {
+        createComponent();
+        jest.spyOn(component as any, 'handleWindowResize');
+        jest.spyOn(component as any, 'applyLatestSplitSize');
+      });
+
+      it('should add window resize event listener on init', () => {
+        const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+        createComponent();
+        expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+      });
+
+      it('should remove window resize event listener on destroy', () => {
+        const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+        createComponent();
+        component.ngOnDestroy();
+        expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+      });
+
+      it('should call applyLatestSplitSize when window is resized and bottom panel is open', () => {
+        // Arrange
+        component.isBottomPanelOpen = true;
+        component.bottomContainerConfig.isContainerVisible = true;
+
+        // Act
+        component['handleWindowResize']();
+
+        // Assert
+        expect(component['applyLatestSplitSize']).toHaveBeenCalled();
+      });
+
+      it('should not call applyLatestSplitSize when window is resized but bottom panel is closed', () => {
+        // Arrange
+        component.isBottomPanelOpen = false;
+        component.bottomContainerConfig.isContainerVisible = true;
+
+        // Act
+        component['handleWindowResize']();
+
+        // Assert
+        expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
+      });
+
+      it('should not call applyLatestSplitSize when window is resized but panel is not visible', () => {
+        // Arrange
+        component.isBottomPanelOpen = true;
+        component.bottomContainerConfig.isContainerVisible = false;
+
+        // Act
+        component['handleWindowResize']();
+
+        // Assert
+        expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
+      });
     });
 
-    it('should properly collapse the bottom panel', () => {
-      // Arrange
-      const localStorageService = TestBed.inject(LocalStorageService);
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
+    describe('maxBottomPanelSize', () => {
+      it('should calculate maxBottomPanelSize correctly based on window height', () => {
+        // Arrange
+        createComponent();
+        Object.defineProperty(window, 'innerHeight', { value: LARGE_WINDOW_HEIGHT, writable: true });
 
-      // Act
-      component['collapseBottomPanel']();
+        // Act & Assert
+        expect(component.maxBottomPanelSize).toBe(LARGE_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
 
-      // Assert
-      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BOTTOM_PANEL_MIN_SIZE);
-      expect(component.bottomPanelSplitSize).toEqual(component.BOTTOM_PANEL_MIN_SIZE);
-      expect(component.bottomContainerConfig.isContainerVisible).toBeFalsy();
-      expect(localStorageSpy).toHaveBeenCalled();
+        Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
+        expect(component.maxBottomPanelSize).toBe(MEDIUM_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
+      });
     });
 
-    it('should properly expand the bottom panel', () => {
-      // Arrange
-      const localStorageService = TestBed.inject(LocalStorageService);
-      const localStorageSpy = jest.spyOn(localStorageService, 'set');
-      component.bottomContainerConfig.size = 300;
+    describe('handleMultiPageRunToolActivation', () => {
+      it('should collapse the bottom panel when a multi page run is in progress', () => {
+        const multiPageRunSubject = new Subject<any>();
+        jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
 
-      // Act
-      component['expandBottomPanel']();
+        createComponent();
+        jest.spyOn(component as any, 'collapseBottomPanel');
+        component.isBottomPanelVisible.set(true);
 
-      // Assert
-      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 300);
-      expect(component.bottomPanelSplitSize).toEqual(300);
-      expect(component.bottomContainerConfig.isContainerVisible).toBeTruthy();
-      expect(localStorageSpy).toHaveBeenCalled();
-    });
+        (component as any).handleMultiPageRunToolActivation();
 
-    it('should apply the latest split size from configuration', () => {
-      // Arrange
-      component.bottomContainerConfig.size = 250;
+        multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
 
-      // Act
-      component['applyLatestSplitSize']();
+        expect((component as any).collapseBottomPanel).toHaveBeenCalled();
+        expect(component.isBottomPanelVisible()).toBe(false);
+      });
 
-      // Assert
-      expect(component.canvasSplitSize).toEqual(window.innerHeight - component.BREADCRUMB_HEIGHT - 250);
-      expect(component.bottomPanelSplitSize).toEqual(250);
-    });
+      it('should not collapse the bottom panel when a multi page run is in progress', () => {
+        const multiPageRunSubject = new Subject<any>();
+        jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
 
-    it('should use default bottom panel size when no size is configured', () => {
-      // Arrange
-      component.bottomContainerConfig.size = undefined;
+        createComponent();
+        jest.spyOn(component as any, 'collapseBottomPanel');
+        component.isBottomPanelVisible.set(true);
 
-      // Act
-      component['applyLatestSplitSize']();
+        (component as any).handleMultiPageRunToolActivation();
 
-      // Assert
-      expect(component.canvasSplitSize).toEqual(
-        window.innerHeight - component.BREADCRUMB_HEIGHT - component.DEFAULT_BOTTOM_PANEL_SIZE
-      );
-      expect(component.bottomPanelSplitSize).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
-    });
+        multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
 
-    it('should limit panel size to max allowed size', () => {
-      // Arrange
-      const OVERSIZED_PANEL_EXTRA = 100;
-      const maxSize = STANDARD_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE;
-      component.bottomContainerConfig.size = maxSize + OVERSIZED_PANEL_EXTRA; // Set size over the maximum
-
-      // Act
-      component['applyLatestSplitSize']();
-
-      // Assert
-      expect(component.bottomPanelSplitSize).toEqual(maxSize);
-      expect(component.bottomContainerConfig.size).toEqual(maxSize);
-    });
-  });
-
-  describe('Window Resize Handling', () => {
-    beforeEach(() => {
-      createComponent();
-      jest.spyOn(component as any, 'handleWindowResize');
-      jest.spyOn(component as any, 'applyLatestSplitSize');
-    });
-
-    it('should add window resize event listener on init', () => {
-      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-      createComponent();
-      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
-    });
-
-    it('should remove window resize event listener on destroy', () => {
-      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
-      createComponent();
-      component.ngOnDestroy();
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
-    });
-
-    it('should call applyLatestSplitSize when window is resized and bottom panel is open', () => {
-      // Arrange
-      component.isBottomPanelOpen = true;
-      component.bottomContainerConfig.isContainerVisible = true;
-
-      // Act
-      component['handleWindowResize']();
-
-      // Assert
-      expect(component['applyLatestSplitSize']).toHaveBeenCalled();
-    });
-
-    it('should not call applyLatestSplitSize when window is resized but bottom panel is closed', () => {
-      // Arrange
-      component.isBottomPanelOpen = false;
-      component.bottomContainerConfig.isContainerVisible = true;
-
-      // Act
-      component['handleWindowResize']();
-
-      // Assert
-      expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
-    });
-
-    it('should not call applyLatestSplitSize when window is resized but panel is not visible', () => {
-      // Arrange
-      component.isBottomPanelOpen = true;
-      component.bottomContainerConfig.isContainerVisible = false;
-
-      // Act
-      component['handleWindowResize']();
-
-      // Assert
-      expect(component['applyLatestSplitSize']).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('maxBottomPanelSize', () => {
-    it('should calculate maxBottomPanelSize correctly based on window height', () => {
-      // Arrange
-      createComponent();
-      Object.defineProperty(window, 'innerHeight', { value: LARGE_WINDOW_HEIGHT, writable: true });
-
-      // Act & Assert
-      expect(component.maxBottomPanelSize).toBe(LARGE_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
-
-      Object.defineProperty(window, 'innerHeight', { value: MEDIUM_WINDOW_HEIGHT, writable: true });
-      expect(component.maxBottomPanelSize).toBe(MEDIUM_WINDOW_HEIGHT - component.MIN_CANVAS_SIZE);
-    });
-  });
-
-  describe('handleMultiPageRunToolActivation', () => {
-    it('should collapse the bottom panel when a multi page run is in progress', () => {
-      const multiPageRunSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(true);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      (component as any).handleMultiPageRunToolActivation();
-
-      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
-
-      expect((component as any).collapseBottomPanel).toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(false);
-    });
-
-    it('should not collapse the bottom panel when a multi page run is in progress', () => {
-      const multiPageRunSubject = new Subject<any>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunSubject);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isMultiPageRunInProgress').mockReturnValue(false);
-
-      createComponent();
-      jest.spyOn(component as any, 'collapseBottomPanel');
-      component.isBottomPanelVisible.set(true);
-
-      (component as any).handleMultiPageRunToolActivation();
-
-      multiPageRunSubject.next({ addToGroupId: 'some-group-id' });
-
-      expect((component as any).collapseBottomPanel).not.toHaveBeenCalled();
-      expect(component.isBottomPanelVisible()).toBe(true);
+        expect((component as any).collapseBottomPanel).not.toHaveBeenCalled();
+        expect(component.isBottomPanelVisible()).toBe(true);
+      });
     });
   });
 });

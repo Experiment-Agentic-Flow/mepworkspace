@@ -119,7 +119,6 @@ export class SplitWindowDrawingFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
     }[],
     actionType: ActionType

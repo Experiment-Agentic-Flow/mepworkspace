@@ -209,6 +209,8 @@ export class SharedGraphicalTakeoffFacade {
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
+  readonly showAddEndpointPopup = signal(false);
+
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
@@ -651,5 +653,9 @@ export class SharedGraphicalTakeoffFacade {
     this.annotationsApi.linkAnnotationGroup(selectedAnnotationGroup.id, takeoffId);
 
     this.setSelectionInfo(undefined);
+  }
+
+  setShowAddEndpointPopup(show: boolean) {
+    this.showAddEndpointPopup.set(show);
   }
 }

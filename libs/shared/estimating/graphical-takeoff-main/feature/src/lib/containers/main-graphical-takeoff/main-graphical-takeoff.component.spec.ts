@@ -61,6 +61,7 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
+  AddEndpointComponent,
   AddImageComponent,
   CalibrateScalePaneComponent,
   CanvasComponent,
@@ -156,6 +157,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       closeRightCanvasPanel: jest.fn(),
       cancelRun: jest.fn(),
       canvasTool: signal<CanvasTool>(undefined),
+      setShowAddEndpointPopup: jest.fn(),
+      get showAddEndpointPopup() {
+        return signal(false);
+      },
       get splitMode() {
         return signal(undefined);
       },
@@ -431,6 +436,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         DxTemplateTestDoubleDirective,
         MainGraphicalTakeoffComponent,
         MepSpinnerDirectiveStub,
+        MockComponent(AddEndpointComponent),
         MockComponent(AdderElevationPaneComponent),
         MockComponent(AddImageComponent),
         MockComponent(AnnotationFiltersPanelComponent),
@@ -438,7 +444,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationPropertiesComponent),
         MockComponent(AutoCountContainerComponent),
         MockComponent(AutoRenameDrawingsContainerComponent),
-        MockComponent(CalibrateScalePaneComponent),
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
@@ -480,6 +485,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         RouterTestingModule,
         MockModule(SharedUserInterfaceMepSnackbarModule),
         MockModule(SharedUserInterfaceMepInfographicModule),
+        //DevextremeTestDoublesModule,
+        DxPopupTestDoubleComponent,
       ],
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
@@ -1784,6 +1791,20 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('setShowAddEndpointPopup()', () => {
+    it('should call sharedGraphicalTakeoffApi.setShowAddEndpointPopup', () => {
+      createComponent();
+
+      component.setShowAddEndpointPopup(true);
+      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(true);
+
+      (sharedGraphicalTakeoffApi.setShowAddEndpointPopup as jest.Mock).mockReset();
+
+      component.setShowAddEndpointPopup(false);
+      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
 });

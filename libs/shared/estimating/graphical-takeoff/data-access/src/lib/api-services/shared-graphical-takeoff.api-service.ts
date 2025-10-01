@@ -93,6 +93,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffFacade.rightCanvasPanelData;
 
+  readonly showAddEndpointPopup = this.sharedGraphicalTakeoffFacade.showAddEndpointPopup;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -192,5 +194,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   cancelSelectionRectangle(): void {
     this.selectionRectangleService.cancelSelectionRectangle();
+  }
+
+  setShowAddEndpointPopup(show: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
   }
 }
