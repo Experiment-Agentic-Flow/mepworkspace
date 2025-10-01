@@ -1840,6 +1840,24 @@ describe('AssemblyBuilderComponent', () => {
       expect(mepDialogService.customDialog).not.toHaveBeenCalled();
     });
 
+    it('should not display takeoff type changes dialog when adding an item with the same takeoff type selected by the user for designation that has not been created yet and assembly type not set on the component', () => {
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: of(true),
+      });
+
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.isDesignationInUse = false;
+      component.hasItems = true;
+      component.takeoffType = undefined;
+      component.assemblyType = undefined;
+      component.assemblyItems = [{ calculationBase: CalculationBaseType.Count } as AssemblyItemUi];
+
+      component.handleTakeOffType({ assemblyType: undefined } as Assembly);
+
+      expect(mepDialogService.customDialog).not.toHaveBeenCalled();
+    });
+
     it('should not automatically update takeoff type for designation that has been taken off', () => {
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
