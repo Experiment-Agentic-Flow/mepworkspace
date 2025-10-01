@@ -34,7 +34,8 @@
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
-    "autoBranchLink": "Définir comme point de terminaison",
+    "setAsEndpoint": "Définir comme point de terminaison",
+    "endPointName": "Nom du point de terminaison",
     "style": "Style",
     "layer": "Calque",
     "highlighter": "Surligneur à main levée",
@@ -88,7 +89,14 @@
     "line-label": "Ligne",
     "highlighter-label": "Surligneur",
     "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés.",
-    "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés."
+    "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés.",
+    "endPoint": {
+      "endPointName": "Nom du point de terminaison",
+      "namePlaceholder": "Entrez le nom du point de terminaison",
+      "nameRequired": "Le nom du point de terminaison est requis",
+      "cancelButton": "Annuler",
+      "confirmButton": "Confirmer"
+    }
   },
   "canvas": {
     "flyout": {
