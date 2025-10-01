@@ -59,6 +59,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   variablesList: TakeoffVariable[] = [];
   hideVariables = false;
   calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
+  takeoffQuantityLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
   passRemarkLogic = new TextInputLogic();
   closeButtonId = "closeButton";
 
@@ -254,8 +255,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else
       this.passTable.passes = passes;
 
-    //console.log("passesLoaded: " + JSON.stringify(passes));
-    
     this.initializeTakeoffVariables(this.variablesList);
 
     this.numberOfPasses = passes.length;
@@ -272,6 +271,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.passTable.currentPassIndex = this.initialPassIndex;
 
     this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
+
+    if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
+      const total = this.passTable.getTotal(this.takeoffCalculatorEstimateItem.takeoffUnit,
+         (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+      this.takeoffQuantityLogic.setValueDirect(total);
+    }
 
     this.setupCalcControlsFromPass(this.passTable.currentPass);
     this.setupPassControls();
@@ -1394,18 +1399,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       value = this.unitRepository.doUnitConversion(value, unitFrom, unitTo);
 
     return value;
-  }
-  
-  getTakeoffQuantityTotal(): TextInputLogic {
-    const takeoffQuantityLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
-    if (this.passTable && this.resultUnit) {
-      const total = this.passTable.getTotal(this.resultUnit,
-         (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
-      
-      takeoffQuantityLogic.setValueDirect(total);
-    }
-
-    return takeoffQuantityLogic;
   }
 
   onPassPreviousClicked() {
