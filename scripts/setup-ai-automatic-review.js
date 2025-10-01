@@ -1,130 +1,217 @@
 #!/usr/bin/env node
-/**
- * Unified cross-platform setup script (no external .sh / .ps1 required).
- * Steps:
- *  1. git submodule update --init --recursive
- *  2. npm ci --legacy-peer-deps (or npm install --legacy-peer-deps if no lock file)
- *  3. npm run build (inside submodule)
- */
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
+/* -------------------------------------------------------------------------- */
+/* Constants / Configuration                                                  */
+/* -------------------------------------------------------------------------- */
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const repoRoot = resolve(__dirname, '..');
-const submodulePath = resolve(repoRoot, 'tools/mcp/bitbucket-server-mcp-server');
+const REPO_ROOT = resolve(__dirname, '..');
 
-function log(msg) { process.stdout.write(`[ai-review-setup] ${msg}\n`); }
-function fail(msg) { process.stderr.write(`[ai-review-setup][error] ${msg}\n`); process.exit(1); }
-
-/**
- * Core command runner with enhanced Windows resilience for npm.*
- * Adds layered fallbacks & richer diagnostics (opt-in via AI_REVIEW_SETUP_DEBUG=1).
- */
-function run(cmd, args, opts = {}) {
-  const debug = process.env.AI_REVIEW_SETUP_DEBUG === '1';
-  const cwd = opts.cwd || repoRoot;
-  const baseSpawn = (command, a, override = {}) => {
-    if (debug) log(`DEBUG spawn: ${command} ${a.join(' ')} (shell=${override.shell ?? opts.shell ?? false})`);
-    return spawnSync(command, a, {
-      stdio: opts.capture ? 'pipe' : 'inherit',
-      cwd,
-      shell: override.shell ?? opts.shell ?? false,
-      encoding: 'utf-8'
-    });
-  };
-
-  let res = baseSpawn(cmd, args);
-
-  // Windows-specific fallback logic for npm resolution issues (ENOENT or EINVAL)
-  if (process.platform === 'win32' && (cmd === 'npm' || cmd === 'npm.cmd')) {
-    const needsFallback = res.error && (res.error.code === 'ENOENT' || res.error.code === 'EINVAL');
-    if (needsFallback) {
-      log(`Primary spawn of "${cmd}" failed with ${res.error.code} on Windows. Attempting extended fallbacks...`);
-
-      const candidateExecutions = [];
-      // 1. Direct npm.cmd (if not already tried)
-      if (cmd !== 'npm.cmd') candidateExecutions.push({ kind: 'npm.cmd', fn: () => baseSpawn('npm.cmd', args) });
-      // 2. Shell execution (quoting handles edge paths)
-      candidateExecutions.push({ kind: 'shell npm', fn: () => baseSpawn(`npm`, args, { shell: true }) });
-      // 3. cmd /c (legacy path)
-      candidateExecutions.push({ kind: 'cmd /c npm', fn: () => baseSpawn('cmd', ['/c', 'npm', ...args]) });
-      // 4. Use npx (sometimes works if npm shim blocked)
-      candidateExecutions.push({ kind: 'npx passthrough', fn: () => baseSpawn('npx.cmd', ['--yes', 'npm', ...args]) });
-
-      const errors = [];
-      for (const attempt of candidateExecutions) {
-        const r = attempt.fn();
-        if (r.error) {
-          errors.push(`${attempt.kind}: ${r.error.code || r.error.message}`);
-          continue;
-        }
-        if (r.status === 0) { res = r; break; }
-        errors.push(`${attempt.kind}: exit ${r.status}`);
-      }
-
-      if (res.error || res.status !== 0) {
-        const pathDump = debug ? `PATH=${process.env.PATH}\n` : '';
-        fail(`Unable to execute npm after fallbacks. Details: ${errors.join(' | ')}\n${pathDump}See troubleshooting steps: 1) Ensure Node.js installed and PATH includes npm directory 2) Run "where npm" manually 3) Check antivirus / endpoint protection blocking child process 4) Try launching a new PowerShell with Admin rights.`);
-      }
-    }
-  }
-
-  if (res.error) fail(res.error.message);
-  if (opts.capture) return res; // caller handles status
-  if (res.status !== 0) fail(`${cmd} ${args.join(' ')} exited with code ${res.status}`);
-  return res;
-}
-
-// Basic env validation
-['git', 'npm'].forEach(bin => {
-  const which = spawnSync(process.platform === 'win32' ? 'where' : 'which', [bin], { stdio: 'ignore' });
-  if (which.status !== 0) fail(`${bin} not found in PATH`);
+const CONFIG = Object.freeze({
+  submoduleRel: 'tools/mcp/bitbucket-server-mcp-server',
+  requiredBins: ['git', 'npm'],
+  sslErrorSnippets: [
+    'SSL certificate problem: self signed certificate in certificate chain',
+    'SSL certificate problem'
+  ],
+  logPrefix: '[ai-review-setup]',
+  errPrefix: '[ai-review-setup][error]'
 });
 
-if (!existsSync(resolve(repoRoot, '.git'))) fail('Must be run from the git repository root');
+const SUBMODULE_PATH = resolve(REPO_ROOT, CONFIG.submoduleRel);
+const IS_WINDOWS = process.platform === 'win32';
 
-log('Updating submodules (recursive)...');
-let submoduleAttempt = run('git', ['submodule', 'update', '--init', '--recursive'], { capture: true });
+const FLAGS = parseFlags(process.argv.slice(2));
+const DEBUG = process.env.AI_REVIEW_SETUP_DEBUG === '1' || FLAGS.verbose;
 
-const SSL_ERROR_SNIPPET = 'SSL certificate problem: self signed certificate in certificate chain';
-const SSL_ERROR_PREFIX = 'SSL certificate problem';
-if (submoduleAttempt.status !== 0) {
-  const combined = `${submoduleAttempt.stdout || ''}\n${submoduleAttempt.stderr || ''}`;
-  if (process.platform === 'win32' && (combined.includes(SSL_ERROR_SNIPPET) || combined.includes(SSL_ERROR_PREFIX))) {
-    log('Detected Git SSL certificate issue. Applying schannel backend fix automatically...');
+/* -------------------------------------------------------------------------- */
+/* Logging                                                                    */
+/* -------------------------------------------------------------------------- */
+
+const out = (msg) => process.stdout.write(`${CONFIG.logPrefix} ${msg}\n`);
+const debug = (msg) => DEBUG && out(`DEBUG ${msg}`);
+const err = (msg) => process.stderr.write(`${CONFIG.errPrefix} ${msg}\n`);
+
+function fail(message, code = 1) {
+  err(message);
+  process.exitCode = code;
+  throw new Error(message); // ensure try/catch path handles finalization if added later
+}
+
+/* -------------------------------------------------------------------------- */
+/* CLI Flags                                                                  */
+/* -------------------------------------------------------------------------- */
+
+function parseFlags(argv) {
+  return {
+    noBuild: argv.includes('--no-build'),
+    noInstall: argv.includes('--no-install'),
+    verbose: argv.includes('--verbose') || argv.includes('-v'),
+    help: argv.includes('--help') || argv.includes('-h')
+  };
+}
+
+function maybeShowHelp() {
+  if (!FLAGS.help) return;
+  out(
+    `Usage: setup-ai-automatic-review [options]
+
+Options:
+  --no-build       Skip build step
+  --no-install     Skip npm install/ci
+  --verbose, -v    Verbose logging
+  --help, -h       Show this help
+
+Environment:
+  AI_REVIEW_SETUP_DEBUG=1   Force verbose debug
+
+Typical:
+  node scripts/setup-ai-automatic-review.js --verbose
+`
+  );
+  process.exit(0);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Process Utilities                                                          */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Spawn a command (sync) capturing output optionally.
+ * @param {string} cmd
+ * @param {string[]} args
+ * @param {{cwd?:string,capture?:boolean,shell?:boolean}} opts
+ * @returns {{status:number,stdout?:string,stderr?:string,error?:Error}}
+ */
+function run(cmd, args = [], opts = {}) {
+  debug(`spawn: ${cmd} ${args.join(' ')} (cwd=${opts.cwd || REPO_ROOT}, shell=${!!opts.shell})`);
+  return spawnSync(cmd, args, {
+    cwd: opts.cwd || REPO_ROOT,
+    stdio: opts.capture ? 'pipe' : 'inherit',
+    shell: opts.shell || false,
+    encoding: 'utf-8'
+  });
+}
+
+const NPM_FALLBACKS = Object.freeze([
+  (a, cwd) => run('npm', a, { cwd }),                 // normal
+  (a, cwd) => run('npm.cmd', a, { cwd }),             // windows direct
+  (a, cwd) => run('npm', a, { cwd, shell: true }),    // shell resolution
+  (a, cwd) => run('cmd', ['/c', 'npm', ...a], { cwd }),
+  (a, cwd) => run('npx.cmd', ['--yes', 'npm', ...a], { cwd })
+]);
+
+function runNpm(args, cwd) {
+  const first = run('npm', args, { cwd });
+  if (!first.error) return first;
+
+  const needFallback = ['ENOENT', 'EINVAL'].includes(first.error?.code);
+  if (!IS_WINDOWS || !needFallback) return first;
+
+  out(`npm primary invocation failed (${first.error.code}). Trying fallbacks...`);
+  const errors = [];
+  for (const attempt of NPM_FALLBACKS.slice(1)) {
+    const r = attempt(args, cwd);
+    if (r.error) {
+      errors.push(r.error.code || r.error.message);
+      continue;
+    }
+    if (r.status === 0) return r;
+    errors.push(`exit ${r.status}`);
+  }
+  fail(`All npm fallbacks failed: ${errors.join(' | ')}. Verify Node installation & PATH.`);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Steps                                                                      */
+/* -------------------------------------------------------------------------- */
+
+function verifyEnvironment() {
+  out('Verifying environment...');
+  CONFIG.requiredBins.forEach(bin => {
+    const which = run(IS_WINDOWS ? 'where' : 'which', [bin], { capture: true });
+    if (which.status !== 0) fail(`${bin} not found in PATH`);
+  });
+  if (!existsSync(resolve(REPO_ROOT, '.git'))) fail('Must run at repository root (missing .git)');
+  out('Environment OK.');
+}
+
+function updateSubmodules() {
+  out('Syncing git submodules (recursive)...');
+  let res = run('git', ['submodule', 'update', '--init', '--recursive'], { capture: true });
+
+  if (res.status === 0) {
+    debug(res.stdout?.trim());
+    out('Submodules updated.');
+    return;
+  }
+
+  const combined = `${res.stdout || ''}\n${res.stderr || ''}`;
+  const sslHit = IS_WINDOWS && CONFIG.sslErrorSnippets.some(s => combined.includes(s));
+
+  if (sslHit) {
+    out('Detected Git SSL trust issue; switching to schannel backend (Windows)...');
     run('git', ['config', '--global', 'http.sslbackend', 'schannel']);
-    log('Retrying submodule update after applying schannel backend fix...');
-    submoduleAttempt = run('git', ['submodule', 'update', '--init', '--recursive'], { capture: true });
+    res = run('git', ['submodule', 'update', '--init', '--recursive'], { capture: true });
   }
-  if (submoduleAttempt.status !== 0) {
-    // Emit captured output for debugging before failing
-    process.stderr.write(submoduleAttempt.stdout || '');
-    process.stderr.write(submoduleAttempt.stderr || '');
-    fail('Submodule update failed. A Git SSL certificate issue may persist even after applying the schannel backend fix. Validate corporate/root certificates or manually run: git config --global http.sslbackend schannel');
+
+  if (res.status !== 0) {
+    process.stderr.write(combined);
+    fail('Submodule update failed. If SSL persists: git config --global http.sslbackend schannel');
   }
 }
-// If capture succeeded, output wasn't inherited; give a concise success note
-if (submoduleAttempt.status === 0 && submoduleAttempt.stdout) {
-  log('Submodule update completed.');
+
+function ensureSubmoduleExists() {
+  if (!existsSync(SUBMODULE_PATH)) fail(`Submodule missing: ${SUBMODULE_PATH}`);
 }
 
-if (!existsSync(submodulePath)) fail(`Submodule directory missing after update: ${submodulePath}`);
-
-// Install dependencies
-const hasLock = existsSync(resolve(submodulePath, 'package-lock.json'));
-if (hasLock) {
-  log('Running npm ci --legacy-peer-deps');
-  run('npm', ['ci', '--legacy-peer-deps'], { cwd: submodulePath });
-} else {
-  log('Running npm install --legacy-peer-deps (no package-lock.json)');
-  run('npm', ['install', '--legacy-peer-deps'], { cwd: submodulePath });
+function installDependencies() {
+  if (FLAGS.noInstall) {
+    out('Skipping dependency installation (--no-install).');
+    return;
+  }
+  const hasLock = existsSync(resolve(SUBMODULE_PATH, 'package-lock.json'));
+  const args = hasLock ? ['ci', '--legacy-peer-deps'] : ['install', '--legacy-peer-deps'];
+  out(`Installing dependencies (npm ${args[0]})...`);
+  const res = runNpm(args, SUBMODULE_PATH);
+  if (res.status !== 0) fail(`npm ${args[0]} failed (${res.status})`);
+  out('Dependencies installed.');
 }
 
-log('Building submodule (npm run build)');
-run('npm', ['run', 'build'], { cwd: submodulePath });
+function buildSubmodule() {
+  if (FLAGS.noBuild) {
+    out('Skipping build (--no-build).');
+    return;
+  }
+  out('Building submodule...');
+  const res = runNpm(['run', 'build'], SUBMODULE_PATH);
+  if (res.status !== 0) fail('Build failed');
+  out('Build complete.');
+}
 
-log('AI automatic review submodule setup completed successfully.');
+/* -------------------------------------------------------------------------- */
+/* Orchestrator                                                               */
+/* -------------------------------------------------------------------------- */
+
+function main() {
+  maybeShowHelp();
+  verifyEnvironment();
+  updateSubmodules();
+  ensureSubmoduleExists();
+  installDependencies();
+  buildSubmodule();
+  out('AI automatic review submodule setup finished successfully.');
+}
+
+try {
+  main();
+} catch {
+  // fail() already set exitCode + emitted message
+  if (!process.exitCode) process.exitCode = 1;
+}
