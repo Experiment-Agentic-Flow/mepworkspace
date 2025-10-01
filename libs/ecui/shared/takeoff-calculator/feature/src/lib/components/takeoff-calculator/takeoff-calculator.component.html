@@ -398,13 +398,13 @@
             <div class="row">
               <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
                 <text-input
-                  [textInput]="getTakeoffQuantityTotal()"
+                  [textInput]="takeoffQuantityLogic"
                   [includeMagicLabel]="true"
                   [label]="takeoffQuantityLabel"
                   [alwaysShowLabel]="true"
                   [placeHolder]="resultPlaceholder"
                   [rightLabel]="true"
-                  [rightPlaceholder]="resultUnit ? resultUnit : missingUnitPlaceholderText"
+                  [rightPlaceholder]="takeoffCalculatorEstimateItem.takeoffUnit ? takeoffCalculatorEstimateItem.takeoffUnit : missingUnitPlaceholderText"
                   [rightTextTitle]="resultUnit"
                   [isRightLabelReadOnly]="true"
                   rightTextSize="12px"

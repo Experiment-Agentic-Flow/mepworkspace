@@ -1225,37 +1225,24 @@ describe('TakeoffCalculatorComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should return correct TextInputLogic when getTakeoffQuantityTotal is called', () => {
+  it('should set takeoffQuantityLogic when passesLoaded is called', () => {
     // Setup
-    component.resultUnit = 'ft';
+    component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
     const mockTotal = 10.5;
-    component.passTable = new PassTable();
+    let passesArray: Pass[] = [
+      new Pass(PassType.Add, 1),
+    ];
     
-    spyOn(component.passTable, 'getTotal').and.returnValue(mockTotal);
-    spyOn(component.unitRepository, 'doUnitConversion').and.callThrough();
-    
-    // Act
-    const result = component.getTakeoffQuantityTotal();
-    
-    // Assert
-    expect(result).toBeTruthy();
-    expect(result instanceof TextInputLogic).toBe(true);
-    expect(result.value).toEqual(mockTotal.toString());
-    expect(component.passTable.getTotal).toHaveBeenCalledWith('ft', jasmine.any(Function));
-  });
-
-  it('should return correct TextInputLogic when getTakeoffQuantityTotal is called and no passTable', () => {
-    // Setup
-    component.resultUnit = undefined;
-    component.passTable = undefined
+    // Create a test PassTable with mocked getTotal
+    const testPassTable = new PassTable();
+    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
     
     // Act
-    const result = component.getTakeoffQuantityTotal();
+    component.passesLoaded(passesArray);
     
     // Assert
-    expect(result).toBeTruthy();
-    expect(result instanceof TextInputLogic).toBe(true);
-    expect(result.value).toEqual(undefined);
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
   });
 
   it('should set_formula', () => {
