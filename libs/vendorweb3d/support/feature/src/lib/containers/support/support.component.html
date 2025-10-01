@@ -3,7 +3,10 @@
     <mep-general-page-header>
       <mep-search-bar
         [placeHolder]="defaultSearchPlaceholder"
-        (startSearch)="startSearchProcess($event)">
+        [productSuggestions]="productSuggestions"
+        (startSearch)="startSearchProcess($event)"
+        (findProductSuggestions)="findProductSuggestions($event)"
+        (suggestionSelected)="handleSuggestions($event)">
       </mep-search-bar>
     </mep-general-page-header>
   </div>
