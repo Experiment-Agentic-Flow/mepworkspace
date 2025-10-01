@@ -65,6 +65,8 @@ export abstract class AnnotationsApi {
   readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
   readonly selectedAnnotationGroups: Signal<AnnotationGroup[]>;
 
+  readonly selectedAnnotationIds: Signal<string[]>;
+
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
   readonly isAnnotationGroupsUpdated$: Observable<boolean>;

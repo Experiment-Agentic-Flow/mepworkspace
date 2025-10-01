@@ -65,8 +65,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
       isMultiPageRunInProgress: signal(undefined),
       workspaceToCreate: signal(undefined),
       canvasTooltip: signal(undefined),
-      setMergeMode: jest.fn().mockName('setMergeMode'),
-      setSplitMode: jest.fn().mockName('setSplitMode'),
       get mergeMode() {
         return signal(undefined);
       },
@@ -76,6 +74,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       get leftCanvasPanelContext() {
         return signal({ type: LeftCanvasPanelType.None });
       },
+      showAddEndpointPopup: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -556,6 +555,21 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
       expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.linkToEstimating).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setShowAddEndpointPopup()', () => {
+    it('should set showAddEndpointPopup', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      expect(api.showAddEndpointPopup()).toBe(false);
+
+      api.setShowAddEndpointPopup(true);
+      expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(true);
+
+      (sharedGraphicalTakeoffFacade.setShowAddEndpointPopup as jest.Mock).mockReset();
+
+      api.setShowAddEndpointPopup(false);
+      expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
 });
