@@ -73,6 +73,8 @@
     "vendor": "Supplier",
     "supplier": "Supplier",
     "quantity": "Quantity",
+    "quantityCount": "Count",
+    "quantityLength": "Length",
     "price": "Price",
     "discountMultiplier": "Discount Multiplier",
     "netPrice": "Net Price",

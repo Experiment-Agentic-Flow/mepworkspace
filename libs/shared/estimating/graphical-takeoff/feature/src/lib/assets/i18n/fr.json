@@ -185,5 +185,12 @@
   },
   "selectionRectangleButtons": {
     "removeSelectionTootlip": "Supprimer la zone de sélection et effacer les résultats associés"
+  },
+  "endPoint": {
+    "endPointName": "Nom du point de terminaison",
+    "namePlaceholder": "Entrez le nom du point de terminaison",
+    "nameRequired": "Le nom du point de terminaison est requis",
+    "cancelButton": "Annuler",
+    "confirmButton": "Confirmer"
   }
 }

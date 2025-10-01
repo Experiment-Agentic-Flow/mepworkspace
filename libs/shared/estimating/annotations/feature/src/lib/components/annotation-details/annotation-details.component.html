@@ -36,10 +36,51 @@
     }
   </div>
   @if (canEnableAutoBranching()) {
-    <div id="annotation-auto-branching-container">
-      <i class="ticons small-icon endpointIcon"></i>
-      <span class="autoBranchLink">{{ t('autoBranchLink') }}</span>
-    </div>
+    @if (endPointName()) {
+      <div id="annotation-endpoint-name-container">
+        <label class="theme-input-label">{{ t('endPointName') }}</label>
+        <form id="update-endpoint-form" [formGroup]="endPointForm">
+          <div class="endpoint-name-box-container">
+            <input
+              type="text"
+              class="endpoint-name-box theme-input"
+              name="endpointName"
+              formControlName="name"
+              (change)="onChangeEndpointName($event.target['value'])"
+            />
+            <svg
+              class="endpoint-delete-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              (click)="onDeleteEndpointName()"
+            >
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m4.3-12.29a.996.996 0 0 0-1.41 0l-2.88 2.88-2.88-2.88a.996.996 0 1 0-1.41 1.41L10.6 12l-2.88 2.88a.996.996 0 0 0 .71 1.7c.26 0 .51-.1.71-.29l2.88-2.88 2.88 2.88c.2.2.45.29.71.29s.51-.1.71-.29a.996.996 0 0 0 0-1.41L13.44 12l2.88-2.88a.996.996 0 0 0 0-1.41Z"
+              />
+            </svg>
+          </div>
+          @if (endPointForm.controls.name.touched) {
+            <div>
+              @if (endPointForm.controls.name.errors; as errs) {
+                @if (errs?.required) {
+                  <label class="theme-input-error-message"> {{ t('nameRequired') }} </label>
+                }
+                @if (errs?.whitespace) {
+                  <label class="theme-input-error-message"> {{ t('nameRequired') }} </label>
+                }
+              }
+            </div>
+          }
+        </form>
+      </div>
+    } @else {
+      <div id="annotation-set-as-endpoint-container" (click)="setShowAddEndpointPopup(true)">
+        <i class="ticons small-icon endpointIcon"></i>
+        <span class="set-as-endpoint-link">{{ t('setAsEndpoint') }}</span>
+      </div>
+    }
   }
   @if (itemDescription$ | async; as itemDescription) {
     <div>
