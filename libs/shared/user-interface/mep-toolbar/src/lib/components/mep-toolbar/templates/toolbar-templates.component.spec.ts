@@ -249,10 +249,58 @@ describe('ToolbarTemplatesComponent', () => {
 
       fixture.detectChanges();
 
+      console.log(fixture.debugElement.nativeElement.innerHTML);
+
       const button = fixture.debugElement.nativeElement.querySelector(`#test_item`) as HTMLElement;
       button.click();
 
       expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
+    });
+
+     it(`should show an svg image if imageSrc is set`, () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+
+      const toolbarItem = {
+        template: 'addDropDownButtonAction',
+        items: [{ 
+          id: 'test_item', 
+          itemClicked: jest.fn(), 
+          imageSrc: 'assets/shared/images/ai-outline.svg'
+        }],
+      };
+      component.toolbarItems = [toolbarItem];
+
+      fixture.detectChanges();
+
+      const svgIconElement = fixture.debugElement.nativeElement.querySelector('.dropdown-menu-item-svg');
+      expect(svgIconElement).not.toBeNull();
+
+      const iconClassElement = fixture.debugElement.nativeElement.querySelector('.dropdown-menu-item-icon');
+      expect(iconClassElement).toBeNull();
+    });
+
+     it(`should show a ticon if the iconClass is set`, () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+
+      const toolbarItem = {
+        template: 'addDropDownButtonAction',
+        items: [{ 
+          id: 'test_item', 
+          itemClicked: jest.fn(), 
+          iconClass: 'ticon ticon-add'
+        }],
+      };
+      component.toolbarItems = [toolbarItem];
+
+      fixture.detectChanges();
+
+      const svgIconElement = fixture.debugElement.nativeElement.querySelector('.dropdown-menu-item-svg');
+      expect(svgIconElement).toBeNull();
+
+      const iconClassElement = fixture.debugElement.nativeElement.querySelector('.dropdown-menu-item-icon');
+      expect(iconClassElement).not.toBeNull();
     });
   });
 
