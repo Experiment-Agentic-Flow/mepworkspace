@@ -55,9 +55,9 @@ export const linkedMeasurementsTestCases: LinkedMeasurementsTestCase[] = [
   { id: 'F3', group: 'F', title: 'Multiple items some all fail some succeed', description: 'All items returned with their respective statuses.', status: 'todo' },
 
   // G. Concurrency / Ordering
-  { id: 'G1', group: 'G', title: 'Formula retrieval concurrency > limit', description: '6+ passes ensure none dropped.', status: 'todo' },
-  { id: 'G2', group: 'G', title: 'Evaluation concurrency > limit', description: '6+ evaluations ensure all processed.', status: 'todo' },
-  { id: 'G3', group: 'G', title: 'Interleaved failures with concurrency', description: 'Random failures do not break ordering or completeness.', status: 'todo' },
+  { id: 'G1', group: 'G', title: 'Formula retrieval concurrency > limit', description: '6+ passes ensure none dropped.', status: 'done', notes: 'Implemented G1: 6 passes retrieval all updated.' },
+  { id: 'G2', group: 'G', title: 'Evaluation concurrency > limit', description: '6+ evaluations ensure all processed.', status: 'done', notes: 'Implemented G2: 6 evaluations all updated.' },
+  { id: 'G3', group: 'G', title: 'Interleaved failures with concurrency', description: 'Random failures do not break ordering or completeness.', status: 'done', notes: 'Implemented G3: retrieval fail (2), eval throw (3), eval errors (5), others succeed.' },
 
   // H. Pass Value Update Edge Cases
   { id: 'H1', group: 'H', title: 'Updated measurementValue null', description: 'Zero-value failure -> evaluation uses original pass value.', status: 'todo' },
