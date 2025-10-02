@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID, OnDestroy } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, LOCALE_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -12,7 +12,7 @@ import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { Observable, of, Subscription } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
@@ -20,6 +20,8 @@ import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/s
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 defineCustomElements();
 
@@ -61,7 +63,8 @@ export class SupplyComponent {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
     route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
-    private uiConfigReaderService : UiConfigReaderService, private applyService: ApplyStateService) {
+    private uiConfigReaderService : UiConfigReaderService, private applyService: ApplyStateService,
+    private navigationService: ProtectivedeviceSelectorNavigationService) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
@@ -145,7 +148,9 @@ export class SupplyComponent {
   }
 
   initializeSupply(prjId: string, supId: string): void {
-    this.store.dispatch(initializeSupply({ projectId: prjId, supplyId: supId }));
+    if (this.navigationService.action !== NavigationServiceAction.Select && this.navigationService.action !== NavigationServiceAction.Cancel) {
+        this.store.dispatch(initializeSupply({ projectId: prjId, supplyId: supId }));
+    }
     this.supplyFacade.fetchedSupply$.pipe().subscribe((supply => {
       console.log('%cIn onFetchedSupply$.pipe()', 'background: black; color: LightGreen');
       if (supply !== null && supply !== undefined) {
