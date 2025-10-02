@@ -105,7 +105,7 @@ describe('FinalmasterComponent', () => {
     expect(component.subModelState).toEqual(dummyPayload.subContractorsPricing);
     expect(component.laborPricingState).toEqual(dummyPayload.laborPricing);
     expect(component.materialPricingState).toEqual(dummyPayload.materialPricing);
-    expect(component.finalquoteState).toEqual(dummyPayload.quotesPricing);
+    expect(component.quoteState).toEqual(dummyPayload.quotesPricing);
   });
 
   it('closeoutFacade.finalPricing$ not set values when is value is null', () => {
@@ -468,8 +468,8 @@ describe('FinalmasterComponent', () => {
     });
 
     describe('aptrinsicHandleQuotePricingChange', () => {
-      it('should set changed to false if quotesPricingModel.adjustment === 0', () => {
-        component.quotesPricingModel = { adjustment: 0 } as QuotesPricingModel;
+      it('should set changed to false if quoteState.adjustment === 0', () => {
+        component.quoteState = { adjustment: 0 } as QuotesPricingModel;
         const testObj = { adjustment: 0 };
         component.aptrinsicHandleQuotePricingChange(testObj);
         const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
