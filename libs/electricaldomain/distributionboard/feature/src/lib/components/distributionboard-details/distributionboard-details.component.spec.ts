@@ -25,12 +25,12 @@ describe('DistributionboardDetailsComponent', () => {
 
   let dbFacade: Partial<DistributionBoardFacade> = {
     connectionTypeOptions$: of(connectionTypeOptions),
-    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors'),
+    updateDetailsValidationErrors: jest.fn(),
     isInputEnabledSignal: signal(true),
   }
 
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade> = {
-    getBulkCombinationOptions: jasmine.createSpy('getBulkCombinationOptions'),
+    getBulkCombinationOptions: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -43,7 +43,7 @@ describe('DistributionboardDetailsComponent', () => {
         })
       ],
       providers: [
-        { provide: DistributionBoardFacade, useValue: dbFacade },
+        { provide: DistributionBoardFacade, useFactory: () => dbFacade },
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
         provideMockStore()
       ]

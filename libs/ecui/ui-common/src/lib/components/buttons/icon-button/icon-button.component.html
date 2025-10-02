@@ -1,5 +1,5 @@
 <div class="icon-button centerVertical" id="{{id}}Button" [title]="state.title" [tabindex]="state.disabled ? -1 : 0" [style.cursor]="state.disabled ? 'default': 'pointer'"
-    (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked()" (keyup)="onKeyUp($event)">
+    (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked($event)" (keyup)="onKeyUp($event)">
     @if (state.showHighlight)
     { 
         <div [ngClass]="state.highlightClass" [style.background-color]="state.highlightColor" [style.opacity]="state.highlightOpacity"></div>
