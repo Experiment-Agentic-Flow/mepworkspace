@@ -26,12 +26,13 @@ export class AssemblyLibrarySearchAdapterFactory {
     return adapter;
   }
 
-  createDesignationsAdapter() {
+  createDesignationsAdapter(orderBy?: string) {
     const adapter = new DesignationsSearchAdapter(
       this.assemblyLibrarySearchService,
       this.toastService,
       this.translocoService,
-      this.estimatesApi
+      this.estimatesApi,
+      orderBy
     );
     return adapter;
   }
