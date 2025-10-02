@@ -217,9 +217,6 @@ export class CloseoutFacade {
     this.store.dispatch(new CloseoutActions.UpdateSubContractorsPricingModel(data));
   }
 
-  updateQuotesPricing(data: QuotesPricingModel) {
-    this.store.dispatch(new CloseoutActions.UpdateQuotesPricingModel(data));
-  }
   //END FINAL PRICING
 
   //BEGIN BREAKDOWN

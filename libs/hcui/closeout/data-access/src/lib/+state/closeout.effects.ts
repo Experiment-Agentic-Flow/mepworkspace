@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
@@ -555,30 +555,6 @@ export class CloseoutEffects {
         onError: (action: CloseoutActions.UpdateSubContractorsPricingModel, error) => {
           console.error('Error', error);
           this.apiErrorRaise(error, 'UpdateSubContractorsPricingModel');
-          return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
-        },
-      })
-    )
-  );
-
-  updateQuotesFinalPricing$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CloseoutActions.CloseoutActionTypes.UpdateQuotesPricingModel),
-      withLatestFrom(this.closeoutPartialStateStore$),
-      pessimisticUpdate({
-        run: (action: CloseoutActions.UpdateQuotesPricingModel, state: CloseoutPartialState) => {
-          const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
-          payload.quotesPricing = action.payload;
-
-          return this.closeoutService.adjustQuotesPricing(payload).pipe(
-            map((data) => {
-              return new CloseoutActions.QuotesUpdated(data);
-            })
-          );
-        },
-        onError: (action: CloseoutActions.UpdateQuotesPricingModel, error) => {
-          console.error('Error', error);
-          this.apiErrorRaise(error, 'UpdateQuotesPricingModel');
           return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
         },
       })

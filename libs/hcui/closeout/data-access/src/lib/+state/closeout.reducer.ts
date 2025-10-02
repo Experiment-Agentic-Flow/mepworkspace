@@ -826,34 +826,6 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       break;
     }
 
-    case CloseoutActions.CloseoutActionTypes.UpdateQuotesPricingModel: {
-      state = {
-        ...state,
-        isBusy: true,
-      };
-      break;
-    }
-
-     case CloseoutActions.CloseoutActionTypes.QuotesUpdated: {
-      const finalPricing = cloneDeep(state.finalPricing);
-
-      finalPricing.footerProjectTotal = action.payload.projectTotal;
-      finalPricing.quotesPricing = {
-        ...state.finalPricing.quotesPricing,
-        adjustment: action.payload.adjustment,
-        subtotal: action.payload.subtotal,
-        total: action.payload.total,
-      };
-      state = {
-        ...state,
-        finalPricing: finalPricing,
-        quotesAdjusted: true,
-        isBusy: false,
-      };
-
-      break;
-    }
-
     case CloseoutActions.CloseoutActionTypes.FinalPricingLoadError: {
       state = {
         ...state,

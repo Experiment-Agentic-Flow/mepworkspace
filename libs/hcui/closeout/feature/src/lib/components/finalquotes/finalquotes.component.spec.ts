@@ -39,13 +39,6 @@ describe('FinalquotesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should navigate correctly with onViewRentalEquipment', () => {
-    const facadeStub = TestBed.inject(CloseoutFacade);
-    const setSpy = jest.spyOn(facadeStub, 'setCloseoutNavModel');
-    component.onViewFinalQuotes();
-    expect(setSpy).toHaveBeenCalled();
-  });
-
   it('should emit with onDataChange call', () => {
     jest.spyOn(component.quotesPricingChanged, 'emit');
     component.onDataChange({});

@@ -98,11 +98,6 @@ export class CloseoutService {
     return this.httpClient.post<FinalPricingAdjustmentResponse>(this.closeoutBaseUri + '/finalpricing/subcontractor', payload, { headers });
   }
 
-  adjustQuotesPricing(payload: FinalPricingPayloadModel): Observable<FinalPricingAdjustmentResponse> {
-    const headers = new HttpHeaders().set("skipLicense", "");
-    return this.httpClient.post<FinalPricingAdjustmentResponse>(this.closeoutBaseUri + '/finalpricing/quotes', payload, { headers });
-  }
-
   updateMaterialPricing(payload: FinalPricingPayloadModel): Observable<FinalPricingTOMmodel> {
     const headers = new HttpHeaders().set("skipLicense", "");
     return this.httpClient.post<FinalPricingTOMmodel>(this.closeoutBaseUri + '/finalpricing/material', payload, { headers });

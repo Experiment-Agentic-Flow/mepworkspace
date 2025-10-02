@@ -258,13 +258,6 @@ describe('CloseoutFacade', () => {
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateSubContractorsPricingModel(mock));
   });
 
-  it('updateQuotesPricing() should dispatch UpdateQuotesPricingModel', () => {
-    const mock = <any>{};
-    const spy = jest.spyOn(store, 'dispatch');
-    facade.updateQuotesPricing(mock);
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateQuotesPricingModel(mock));
-  });
-
   // Breakdown
   it('loadBreakdown() should dispatch LoadBreakdown', () => {
     const spy = jest.spyOn(store, 'dispatch');
