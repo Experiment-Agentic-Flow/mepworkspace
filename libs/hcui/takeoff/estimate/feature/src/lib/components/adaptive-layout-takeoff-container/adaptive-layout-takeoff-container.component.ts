@@ -2,17 +2,17 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
   effect,
   ElementRef,
   EventEmitter,
   inject,
   input,
+  OnDestroy,
   OnInit,
   Output,
   signal,
-  ViewChild,
+  ViewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -21,12 +21,8 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { IOutputData } from 'angular-split';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
-
-const DEFAULT_AREA_SIZE = 50;
-const DEFAULT_COLLAPSE_SIZE_PERCENT = 4.58; // 4.58% of the total height
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -35,8 +31,13 @@ const DEFAULT_COLLAPSE_SIZE_PERCENT = 4.58; // 4.58% of the total height
   standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterViewInit {
+export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly localStorageService = inject(LocalStorageService);
+
+  readonly DEFAULT_AREA_SIZE = 500;
+  readonly MIN_TAKEOFF_AREA_SIZE = 113; // Minimum takeoff area size in pixels
+  readonly BREADCRUMB_HEIGHT = 36; // Height of the breadcrumb component in pixels
+  readonly MIN_AUDIT_TRAIL_SIZE = 0.1; // Minimum audit trail size in pixels
 
   // Note: The type mismatch warning in HTML between TakeoffContainerType and ToolbarOptions
   // is intentionally not addressed as this relates to legacy layout mode scheduled for removal.
@@ -59,12 +60,18 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   takeoffContainersStorageKey = '';
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
-  private splitConfig = signal<TakeoffContainersStorage>(null);
-  collapsedSize = DEFAULT_COLLAPSE_SIZE_PERCENT;
+  private splitConfig: TakeoffContainersStorage;
   isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
+  takeoffAreaSize: number;
+  auditTrailSize: number;
 
   get activeSearchContainer(): TakeoffContainerType {
     return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
+  }
+
+  get maxAuditTrailSize(): number {
+    // Maximum size is window height minus minimum canvas size
+    return window.innerHeight - this.MIN_TAKEOFF_AREA_SIZE - this.BREADCRUMB_HEIGHT;
   }
 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
@@ -82,20 +89,15 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
 
-  canvasSize = computed(() => {
-    return this.splitConfig().isContainerVisible && this.splitConfig().size !== undefined
-      ? this.splitConfig().size
-      : this.collapsedSize;
-  });
-  bottomPanelSize = computed(() => 100 - this.canvasSize());
-
   constructor() {
     this.takeoffContainersStorageKey = `takeoff-containers-user-state-${this.mepAuthenticationApi.userId()}`;
-    const splitConfig: TakeoffContainersStorage = this.localStorageService.get(this.takeoffContainersStorageKey) || {
+    this.splitConfig = this.localStorageService.get(this.takeoffContainersStorageKey) || {
       isContainerVisible: true,
-      size: DEFAULT_AREA_SIZE,
+      size: this.DEFAULT_AREA_SIZE,
     };
-    this.splitConfig.set(splitConfig);
+
+    // Handle window resize to adjust the split sizes
+    window.addEventListener('resize', this.handleWindowResize.bind(this));
 
     effect(() => {
       // This will run only when isSplitAuditTrailMode() changes
@@ -113,12 +115,11 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       } else {
         this.expandTakeoffArea();
       }
-      this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig());
     });
   }
 
   ngAfterViewInit(): void {
-    this.isTakeoffContainerCollapsed.set(!this.splitConfig().isContainerVisible);
+    this.isTakeoffContainerCollapsed.set(!this.splitConfig.isContainerVisible);
   }
 
   ngOnInit(): void {
@@ -191,40 +192,70 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   }
 
   collapseTakeoffArea(): void {
-    const toolbarElement = this.takeoffToolbarRef?.nativeElement as HTMLElement | undefined;
-    const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
-    const percent = Math.min(
-      100,
-      Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
-    );
-    this.collapsedSize = percent;
+    this.takeoffAreaSize = this.MIN_TAKEOFF_AREA_SIZE;
+    this.auditTrailSize = this.maxAuditTrailSize;
 
-    this.splitConfig.update((current) => ({
-      ...current,
-      isContainerVisible: false,
-    }));
+    this.splitConfig.isContainerVisible = false;
+    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
     this.refreshGridWithoutDataReload();
   }
 
   expandTakeoffArea(): void {
-    this.splitConfig.update((current) => ({
-      ...current,
-      isContainerVisible: true,
-    }));
+    this.applyLatestSplitSize();
+    this.splitConfig.isContainerVisible = true;
+    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
   }
 
-  onDragEnd(e: IOutputData) {
-    this.splitConfig.update((current) => ({
-      ...current,
-      size: (e.sizes[0] as number) || DEFAULT_AREA_SIZE,
-    }));
-    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig());
+  private applyLatestSplitSize() {
+    // Get available height of the container
+    const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT; // Subtract the breadcrumb height
+
+    // If we have a saved size, use it, otherwise use default
+    let bottomPanelSize = this.splitConfig?.size
+      ? this.splitConfig.size
+      : this.DEFAULT_AREA_SIZE;
+
+    // Ensure bottom panel doesn't exceed maximum size (window height minus minimum canvas size)
+    const maxBottomSize = this.maxAuditTrailSize;
+    if (bottomPanelSize > maxBottomSize) {
+      bottomPanelSize = maxBottomSize;
+      // Update the stored config with the adjusted size
+      this.splitConfig.size = bottomPanelSize;
+      this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
+    }
+
+    // Calculate canvas size as available height minus bottom panel size
+    this.takeoffAreaSize = availableHeight - bottomPanelSize;
+    this.auditTrailSize = bottomPanelSize;
+  }
+
+  onDragEnd(e: { sizes: number[] }) {
+    const auditTrailSize = e.sizes[1];
+    const isCollapsed = auditTrailSize === this.maxAuditTrailSize;
+    this.splitConfig.isContainerVisible = !isCollapsed;
+
+    if(!isCollapsed) {
+      this.splitConfig.size = Math.min(auditTrailSize, this.maxAuditTrailSize);
+    }
+    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
+    this.isTakeoffContainerCollapsed.set(!this.splitConfig.isContainerVisible);
+
     this.refreshGridWithoutDataReload();
   }
 
   private refreshGridWithoutDataReload(): void {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
       this.gridRefreshService.triggerGridRefreshWithoutDataReload();
+    }
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('resize', this.handleWindowResize.bind(this));
+  }
+
+  private handleWindowResize(): void {
+    if (this.isTakeoffContainerCollapsed && this.splitConfig.isContainerVisible) {
+      this.applyLatestSplitSize();
     }
   }
 }
