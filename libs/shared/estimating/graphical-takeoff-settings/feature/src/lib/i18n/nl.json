@@ -2,6 +2,10 @@
   "settings": "Instellingen",
   "scales": "Schalen",
   "companyDetails": "Details",
+  "companyDetailsSettings": {
+    "companyName": "Bedrijfsnaam",
+    "companyNamePlaceholder": "Voer de bedrijfsnaam in"
+  },
   "goBack": "Ga terug",
   "performance": "Prestatie",
   "canvasSettings": {
