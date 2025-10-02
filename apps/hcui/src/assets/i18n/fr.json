@@ -845,7 +845,7 @@
     "addressLine1Placeholder": "Entrez la ligne d'adresse 1",
     "addressLine2Placeholder": "Entrez la ligne d'adresse 2",
     "cityPlaceholder": "Entrez la ville/commune",
-    "stateProvincePlaceholder": "Entrez l'état/la province/le pays",
+    "stateProvincePlaceholder": "Entrez l'état/la province/le comté",
     "postalCodePlaceholder": "Entrez le code postal",
     "countryPlaceholder": "Sélectionnez un pays",
     "noCountriesFound": "Aucun pays trouvé"
