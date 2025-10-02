@@ -36,6 +36,7 @@
     "annotationProperties": "Propriétés des annotations",
     "setAsEndpoint": "Définir comme point de terminaison",
     "endPointName": "Nom du point de terminaison",
+    "endPointNameRequired": "Le nom du point de terminaison est requis",
     "style": "Style",
     "layer": "Calque",
     "highlighter": "Surligneur à main levée",

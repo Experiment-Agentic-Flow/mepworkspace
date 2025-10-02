@@ -349,16 +349,15 @@ describe('AssemblyLibrarySearchAdapter with OrderBy', () => {
   describe('runPagedSearchQuery', () => {
     it('should pass orderBy parameter when getting assemblies', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      jest
-        .spyOn(assemblyLibrarySearchService, 'getRootFolders')
-        .mockReturnValue(
-          of([{ id: 'id', description: 'description', isSeeded: true, parentId: 'parentId', hasChildren: true }])
-        );
+      jest.spyOn(assemblyLibrarySearchService, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.loadFilterCategories().subscribe();
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 50, filters: [], searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(expect.anything(), orderBy);
+      expect(assemblyLibrarySearchService.getAssemblies).toHaveBeenCalledWith(undefined, 1, 50, orderBy);
     });
   });
 

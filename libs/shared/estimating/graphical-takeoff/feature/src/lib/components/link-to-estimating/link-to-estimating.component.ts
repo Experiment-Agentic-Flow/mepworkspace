@@ -8,11 +8,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
   imports: [CommonModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (canLinkToEstimating()) {
+    @if (canLinkToEstimating() && selectionInfo(); as selectionInfo) {
       <div
         [ngStyle]="{
-          left: selectionInfo().coords.x + 'px',
-          top: selectionInfo().coords.y + 'px',
+          left: selectionInfo.coords.x + 'px',
+          top: selectionInfo.coords.y + 'px',
         }"
         *transloco="let t; read: 'sharedGraphicalTakeoffFeature.annotationLinkToast'"
       >
