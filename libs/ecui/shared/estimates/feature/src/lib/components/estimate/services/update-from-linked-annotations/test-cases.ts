@@ -40,14 +40,14 @@ export const linkedMeasurementsTestCases: LinkedMeasurementsTestCase[] = [
   { id: 'D4', group: 'D', title: 'Partial retrieval failure', description: 'One pass retrieval fails, another succeeds.', status: 'done', notes: 'Implemented D4: mixed success, one evaluated, one failureReason.' },
 
   // E. Formula Evaluation Failures
-  { id: 'E1', group: 'E', title: 'Evaluation throws', description: 'evaluateFormula throws -> failureReason evaluation failure.', status: 'todo' },
-  { id: 'E2', group: 'E', title: 'Result has errors', description: 'errors[] populated -> failureReason includes error messages.', status: 'todo' },
-  { id: 'E3', group: 'E', title: 'Result has user errors', description: 'userErrorMessages[] -> appended to failureReason.', status: 'todo' },
-  { id: 'E4', group: 'E', title: 'Result has user warnings', description: 'userWarningMessages[] -> appended (still considered failure).', status: 'todo' },
-  { id: 'E5', group: 'E', title: 'Null evaluation result', description: 'Observable emits null -> failureReason unknown error.', status: 'todo' },
-  { id: 'E6', group: 'E', title: 'Only userErrorMessages present', description: 'No errors[]; verify failureReason does not start with undefined.', status: 'todo' },
-  { id: 'E7', group: 'E', title: 'Only userWarningMessages present', description: 'No errors[] or userErrorMessages; failureReason formatting valid.', status: 'todo' },
-  { id: 'E8', group: 'E', title: 'Errors + user errors + warnings', description: 'All three combined; concatenation order & formatting correct.', status: 'todo' },
+  { id: 'E1', group: 'E', title: 'Evaluation throws', description: 'evaluateFormula throws -> failureReason evaluation failure.', status: 'done', notes: 'Implemented E1: thrown error leads to failureReason and no result.' },
+  { id: 'E2', group: 'E', title: 'Result has errors', description: 'errors[] populated -> failureReason includes error messages.', status: 'done', notes: 'Implemented E2: errors[] sets failureReason, no updatedPassResult.' },
+  { id: 'E3', group: 'E', title: 'Result has user errors', description: 'userErrorMessages[] -> appended to failureReason.', status: 'done', notes: 'Implemented E3: user errors appended.' },
+  { id: 'E4', group: 'E', title: 'Result has user warnings', description: 'userWarningMessages[] -> appended (still considered failure).', status: 'done', notes: 'Implemented E4: warnings appended.' },
+  { id: 'E5', group: 'E', title: 'Null evaluation result', description: 'Observable emits null -> failureReason unknown error.', status: 'done', notes: 'Implemented E5: null result -> Unknown error failureReason.' },
+  { id: 'E6', group: 'E', title: 'Only userErrorMessages present', description: 'No errors[]; verify failureReason does not start with undefined.', status: 'done', notes: 'Implemented E6.' },
+  { id: 'E7', group: 'E', title: 'Only userWarningMessages present', description: 'No errors[] or userErrorMessages; failureReason formatting valid.', status: 'done', notes: 'Implemented E7.' },
+  { id: 'E8', group: 'E', title: 'Errors + user errors + warnings', description: 'All three combined; concatenation order & formatting correct.', status: 'done', notes: 'Implemented E8: combined formatting.' },
 
   // F. Mixed Success/Failure Aggregation
   { id: 'F1', group: 'F', title: 'One pass fails retrieval another succeeds', description: 'FailureReason only on failing pass; success updated.', status: 'todo' },
