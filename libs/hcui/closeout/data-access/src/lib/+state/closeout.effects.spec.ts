@@ -67,7 +67,7 @@ describe('CloseoutEffects', () => {
         rentalEquipmentAdjusted: false,
         generalExpenseAdjusted: false,
         subcontractorAdjusted: false,
-        quotesPricingAdjusted: false,
+        quotesAdjusted: false,
       },
       estimates: { selectedEstimate: { id: 'est-1' } },
     };
@@ -299,7 +299,7 @@ describe('CloseoutEffects', () => {
       actions = hot('-a-|', { a: new CloseoutActions.UpdateQuotesPricingModel(data) });
 
       expect(effects.updateQuotesFinalPricing$).toBeObservable(
-        hot('-a-|', { a: new CloseoutActions.QuotesPricingUpdated(response) })
+        hot('-a-|', { a: new CloseoutActions.QuotesUpdated(response) })
       );
     });
 

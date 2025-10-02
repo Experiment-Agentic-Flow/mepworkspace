@@ -83,7 +83,7 @@ export enum CloseoutActionTypes {
   RentalEquipmentUpdated = '[Closeout] RentalEquipmentUpdated',
   GeneralExpenseUpdated = '[Closeout] GeneralExpenseUpdated',
   SubContractorUpdated = '[Closeout] SubContrctorUpdated',
-  QuotesPricingUpdated = '[Closeout] QuotesPricingUpdated',
+  QuotesUpdated = '[Closeout] QuotesUpdated',
   MaterialPricingUpdated = '[Closeout]  MaterialPricingUpdated',
   LaborPricingUpdated = '[Closeout] LaborPricingUpdated',
   ResetFinalPricing = '[Closeout] ResetFinalPricing',
@@ -330,8 +330,8 @@ export class SubContractorUpdated implements Action {
   constructor(public payload: FinalPricingAdjustmentResponse) {}
 }
 
-export class QuotesPricingUpdated implements Action {
-  readonly type = CloseoutActionTypes.QuotesPricingUpdated;
+export class QuotesUpdated implements Action {
+  readonly type = CloseoutActionTypes.QuotesUpdated;
   constructor(public payload: FinalPricingAdjustmentResponse) {}
 }
 
@@ -739,7 +739,7 @@ export type CloseoutAction =
   | RentalEquipmentUpdated
   | GeneralExpenseUpdated
   | SubContractorUpdated
-  | QuotesPricingUpdated
+  | QuotesUpdated
   | LoadBreakdown
   | BreakdownLoaded
   | BreakdownLoadError
@@ -820,7 +820,7 @@ export const fromCloseoutActions = {
   RentalEquipmentUpdated,
   GeneralExpenseUpdated,
   SubContractorUpdated,
-  QuotesPricingUpdated,
+  QuotesUpdated,
 
   LoadBreakdown,
   BreakdownLoaded,
