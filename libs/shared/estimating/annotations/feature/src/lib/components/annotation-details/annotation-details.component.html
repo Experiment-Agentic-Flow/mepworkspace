@@ -65,10 +65,10 @@
             <div>
               @if (endPointForm.controls.name.errors; as errs) {
                 @if (errs?.required) {
-                  <label class="theme-input-error-message"> {{ t('nameRequired') }} </label>
+                  <label class="theme-input-error-message"> {{ t('endPointNameRequired') }} </label>
                 }
                 @if (errs?.whitespace) {
-                  <label class="theme-input-error-message"> {{ t('nameRequired') }} </label>
+                  <label class="theme-input-error-message"> {{ t('endPointNameRequired') }} </label>
                 }
               }
             </div>

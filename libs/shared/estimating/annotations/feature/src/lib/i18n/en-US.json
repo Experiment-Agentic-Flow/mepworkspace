@@ -38,6 +38,7 @@
     "annotationProperties": "Annotation Properties",
     "setAsEndpoint": "Set as endpoint",
     "endPointName": "Endpoint name",
+    "endPointNameRequired": "Endpoint name is required",
     "style": "Style",
     "layer": "Layer",
     "highlighter": "Freehand Highlighter",
