@@ -234,6 +234,13 @@ export class LinkedMeasurementsService {
           continue;
         }
 
+        console.log(`Retrieving formula for Item '${itemId}', Pass #${passNumber}...`); // TODOSS remove logging
+        console.log('passWithOutOfSyncMeasurements.formula', passWithOutOfSyncMeasurements.formula); // TODOSS remove logging
+        console.log('passWithOutOfSyncMeasurements.failureReason', passWithOutOfSyncMeasurements.failureReason); // TODOSS remove logging
+        for (const [passValueName, passValueWithOutOfSyncMeasurement] of passWithOutOfSyncMeasurements.outOfSyncPassValues) {
+          console.log('  outOfSyncPassValue', passValueName, passValueWithOutOfSyncMeasurement); // TODOSS remove logging
+        }
+
         let currentPassFormula$ : Observable<Formula> = currentItemFormula$;
         if (passWithOutOfSyncMeasurements.originalPass.formulaId) {
           currentPassFormula$ = LinkedMeasurementsService.getFormulaForPass(
@@ -431,11 +438,13 @@ export class LinkedMeasurementsService {
       const count = measurement.count;
       if (count !== 0) {
         measurementValue = unitRepository.doUnitConversion(count, this.getDrawingCountUnit(), unit);
+        console.log(`Count measurement value for unit '${unit}' is:`, measurementValue); // TODOSS - remove logging
+        console.log('The count measurement is:', count); // TODOSS - remove logging
       }
     }
     let failureReason: string = null;
-    if (measurementValue === 0) {
-      failureReason = 'The measurement has zero value for the expected pass unit type'; // TODOSS - translation
+    if (!measurementValue) {
+      failureReason = `The measurement value could not be retrieved for the expected pass unit type ${unitTypeDisplayName}`; // TODOSS - translation
     }
 
     return {measurementValue, failureReason};

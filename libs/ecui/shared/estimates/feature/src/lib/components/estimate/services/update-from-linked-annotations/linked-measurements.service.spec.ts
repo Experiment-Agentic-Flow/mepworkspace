@@ -56,6 +56,26 @@ fdescribe('LinkedMeasurementsService', () => {
           "isBaseUnit": true,
         },
         {
+          "id": "2a872d8b-fa05-42f8-90b2-e2bb5f30e80a",
+          "name": "Each",
+          "code": "each",
+          "unitSystemId": "8fc22d2e-2fe1-44da-b095-511117c2a3b7",
+          "unitSystemIndex": 0,
+          "unitTypeId": "cf78f8e9-4391-478b-ad4f-f344f665eca2",
+          "defaultConversionUnitCode": "",
+          "aliasCodes": "ea, EA",
+          "definition": "1*count",
+          "convertMultiply": 1.0,
+          "convertDivide": 1.0,
+          "dimensionLength": 0,
+          "dimensionTime": 0,
+          "dimensionWeight": 0,
+          "dimensionMoney": 0,
+          "isDefault": true,
+          "isDeleted": false,
+          "isBaseUnit": false
+        },
+        {
           "id": "a13bde1f-057b-4537-8d3e-cbdc9e4d4a8f",
           "name": "Feet",
           "code": "ft",
@@ -650,16 +670,6 @@ fdescribe('LinkedMeasurementsService', () => {
     service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => actualResult = r);
     tick();
 
-    //TODOSS - remove
-    // for (const [passNumber, pass] of actualResult.itemsWithOutOfSyncMeasurements[0].passes) {
-    //   console.log('passNumber:', passNumber);
-    //   for (const [pvName, pv] of pass.outOfSyncPassValues) {
-    //     console.log(`  pvName: ${pvName}, updatedMeasurementValue: ${pv.updatedMeasurementValue}, failureReason: ${pv.failureReason}`);
-    //   }
-    //   console.log('pass.updatedPassResult:', pass.updatedPassResult);
-    //   console.log('pass.updatedPassValues:', pass.updatedPassValues);
-    // }
-
     checkResultMatchesExpected(expectedResult, actualResult);
 
     expect(measurementsApiMock.getMeasurementsByEstimateId).toHaveBeenCalled();
@@ -686,6 +696,104 @@ fdescribe('LinkedMeasurementsService', () => {
     expect(result.itemsWithOutOfSyncMeasurements.length).toBe(1);
     const passEntry = result.itemsWithOutOfSyncMeasurements[0].passes.get('1');
     expect(passEntry.updatedPassValues.find(v => v.name === 'L1').value).toBe(15);
+  }));
+
+  it('should set failureReason when pass unit is unknown', fakeAsync(() => {
+    // Create an item with a pass value whose unit is not in metadata. Can happen if the unit is renamed or deleted.
+    const item = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'missingUnit', 10, 'Length', 'drawing1', 'm1') ])
+    );
+    const measurements: Measurement[] = [ { id: 'm1', length: 25, area: 0, count: 0, isLinked: true } as Measurement ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+
+    // Since the unit is unknown, value retrieval will fail -> outOfSyncPassValues has failureReason and pass skipped from evaluation
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', 
+              {
+                updatedPassResult: null,
+                updatedPassValues: null,
+                outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
+                  ['L1', { updatedMeasurementValue: null, failureReason: 'Pass unit is not recognized' } as PassValueWithOutOfSyncMeasurement],
+                ]),
+                failureReason: 'Pass unit is not recognized',
+              } as PassWithOutOfSyncMeasurements
+            ],
+          ]),
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expectedResult, result);
+
+    expect(formulaRepoMock.getById).not.toHaveBeenCalledWith('formula-1');
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(0);
+  }));
+
+  it('should set failureReason when expected measurements have zero value', fakeAsync(() => {
+    // length pass value, measurement length = 0 triggers zero-value failure
+    const item = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [ 
+        new PassValue('L1', 'ft', 11, 'Length', 'drawing1', 'm1'), 
+        new PassValue('A1', 'sqft', 22, 'Area', 'drawing1', 'm1'),
+        new PassValue('C1', 'count', 33, 'Count', 'drawing1', 'm1'), // No updates, has value
+        new PassValue('C2', 'count', 44, 'Count', 'drawing1', 'm2')
+      ])
+    );
+    const measurements: Measurement[] = [ 
+      { id: 'm1', length: 0, area: 0, count: 33, isLinked: true } as Measurement, 
+      { id: 'm2', length: 1, area: 2, count: 0, isLinked: true } as Measurement 
+    ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1'} as unknown as Formula));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+        // TODOSS - remove
+    for (const [passNumber, pass] of result.itemsWithOutOfSyncMeasurements[0].passes) {
+      console.log('passNumber:', passNumber);
+      for (const [pvName, pv] of pass.outOfSyncPassValues) {
+        console.log(`  pvName: ${pvName}, updatedMeasurementValue: ${pv.updatedMeasurementValue}, failureReason: ${pv.failureReason}`);
+      }
+      console.log('pass.updatedPassResult:', pass.updatedPassResult);
+      console.log('pass.updatedPassValues:', pass.updatedPassValues);
+    }
+
+    const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', 
+              {
+                updatedPassResult: null,
+                updatedPassValues: null,
+                outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
+                  ['L1', { updatedMeasurementValue: null, failureReason: 'The measurement value could not be retrieved for the expected pass unit type Length' } as PassValueWithOutOfSyncMeasurement],
+                  ['A1', { updatedMeasurementValue: null, failureReason: 'The measurement value could not be retrieved for the expected pass unit type Area' } as PassValueWithOutOfSyncMeasurement],
+                  ['C2', { updatedMeasurementValue: null, failureReason: 'The measurement value could not be retrieved for the expected pass unit type Count' } as PassValueWithOutOfSyncMeasurement],
+                ]),
+                failureReason: 'The measurement value could not be retrieved for the expected pass unit type Length',
+              } as PassWithOutOfSyncMeasurements
+            ],
+          ]),
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expectedResult, result);
+
+    expect(formulaRepoMock.getById).not.toHaveBeenCalledWith('formula-1');
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(0);
   }));
 });
 
