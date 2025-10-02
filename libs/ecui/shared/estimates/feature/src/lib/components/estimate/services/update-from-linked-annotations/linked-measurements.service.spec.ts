@@ -516,19 +516,19 @@ fdescribe('LinkedMeasurementsService', () => {
 
     // Assembly header formula retrieval via assemblyFormulaRepository
     formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyFormulaById
-      .and.returnValue(of({ id: 'assembly-formula', name: 'AssemblyFormula'} as unknown as Formula));
+      .and.returnValue(of({ id: 'assembly1-formula', name: 'Assembly1Formula'} as unknown as Formula));
     formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById
       .withArgs('assembly1', 'assembly1-member1')
-      .and.returnValues(of({ id: 'assembly-member1-formula', name: 'AssemblyMember1Formula'} as unknown as Formula));
+      .and.returnValues(of({ id: 'assembly1-member1-formula', name: 'Assembly1Member1Formula'} as unknown as Formula));
     formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById
       .withArgs('assembly1', 'assembly1-member2')
-      .and.returnValues(of({ id: 'assembly-member2-formula', name: 'AssemblyMember2Formula'} as unknown as Formula));
+      .and.returnValues(of({ id: 'assembly1-member2-formula', name: 'Assembly1Member2Formula'} as unknown as Formula));
 
-    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly-formula'}), jasmine.any(Array), jasmine.any(Function))
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly1-formula'}), jasmine.any(Array), jasmine.any(Function))
       .and.returnValue(of(createFormulaResult(111+5, 'ft')));
-    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly-member1-formula'}), jasmine.any(Array), jasmine.any(Function))
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly1-member1-formula'}), jasmine.any(Array), jasmine.any(Function))
       .and.returnValue(of(createFormulaResult(222+5, 'ft')));
-    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly-member2-formula'}), jasmine.any(Array), jasmine.any(Function))
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly1-member2-formula'}), jasmine.any(Array), jasmine.any(Function))
       .and.returnValue(of(createFormulaResult(333+5, 'sqft')));
 
     const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
@@ -570,8 +570,8 @@ fdescribe('LinkedMeasurementsService', () => {
     checkResultMatchesExpected(expectedResult, actualResult);
     expect(measurementsApiMock.getMeasurementsByEstimateId).toHaveBeenCalled();
     expect(formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyFormulaById).toHaveBeenCalledWith('assembly1');
-    expect(formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById).toHaveBeenCalledWith('assembly1', 'member1');
-    expect(formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById).toHaveBeenCalledWith('assembly1', 'member2');
+    expect(formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById).toHaveBeenCalledWith('assembly1', 'assembly1-member1');
+    expect(formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById).toHaveBeenCalledWith('assembly1', 'assembly1-member2');
     expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(3);
   }));
 
