@@ -10,7 +10,6 @@ import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items
 import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { IOutputData } from 'angular-split';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
@@ -86,6 +85,16 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('Lifecycle hooks', () => {
+    it('should remove window resize event listener in ngOnDestroy', () => {
+      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+      component.ngOnDestroy();
+
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
   });
 
   describe('TakeoffToolbarItemsService properties', () => {
@@ -250,43 +259,70 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       component.activeSearchToolbarItem = ToolbarOptions.AuditTrail;
       expect(component.activeSearchContainer).toBe(TakeoffContainerType.AuditTrail);
     });
+
+    it('should calculate maxAuditTrailSize correctly based on window height and constants', () => {
+      // Arrange
+      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
+      const expectedMax = 1000 - component.MIN_TAKEOFF_AREA_SIZE - component.BREADCRUMB_HEIGHT;
+
+      // Act & Assert
+      expect(component.maxAuditTrailSize).toBe(expectedMax);
+
+      // Change window height
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const newExpectedMax = 800 - component.MIN_TAKEOFF_AREA_SIZE - component.BREADCRUMB_HEIGHT;
+      expect(component.maxAuditTrailSize).toBe(newExpectedMax);
+    });
   });
 
   describe('Area collapse and expand functionality', () => {
-    it('should set collapsedSize when toolbar reference is available', () => {
+    it('should set appropriate sizes when collapseTakeoffArea is called', () => {
       // Arrange
-      const mockSplitConfig = { isContainerVisible: true, size: 50 };
-      component['splitConfig'].set(mockSplitConfig);
-      const mockToolbarElement = {
-        offsetHeight: 50,
-        closest: () => ({
-          offsetHeight: 500,
-        }),
-      } as unknown as HTMLElement;
-
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
+      component['splitConfig'] = { isContainerVisible: true, size: 50 };
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      jest.spyOn(localStorageService, 'set');
 
       // Act
       component.collapseTakeoffArea();
 
       // Assert
-      expect(component.collapsedSize).toBe(10);
-      expect(component['splitConfig']().isContainerVisible).toBe(false);
+      expect(component.takeoffAreaSize).toBe(component.MIN_TAKEOFF_AREA_SIZE);
+      expect(component.auditTrailSize).toBe(component.maxAuditTrailSize);
+      expect(component['splitConfig'].isContainerVisible).toBe(false);
+      expect(localStorageService.set).toHaveBeenCalledWith(component.takeoffContainersStorageKey, component['splitConfig']);
+    });
+
+    it('should handle window resize and reapply split sizes', () => {
+      // Arrange
+      component['splitConfig'] = { isContainerVisible: true, size: 300 };
+      component.isTakeoffContainerCollapsed.set(false);
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const applyLatestSplitSizeSpy = jest.spyOn(component as any, 'applyLatestSplitSize').mockImplementation(() => {});
+
+      // Act
+      (component as any).handleWindowResize();
+
+      // Assert
+      expect(applyLatestSplitSizeSpy).toHaveBeenCalled();
+    });
+
+    it('should not reapply split sizes when container is collapsed', () => {
+      // Arrange
+      component['splitConfig'] = { isContainerVisible: false, size: 300 };
+      component.isTakeoffContainerCollapsed.set(true);
+      const applyLatestSplitSizeSpy = jest.spyOn(component as any, 'applyLatestSplitSize').mockImplementation(() => {});
+
+      // Act
+      (component as any).handleWindowResize();
+
+      // Assert
+      expect(applyLatestSplitSizeSpy).not.toHaveBeenCalled();
     });
 
     it('should call refreshGridWithoutDataReload when collapseTakeoffArea is called in split audit trail mode', () => {
       // Arrange
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
-
-      const mockToolbarElement = {
-        offsetHeight: 50,
-        closest: () => ({
-          offsetHeight: 500,
-        }),
-      } as unknown as HTMLElement;
-
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
 
       // Act
       component.collapseTakeoffArea();
@@ -300,15 +336,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
 
-      const mockToolbarElement = {
-        offsetHeight: 50,
-        closest: () => ({
-          offsetHeight: 500,
-        }),
-      } as unknown as HTMLElement;
-
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
-
       // Act
       component.collapseTakeoffArea();
 
@@ -318,35 +345,121 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should set isContainerVisible to true when expandTakeoffArea is called', () => {
       // Arrange
-      const mockSplitConfig = { isContainerVisible: false, size: 50 };
-      component['splitConfig'].set(mockSplitConfig);
+      component['splitConfig'] = { isContainerVisible: false, size: 50 };
+      jest.spyOn(component as any, 'applyLatestSplitSize').mockImplementation(() => {});
+      jest.spyOn(localStorageService, 'set');
 
       // Act
       component.expandTakeoffArea();
 
       // Assert
-      expect(component['splitConfig']().isContainerVisible).toBe(true);
+      expect(component['splitConfig'].isContainerVisible).toBe(true);
+      expect(component['applyLatestSplitSize']).toHaveBeenCalled();
+      expect(localStorageService.set).toHaveBeenCalledWith(component.takeoffContainersStorageKey, component['splitConfig']);
+    });
+
+    it('should correctly calculate sizes in applyLatestSplitSize', () => {
+      // Arrange
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      component['splitConfig'] = { isContainerVisible: true, size: 300 };
+
+      // Act
+      (component as any).applyLatestSplitSize();
+
+      // Assert
+      expect(component.takeoffAreaSize).toBe(800 - component.BREADCRUMB_HEIGHT - 300); // window.innerHeight - breadcrumb - bottom panel
+      expect(component.auditTrailSize).toBe(300);
+    });
+
+    it('should recalculate sizes when window dimensions change', () => {
+      // Arrange - Set initial window height
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      component['splitConfig'] = { isContainerVisible: true, size: 300 };
+      (component as any).applyLatestSplitSize();
+      const initialTakeoffAreaSize = component.takeoffAreaSize;
+
+      // Act - Change window height and trigger window resize
+      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true }); // Increase height by 200px
+      (component as any).handleWindowResize();
+      (component as any).applyLatestSplitSize();
+
+      // Assert - Takeoff area size should increase by 200px while audit trail remains the same size
+      expect(component.takeoffAreaSize).toBe(initialTakeoffAreaSize + 200);
+      expect(component.auditTrailSize).toBe(300); // Should remain the same
+    });
+
+    it('should limit bottom panel size when it exceeds maximum allowed', () => {
+      // Arrange
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const maxAllowedSize = window.innerHeight - component.MIN_TAKEOFF_AREA_SIZE - component.BREADCRUMB_HEIGHT;
+      component['splitConfig'] = { isContainerVisible: true, size: 1000 }; // Exceeds max allowed
+      jest.spyOn(localStorageService, 'set');
+
+      // Act
+      (component as any).applyLatestSplitSize();
+
+      // Assert
+      expect(component.auditTrailSize).toBe(maxAllowedSize); // Should be limited to max allowed
+      expect(component['splitConfig'].size).toBe(maxAllowedSize); // Should update config
+      expect(localStorageService.set).toHaveBeenCalled();
     });
   });
   describe('OnDragEnd functionality', () => {
-    it('should update splitConfig and save to localStorage and set isContainerVisible on true when onDragEnd is called', () => {
-      const mockSizes = { sizes: [25, 75] } as IOutputData;
+    it('should update splitConfig and save to localStorage when onDragEnd is called', () => {
+      // Arrange
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const mockSizes = { sizes: [500, 264] };
+      component['splitConfig'] = { isContainerVisible: true, size: 50 };
       jest.spyOn(localStorageService, 'set');
+      jest.spyOn(component.isTakeoffContainerCollapsed, 'set');
 
+      // Act
       component.onDragEnd(mockSizes);
 
-      expect(component['splitConfig']().size).toBe(25);
+      // Assert
+      expect(component['splitConfig'].size).toBe(264); // Should use the second size (audit trail)
+      expect(component['splitConfig'].isContainerVisible).toBe(true);
       expect(localStorageService.set).toHaveBeenCalledWith(
         component.takeoffContainersStorageKey,
-        component['splitConfig']()
+        component['splitConfig']
       );
-      expect(component['splitConfig']().isContainerVisible).toBe(true);
+      expect(component.isTakeoffContainerCollapsed.set).toHaveBeenCalledWith(false);
+    });
+
+    it('should detect collapsed state when audit trail size equals maxAuditTrailSize', () => {
+      // Arrange
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const maxSize = component.maxAuditTrailSize;
+      const mockSizes = { sizes: [0, maxSize] }; // Second size equals max audit trail size
+      component['splitConfig'] = { isContainerVisible: true, size: 50 };
+      jest.spyOn(component.isTakeoffContainerCollapsed, 'set');
+
+      // Act
+      component.onDragEnd(mockSizes);
+
+      // Assert
+      expect(component['splitConfig'].isContainerVisible).toBe(false);
+      expect(component.isTakeoffContainerCollapsed.set).toHaveBeenCalledWith(true);
+    });
+
+    it('should limit audit trail size to maxAuditTrailSize', () => {
+      // Arrange
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const maxSize = component.maxAuditTrailSize;
+      const mockSizes = { sizes: [0, maxSize + 100] }; // Exceeds max size
+      component['splitConfig'] = { isContainerVisible: true, size: 50 };
+
+      // Act
+      component.onDragEnd(mockSizes);
+
+      // Assert
+      expect(component['splitConfig'].size).toBe(maxSize);
     });
 
     it('should trigger grid refresh when drag ends in split audit trail mode', () => {
       // Arrange
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
-      const mockSizes = { sizes: [25, 75] } as IOutputData;
+      const mockSizes = { sizes: [500, 264] };
 
       // Act
       component.onDragEnd(mockSizes);
@@ -358,7 +471,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     it('should not trigger grid refresh when drag ends in standard mode', () => {
       // Arrange
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
-      const mockSizes = { sizes: [25, 75] } as IOutputData;
+      const mockSizes = { sizes: [500, 264] };
 
       // Act
       component.onDragEnd(mockSizes);
@@ -378,9 +491,9 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
       component = fixture.componentInstance;
 
-      expect(component['splitConfig']()).toEqual({
+      expect(component['splitConfig']).toEqual({
         isContainerVisible: true,
-        size: 50, // DEFAULT_AREA_SIZE
+        size: component.DEFAULT_AREA_SIZE,
       });
     });
 
@@ -392,10 +505,22 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
       component = fixture.componentInstance;
 
-      expect(component['splitConfig']()).toEqual({
+      expect(component['splitConfig']).toEqual({
         isContainerVisible: true,
         size: 150,
       });
+    });
+
+    it('should add window resize event listener in constructor', () => {
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+      jest.spyOn(localStorageService, 'get').mockReturnValue({
+        isContainerVisible: true,
+        size: 150,
+      });
+      fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
+      component = fixture.componentInstance;
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
     });
 
     it('should not trigger collapse/expand when isTakeoffContainerCollapsed is undefined', () => {
@@ -410,10 +535,10 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
       component = fixture.componentInstance;
       // Set up the initial state
-      component['splitConfig'].set({
+      component['splitConfig'] = {
         isContainerVisible: true,
         size: 1000,
-      });
+      };
       fixture.detectChanges();
       tick(100); // Allow any async operations to complete
 
@@ -426,27 +551,18 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
       expect(collapseSpy).toHaveBeenCalled();
       expect(expandSpy).not.toHaveBeenCalled();
-      expect(localStorageService.set).toHaveBeenCalled();
     }));
 
     it('should trigger expandTakeoffArea when isTakeoffContainerCollapsed is false', fakeAsync(() => {
       fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
       component = fixture.componentInstance;
       // Set up the initial state
-      const mockToolbarElement = {
-        offsetHeight: 50,
-        closest: () => ({
-          offsetHeight: 500,
-        }),
-      } as unknown as HTMLElement;
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
       component.isTakeoffContainerCollapsed.set(true);
       fixture.detectChanges();
       tick(100); // Allow any async operations to complete
 
       const collapseSpy = jest.spyOn(component, 'collapseTakeoffArea').mockImplementation(() => {});
       const expandSpy = jest.spyOn(component, 'expandTakeoffArea').mockImplementation(() => {});
-      jest.spyOn(localStorageService, 'set');
       // Trigger the effect by setting isTakeoffContainerCollapsed
       component.isTakeoffContainerCollapsed.set(false);
       fixture.detectChanges();
@@ -454,47 +570,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
       expect(collapseSpy).not.toHaveBeenCalled();
       expect(expandSpy).toHaveBeenCalled();
-      expect(localStorageService.set).toHaveBeenCalled();
-    }));
-  });
-
-  describe('Canvas and bottomPanelSize calculations', () => {
-    it('should set canvasSize and calculate bottomPanelSize correctly when container is visible', () => {
-      // Arrange
-      component['splitConfig'].set({
-        isContainerVisible: true,
-        size: 60,
-      });
-
-      // Force the effect to run
-      fixture.detectChanges();
-
-      // Act & Assert
-      expect(component.canvasSize()).toBe(60);
-      expect(component.bottomPanelSize()).toBe(40); // 100 - 60 = 40
-    });
-
-    it('should set canvasSize and calculate bottomPanelSize correctly when container is not visible', fakeAsync(() => {
-      // Arrange
-      const mockSplitConfig = { isContainerVisible: true, size: 50 };
-      component['splitConfig'].set(mockSplitConfig);
-      const mockToolbarElement = {
-        offsetHeight: 50,
-        closest: () => ({
-          offsetHeight: 500,
-        }),
-      } as unknown as HTMLElement;
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
-
-      // Act
-      component.isTakeoffContainerCollapsed.set(true);
-      fixture.detectChanges();
-      tick(100); // Allow any async operations to complete
-
-      // Assert
-      expect(component.collapsedSize).toBe(10);
-      expect(component.canvasSize()).toBe(10);
-      expect(component.bottomPanelSize()).toBe(90); // 100 - 10 = 90
     }));
   });
 });
