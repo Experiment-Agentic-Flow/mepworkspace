@@ -12,7 +12,6 @@ import {
   SubContractorsPricingModel,
   QuotesPricingModel
 } from '@hcworkspace/hcui/closeout/data-access';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { filter } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -28,7 +27,7 @@ import { FeatureFlags } from '../../closeout-flags';
 export class FinalmasterComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   isV2Estimate: boolean;
-  readonly quotesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.DEV_TruEst_Quotes);
+  quotesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.DEV_TruEst_Quotes);
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -125,9 +124,6 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   onFinalQuotesChanged(e) {
     this.aptrinsicHandleQuotePricingChange(e);
     this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
-    // this.isV2Estimate
-      // ? this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
-      // : this.closeoutFacade.updateQuotesPricing(e);
   }
 
   //  ** begin aptrinsic

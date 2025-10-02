@@ -480,31 +480,6 @@ describe('Closeout Reducer', () => {
       expect(result.isBusy).toBeFalsy();
     });
 
-     it('UpdateQuotesPricingModel should set isBusy true', () => {
-      const action = new CloseoutActions.UpdateQuotesPricingModel(null);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
-      expect(result.isBusy).toBeTruthy();
-    });
-
-     it('UpdateQuotesPricingModel should set quotesAdjusted to false and isBusy true', () => {
-      const action = new CloseoutActions.UpdateQuotesPricingModel(<any>{});
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
-      expect(result.quotesAdjusted).toEqual(false);
-      expect(result.isBusy).toBeTruthy();
-    });
-
-    it('should update state after adjusting quotes', () => {
-      const mockState = {
-        ...initialCloseoutState,
-        finalPricing: {} as FinalPricingPayloadModel,
-      };
-      const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
-      const action = new CloseoutActions.QuotesUpdated(payload);
-      const result: CloseoutState = closeoutReducer(mockState, action);
-      expect(result.finalPricing.quotesPricing.adjustment).toEqual(1);
-      expect(result.isBusy).toBeFalsy();
-    });
-
     it('should update state after adjusting final material', () => {
       const mockState = {
         ...initialCloseoutState,

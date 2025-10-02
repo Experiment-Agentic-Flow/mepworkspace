@@ -18,7 +18,6 @@ import {
   LaborPricingModel,
   MaterialPricingModel,
   RentalEquipmentPricingModel,
-  QuotesPricingModel,
   GeneralExpensePricingModel,
   SubContractorsPricingModel
 } from '../models';
@@ -286,30 +285,6 @@ describe('CloseoutEffects', () => {
       actions = hot('-a-|', { a: new CloseoutActions.UpdateSubContractorsPricingModel(<any>{}) });
 
       expect(effects.updateSubContractorsFinalPricing$).toBeObservable(
-        hot('-a-|', { a: new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error) })
-      );
-    });
-
-    it('should update quotes pricing', () => {
-      const data: QuotesPricingModel = <any>{};
-      const response: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
-
-      jest.spyOn(closeoutService, 'adjustQuotesPricing').mockReturnValue(of(response));
-
-      actions = hot('-a-|', { a: new CloseoutActions.UpdateQuotesPricingModel(data) });
-
-      expect(effects.updateQuotesFinalPricing$).toBeObservable(
-        hot('-a-|', { a: new CloseoutActions.QuotesUpdated(response) })
-      );
-    });
-
-    it('should handle update quotes error', () => {
-      const error = new Error('error');
-      closeoutService.adjustQuotesPricing = () => throwError(() => error);
-
-      actions = hot('-a-|', { a: new CloseoutActions.UpdateQuotesPricingModel(<any>{}) });
-
-      expect(effects.updateQuotesFinalPricing$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error) })
       );
     });

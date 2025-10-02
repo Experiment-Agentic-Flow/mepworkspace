@@ -67,7 +67,6 @@ export enum CloseoutActionTypes {
   UpdateRentalEquipmentPricingModel = '[Closeout] Update Final Pricing Rental Equipment',
   UpdateGeneralExpensePricingModel = '[Closeout] Update Final Pricing General Expense',
   UpdateSubContractorsPricingModel = '[Closeout] Update Final Pricing Subcontractors',
-  UpdateQuotesPricingModel = '[Closeout] Update Final Pricing Quotes',
   LoadBreakdown = '[Closeout] Load Breakdown',
   BreakdownLoaded = '[Closeout] Breakdown Loaded',
   BreakdownLoadError = '[Closeout] Breakdown Load Error',
@@ -83,7 +82,6 @@ export enum CloseoutActionTypes {
   RentalEquipmentUpdated = '[Closeout] RentalEquipmentUpdated',
   GeneralExpenseUpdated = '[Closeout] GeneralExpenseUpdated',
   SubContractorUpdated = '[Closeout] SubContrctorUpdated',
-  QuotesUpdated = '[Closeout] QuotesUpdated',
   MaterialPricingUpdated = '[Closeout]  MaterialPricingUpdated',
   LaborPricingUpdated = '[Closeout] LaborPricingUpdated',
   ResetFinalPricing = '[Closeout] ResetFinalPricing',
@@ -330,11 +328,6 @@ export class SubContractorUpdated implements Action {
   constructor(public payload: FinalPricingAdjustmentResponse) {}
 }
 
-export class QuotesUpdated implements Action {
-  readonly type = CloseoutActionTypes.QuotesUpdated;
-  constructor(public payload: FinalPricingAdjustmentResponse) {}
-}
-
 export class UpdateMaterialPricingModel implements Action {
   readonly type = CloseoutActionTypes.UpdateMaterialPricingModel;
   constructor(public payload: MaterialPricingModel) {}
@@ -384,10 +377,6 @@ export class UpdateSubContractorsPricingModel implements Action {
   constructor(public payload: SubContractorsPricingModel) {}
 }
 
-export class UpdateQuotesPricingModel implements Action {
-  readonly type = CloseoutActionTypes.UpdateQuotesPricingModel;
-  constructor(public payload: QuotesPricingModel) {}
-}
 //END FINAL PRICING
 
 //BEGIN BREAKDOWN
@@ -735,11 +724,9 @@ export type CloseoutAction =
   | UpdateRentalEquipmentPricingModel
   | UpdateGeneralExpensePricingModel
   | UpdateSubContractorsPricingModel
-  | UpdateQuotesPricingModel
   | RentalEquipmentUpdated
   | GeneralExpenseUpdated
   | SubContractorUpdated
-  | QuotesUpdated
   | LoadBreakdown
   | BreakdownLoaded
   | BreakdownLoadError
@@ -816,11 +803,9 @@ export const fromCloseoutActions = {
   UpdateRentalEquipmentPricingModel,
   UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel,
-  UpdateQuotesPricingModel,
   RentalEquipmentUpdated,
   GeneralExpenseUpdated,
   SubContractorUpdated,
-  QuotesUpdated,
 
   LoadBreakdown,
   BreakdownLoaded,

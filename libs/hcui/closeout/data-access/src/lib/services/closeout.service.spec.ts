@@ -235,15 +235,6 @@ describe('CloseoutService', () => {
     });
   });
 
-  describe('adjustQuotesPricing()', () => {
-    it('should adjust quotes pricing', () => {
-      closeoutService.adjustQuotesPricing({}).subscribe();
-
-      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/quotes");
-      expect(req.request.method).toEqual('POST');
-    });
-  });
-
   describe('adjustQuotesPricingUsingLineItemData()', () => {
     it('should adjust quotes pricing using line item data', () => {
       closeoutService.adjustQuotesPricingUsingLineItemData({}).subscribe();

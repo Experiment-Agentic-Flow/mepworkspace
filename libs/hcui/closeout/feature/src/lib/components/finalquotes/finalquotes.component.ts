@@ -11,7 +11,6 @@ import { Observable } from 'rxjs';
 export class FinalquotesComponent implements OnInit {
   @Input() quotesPricingModel: QuotesPricingModel;
   @Input() currencySymbol$: Observable<string>;
-  @Input() isV2Estimate: boolean;
   @Output() quotesPricingChanged: EventEmitter<QuotesPricingModel> = new EventEmitter();
 
   constructor(private closeoutFacade: CloseoutFacade) {}
@@ -20,10 +19,6 @@ export class FinalquotesComponent implements OnInit {
   
   onDataChange(e) {
     this.quotesPricingChanged.emit(this.quotesPricingModel);
-  }
-
-  onViewFinalQuotes() {
-    this.closeoutFacade.setCloseoutNavModel({ startTab: 'finalQuotes', subSection: null });
   }
 
   onFocusInAction(e: any) {

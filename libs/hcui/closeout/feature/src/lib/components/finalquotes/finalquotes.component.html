@@ -2,8 +2,7 @@
   <div class="col-4 grey-border-right">
     <div>
       <div class="final-pricing-title"> {{ t('header.quotes') }}<br>
-          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewFinalQuotes()" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/quotes']" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
+          <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/quotes']" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
       </div>
     </div>
   </div>
