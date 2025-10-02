@@ -54,15 +54,15 @@
             {{ t('takeoff.drawingPopup.autoRenameDrawings') }}
           </label>
 
-          <div #svgQuestionMark>
+          <div class="question-mark-container" #svgQuestionMark>
             <svg-icon
               class="svg-question-mark"
               data-test-image="info-outlined"
-              src="/assets/shared/images/question-mark-drawing.svg"
+              src="/assets/shared/images/question-mark-outlined.svg"
             ></svg-icon>
 
             <dx-tooltip
-              id="btnClearTooltip"
+              class="auto-rename-tooltip"
               [target]="svgQuestionMark"
               position="top"
               showEvent="dxhoverstart"
