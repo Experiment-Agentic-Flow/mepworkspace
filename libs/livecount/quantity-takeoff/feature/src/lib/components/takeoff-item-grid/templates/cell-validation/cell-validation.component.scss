@@ -1,6 +1,11 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .takeoff-quantity-cell-validation-template {
+
+  .svg-icon-cancel {
+      cursor: pointer;
+    }
+    
   &.read-only-cell {
     padding-left: 8px;
     padding-right: 8px;
@@ -17,7 +22,7 @@
     .svg-icon-link-filled {
       display: none;
     }
-
+    
     &:hover {
       .svg-icon-link {
         display: none;
@@ -30,6 +35,7 @@
   }
   .col.text-truncate {
     padding-left: 0.3rem;
+    padding-right: 0px;
   }
   .modelBasedEditedQuantity {
     justify-content: flex-end;

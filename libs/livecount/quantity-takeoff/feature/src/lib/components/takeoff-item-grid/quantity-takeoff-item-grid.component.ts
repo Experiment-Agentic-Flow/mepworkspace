@@ -213,6 +213,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private async initializeGridWithEstimateData(): Promise<void> {
     this.resetOnTakeoffFinished();
+    this.resetOnQuantityCleared();
     const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = selectedEstimate.id;
     await this.gridConfig.initializeConfigurations();
@@ -584,6 +585,21 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
+  private resetOnQuantityCleared() {
+    this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
+      .pipe(
+        filter((quantity) => !!quantity),
+        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([quantity, takeoff]) => {
+        if (this.activeQuantity.name === quantity.quantityName) {
+          this.activeQuantityTakeoffId = Guid.create().toString();
+          this.setTakeoffTool();
+        }
+      });
+  }
+
     resetOnTakeoffFinished() {
     // this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
     //   if (this.quantitiesResolvedWithAnnotation) {
@@ -611,7 +627,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedLength && this.activeQuantity)),
+        filter((qty) => Boolean(qty?.countedLength && this.activeQuantity && this.activeQuantity.annotationType === 'length')),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
@@ -625,7 +641,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
       .pipe(
-        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
+        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity && this.activeQuantity.annotationType === 'count')),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
