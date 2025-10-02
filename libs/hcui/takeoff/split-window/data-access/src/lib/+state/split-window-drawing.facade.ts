@@ -120,14 +120,13 @@ export class SplitWindowDrawingFacade {
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[],
-    actionType: ActionType
+    }[]
   ) {
-    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend, actionType }));
+    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
   }
 
-  updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType) {
-    this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation, actionType }));
+  updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
+    this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation }));
   }
 
   commitTakeoff(annotationGroups: AnnotationGroup[] | null) {

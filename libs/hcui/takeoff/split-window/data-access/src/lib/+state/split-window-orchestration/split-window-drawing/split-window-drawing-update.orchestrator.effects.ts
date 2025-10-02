@@ -43,8 +43,7 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
       ofType(SplitWindowBroadcastActions.broadcastUpdateTakeoffWithSaga),
       map((action) => {
         return GraphicalTakeoffActions.updateTakeoff({
-          updateTakeoffInformation: action.payload.updateTakeoffInformation,
-          actionType: action.payload.actionType,
+          updateTakeoffInformation: action.payload.updateTakeoffInformation
         });
       })
     )

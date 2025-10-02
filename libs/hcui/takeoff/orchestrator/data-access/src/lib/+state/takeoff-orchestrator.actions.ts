@@ -164,7 +164,7 @@ export const updateTakeoffByScaleChangeFailed = createAction(
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator] Update Takeoff',
-  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }>()
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; }>()
 );
 
 export const editTypical = createAction(

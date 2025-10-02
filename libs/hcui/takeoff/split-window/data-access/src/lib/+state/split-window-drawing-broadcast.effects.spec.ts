@@ -230,11 +230,9 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         userId: 'userId1',
         additionalData: {},
       };
-      const actionType = ActionType.addToRun;
 
       const action = SplitWindowDrawingActions.updateTakeoffWithSaga({
-        updateTakeoffInformation,
-        actionType,
+        updateTakeoffInformation
       });
 
       actions$ = hot('-a', { a: action });
@@ -243,8 +241,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
-            updateTakeoffInformation,
-            actionType,
+            updateTakeoffInformation
           })
         );
       });
