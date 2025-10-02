@@ -271,8 +271,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.passTable.currentPassIndex = this.initialPassIndex;
 
     this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
-
-    if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
+    if (this.takeoffCalculatorEstimateItem?.takeoffUnit !== undefined) {
       const total = this.passTable.getTotal(this.takeoffCalculatorEstimateItem.takeoffUnit,
          (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
       this.takeoffQuantityLogic.setValueDirect(total);
@@ -1045,7 +1044,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     } else {
       const isAutoFormula = Formula.isAutoFormulaId(formula.id);
 
-      if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
+      if (this.takeoffCalculatorEstimateItem?.takeoffUnit !== undefined) {
         this.formulasForSelect = this.allFormulas.filter((formula) => this.canConvertUnits(formula.unit, this.takeoffCalculatorEstimateItem.takeoffUnit));
       } else {
         this.formulasForSelect = [...this.allFormulas];

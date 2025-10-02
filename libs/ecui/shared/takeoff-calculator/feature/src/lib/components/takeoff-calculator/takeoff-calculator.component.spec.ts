@@ -1233,8 +1233,6 @@ describe('TakeoffCalculatorComponent', () => {
       new Pass(PassType.Add, 1),
     ];
     
-    // Create a test PassTable with mocked getTotal
-    const testPassTable = new PassTable();
     spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
     
     // Act
@@ -1243,6 +1241,24 @@ describe('TakeoffCalculatorComponent', () => {
     // Assert
     expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
     expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
+  });
+
+  it('should set takeoffQuantityLogic when passesLoaded is called and empty takeoffUnit', () => {
+    // Setup
+    component.takeoffCalculatorEstimateItem.takeoffUnit = '';
+    const mockTotal = 10.5;
+    let passesArray: Pass[] = [
+      new Pass(PassType.Add, 1),
+    ];
+    
+    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
+    
+    // Act
+    component.passesLoaded(passesArray);
+    
+    // Assert
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('', jasmine.any(Function));
   });
 
   it('should set_formula', () => {
