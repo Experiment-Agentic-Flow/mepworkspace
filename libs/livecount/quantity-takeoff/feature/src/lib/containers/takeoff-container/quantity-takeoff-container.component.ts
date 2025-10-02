@@ -109,7 +109,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.onTakeoffStarted();
     // this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
-    this.resetOnQuantityCleared();
+    // this.resetOnQuantityCleared();
     // this.updateTakeoffCountOnAnnotationDrawn();
   }
 
@@ -166,20 +166,20 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private resetOnQuantityCleared() {
-    this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
-      .pipe(
-        filter((quantity) => !!quantity),
-        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([quantity, takeoff]) => {
-        if (this.activeQuantity.name === quantity.quantityName) {
-          this.activeQuantityTakeoffId = Guid.create().toString();
-          this.setTakeoffTool();
-        }
-      });
-  }
+  // private resetOnQuantityCleared() {
+  //   this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
+  //     .pipe(
+  //       filter((quantity) => !!quantity),
+  //       withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+  //       takeUntil(this.unsubscribe$)
+  //     )
+  //     .subscribe(([quantity, takeoff]) => {
+  //       if (this.activeQuantity.name === quantity.quantityName) {
+  //         this.activeQuantityTakeoffId = Guid.create().toString();
+  //         this.setTakeoffTool();
+  //       }
+  //     });
+  // }
 
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
