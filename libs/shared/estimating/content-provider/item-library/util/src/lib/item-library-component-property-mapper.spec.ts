@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ItemLibraryComponentPropertyMapper } from './item-library-component-property-mapper';
+// Using a string enum value to avoid import issues during testing
+enum ItemMeasureType {
+  Count = 'count'
+}
 
-describe('ComponentPropertyMapper', () => {
+describe('ItemLibraryComponentPropertyMapper', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [ItemLibraryComponentPropertyMapper],
+      providers: [provideHttpClientTesting(), ItemLibraryComponentPropertyMapper],
     });
   });
 
@@ -37,7 +39,7 @@ describe('ComponentPropertyMapper', () => {
           laborHours: 10,
           unitPrice: 50,
           itemType: 'item-type',
-          upc:'12345'
+          upc: '12345',
         },
       };
       const result = subject.mapLibraryItemToComponent(item, item.itemProps.laborHours);
@@ -62,14 +64,14 @@ describe('ComponentPropertyMapper', () => {
         upc: item.itemProps.upc,
         color: undefined,
         finish: undefined,
-        installationType: undefined
+        installationType: undefined,
       });
     });
 
     [null, undefined].forEach((testValue) => {
       it(`should not map any properties when the item specified is ${testValue}`, () => {
         const subject = TestBed.inject(ItemLibraryComponentPropertyMapper);
-        const result = subject.mapLibraryItemToComponent(testValue, undefined);
+        const result = subject.mapLibraryItemToComponent(testValue, 0);
 
         expect(result).toEqual(null);
       });
