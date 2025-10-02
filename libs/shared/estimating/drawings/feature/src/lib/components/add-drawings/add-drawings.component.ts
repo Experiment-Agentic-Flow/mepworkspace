@@ -29,7 +29,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
-
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
@@ -103,7 +102,7 @@ export class AddDrawingsComponent implements OnDestroy {
     private estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly translocoService: TranslocoService,
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG)
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
@@ -146,7 +145,7 @@ export class AddDrawingsComponent implements OnDestroy {
 
   onAutoRenameDrawingsChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
-    this.autoR
+    this.autoRenameDrawings$.next(checkbox.checked);
   }
 
   addDrawings() {

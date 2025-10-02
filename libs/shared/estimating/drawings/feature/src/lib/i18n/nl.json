@@ -56,8 +56,8 @@
       "removeInUseDrawing": "U kunt deze tekening niet verwijderen omdat er al hoeveelheden gelinkt zijn aan deze tekening.",
       "removeSavedDrawingFirstPart": "U kunt tekening niet verwijderen",
       "removeSavedDrawingSecondPart": "omdat er al hoeveelheden gelinkt zijn aan deze tekening.",
-      "autoRenameDrawings": "Automatically rename drawing(s)",
-      "autoRenameDrawingsTooltip": "Sets the drawing name based on data from the drawing's title block."
+      "autoRenameDrawings": "Tekening(en) automatisch hernoemen",
+      "autoRenameDrawingsTooltip": "Stelt de naam van de tekening in op basis van gegevens uit het titelblok van de tekening."
     },
     "drawingScale": {
       "chooseAScale": "Kies een schaal",
