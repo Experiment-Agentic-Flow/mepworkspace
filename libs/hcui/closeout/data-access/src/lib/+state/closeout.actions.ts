@@ -376,7 +376,6 @@ export class UpdateSubContractorsPricingModel implements Action {
   readonly type = CloseoutActionTypes.UpdateSubContractorsPricingModel;
   constructor(public payload: SubContractorsPricingModel) {}
 }
-
 //END FINAL PRICING
 
 //BEGIN BREAKDOWN

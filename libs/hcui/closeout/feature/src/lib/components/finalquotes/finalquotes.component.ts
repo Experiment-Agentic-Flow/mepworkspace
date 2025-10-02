@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CloseoutFacade, QuotesPricingModel } from '@hcworkspace/hcui/closeout/data-access';
+import { QuotesPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -12,8 +12,6 @@ export class FinalquotesComponent implements OnInit {
   @Input() quotesPricingModel: QuotesPricingModel;
   @Input() currencySymbol$: Observable<string>;
   @Output() quotesPricingChanged: EventEmitter<QuotesPricingModel> = new EventEmitter();
-
-  constructor(private closeoutFacade: CloseoutFacade) {}
 
   ngOnInit() {}
   

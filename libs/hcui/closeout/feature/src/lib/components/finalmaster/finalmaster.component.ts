@@ -52,7 +52,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   subModelState: SubContractorsPricingModel;
 
   quotesPricingModel: QuotesPricingModel;
-  finalquoteState: QuotesPricingModel;
+  quoteState: QuotesPricingModel;
 
   key: string;
   value: number;
@@ -74,7 +74,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
         this.geModelState = { ...finalPricing.generalExpensePricing };
         this.reModelState = { ...finalPricing.rentalEquipmentPricing };
         this.subModelState = { ...finalPricing.subContractorsPricing };
-        this.finalquoteState = { ...finalPricing.quotesPricing };
+        this.quoteState = { ...finalPricing.quotesPricing };
         this.laborPricingState = { ...finalPricing.laborPricing };
         this.materialPricingState = { ...finalPricing.materialPricing };
         this.isInitFinalPricing = true;
@@ -269,7 +269,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
   aptrinsicHandleQuotePricingChange(e) {
     let changed = true;
-    if (this.quotesPricingModel.adjustment === 0) {
+    if (this.quoteState.adjustment === 0) {
       changed = false;
     }
     this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
