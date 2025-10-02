@@ -299,7 +299,7 @@ namespace MEP.automation.core
       sauceOptions.Add("username", username);
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);
-      sauceOptions.Add("build", "LiveCountTestBuildA");
+      sauceOptions.Add("build", "LiveCountFullSuiteTestC");
       // Ensure the job name is unique per test run
       //sauceOptions.Add("name", _scenarioContext.ScenarioInfo.Title);
       string jobName = (_scenarioContext?.ScenarioInfo?.Title) ?? "Unnamed Job";
