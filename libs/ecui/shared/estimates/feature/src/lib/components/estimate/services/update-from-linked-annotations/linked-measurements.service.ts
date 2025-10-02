@@ -180,13 +180,29 @@ export class LinkedMeasurementsService {
         }
 
         if (outOfSyncPassValues.size > 0) {
+          let hasAtLeastOneValueToUpdate = false;
+          let generalFailureReason = null;
+          // If all outOfSyncPassValues have failure reasons, then there is no point in trying to evaluate the formula
+          // set the failure reason to the first encountered failure. This may change later if we want to report all the issues
+          for (const [passValueName, passValueWithOutOfSyncMeasurement] of outOfSyncPassValues) {
+            if (!passValueWithOutOfSyncMeasurement.failureReason) {
+              hasAtLeastOneValueToUpdate = true;
+              generalFailureReason = null;
+              break;
+            } else {
+              if (!generalFailureReason) {
+                generalFailureReason = passValueWithOutOfSyncMeasurement.failureReason;
+              }
+            }
+          }
+
           outOfSyncPasses.set(passNumber, {
             originalPass: pass,
             outOfSyncPassValues,
             formula: null,
             updatedPassResult: null,
             updatedPassValues: [],
-            failureReason: null
+            failureReason: generalFailureReason // Only set if all pass values have issues retrieving the measurement value
           });
         }
       }
@@ -213,6 +229,11 @@ export class LinkedMeasurementsService {
       let currentItemFormula$ = null; // Don't retrieve it unless needed
 
       for (const [passNumber, passWithOutOfSyncMeasurements] of itemWithUpdates.passes) {
+        if (passWithOutOfSyncMeasurements.failureReason) {
+          // No point in retrieving the formula if all pass values have issues retrieving the measurement value
+          continue;
+        }
+
         let currentPassFormula$ : Observable<Formula> = currentItemFormula$;
         if (passWithOutOfSyncMeasurements.originalPass.formulaId) {
           currentPassFormula$ = LinkedMeasurementsService.getFormulaForPass(
@@ -226,12 +247,14 @@ export class LinkedMeasurementsService {
         }
 
         const formulaWithContext$ = currentPassFormula$.pipe(
-          map((formula: Formula | null) => ({
-            formula,
-            itemKey: itemId,
-            passNumber: passNumber,
-            failureReason: null
-          })),
+          map((formula: Formula | null) => {
+            return {
+              formula,
+              itemKey: itemId,
+              passNumber: passNumber,
+              failureReason: formula ? null : 'Failed to retrieve the formula to compute the pass value.' // TODOSS - translation
+            };
+          }),
           tap((fc) => {
             console.log(`Retrieved formula for Item '${itemId}', Pass #${passNumber}:`, fc.formula); // TODOSS remove logging
           }),
