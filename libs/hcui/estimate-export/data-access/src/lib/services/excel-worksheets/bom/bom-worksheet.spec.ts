@@ -89,7 +89,8 @@ describe('BomWorksheet', () => {
           finish: 'finish1',
           manufacturer: 'manufacturer1',
           supplier: 'supplier1',
-          quantity: 1,
+          quantityCount: 1,
+          quantityLength: 2,
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
@@ -110,7 +111,8 @@ describe('BomWorksheet', () => {
           finish: 'finish2',
           manufacturer: 'manufacturer2',
           supplier: 'supplier2',
-          quantity: 2,
+          quantityCount: 3,
+          quantityLength: 4,
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
@@ -138,31 +140,35 @@ describe('BomWorksheet', () => {
       expect(worksheet.getCell('F1').value).toEqual('estimateExport.bom.color');
       expect(worksheet.getCell('G1').value).toEqual('estimateExport.bom.finish');
       expect(worksheet.getCell('H1').value).toEqual('estimateExport.bom.quantity');
-      expect(worksheet.getCell('I1').value).toEqual('estimateExport.bom.totalPrice ($)');
-      expect(worksheet.getCell('J1').value).toEqual('estimateExport.bom.totalLabor (estimateExport.bom.hrs)');
+      expect(worksheet.getCell('H2').value).toEqual('estimateExport.bom.quantityCount');
+      expect(worksheet.getCell('I2').value).toEqual('estimateExport.bom.quantityLength');
+      expect(worksheet.getCell('J1').value).toEqual('estimateExport.bom.totalPrice ($)');
+      expect(worksheet.getCell('K1').value).toEqual('estimateExport.bom.totalLabor (estimateExport.bom.hrs)');
       expect(worksheet.name).toEqual('estimateExport.bom.bomSheet');
 
-      expect(worksheet.getCell('A2').value).toEqual('catalogNumber1');
-      expect(worksheet.getCell('B2').value).toEqual('Description row 1');
-      expect(worksheet.getCell('C2').value).toEqual('size row 1');
-      expect(worksheet.getCell('D2').value).toEqual('None');
-      expect(worksheet.getCell('E2').value).toEqual('material1');
-      expect(worksheet.getCell('F2').value).toEqual('color1');
-      expect(worksheet.getCell('G2').value).toEqual('finish1');
-      expect(worksheet.getCell('H2').value).toEqual(1);
-      expect(worksheet.getCell('I2').value).toEqual(105.56);
-      expect(worksheet.getCell('J2').value).toEqual(1.23574);
+      expect(worksheet.getCell('A3').value).toEqual('catalogNumber1');
+      expect(worksheet.getCell('B3').value).toEqual('Description row 1');
+      expect(worksheet.getCell('C3').value).toEqual('size row 1');
+      expect(worksheet.getCell('D3').value).toEqual('None');
+      expect(worksheet.getCell('E3').value).toEqual('material1');
+      expect(worksheet.getCell('F3').value).toEqual('color1');
+      expect(worksheet.getCell('G3').value).toEqual('finish1');
+      expect(worksheet.getCell('H3').value).toEqual(1);
+      expect(worksheet.getCell('I3').value).toEqual(2);
+      expect(worksheet.getCell('J3').value).toEqual(105.56);
+      expect(worksheet.getCell('K3').value).toEqual(1.23574);
 
-      expect(worksheet.getCell('A3').value).toEqual('catalogNumber2');
-      expect(worksheet.getCell('B3').value).toEqual('Description row 2');
-      expect(worksheet.getCell('C3').value).toEqual('size row 2');
-      expect(worksheet.getCell('D3').value).toEqual('None 2');
-      expect(worksheet.getCell('E3').value).toEqual('material2');
-      expect(worksheet.getCell('F3').value).toEqual('color2');
-      expect(worksheet.getCell('G3').value).toEqual('finish2');
-      expect(worksheet.getCell('H3').value).toEqual(2);
-      expect(worksheet.getCell('I3').value).toEqual(2898.45);
-      expect(worksheet.getCell('J3').value).toEqual(2.482128);
+      expect(worksheet.getCell('A4').value).toEqual('catalogNumber2');
+      expect(worksheet.getCell('B4').value).toEqual('Description row 2');
+      expect(worksheet.getCell('C4').value).toEqual('size row 2');
+      expect(worksheet.getCell('D4').value).toEqual('None 2');
+      expect(worksheet.getCell('E4').value).toEqual('material2');
+      expect(worksheet.getCell('F4').value).toEqual('color2');
+      expect(worksheet.getCell('G4').value).toEqual('finish2');
+      expect(worksheet.getCell('H4').value).toEqual(3);
+      expect(worksheet.getCell('I4').value).toEqual(4);
+      expect(worksheet.getCell('J4').value).toEqual(2898.45);
+      expect(worksheet.getCell('K4').value).toEqual(2.482128);
      });
   });
 });

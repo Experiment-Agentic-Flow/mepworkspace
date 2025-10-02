@@ -71,7 +71,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       'componentProperties.finish',
       'supplier',
       'quotes',
-      'quantity',
+      undefined, // quantity banded column has no datafield
       'unitPrice',
       'discountMultiplier',
       'netPrice',

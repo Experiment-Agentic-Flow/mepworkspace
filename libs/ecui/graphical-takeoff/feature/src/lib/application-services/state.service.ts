@@ -9,7 +9,6 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract selectedEstimateItem$: Observable<EstimateItemModel>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract selectedEstimate$: Observable<{ id: string; name: string }>;
 
   abstract selectEstimateItem(selectEstimateItem: EstimateItemModel);

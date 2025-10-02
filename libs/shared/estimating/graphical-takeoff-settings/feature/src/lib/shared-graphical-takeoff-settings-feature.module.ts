@@ -34,6 +34,7 @@ import { SettingsManagementComponent } from './containers/settings-management/se
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
 import { KeyValueOriginalOrderPipe } from './pipes/key-value-original-order.pipe';
 import { featureScopeFactory } from './transloco.scope';
+import { CompanyDetailsComponent } from './components/company-details/company-details.component';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
   {
@@ -70,6 +71,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     TranslocoLocaleModule,
     SharedUserInterfaceToggleButtonModule,
     SharedEstimatingSymbolPointsFeatureModule,
+    CompanyDetailsComponent
   ],
   declarations: [
     SettingsManagementComponent,

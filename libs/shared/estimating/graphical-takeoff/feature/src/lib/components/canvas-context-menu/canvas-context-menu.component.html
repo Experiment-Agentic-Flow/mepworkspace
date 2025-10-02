@@ -8,14 +8,13 @@
   (onShowing)="onShowing($event)"
 >
   <div *dxTemplate="let item of 'item'">
-    <div
-      class="menu-item"
-      [style]="item.cssStyle"
-      [attr.data-product-id]="item.id"
-    >
+    <div class="menu-item" [attr.data-product-id]="item.id">
       <span id="{{ item.id }}">
-      {{ item.text }}
+        {{ item.text }}
       </span>
     </div>
+    @if (item.bottomDivider) {
+      <hr class="menu-item-divider" />
+    }
   </div>
 </dx-context-menu>

@@ -390,39 +390,6 @@ describe('EstimateDataService', () => {
     });
   });
 
-  describe('createEstimateSaga', () => {
-    it('should make a httpClient POST request with correct URL to create estimate endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-      const copyJobOrchestratorUri = TestBed.inject(COPYJOB_ORCHESTRATOR_URI_BASE);
-
-      const templateEstimateId = '112';
-      const estimate: Estimate = <any>{
-        id: 'estimateId',
-        name: 'estimateName',
-      };
-      const isNewEstimate = true;
-      const projectInfo = {
-        projectId: '112',
-        projectName: 'proj1',
-        trimbleConnectLicenseId: 'id1',
-      };
-      const transactionId = 'transactionId';
-
-      subject.createEstimateSaga(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId).subscribe();
-
-      const requestResult = httpTestingController.expectOne(copyJobOrchestratorUri + '/copyjob/estimate');
-      expect(requestResult.request.method).toEqual('POST');
-      expect(requestResult.request.body.correlationId).toBeDefined();
-      expect(requestResult.request.body.templateEstimateId).toEqual(templateEstimateId);
-      expect(requestResult.request.body.newEstimate).toEqual(estimate);
-      expect(requestResult.request.body.isNewProject).toEqual(isNewEstimate);
-      expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
-      expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);
-      expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
-    });
-  });
-
   describe('loadCustomerEstimates', () => {
     it('should return the estimates for customer from the server', () => {
       const subject = TestBed.inject(EstimateDataService);

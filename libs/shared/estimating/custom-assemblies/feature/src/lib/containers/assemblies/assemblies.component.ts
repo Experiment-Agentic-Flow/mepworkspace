@@ -50,6 +50,7 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
+  estimateId: string;
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
@@ -105,13 +106,15 @@ export class AssembliesComponent {
             {
               id: 'addListFromSchedules',
               text: translatedText,
+              imageSrc: 'assets/shared/images/ai-outline.svg',             
             },
           ];
         });
     }
+    this.estimateId = this.estimatesApi.selectedEstimateId();
     this.categories =
       this.assemblyCategory === AssemblyCategory.Designation
-        ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()]
+        ? ['Estimating:Designations']
         : ['Estimating:Assemblies'];
   }
 

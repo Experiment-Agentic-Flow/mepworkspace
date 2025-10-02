@@ -19,7 +19,7 @@ import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/mo
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -1108,6 +1108,7 @@ describe('AssembliesGridComponent', () => {
       const selectedAssembly = {
         id: '1',
         description: 'Dummy Description',
+        assemblyType: AssemblyType.Count,
       } as Assembly;
 
       assembliesFacade.selectedAssembly$ = of(selectedAssembly as Assembly);
@@ -1124,6 +1125,7 @@ describe('AssembliesGridComponent', () => {
         description: 'Dummy Description',
         listId: 'listId',
         assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.Count,
       };
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });
