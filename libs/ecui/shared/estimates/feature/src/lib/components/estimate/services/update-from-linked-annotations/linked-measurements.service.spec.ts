@@ -1091,7 +1091,7 @@ fdescribe('LinkedMeasurementsService', () => {
     expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
   }));
 
-  fit('should concatenate errors, user errors and warnings in failureReason', fakeAsync(() => {
+  it('should concatenate errors, user errors and warnings in failureReason', fakeAsync(() => {
     const item = createEstimateItem('i1', 
       createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
     );
@@ -1123,6 +1123,108 @@ fdescribe('LinkedMeasurementsService', () => {
 
     checkResultMatchesExpected(expected, result);
     expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should retrieve formulas for more passes than concurrency limit ', fakeAsync(() => {
+    const size = 11;
+    const passes: Pass[] = [];
+    for (let i = 1; i <= size; i++) {
+      passes.push(createPass('formula-' + i, 10 * i, 'ft', [ new PassValue('L' + i, 'ft', i, 'Length', 'drawing1', 'm' + i) ]));
+    }
+    const item = createEstimateItem('i1', ...passes);
+
+    const measurements: Measurement[] = [];
+    for (let i = 1; i <= size; i++) {
+      measurements.push({ id: 'm' + i, length: 100 + i, area: 0, count: 0, isLinked: true } as Measurement);
+      formulaRepoMock.getById.withArgs('formula-' + i).and.returnValue(of({ id: 'formula-' + i } as unknown as Formula));
+      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-' + i }), jasmine.any(Array), jasmine.any(Function))
+        .and.returnValue(of(createFormulaResult(200 + i, 'ft')));
+    }
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    // Expect one item
+    expect(result.itemsWithOutOfSyncMeasurements.length).toBe(1);
+    const passesMap = result.itemsWithOutOfSyncMeasurements[0].passes;
+    expect(passesMap.size).toBe(size);
+
+    for (let i = 1; i <= size; i++) {
+      const p = passesMap.get(i.toString());
+      expect(p.failureReason).toBeFalsy();
+      expect(p.updatedPassResult?.value).toBe(200 + i);
+      expect(p.updatedPassValues.length).toBe(1);
+      expect(p.updatedPassValues[0].value).toBe(100 + i);
+    }
+    expect(formulaRepoMock.getById).toHaveBeenCalledTimes(size);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(size);
+  }));
+
+  it('should handle interleaved retrieval and evaluation failures under concurrency', fakeAsync(() => {
+    // Pass pattern:
+    // 1: success
+    // 2: formula retrieval failure
+    // 3: evaluation failure (throws)
+    // 4: success
+    // 5: evaluation result with errors
+    // 6: success
+    const size = 6;
+    const passes: Pass[] = [];
+    for (let i = 1; i <= size; i++) {
+      passes.push(createPass('formula-' + i, 10 * i, 'ft', [ new PassValue('L' + i, 'ft', i, 'Length', 'drawing1', 'm' + i) ]));
+    }
+    const item = createEstimateItem('g3-item', ...passes);
+    const measurements: Measurement[] = [];
+    for (let i = 1; i <= size; i++) {
+      measurements.push({ id: 'm' + i, length: 40 + i, area: 0, count: 0, isLinked: true } as Measurement);
+    }
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+
+    // Retrieval: make formula-2 fail
+    formulaRepoMock.getById.withArgs('formula-2').and.returnValue(throwError(() => new Error('formula retrieval failure')));
+    // Others succeed
+    ['1','3','4','5','6'].forEach(id => {
+      formulaRepoMock.getById.withArgs('formula-' + id).and.returnValue(of({ id: 'formula-' + id } as unknown as Formula));
+    });
+
+    // Evaluations
+    // 1 success
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-1' }), jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(500, 'ft')));
+    // 3 throws
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-3' }), jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(throwError(() => new Error('eval fail')));
+    // 4 success
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-4' }), jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(600, 'ft')));
+    // 5 result with errors
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-5' }), jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(0, 'ft', [{ message: 'E5' }] )));
+    // 6 success
+    formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-6' }), jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(700, 'ft')));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const passesMap = result.itemsWithOutOfSyncMeasurements[0].passes;
+    expect(passesMap.size).toBe(6);
+    // Pass 2 retrieval failure
+    expect(passesMap.get('2').failureReason).toBe('Failed to retrieve the formula to compute the pass value.');
+    expect(passesMap.get('2').updatedPassResult).toBeNull();
+    // Pass 3 evaluation failure
+    expect(passesMap.get('3').failureReason).toBe('Failed to evaluate the formula to compute the pass value.');
+    // Pass 5 evaluation result errors
+    expect(passesMap.get('5').failureReason).toBe('Encountered formula evaluation errors: E5');
+    // Success passes 1,4,6
+    ['1','4','6'].forEach(id => {
+      const p = passesMap.get(id);
+      expect(p.failureReason).toBeFalsy();
+      expect(p.updatedPassResult).toBeTruthy();
+    });
   }));
 });
 
