@@ -1226,6 +1226,274 @@ fdescribe('LinkedMeasurementsService', () => {
       expect(p.updatedPassResult).toBeTruthy();
     });
   }));
+
+  it('should create and evaluate auto formula when pass has auto formula id', fakeAsync(() => {
+    const autoFormulaId = '~autoformula:ft';
+    const pass = createPass(autoFormulaId, 0, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ]);
+    const item = createEstimateItem('i1', pass);
+    
+    const measurements: Measurement[] = [ { id: 'm1', length: 50, area: 0, count: 0, isLinked: true } as Measurement ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaEngineManagerMock.evaluateFormula.and.callFake((formula: any) => {
+      expect(formula.id).toBe(autoFormulaId);
+      return of(createFormulaResult(500, 'ft'));
+    });
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: { value: 500, unit: 'ft' },
+              updatedPassValues: [ { name: 'L1', value: 50 } ],
+              failureReason: null
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should set failureReason when auto formula evaluation throws', fakeAsync(() => {
+    const autoFormulaId = '~autoformula:ft';
+    const pass = createPass(autoFormulaId, 0, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm1') ]);
+    const item = createEstimateItem('auto-throw', pass);
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([ { id: 'm1', length: 70, area: 0, count: 0, isLinked: true } as Measurement ]));
+    formulaEngineManagerMock.evaluateFormula.and.callFake((formula: any) => {
+      expect(formula.id).toBe(autoFormulaId);
+      return throwError(() => new Error('Auto evaluation failed'));
+    });
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const passResult = result.itemsWithOutOfSyncMeasurements[0].passes.get('1');
+    expect(passResult.failureReason).toBe('Failed to evaluate the formula to compute the pass value.');
+    expect(passResult.updatedPassResult).toBeNull();
+  }));
+
+  it('member formula retrieval fails while header succeeds', fakeAsync(() => {
+    const assemblyHeaderId = 'assembly1';
+    const headerItem = createAssemblyHeader('header', assemblyHeaderId, 
+      createPass(null as unknown as string, 15, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'mh') ])
+    );
+    const memberItem = createAssemblyMember('member', assemblyHeaderId, 'assembly1-member1', 
+      createPass(null as unknown as string, 35, 'ft', [ new PassValue('L2', 'ft', 30, 'Length', 'drawing1', 'mm') ])
+    );
+    const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      { id: 'mh', length: 20, area: 0, count: 0, isLinked: true } as Measurement,
+      { id: 'mm', length: 50, area: 0, count: 0, isLinked: true } as Measurement,
+    ]));
+    const headerFormula = { id: 'header-formula' } as unknown as Formula;
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById
+      .and.returnValue(throwError(() => new Error('member retrieval failure')));
+    formulaEngineManagerMock.evaluateFormula
+      .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(25, 'ft')));
+    
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        { estimateItem: headerItem, passes: new Map([
+          ['1', { 
+            updatedPassResult: { value: 25, unit: 'ft' },
+            updatedPassValues: [ { name: 'L1', value: 20 } ] } as PassWithOutOfSyncMeasurements
+          ]
+        ])},
+        { estimateItem: memberItem, passes: new Map([
+          ['1', {
+            failureReason: 'Failed to retrieve the formula to compute the pass value.',
+            updatedPassValues: [ { name: 'L2', value: 50 } ] } as PassWithOutOfSyncMeasurements
+          ]
+        ])}
+      ]
+    };
+    checkResultMatchesExpected(expected, result);
+  }));
+
+  it('header evaluation fails while member succeeds', fakeAsync(() => {
+    const assemblyHeaderId = 'assembly1';
+    const headerItem = createAssemblyHeader('J2-header', assemblyHeaderId, 
+      createPass(null as unknown as string, 40, 'ft', [ new PassValue('L1', 'ft', 35, 'Length', 'drawing1', 'mh') ])
+    );
+    const memberItem = createAssemblyMember('J2-member', assemblyHeaderId, 'assembly1-member1', 
+      createPass(null as unknown as string, 60, 'ft', [ new PassValue('L2', 'ft', 55, 'Length', 'drawing1', 'mm') ])
+    );
+    const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      { id: 'mh', length: 45, area: 0, count: 0, isLinked: true } as Measurement,
+      { id: 'mm', length: 65, area: 0, count: 0, isLinked: true } as Measurement,
+    ]));
+    const headerFormula = { id: 'header-formula' } as unknown as Formula;
+    const memberFormula = { id: 'member-formula' } as unknown as Formula;
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
+    formulaEngineManagerMock.evaluateFormula
+      .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(throwError(() => new Error('header eval fail')));
+    formulaEngineManagerMock.evaluateFormula
+      .withArgs(memberFormula, jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(70, 'ft')));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        { estimateItem: headerItem, passes: new Map([
+          ['1', { 
+            failureReason: 'Failed to evaluate the formula to compute the pass value.',
+            updatedPassValues: [ { name: 'L1', value: 45 } ] } as PassWithOutOfSyncMeasurements
+          ]
+        ])},
+        { estimateItem: memberItem, passes: new Map([
+          ['1', {
+            updatedPassResult: { value: 70, unit: 'ft' },
+            updatedPassValues: [ { name: 'L2', value: 65 } ] } as PassWithOutOfSyncMeasurements
+          ]
+        ])}
+      ]
+    };
+    checkResultMatchesExpected(expected, result);
+
+  }));
+
+  it('only member returned when header unchanged', fakeAsync(() => {
+    const assemblyHeaderId = 'assembly1';
+    const headerItem = createAssemblyHeader('header', assemblyHeaderId, 
+      createPass(null as unknown as string, 105, 'ft', [ new PassValue('L1', 'ft', 100, 'Length', 'drawing1', 'mh') ])
+    );
+    const memberItem = createAssemblyMember('member', assemblyHeaderId, 'assembly1-member1',
+      createPass(null as unknown as string, 55, 'ft', [ new PassValue('L2', 'ft', 50, 'Length', 'drawing1', 'mm') ])
+    );
+    const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      { id: 'mh', length: 100, area: 0, count: 0, isLinked: true } as Measurement,
+      { id: 'mm', length: 75, area: 0, count: 0, isLinked: true } as Measurement,
+    ]));
+    const headerFormula = { id: 'header-formula' } as unknown as Formula;
+    const memberFormula = { id: 'member-formula' } as unknown as Formula;
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
+    formulaEngineManagerMock.evaluateFormula
+      .withArgs(memberFormula, jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(80, 'ft')));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        { estimateItem: memberItem, passes: new Map([
+          ['1', { 
+            updatedPassResult: { value: 80, unit: 'ft' },
+            updatedPassValues: [ { name: 'L2', value: 75 } ]
+           } as PassWithOutOfSyncMeasurements]
+        ])}
+      ]
+    };
+    checkResultMatchesExpected(expected, result);
+  }));
+
+  it('only header returned when member unchanged', fakeAsync(() => {
+    const assemblyHeaderId = 'assembly1';
+    const headerItem = createAssemblyHeader('header', assemblyHeaderId,
+      createPass(null as unknown as string, 205, 'ft', [ new PassValue('L1', 'ft', 200, 'Length', 'drawing1', 'mh')])
+    );
+    const memberItem = createAssemblyMember('member', assemblyHeaderId, 'assembly1-member1',
+      createPass(null as unknown as string, 95, 'ft', [ new PassValue('L2', 'ft', 90, 'Length', 'drawing1', 'mm') ])
+    );
+    const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      { id: 'mh', length: 220, area: 0, count: 0, isLinked: true } as Measurement,
+      { id: 'mm', length: 90, area: 0, count: 0, isLinked: true } as Measurement,
+    ]));
+    const headerFormula = { id: 'header-formula' } as unknown as Formula;
+    const memberFormula = { id: 'member-formula' } as unknown as Formula;
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
+    formulaEngineManagerMock.evaluateFormula
+      .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(225, 'ft')));
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        { estimateItem: headerItem, passes: new Map([
+          ['1', {
+            updatedPassResult: { value: 225, unit: 'ft' }, 
+            updatedPassValues: [ { name: 'L1', value: 220 } ] 
+          } as PassWithOutOfSyncMeasurements]
+        ])}
+      ]
+    };
+    checkResultMatchesExpected(expected, result);
+  }));
+
+  it('member evaluation fails while header succeeds', fakeAsync(() => {
+    const assemblyHeaderId = 'assembly1';
+    const headerItem = createAssemblyHeader('header', assemblyHeaderId, 
+      createPass(null as unknown as string, 305, 'ft', [ new PassValue('L1', 'ft', 300, 'Length', 'drawing1', 'mh') ])
+    );
+    const memberItem = createAssemblyMember('member', assemblyHeaderId, 'assembly1-member1', 
+      createPass(null as unknown as string, 125, 'ft', [ new PassValue('L2', 'ft', 120, 'Length', 'drawing1', 'mm') ])
+    );
+    const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      { id: 'mh', length: 330, area: 0, count: 0, isLinked: true } as Measurement,
+      { id: 'mm', length: 150, area: 0, count: 0, isLinked: true } as Measurement,
+    ]));
+    const headerFormula = { id: 'header-formula' } as unknown as Formula;
+    const memberFormula = { id: 'member-formula' } as unknown as Formula;
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
+    formulaEngineManagerMock.evaluateFormula
+      .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(of(createFormulaResult(335, 'ft')));
+    formulaEngineManagerMock.evaluateFormula
+      .withArgs(memberFormula, jasmine.any(Array), jasmine.any(Function))
+      .and.returnValue(throwError(() => new Error('member eval fail')));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        { estimateItem: headerItem, passes: new Map([
+          ['1', { 
+            updatedPassResult: { value: 335, unit: 'ft' },
+            updatedPassValues: [ { name: 'L1', value: 330 } ] } as PassWithOutOfSyncMeasurements
+          ]
+        ])},
+        { estimateItem: memberItem, passes: new Map([
+          ['1', { 
+            failureReason: 'Failed to evaluate the formula to compute the pass value.', 
+            updatedPassValues: [ { name: 'L2', value: 150 } ] } as PassWithOutOfSyncMeasurements
+          ]
+        ])}
+      ]
+    };
+    checkResultMatchesExpected(expected, result);
+  }));
 });
 
 function createFormulaResult(value: number, unit: string,
