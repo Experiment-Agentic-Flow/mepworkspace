@@ -65,16 +65,16 @@ export const linkedMeasurementsTestCases: LinkedMeasurementsTestCase[] = [
   { id: 'H3', group: 'H', title: 'Variable values use original when updated is null', description: 'Spy evaluateFormula arg list to confirm original pass values used when updatedMeasurementValue null.', status: 'todo' },
 
   // I. Auto Formula Handling
-  { id: 'I1', group: 'I', title: 'Auto formula id path', description: 'Formula.isAutoFormulaId true -> createAutoFormula used.', status: 'todo' },
-  { id: 'I2', group: 'I', title: 'Auto + standard retrieval failure', description: 'Auto formula success; standard fails gracefully.', status: 'todo' },
-  { id: 'I3', group: 'I', title: 'Auto formula evaluation failure', description: 'Auto formula retrieved then evaluation throws.', status: 'todo' },
+  { id: 'I1', group: 'I', title: 'Auto formula id path', description: 'Formula.isAutoFormulaId true -> createAutoFormula used.', status: 'done', notes: 'Implemented I1: autoformula:ft created & evaluated; repo not called.' },
+  { id: 'I2', group: 'I', title: 'Auto + standard retrieval failure', description: 'Auto formula success; standard fails gracefully.', status: 'done', notes: 'Implemented I2: auto success, regular-formula retrieval failureReason.' },
+  { id: 'I3', group: 'I', title: 'Auto formula evaluation failure', description: 'Auto formula retrieved then evaluation throws.', status: 'done', notes: 'Implemented I3: evaluation throw sets failureReason.' },
 
   // J. Assembly Mixed Cases
-  { id: 'J1', group: 'J', title: 'Member formula fails header succeeds', description: 'Member has failureReason; header updated.', status: 'todo' },
-  { id: 'J2', group: 'J', title: 'Header evaluation fails members succeed', description: 'Header has failureReason, members updated.', status: 'todo' },
-  { id: 'J3', group: 'J', title: 'Header unchanged members changed', description: 'Only members returned.', status: 'todo' },
-  { id: 'J4', group: 'J', title: 'Header changed members unchanged', description: 'Only header returned.', status: 'todo' },
-  { id: 'J5', group: 'J', title: 'Assembly member formula retrieval success but evaluation failure', description: 'Member entry with failureReason evaluation; header success.', status: 'todo' },
+  { id: 'J1', group: 'J', title: 'Member formula fails header succeeds', description: 'Member has failureReason; header updated.', status: 'done', notes: 'Implemented J1: member retrieval failure, header updated.' },
+  { id: 'J2', group: 'J', title: 'Header evaluation fails members succeed', description: 'Header has failureReason, members updated.', status: 'done', notes: 'Implemented J2: header eval throw, member success.' },
+  { id: 'J3', group: 'J', title: 'Header unchanged members changed', description: 'Only members returned.', status: 'done', notes: 'Implemented J3: header unchanged so excluded.' },
+  { id: 'J4', group: 'J', title: 'Header changed members unchanged', description: 'Only header returned.', status: 'done', notes: 'Implemented J4: member unchanged so excluded.' },
+  { id: 'J5', group: 'J', title: 'Assembly member formula retrieval success but evaluation failure', description: 'Member entry with failureReason evaluation; header success.', status: 'done', notes: 'Implemented J5: member eval failure, header success.' },
 
   // K. Defensive / Unexpected States
   { id: 'K1', group: 'K', title: 'Pass with empty values', description: 'No crash; pass not flagged if no out-of-sync values.', status: 'todo' },
