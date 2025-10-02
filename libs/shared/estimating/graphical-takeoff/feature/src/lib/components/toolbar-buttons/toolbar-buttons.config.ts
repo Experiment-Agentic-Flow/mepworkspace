@@ -15,7 +15,7 @@ import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-ta
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
-import { combineLatest, map, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
@@ -140,6 +140,24 @@ export class ToolbarButtonsConfig {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.length.key)),
       description: this.translocoService.translate(this.translatePath('length')),
     },
+  };
+  // Temporary BehaviorSubject to manage pathway button active state
+  private activePathwayBehaviorSubject = new BehaviorSubject<boolean>(false);
+  readonly pathway: ToolbarButtonData = {
+    onClick: () => {
+      this.activePathwayBehaviorSubject.next(!this.activePathwayBehaviorSubject.value);
+    },
+    isActive$: this.activePathwayBehaviorSubject,
+    isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
+      map(
+        ([canDraw, isScaleNotSetOrIso]) =>
+          !canDraw || (isScaleNotSetOrIso && this.detachedWindowService.isThisWindowDetached())
+      )
+    ),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('pathway'))),
+    icon$: of({ svgSrc: this.assetPath('pathway.svg') }),
+    dataTestId: 'canvasToolPathway',
+    dataProductId: 'pathwayToolbarButton',
   };
 
   readonly manualCountTakeoff: ToolbarButtonData = {
