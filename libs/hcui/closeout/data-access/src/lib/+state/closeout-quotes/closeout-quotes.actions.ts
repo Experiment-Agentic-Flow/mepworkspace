@@ -131,6 +131,21 @@ export const updateQuoteMarkupFailure = createAction(
   props<{ quoteId: string; error: any }>()
 );
 
+export const updateQuotesDetails = createAction(
+  '[Closeout] Update Quotes Details',
+  props<{ quoteId: string; description: string; supplier: string }>()
+);
+
+export const updateQuotesDetailsSuccess = createAction(
+  '[Closeout] Update Quotes Details Success',
+  props<{ quoteId: string; description: string; supplier: string }>()
+);
+
+export const updateQuotesDetailsFailure = createAction(
+  '[Closeout] Update Quotes Details Failure',
+  props<{ error: any }>()
+);
+
 export const quoteDeleted = createAction(
   '[Closeout] Quote Deleted',
   props<{ estimateId: string; quoteId: string }>()
