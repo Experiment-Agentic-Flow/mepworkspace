@@ -421,6 +421,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
           {
             id: 'addList',
             text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.createList`),
+            iconClass: 'ticons ticons-add',
             itemClicked: (action) => {
               this.isEditModeEnabled = false;
               this.isManageListPopUpVisible = true;

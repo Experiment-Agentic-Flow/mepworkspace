@@ -416,7 +416,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
     if (!this.isDesignationInUse) {
       // designation hasn't been taken off
-      if (currentTakeoffType !== this.takeoffType && this.hasItems) {
+      if (currentTakeoffType !== undefined && currentTakeoffType !== this.takeoffType && this.hasItems) {
         this.showTakeoffTypeChangedDialog();
       }
 

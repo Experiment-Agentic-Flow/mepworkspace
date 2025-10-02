@@ -112,16 +112,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   }
 
   commitTakeoff(): void {
-    const takeoffInProgress = this.takeoffInProgress();
-    if (!takeoffInProgress) {
-      return;
-    }
-
-    if (takeoffInProgress.isLinkToEstimatingStep) {
-      this.sharedGraphicalTakeoffFacade.linkToEstimating();
-    } else {
-      this.sharedGraphicalTakeoffFacade.endRun();
-    }
+    this.sharedGraphicalTakeoffFacade.commit();
   }
 
   clearTakeoffInProgress(): void {

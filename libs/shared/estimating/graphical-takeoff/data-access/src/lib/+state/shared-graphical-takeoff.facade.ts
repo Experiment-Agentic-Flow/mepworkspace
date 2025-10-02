@@ -187,24 +187,20 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly canLinkToEstimating = computed(() =>
-    Boolean(
-      this.takeoffInProgress()?.isLinkToEstimatingStep && this.selectionInfo() && this.canGroupBeLinkedWithEstimating()
-    )
-  );
+  readonly canLinkToEstimating = computed(() => {
+    if (!this.takeoffInProgress()?.isLinkToEstimatingStep) {
+      return false;
+    }
 
-  readonly selectionInfo = signal<SelectionInfo>(undefined);
-
-  private readonly canGroupBeLinkedWithEstimating = computed(() => {
-    const selectedAnnotationGroup = this.annotationsApi
-      .annotationGroups()
-      .find((group) => group.id === this.selectionInfo()?.groupId);
+    const selectedAnnotationGroup = this.annotationsApi.selectedAnnotationGroups()[0];
 
     return this.annotationObjectInfo.canBeLinkedWithEstimating(
       selectedAnnotationGroup?.annotations[0],
       this.takeoffInProgress()?.annotationGroupType
     );
   });
+
+  readonly selectionInfo = signal<SelectionInfo>(undefined);
 
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
@@ -274,6 +270,14 @@ export class SharedGraphicalTakeoffFacade {
       this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
+  }
+
+  commit() {
+    if (this.takeoffInProgress()?.isLinkToEstimatingStep) {
+      this.linkToEstimating();
+    } else {
+      this.endRun();
+    }
   }
 
   endRun() {
