@@ -175,8 +175,7 @@ describe('TakeoffOrchestrator Actions', () => {
             },
           ],
           annotationGroups: [],
-        },
-        actionType: ActionType.addPoint,
+        }
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff');
   });
