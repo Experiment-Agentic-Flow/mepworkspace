@@ -11,6 +11,46 @@
     margin: 18px 0px;
   }
 
+  .file-selector-container {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .hide-added-container {
+    position: absolute;
+    top: 0;
+    right: 10px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .toggle-slider {
+    height: 20px;
+    width: 10px;
+  }
+
+  .auto-rename-container {
+    display: flex;
+    align-items: center;
+    margin: $spacing-02 0;
+    justify-content: flex-start;
+
+    input[type='checkbox'] {
+      margin-right: $spacing-01;
+    }
+
+    .auto-rename-label {
+      font-size: $font-size-16;
+      margin-left: 8px;
+      margin-bottom: 0px;
+    }
+  }
+
   #tabsContainer {
     display: flex;
     gap: 16px;
@@ -41,6 +81,21 @@
     margin-top: $spacing-03;
     align-items: center;
     justify-content: space-between;
+
+    .auto-rename-container {
+      flex: 1;
+      margin-right: auto;
+    }
+
+    .add-drawings-modal-buttons {
+      margin-left: auto;
+    }
+
+    .svg-question-mark {
+      margin-left: 6px;
+      margin-bottom: 0px;
+      size: 30px;
+    }
   }
 
   #hideAddedFilesToggle {
@@ -50,19 +105,29 @@
         flex-direction: row-reverse;
         align-items: center;
         gap: $spacing-01;
+        height: 38px;
       }
 
       .toggle-label {
         margin: 0;
-        font-size: $font-size-12;
+        font-size: $font-size-14;
+        color: $col_neutral_gray_8;
+        white-space: nowrap;
       }
 
       #toggle {
         margin: 0;
       }
+
+      .toggle-switch {
+        background-color: $col_blue_light;
+      }
+
+      .toggle-slider {
+        margin-top: 2px;
+      }
     }
   }
-
   .add-drawings-modal-buttons,
   .upload-drawings-modal-buttons {
     display: flex;
