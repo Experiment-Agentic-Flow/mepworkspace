@@ -3,6 +3,7 @@ using System.Linq;
 using MEP.automation.core.Configuration;
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace MEP.automation.core
 {
@@ -60,17 +61,24 @@ namespace MEP.automation.core
     {
       return LocalSequentialLoginId;
     }
-
-    /// <summary>
-    /// Attempts to acquire an available login ID from the pool for a given session.
-    /// It waits and retries if all logins are currently in use.
     public static string AcquireLoginForSession(string sessionId)
     {
       string loginId;
 
-      // --- RESTORED: Wait and Retry Logic (Total wait time: 5 minutes) ---
-      const int WaitTimeMs = 15000; // 15 seconds wait time per attempt
-      const int MaxRetries = 20;    // 5 minutes / 15 seconds = 20 attempts
+      // --- 1. Initial Quick Check (Fast Path) ---
+      if (AvailableLogins.TryDequeue(out loginId))
+      {
+        SessionLoginMap.TryAdd(sessionId, loginId);
+        return loginId;
+      }
+
+      // 🎯 CRITICAL FIX: Introduce a one-time "polite" delay to stagger the threads.
+      // This prevents all 296 waiting threads from hitting the check/sleep loop at the exact same moment.
+      Thread.Sleep(500); // Wait 0.5 seconds before starting the main wait loop.
+
+      // --- 2. Main Synchronous Wait/Retry Logic (15 minutes) ---
+      const int WaitTimeMs = 5000; // 5 seconds wait time per attempt (LOW for stability)
+      const int MaxRetries = 2880;    // 15 minutes / 5 seconds = 180 attempts
 
       for (int i = 0; i < MaxRetries; i++)
       {
@@ -78,25 +86,76 @@ namespace MEP.automation.core
         if (AvailableLogins.TryDequeue(out loginId))
         {
           // Successfully claimed a login
-          // Map the session ID to the acquired login ID for tracking.
           SessionLoginMap.TryAdd(sessionId, loginId);
           return loginId;
         }
 
-        // If no login was found, wait 15 seconds before trying again.
+        // If no login was found, wait 5 seconds before trying again.
         if (i < MaxRetries - 1)
         {
           Thread.Sleep(WaitTimeMs);
         }
       }
-      // --- END Wait and Retry Logic ---
+      // --- END Final Synchronous Wait/Retry Logic ---
 
-      // Handle case where all retries failed after 5 minutes
+      // 3. Post-Loop Failsafe Check (To catch any license freed at the final moment)
+      if (AvailableLogins.TryDequeue(out loginId))
+      {
+        SessionLoginMap.TryAdd(sessionId, loginId);
+        return loginId;
+      }
+
+      // Handle case where all retries failed after 15 minutes
       throw new InvalidOperationException(
-          "No unique logins available. The parallel pool (LcSelenium, LcPerformance, LcQaDaniel, LcQaRyan) is exhausted " +
-          "after waiting for 5 minutes."
+          "FATAL RESOURCE ACQUISITION FAILED: No unique logins available. The parallel pool (LcSelenium, LcPerformance, LcQaDaniel, LcQaRyan) is exhausted " +
+          "after waiting for 15 minutes."
       );
     }
+    /// <summary> THIS ONE IS GOOD
+    /// Attempts to acquire an available login ID from the pool for a given session.
+    /// It waits and retries if all logins are currently in use.
+    //public static string AcquireLoginForSession(string sessionId)
+    //{
+    //  string loginId;
+
+    //  // The current constants are correct for 15-minute wait (180 retries * 5s)
+    //  const int WaitTimeMs = 5000;
+    //  const int MaxRetries = 180;
+
+    //  // --- FINAL STRUCTURAL FIX: Add a brief, final buffer of attempts ---
+
+    //  for (int i = 0; i < MaxRetries; i++)
+    //  {
+    //    // 1. Attempt to dequeue the next available login
+    //    if (AvailableLogins.TryDequeue(out loginId))
+    //    {
+    //      // Successfully claimed a login
+    //      SessionLoginMap.TryAdd(sessionId, loginId);
+    //      return loginId;
+    //    }
+
+    //    // 2. If no login was found, wait 5 seconds before trying again.
+    //    if (i < MaxRetries - 1)
+    //    {
+    //      Thread.Sleep(WaitTimeMs);
+    //    }
+    //  }
+
+    //  // --- NEW: Post-Loop Final Acquisition Attempt (The failsafe) ---
+    //  // If the loop finished but a license was freed in the last 5 seconds, claim it now.
+    //  if (AvailableLogins.TryDequeue(out loginId))
+    //  {
+    //    SessionLoginMap.TryAdd(sessionId, loginId);
+    //    return loginId;
+    //  }
+    //  // --- END Final Acquisition Attempt ---
+
+    //  // Handle case where all retries failed after 15 minutes
+    //  throw new InvalidOperationException(
+    //      "FATAL RESOURCE ACQUISITION FAILED: No unique logins available. The parallel pool (LcSelenium, LcPerformance, LcQaDaniel, LcQaRyan) is exhausted " +
+    //      "after waiting for 15 minutes." // Updated message to reflect 15 minutes
+    //  );
+    //}
 
     /// <summary>
     /// Releases the login ID currently held by the session back into the available pool.

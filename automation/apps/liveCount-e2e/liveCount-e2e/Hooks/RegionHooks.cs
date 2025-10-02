@@ -179,35 +179,45 @@ namespace liveCount_e2e.Hooks
       WaitHelper waitHelper;
       Spinners spinners;
 
-      bool isLoggedin = webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry);
+      //bool isLoggedin = webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry);
 
-      if (executionType.Equals("remote") && isLoggedin)
+      if (executionType.Equals("remote"))
       {
-        // Helpers instantiated ONLY after driver starts (Remote/Skip Login)
+        // Always instantiate helpers and attempt login for remote
         projectsPage = new ProjectsPage(webDriverManager);
         waitHelper = new WaitHelper(webDriverManager);
         spinners = new Spinners(webDriverManager);
 
-        WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
-      }
-      else // Runs for all login paths (Local or Remote Login)
-      {
-        // Helpers instantiated ONLY after driver starts (Local/Remote Login paths)
-        projectsPage = new ProjectsPage(webDriverManager);
-        waitHelper = new WaitHelper(webDriverManager);
-        spinners = new Spinners(webDriverManager);
-
+        // Execute the login sequence to pass credentials to the new browser session
         Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
       }
+      else // This runs for local execution only
+      {
+        bool isLoggedin = webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry);
 
-      Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
+        if (isLoggedin) // Only skip login if local and already authenticated
+        {
+          projectsPage = new ProjectsPage(webDriverManager);
+          waitHelper = new WaitHelper(webDriverManager);
+          spinners = new Spinners(webDriverManager);
+          WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+        }
+        else
+        {
+          // Local, fresh session: must log in
+          projectsPage = new ProjectsPage(webDriverManager);
+          waitHelper = new WaitHelper(webDriverManager);
+          spinners = new Spinners(webDriverManager);
+          Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
+        }
+      }
     }
 
-    #endregion BeforeScenario
+      #endregion BeforeScenario
 
-    #region AfterScenario
+      #region AfterScenario
 
-    [AfterScenario(Order = 1)] // Run existing cleanup first
+      [AfterScenario(Order = 1)] // Run existing cleanup first
     public void AfterScenarioActions(WebDriverManager webDriverManager)
     {
       CloseOtherTabs();
@@ -223,7 +233,7 @@ namespace liveCount_e2e.Hooks
       }
 
       // DeleteAllJobs(); 
-      DeleteAllProjects();
+      //DeleteAllProjects();
 
       // Release the driver instance
       webDriverManager.ReleaseLiveCountWebDrivers();
@@ -234,21 +244,32 @@ namespace liveCount_e2e.Hooks
     {
       string executionType = ConfigurationHelper.GetExecutionType();
 
-      if (executionType.Equals("remote") && _scenarioContext.ContainsKey("UniqueSessionId"))
+      // Check if we are running remote and if the key *might* exist.
+      if (executionType.Equals("remote"))
       {
+        // 1. Declare the output variable outside the try block
+        string sessionId;
+
+        // Use a simple Try block around the unstable context access
         try
         {
-          // 1. Retrieve the session ID stored in the BeforeScenarioRun hook
-          string sessionId = _scenarioContext.Get<string>("UniqueSessionId");
+          // ✅ FINAL FIX: Use TryGetValue for fault tolerance. 
+          // This is the safest way to pull data from a volatile ScenarioContext.
+          if (this._scenarioContext.TryGetValue("UniqueSessionId", out sessionId))
+          {
+            // 2. Release the license (Only proceeds if retrieval succeeded)
+            ParallelLoginManager.ReleaseLoginFromSession(sessionId);
+            this._specFlowOutputHelper.WriteLine($"[FINAL RELEASE] License {sessionId} returned to pool.");
 
-          // 2. Release the license
-          ParallelLoginManager.ReleaseLoginFromSession(sessionId);
-          _specFlowOutputHelper.WriteLine($"[FINAL RELEASE] License {sessionId} returned to pool.");
+            // Optional: Clear the key immediately upon success
+            this._scenarioContext.Remove("UniqueSessionId");
+          }
+          // If TryGetValue fails (key not found or context destroyed), it silently exits the 'if' block.
         }
         catch (Exception ex)
         {
-          // IMPORTANT: If this fails, log it as the ghost lock cause, but do not re-throw.
-          _specFlowOutputHelper.WriteLine($"GHOST LOCK FAILURE: Failed to release license: {ex.Message}");
+          // IMPORTANT: Catch any unexpected runtime error during teardown and log it.
+          this._specFlowOutputHelper.WriteLine($"GHOST LOCK FAILURE: Unhandled error during release: {ex.Message}");
         }
       }
     }
@@ -303,99 +324,70 @@ namespace liveCount_e2e.Hooks
     }
 
     private void CloseOtherTabs()
-
     {
       try
-
       {
         if (_scenarioContext.ScenarioInfo.Tags.Contains("secondaryDrawingWindow"))
-
         {
           var _secondaryDrawingWindowHelper = new SecondaryDrawingWindowHelper(_webDriverManager);
-
           _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
         }
       }
       catch (Exception e)
-
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to close secondary drawing tabs:\n{e}");
       }
     }
 
-    private void CreateScreenshot()
+    //private void CreateScreenshot()
+    //{
+    //  try
+    //  {
+    //    var fileNameBuilder = new StringBuilder();
+    //    string scenarioTitle = _scenarioContext.ScenarioInfo.Title
+    //     .Replace(' ', '_')
+    //     .Replace("/", string.Empty);
+    //    fileNameBuilder.Append(scenarioTitle);
+    //    fileNameBuilder.Append('_');
+    //    var scenarioArguments = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>()
+    //     .Select(argument => argument.Value?.ToString())
+    //     .Where(text => !string.IsNullOrWhiteSpace(text))
+    //     .Select(text => text.Replace(" ", string.Empty).Replace("/", string.Empty));
+    //    fileNameBuilder.AppendJoin('_', scenarioArguments);
+    //    fileNameBuilder.Append(".png");
+    //    var fileName = fileNameBuilder.ToString();
+    //    Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+    //    ss.SaveAsFile(fileName);
+    //    _specFlowOutputHelper.AddAttachment(fileName);
+    //  }
+    //  catch (Exception e)
+    //  {
+    //    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
+    //  }
+    //}
 
-    {
-      try
+    //private void DeleteAllJobs()
+    //{
+    //  try
+    //  {
+    //    _jobsHelper.DeleteAllJobs();
+    //  }
+    //  catch (Exception e)
+    //  {
+    //    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all jobs:\n{e}");
+    //  }
+    //}
 
-      {
-        var fileNameBuilder = new StringBuilder();
-
-        string scenarioTitle = _scenarioContext.ScenarioInfo.Title
-
-         .Replace(' ', '_')
-
-         .Replace("/", string.Empty);
-
-        fileNameBuilder.Append(scenarioTitle);
-
-        fileNameBuilder.Append('_');
-
-        var scenarioArguments = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>()
-
-         .Select(argument => argument.Value?.ToString())
-
-         .Where(text => !string.IsNullOrWhiteSpace(text))
-
-         .Select(text => text.Replace(" ", string.Empty).Replace("/", string.Empty));
-
-        fileNameBuilder.AppendJoin('_', scenarioArguments);
-
-        fileNameBuilder.Append(".png");
-
-        var fileName = fileNameBuilder.ToString();
-
-        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
-
-        ss.SaveAsFile(fileName);
-
-        _specFlowOutputHelper.AddAttachment(fileName);
-      }
-      catch (Exception e)
-
-      {
-        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
-      }
-    }
-
-    private void DeleteAllJobs()
-
-    {
-      try
-
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-      catch (Exception e)
-
-      {
-        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all jobs:\n{e}");
-      }
-    }
-
-    private void DeleteAllProjects()
-
-    {
-      try
-
-      {
-        _projectHelper.DeleteAllProjects();
-      }
-      catch (Exception e)
-
-      {
-        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
-      }
-    }
+    //private void DeleteAllProjects()
+    //{
+    //  try
+    //  {
+    //    _projectHelper.DeleteAllProjects();
+    //  }
+    //  catch (Exception e)
+    //  {
+    //    _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
+    //  }
+    //}
   }
 }
