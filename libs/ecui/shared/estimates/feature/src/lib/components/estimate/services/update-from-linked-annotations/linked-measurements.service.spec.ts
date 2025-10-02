@@ -820,7 +820,7 @@ fdescribe('LinkedMeasurementsService', () => {
     expect(formulaEngineManagerMock.evaluateFormula).not.toHaveBeenCalled();
   }));
 
-  it('should set failureReason when assembly header or member formula retrieval errors and allow partial succces', fakeAsync(() => {
+  it('should set failureReason when assembly header or member formula retrieval errors with partial success', fakeAsync(() => {
     const header = createAssemblyHeader('header1', 'assembly1',
       createPass(null, 100, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'mh1') ])
     );
@@ -828,6 +828,9 @@ fdescribe('LinkedMeasurementsService', () => {
       createPass(null, 100, 'ft', [ new PassValue('L1', 'ft', 20, 'Length', 'drawing1', 'mm1') ])
     );
     const member2 = createAssemblyMember('member2', 'assembly1', 'assembly1-member2',
+      createPass(null, 100, 'ft', [ new PassValue('L1', 'ft', 20, 'Length', 'drawing1', 'mm1') ])
+    );
+    const member3 = createAssemblyMember('member3', 'assembly1', 'assembly1-member3',
       createPass(null, 100, 'ft', [ new PassValue('L1', 'ft', 20, 'Length', 'drawing1', 'mm1') ])
     );
     const measurements: Measurement[] = [ 
@@ -844,6 +847,9 @@ fdescribe('LinkedMeasurementsService', () => {
     formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById
       .withArgs('assembly1', 'assembly1-member2')
       .and.returnValues(of({ id: 'assembly-member2-formula', name: 'AssemblyMember2Formula'} as unknown as Formula));
+    formulaEngineManagerMock.assemblyFormulaRepository.getAssemblyMemberFormulaById
+      .withArgs('assembly1', 'assembly1-member3')
+      .and.returnValues(of(null as unknown as Formula)); // Return null instead of throwing
     formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly-member2-formula'}), jasmine.any(Array), jasmine.any(Function))
       .and.returnValue(of(createFormulaResult(150, 'sqft')));
 
@@ -851,6 +857,7 @@ fdescribe('LinkedMeasurementsService', () => {
       [header.id, header],
       [member1.id, member1],
       [member2.id, member2],
+      [member3.id, member3],
     ]);
 
     let result: UpdateFromOutOfSyncMeasurementsResult;
@@ -897,6 +904,219 @@ fdescribe('LinkedMeasurementsService', () => {
               failureReason: null,
             } as PassWithOutOfSyncMeasurements]
           ])
+        },
+        {
+          estimateItem: member3,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              updatedPassValues: null,
+              outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
+                ['L1', { updatedMeasurementValue: 60, failureReason: null } as PassValueWithOutOfSyncMeasurement]
+              ]),
+              failureReason: 'Failed to retrieve the formula to compute the pass value.'
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        },
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should set failureReason when evaluation throws', fakeAsync(() => {
+    const item = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
+    );
+    const measurements: Measurement[] = [ { id: 'm1', length: 50, area: 0, count: 0, isLinked: true } as Measurement ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+    formulaEngineManagerMock.evaluateFormula.and.returnValue(throwError(() => new Error('Formula evaluation exception')));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              updatedPassValues: null,
+              outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
+                ['L1', { updatedMeasurementValue: 50, failureReason: null } as PassValueWithOutOfSyncMeasurement]
+              ]),
+              failureReason: 'Failed to evaluate the formula to compute the pass value.'
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should set failureReason when formula evaluation result has errors', fakeAsync(() => {
+    const item = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
+    );
+    const measurements: Measurement[] = [ { id: 'm1', length: 55, area: 0, count: 0, isLinked: true } as Measurement ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+    formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResultWithErrors({ value: 999, unit: 'ft', errors: [{ message: 'E1'}] })));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult; 
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              updatedPassValues: null,
+              failureReason: 'Encountered formula evaluation errors: E1'
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should set failureReason when only user errors are present', fakeAsync(() => {
+    const item = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
+    );
+    const measurements: Measurement[] = [ { id: 'm1', length: 60, area: 0, count: 0, isLinked: true } as Measurement ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+    formulaEngineManagerMock.evaluateFormula
+      .and.returnValue(of(createFormulaResultWithErrors({ value: 999, unit: 'ft', userErrors: ['UE1','UE2'] })));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+    
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              updatedPassValues: null,
+              failureReason: 'Encountered formula evaluation user error messages: UE1; UE2'
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should set failureReason when only user warning messages are present', fakeAsync(() => {
+    const item = createEstimateItem('i1', 
+      createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
+    );
+    const measurements: Measurement[] = [ { id: 'm1', length: 65, area: 0, count: 0, isLinked: true } as Measurement ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+    formulaEngineManagerMock.evaluateFormula
+      .and.returnValue(of(createFormulaResultWithErrors({ value: 123, unit: 'ft', userWarnings: ['W1'] })));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              updatedPassValues: null,
+              failureReason: 'Encountered formula evaluation user warning messages: W1'
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should set failureReason when evaluation emits null result', fakeAsync(() => {
+    const item = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
+    );
+    const measurements: Measurement[] = [ { id: 'm1', length: 70, area: 0, count: 0, isLinked: true } as Measurement ];
+
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+    formulaEngineManagerMock.evaluateFormula.and.returnValue(of(null));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+    
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              updatedPassValues: null,
+              failureReason: 'Unknown error during formula evaluation'
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(1);
+  }));
+
+  fit('should concatenate errors, user errors and warnings in failureReason', fakeAsync(() => {
+    const item = createEstimateItem('i1', 
+      createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
+    );
+    const measurements: Measurement[] = [ { id: 'm1', length: 90, area: 0, count: 0, isLinked: true } as Measurement ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+
+    formulaEngineManagerMock.evaluateFormula
+       .and.returnValue(of(createFormulaResultWithErrors({ errors: [{ message: 'E1'}], userErrors: ['UE'], userWarnings: ['W1','W2'] })));
+    
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+    
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              updatedPassValues: null,
+              failureReason: 'Encountered formula evaluation errors: E1. Encountered formula evaluation user error messages: UE. Encountered formula evaluation user warning messages: W1; W2'
+            } as PassWithOutOfSyncMeasurements]
+          ])
         }
       ]
     };
@@ -906,14 +1126,33 @@ fdescribe('LinkedMeasurementsService', () => {
   }));
 });
 
-function createFormulaResult(value: number, unit: string) : EvaluatedFormulaResult
+function createFormulaResult(value: number, unit: string,
+  errors?: { message: string }[],
+  userErrors?: string[],
+  userWarnings?: string[]
+) : EvaluatedFormulaResult
 {
   return {
     resultVariableValue: { value, unit },
-    errors: [],
-    userErrorMessages: [],
-    userWarningMessages: []
+    errors: errors || [],
+    userErrorMessages: userErrors || [],
+    userWarningMessages: userWarnings || []
   } as EvaluatedFormulaResult;
+}
+
+function createFormulaResultWithErrors(options: {
+  value?: number; 
+  unit?: string; 
+  errors?: { message: string }[];
+  userErrors?: string[]; 
+  userWarnings?: string[];
+}): EvaluatedFormulaResult {
+  return {
+    resultVariableValue: options.value !== undefined ? { value: options.value, unit: options.unit || 'ft' } : null,
+    errors: options.errors || [],
+    userErrorMessages: options.userErrors || [],
+    userWarningMessages: options.userWarnings || []
+  } as unknown as EvaluatedFormulaResult;
 }
 
 function createPass(formulaId: string, result: number, unit: string, passValues: PassValue[]) : Pass

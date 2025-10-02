@@ -104,13 +104,23 @@ export class LinkedMeasurementsService {
           if (formulaResult) {
             // Partially copied from TakeoffCalculatorState
             if (formulaResult.errors?.length) {
-              currentPass.failureReason = 'Formula evaluation errors: ' + formulaResult.errors.map(e => e.message).join('; '); // TODOSS - translation
+              currentPass.failureReason = 'Encountered formula evaluation errors: ' + formulaResult.errors.map(e => e.message).join('; '); // TODOSS - translation
             }
             if (formulaResult.userErrorMessages?.length) {
-              currentPass.failureReason += 'Formula evaluation user error messages: ' + formulaResult.userErrorMessages.join('; '); // TODOSS - translation
+              if (!currentPass.failureReason) {
+                currentPass.failureReason = '';
+              } else {
+                currentPass.failureReason += '. ';
+              }
+              currentPass.failureReason += 'Encountered formula evaluation user error messages: ' + formulaResult.userErrorMessages.join('; '); // TODOSS - translation
             }
             if (formulaResult.userWarningMessages?.length) {
-              currentPass.failureReason += 'Formula evaluation user warning messages: ' + formulaResult.userWarningMessages.join('; '); // TODOSS - translation
+              if (!currentPass.failureReason) {
+                currentPass.failureReason = '';
+              } else {
+                currentPass.failureReason += '. ';
+              }
+              currentPass.failureReason += 'Encountered formula evaluation user warning messages: ' + formulaResult.userWarningMessages.join('; '); // TODOSS - translation
             }
             if (!currentPass.failureReason) {
               currentPass.updatedPassResult = new PassValue(
