@@ -57,6 +57,14 @@ export class CustomStoreProviderService {
           );
         }
 
+        if (key && (values.description !== undefined || values.supplier !== undefined)) {
+          this.closeoutQuotesFacade.updateQuotesDetails(
+            key,
+            values.description,
+            values.supplier
+          );
+        }
+
         const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
         const failure$ = of(false);
         return this.convertToPromise(success$, failure$);
