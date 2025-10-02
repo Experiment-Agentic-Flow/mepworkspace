@@ -376,6 +376,7 @@
       "rentalEquipment": "Prelims",
       "generalExpenses": "Overheads",
       "subContractors": "Sub-contractors",
+      "quotes": "Quotes",
       "finalPricing": "Final Pricing"
     },
     "laborTab": {

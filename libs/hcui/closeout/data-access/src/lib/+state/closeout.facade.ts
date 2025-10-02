@@ -324,7 +324,6 @@ export class CloseoutFacade {
     this.store.dispatch(CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data }));
   }
 
-  //FINAL QUOTES PRICING DELETE THIS COMMENT LATER
   updateQuotesPricingModelUsingLineItemData(data: QuotesPricingModel) {
     this.store.dispatch(CloseoutActions.updateQuotesPricingModelUsingLineItem({ data }));
   }

@@ -32,7 +32,7 @@ export interface CloseoutState {
   laborPricing: LaborPricingModel;
   rentalEquipmentPricing: RentalEquipmentPricingModel;
   subContractorPricing: SubContractorsPricingModel;
-  quotesPricing: QuotesPricingModel; // Added for Quotes section
+  quotesPricing: QuotesPricingModel;
   breakdown: BreakdownPayloadModel;
   selectedLaborTotalId?: string | number;
   laborLoaded: boolean;
@@ -45,7 +45,7 @@ export interface CloseoutState {
   rentalEquipmentAdjusted: boolean;
   generalExpenseAdjusted: boolean;
   subcontractorAdjusted: boolean;
-  quotesPricingAdjusted: boolean; // Added for Quotes section
+  quotesAdjusted: boolean;
   finalMaterialUpdated: boolean;
   finalLaborUpdated: boolean;
   finalTotalsUpdated: boolean;
@@ -94,7 +94,7 @@ export const initialCloseoutState: CloseoutState = {
   rentalEquipmentAdjusted: false,
   generalExpenseAdjusted: false,
   subcontractorAdjusted: false,
-  quotesPricingAdjusted: false,
+  quotesAdjusted: false,
   finalMaterialUpdated: false,
   finalLaborUpdated: false,
   finalTotalsUpdated: false,
@@ -344,7 +344,7 @@ const reducer = createReducer(
 
  on(CloseoutActions.updateQuotesPricingModelUsingLineItem, (state) => ({
     ...state,
-    quotesPricingAdjusted: false,
+    quotesAdjusted: false,
     isBusy: true,
   })),
 
@@ -362,7 +362,7 @@ const reducer = createReducer(
     return {
       ...state,
       finalPricing: finalPricing,
-      quotesPricingAdjusted: true,
+      quotesAdjusted: true,
       isBusy: false,
     };
   }),
@@ -826,7 +826,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       break;
     }
 
-     case CloseoutActions.CloseoutActionTypes.UpdateQuotesPricingModel: {
+    case CloseoutActions.CloseoutActionTypes.UpdateQuotesPricingModel: {
       state = {
         ...state,
         isBusy: true,
@@ -834,7 +834,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       break;
     }
 
-     case CloseoutActions.CloseoutActionTypes.QuotesPricingUpdated: {
+     case CloseoutActions.CloseoutActionTypes.QuotesUpdated: {
       const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal = action.payload.projectTotal;
@@ -847,7 +847,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         finalPricing: finalPricing,
-        quotesPricingAdjusted: true,
+        quotesAdjusted: true,
         isBusy: false,
       };
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Signal } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
@@ -16,6 +16,8 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { filter } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../closeout-flags';
 
 @Component({
   selector: 'mep-finalmaster',
@@ -26,11 +28,13 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 export class FinalmasterComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   isV2Estimate: boolean;
+  readonly quotesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.DEV_TruEst_Quotes);
 
   constructor(
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
   alive = true;
   materialPricingModel: MaterialPricingModel;
@@ -71,7 +75,6 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
         this.geModelState = { ...finalPricing.generalExpensePricing };
         this.reModelState = { ...finalPricing.rentalEquipmentPricing };
         this.subModelState = { ...finalPricing.subContractorsPricing };
-        this.finalquoteState = { ...finalPricing.quotesPricing };
         this.finalquoteState = { ...finalPricing.quotesPricing };
         this.laborPricingState = { ...finalPricing.laborPricing };
         this.materialPricingState = { ...finalPricing.materialPricing };
@@ -121,9 +124,10 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
   onFinalQuotesChanged(e) {
     this.aptrinsicHandleQuotePricingChange(e);
-    this.isV2Estimate
-      ? this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
-      : this.closeoutFacade.updateQuotesPricing(e);
+    this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
+    // this.isV2Estimate
+      // ? this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
+      // : this.closeoutFacade.updateQuotesPricing(e);
   }
 
   //  ** begin aptrinsic

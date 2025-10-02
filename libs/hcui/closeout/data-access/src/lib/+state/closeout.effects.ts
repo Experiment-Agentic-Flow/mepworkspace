@@ -572,7 +572,7 @@ export class CloseoutEffects {
 
           return this.closeoutService.adjustQuotesPricing(payload).pipe(
             map((data) => {
-              return new CloseoutActions.QuotesPricingUpdated(data);
+              return new CloseoutActions.QuotesUpdated(data);
             })
           );
         },

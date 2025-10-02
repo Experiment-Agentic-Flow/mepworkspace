@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CLOSEOUT_FEATURE_KEY, CloseoutState } from './closeout.reducer';
-import { cloneDeep, get } from 'lodash';
+import { cloneDeep } from 'lodash';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 
 // Lookup the 'Closeout' feature state managed by NgRx
