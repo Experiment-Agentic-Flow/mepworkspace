@@ -68,7 +68,7 @@ import {
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffDataPublishRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/takeoff-publish-data-request';
 import { Guid } from 'guid-typescript';
-import { AnnotationGroup, AnnotationGroupType, AnnotationWith, AreaTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType, AnnotationWith, AreaTakeoffAnnotation, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -146,6 +146,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activeQuantityTakeoffId: string;
   minCountValue = 0;
   isNewTakeoffInProgress: any = true;
+  // Store all annotation groups in an array to accumulate them
+  annotationGroups: AnnotationGroup<any>[] = [];
+  selectedDrawing = null;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -173,14 +176,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .subscribe((data) => {
         if (this.isNewTakeoffInProgress) {
           const groupToSave = data.groupsToSave[0];
+          
+          // Add the annotation group to our array to accumulate all groups
+          this.annotationGroups.push(groupToSave);
 
-          // Update area annotation quantity takeoff state
+          // Update area annotation quantity takeoff state directly in UI
           this.updateTakeoffWithAreaAnnotation(groupToSave as AnnotationGroup<AreaTakeoffAnnotation>);
 
-          // Save committed annotation group to state
-          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToSave);
-
-          // this.quantitiesResolvedWithAnnotation = true;
+          // No need to save annotation group to state since it's only needed in this component
+          // Directly notify that the quantity is resolved
           this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
         } else {
           this.annotationsApi.persistGroups(data);
@@ -191,11 +195,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
     this.initializeGridWithEstimateData();
+    this.stateService.activeDrawing$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((drawing) => (this.selectedDrawing = drawing));
   }
 
   updateTakeoffWithAreaAnnotation(annotationGroup: AnnotationGroup<AnnotationWith<'area'>>) {
     if (this.activeQuantity.annotationType === 'area') {
-      this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+      // Directly update UI without going through state
+      this.updateCellValueInGrid(this.activeQuantity.name, {
         quantityTakeoffId: this.activeQuantityTakeoffId,
         value: annotationGroup.annotations[0].area,
         annotationId: annotationGroup.id,
@@ -203,11 +211,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       //  else if (
       //   this.quantitiesUnitTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])
       // ) {
-      //   this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-      //     quantityTakeoffId: this.activeQuantityTakeoffId,
-      //     value: annotationGroup.annotations[0].length,
-      //     annotationId: annotationGroup.id,
-      //   });
+      //   // Direct UI update would go here
+      //   // this.updateCellValueInGrid(this.activeQuantity.name, {
+      //   //   quantityTakeoffId: this.activeQuantityTakeoffId,
+      //   //   value: annotationGroup.annotations[0].length,
+      //   //   annotationId: annotationGroup.id,
+      //   // });
     }
   }
 
@@ -492,15 +501,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.endCustomLoading();
       });
 
-    this.quantityTakeoffItemQuantitiesFacade.updateTakeoffQuantity$
+    // Removed subscription to updateTakeoffQuantity$ as we now update the UI directly
+    // instead of going through the state management
+    
+    // Listen for grid actions from the manager facade
+    this.quantityTakeoffItemQuantitiesFacade.clearIconClicked$
       .pipe(
-        map((quantityInfo) => (quantityInfo.quantity.value ? quantityInfo : undefined)),
-        filter((quantityInfo) => !!quantityInfo),
+        filter(action => !!action),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((quantityInfo) => {
-        // Update the grid cell with the new quantity value after drawing is completed
-        this.updateCellValueInGrid(quantityInfo.quantityName, quantityInfo.quantity);
+      .subscribe(action => {
+        if (action.annotationGroupId) {
+          this.removeAnnotationGroupById(action.annotationGroupId);
+        }
       });
 
     this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
@@ -625,18 +638,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) => Boolean(qty?.countedLength && this.activeQuantity && this.activeQuantity.annotationType === 'length')),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-          quantityTakeoffId: this.activeQuantityTakeoffId,
-          value: qty.countedLength,
-        });
+  this.stateService.currentAnnotationLinkedQty$
+    .pipe(
+      filter((qty) => Boolean(qty?.countedLength && this.activeQuantity && this.activeQuantity.annotationType === 'length')),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe((qty) => {
+      // Skip state update if it's only needed for this component
+      // Directly update UI
+      this.updateCellValueInGrid(this.activeQuantity.name, {
+        quantityTakeoffId: this.activeQuantityTakeoffId,
+        value: qty.countedLength,
       });
-  }
+    });
+}
 
   updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$
@@ -646,7 +661,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe((qty) => {
         if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+          // Directly update UI without going through state
+          this.updateCellValueInGrid(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
           });
@@ -1183,10 +1199,30 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onAddTakeoffItemCancel() {
-    // Cancel the editing state in the grid
-    this.mepGrid?.dxGrid?.instance?.cancelEditData();
-    this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+  // Cancel the editing state in the grid
+  this.mepGrid?.dxGrid?.instance?.cancelEditData();
+  this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+  
+  // Hide all annotations by gathering all takeoff IDs from annotation groups
+  if (this.annotationGroups.length > 0) {
+    const takeoffIds = this.annotationGroups
+      .map(group => group.estimateLineItemId)
+      .filter(Boolean);
+    
+    if (takeoffIds.length > 0) {
+      this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds);
+    } else {
+      // Fall back to cancelRun if no specific IDs are available
+      this.canvasManager.cancelRun(true);
+    }
+    
+    // Clear the annotation groups array since we're canceling
+    this.annotationGroups = [];
+  } else {
+    // If no annotation groups, just do a general cancel
+    this.canvasManager.cancelRun(true);
   }
+}
 
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
@@ -1199,10 +1235,24 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.endCustomLoading();
         return;
       }
+      this.saveAnnotationGroups();
       const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
       this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
     }
   }
+
+  saveAnnotationGroups(): void {
+  if (this.annotationGroups.length > 0) {
+    const saveObjects: AnnotationGroupSaveObject[] = this.annotationGroups.map((group) => ({
+      annotationGroup: { ...group, user: undefined },
+      crudOperation: CrudOperation.save,
+      actionType: null,
+    }));
+
+    // this.addTakeoffInProgress = true;
+    this.stateService.saveAnnotationGroups(saveObjects);
+  } 
+}
 
   private extractInsertedRowData(): Partial<ConnectFileItem> | null {
     // Find the inserted row (DevExtreme keeps inserted rows in editData)
@@ -1237,8 +1287,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       // Preserve specific properties from rowData
       ...rowData,
       // Override with new values
-      id: Guid.create().toString(),
+      id: this.selectedDrawing.id,
       estimateId: this.selectedEstimateId,
+      referenceId: this.selectedDrawing.connectFileId
     };
 
     // Create the element with relation to the parent
@@ -1690,6 +1741,61 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   endCustomLoading() {
     this.mepGrid.dxGrid?.instance?.instance().endCustomLoading();
     this.loaderEnabled = false;
+  }
+
+  /**
+   * Finds and removes an annotation group by its ID from the local annotation groups array
+   * @param annotationGroupId The ID of the annotation group to remove
+   * @returns true if an annotation group was found and removed, false otherwise
+   */
+  /**
+ * Finds and removes an annotation group by its ID from the local annotation groups array
+ * @param annotationGroupId The ID of the annotation group to remove
+ * @returns true if an annotation group was found and removed, false otherwise
+ */
+removeAnnotationGroupById(annotationGroupId: string): boolean {
+  // Find the annotation group to remove
+  const groupToRemove = this.annotationGroups.find(group => group.estimateLineItemId === annotationGroupId);
+  
+  if (!groupToRemove) {
+    return false;
+  }
+  
+  // Store the initial length for return value calculation
+  const initialLength = this.annotationGroups.length;
+  
+  // Remove the annotation group from the array
+  this.annotationGroups = this.annotationGroups.filter(group => group.estimateLineItemId !== annotationGroupId);
+  
+  // Hide the annotations on the canvas
+  if (groupToRemove.estimateLineItemId) {
+    this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas([groupToRemove.estimateLineItemId]);
+  }
+  
+  // If needed, update any UI elements or refresh affected components
+  this.updateUIAfterAnnotationRemoval(groupToRemove);
+  
+  // Return true if something was removed
+  return this.annotationGroups.length < initialLength;
+}
+  
+  /**
+   * Updates any UI elements that need to be refreshed after an annotation is removed
+   * @param removedGroup The annotation group that was removed
+   */
+  private updateUIAfterAnnotationRemoval(removedGroup: AnnotationGroup<any>): void {
+    // Find any cells in the grid that reference this annotation group
+    // and update their display if needed
+    if (this.hasValidGridInstance()) {
+      this.mepGrid.dxGrid.instance.refresh();
+      
+      // If this annotation was associated with the active quantity, we might
+      // need to reset the active quantity or update its status
+      if (this.activeQuantity && removedGroup) {
+        // Force UI refresh for the affected cells
+        this.changeDetectorRef.detectChanges();
+      }
+    }
   }
 
   private hasValidGridInstance(): boolean {

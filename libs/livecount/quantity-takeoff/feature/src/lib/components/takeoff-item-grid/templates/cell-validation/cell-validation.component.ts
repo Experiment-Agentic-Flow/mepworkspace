@@ -78,12 +78,12 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
       const annotationGroupId = cell.data[fieldName]?.quantityTakeoffId;
 
       if (annotationGroupId) {
-        // Clear the committed annotation group
-        this.quantityTakeoffItemQuantitiesFacade.clearCommittedAnnotationGroup(annotationGroupId);
+        // Emit an action via the manager facade
+        this.quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup(annotationGroupId);
       }
 
       // Update the takeoff quantity to clear the value
-      this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared(fieldName);
+      // this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared(fieldName);
     }
 
     // 4. Remove the visual indication that annotation process was started
