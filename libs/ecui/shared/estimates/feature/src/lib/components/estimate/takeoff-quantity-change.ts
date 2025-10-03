@@ -1,6 +1,6 @@
 import { EstimateItem } from '../../data/EstimateItem';
-import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
-import { PassTable, PassValue } from '../../data/pass';
+import { FormulaResult, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { PassValue } from '../../data/pass';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   TwineException,
@@ -52,41 +52,24 @@ export class TakeoffQuantityChange {
   }
 
   showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
-    TakeoffQuantityChange.showSnackbarStatic(this.snackbarService, message, messageType, actionType);
-  }
-
-  private static showSnackbarStatic(snackbarService: SnackbarService, message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
-    snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
+    this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
   }
 
   public applyAnnotationsChangesToService(changes: AnnotationsChange[]) {
-    TakeoffQuantityChange.staticApplyAnnotationsChangesToServiceStatic(this.linkUnlinkStateService, changes);
+    GraphicalTakeoffUtils.annotationsChanged(this.linkUnlinkStateService, changes);
   }  
-
-  private static staticApplyAnnotationsChangesToServiceStatic(linkUnlinkStateService: LinkUnlinkStateService, changes: AnnotationsChange[]) {
-    GraphicalTakeoffUtils.annotationsChanged(linkUnlinkStateService, changes);
-  } 
 
   // tell the takeoff calcultor service about these changes
   public annotationsChanged(takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]) {
-    TakeoffQuantityChange.annotationsChangedStatic(this.linkUnlinkStateService, this.takeoffCalculatorService, takeoffId, annotationsBefore, annotationsAfter);
-  }
-
-  // tell the takeoff calcultor service about these changes
-  private static annotationsChangedStatic(
-    linkUnlinkStateService: LinkUnlinkStateService, 
-    takeoffCalculatorService: TakeoffCalculatorService, 
-    takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]
-  ) {
     if (annotationsBefore.length !== 0 || annotationsAfter.length !== 0) {
       const changes = [new AnnotationsChange(takeoffId, annotationsBefore, annotationsAfter)];
     
       // send to graphical takeoff window so it can update
-      takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
+      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
 
-      TakeoffQuantityChange.staticApplyAnnotationsChangesToServiceStatic(linkUnlinkStateService, changes);
+      this.applyAnnotationsChangesToService(changes);
     }
-  }
+  } 
 
   public replaceItemTakeoffQty(
     estimateItem: EstimateItem,
@@ -117,9 +100,9 @@ export class TakeoffQuantityChange {
     );
 
     if (!failureReason) {
-      TakeoffQuantityChange.annotationsChangedStatic(this.linkUnlinkStateService, this.takeoffCalculatorService, estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+      this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
     } else if (failureReason === CONVERSION_ERROR) {
-      TakeoffQuantityChange.showSnackbarStatic(this.snackbarService, this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+      this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
     }
   }
 
@@ -136,9 +119,9 @@ export class TakeoffQuantityChange {
     );
 
     if (!failureReason) {
-      TakeoffQuantityChange.annotationsChangedStatic(this.linkUnlinkStateService, this.takeoffCalculatorService, estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+      this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
     } else if (failureReason === CONVERSION_ERROR) {
-      TakeoffQuantityChange.showSnackbarStatic(this.snackbarService, this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+      this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
     }
   }
 
@@ -240,36 +223,6 @@ export class TakeoffQuantityChange {
     }
   }
 
-  applyTakeoffCalculatorResults(resultsArray: {estimateItem: EstimateItem, takeoffCalculatorResult: TakeoffCalculatorResult}[], changeMethod: ChangeMethod) {
-    try {
-      this.estimateDataAccess.batchUpdateBegin();
-      this.undoRedoStack.startBlock(
-        this.uiContext,
-        ChangeType.Update,
-        changeMethod
-      );
-
-      // TODOSS - apply as many results as possible or stop at first failure?
-      for (const {estimateItem, takeoffCalculatorResult} of resultsArray) {
-        const formulaResult: FormulaResult = takeoffCalculatorResult.results[0];
-
-        let value = formulaResult.value;
-        let unit = formulaResult.unit;
-        let formulaId = "";
-
-        this.updateItemTakeoffQty(estimateItem, value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, formulaId, takeoffCalculatorResult.passNumber, changeMethod);
-      }
-    } catch (error) {
-      TwineException.logException(error);
-    } finally {
-      this.undoRedoStack.endBlock();
-      this.estimateDataAccess.batchUpdateEnd(() => {});
-
-      // TODOSS - what to do with this?
-      //this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));
-    }
-  }
-
   updateItemTakeoffQty(
     estimateItem: EstimateItem,
     resultValue: number,
@@ -307,9 +260,9 @@ export class TakeoffQuantityChange {
       );
 
       if (!failureReason) {
-        TakeoffQuantityChange.annotationsChangedStatic(this.linkUnlinkStateService, this.takeoffCalculatorService, estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+        this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
       } else if (failureReason === CONVERSION_ERROR) {
-        TakeoffQuantityChange.showSnackbarStatic(this.snackbarService, this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
       }
     }
   }
