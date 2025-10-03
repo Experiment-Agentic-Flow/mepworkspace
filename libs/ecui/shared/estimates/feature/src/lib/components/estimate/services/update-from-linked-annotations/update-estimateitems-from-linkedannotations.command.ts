@@ -25,8 +25,7 @@ import { TakeoffQuantityChange } from '../../takeoff-quantity-change';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
-import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
-import { PassValue } from '../../../../data/pass';
+import { EstimateItemPassModifier } from '../../estimate-item-pass-modifier';
 
 export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
   private readonly errorMessageModalAdapter: ModalAdapter;
@@ -39,6 +38,7 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
     private estimateDataAccess: EstimateDataAccess,
     private uiContext: { components: { component: any; data: any }[]},
     private modalAdapters: ModalAdapter[],
+    private estimateItemPassModifier: EstimateItemPassModifier,
     private injector: Injector
   ) {
       //this.modifyCellsModalAdapter = modalAdapters.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells); TODOSS
@@ -131,7 +131,7 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
                       continue;
                     }
 
-                    const {failureReason} = TakeoffQuantityChange.replaceItemTakeoffQtyStaticBetter( // TODOSS - failureReason
+                    const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty( // TODOSS - failureReason
                       currentItem.estimateItem,
                       currentPass.updatedPassResult?.value ?? 0, // TODOSS - do we need the extra '?'
                       currentPass.updatedPassResult?.unit ?? '',
@@ -141,8 +141,6 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
                       unitRepository,
                       this.viewState,
                       this.uiContext,
-                      null, 
-                      null
                     );
                     if (!failureReason) {
                       successfullyUpdatedPasesCount++;

@@ -49,6 +49,7 @@ import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreads
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { UpdateEstimateItemsFromLinkedAnnotationsCommand } from './update-from-linked-annotations/update-estimateitems-from-linkedannotations.command';
 import { EnvironmentInjector, inject } from '@angular/core';
+import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -415,7 +416,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         this.snackbarService,
         (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
         null,
-        this._modalAdapters, 
+        this._modalAdapters,
+        new EstimateItemPassModifier(),
         this.environmentInjector);
         
       return command.queryCommand(state, arg);
@@ -430,6 +432,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
         null,
         this._modalAdapters, 
+        new EstimateItemPassModifier(),
         this.environmentInjector);
 
       return command.executeCommand(arg);
