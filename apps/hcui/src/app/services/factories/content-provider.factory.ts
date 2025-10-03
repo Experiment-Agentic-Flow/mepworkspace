@@ -1,9 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
-  DiscoveryHvacRectangularProvider,
-  DiscoveryHvacRoundProvider,
-  RecommendedItemsContentProvider,
   TrimbleLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -25,21 +22,15 @@ export class ContentProviderFactory {
   hvacContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
-  recommendedItemsContentProviders$: Observable<ContentProvider[]>;
   readonly isHvacFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private itemLibraryProvider: ItemLibraryContentProvider,
-    private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
-    private hvacRoundProvider: DiscoveryHvacRoundProvider,
-    private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
-
-    this.hvacContentProviders$ = of(this.isHvacFeatureEnabled() ? [this.hvacRectangularProvider, this.hvacRoundProvider] : []);
+    this.hvacContentProviders$ = of([]);
 
     this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
