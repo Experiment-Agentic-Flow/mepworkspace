@@ -46,38 +46,38 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
   }
 
   public queryCommand(state: CommandState, arg?: any): boolean {
-      // TODOSS implementation
-      let canUpdate = false;
-      const selection = this.viewState.getSelection();
-      if (selection.isRowSelection) {
-        const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
-        if (selection.isSingleRowSelection) {
-          canUpdate =
-            rows.filter(
-              (row) =>
-                !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
-            ).length > 0;
-        } else {
-          let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
+    // TODOSS implementation
+    let canUpdate = false;
+    const selection = this.viewState.getSelection();
+    if (selection.isRowSelection) {
+      const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
+      if (selection.isSingleRowSelection) {
+        canUpdate =
+          rows.filter(
+            (row) =>
+              !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
+          ).length > 0;
+      } else {
+        let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
 
-          if (selectedGroupRow) {
-            canUpdate = false;
-          } else {
-            canUpdate = true;
-          }
+        if (selectedGroupRow) {
+          canUpdate = false;
+        } else {
+          canUpdate = true;
         }
       }
+    }
 
-      if (state) 
-        state.isDisabled = !canUpdate;
+    if (state) 
+      state.isDisabled = !canUpdate;
 
-        const viewInfo = this.viewState.getViewInfo();
-        if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
-          state.isHidden = canUpdate;
-          canUpdate = false;
-        }
+      const viewInfo = this.viewState.getViewInfo();
+      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+        state.isHidden = canUpdate;
+        canUpdate = false;
+      }
 
-      return canUpdate;
+    return canUpdate;
   }
 
   public executeCommand(arg?: any): boolean {
@@ -133,8 +133,8 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
 
                     const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty( // TODOSS - failureReason
                       currentItem.estimateItem,
-                      currentPass.updatedPassResult?.value ?? 0, // TODOSS - do we need the extra '?'
-                      currentPass.updatedPassResult?.unit ?? '',
+                      currentPass.updatedPassResult.value,
+                      currentPass.updatedPassResult.unit,
                       currentPass.updatedPassValues,
                       currentPass.originalPass.remark,
                       currentPass.originalPass.passNumber,
