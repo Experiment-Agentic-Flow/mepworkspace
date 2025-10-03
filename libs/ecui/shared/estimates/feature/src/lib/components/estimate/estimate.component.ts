@@ -213,6 +213,7 @@ import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ModalAdapterIds } from './modal-adapter-ids';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -3247,7 +3248,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   public estimateItemsDeleted(estimateItems: EstimateItem[]) {
     const changes: {takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]}[] = [];
     estimateItems.forEach(estimateItem => {
-      const annotationsBefore = TakeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
+      const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
 
       if (annotationsBefore.length) {
         const otherWithSameTakeoffId = this.estimate.estimateItems.firstOrDefault(

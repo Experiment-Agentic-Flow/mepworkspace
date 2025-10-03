@@ -13,7 +13,7 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
 
-fdescribe('LinkedMeasurementsService', () => {
+describe('LinkedMeasurementsService', () => {
   let service: LinkedMeasurementsService;
 
   let measurementsApiMock: jasmine.SpyObj<MeasurementsApi>;
