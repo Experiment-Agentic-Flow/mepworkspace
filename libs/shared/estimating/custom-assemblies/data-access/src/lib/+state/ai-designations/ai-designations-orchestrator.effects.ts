@@ -63,15 +63,21 @@ export class AiDesignationsOrchestratorEffects {
           estimateId: action.aiDesignationsRequest.estimateId,
         };
 
-        return this.aiDesignationsService.orchestrateGetAiDesignations(aiDesignationsRequest).pipe(
+        return this.aiDesignationsService.getAiDesignations(aiDesignationsRequest).pipe(
           map((_) => {
             return AiDesignationsActions.getAiDesignationsStarted();
           }),
           catchError((error) => {
-              this.toastService.error(`Failed to get designations: ${error.message}`);
-            return of(
-             AiDesignationsActions.getAiDesignationsFailed({ errorMessage: error.message})
+            this.toastService.error(
+              this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
             );
+            return of(AiDesignationsActions.getAiDesignationsFailed({
+              aiSchedule: {
+                id: '',
+                drawingId: action.aiDesignationsRequest.drawingId, 
+                name: '', 
+                designations: []
+              }}));
           })
         );
       })
@@ -124,6 +130,13 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
+                //Only show messages if schedule is in the list of schedules in progress
+                //This is to avoid showing messages for old requests that are no longer relevant
+                const schedulesInProgress = this.aiDesignationsFacade.aiSchedulesInProgress();
+                if (!schedulesInProgress || !schedulesInProgress.find(d => d == result.schedules[0].drawingId)){
+                  return { type: 'NO_ACTION' };
+                }
+
                 if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
                   this.toastService.error(
                     this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
@@ -137,8 +150,34 @@ export class AiDesignationsOrchestratorEffects {
                   return AiDesignationsActions.getAiDesignationsReturned({aiSchedule: this.getSchedule(result.schedules)});
                 }
           }));
+
+        const onGetAiDesignationsFailed$ = hub
+          .on<{
+            drawingId;
+          }>('GetAiDesignationsFailed')
+          .pipe(
+              map((result) => {
+                //Only show messages if schedule is in the list of schedules in progress
+                //This is to avoid showing messages for old requests that are no longer relevant
+                const schedulesInProgress = this.aiDesignationsFacade.aiSchedulesInProgress();
+                if (!schedulesInProgress || !schedulesInProgress.find(d => d == result.drawingId)){
+                  return { type: 'NO_ACTION' };
+                }
+
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+                );
+                return AiDesignationsActions.getAiDesignationsFailed({
+                  aiSchedule: {
+                    id: '',
+                    drawingId: result.drawingId, 
+                    name: '', 
+                    designations: []
+                }});
+            }));
         return merge(
           onGetAiDesignationsSuccess$,
+          onGetAiDesignationsFailed$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })
@@ -151,8 +190,9 @@ export class AiDesignationsOrchestratorEffects {
       map((action) => {
         return ContentListManagementCommands.checkListExists({
             description: action.aiSchedule.name,
-            categories: ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()],
-            parentId: null
+            categories: ['Estimating:Designations'],
+            parentId: null,
+            entityId: this.estimatesApi.selectedEstimateId()
           })
       })
     ));
@@ -160,7 +200,7 @@ export class AiDesignationsOrchestratorEffects {
   checkListExistsComplete$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementEvents.checkListExistsComplete),
-      filter(action => action.categories[0] == 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId()),
+      filter(action => action.categories[0] === 'Estimating:Designations' && action.entityId === this.estimatesApi.selectedEstimateId()),
       map((action) => {
         const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return  AiDesignationsActions.getAiDesignationsSuccess({ listName });

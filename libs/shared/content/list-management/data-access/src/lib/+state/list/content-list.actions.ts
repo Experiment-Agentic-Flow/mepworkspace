@@ -2,8 +2,8 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadLists = createAction(
-  '[Content List Management] Load Lists By Categories',
-  props<{ categories: string[] }>()
+  '[Content List Management] Load Lists By Categories and Entity Id',
+  props<{ categories: string[]; entityId: string | undefined }>()
 );
 
 export const cancelExistingCategoryEffects = createAction('[Content List Management] Cancel Existing Category Effects');
@@ -15,12 +15,12 @@ export const listSelected = createAction(
 
 export const checkListExists = createAction(
   '[Content List Management] Check List Exists',
-  props<{ description: string, categories: string[], parentId: string }>()
+  props<{ description: string, categories: string[], parentId: string, entityId?: string }>()
 );
 
 export const checkListExistsComplete = createAction(
     '[Content List Management] Check List Exists Complete',
-    props<{ exists: boolean, description: string, categories: string[], parentId: string }>()
+    props<{ exists: boolean, description: string, categories: string[], parentId: string, entityId?: string }>()
 );
 
 export const checkListExistsFailure = createAction(

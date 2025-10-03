@@ -17,12 +17,16 @@ export class ContentListManagementService {
     private httpClient: HttpClient
   ) {}
 
-  checkListExists(description: string, categories: string[], parentId: string = undefined): Observable<boolean> {
+  checkListExists(description: string, categories: string[], parentId?: string, entityId?: string): Observable<boolean> {
     let queryParams = new HttpParams().set('description', description);
     categories.forEach((category) => (queryParams = queryParams.append('categories', category)));
 
     if (parentId) {
       queryParams = queryParams.append('parentId', parentId);
+    }
+
+    if (entityId) {
+      queryParams = queryParams.append('entityId', entityId);
     }
 
     return this.httpClient.get<boolean>(`${this.listManagementBaseURI}/contentlist/lists/listexists`, {
@@ -58,6 +62,7 @@ export class ContentListManagementService {
 
   loadLists(
     categories: string[],
+    entityId: string = undefined,
     parentId: string = undefined,
     orderBy: string = undefined
   ): Observable<ContentList[]> {
@@ -69,6 +74,10 @@ export class ContentListManagementService {
 
     if (orderBy) {
       queryParams.append('orderBy', orderBy);
+    }
+
+    if (entityId) {
+      queryParams.append('entityId', entityId);
     }
 
     return this.httpClient.get<ContentList[]>(

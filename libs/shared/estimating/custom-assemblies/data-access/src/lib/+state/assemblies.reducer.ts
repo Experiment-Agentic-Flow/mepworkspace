@@ -38,6 +38,7 @@ export interface AssembliesState {
   aiSelectedDrawing: Drawing;
   selectedDesignationInUse: boolean;
   currentSchedule: AISchedule;
+  aiSchedulesInProgress: string[]; //list of drawing ids that are in progress for AI Schedule generation
 }
 
 export interface AssembliesPartialState {
@@ -64,6 +65,7 @@ export const initialState: AssembliesState = {
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   selectedDesignationInUse: undefined,
   currentSchedule: null,
+  aiSchedulesInProgress: [],
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -164,9 +166,20 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
+    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.aiSchedule.drawingId
+    );
+    
     return {
       ...state,
-      currentSchedule: {...action.aiSchedule}
+      currentSchedule: {...action.aiSchedule},
+      aiSchedulesInProgress: [...schedulesInProgressFiltered],
+    };
+  }),
+  on(AiDesignationsActions.orchestrateGetAiDesignations, (state, action) => {
+    return {
+      ...state,
+      aiSchedulesInProgress: [...state.aiSchedulesInProgress, action.aiDesignationsRequest.drawingId],
     };
   }),
   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
@@ -181,6 +194,7 @@ const assembliesReducer = createReducer(
       aiSchedules: [...aiSchedulesFiltered, currentSchedule],
       showAISchedulesPreviewPanel: true,
       currentSchedule: null,
+      
     };
   }),
   on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
@@ -188,22 +202,33 @@ const assembliesReducer = createReducer(
       (schedule) => schedule.drawingId !== action.drawingId
     );
 
+     const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.drawingId
+    );
+
     return {
       ...state,
       aiSchedules: [...aiSchedulesFiltered],
       currentSchedule: null,
+       aiSchedulesInProgress: [...schedulesInProgressFiltered],
     };
   }),
-   on(AiDesignationsActions.getAiDesignationsNoResultsFound, (state, action) => {
+   on(AiDesignationsActions.getAiDesignationsNoResultsFound, 
+      AiDesignationsActions.getAiDesignationsFailed, (state, action) => {
     const aiSchedulesFiltered = state.aiSchedules.filter(
       (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
+    );
+
+    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.aiSchedule.drawingId
     );
 
     return {
       ...state,
       aiSchedules: [...aiSchedulesFiltered, {...action.aiSchedule}],
       currentSchedule: null,
-      showAISchedulesPreviewPanel: false
+      showAISchedulesPreviewPanel: false,
+      aiSchedulesInProgress: [...schedulesInProgressFiltered],
     };
   }),
   on(AiDesignationsActions.createAiDesignationsSuccess, (state, action) => {
@@ -393,7 +418,7 @@ const assembliesReducer = createReducer(
       currentAssemblies = [action.assembly, ...currentAssemblies];
 
       let currentAssemblyItems = [...state.assemblyItems];
-      if (action.itemsResponse.createdItems) {
+      if (action.itemsResponse?.createdItems) {
         action.itemsResponse.createdItems.forEach((responseItem) => {
           currentAssemblyItems[responseItem.index] = {
             ...currentAssemblyItems[responseItem.index],
