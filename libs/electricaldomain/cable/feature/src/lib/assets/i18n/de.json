@@ -56,7 +56,7 @@
         "search": "Suchen...",
         "errors": {
             "cableLength": "Die Kabellänge sollte zwischen {{min}} m und {{max}} m liegen.",
-            "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} m und {{max}} m liegen.",
+            "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} {{unit}} und {{max}} {{unit}} liegen.",
             "soilThermalRes": "Der thermische Widerstand des Bodens sollte zwischen {{min}} K.m/W und {{max}} K.m/W liegen.",
             "overriddenDeratingFactor": "Der überschriebene {{deratingFactor}} sollte zwischen {{min}} und {{max}} liegen.",
             "temperature": "Die Temperatur sollte eine Ganzzahl zwischen {{min}} °C und {{max}} °C sein.",
