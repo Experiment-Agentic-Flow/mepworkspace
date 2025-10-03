@@ -139,9 +139,6 @@ export class LinkedMeasurementsService {
         }
         operationResult.itemsWithOutOfSyncMeasurements = Array.from(estimateItemsWithOutOfSyncAnnotations.values());
         return operationResult;
-      }),
-      finalize(() => {
-        console.log(`[${new Date().toLocaleTimeString()}] finalize`); // TODOSS remove logging
       })
     );
   }
@@ -168,7 +165,6 @@ export class LinkedMeasurementsService {
               }
 
               const {measurementValue, failureReason} = this.getMeasurementValueByUnit(this.unitRepository, allUnitsWithCode, correspondingMeasurement, passValue.unit);
-              console.log(`Pass value '${passValue.name}' is linked to measurement '${correspondingMeasurement.id}'. Measurement value for unit '${passValue.unit}' is:`, measurementValue, ' failureReason:', failureReason); // TODOSS - remove logging
 
               if (measurementValue === passValue.value) {
                 // No change
@@ -244,12 +240,12 @@ export class LinkedMeasurementsService {
           continue;
         }
 
-        console.log(`Retrieving formula for Item '${itemId}', Pass #${passNumber}...`); // TODOSS remove logging
-        console.log('passWithOutOfSyncMeasurements.formula', passWithOutOfSyncMeasurements.formula); // TODOSS remove logging
-        console.log('passWithOutOfSyncMeasurements.failureReason', passWithOutOfSyncMeasurements.failureReason); // TODOSS remove logging
-        for (const [passValueName, passValueWithOutOfSyncMeasurement] of passWithOutOfSyncMeasurements.outOfSyncPassValues) {
-          console.log('  outOfSyncPassValue', passValueName, passValueWithOutOfSyncMeasurement); // TODOSS remove logging
-        }
+        // console.log(`Retrieving formula for Item '${itemId}', Pass #${passNumber}...`); // TODOSS remove logging
+        // console.log('passWithOutOfSyncMeasurements.formula', passWithOutOfSyncMeasurements.formula); // TODOSS remove logging
+        // console.log('passWithOutOfSyncMeasurements.failureReason', passWithOutOfSyncMeasurements.failureReason); // TODOSS remove logging
+        // for (const [passValueName, passValueWithOutOfSyncMeasurement] of passWithOutOfSyncMeasurements.outOfSyncPassValues) {
+        //   console.log('  outOfSyncPassValue', passValueName, passValueWithOutOfSyncMeasurement); // TODOSS remove logging
+        // }
 
         let currentPassFormula$ : Observable<Formula> = currentItemFormula$;
         if (passWithOutOfSyncMeasurements.originalPass.formulaId) {

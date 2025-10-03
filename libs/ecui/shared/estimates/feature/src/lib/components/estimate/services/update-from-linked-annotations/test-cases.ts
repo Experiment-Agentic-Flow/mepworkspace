@@ -77,10 +77,10 @@ export const linkedMeasurementsTestCases: LinkedMeasurementsTestCase[] = [
   { id: 'J5', group: 'J', title: 'Assembly member formula retrieval success but evaluation failure', description: 'Member entry with failureReason evaluation; header success.', status: 'done', notes: 'Implemented J5: member eval failure, header success.' },
 
   // K. Defensive / Unexpected States
-  { id: 'K1', group: 'K', title: 'Pass with empty values', description: 'No crash; pass not flagged if no out-of-sync values.', status: 'todo' },
-  { id: 'K2', group: 'K', title: 'All zero measurement for pass', description: 'Triggers zero-value failureReason.', status: 'todo' },
-  { id: 'K3', group: 'K', title: 'Service invoked twice idempotent', description: 'Same inputs produce same outputs; no mutation.', status: 'todo' },
-  { id: 'K4', group: 'K', title: 'Pass without formulaId non-assembly item', description: 'Out-of-sync pass value but no formula path -> pass ends with no updatedPassResult and no failureReason.', status: 'todo' },
+  { id: 'K1', group: 'K', title: 'Pass with empty values', description: 'No crash; pass not flagged if no out-of-sync values.', status: 'done', notes: 'Implemented K1: empty pass results in no itemsWithOutOfSync.' },
+  { id: 'K2', group: 'K', title: 'All zero measurement for pass', description: 'Triggers zero-value failureReason.', status: 'done', notes: 'Implemented K2: zero length triggers failureReason on pass value.' },
+  { id: 'K3', group: 'K', title: 'Service invoked twice idempotent', description: 'Same inputs produce same outputs; no mutation.', status: 'done', notes: 'Implemented K3: compared first & second results with helper.' },
+  { id: 'K4', group: 'K', title: 'Pass without formulaId non-assembly item', description: 'Out-of-sync pass value but no formula path -> pass ends with no updatedPassResult and no failureReason.', status: 'done', notes: 'Implemented K4: updated pass value captured, no evaluation, failureReason null.' },
 
   // L. Finalize / Logging (Optional)
   { id: 'L1', group: 'L', title: 'Finalize executes after error', description: 'Spy on finalize log even when upstream error thrown.', status: 'todo' },
