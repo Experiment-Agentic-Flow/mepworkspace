@@ -85,18 +85,6 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('deleteAnnotationGroupByEstimateLineItemId', () => {
-    it('should call the annotations service with the id to delete', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      subject.deleteAnnotationGroupByEstimateLineItemId('123456').subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/line-item/123456`);
-      expect(req.request.method).toEqual('DELETE');
-    });
-  });
-
   describe('deleteAnnotationGroupById', () => {
     it('should call the annotations service with the id to delete', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

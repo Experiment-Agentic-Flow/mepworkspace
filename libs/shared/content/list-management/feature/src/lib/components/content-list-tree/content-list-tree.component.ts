@@ -21,11 +21,7 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import {
-  ContentList,
-  listAddedEvent,
-  listEditedEvent,
-} from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -52,7 +48,6 @@ import { DxTreeListTypes } from 'devextreme-angular/ui/tree-list';
   standalone: false,
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
-  @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
   @Input() customAddActions: DropDownButtonItem[] = [];
@@ -63,6 +58,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() customDataTestField: string = undefined;
   isImportEnabled = input(false);
   entityId = input<string | undefined>(undefined);
+  categories = input<string[]>([]);
 
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
@@ -108,6 +104,13 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.contentListTreeDataSource = computed(
       () => new DataSource({ store: new ArrayStore({ key: 'id', data: this.contentListFacade.lists() }) })
     ) as any;
+
+    effect(() => {
+      const categories = this.categories();
+      const entityId = this.entityId();
+
+      this.contentListFacade.loadLists(categories, entityId);
+    });
 
     effect(() => (this.expandedRowKeys = this.contentListFacade.expandedListIds()));
 
@@ -170,10 +173,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.categories) {
-      this.contentListFacade.loadLists(changes.categories.currentValue);
-    }
-
     if (changes.isListManagementDisabled) {
       this.isListManagementDisabledSignal.set(changes.isListManagementDisabled.currentValue);
     }
@@ -210,10 +209,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const contentList = {
       description: e.description,
       parentId: e.isRootList ? null : this.selectedList()?.id,
-      entityId: this.entityId()
+      entityId: this.entityId(),
     } as ContentList;
 
-    this.contentListFacade.listAdded(this.categories, contentList);
+    this.contentListFacade.listAdded(this.categories(), contentList);
   }
 
   onListEdited(e: listEditedEvent) {
@@ -422,6 +421,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
           {
             id: 'addList',
             text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.createList`),
+            iconClass: 'ticons ticons-add',
             itemClicked: (action) => {
               this.isEditModeEnabled = false;
               this.isManageListPopUpVisible = true;

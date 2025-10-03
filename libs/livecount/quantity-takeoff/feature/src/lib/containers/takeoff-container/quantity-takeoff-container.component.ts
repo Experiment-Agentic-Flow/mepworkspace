@@ -1,4 +1,4 @@
-import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, effect, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   QuantityTakeoffFacade,
@@ -92,6 +92,20 @@ export class TakeoffContainerComponent implements OnInit {
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });
+
+    effect(() => {
+      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+      if (
+        qty?.countedCount &&
+        this.activeQuantity &&
+        this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+      ) {
+        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+          quantityTakeoffId: this.activeQuantityTakeoffId,
+          value: qty.countedCount,
+        });
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -110,7 +124,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
     this.resetOnQuantityCleared();
-    this.updateTakeoffCountOnAnnotationDrawn();
   }
 
   ngOnDestroy(): void {
@@ -181,36 +194,19 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-            quantityTakeoffId: this.activeQuantityTakeoffId,
-            value: qty.countedCount,
-          });
-        }
-      });
-  }
-
   private setTakeoffTool() {
     const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
       this.activeQuantity.annotationType
     );
 
-    if (annotationGroupType) {
-      this.sharedGraphicalTakeoffApi.startTakeoff({
-        takeoffId: this.activeQuantityTakeoffId,
-        itemDescription: undefined,
-        annotationGroupType,
-        isLinkToEstimatingStep: false,
-        canDraw: true,
-      });
-    }
+    this.sharedGraphicalTakeoffApi.startTakeoff({
+      takeoffId: this.activeQuantityTakeoffId,
+      itemDescription: undefined,
+      annotationGroupType,
+      isLinkToEstimatingStep: false,
+      canDraw: true,
+      presentation: 'primary',
+    });
   }
 
   private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {

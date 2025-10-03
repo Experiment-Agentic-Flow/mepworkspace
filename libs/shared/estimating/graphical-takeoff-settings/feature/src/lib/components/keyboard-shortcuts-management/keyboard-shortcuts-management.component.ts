@@ -101,9 +101,7 @@ export class KeyboardShortcutsManagementComponent {
         Object.keys(category).forEach((key) => {
           if (key === keybinding) {
             category[key].key = this.mapServerShortcutToClientShortcut(serverKeyboardShortcuts[keybinding].key);
-            category[key].triggerOption = this.mapServerShortcutToClientShortcut(
-              serverKeyboardShortcuts[keybinding].triggerOption
-            );
+            category[key].triggerOption = serverKeyboardShortcuts[keybinding].triggerOption;
           }
         });
       });

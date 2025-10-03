@@ -42,7 +42,7 @@ describe('SearchService', () => {
 
   describe('loadTreeData', () => {
     it('should call loadTreeData on searchFacade', () => {
-      service.loadTreeData();
+      service.loadTreeData(false);
       expect(searchFacade.loadTreeData).toHaveBeenCalled();
     });
   });

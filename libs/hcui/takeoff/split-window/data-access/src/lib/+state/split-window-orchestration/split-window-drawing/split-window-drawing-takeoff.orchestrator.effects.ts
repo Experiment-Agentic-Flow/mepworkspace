@@ -12,18 +12,6 @@ import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcas
 export class SplitWindowDrawingTakeoffOrchestratorEffects {
   constructor(private actions$: Actions) {}
 
-  /* This effect is used to dispatch setCurrentAnnotationGroup action from annotations module when broadcastSetCurrentAnnotationGroup action is dispatched
-   * BroadcastSetCurrentAnnotationGroup action is dispatched from split window drawing module only in separate window scenario
-   */
-  broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowBroadcastActions.broadcastSetCurrentAnnotationGroup),
-      map((action) => {
-        return AnnotationCommands.setCurrentAnnotationGroup(action.payload.currentAnnotation);
-      })
-    )
-  );
-
   /* This effect is used to dispatch commitTakeoff action from core takeoff module when broadcastCommitTakeoffFromSplitDrawing action is dispatched
    * BroadcastCommitTakeoffFromSplitDrawing action is dispatched from split window drawing module only in separate window scenario when user clicks on commit takeoff on canvas context menu
    */

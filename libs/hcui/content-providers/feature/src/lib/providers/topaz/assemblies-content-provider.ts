@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   Assembly,
+  AssemblyCategory,
   AssemblyType,
   Catalog,
   ContentItem,
@@ -38,6 +39,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
       map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
+          assemblyCategory: AssemblyCategory.Assembly,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,

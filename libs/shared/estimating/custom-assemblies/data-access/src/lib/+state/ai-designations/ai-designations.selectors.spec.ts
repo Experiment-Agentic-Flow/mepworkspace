@@ -29,6 +29,17 @@ describe('AiDesignations Selectors', () => {
     });
   });
 
+  describe('getAiSchedulesInProgress ()', () => {
+    it('should return the drawings ids in progress', () => {
+      const expected = ["test_1234", "test_5678"];
+      storeState[ASSEMBLIES_FEATURE_KEY].aiSchedulesInProgress = <any>expected;
+
+      const result = aiDesignationsQuery.getAiSchedulesInProgress(storeState);
+
+      expect(result).toEqual(expected);
+    });
+  });
+
   describe('getShowAISchedulesPreviewPanel()', () => {
     it('should return the initial show AI schedules preview panel value', () => {
       const result = aiDesignationsQuery.getShowAISchedulesPreviewPanel(storeState);

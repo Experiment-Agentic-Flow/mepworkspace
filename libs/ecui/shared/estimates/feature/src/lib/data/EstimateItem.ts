@@ -2344,7 +2344,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         });
       } else {
         // if the takeoff units are the same, we can totalize the takeoff quantities.  
-        if (estimateItem.takeoffUnit === groupItem.takeoffUnit) {
+        if ((estimateItem.takeoffUnit ?? '') === (groupItem.takeoffUnit ?? '')) {
           totalizeTakeoffQtys = true;
         }
       }
