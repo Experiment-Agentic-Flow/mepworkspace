@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 using Xunit;
 using MEP.automation.core.SauceLabs;
 
-
+// This needs to be uncommented when running locally
 //[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace liveCount_e2e.Hooks
@@ -71,37 +71,22 @@ namespace liveCount_e2e.Hooks
 
     #region BeforeScenario
 
-    //[BeforeScenario(Order = 1)]
-    //public static void SetupLoginResource(
-    //    ScenarioContext scenarioContext,
-    //    // FINAL FIX: Use ISpecFlowOutputHelper. This resolves the dependency injection crash.
-    //    ISpecFlowOutputHelper outputHelper)
-    //{
-    //  // The DisposableLoginResource constructor must be updated to accept ISpecFlowOutputHelper.
-    //  var loginResource = new DisposableLoginResource(scenarioContext, outputHelper);
-
-    //  // Registers the resource. This is the crucial line for the Ghost Lock Fix.
-    //  scenarioContext.ScenarioContainer.RegisterInstanceAs(loginResource);
-    //}
-
-    // Inside RegionHooks.cs
-
+    // **RESOURCE ACQUISITION HOOK (Order=1, Ghost Lock Fix)**
+    // This hook executes first to acquire the license, enabling parallel queueing.
     [BeforeScenario(Order = 1)]
     public static void SetupLoginResource(
         ScenarioContext scenarioContext,
-        // Final check: Use the most stable logger type that works with the runner.
-        // Assuming you set your DisposableLoginResource to accept ITestOutputHelper:
         ISpecFlowOutputHelper specFlowOutputHelper)
     {
-      // 1. Instantiate the resource, which acquires the login (with 5-min wait/retry).
+      // Instantiates the DisposableLoginResource, which acquires the license (with 4-hour wait/retry).
       var loginResource = new DisposableLoginResource(scenarioContext, specFlowOutputHelper);
 
-      // 2. Registers the resource. This is the crucial step that links the Dispose() 
-      //    method to the test runner's automatic cleanup routine (Ghost Lock Fix).
-      // NOTE: This uses the correct property: ScenarioContainer.
+      // Registers the resource. This crucial line guarantees the license is released upon thread termination (Ghost Lock Fix).
       scenarioContext.ScenarioContainer.RegisterInstanceAs(loginResource);
     }
 
+    // **MAIN EXECUTION HOOK (Implicitly Order=10000)**
+    // This hook retrieves the acquired license ID and starts the specific WebDriver session.
     [BeforeScenario()]
     public static void BeforeScenarioRun
 (
@@ -118,22 +103,7 @@ namespace liveCount_e2e.Hooks
       // Determine execution type once
       string executionType = ConfigurationHelper.GetExecutionType();
 
-      //// 1. ACQUIRE LOGIN (Force the wait/retry for remote, or get default for local)
-      //if (executionType.Equals("remote"))
-      //{
-      //  // This call includes the 5-min wait/retry logic.
-      //  scenarioRegionIndustry = ParallelLoginManager.AcquireLoginForSession(sessionId);
-
-      //  // Store the Session ID for manual cleanup in the AfterScenario hook
-      //  scenarioContext.Set(sessionId, "UniqueSessionId");
-      //}
-      //else
-      //{
-      //  // Local execution path
-      //  scenarioRegionIndustry = ParallelLoginManager.GetLocalLoginId();
-      //}
-      // 1. RETRIEVE LOGIN ID (The correct flow)
-
+      // 1. FINAL, SAFE RETRIEVAL: Retrieves the login ID stored by the Order=1 hook.
       if (executionType.Equals("remote"))
       {
         // Retrieve the ID stored by the Order=1 hook (using the Session ID as a key)
@@ -148,7 +118,7 @@ namespace liveCount_e2e.Hooks
         scenarioRegionIndustry = ParallelLoginManager.GetLocalLoginId();
       }
 
-      // Final check for retrieval failure before starting execution
+      // Final check: Aborts if the resource acquisition failed (e.g., 4-hour timeout).
       if (string.IsNullOrEmpty(scenarioRegionIndustry))
       {
         throw new Exception("FATAL ERROR: Failed to acquire a valid login ID.");
@@ -179,8 +149,6 @@ namespace liveCount_e2e.Hooks
       WaitHelper waitHelper;
       Spinners spinners;
 
-      //bool isLoggedin = webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry);
-
       if (executionType.Equals("remote"))
       {
         // Always instantiate helpers and attempt login for remote
@@ -193,23 +161,14 @@ namespace liveCount_e2e.Hooks
       }
       else // This runs for local execution only
       {
-        bool isLoggedin = webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry);
+        // Local execution is sequential and should always start from a known login state.
+        // Instantiate helpers once for the local block
+        projectsPage = new ProjectsPage(webDriverManager); 
+        waitHelper = new WaitHelper(webDriverManager);   
+        spinners = new Spinners(webDriverManager);       
 
-        if (isLoggedin) // Only skip login if local and already authenticated
-        {
-          projectsPage = new ProjectsPage(webDriverManager);
-          waitHelper = new WaitHelper(webDriverManager);
-          spinners = new Spinners(webDriverManager);
-          WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
-        }
-        else
-        {
-          // Local, fresh session: must log in
-          projectsPage = new ProjectsPage(webDriverManager);
-          waitHelper = new WaitHelper(webDriverManager);
-          spinners = new Spinners(webDriverManager);
-          Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
-        }
+        // Execute the login sequence to pass credentials to the browser.
+        Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
       }
     }
 
@@ -217,10 +176,11 @@ namespace liveCount_e2e.Hooks
 
       #region AfterScenario
 
-      [AfterScenario(Order = 1)] // Run existing cleanup first
+      [AfterScenario(Order = 1)] 
     public void AfterScenarioActions(WebDriverManager webDriverManager)
     {
       CloseOtherTabs();
+      // Reports final job status to Sauce Labs dashboard.
       if (webDriverManager.WebDriver is RemoteWebDriver remoteDriver)
       {
         bool isTestPassed = _scenarioContext.TestError == null;
@@ -233,9 +193,9 @@ namespace liveCount_e2e.Hooks
       }
 
       // DeleteAllJobs(); 
-      //DeleteAllProjects();
+      // DeleteAllProjects();
 
-      // Release the driver instance
+      // Releases the thread-local driver. CRITICAL for making the thread available for reuse.
       webDriverManager.ReleaseLiveCountWebDrivers();
     }
 
@@ -253,7 +213,7 @@ namespace liveCount_e2e.Hooks
         // Use a simple Try block around the unstable context access
         try
         {
-          // ✅ FINAL FIX: Use TryGetValue for fault tolerance. 
+         
           // This is the safest way to pull data from a volatile ScenarioContext.
           if (this._scenarioContext.TryGetValue("UniqueSessionId", out sessionId))
           {
@@ -290,11 +250,14 @@ namespace liveCount_e2e.Hooks
     {
       outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
       var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
+
       // Perform the login
       var loginHelper = new LoginHelper(webDriverManager);
       loginHelper.LoginToSite(login.UserName, login.Password);
+
       // Wait for the landing page to load
       WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper, _spinners);
+
       // Set  the WebDriver as logged in
       webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
     }
