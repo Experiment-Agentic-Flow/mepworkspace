@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModelGridComponent } from './model-grid.component';
-import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -59,6 +59,13 @@ describe('ModelGridComponent', () => {
     userId$: EMPTY,
   });
 
+  const modelsOrchestratorFacade = MockService(ModelsOrchestratorFacade, {
+    isHubConnected$: of(true),
+    isModelConversionInProgress$: of(false),
+    disconnectHub: () => {},
+    resetHubConnection: () => {},
+  });
+
   beforeEach(async () => {
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
@@ -74,12 +81,13 @@ describe('ModelGridComponent', () => {
           createdDate: '',
           status: '',
           groupingDefinition: [],
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
-        },
+          IsModelConverted: false,
+        } as Model3D,
       ]),
       modelsLoaded$: of(true),
       modelsLoadError$: of(false),
@@ -119,9 +127,10 @@ describe('ModelGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
-        { provide: EstimatesApi, useValue: estimatesApi }
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
       ],
-      schemas: [ NO_ERRORS_SCHEMA ]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelGridComponent);
@@ -166,25 +175,25 @@ describe('ModelGridComponent', () => {
     it('should set selectedEstimateId from estimatesApi', () => {
       const testEstimateId = 'test-estimate-id';
       estimatesApi.selectedEstimateId$ = of(testEstimateId);
-      
+
       createComponent();
-      
+
       expect(component.selectedEstimateId).toBe(testEstimateId);
     });
 
     it('should handle null models array correctly', () => {
       modelsFacade.models$ = of(null);
-      
+
       createComponent();
-      
+
       expect(component.models).toEqual([]);
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 
     it('should create immutable copies of models', () => {
       const testModels = [
-        { 
-          id: 'test1', 
+        {
+          id: 'test1',
           name: 'Test Model 1',
           // Other required properties
           estimateId: '',
@@ -193,38 +202,39 @@ describe('ModelGridComponent', () => {
           createdDate: '',
           status: '',
           groupingDefinition: [],
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
           customerId: '',
           projectId: '',
-          versionId: ''
-        }
+          versionId: '',
+          IsModelConverted: false,
+        } as Model3D,
       ];
       modelsFacade.models$ = of(testModels);
-      
+
       createComponent();
-      
+
       expect(component.models).not.toBe(testModels); // Different reference
       expect(component.models[0]).not.toBe(testModels[0]); // Different object reference
       expect(component.models).toEqual(testModels); // Same content
     });
   });
-  
+
   describe('toast notifications', () => {
     it('should show success toast when model takeoff items added successfully', () => {
       modelsFacade.model3DTakeoffItemsAdded$ = of(true);
-      
+
       createComponent();
-      
+
       expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.addModelSuccessMessage');
       expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
     });
 
     it('should show error toast when model takeoff items failed to add', () => {
       modelsFacade.model3DTakeoffItemsAdded$ = of(false);
-      
+
       createComponent();
-      
+
       expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.addModelFailureMessage');
       expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
     });
@@ -369,18 +379,21 @@ describe('ModelGridComponent', () => {
         projectId: '1',
         connectFileId: 'connectFileId',
         groupingDefinition: [],
-        itemTypes: [],
+        selectedItemTypes: [],
         activeProperties: [],
         versionId: '1',
+        IsModelConverted: false,
       };
       const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updateRequests: Update3DModelRequest[] = [{
-        id: '1',
-        fieldName: 'name',
-        updatedValue: 'Edited Name',
-      }];
+      let updateRequests: Update3DModelRequest[] = [
+        {
+          id: '1',
+          fieldName: 'name',
+          updatedValue: 'Edited Name',
+        },
+      ];
       expect(modelsFacade.updateModels).toHaveBeenCalledWith(updateRequests);
     });
 
@@ -401,18 +414,21 @@ describe('ModelGridComponent', () => {
         projectId: '1',
         connectFileId: 'connectFileId',
         groupingDefinition: [],
-        itemTypes: [],
+        selectedItemTypes: [],
         activeProperties: [],
         versionId: '1',
+        IsModelConverted: false,
       };
       const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updateRequests: Update3DModelRequest[] = [{
-        id: '1',
-        fieldName: 'status',
-        updatedValue: '2',
-      }];
+      let updateRequests: Update3DModelRequest[] = [
+        {
+          id: '1',
+          fieldName: 'status',
+          updatedValue: '2',
+        },
+      ];
       expect(modelsFacade.updateModels).toHaveBeenCalledWith(updateRequests);
     });
   });
@@ -537,9 +553,10 @@ describe('ModelGridComponent', () => {
         estimateId: 'estimateId',
         connectFileId: 'connectFileId',
         groupingDefinition: [],
-        itemTypes: [],
+        selectedItemTypes: [],
         activeProperties: [],
         versionId: '1',
+        IsModelConverted: true,
       },
     ];
 

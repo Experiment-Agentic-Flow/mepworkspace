@@ -416,6 +416,7 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
+          IsModelConverted: false,
         },
         {
           id: 'model2',
@@ -428,6 +429,7 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
+          IsModelConverted: false,
         },
       ];
 
@@ -637,12 +639,10 @@ describe('Data Processor Worker', () => {
 
       // Create and send the request
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: mockConnectFilesData,
+        connectFileIds: [],
         modelsList: mockModelsList,
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: mockPsetDefinitionsForConnectFileIds,
-        changeSetDetails: [],
-        manualTakeoffData: mockManualTakeoffData,
+        estimateId: 'test-estimate-id',
       };
 
       // We need to reinitialize the worker since we've reset mocks
@@ -711,12 +711,10 @@ describe('Data Processor Worker', () => {
     it('should handle empty connectFilesData or modelsList gracefully', async () => {
       const requestId = 'process-data-empty';
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: {},
+        connectFileIds: [],
+        estimateId: 'test-estimate-id',
         modelsList: [],
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: [],
-        changeSetDetails: [],
-        
       };
 
       await simulateWorkerMessage({
@@ -757,15 +755,15 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
+          IsModelConverted: false,
         },
       ];
 
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: mockConnectFilesData,
+        connectFileIds: [],
         modelsList: mockModelsList,
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: [],
-        changeSetDetails: [],
+        estimateId: 'test-estimate-id',
       };
 
       await simulateWorkerMessage({
@@ -802,6 +800,7 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
+          IsModelConverted: false,
         },
       ];
 
@@ -810,12 +809,10 @@ describe('Data Processor Worker', () => {
       ]);
 
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: mockConnectFilesData,
+        connectFileIds: [],
         modelsList: mockModelsList,
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: [],
-        changeSetDetails: [],
-        manualTakeoffData: [],
+        estimateId: 'test-estimate-id',
       };
 
       await simulateWorkerMessage({

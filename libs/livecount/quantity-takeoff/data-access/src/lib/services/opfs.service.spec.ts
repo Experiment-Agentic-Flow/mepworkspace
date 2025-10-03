@@ -22,6 +22,7 @@ describe('OPFSService', () => {
 
     connectFilesDirectoryHandle = {
       getFileHandle: jest.fn(),
+      getDirectoryHandle: jest.fn(),
       removeEntry: jest.fn(),
       entries: jest.fn(),
     } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
@@ -73,7 +74,6 @@ describe('OPFSService', () => {
       // Fallback for unexpected directory requests
       return Promise.reject(new Error(`Directory ${name} not found`));
     });
-
     // Set up the directory entries iterator for tests that need it
     (connectFilesDirectoryHandle as any).entries = jest.fn().mockImplementation(async function* () {
       yield ['file1.json', { kind: 'file', name: 'file1.json' } as FileSystemFileHandle];
@@ -81,6 +81,16 @@ describe('OPFSService', () => {
       yield ['file2.json', { kind: 'file', name: 'file2.json' } as FileSystemFileHandle];
       yield ['not-a-json-file.txt', { kind: 'file', name: 'not-a-json-file.txt' } as FileSystemFileHandle];
       yield ['subdirectory', { kind: 'directory', name: 'subdirectory' } as FileSystemDirectoryHandle];
+    });
+
+    connectFilesDirectoryHandle.getDirectoryHandle.mockImplementation((name: string, options) => {
+      if (name === 'connect-files') {
+        return Promise.resolve(connectFilesDirectoryHandle);
+      } else if (name === 'estimates') {
+        return Promise.resolve(estimatesDirectoryHandle);
+      }
+      // Fallback for unexpected directory requests
+      return Promise.reject(new Error(`Directory ${name} not found`));
     });
 
     (estimatesDirectoryHandle as any).entries = jest.fn().mockImplementation(async function* () {
@@ -320,23 +330,6 @@ describe('OPFSService', () => {
     });
   });
 
-  describe('listConnectFiles', () => {
-    it('should list all connect files (names without .json extension)', async () => {
-      const result = await service.listConnectFiles();
-
-      // Should list only JSON files, removing the extension
-      expect(result).toEqual(['file1', 'file2']);
-      expect(result).not.toContain('not-a-json-file');
-      expect(result).not.toContain('subdirectory');
-    });
-
-    it('should return an empty array if no connect files exist', async () => {
-      (connectFilesDirectoryHandle as any).entries.mockImplementationOnce(async function* () {});
-      const result = await service.listConnectFiles();
-      expect(result).toEqual([]);
-    });
-  });
-
   describe('connectFileExists', () => {
     it('should return true when a file exists', async () => {
       const connectFileId = 'existing-file-id';
@@ -389,38 +382,6 @@ describe('OPFSService', () => {
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to delete estimate subfolder ${estimateId}:`,
-        expect.any(Error)
-      );
-      consoleErrorSpy.mockRestore();
-    });
-  });
-
-  describe('deleteConnectFile', () => {
-    it('should delete a connect file successfully', async () => {
-      const connectFileId = 'test-file-id';
-
-      // Make the removeEntry operation succeed
-      connectFilesDirectoryHandle.removeEntry.mockResolvedValueOnce(undefined);
-
-      const result = await service.deleteConnectFile(connectFileId);
-
-      expect(connectFilesDirectoryHandle.removeEntry).toHaveBeenCalledWith(`${connectFileId}.json`);
-      expect(result).toBe(true);
-    });
-
-    it('should return false and log error when deleting a connect file fails', async () => {
-      const connectFileId = 'test-file-id';
-
-      // Make the removeEntry operation fail
-      connectFilesDirectoryHandle.removeEntry.mockRejectedValueOnce(new Error('Delete error'));
-
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      const result = await service.deleteConnectFile(connectFileId);
-
-      expect(connectFilesDirectoryHandle.removeEntry).toHaveBeenCalled();
-      expect(result).toBe(false);
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `Failed to delete connect file ${connectFileId}:`,
         expect.any(Error)
       );
       consoleErrorSpy.mockRestore();

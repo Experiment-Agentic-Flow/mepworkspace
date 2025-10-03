@@ -318,71 +318,6 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('loadConnectFile', () => {
-    it('should load connect file data successfully', (done) => {
-      quantityTakeoffOPFSService.loadConnectFile(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.loadConnectFileData).toHaveBeenCalledWith(mockConnectFileId);
-        expect(result).toEqual(mockConnectFileItems);
-        done();
-      });
-    });
-
-    it('should propagate errors when loading fails', (done) => {
-      opfsServiceMock.loadConnectFileData.mockRejectedValueOnce(new Error('File not found'));
-
-      quantityTakeoffOPFSService.loadConnectFile(mockConnectFileId).subscribe(
-        () => {
-          fail('Should have thrown an error');
-          done();
-        },
-        (error) => {
-          expect(error).toBeTruthy();
-          expect(error.message).toBe('File not found');
-          done();
-        }
-      );
-    });
-  });
-
-  describe('loadConnectFiles', () => {
-    it('should load multiple connect files successfully', (done) => {
-      const connectFileIds = [mockConnectFileId, 'another-file-id'];
-
-      // Mock the second file to return a different set of items
-      opfsServiceMock.loadConnectFileData
-        .mockResolvedValueOnce(mockConnectFileItems)
-        .mockResolvedValueOnce([
-          { id: '3', itemType: QuantityTakeoffItemType.other } as ConnectFileItem,
-          { id: '4', itemType: QuantityTakeoffItemType.other } as ConnectFileItem,
-        ]);
-
-      quantityTakeoffOPFSService.loadConnectFiles(connectFileIds).subscribe((result) => {
-        expect(result).toHaveProperty(mockConnectFileId);
-        expect(result).toHaveProperty('another-file-id');
-        expect(result[mockConnectFileId]).toEqual(mockConnectFileItems);
-        expect(result['another-file-id'].length).toBe(2);
-        done();
-      });
-    });
-
-    it('should handle errors for individual files and continue loading others', (done) => {
-      const connectFileIds = [mockConnectFileId, 'error-file-id'];
-
-      opfsServiceMock.loadConnectFileData
-        .mockResolvedValueOnce(mockConnectFileItems)
-        .mockRejectedValueOnce(new Error('File not found'));
-
-      quantityTakeoffOPFSService.loadConnectFiles(connectFileIds).subscribe((result) => {
-        expect(result).toHaveProperty(mockConnectFileId);
-        expect(result).toHaveProperty('error-file-id');
-        expect(result[mockConnectFileId]).toEqual(mockConnectFileItems);
-        expect(result['error-file-id']).toEqual([]);
-        expect(console.error).toHaveBeenCalledWith(`Error loading connect file error-file-id:`, expect.any(Error));
-        done();
-      });
-    });
-  });
-
   describe('checkConnectFileExists', () => {
     it('should check if a connect file exists', (done) => {
       quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId).subscribe((result) => {
@@ -397,47 +332,6 @@ describe('QuantityTakeoffOPFSService', () => {
 
       quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId).subscribe((result) => {
         expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
-        expect(result).toBe(false);
-        done();
-      });
-    });
-  });
-
-  describe('listConnectFileIds', () => {
-    it('should list all connect file IDs', (done) => {
-      opfsServiceMock.listConnectFiles.mockResolvedValueOnce(['file1', 'file2']);
-
-      quantityTakeoffOPFSService.listConnectFileIds().subscribe((result) => {
-        expect(opfsServiceMock.listConnectFiles).toHaveBeenCalled();
-        expect(result).toEqual(['file1', 'file2']);
-        done();
-      });
-    });
-
-    it('should return an empty array if no connect files exist', (done) => {
-      opfsServiceMock.listConnectFiles.mockResolvedValueOnce([]);
-
-      quantityTakeoffOPFSService.listConnectFileIds().subscribe((result) => {
-        expect(result).toEqual([]);
-        done();
-      });
-    });
-  });
-
-  describe('deleteConnectFile', () => {
-    it('should delete a connect file successfully', (done) => {
-      quantityTakeoffOPFSService.deleteConnectFile(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.deleteConnectFile).toHaveBeenCalledWith(mockConnectFileId);
-        expect(result).toBe(true);
-        done();
-      });
-    });
-
-    it('should return false when deleting a connect file fails', (done) => {
-      opfsServiceMock.deleteConnectFile.mockResolvedValueOnce(false);
-
-      quantityTakeoffOPFSService.deleteConnectFile(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.deleteConnectFile).toHaveBeenCalledWith(mockConnectFileId);
         expect(result).toBe(false);
         done();
       });
