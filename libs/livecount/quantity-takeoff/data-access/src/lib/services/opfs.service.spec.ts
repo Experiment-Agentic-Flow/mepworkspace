@@ -81,6 +81,7 @@ describe('OPFSService', () => {
       yield ['file2.json', { kind: 'file', name: 'file2.json' } as FileSystemFileHandle];
       yield ['not-a-json-file.txt', { kind: 'file', name: 'not-a-json-file.txt' } as FileSystemFileHandle];
       yield ['subdirectory', { kind: 'directory', name: 'subdirectory' } as FileSystemDirectoryHandle];
+      yield ['test-file-id', { kind: 'directory', name: 'test-file-id' } as FileSystemDirectoryHandle];
     });
 
     connectFilesDirectoryHandle.getDirectoryHandle.mockImplementation((name: string, options) => {

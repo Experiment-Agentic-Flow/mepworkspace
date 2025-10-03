@@ -116,7 +116,7 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
           console.error('Error processing connect file data:', errorMessage);
           
           sendResponse<ProcessConnectFileDataResponse>(
-            DataProcessorMessageType.Success,
+            DataProcessorMessageType.Error,
             {
               success: false,
               errorMessage
