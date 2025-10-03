@@ -154,7 +154,20 @@ describe('EstimateItemCommandExecuter', () => {
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
     stateServiceStub = TestBed.inject(StateService);
 
-    subject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    TestBed.runInInjectionContext(() => { // TODOSS - check if needed later
+      subject = new EstimateItemCommandExecuter(
+        commandRouter,
+        viewState,
+        undoRedoStack,
+        snackbarService,
+        translation,
+        adapters,
+        itemService,
+        ctSvc,
+        costLibrariesFacadestub,
+        stateServiceStub
+      );
+    });
   });
 
   it("should create", () => {
@@ -209,7 +222,21 @@ describe('EstimateItemCommandExecuter', () => {
     spy.and.returnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
     adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-    let newSubject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    let newSubject: EstimateItemCommandExecuter;
+    TestBed.runInInjectionContext(() => { // TODOSS - check if needed later
+      newSubject = new EstimateItemCommandExecuter(
+        commandRouter,
+        viewState,
+        undoRedoStack,
+        snackbarService,
+        translation,
+        adapters,
+        itemService,
+        ctSvc,
+        costLibrariesFacadestub,
+        stateServiceStub
+      );
+    });
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
   });
 
