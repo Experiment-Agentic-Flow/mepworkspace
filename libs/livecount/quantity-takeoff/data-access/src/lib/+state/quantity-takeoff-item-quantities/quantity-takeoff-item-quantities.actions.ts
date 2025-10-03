@@ -31,3 +31,9 @@ export const clearCommittedAnnotationGroup = createAction(
   '[Quantity Takeoff Item Quantities] Clear Committed Annotation Group',
   props<{ annotationGroupId: string }>()
 );
+
+export const removeCommittedAnnotationGroup = createAction(
+  '[Quantity Takeoff Item Quantities] Remove Committed Annotation Group',
+  props<{ annotationGroupId: string }>()
+);
+
