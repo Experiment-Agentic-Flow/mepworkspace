@@ -7,48 +7,48 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
-using Xunit.Abstractions;
 
 namespace MEP.automation.core
 {
   public class WebDriverManager
   {
-    public static readonly ConcurrentDictionary<string, IWebDriver> WebDriversCache = new ConcurrentDictionary<string, IWebDriver>();
+    // Cache for WebDriver instances (used for local/sequential reuse).
+    public static readonly ConcurrentDictionary<string, IWebDriver> WebDriversCache = new ConcurrentDictionary<string, IWebDriver>();
     public string ActiveDriverKey;
 
-    //private static Dictionary<Thread, IWebDriver> IWebDriverDictionary = new Dictionary<Thread, IWebDriver>();
+    // **CORE THREAD SAFETY:** Stores the unique WebDriver instance for the current thread/test.
+    // This ensures parallel tests running on different threads do not share drivers.
+    private readonly System.Threading.ThreadLocal<IWebDriver> _threadSafeDriver = new System.Threading.ThreadLocal<IWebDriver>();
 
-    //private IWebDriver chromeDriver;
-    private readonly System.Threading.ThreadLocal<IWebDriver> _threadSafeDriver = new System.Threading.ThreadLocal<IWebDriver>();
-
-    private ScenarioContext _scenarioContext;
-
+    // Injected dependencies used across multiple methods.
+    private ScenarioContext _scenarioContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
 
     public WebDriverManager()
     { }
 
-    public WebDriverManager(ISpecFlowOutputHelper specFlowOutputHelper, ScenarioContext scenarioContext)
+    // Constructor for Dependency Injection (DI)
+    public WebDriverManager(ISpecFlowOutputHelper specFlowOutputHelper, ScenarioContext scenarioContext)
     {
       _specFlowOutputHelper = specFlowOutputHelper;
-      //ScenarioContextDictionary.Add(Thread.CurrentThread, scenarioContext);
       _scenarioContext = scenarioContext;
-   
     }
 
-    public static ConcurrentDictionary<string, bool> WebDriverLoginStatus { get; private set; } = new ConcurrentDictionary<string, bool>();
+    // Tracks which login has authenticated (used primarily for sequential skip-login optimization).
+    public static ConcurrentDictionary<string, bool> WebDriverLoginStatus { get; private set; } = new ConcurrentDictionary<string, bool>();
 
     public string FeatureKey { get; set; }
 
-    public IWebDriver WebDriver
+    // Public access point to the thread-safe driver. Used by all Page Objects.
+    // **Role in Parallel:** Ensures the correct driver instance is accessed by the thread.
+    public IWebDriver WebDriver
     {
       get
       {
-        // Must be null-tolerant for BasePageModel compatibility
-        if (_threadSafeDriver.Value == null)
+        // Returns null if the driver has not yet been initialized (tolerates early DI calls).
+        if (_threadSafeDriver.Value == null)
         {
           return null;
         }
@@ -56,17 +56,20 @@ namespace MEP.automation.core
       }
       private set
       {
-        _threadSafeDriver.Value = value;
+        // Assigns the WebDriver to the current thread's storage.
+        _threadSafeDriver.Value = value;
       }
     }
 
-    private IWebDriver chromeDriver
+    // Internal alias used by some legacy methods (e.g., SetupNetworkLogging).
+    private IWebDriver chromeDriver
     {
       get => _threadSafeDriver.Value;
       set => _threadSafeDriver.Value = value;
     }
 
-    private bool IsDriverActiveForCurrentThread
+    // Checks if the current thread has an active driver instance.
+    private bool IsDriverActiveForCurrentThread
     {
       get
       {
@@ -74,37 +77,38 @@ namespace MEP.automation.core
       }
     }
 
-    public bool IsWebDriverLoggedin(string driverKey)
+    // Checks login status (used primarily for local/sequential skip-login optimization).
+    public bool IsWebDriverLoggedin(string driverKey)
     {
       var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(driverKey);
       return isLoggedin;
     }
 
-    public void ReleaseLiveCountWebDrivers()
+    // **CRITICAL CLEANUP:** Quits the browser instance associated with the current thread.
+    // **Role in Parallel:** Clears the thread's driver reference, allowing reuse.
+    public void ReleaseLiveCountWebDrivers()
     {
-      // Use the thread-safe field to check if a driver exists for the current thread.
       if (_threadSafeDriver.Value != null)
       {
         try
         {
-          // 1. Quit the browser instance
-          _threadSafeDriver.Value.Quit();
+          // Closes the remote browser.
+          _threadSafeDriver.Value.Quit();
         }
         catch (Exception)
         {
-          // Suppress or log exceptions during quit to ensure cleanup continues.
-        }
+          // Suppresses exceptions during teardown (e.g., session already closed).
+        }
         finally
         {
-          // 2. CRITICAL STEP: Clear the thread-local state.
-          // This marks the thread as "free" and prevents the next test on this thread 
-          // from trying to use a closed driver or from failing the null check.
-          _threadSafeDriver.Value = null;
+          // Clears the thread's reference to the driver, making the thread available for reuse.
+          _threadSafeDriver.Value = null;
         }
       }
     }
 
-    public void ReleaseWebDrivers()
+    // Releases all drivers from the cache (used for bulk cleanup, less relevant to parallel).
+    public void ReleaseWebDrivers()
     {
       foreach (var key in WebDriversCache.Keys)
       {
@@ -122,7 +126,8 @@ namespace MEP.automation.core
       }
     }
 
-    public void SetDriverLoggedIn(string driverKey)
+    // Updates the status after a successful login.
+    public void SetDriverLoggedIn(string driverKey)
     {
       var featureDriverKey = driverKey;
       if (WebDriverLoginStatus.ContainsKey(featureDriverKey))
@@ -131,19 +136,24 @@ namespace MEP.automation.core
       }
       else
       {
-        // shouldn't be possible, all started drivers should have a status of false.
         throw new Exception($"Missing driver for key {driverKey}");
       }
     }
 
-    public void SetupNetworkLogging()
+    // Sets up API logging (dependent on internal 'chromeDriver' property).
+    public void SetupNetworkLogging()
     {
+      if (_specFlowOutputHelper == null || chromeDriver == null)  
+      {
+        return;
+      }
       NetworkManager manager = new NetworkManager(chromeDriver);
       manager.NetworkResponseReceived += ResponseHandler;
       manager.StartMonitoring();
     }
 
-    public void StartLocalLiveCountWebDriver(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
+    // Starts a standard local (sequential) browser session for LiveCount.
+    public void StartLocalLiveCountWebDriver(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
       var env = ConfigurationHelper.EnvironmentConfiguration;
 
@@ -151,29 +161,29 @@ namespace MEP.automation.core
       bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
       ChromeDriver webDriver;
 
-      // --- Driver Initialization Logic (Copied from StartWebDriver) ---
-      if (cicd)
+      // Checks environment variables to determine if running in a headless container (CI/CD).
+      if (cicd)
       {
         ChromeOptions options = new ChromeOptions();
         options.AddArguments(
-            "--headless=new",
-            "--lang=en-US",
-            "--no-sandbox",
-            "--whitelisted-ips",
-            "--disable-extensions",
-            "--disable-infobars",
-            "--disable-dev-shm-usage",
-            "--disable-browser-side-navigation",
-            "--disable-gpu",
-            "--disable-setuid-sandbox",
-            "--ignore-certificate-errors",
-            "--remote-debugging-port=9222",
-            "--disable-crash-reporter",
-            "--disable-background-networking",
-            "--disable-software-rasterizer",
-            "--enable-logging",
-            "--v=1",
-            "--log-level=0"
+          "--headless=new",
+          "--lang=en-US",
+          "--no-sandbox",
+          "--whitelisted-ips",
+          "--disable-extensions",
+          "--disable-infobars",
+          "--disable-dev-shm-usage",
+          "--disable-browser-side-navigation",
+          "--disable-gpu",
+          "--disable-setuid-sandbox",
+          "--ignore-certificate-errors",
+          "--remote-debugging-port=9222",
+          "--disable-crash-reporter",
+          "--disable-background-networking",
+          "--disable-software-rasterizer",
+          "--enable-logging",
+          "--v=1",
+          "--log-level=0"
         );
         options.BinaryLocation = "/opt/chrome/chrome";
         string driverPath = "/opt/selenium";
@@ -188,8 +198,8 @@ namespace MEP.automation.core
         webDriver = new ChromeDriver(co);
       }
 
-      // THREAD-SAFE ASSIGNMENT: This uses the compatibility property set in Step 1.
-      chromeDriver = webDriver;
+      // Assigns the created driver to the private alias and the public thread-safe property.
+      chromeDriver = webDriver;
 
       webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
       webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
@@ -201,41 +211,43 @@ namespace MEP.automation.core
       WebDriver = chromeDriver;
     }
 
-    public void StartWebDriver(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
+    // Starts local or CI browser (less relevant for Sauce Labs parallel execution).
+    public void StartWebDriver(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
       var featureDriverKey = driverKey;
       var env = ConfigurationHelper.EnvironmentConfiguration;
 
-      if (!WebDriversCache.ContainsKey(featureDriverKey))
+      // Checks cache for an existing driver session (for reuse).
+      if (!WebDriversCache.ContainsKey(featureDriverKey))
       {
         bool cicd;
         bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
         ChromeDriver webDriver;
-        // if cicd variable is true set the chrome options for running inside a docker container
+
         if (cicd)
         {
           ChromeOptions options = new ChromeOptions();
 
           options.AddArguments(
-            "--headless=new",
-             "--lang=en-US",// to set the region to US for ci-cd
-            "--no-sandbox",
-            "--whitelisted-ips",
-            "--disable-extensions",
-            "--disable-infobars",
-            "--disable-dev-shm-usage",
-            "--disable-browser-side-navigation",
-            "--disable-gpu",
-            "--disable-setuid-sandbox",
-            "--ignore-certificate-errors",
-            "--remote-debugging-port=9222",
-            "--disable-crash-reporter",
-            "--disable-background-networking",
-            "--disable-software-rasterizer",
-            "--enable-logging",
-            "--v=1",
-            "--log-level=0"
-            );
+           "--headless=new",
+           "--lang=en-US",// to set the region to US for ci-cd
+                 "--no-sandbox",
+           "--whitelisted-ips",
+           "--disable-extensions",
+           "--disable-infobars",
+           "--disable-dev-shm-usage",
+           "--disable-browser-side-navigation",
+           "--disable-gpu",
+           "--disable-setuid-sandbox",
+           "--ignore-certificate-errors",
+           "--remote-debugging-port=9222",
+           "--disable-crash-reporter",
+           "--disable-background-networking",
+           "--disable-software-rasterizer",
+           "--enable-logging",
+           "--v=1",
+           "--log-level=0"
+           );
 
           options.BinaryLocation = "/opt/chrome/chrome";
 
@@ -250,13 +262,13 @@ namespace MEP.automation.core
           ChromeOptions co = new ChromeOptions();
 
           co.AddArguments(
-            "--lang=en-US" // to set the region to US region for dev/stg run
-          );
+           "--lang=en-US" // sets locale for consistency
+               );
           webDriver = new ChromeDriver(co);
         }
 
-        // setting this to a private gloabl variable to be used outside this method to log API calls
-        chromeDriver = webDriver;
+        // Stores the driver instance locally (used primarily for network logging).
+        chromeDriver = webDriver;
 
         webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
 
@@ -271,13 +283,15 @@ namespace MEP.automation.core
         WebDriverLoginStatus.TryAdd(featureDriverKey, false);
       }
 
-      WebDriver = WebDriversCache.GetValueOrDefault(featureDriverKey);
+      // Assigns the cached or new driver instance to the current thread.
+      WebDriver = WebDriversCache.GetValueOrDefault(featureDriverKey);
     }
 
-    public void StartWebDriverSauceLabs(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
+    // **CORE PARALLEL START:** Initiates a session on the remote Sauce Labs infrastructure.
+    public void StartWebDriverSauceLabs(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
-      // 1. Load Configuration
-      string filePath = "SauceLabs/SauceLabsSettings.json";
+      // Loads Sauce Labs authentication and configuration settings.
+      string filePath = "SauceLabs/SauceLabsSettings.json";
       string jsonContent = File.ReadAllText(filePath);
       ConfigRoot config = JsonConvert.DeserializeObject<ConfigRoot>(jsonContent);
 
@@ -287,89 +301,89 @@ namespace MEP.automation.core
       string browserVersion = config.RunSettings.BrowserVersion;
       string screenResolution = config.RunSettings.SauceLabs.screenResolution;
 
-      // Retrieve environment configuration
-      var env = ConfigurationHelper.EnvironmentConfiguration;
+      // Retrieve environment configuration
+      var env = ConfigurationHelper.EnvironmentConfiguration;
 
-      // 2. Configure Capabilities
-      var browserOptions = new ChromeOptions();
+      // Configures Chrome-specific capabilities for the remote VM.
+      var browserOptions = new ChromeOptions();
       browserOptions.PlatformName = platformName;
       browserOptions.BrowserVersion = browserVersion;
 
-      var sauceOptions = new Dictionary<string, object>();
+      // Configures Sauce Labs specific options (authentication, screen, job identification).
+      var sauceOptions = new Dictionary<string, object>();
       sauceOptions.Add("username", username);
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);
-      sauceOptions.Add("build", "LiveCountFullSuiteTestC");
-      // Ensure the job name is unique per test run
-      //sauceOptions.Add("name", _scenarioContext.ScenarioInfo.Title);
-      string jobName = (_scenarioContext?.ScenarioInfo?.Title) ?? "Unnamed Job";
+      sauceOptions.Add("build", "LiveCount E2E Full");
+
+      // Uses the scenario title as the job name for easier identification on Sauce Labs dashboard.
+      string jobName = (_scenarioContext?.ScenarioInfo?.Title != null) ? ("LiveCount - " + _scenarioContext.ScenarioInfo.Title) : "Unnamed Job";
       sauceOptions.Add("name", jobName);
       browserOptions.AddAdditionalOption("sauce:options", sauceOptions);
 
       browserOptions.AddArguments(
-          "--lang=en-US" // to set the region to US region for dev/stg run
-      );
+        "--lang=en-US" // sets locale for consistency
+         );
 
-      // 3. Create Unique RemoteWebDriver Session : A new session is created for every parallel test.
-      var uri = new Uri("https://ondemand.us-west-1.saucelabs.com:443/wd/hub");
+      // Submits the job request and waits for the remote session to be established.
+      var uri = new Uri("https://ondemand.us-west-1.saucelabs.com:443/wd/hub");
       var webDriver = new RemoteWebDriver(uri, browserOptions);
 
-      // 4. Configure Local Driver Settings
-      var allowsFileDetection = (IAllowsFileDetection)webDriver;
+      // Configures file detection for uploads/downloads in the remote environment.
+      var allowsFileDetection = (IAllowsFileDetection)webDriver;
       allowsFileDetection.FileDetector = new LocalFileDetector();
 
-      // 🚀 THREAD-SAFE ASSIGNMENT: This writes the driver to the current thread's storage.
-      // 'chromeDriver' is now the compatibility property, not the unsafe field.
-
-      //chromeDriver = webDriver;
 
       webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
 
-      // 5. Store and Navigate
+      // 5. Store and Navigate
 
-      // Store the unique driver instance in the ScenarioContext (Good SpecFlow practice)
-      _scenarioContext.Set(webDriver, "WebDriverInstance");
+      // Stores the unique driver instance in the ScenarioContext (for global access).
+      if (_scenarioContext != null)
+      {
+        _scenarioContext.Set(webDriver, "WebDriverInstance");
+      }
 
-      // 6. Update Login Status (using driverKey for tracking)
-      if (!WebDriverLoginStatus.ContainsKey(driverKey))
+      // 6. Update Login Status (using driverKey for tracking)
+      if (!WebDriverLoginStatus.ContainsKey(driverKey))
       {
         WebDriverLoginStatus.TryAdd(driverKey, false);
       }
 
-      // Set the public WebDriver property from the thread-safe source
-      // 'chromeDriver' getter now returns the driver unique to the current thread.
+      // **THREAD SYNCHRONIZATION:** Sets the acquired RemoteWebDriver to the current thread's storage.
+      WebDriver = webDriver;
 
-      //WebDriver = chromeDriver;
-      WebDriver = webDriver;
-
-      // Navigate to the starting URL
-      webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
+      // Navigates the remote browser to the application login URL.
+      webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
     }
 
-    public void SwitchWebDriver(string driverKey)
+    // Placeholder method to switch drivers (used for multi-browser/multi-window testing).
+    public void SwitchWebDriver(string driverKey)
     {
       ActiveDriverKey = driverKey;
 
-      // Check if the current thread already has a driver started/registered.
-      if (!IsDriverActiveForCurrentThread)
+      // Check if the current thread already has a driver started/registered.
+      if (!IsDriverActiveForCurrentThread)
       {
-        // Only call StartWebDriver (which creates the driver) if one does NOT exist.
-        StartWebDriver(driverKey);
+        // Only call StartWebDriver (which creates the driver) if one does NOT exist.
+        StartWebDriver(driverKey);
       }
     }
 
+    // Handler for network logging events (used by SetupNetworkLogging).
     private void ResponseHandler(object sender, NetworkResponseReceivedEventArgs e)
     {
-      if (e.ResponseUrl.Contains("services.trimbleplatform.ninja"))
+      if (_specFlowOutputHelper != null && e.ResponseUrl.Contains("services.trimbleplatform.ninja"))  // ← NULL CHECK ADDED
       {
         _specFlowOutputHelper.WriteLine($"!!! Http status: {e.ResponseStatusCode} !!! ResponseUrl: {e.ResponseUrl} !!!");
       }
     }
 
-    private readonly System.Threading.ThreadLocal<string> _threadLoginId = new System.Threading.ThreadLocal<string>();
+    // Stores the unique login ID for the current thread (used by the AcquireLogin resource).
+    private readonly System.Threading.ThreadLocal<string> _threadLoginId = new System.Threading.ThreadLocal<string>();
 
-    // --- NEW PUBLIC PROPERTY: Used by your Login/Test Helper classes to get the ID ---
-    public string CurrentThreadLoginId
+    // Public access to the unique login ID for the current thread.
+    public string CurrentThreadLoginId
     {
       get
       {
@@ -379,40 +393,6 @@ namespace MEP.automation.core
         }
         return _threadLoginId.Value;
       }
-    }
-
-    // --- UNIFIED START METHOD ---
-    public void StartSessionAndAcquireLogin(ScenarioContext scenarioContext, ITestOutputHelper outputHelper)
-    {
-      string executionType = ConfigurationHelper.GetExecutionType();
-      string acquiredId;
-      string sessionId = Guid.NewGuid().ToString();
-
-      if (executionType.Equals("remote"))
-      {
-        // 1. REMOTE (PARALLEL) ACQUISITION
-        acquiredId = ParallelLoginManager.AcquireLoginForSession(sessionId);
-        scenarioContext.ScenarioContainer.RegisterInstanceAs(sessionId, "UniqueSessionId");
-        outputHelper.WriteLine($"[REMOTE/PARALLEL] Acquired unique login: {acquiredId}");
-
-        // 2. START SAUCE LABS DRIVER using the acquired ID
-        StartWebDriverSauceLabs(acquiredId);
-      }
-      else
-      {
-        // 1. LOCAL ACQUISITION (Bypasses resource manager)
-        acquiredId = ParallelLoginManager.GetLocalLoginId(); // "LcSelenium"
-        outputHelper.WriteLine($"[LOCAL/SEQUENTIAL] Using default login: {acquiredId}");
-
-        // 2. START LOCAL DRIVER using the default ID
-        StartLocalLiveCountWebDriver(acquiredId);
-      }
-
-      // 3. STORE THE LOGIN ID for retrieval by login/test helpers
-      _threadLoginId.Value = acquiredId;
-
-      // NOTE: Ensure your StartWebDriverSauceLabs and StartLocalLiveCountWebDriver 
-      // methods accept and use the acquiredId parameter instead of hardcoding the user.
     }
   }
 }
