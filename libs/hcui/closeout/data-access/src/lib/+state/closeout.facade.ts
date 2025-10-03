@@ -54,7 +54,6 @@ export class CloseoutFacade {
   rentalEquipmentPricing$ = this.store.pipe(select(closeoutQuery.getRentalEquipmentPricing));
   generalExpensePricing$ = this.store.pipe(select(closeoutQuery.getGeneralExpensePricing));
   subContractorPricing$ = this.store.pipe(select(closeoutQuery.getSubcontractorPricing));
-  quotesPricing$ = this.store.pipe(select(closeoutQuery.getQuotesPricing));
 
   loadedBreakdown$ = this.store.pipe(select(closeoutQuery.getLoadedBreakdown));
   breakdown$ = this.store.pipe(select(closeoutQuery.getBreakdown));
