@@ -24,7 +24,7 @@ import {
   FieldUtils,
   FieldPath
 } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem, EstimateItemParentHeader } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
@@ -40,6 +40,7 @@ import { SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 export enum TakeoffCalculatorStatus {
   None = "none",
@@ -79,6 +80,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() showAddSubButtons: boolean = true;
   @Input() showPassControls = true;
   @Input() showAutoLinkSwitch = false;
+  @Input() showAutoUpdateSwitch = false;
   @Input() containerHeight = 0;
   @Input() heightWithoutVariables = 0;
   @Input() titleHeight = 0;
@@ -263,7 +265,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.numberOfOutOfSyncPasses = this.getNumberOfOutOfSyncPasses();
 
     // add a "new" pass at the end, this makes it easier to review passes.  This will not be saved off anywhere, it is just for UI
-    this.passTable.createNewPass(PassType.New, "", this.takeoffCalculatorValues ?? [], new PassValue("", this.takeoffCalculatorState.result.unit, 0));
+    this.passTable.createNewPass(PassType.New, "", this.takeoffCalculatorValues ?? [], new PassValue("", this.takeoffCalculatorState.formulaResult.unit, 0));
     
     // set ourself to the New Pass state
     if (this.initialPassIndex < 0)
@@ -320,6 +322,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   @Output() moveToNextPrevItem = new EventEmitter<{ previous: boolean, moveToZero: boolean}>();
   @Input() autoLinkEnabled = false;
+  @Input() autoUpdateEnabled = false;
   @Output() addToQuantity = new EventEmitter<TakeoffCalculatorResult>();
   @Output() subtractFromQuantity = new EventEmitter<TakeoffCalculatorResult>();
   @Output() updateQuantity = new EventEmitter<TakeoffCalculatorResult>();
@@ -332,6 +335,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Output() isInvalidLink = new EventEmitter<{value: number, unit: string, annotationUnitTypeName: string}>();
   @Output() annotationGroupSelected = new EventEmitter<string>();
   @Output() autoLinkEnabledChanged = new EventEmitter<boolean>();
+  @Output() autoUpdateEnabledChanged = new EventEmitter<boolean>();
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
@@ -364,6 +368,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public calculationResultLabel: string;
   public enteredValueLabel: string;
   public quantityResultLabel: string;
+  public isMetricAnnotations = false;
 
   private translationLanguageChanged: TranslationLanguageChanged;
   private unsubscribe = new Subject<void>();
@@ -376,7 +381,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   currentAnnotationGroupInProgress: AnnotationGroup;
   selectedAnnotationGroup: AnnotationGroup;
-  annotationGroups: AnnotationGroup[];
+  annotationGroups: AnnotationGroup[] = [];
   allUnits: UnitWithCode[];
   allFormulas: Formula[] = [];
   formulasForSelect: Formula[] = [];
@@ -454,6 +459,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
 
+    this.formulaCalculationCompleteSubscription = this.takeoffCalculatorState.formulaCalculationComplete$.subscribe((change) => {
+      if (this.formulaId === change.formulaId)
+        this.setResultValue(this.takeoffCalculatorState.formulaResult);      
+        this.takeoffCalculatorState.status =  TakeoffCalculatorStatus.None;
+    });
+
+    this.languageChanged();
+  }
+
+  setUpAnnotationObservables() {
+    this.stateService.annotationsMeasurementSystem$.pipe(takeUntil(this.unsubscribe)).subscribe((measurementSystem) => {
+      this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
+    });
 
     this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
@@ -476,14 +494,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.graphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
       this.annotationRunWasCancelled(result);
     });
-
-    this.formulaCalculationCompleteSubscription = this.takeoffCalculatorState.formulaCalculationComplete$.subscribe((change) => {
-      if (this.formulaId === change.formulaId)
-        this.setResultValue(this.takeoffCalculatorState.result);      
-        this.takeoffCalculatorState.status =  TakeoffCalculatorStatus.None;
-    });
-
-    this.languageChanged();
   }
 
   isNearlyEqual(value1: number, value2: number): boolean {
@@ -582,6 +592,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngOnInit() {
+    if (this.canLinkVariables) {
+      this.setUpAnnotationObservables();
+    }
+
     this.showTakeoff2DButton = this.enableTakeoff2D;
     this.updateLinkButtons();
     this.updateShowLinkedButtons();
@@ -605,6 +619,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     const autoLinkChange = changes[autoLinkFieldName];
     if (autoLinkChange) {
       this.setAutoLinkEnabled(autoLinkChange.currentValue);
+    }    
+
+    const autoUpdateFieldName = FieldPath.nameof<TakeoffCalculatorComponent>("autoUpdateEnabled");
+    const autoUpdateChange = changes[autoUpdateFieldName];
+    if (autoUpdateChange) {
+      this.setAutoUpdateEnabled(autoUpdateChange.currentValue);
     }    
   }
 
@@ -816,10 +836,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (this.calculationNotComplete) {
       this.showBusyCalculatingSnackBar();
     } else {
-      const result = new FormulaResult(this.takeoffCalculatorEstimateItem.id, "", this.calculationResultLogic.floatingPointValue, this.resultUnit);
+      const formulaResult = new FormulaResult(this.takeoffCalculatorEstimateItem.id, "", this.calculationResultLogic.floatingPointValue, this.resultUnit);
       const values = this.takeoffCalculatorValues.map(tcv => new VariableValue(tcv.name, tcv.value, tcv.unit, tcv.valueName, tcv.drawingId, tcv.annotationId));
-      const memberResults = this.takeoffCalculatorState.assemblyMemberCalculationResults.map(r => new FormulaResult(r.id, r.name, r.value, r.unit));
-      const valuesAndResults: TakeoffCalculatorResult = { passNumber: 0, passRemark: this.passRemark, formulaId: this.formulaId, values: values, results: [result, ...memberResults] };
+      const memberFormulaResults = this.takeoffCalculatorState.assemblyMemberCalculationResults.map(r => new FormulaResult(r.id, r.name, r.value, r.unit));
+      const valuesAndResults: TakeoffCalculatorResult = { passNumber: 0, passRemark: this.passRemark, formulaId: this.formulaId, values: values, formulaResults: [formulaResult, ...memberFormulaResults] };
       const snackBarMessageKey = subtract ? "passes.subtractSnackbar" : (update ? "passes.updateSnackbar" : "passes.addSnackbar");
       const valueTrimmed = Number(this.calculationResultLogic.floatingPointValue.toFixed(3));
       const snackBarMessageArg = FormatParse.getFormattedNumberText(valueTrimmed, "") + " " + this.resultUnit;
@@ -829,7 +849,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       if (update) {
         this.updateQuantity.emit(valuesAndResults);
       } else {
-        if (!valuesAndResults.results.any((r) => r.value != 0)) {
+        if (!valuesAndResults.formulaResults.any((r) => r.value != 0)) {
           const key = "passes." + (subtract ? "nothingtoSubtract" : "nothingtoAdd");  
           this.showSnackBar(key, undefined, SnackbarEntryMessageType.Warning);
           return;
@@ -889,8 +909,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.showBusyCalculatingSnackBar();
     } else {
       const passNumber = this.passTable.currentPass.passNumber;
-      const result = new FormulaResult(this.takeoffCalculatorEstimateItem.id, "", this.calculationResultLogic.floatingPointValue, this.resultUnit);
-      const valuesAndResults: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: this.passRemark, formulaId: this.formulaId, values: this.takeoffCalculatorValues, results: [result, ...this.takeoffCalculatorState.assemblyMemberCalculationResults] };
+      const formulaResult = new FormulaResult(this.takeoffCalculatorEstimateItem.id, "", this.calculationResultLogic.floatingPointValue, this.resultUnit);
+      const valuesAndResults: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: this.passRemark, formulaId: this.formulaId, values: this.takeoffCalculatorValues, formulaResults: [formulaResult, ...this.takeoffCalculatorState.assemblyMemberCalculationResults] };
 
       this.initialPassIndex = this.passTable.currentPassIndex;
 
@@ -905,7 +925,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.showBusyCalculatingSnackBar();
     } else {
       const passNumber = this.passTable.currentPass.passNumber;
-      const valuesAndResults: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: this.passRemark, formulaId: undefined, values: undefined, results: [] };
+      const valuesAndResults: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: this.passRemark, formulaId: undefined, values: undefined, formulaResults: [] };
 
       this.initialPassIndex = this.passTable.currentPassIndex;
 
@@ -1245,14 +1265,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.setFormula(formula);
     const lastPass = this.passTable.passes.last();
     lastPass.formulaId = Formula.isAutoFormulaId(formula.id) ? "" : formula.id;      
-
   }
 
   onFormulaSelectSelected(selected: SuggestionSelection): void {
     const formula = this.formulaSelectSearchProvider.getSelectedObject(selected);
     this.formulaSelectionChanged(formula);
   }
-
 
   onFormulaSelectEntered(event?: string): void {
     if (this.formulaSelectLogic.hasValue) {
@@ -1268,15 +1286,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     } 
   }
 
-
   public getDrawingAreaUnit(): string {
-    // Since we only support imperial, we always have only 'sqft' from canvas.
-    return "sqft";
+    return this.isMetricAnnotations ? "m2" : "sqft"; // this will do for now
   }
 
   public getDrawingLengthUnit(): string {
-    // Since we only support imperial, we always have only 'ft' from canvas.
-    return "ft";
+    return this.isMetricAnnotations ? "m" : "ft"; // this will do for now
   }
 
   public getDrawingCountUnit(): string {
@@ -1408,7 +1423,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   passNextPrev(next: boolean) {
     let pass = this.passTable.currentPass;
     if (pass.type === PassType.New)
-      pass.result.value = this.takeoffCalculatorState.result.value;
+      pass.result.value = this.takeoffCalculatorState.formulaResult.value;
 
     this.passTable.currentPassIndex += (next ? 1 : -1);
 
@@ -1676,6 +1691,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.setAutoLinkEnabled(!this.autoLinkEnabled);
   }
 
+  onAutoUpdateClicked() {
+    this.setAutoUpdateEnabled(!this.autoUpdateEnabled);
+  }
+
   setAutoLinkEnabled(autoLinkEnabled: boolean) {
     if (this.autoLinkEnabled != autoLinkEnabled) {
       this.autoLinkEnabled = autoLinkEnabled;
@@ -1688,6 +1707,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.updateLinkButtons();
       this.autoLinkEnabledChanged.emit(this.autoLinkEnabled);
+    }
+  }
+
+  setAutoUpdateEnabled(autoUpdateEnabled: boolean) {
+    if (this.autoUpdateEnabled != autoUpdateEnabled) {
+      this.autoUpdateEnabled = autoUpdateEnabled;
+      this.autoUpdateEnabledChanged.emit(this.autoUpdateEnabled);
     }
   }
 
@@ -1877,11 +1903,11 @@ export class TakeoffCalculatorResult {
   passRemark: string;
   formulaId: string;
   values: VariableValue[];
-  results: FormulaResult[]; // an array in case this is an assembly
+  formulaResults: FormulaResult[]; // an array in case this is an assembly
 
   constructor() {
     this.values = [];
-    this.results = [];
+    this.formulaResults = [];
   }
 }
 

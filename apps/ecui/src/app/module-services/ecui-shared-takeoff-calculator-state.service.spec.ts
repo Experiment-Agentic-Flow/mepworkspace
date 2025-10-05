@@ -4,6 +4,7 @@ import { Annotation, AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/share
 import { of } from 'rxjs';
 
 import { EcuiSharedTakeoffCalculatorStateService } from './ecui-shared-takeoff-calculator-state.service';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 describe('EcuiSharedTakeoffCalculatorStateService', () => {
   let service: EcuiSharedTakeoffCalculatorStateService;
@@ -18,9 +19,24 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {},
   };
 
+  const annotationQuantityProcessor = {
+    getGroupQuantities(annotationGroup: AnnotationGroup) {
+      const qtys = {} as Quantities;
+      qtys.countedCount = 0;
+      qtys.totalLength = annotationGroup.annotations[0]['length'];
+      qtys.totalArea = annotationGroup.annotations[0]['area'];
+
+      return qtys;
+    },
+  };    
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }],
+      providers: [
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: AnnotationQuantityProcessor, useFactory: () => annotationQuantityProcessor },
+      ],
+
     });
     service = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
   });

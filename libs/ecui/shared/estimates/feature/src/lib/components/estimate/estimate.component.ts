@@ -70,6 +70,7 @@ import {
   ChangeType,
   ChangeMethod,
   FieldInfoBase,
+  ValueAndUnit,
 } from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
@@ -120,7 +121,7 @@ import {
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
-import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitsFacade, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstimateInfo, EstimateInfoSections } from '../../data/Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
@@ -158,7 +159,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
-import { Pass, PassType } from '../../data/pass';
+import { Pass, PassType, PassValue } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
@@ -1215,6 +1216,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       } else if (value.event === "graphicalTakeoffInitialized") {
         const row = this.viewState.getActiveRow();
         this.spreadSheetSelectedItemChanged(row, true);
+      } else if (value.event === "graphicalTakeoffAnnotationChanged") {
+        const data = value.data as { id: string, count: ValueAndUnit, length: ValueAndUnit, area: ValueAndUnit};
+        const changes = this.takeoffQuantityChange.getChangesFromAnnotationUpdate(this.estimate.estimateItems.getAll(), data.id, data.count, data.length, data.area);
+
       } else if (value.event === "showLinkedItems") {
         const annotationId = value.data.annotationId;
         if (annotationId) {
@@ -1237,6 +1242,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
       });
   }
+
 
   private addSingleItemToEstimate(
     whoAdded: string,
@@ -1391,8 +1397,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.changeHelper.isLoading = false;
         dtos.forEach((dto) => {
           if (!this.changeHelper.changes.any((ch) => ch.id === dto.id)) {
-            const cm = this.changeHelper.toChangeModelFromDto(this.estimate, dto);
-            this.changeHelper.receiveChange(cm);
+              const cm = this.changeHelper.toChangeModelFromDto(this.estimate, dto);
+              this.changeHelper.receiveChange(cm);
           }
         });
       },
@@ -3742,16 +3748,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
-    const passes = Object.values(estimateItem.passesByNumber);
-    for (let pass of passes) {
-      for (let passValue of pass.values) {
-        if (passValue.annotationId === annotationId) {
-          return true;
-        }
-      }
-    }
-
-    return false;
+    return Object.values(estimateItem.passesByNumber).any((pass) => 
+      pass.values.any((value) => value.annotationId === annotationId));
   }
 
   private getRowIndexesForItems(items: EstimateItem[]): number[] {
@@ -3794,17 +3792,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   
   private getAllItemsLinkedToAnnotation(annotationId: string): EstimateItem[] {
-    // Check all estimate items (not just visible ones) to find any linked to this annotation
-    const linkedItems: EstimateItem[] = [];
-    
-    if (this.estimate && this.estimate.estimateItems) {
-      for (const item of this.estimate.estimateItems.getAll()) {
-        if (this.estItemIsLinkedToAnnotationId(item, annotationId)) {
-          linkedItems.push(item);
-        }
-      }
-    }
-    
-    return linkedItems;
+    return this.estimate.estimateItems.filter((estimateItem) => this.estItemIsLinkedToAnnotationId(estimateItem, annotationId));
   }
 }

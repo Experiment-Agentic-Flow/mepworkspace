@@ -3,6 +3,7 @@ import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -23,6 +24,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
   unlinkDetails: { itemId: string; annotationGroupId: string };
   selectedAnnotationGroup: AnnotationGroup;
+  annotationGroups: AnnotationGroup[];
 
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
@@ -42,6 +44,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     public readonly unitRepository: UnitRepository,
   ) {
+
+    this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+    });
+
     this.stateService.selectedEstimate$
       .pipe(
         filter((selectedEstimate) => !!selectedEstimate),
@@ -67,6 +74,18 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
+  annotationQuantitiesChanged(annotationGroup: AnnotationGroup) {
+    const qtys = this.stateService.getAnnotationGroupQuantities(annotationGroup);
+    const data = {} as { id: string, count: ValueAndUnit, length: ValueAndUnit,  area: ValueAndUnit };
+    
+    data.id = annotationGroup.id;
+    data.count = qtys.count;
+    data.length = qtys.length;
+    data.area = qtys.area;
+
+    this.multiWindowManager.sendMessageToParent('graphicalTakeoffAnnotationChanged', data);
+  }
+
   ngOnInit(): void {
     this.unitRepository
       .getUnits()
@@ -78,6 +97,25 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItemModel) => {
       this.selectedEstimateItem = selectedEstimateItem;
     });
+
+    this.stateService.currentAnnotation$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
+      if (annotationGroup) {
+        const existingAnnotationGroup = this.annotationGroups.find((ag) => ag.id === annotationGroup.id);      
+        if (existingAnnotationGroup) {
+          this.annotationQuantitiesChanged(annotationGroup);
+        }
+      }
+    });
+
+    this.stateService.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
+      if (result?.annotationGroupIds) {
+        const annotationGroup = this.annotationGroups.find((annotationGroup) => annotationGroup.id === result.annotationGroupIds[0]);      
+
+        if (annotationGroup) {
+          this.annotationQuantitiesChanged(annotationGroup);
+        }
+      }
+    });       
 
     this.sharedGraphicalTakeoffApi.annotationsLoaded$.pipe(take(1)).subscribe(() => {
       if (!this.selectedEstimateItem) {

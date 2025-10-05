@@ -68,6 +68,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   keepAnnotationSelected: boolean;
 
   public autoLinkEnabled = false;
+  public autoUpdateEnabled = false;
   public noItemSelectedMessage = '';
   public itemCalculatorLabel = '';
   public itemCalculatorPassPrefix = '';
@@ -105,6 +106,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue: UserDataModelValue) => {
       const appData = userDataModelValue?.graphicalTakeoff ?? {} as UserAppSettingsGraphicalTakeoff;
       this.autoLinkEnabled = appData?.autoLinkEnabled ?? false;
+      this.autoUpdateEnabled = appData?.autoUpdateEnabled ?? false;
     });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
@@ -180,6 +182,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     if (this.autoLinkEnabled != newValue) {
       this.autoLinkEnabled = newValue;
       this.userAppSettingManager.setSettingByKeys(this.autoLinkEnabled, FieldPath.nameof<UserDataModelValue>("graphicalTakeoff"),  FieldPath.nameof<UserAppSettingsGraphicalTakeoff>("autoLinkEnabled"));
+    }
+  }
+
+  onAutoUpdateEnabledChanged(newValue: boolean) {
+    if (this.autoUpdateEnabled != newValue) {
+      this.autoUpdateEnabled = newValue;
+      this.userAppSettingManager.setSettingByKeys(this.autoUpdateEnabled, FieldPath.nameof<UserDataModelValue>("graphicalTakeoff"),  FieldPath.nameof<UserAppSettingsGraphicalTakeoff>("autoUpdateEnabled"));
     }
   }
 

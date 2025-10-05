@@ -510,4 +510,26 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       );
     });
   });
+
+  it('should send message to parent when onAutoLinkEnabledChanged', () => {
+    component.autoLinkEnabled = false;
+    
+    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+
+    component.onAutoLinkEnabledChanged(true);
+    expect(component.autoLinkEnabled).toBe(false);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+
+  it('should send message to parent when onAutoUpdateEnabledChanged', () => {
+    component.autoUpdateEnabled = false;
+    
+    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+
+    component.onAutoUpdateEnabledChanged(true);
+    expect(component.autoUpdateEnabled).toBe(false);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
 });

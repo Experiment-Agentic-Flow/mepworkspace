@@ -1,7 +1,7 @@
 import { EstimateItem } from '../../data/EstimateItem';
 import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { Pass, PassTable, PassType, PassValue } from '../../data/pass';
-import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitRepository, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   FieldPath,
   FieldUtils,
@@ -11,6 +11,7 @@ import {
 import {
   ChangeType,
   ChangeMethod,
+  ValueAndUnit,
 } from '@hcworkspace/ecui/utils-common-model';
 import {
   ViewState,
@@ -252,44 +253,52 @@ export class TakeoffQuantityChange {
     this.applyTakeoffCalculatorResult(results, ChangeMethod.UpdateQuantity);
   }
 
-  applyTakeoffCalculatorResult(results: TakeoffCalculatorResult, changeMethod: ChangeMethod) {
+  applyTakeoffCalculatorResult(takeoffCalculatorResult: TakeoffCalculatorResult, changeMethod: ChangeMethod) {
     const estimateItem = this.takeoffCalculatorEstimateItem;
     if (!estimateItem) {
       return;
     }
 
-    if (!results || !results.results || results.results.length < 1) {
+    if (!takeoffCalculatorResult || !takeoffCalculatorResult.formulaResults || takeoffCalculatorResult.formulaResults.length < 1) {
       return;
     }
-    const result: FormulaResult = results.results[0];
+    
+    const formulaResult: FormulaResult = takeoffCalculatorResult.formulaResults[0];
+    const doUndo = (changeMethod != ChangeMethod.AnnotationUpdate);
 
     try {
       this.estimateDataAccess.batchUpdateBegin();
-      this.undoRedoStack.startBlock(
-        this.uiContext,
-        ChangeType.Update,
-        changeMethod
-      );
 
-      let value = result.value;
-      let unit = result.unit;
-      let formulaId = estimateItem.isAssemblyHeader ? "" : results.formulaId;
+      if (doUndo) {      
+        this.undoRedoStack.startBlock(
+          this.uiContext,
+          ChangeType.Update,
+          changeMethod
+        );
+      }
+
+      let value = formulaResult.value;
+      let unit = formulaResult.unit;
+      let formulaId = estimateItem.isAssemblyHeader ? "" : takeoffCalculatorResult.formulaId;
       
-      this.updateItemTakeoffQty(estimateItem, value, unit, results.values, results.passRemark, formulaId, results.passNumber, changeMethod);
+      this.updateItemTakeoffQty(estimateItem, value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, formulaId, takeoffCalculatorResult.passNumber, changeMethod);
 
       if (estimateItem.isAssemblyHeader) {
-        const memberResults = results.results.slice(1);
+        const memberResults = takeoffCalculatorResult.formulaResults.slice(1);
         const numberOfResults = Math.min(estimateItem.childItems.length, memberResults.length);
         for (let index = 0; index < numberOfResults; ++index) {
           value = memberResults[index].value;
           unit = memberResults[index].unit;
-          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, results.values, results.passRemark, "", results.passNumber, changeMethod);
+          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, "", takeoffCalculatorResult.passNumber, changeMethod);
         }
       }
     } catch (error) {
       TwineException.logException(error);
     } finally {
-      this.undoRedoStack.endBlock();
+      if (doUndo) {      
+        this.undoRedoStack.endBlock();
+      }
+
       this.estimateDataAccess.batchUpdateEnd(() => {});
 
       this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));
@@ -400,7 +409,57 @@ export class TakeoffQuantityChange {
             this.onReplacePass(result);  
         else if (key === TakeoffCalculatorMessageKey.RemovePass)              
             this.onRemovePass(result);  
-        } 
+      } 
     }
+  }
+
+  public getChangesFromAnnotationUpdate(
+    estimateItems: EstimateItem[],
+    annotationId: string,
+    countValueAndUnit: ValueAndUnit, 
+    lengthValueAndUnit: ValueAndUnit, 
+    areaValueAndUnit: ValueAndUnit): { estimateItem: EstimateItem, changes: { passNumber: number, passValues: PassValue[]}[]}[] {
+    const estimateItemChanges: { estimateItem: EstimateItem, changes: { passNumber: number, passValues: PassValue[]}[]}[] = [];
+    const repositoryByKey = this.unitRepository.getRepositoryByKey();
+
+    estimateItems.forEach((estimateItem) => {
+      let changes: { passNumber: number, passValues: PassValue[]}[] = [];
+      Object.values(estimateItem.passesByNumber).forEach((pass) => {
+        let change: { passNumber: number, passValues: PassValue[]} =  { passNumber: pass.passNumber, passValues: []};
+        pass.values.forEach((passValue) => {
+          if (passValue.annotationId === annotationId) {
+            const unitByCode = repositoryByKey.getByKey(passValue.unit);
+            if (unitByCode) {
+              let valueAndUnit: ValueAndUnit;
+              if (unitByCode.unitTypeDisplayName === UnitTypeTypeName.Count) {
+                valueAndUnit = countValueAndUnit;
+              } else if (unitByCode.unitTypeDisplayName === UnitTypeTypeName.Length) {
+                valueAndUnit = lengthValueAndUnit;
+              } else if (unitByCode.unitTypeDisplayName === UnitTypeTypeName.Area) {
+                valueAndUnit = areaValueAndUnit;
+              }
+
+              if (valueAndUnit) {
+                let value = this.unitRepository.doUnitConversion(valueAndUnit.value, valueAndUnit.unit, passValue.unit);         
+                if (Math.abs(passValue.value - value) > 0.0000001) {
+                  // create a new passValue with the new count or length or area
+                  change.passValues.push(new PassValue(passValue.name, passValue.unit, value, passValue.valueName, passValue.drawingId, passValue.annotationId));
+                }
+              }
+            } 
+          }
+        });
+
+        if (change.passValues.length) {
+          changes.push(change);
+        }
+      });
+  
+      if (changes.length) {
+        estimateItemChanges.push({ estimateItem: estimateItem, changes: changes})
+      }
+    });    
+
+    return estimateItemChanges;
   }
 }

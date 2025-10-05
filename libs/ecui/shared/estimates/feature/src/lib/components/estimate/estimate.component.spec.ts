@@ -520,6 +520,27 @@ describe('EstimateComponent', () => {
         expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('selectedItem', expectedMessage);
       });
 
+      it('should handle graphicalTakeoffAnnotationChanged event', () => {
+        // Setup
+        const multiWindowManager = TestBed.inject(MultiWindowManager);        
+
+        const message = {
+          event: 'graphicalTakeoffAnnotationChanged',
+          data: {}
+        } as Message;        
+        messageSubject.next(message);
+                
+        const spy = spyOn(component.takeoffQuantityChange, 'getChangesFromAnnotationUpdate').and.returnValue({});
+
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Assert
+        expect(spy).toHaveBeenCalled();
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalled();        
+      });
+
       it('should select items linked to the annotation ID', () => {
         // Set up the component to have an estimate with items
         setupGrid(component);
@@ -970,14 +991,14 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [];
 
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue.results[0].value);
+    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue.formulaResults[0].value);
 
     component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
 
-    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue.results[0].value, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
+    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue.formulaResults[0].value, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
     expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
   });
@@ -1003,7 +1024,7 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [];
 
     component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.SubtractQuantity);
@@ -1029,7 +1050,7 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: ""}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: ""}];
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty').and.throwError('error');
@@ -1040,7 +1061,7 @@ describe('EstimateComponent', () => {
   it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if estimate item is undefined', () => {
     component.setTakeoffCalculatorEstimateItem(undefined);
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: ""}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: ""}];
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty').and.throwError('error');
@@ -1568,7 +1589,7 @@ describe('EstimateComponent', () => {
       createComponent();
       const onAddOrSubtractSpy = spyOn(component.takeoffQuantityChange, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
-      result.results = [ new FormulaResult("1", "", 3, "ft")];
+      result.formulaResults = [ new FormulaResult("1", "", 3, "ft")];
       var change = { key: TakeoffCalculatorMessageKey.Add, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
@@ -1582,7 +1603,7 @@ describe('EstimateComponent', () => {
       createComponent();
       const onAddOrSubtractSpy = spyOn(component.takeoffQuantityChange, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
-      result.results = [ new FormulaResult("1", "", 3, "ft")];      
+      result.formulaResults = [ new FormulaResult("1", "", 3, "ft")];      
       var change = { key: TakeoffCalculatorMessageKey.Subtract, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
@@ -1811,7 +1832,7 @@ describe('EstimateComponent', () => {
     component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [ {value: 11, name: "Area", unit: "acre", valueName: "", drawingId: undefined, annotationId: undefined}];
 
     component.takeoffQuantityChange.onAddToQuantity(resultValue);

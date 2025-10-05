@@ -74,7 +74,7 @@ describe('TakeoffQuantityChange', () => {
   let createResult = (value: number = 30, unit: string = "ft", passNumber = 2) => {
     const result = new FormulaResult(subject.takeoffCalculatorEstimateItem.id, "varname", value, unit);
     const values = [new VariableValue("name", value, unit, "", "", "")];
-    const takeoffCalculatorResult: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: "", formulaId: "", values: values, results: [result] };
+    const takeoffCalculatorResult: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: "", formulaId: "", values: values, formulaResults: [result] };
     return takeoffCalculatorResult;
   }
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
@@ -136,7 +136,7 @@ describe('TakeoffQuantityChange', () => {
     expect(storeSpy).not.toHaveBeenCalled();
 
     subject.takeoffCalculatorEstimateItem = estimateItem;
-    takeoffCalculatorResult.results = [];
+    takeoffCalculatorResult.formulaResults = [];
     subject.onAddToQuantity(takeoffCalculatorResult);
     expect(storeSpy).not.toHaveBeenCalled();
 
@@ -148,7 +148,7 @@ describe('TakeoffQuantityChange', () => {
 
     subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
     subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
-    takeoffCalculatorResult.results.push(takeoffCalculatorResult.results[0]);
+    takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
 
     let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
     subject.onAddToQuantity(takeoffCalculatorResult);
@@ -220,7 +220,7 @@ describe('TakeoffQuantityChange', () => {
 
     subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
     subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
-    takeoffCalculatorResult.results.push(takeoffCalculatorResult.results[0]);
+    takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
 
     takeoffCalculatorResult.passNumber = 1;
 

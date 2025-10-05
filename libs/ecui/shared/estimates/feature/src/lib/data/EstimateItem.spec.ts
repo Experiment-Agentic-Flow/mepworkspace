@@ -253,6 +253,21 @@ describe('EstimateItem', () => {
         expect(subject.description).toEqual("goodbye");
     });
 
+    it('check toJSON for the item type booleans',() => {
+        const estimateItem = new EstimateItem("1", "2");
+
+        estimateItem.isAssemblyHeader = false;
+        estimateItem.isAssemblyMember = true;
+
+        let json = estimateItem.toJSON();
+
+        expect(json[EstimateItem.nameof("isCombinedTotalItem")]).toBe(false);
+        expect(json[EstimateItem.nameof("isAssemblyHeader")]).toBe(true);
+        expect(json[EstimateItem.nameof("isAssemblyFooter")]).toBe(false);
+        expect(json[EstimateItem.nameof("isAssemblyMember")]).toBe(false);
+        expect(json[EstimateItem.nameof("isAssemblyHeaderOrFooter")]).toBe(true);
+    });
+
     it('createCostItem', () => {
         const recs = estimate.estimateItems.getAll();
         const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);

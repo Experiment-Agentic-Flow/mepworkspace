@@ -32,6 +32,7 @@ export * from './lib/models/undo-redo-event';
 export * from './lib/models/undo-redo-stack-entry';
 export * from './lib/models/undo-redo-start-block-stack-entry';
 export * from './lib/models/value-to-text';
+export * from './lib/models/value-and-unit';
 
 // Re-export DataType from wijmo for hiding the dependency
 export { DataType } from '@mescius/wijmo';
