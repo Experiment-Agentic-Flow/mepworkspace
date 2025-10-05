@@ -1,10 +1,12 @@
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract annotationsSaved$: Observable<{ annotationGroupIds: string[]; correlationId: string }>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract annotationsMeasurementSystem$: Observable<MeasurementSystem>;  
 
   abstract linkAnnotationGroup(groupId: string, takeoffId: string);
   abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);

@@ -7,11 +7,14 @@
       <span class="use-this-feature-to">{{noItemSelectedMessage}}</span>
     </div>
     <div *ngIf="selectedEstimateItem">
-      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="true"
-        [showAddSubButtons]="true" [unitByCodeRepository]="unitByCodeRepository"
+      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff 
+        [canLinkVariables]="true"
+        [showAddSubButtons]="true" 
+        [unitByCodeRepository]="unitByCodeRepository"
         [selectedAnnotationGroup]="selectedAnnotationGroup" 
         [autoLinkEnabled]="autoLinkEnabled"
         [showAutoLinkSwitch]="true"
+        [showAutoUpdateSwitch]="true"
         (isInvalidLink)="setInvalidLink($event)" 
         [estimateItem]="selectedEstimateItem" 
         [passes]="passesByNumber" 
@@ -21,6 +24,7 @@
         [titleHeight]="0"
         (annotationGroupSelected)="onSelectAnnotationGroup($event)"
         (autoLinkEnabledChanged)="onAutoLinkEnabledChanged($event)" 
+        (autoUpdateEnabledChanged)="onAutoUpdateEnabledChanged($event)" 
         (addToQuantity)="onAddToQuantity($event)" 
         (subtractFromQuantity)="onSubtractFromQuantity($event)"
         (replacePass)="onReplacePass($event)" 

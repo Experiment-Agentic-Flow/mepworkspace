@@ -32,6 +32,7 @@ import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -159,6 +160,8 @@ describe('TakeoffCalculatorComponent', () => {
 
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
+
+    stateService.annotationsMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
@@ -1024,6 +1027,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.selectedAnnotationGroup = undefined;
 
     createComponent();
+    component.canLinkVariables = true;
 
     fixture.detectChanges();
 
@@ -1370,6 +1374,11 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.autoLinkEnabled).toEqual(true);
   });
 
+  it('should process ngOnChanges for autoUpdateEnabled', () => {
+    component.autoUpdateEnabled = false;
+    component.ngOnChanges({ autoUpdateEnabled: new SimpleChange(undefined, true, true) });
+    expect(component.autoUpdateEnabled).toEqual(true);
+  });  
 
   it('should manage changes to variable state when onEnteringVariableValue when autoLinkEnabled is true', () => {
     const variable = new Variable();
@@ -1562,7 +1571,15 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy();
   });
 
+  it('should set boolean and emit when onAutoUpdateClicked', () => {
+    const spy = spyOn(component.autoUpdateEnabledChanged, "emit");
 
+    component.autoUpdateEnabled = false;
+    component.onAutoUpdateClicked();
+    expect(component.autoUpdateEnabled).toBeTrue();
+    expect(spy).toHaveBeenCalled();
+  });
+  
   it('should make the first autolinkable variable the current one when onAutoLinkClicked to turn on autolink', () => {
     const spy = spyOn(component.autoLinkEnabledChanged, "emit");
 

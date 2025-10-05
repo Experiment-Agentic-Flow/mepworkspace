@@ -1,29 +1,54 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
     @if (variablesList && ! (isLoading || noCalculatorFormulaLoaded))
     {
-      @if (showAutoLinkSwitch)
+      @if (showAutoLinkSwitch || showAutoUpdateSwitch)
       {
         <div class="row align-items-center" style="cursor:pointer" >
-          <div class="col-auto">
-            <div id="autoLinkSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space
-              (click)="onAutoLinkClicked()">
-              @if (autoLinkEnabled)
-              {
-              <i class="ticons ticons-toggle_on toggle-button-on"></i>
-              }
-              @else 
-              {
-              <i class="ticons ticons-toggle_off toggle-button-off"></i>
-              }
-            </div>          
-          </div>
-          <div class="col-auto ml-1 mt-1" (click)="onAutoLinkClicked()">          
-            <span id="autoLinkSwitch-label">
-              {{ tl('takeoffCalculator.autoLinkCheckboxLabel') }}
-            </span>          
-          </div>
+          @if (showAutoLinkSwitch)
+          {
+            <div class="col-auto">
+              <div id="autoLinkSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space
+                (click)="onAutoLinkClicked()">
+                @if (autoLinkEnabled)
+                {
+                <i class="ticons ticons-toggle_on toggle-button-on"></i>
+                }
+                @else 
+                {
+                <i class="ticons ticons-toggle_off toggle-button-off"></i>
+                }
+              </div>          
+            </div>
+              <div class="col-auto ml-1 mt-1 mr-4" (click)="onAutoLinkClicked()">          
+              <span id="autoLinkSwitch-label">
+                {{ tl('takeoffCalculator.autoLinkCheckboxLabel') }}
+              </span>          
+            </div>
+          }
+          @if (showAutoUpdateSwitch)
+          {
+            <div class="col-auto">
+              <div id="autoUpdateSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space
+                (click)="onAutoUpdateClicked()">
+                @if (autoUpdateEnabled)
+                {
+                <i class="ticons ticons-toggle_on toggle-button-on"></i>
+                }
+                @else 
+                {
+                <i class="ticons ticons-toggle_off toggle-button-off"></i>
+                }
+              </div>          
+            </div>
+            <div class="col-auto ml-1 mt-1" (click)="onAutoUpdateClicked()">          
+              <span id="autoUpdateSwitch-label">
+                {{ tl('takeoffCalculator.autoUpdateCheckboxLabel') }}
+              </span>          
+            </div>
+          }
         </div>           
       }
+      
       @if (itemTitleVisible)
       {
       <div class="row">

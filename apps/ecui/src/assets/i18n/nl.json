@@ -951,6 +951,7 @@
     "clickToLink": "nl - Click to link",
     "clickToUnlink": "nl - Click to unlink",
     "showLink": "nl - Show linked Annotation",
+    "autoUpdateCheckboxLabel": "nl - Auto-Update Linked Items",    
     "autoLinkCountVariablePlaceholder": "nl - Auto-Link Count... ",
     "autoLinkLengthVariablePlaceholder": "nl - Auto-Link Length... ",
     "autoLinkAreaVariablePlaceholder": "nl - Auto-Link Area... ",
