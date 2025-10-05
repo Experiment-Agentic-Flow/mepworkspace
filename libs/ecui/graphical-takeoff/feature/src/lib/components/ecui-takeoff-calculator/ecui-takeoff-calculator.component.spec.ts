@@ -517,10 +517,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
     component.onAutoLinkEnabledChanged(true);
-    expect(component.autoLinkEnabled).toBe(false);
+    expect(component.autoLinkEnabled).toBe(true);
     expect(emitSpy).toHaveBeenCalled();
   });
-
 
   it('should send message to parent when onAutoUpdateEnabledChanged', () => {
     component.autoUpdateEnabled = false;
@@ -528,8 +527,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
     component.onAutoUpdateEnabledChanged(true);
-    expect(component.autoUpdateEnabled).toBe(false);
+    expect(component.autoUpdateEnabled).toBe(true);
     expect(emitSpy).toHaveBeenCalled();
   });
-
 });

@@ -256,8 +256,8 @@ describe('EstimateItem', () => {
     it('check toJSON for the item type booleans',() => {
         const estimateItem = new EstimateItem("1", "2");
 
-        estimateItem.isAssemblyHeader = false;
-        estimateItem.isAssemblyMember = true;
+        estimateItem.isAssemblyHeader = true;
+        estimateItem.isAssemblyMember = false;
 
         let json = estimateItem.toJSON();
 

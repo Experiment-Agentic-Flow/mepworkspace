@@ -61,6 +61,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimateItem$: EMPTY,
       selectedEstimate$: EMPTY,
+      annotationGroups$: EMPTY,
+      currentAnnotation$: EMPTY,
+      annotationsSaved$: EMPTY,
       selectEstimateItem: (estimateItem: EstimateItem) => {},
       clearEstimateItem: () => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
