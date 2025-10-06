@@ -271,11 +271,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.passTable.currentPassIndex = this.initialPassIndex;
 
     this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
-    if (this.takeoffCalculatorEstimateItem?.takeoffUnit !== undefined) {
-      const total = this.passTable.getTotal(this.takeoffCalculatorEstimateItem.takeoffUnit,
-         (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
-      this.takeoffQuantityLogic.setValueDirect(total);
-    }
+    
+    // Get total quantity for all passes, use the takeoff unit of the estimate item if any
+    const total = this.passTable.getTotal(this.takeoffCalculatorEstimateItem?.takeoffUnit ?? '',
+        (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+    this.takeoffQuantityLogic.setValueDirect(total);
 
     this.setupCalcControlsFromPass(this.passTable.currentPass);
     this.setupPassControls();
