@@ -9,12 +9,12 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './split-window-takeoff-automatic-fittings.orchestrator.effects';
 
@@ -48,28 +48,28 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('generateFittingsToggleInit$', () => {
-    it('should publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit through broadcastService when isWindowDrawingDetached is true', () => {
+  describe('setAutoFittingsSupported$', () => {
+    it('should publish setAutoFittingsSupported when isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
-        a: AutomaticFittingsToggleActions.generateFittingsToggleInit(),
+        a: AutomaticFittingsActions.setAutoFittingsSupported({ isSupported: true }),
       });
 
-      effects.generateFittingsToggleInit$.subscribe();
+      effects.setAutoFittingsSupported$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit()
+          AutomaticFittingsToggleBroadcastActions.broadcastSetAutoFittingsSupported({ isSupported: true })
         );
       });
     });
 
-    it('should NOT publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit through broadcastService when isWindowDrawingDetached is false', () => {
+    it('should NOT publish setAutoFittingsSupported when isWindowDrawingDetached is false', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
-        a: AutomaticFittingsToggleActions.generateFittingsToggleInit(),
+        a: AutomaticFittingsActions.setAutoFittingsSupported({ isSupported: true }),
       });
 
-      effects.generateFittingsToggleInit$.subscribe();
+      effects.setAutoFittingsSupported$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
       });

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, pairwise, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, pairwise, switchMap, withLatestFrom, filter } from 'rxjs/operators';
 
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
@@ -20,11 +20,13 @@ import * as SupplyActions from './supply.actions';
 import { SupplyFacade } from './supply.facade';
 import { FaultCurrent, GetFaultLevelsRequest, NominalVoltage, PowerFactor, Re, SupplyEntity, ViewSupply, Xe, Ze } from './supply.models';
 import { SupplyService } from './supply.services';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Injectable()
 export class SupplyEffects {
   private webViewService = inject(WebViewService);
   private aptrinsicService = inject(AptrinsicService);
+  private applyStateService = inject(ApplyStateService);
 
   getSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
@@ -323,7 +325,9 @@ export class SupplyEffects {
 
   callSupplyActionsUpdateSupplyOptionsWithUlteriorGetFaultLevels$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess),
+      ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess,
+        SupplyActions.setFaultLevelPowerFactor
+      ),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
       withLatestFrom(this.supplyFacade.fetchedSupply$),
@@ -527,6 +531,29 @@ export class SupplyEffects {
       })
     )
   );
+
+  applyAfterUpdateSupplyOptionsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.updateSupplyOptionsSuccess, SupplyActions.getFaultLevelsSuccess),
+      withLatestFrom(
+        this.supplyFacade.fetchedProjectId$,
+        this.supplyFacade.fetchedSupplyId$,
+        this.supplyFacade.fetchedSupply$
+      ),
+      filter(() => this.applyStateService.applyAfterChangeState),
+      switchMap(([, projectId, supplyId, supply]) => {
+        this.applyStateService.applyAfterChangeState = false;
+        return [
+          SupplyActions.updateSupply({
+            projectId: projectId!,
+            supplyId: supplyId!,
+            viewSupply: supply!,
+          }),
+        ];
+      })
+    )
+  );
+
   constructor(
     private readonly actions$: Actions,
     private readonly supplyService: SupplyService,

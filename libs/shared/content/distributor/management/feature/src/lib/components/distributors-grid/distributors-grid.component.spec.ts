@@ -249,6 +249,14 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.columns.length).toEqual(7);
       expect(loadContactsSpy).toHaveBeenCalledWith(1, 100);
     });
+
+    it('should set no data graphic info when there is no data', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic).toBeDefined();
+      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toBeDefined();
+      expect(mepGrid.gridOptions.noDataInfoGraphic.title).toBeDefined();
+      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toBeDefined();
+    });
   });
 
   describe('onCloseEditDialog', () => {
@@ -318,22 +326,130 @@ describe('DistributorsGridComponent', () => {
         });
     });
 
-    it('should stop the spinner and display a tost error message when the GET relationship operation failed', fakeAsync(() => {
+    it('should set empty list and set total count to 0 when relationships$ is empty', () => {
       const fixture = TestBed.createComponent(DistributorsGridComponent);
       const component = fixture.componentInstance;
-      let isLoadedRelationshipFailureSubject: Subject<any>;
-
       fixture.detectChanges();
 
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      jest.spyOn(distributorManagementFacade, 'loadRelationships');
+      distributorManagementFacade.relationships$ = of({ items: [], totalItems: 0 } as any);
+
+      component
+        .loadData({
+          skip: 40,
+          take: 20,
+        } as any)
+        .then(function (result) {
+          expect(result).toEqual({
+            data: [],
+            totalCount: 0,
+          } as any);
+        });
+    });
+
+    it('should keep previous list content and total count when second page is empty', async () => {
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.relationships$ = of(mockResponse);
+
+      const result = await component.loadData({
+        skip: 0,
+        take: 20,
+      } as any);
+
+      // Assert - First page results
+      expect(result.data.length).toBe(mockRelationships.length);
+      expect(result.data.map((item) => item.id)).toEqual(mockRelationships.map((item) => item.id));
+      expect(result.totalCount).toBe(mockResponse.totalItems);
+
+      // Setup second page response
+      distributorManagementFacade.relationships$ = of({ items: [], totalItems: 0, totalPages: 0 } as any);
+
+      // Act - Second page load
+      await component.loadData({
+        skip: 20,
+        take: 20,
+      } as any);
+
+      // Assert - result after second page load
+      expect(result.data.length).toBe(mockRelationships.length);
+      expect(result.data.map((item) => item.id)).toEqual(mockRelationships.map((item) => item.id));
+      expect(result.totalCount).toBe(mockResponse.totalItems);
+    });
+
+    it('should add the second page content to previous list content', async () => {
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mockRelationships2 = [
+        {
+          id: 'relationshipId-3',
+          distributor: {
+            id: 'distributor-3',
+            name: 'example3',
+            status: RelationshipStatus.Approved,
+          },
+        },
+      ];
+
+      const mockResponse2 = {
+        items: mockRelationships2,
+        itemCount: 1,
+        totalPages: 2,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 2,
+      } as any;
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+
+      // Setup first page response
+      distributorManagementFacade.relationships$ = of(mockResponse);
+
+      // Act - First page load
+      const result = await component.loadData({
+        skip: 0,
+        take: 20,
+      } as any);
+
+      // Assert - First page results
+      expect(result.data.length).toBe(mockRelationships.length);
+      expect(result.data.map((item) => item.id)).toEqual(mockRelationships.map((item) => item.id));
+      expect(result.totalCount).toBe(mockResponse.totalItems);
+
+      // Setup second page response
+      distributorManagementFacade.relationships$ = of(mockResponse2);
+
+      // Act - Second page load
+      await component.loadData({
+        skip: 20,
+        take: 20,
+      } as any);
+
+      // Assert - result after second page load
+      expect(result.data.length).toBe(mockRelationships.length + mockRelationships2.length);
+      expect(result.data.map((item) => item.id)).toEqual([
+        ...mockRelationships.map((item) => item.id),
+        ...mockRelationships2.map((item) => item.id),
+      ]);
+      expect(result.totalCount).toBe(mockResponse2.totalItems);
+    });
+
+    it('should stop the spinner and display a tost error message when the GET relationship operation failed', fakeAsync(() => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
 
-      isLoadedRelationshipFailureSubject = new Subject();
+      let isLoadedRelationshipFailureSubject = new Subject<any>();
       distributorManagementFacade.isLoadedRelationshipFailure$ = isLoadedRelationshipFailureSubject.asObservable();
 
       jest.spyOn(distributorManagementFacade, 'loadRelationships');
-      const translocoSpy = jest.spyOn(translocoService, 'translateObject').mockImplementation((key: any) => {
+      jest.spyOn(translocoService, 'translateObject').mockImplementation((key: any) => {
         switch (key) {
           case 'distributorManagement.distributorsGrid.loadDistributorsFailure':
             return 'Failed to load distributors' as any;
@@ -343,8 +459,12 @@ describe('DistributorsGridComponent', () => {
             return 'Message' as any;
         }
       });
-
       jest.spyOn(toastService, 'error');
+
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
 
       component.loadData({ skip: 0, take: 100 } as any);
       isLoadedRelationshipFailureSubject.next(true);

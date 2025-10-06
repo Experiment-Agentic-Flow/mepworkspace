@@ -26,8 +26,8 @@ export class ContentListFacade {
     ofType(ContentListActions.listAddedDuplicateNameFailure, ContentListActions.listRenamedDuplicateNameFailure)
   );
 
-  loadLists(categories: string[]) {
-    this.store.dispatch(ContentListActions.loadLists({ categories }));
+  loadLists(categories: string[], entityId?: string) {
+    this.store.dispatch(ContentListActions.loadLists({ categories, entityId }));
   }
 
   listSelected(selectedList: ContentList) {

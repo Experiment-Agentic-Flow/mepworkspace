@@ -1,9 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
-import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
+import { Observable, of } from 'rxjs';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -18,20 +16,14 @@ export class HvacTakeoffComponent implements OnInit {
   isTakeoffPanelVisible = false;
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
-  constructor(
-    private stateService: TakeoffHvacFeatureStateServiceInterface,
-    private hvacTakeoffFacade: HvacTakeoffFacade
-  ) {
+  constructor(private hvacTakeoffFacade: HvacTakeoffFacade) {
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }
 
   ngOnInit() {
-    this.providerConfigs$ = this.stateService.hvacContentProviders$.pipe(
-      map((providers) => providers.map((p) => p.contentSearchConfig)),
-      take(1)
-    );
+    this.providerConfigs$ = of([]);
   }
 
   onTakeoffClicked(e: { providerKey: string; item: any }) {
