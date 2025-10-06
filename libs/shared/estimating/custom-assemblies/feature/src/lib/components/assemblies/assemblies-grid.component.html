@@ -4,7 +4,7 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium"
 >
-  <ng-container *ngIf="hasNoLists; else selectedList">
+  <ng-container *ngIf="listsLoaded() && hasNoLists; else selectedList">
     <div id="noListsContainer">
       <div id="noListsCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
         <div id="noListsMessage">
