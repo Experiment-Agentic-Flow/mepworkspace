@@ -36,7 +36,7 @@ import {
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
-import { EstimateItemCombineLikeItems } from './services/estimateitem-combine-like-items';
+import { EstimateItemCombineLikeItemsLoader } from './services/estimateitem-combine-like-items-loader';
 import { TranslocoService } from '@jsverse/transloco';
 import { EmptyStateData, UserAppSettingManager } from "@hcworkspace/ecui/ui-common";
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -1455,7 +1455,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   loadCombineLikeItemsInfo() {
-    EstimateItemCombineLikeItems.loadCombineLikeItemsInfo(this.estimate, this.viewState.combineLikeItemsInfo);    
+    EstimateItemCombineLikeItemsLoader.loadCombineLikeItemsInfo(this.estimate, this.viewState.combineLikeItemsInfo);    
   }
 
   private gotEstimateData(

@@ -9,7 +9,6 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
 import { CostTypeTemplates } from "@hcworkspace/ecui/shared/cost-types/feature";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 
 describe('CostItem', () => {
     let subject: CostItem;
@@ -678,6 +677,8 @@ describe('CostItem', () => {
     describe('field Change Allowed', () => {
       const costTypeLabor = new CostType("", "", "", "");
       Object.assign(costTypeLabor, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Labor));
+      const costTypeMaterial = new CostType("", "", "", "");
+      Object.assign(costTypeMaterial, mock.firstOrDefault(ct => ct.costCategory === CostCategory.Material));
   
       beforeEach(() => {
         subject = new CostItem('est-id', 'costitem-id');
@@ -730,6 +731,41 @@ describe('CostItem', () => {
         subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
         expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
       });
+
+      it('should directly test static method without a costItem',() => {
+        let estimateItem = new EstimateItem('est-id', 'estitem-id');
+        subject.estimateItem = estimateItem;
+        
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBeTrue();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBeTrue();
+
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "costAdjustment", ChangeMethod.CellEdit)).toBeTrue();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "quantityAdjustment", ChangeMethod.CellEdit)).toBeTrue();
+
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionUnit", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversion", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionAdjusted", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionByUnit", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionUnit", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversion", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionAdjusted", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionByUnit", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossTotal", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossUnitCost", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossTotal", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossUnitCost", ChangeMethod.CellEdit)).toBeFalse();
+      });
+
+      it('should directly test static method with a costItem',() => {
+        let estimateItem = new EstimateItem('est-id', 'estitem-id');
+        subject.estimateItem = estimateItem;
+        subject.costAdjustmentMethod = AdjustmentMethod.MarginPercent;
+        subject.costAdjustment = 101;
+        subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
+        subject.quantityAdjustment = 101;        
+        expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBeFalse();
+        expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBeFalse();
+      });      
     });
 
     it('Recalculate From Parent On Field Change',()=>{

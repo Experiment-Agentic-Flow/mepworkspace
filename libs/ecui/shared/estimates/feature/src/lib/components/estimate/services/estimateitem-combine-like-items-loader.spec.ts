@@ -1,12 +1,12 @@
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType } from '../../../data/CostType';
 import { Estimate } from '../../../data/Estimate';
-import { EstimateItemCombineLikeItems } from './estimateitem-combine-like-items';
+import { EstimateItemCombineLikeItemsLoader } from './estimateitem-combine-like-items-loader';
 import { CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { WbsHierarchy, WbsType } from '../../../data/wbs-hierarchy-type-item';
 
-describe(EstimateItemCombineLikeItems.name, () => {
+describe(EstimateItemCombineLikeItemsLoader.name, () => {
   it('should return results for loadCombineLikeItemsInfo', () => {
     const estimate = new Estimate("1", "test est");
     const costTypeMaterial = new CostType(estimate, "mat", "Material", "Material");
@@ -29,7 +29,7 @@ describe(EstimateItemCombineLikeItems.name, () => {
     costTypeEquipment.costCategory = CostCategory.Equipment;
     estimate.costTypes.add(costTypeEquipment);
 
-    EstimateItemCombineLikeItems.loadCombineLikeItemsInfo(estimate, combineLikeItemsInfo);
+    EstimateItemCombineLikeItemsLoader.loadCombineLikeItemsInfo(estimate, combineLikeItemsInfo);
 
     expect(combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof("description"))).toBeTruthy();
     expect(combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof("takeoffUnit"))).toBeTruthy();
