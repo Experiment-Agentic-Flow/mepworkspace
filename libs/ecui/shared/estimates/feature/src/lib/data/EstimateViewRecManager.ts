@@ -656,7 +656,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
             const fieldNamesFromChangesTo = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.toValues);
             FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
 
-            if ( ! changedFieldNames.includes(fieldName)) {
+            if (!changedFieldNames.includes(fieldName)) {
               changedFieldNames.push(fieldName);
             }
 
@@ -767,7 +767,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
           const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
           fieldNamesFromChanges.forEach(elem => changedFieldNames.push(elem));
 
-          if ( ! changedFieldNames.includes(fieldName)) {
+          if (!changedFieldNames.includes(fieldName)) {
             changedFieldNames.push(fieldName);
           }
         }
