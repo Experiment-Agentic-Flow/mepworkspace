@@ -181,21 +181,21 @@ export class TakeoffContainerComponent implements OnInit {
   //     });
   // }
 
-  private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-            quantityTakeoffId: this.activeQuantityTakeoffId,
-            value: qty.countedCount,
-          });
-        }
-      });
-  }
+  // private updateTakeoffCountOnAnnotationDrawn() {
+  //   this.stateService.currentAnnotationLinkedQty$
+  //     .pipe(
+  //       filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
+  //       takeUntil(this.unsubscribe$)
+  //     )
+  //     .subscribe((qty) => {
+  //       if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+  //         this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+  //           quantityTakeoffId: this.activeQuantityTakeoffId,
+  //           value: qty.countedCount,
+  //         });
+  //       }
+  //     });
+  // }
 
   private setTakeoffTool() {
     const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
