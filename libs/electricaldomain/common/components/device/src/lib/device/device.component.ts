@@ -9,14 +9,12 @@ import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, Protecti
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { componentSpecificLoader, providerUiConfig } from '../../../../transloco.scope';
 import { UiConfigReaderService } from '../../../../../directives/src/lib/services/uiconfigreader.services';
-import { UiconfigDirective } from '../../../../../directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
     selector: 'mep-electricaldomain-device',
     imports: [CommonModule,
         FormsModule,
-        TranslocoDirective,
-        UiconfigDirective
+        TranslocoDirective
     ],
     templateUrl: './device.component.html',
     styleUrl: './device.component.scss',
@@ -40,6 +38,7 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) regulation: Regulation | undefined;
   @Input() isInputEnabledValue: boolean | undefined;
   @Input() calculatedNominalRating?: number;
+  @Input( {required: false}) showSwitch: boolean = true;
 
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
@@ -149,9 +148,8 @@ export class DeviceComponent implements OnInit {
   }
 
   showMsgWhenCheckHidden(): boolean {
-    const uiconfig = this.uiConfigReaderService.getUiConfig("device.switch");
-    if (uiconfig && !this.shouldShowSpinner()) {
-      return !uiconfig.visible && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
+    if (!this.shouldShowSpinner()) {
+      return !this.showSwitch && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
     }
     return false;
   }

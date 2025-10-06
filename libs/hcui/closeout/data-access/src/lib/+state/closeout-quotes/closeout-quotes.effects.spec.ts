@@ -386,6 +386,61 @@ describe('CloseoutQuotesEffects', () => {
     });
   });
 
+  describe('updateQuotesDetails$', () => {
+    it('should dispatch updateQuotesDetailsSuccess when updating quote details is successful', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      const quoteId = 'quoteId';
+      const description = 'Updated description';
+      const supplier = 'Updated supplier';
+
+      const quoteResponse = {
+        id: quoteId,
+        description,
+        supplier,
+      } as any;
+
+      jest.spyOn(serviceStub, 'updateQuoteDetails').mockReturnValue(of(quoteResponse));
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuotesDetails({ quoteId, description, supplier }),
+      }) as any;
+
+      expect(subject.updateQuotesDetails$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuotesDetailsSuccess({ quoteId, description, supplier }),
+        })
+      );
+    });
+
+    it('should dispatch updateQuotesDetailsFailure when there is an error updating quote details', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      const quoteId = 'quoteId';
+      const description = 'Updated description';
+      const supplier = 'Updated supplier';
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      jest.spyOn(serviceStub, 'updateQuoteDetails').mockReturnValue(throwError(() => errorResponse));
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuotesDetails({ quoteId, description, supplier }),
+      }) as any;
+
+      expect(subject.updateQuotesDetails$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuotesDetailsFailure({ error: errorResponse }),
+        })
+      );
+    });
+  });
+
   describe('quoteDeleted$', () => {
     it('should dispatch an action to quoteDeletedSent when deleting the quote is successful', () => {
       const serviceStub = TestBed.inject(CloseoutQuotesService);

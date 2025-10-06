@@ -34,6 +34,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   isContactsSpinnerVisible$: Observable<boolean>;
   selectedContactForPanel: Contact;
   gridDisabled: boolean = false;
+  focusedCell: { rowKey: string; dataField: string };
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
@@ -58,12 +59,19 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
     this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(
       takeUntilDestroyed())
-      .subscribe(() => {
+      .subscribe((quote) => {
         //get the count of items on the grid
         const count = (this.gridOptions?.dataSource as DataSource)?.items().length ?? 0;
         //Only refresh the grid if the its the first quote being added. This is to hide the noDataInfoGraphic
         if (count === 0) {
           (this.gridOptions?.dataSource as DataSource)?.reload();
+        }
+        else { // Otherwise just push the new quote to the grid with any updates (calcs) from the server
+          (this.gridOptions.dataSource as DataSource).store().push([{
+          type: 'update',
+          key: quote.id,
+          data: quote
+        }]);
         }
       });
   }
@@ -79,6 +87,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private configureGridOptions() {
+    this.gridOptions.sorting = { mode: 'single' };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
@@ -90,6 +99,8 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
     this.gridOptions.summary = this.setupSummaryTotals();
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
     this.gridOptions.toolbarOptions.items = [
       getDeleteToolbarItem({
         id: 'deleteQuote',
@@ -290,7 +301,50 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
+  // immediately validate and save the row when a cell edit is completed
+  onEditorPreparing(event) {
+    if(event.row.isNewRow) {
+      this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
+    }
+    if (event.parentType === 'dataRow' && event.row.isNewRow) {
+      const originalValueChange = event.editorOptions.onValueChanged;
+
+      event.editorOptions.onValueChanged = (args: any) => {
+        // Call the original value change handler to update the grid's value
+        originalValueChange.call(this, args);
+
+        // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
+        this.mepGrid.dxGrid.instance.saveEditData().then(() => {
+          this.mepGrid.dxGrid.instance.repaint();
+        });
+      };
+    }
+  }
+
+  onContentReady(e: any): void {
+    // after content is ready, restore focus to the previously focused cell
+    if (this.focusedCell) {
+      // Re-open the editor after the content is ready if necessary
+      this.resetFocusedEditCell();
+    }
+  }
+
+  private resetFocusedEditCell() {
+    if (!this.focusedCell) return;
+
+    const focusedRow = (this.gridOptions.dataSource as DataSource).items().find(item => item.id === this.focusedCell.rowKey);
+    if (!focusedRow) return;
+    
+    const focusedRowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(focusedRow.id)
+    if(focusedRowIndex < 0 ) return;
+    
+    const field = this.focusedCell.dataField;
+    this.focusedCell = null;
+    this.mepGrid.dxGrid.instance.editCell(focusedRowIndex, field); // Refocus on cell being edited
+  }
+  
   ngOnDestroy(): void {
-    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());
+    this.focusedCell = null;
+    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());    
   }
 }

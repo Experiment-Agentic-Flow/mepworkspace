@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
@@ -19,7 +19,6 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AuditTrailLoadService } from './audit-trail-load.service';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -55,33 +54,6 @@ export class EstimateLineItemService {
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/createcomponentlineitem`,
       estimateLineItem
     );
-  }
-
-  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
-    const assemblyLength = estimateLineItem.assemblyLength;
-    const assemblyCount = estimateLineItem.assemblyCount;
-    const request = <CalculateAssemblyPriceLaborRequest>{
-      assemblyCount: assemblyCount,
-      assemblyLength: assemblyLength,
-      assemblyContents: estimateLineItem.children.map((child) => ({
-        discountMultiplier: child.discountMultiplier == null ? 1 : child.discountMultiplier,
-        quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-        unitPrice: child.unitPrice ?? 0,
-        netPrice: child.netPrice ?? 0,
-        labor: child.labor,
-        measureType: child.measureType,
-        priceQuantity: child.priceQuantity,
-        laborQuantity: child.laborQuantity,
-        assemblyProperties: {
-          itemFrequency: child.assemblyProperties.itemFrequency,
-          itemQuantity: child.assemblyProperties.itemQuantity,
-          calculationBase: child.assemblyProperties.calculationBase,
-        },
-      })),
-    };
-
-    const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
-    return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
   updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
@@ -176,13 +148,6 @@ export class EstimateLineItemService {
     return datasource;
   }
 
-  updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
-    return this.httpClient.post(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/change-scale/${drawingId}`,
-      scaleMultiplierRatio
-    );
-  }
-
   getItemsByAnnotationGroupIds(annotationGroupIds: string[], estimateId: string): Observable<EstimateLineItem[]> {
     let params = new HttpParams();
 
@@ -213,18 +178,6 @@ export class EstimateLineItemService {
       duplicateLineItems,
       estimateId,
     });
-  }
-
-  deleteEstimateLineItems(keys: string[]) {
-    const request = {
-      keys,
-    };
-
-    const httpOptions = {
-      body: request,
-    };
-
-    return this.httpClient.delete(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, httpOptions);
   }
 
   updateEstimateLineItemsWbs(wbsUpdaterequest: WbsUpdate): Observable<boolean> {

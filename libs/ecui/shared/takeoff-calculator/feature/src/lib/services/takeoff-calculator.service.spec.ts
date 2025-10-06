@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator.component";
-
 import { TakeoffCalculatorService } from './takeoff-calculator.service';
 
 describe('TakeoffCalculatorService', () => {
@@ -60,15 +59,44 @@ describe('TakeoffCalculatorService', () => {
   });
 
   it('should call back storageEventListener with takeoffQuantity result key and value', () => {
-    const data = { value: { id: '1' } };
-    const value = JSON.stringify(data);
-    const expectedData = { key: TakeoffCalculatorMessageKey.Add, value: JSON.stringify({ id: '1' }) };
-
-    service.storageEventListener({ key: TakeoffCalculatorMessageKey.Add, newValue: value });
+    const expectedData = { key: TakeoffCalculatorMessageKey.Add, value: { id: '1' }};
+    let changes1: any;
 
     service.changes$.subscribe((changes) => {
-      expect(changes).toBe(expectedData);
+      changes1 = changes;
     });
+
+    service.storageEventListener({ key: TakeoffCalculatorMessageKey.Add, newValue: JSON.stringify({ id: '1' }) });
+
+    expect(changes1).toEqual(expectedData);
+  });
+
+  it('should call back storageEventListener with MoveToNextItem true', () => {
+    const value = JSON.stringify(true);
+    const expectedData = { key: TakeoffCalculatorMessageKey.MoveToNextItem, value: true };
+    let changes1: any;
+
+    service.changes$.subscribe((changes) => {
+      changes1 = changes;
+    });
+
+    service.storageEventListener({ key: TakeoffCalculatorMessageKey.MoveToNextItem, newValue: value });
+
+    expect(changes1).toEqual(expectedData);
+  });
+
+  it('should call back storageEventListener with MoveToNextItem false', () => {
+    const value = JSON.stringify(false);
+    const expectedData = { key: TakeoffCalculatorMessageKey.MoveToNextItem, value: false };
+    let changes1: any;
+
+    service.changes$.subscribe((changes) => {
+      changes1 = changes;
+    });
+
+    service.storageEventListener({ key: TakeoffCalculatorMessageKey.MoveToNextItem, newValue: value });
+
+    expect(changes1).toEqual(expectedData);
   });
 
   // it('should call back storageEventListener with variable key and value', () => {

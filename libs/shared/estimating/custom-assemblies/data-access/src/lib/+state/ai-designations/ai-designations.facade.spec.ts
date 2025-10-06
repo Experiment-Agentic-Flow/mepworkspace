@@ -5,7 +5,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { AiDesignationsFacade } from './ai-designations.facade';
 import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -15,7 +15,7 @@ import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/esti
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 
 describe('AiDesignationsFacade', () => {
-  const initialState: AssembliesState = {
+  const initialState = {
     assemblyItems: [],
     searchForItemsFailed: false,
     selectedCategories: {} as ListCategories,
@@ -32,7 +32,6 @@ describe('AiDesignationsFacade', () => {
     showAISchedulesPreviewPanel: false,
     aiSchedules: [],
     aiSelectedDrawing: null,
-    selectedDesignationUsageCount: 0,
   };
 
   let store: MockStore<AssembliesPartialState>;
@@ -81,6 +80,22 @@ describe('AiDesignationsFacade', () => {
     expect(emits[0]).toEqual(expectedValue);
   });
 
+  describe('createAiDesignationsSuccess$', () => {
+    it('should emit the drawingId when designations were created successfully', () => {
+      const subject = TestBed.inject(AiDesignationsFacade);
+      const emits = [];
+
+      subject.createAiDesignationsSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(AiDesignationsActions.createAiDesignationsSuccess({
+        drawingId: 'drawing-123',
+      }));
+
+      expect(emits[0]).toEqual({ drawingId: 'drawing-123', type: "[AI Designations] Create AI Designations Success" });
+    });
+  });
+
+
   it('aiSelectedDrawing$ should return the selected drawing as an observable', () => {
     const expectedValue = { id: 'drawing-123' };
     const storeMock = TestBed.inject(Store) as MockStore;
@@ -102,6 +117,16 @@ describe('AiDesignationsFacade', () => {
     const subject = TestBed.inject(AiDesignationsFacade);
 
     expect(subject.aiSchedules()).toEqual(expectedValue);
+  });
+
+  it('aiSchedulesInProgress should return a list of drawing ids of get ai schedules in progress', () => {
+    const expectedValue = <any>["test_1234", "test_5678"];
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedulesInProgress, expectedValue);
+
+    const subject = TestBed.inject(AiDesignationsFacade);
+
+    expect(subject.aiSchedulesInProgress()).toEqual(expectedValue);
   });
 
   it('showAISchedulesPreviewPanel should true if the panel should be shown', () => {
@@ -148,6 +173,22 @@ describe('AiDesignationsFacade', () => {
         scheduleId: 'schedule-1',
         designationId: 'designation-1',
         newDescription: 'New Description',
+      })
+    );
+  });
+
+  it('on createAiDesignations should dispatch createAiDesignations action', () => {
+    const subject = TestBed.inject(AiDesignationsFacade);
+
+    subject.createAiDesignations("est_1234", [{id: 'des_567'}], <any>{name: 'List 1'}, 'Estimating:Designations_est_1234', 'drawing_890');
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AiDesignationsActions.createAiDesignations({
+        estimateId: "est_1234",
+        designations: [<any>{id: 'des_567'}],
+        contentList: <any>{name: 'List 1'},
+        listCategories: 'Estimating:Designations_est_1234',
+        drawingId: 'drawing_890'
       })
     );
   });

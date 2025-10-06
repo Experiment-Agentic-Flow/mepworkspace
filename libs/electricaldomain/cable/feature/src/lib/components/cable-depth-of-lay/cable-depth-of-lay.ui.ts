@@ -8,6 +8,7 @@ import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/c
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
     selector: 'mep-cable-depth-of-lay-ui',
@@ -33,7 +34,7 @@ export class CableDepthOfLayUi implements OnInit {
   private isDepthOfLayValid: boolean;
   private isOverrideCdValid: boolean;
 
-  constructor(private cableFacade: CableFacade) {
+  constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
     this.inGroudProperties$ = cableFacade.inGroudProperties$;
     this.inGroudPropertiesOptions$ = cableFacade.fetchedInGroundPropertiesOptions$;
     this.calculatedCd$ = cableFacade.fetchedCalculatedCd$;
@@ -95,6 +96,10 @@ export class CableDepthOfLayUi implements OnInit {
   onDepthOfLayEditComplete(depthOfLay: number | null, opts: NumberOptions): void {
  
     const isValid = this.checkIfDepthOfLayValid(depthOfLay, opts);
+
+    if(this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
  
     if ((depthOfLay !== null) && isValid) {
       this.cableFacade.depthOfLayUpdated(depthOfLay);

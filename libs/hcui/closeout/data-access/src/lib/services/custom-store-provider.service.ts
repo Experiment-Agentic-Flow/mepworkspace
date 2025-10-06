@@ -4,6 +4,7 @@ import { Observable, Observer, of } from 'rxjs';
 import { filter, map, raceWith, take, tap } from 'rxjs/operators';
 import { CloseoutQuote } from '../models';
 import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class CustomStoreProviderService {
@@ -17,6 +18,7 @@ export class CustomStoreProviderService {
     const dataSource = new CustomStore({
       key: 'id',
       insert: (newQuote: CloseoutQuote) => {
+        newQuote.id = Guid.create().toString();
         this.closeoutQuotesFacade.quoteCreated(newQuote);
         const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
         const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
@@ -55,6 +57,14 @@ export class CustomStoreProviderService {
           );
         }
 
+        if (key && (values.description !== undefined || values.supplier !== undefined)) {
+          this.closeoutQuotesFacade.updateQuotesDetails(
+            key,
+            values.description,
+            values.supplier
+          );
+        }
+
         const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
         const failure$ = of(false);
         return this.convertToPromise(success$, failure$);
@@ -66,16 +76,17 @@ export class CustomStoreProviderService {
           map((quotes) => {
             if (!quotes) {
               this.cachedItems = [];
-              return { data: [], totalCount: 0 };
+              return [];
             }
             this.cachedItems = quotes;
-            return { data: quotes, totalCount: quotes.length };
+            quotes.sort((a, b) => (a.createdDate && b.createdDate) ? (new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()) : 0);
+            return quotes;
           })
         );
         const failure$ = this.closeoutQuotesFacade.quoteLoadedFailure$.pipe(
           tap(() => (this.cachedItems = [])),
           map(() => {
-            return { data: [], totalCount: 0 };
+            return [];
           })
         );
         return this.convertToPromise(success$, failure$);

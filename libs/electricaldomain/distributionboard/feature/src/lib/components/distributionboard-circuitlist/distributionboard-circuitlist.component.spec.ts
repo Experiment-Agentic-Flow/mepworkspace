@@ -20,7 +20,7 @@ describe('DistributionboardCircuitlistComponent', () => {
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
-      getBulkCombinationOptions: jasmine.createSpy('getBulkCombinationOptions'),
+      getBulkCombinationOptions: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -60,14 +60,14 @@ describe('DistributionboardCircuitlistComponent', () => {
     component.projectId = projectId;
     component.dbId = dbId;
 
-    (protectivedeviceFacadeStub.getBulkCombinationOptions as jasmine.Spy).calls.reset();
+    (protectivedeviceFacadeStub.getBulkCombinationOptions as jest.Mock).mockClear();
     navigationService.getBulkCombinationOptionsHasBeenCalled = true;
     component.ngOnInit();
     expect(protectivedeviceFacadeStub.getBulkCombinationOptions).not.toHaveBeenCalled();
 
     navigationService.getBulkCombinationOptionsHasBeenCalled = false;
     component.ngOnInit();
-    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledOnceWith(projectId, dbId, navigationService.action);
+    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledWith(projectId, dbId, navigationService.action);
   });
 
   describe('getDeviceName', () => {
