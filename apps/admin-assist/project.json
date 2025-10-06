@@ -125,11 +125,12 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "apps/admin-assist/src/test.ts",
         "polyfills": "apps/admin-assist/src/polyfills.ts",
         "tsConfig": "apps/admin-assist/tsconfig.spec.json",
+        "jestConfig": "apps/admin-assist/jest.config.ts",
         "styles": [],
         "scripts": [],
         "assets": ["apps/admin-assist/src/assets"]
