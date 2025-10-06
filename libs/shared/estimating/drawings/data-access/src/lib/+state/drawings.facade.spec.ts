@@ -16,7 +16,6 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -74,7 +73,6 @@ import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
 
 describe('DrawingsFacade', () => {
-  let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
   let estimatesApi: EstimatesApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
@@ -96,10 +94,6 @@ describe('DrawingsFacade', () => {
       },
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
-    });
-
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id-1'),
     });
@@ -119,7 +113,6 @@ describe('DrawingsFacade', () => {
       imports: [StoreModule.forRoot({})],
       providers: [
         provideMockStore(),
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
@@ -436,7 +429,7 @@ describe('DrawingsFacade', () => {
 
       const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
 
-      const result = subject.uploadDrawings(files, 'estimate-id');
+      const result = subject.uploadDrawings(files, 'estimate-id', true);
 
       expect(result).toBe(promise);
       expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
@@ -460,7 +453,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id');
+      await subject.uploadDrawings([], 'estimate-id', true);
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -468,7 +461,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
-        runTitleBlockExtraction: false,
+        runTitleBlockExtraction: true,
       });
     });
 
@@ -488,7 +481,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id');
+      await subject.uploadDrawings([], 'estimate-id', true);
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -496,7 +489,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
-        runTitleBlockExtraction: false,
+        runTitleBlockExtraction: true,
       });
     });
 
@@ -516,7 +509,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id');
+      await subject.uploadDrawings([], 'estimate-id', true);
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -524,7 +517,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
-        runTitleBlockExtraction: false,
+        runTitleBlockExtraction: true,
       });
     });
   });

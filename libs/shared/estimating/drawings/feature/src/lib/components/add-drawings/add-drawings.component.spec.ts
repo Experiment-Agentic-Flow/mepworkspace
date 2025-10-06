@@ -18,10 +18,11 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
-import { StateService } from '../../application-services/state.service';
 import { AddDrawingsComponent } from './add-drawings.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
@@ -31,6 +32,7 @@ describe('AddDrawingsComponent', () => {
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
   let mockDrawings: Drawing[];
+  let featureFlagsApi: FeatureFlagsApi;
   const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
@@ -65,7 +67,11 @@ describe('AddDrawingsComponent', () => {
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),    
+      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -105,12 +111,13 @@ describe('AddDrawingsComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: ProjectsApi, useValue: projectsApi },
-        { 
-          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
-          useFactory: () => configFactory(),
-        },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        {
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+          useFactory: () => configFactory(),
+        },
       ],
     }).compileComponents();
   });
@@ -616,6 +623,22 @@ describe('AddDrawingsComponent', () => {
     });
   });
 
+  describe('onAutoRenameDrawingsChange$', () => {
+    it('should change autoRenameDrawings$ value', (done) => {
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: true } });
+
+      createComponent();
+
+      component.onAutoRenameDrawingsChange(event);
+
+      component.autoRenameDrawings$.pipe(take(1)).subscribe((autoRenameDrawings) => {
+        expect(autoRenameDrawings).toBeTrue();
+        done();
+      });
+    });
+  });
+
   describe('addDrawings()', () => {
     it('should download file from Trimble Connect and upload it to S3', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
@@ -661,6 +684,8 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
+      component.autoRenameDrawings$.next(false);
+
       component.onFileSelectionChanged([
         { id: 'file_Id_1', name: 'file_name_1', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
         { id: 'file_Id_2', name: 'file_name_2', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
@@ -674,6 +699,8 @@ describe('AddDrawingsComponent', () => {
       component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
         selectedFileIds = selFileIds;
       });
+
+      component.autoRenameDrawings$.next(false);
 
       flush();
 
@@ -690,7 +717,8 @@ describe('AddDrawingsComponent', () => {
           { blob: {} as Blob, fileName: 'file_name_2.pdf', connectFileId: 'file_Id_2' },
           { blob: {} as Blob, fileName: 'file_name_3.pdf', connectFileId: 'file_Id_3' },
         ],
-        'selected_estimate_Id'
+        'selected_estimate_Id',
+        false
       );
       expect(console.log).not.toHaveBeenCalled();
     }));
@@ -755,6 +783,8 @@ describe('AddDrawingsComponent', () => {
         selectedFileIds = selFileIds;
       });
 
+      component.autoRenameDrawings$.next(false);
+
       flush();
 
       expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
@@ -785,6 +815,7 @@ describe('AddDrawingsComponent', () => {
       });
 
       createComponent();
+      component.autoRenameDrawings$.next(false);
 
       expect(component.uploadMoreEnabled).toBeFalse();
 
@@ -795,7 +826,8 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id'
+        'selected_estimate_Id',
+        false
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -840,6 +872,8 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
+      component.autoRenameDrawings$.next(false);
+
       expect(component.uploadMoreEnabled).toBeFalse();
 
       await component.onFileUploaded(mockFile);
@@ -847,7 +881,8 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id'
+        'selected_estimate_Id',
+        false
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -870,6 +905,8 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
+      component.autoRenameDrawings$.next(false);
+
       expect(component.uploadMoreEnabled).toBeFalse();
 
       await component.onFileUploaded(mockFile);
@@ -877,7 +914,8 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id'
+        'selected_estimate_Id',
+        false
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
