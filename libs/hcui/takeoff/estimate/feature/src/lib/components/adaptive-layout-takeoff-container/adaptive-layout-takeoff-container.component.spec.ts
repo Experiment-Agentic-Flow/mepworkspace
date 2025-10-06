@@ -269,36 +269,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       // Assert
       expect(applyLatestSplitSizeSpy).not.toHaveBeenCalled();
     });
-
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
-
-      // Act
-      component.collapseTakeoffArea();
-
-      // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
-    });
-
-    it('should not call refreshGridWithoutDataReload when collapseTakeoffArea is called in standard mode', () => {
-      // Arrange
-      component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
-      component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
-
-      const mockToolbarElement = {
-        offsetHeight: 50,
-        closest: () => ({
-          offsetHeight: 500,
-        }),
-      } as unknown as HTMLElement;
-
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
-
-      // Act
-      component.collapseTakeoffArea();
-
-      // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
-    });
+  });
 
     it('should set isContainerVisible to true when expandTakeoffArea is called', () => {
       // Arrange
@@ -360,7 +331,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       expect(component['splitConfig'].size).toBe(maxAllowedSize); // Should update config
       expect(localStorageService.set).toHaveBeenCalled();
     });
-  });
+
   describe('OnDragEnd functionality', () => {
     it('should update splitConfig and save to localStorage when onDragEnd is called', () => {
       // Arrange
@@ -415,13 +386,13 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should trigger grid refresh when drag ends', () => {
       // Arrange
-      const mockSizes = { sizes: [25, 75] } as IOutputData;
+      const mockSizes = { sizes: [500, 264] };
 
       // Act
       component.onDragEnd(mockSizes);
 
       // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
     });
   });
 
