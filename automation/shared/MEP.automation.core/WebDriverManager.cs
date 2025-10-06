@@ -314,7 +314,7 @@ namespace MEP.automation.core
       sauceOptions.Add("username", username);
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);
-      sauceOptions.Add("build", "LiveCount E2E Full");
+      sauceOptions.Add("build", "LiveCount E2E");
 
       // Uses the scenario title as the job name for easier identification on Sauce Labs dashboard.
       string jobName = (_scenarioContext?.ScenarioInfo?.Title != null) ? ("LiveCount - " + _scenarioContext.ScenarioInfo.Title) : "Unnamed Job";
