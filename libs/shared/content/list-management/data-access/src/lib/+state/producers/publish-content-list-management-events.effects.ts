@@ -13,8 +13,16 @@ export class PublishContentListManagementEventsEffects {
       ofType(ContentListActions.checkListExistsComplete),
       map((action) => {
         return ContentListManagementEvents.checkListExistsComplete({
-          exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId
+          exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId, entityId: action.entityId
         });
+      })
+    ));
+
+  listAddedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.listAddedSuccess),
+      map((action) => {
+        return ContentListManagementEvents.listAddedSuccess({list: action.list});
       })
     ));
 }

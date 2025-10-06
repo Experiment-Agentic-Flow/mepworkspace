@@ -9,6 +9,7 @@ import * as EstimateActions from './estimate-export.actions';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SummaryApi } from '@hcworkspace/hcui/takeoff/summary/api';
+import { CloseoutQuotesService } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable()
 export class ExportEstimateEffects {
@@ -17,6 +18,7 @@ export class ExportEstimateEffects {
     private projectsApi: ProjectsApi,
     private summaryApi: SummaryApi,
     private estimateExportService: EstimateExportService,
+    private closeoutQuotesService: CloseoutQuotesService,
     private actions$: Actions,
     private toastService: ToastService,
     private translocoService: TranslocoService
@@ -48,7 +50,7 @@ export class ExportEstimateEffects {
       withLatestFrom(this.drawingsApi.allActiveDrawings$, this.projectsApi.selectedProject$),
       switchMap(([action, allActiveDrawings, selectedProject]) => {
         return this.estimateExportService
-          .exportEstimate(action.resource, action.selectedEstimate, allActiveDrawings, action.bomItems)
+          .exportEstimate(action.resource, action.selectedEstimate, allActiveDrawings, action.bomItems, action.quotes)
           .pipe(
             take(1),
             map((data) => {
@@ -67,21 +69,26 @@ export class ExportEstimateEffects {
   getSummaryInfo$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.GetSummaryInfo),
-      switchMap((action) => {
-        return this.summaryApi.getSummary(action.selectedEstimate.id).pipe(
-          map((estimateLineItemList) => {
-            return EstimateActions.ExportEstimate({
-              resource: action.resource,
-              selectedEstimate: action.selectedEstimate,
-              bomItems: this.estimateExportService.getBomListSummary(estimateLineItemList.data),
-            });
-          }),
+      switchMap((action) =>
+        this.summaryApi.getSummary(action.selectedEstimate.id).pipe(
+          switchMap((estimateLineItemList) =>
+            this.closeoutQuotesService.getQuotes(action.selectedEstimate.id).pipe(
+              map((quotes) =>
+                EstimateActions.ExportEstimate({
+                  resource: action.resource,
+                  selectedEstimate: action.selectedEstimate,
+                  bomItems: this.estimateExportService.getBomListSummary(estimateLineItemList.data),
+                  quotes: quotes,
+                })
+              )
+            )
+          ),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError' + error));
             return of(EstimateActions.ExportEstimateError({ error: error }));
           })
-        );
-      })
+        )
+      )
     )
   );
 }

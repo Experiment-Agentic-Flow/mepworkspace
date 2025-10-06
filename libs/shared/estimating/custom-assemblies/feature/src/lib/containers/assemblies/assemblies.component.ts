@@ -19,6 +19,7 @@ import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-assemblies',
@@ -49,6 +50,7 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
+  estimateId: string;
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
@@ -87,6 +89,11 @@ export class AssembliesComponent {
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+
+   aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed())
+    .subscribe(() => {
+      this.closePopUp();
+    });
   }
 
   ngOnInit() {
@@ -99,13 +106,15 @@ export class AssembliesComponent {
             {
               id: 'addListFromSchedules',
               text: translatedText,
+              imageSrc: 'assets/shared/images/ai-outline.svg',             
             },
           ];
         });
     }
+    this.estimateId = this.estimatesApi.selectedEstimateId();
     this.categories =
       this.assemblyCategory === AssemblyCategory.Designation
-        ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()]
+        ? ['Estimating:Designations']
         : ['Estimating:Assemblies'];
   }
 

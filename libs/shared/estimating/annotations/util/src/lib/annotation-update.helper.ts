@@ -1,13 +1,18 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
+import { AnnotationSerializer } from './annotation.serializer';
 
 @Injectable({ providedIn: 'root' })
 export class AnnotationUpdateHelper {
+  private annotationSerializer = inject(AnnotationSerializer);
+  private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+
   updateGroup_setProperties(group: AnnotationGroup, props: AnnotationPropertiesToUpdate) {
     if ('customDescription' in props) {
       group.customDescription = props.customDescription;
@@ -186,6 +191,27 @@ export class AnnotationUpdateHelper {
         } else {
           annotation.elevation = value;
         }
+      }
+    });
+  }
+
+  afterUpdateGroup_updateMultiDrawingLink(group: AnnotationGroup) {
+    if (!group.multiPageId) {
+      return;
+    }
+
+    const annotations = this.annotationSerializer.ungroup(group);
+    const qty = this.annotationQuantityProcessor.getQuantities(annotations);
+
+    group.annotations.forEach((annotation) => {
+      if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {
+        annotation.multiDrawingLink.allCounts.forEach((count) => {
+          if (count.groupId === group.id) {
+            count.length = qty.countedLength;
+            count.count = qty.countedCount;
+            count.segment = qty.countedSegments;
+          }
+        });
       }
     });
   }

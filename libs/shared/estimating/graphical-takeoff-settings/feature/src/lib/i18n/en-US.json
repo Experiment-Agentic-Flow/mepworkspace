@@ -1,6 +1,11 @@
 {
   "settings": "Settings",
   "scales": "Scales",
+  "companyDetails": "Details",
+  "companyDetailsSettings": {
+    "companyName": "Company Name",
+    "companyNamePlaceholder": "Enter company name"
+  },
   "goBack": "Go Back",
   "performance": "Performance",
   "canvasSettings": {

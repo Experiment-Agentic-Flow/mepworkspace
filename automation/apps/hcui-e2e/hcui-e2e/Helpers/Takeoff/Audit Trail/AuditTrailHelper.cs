@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
@@ -17,6 +18,7 @@ namespace hcui_e2e.Helpers.AuditTrail
     private AssertHelper.AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
+    private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
@@ -26,13 +28,14 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public AuditTrailHelper(AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
       Spinners spinner, WaitHelper waitHelper, AssertHelper.AssertHelper assertHelper,
-      ScenarioContext scenarioContext, ProjectHelper projectHelper, WBSComboAndSliderPage wbsComboAndSliderPage)
+      NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, ProjectHelper projectHelper, WBSComboAndSliderPage wbsComboAndSliderPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
       _assertHelper = assertHelper;
+      _navigationMenuPage = navigationMenuPage;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _projectHelper = projectHelper;
@@ -223,6 +226,9 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.SelectWbs(newWbs);
       _waitHelper.PowerNap("small");
+      _navigationMenuPage.ClickSummaryLink();
+      _navigationMenuPage.ClickTakeoffLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
 

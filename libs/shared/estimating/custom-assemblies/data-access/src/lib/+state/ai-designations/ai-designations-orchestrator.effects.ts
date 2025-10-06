@@ -12,16 +12,19 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
+import { catchError, filter, map, merge, of, switchMap, take, tap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsService } from '../../services/ai-designations.service';
-import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {ContentListManagementEvents, ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
+import { Store } from '@ngrx/store';
+import { AssembliesPartialState } from '../assemblies.reducer';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AiDesignationsFacade } from './ai-designations.facade';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -43,7 +46,9 @@ export class AiDesignationsOrchestratorEffects {
     private toastService: MepToastService,
     private aiDesignationsService: AiDesignationsService,
     private translocoService: TranslocoService,
+    protected store: Store<AssembliesPartialState>,
     private estimatesApi: EstimatesApi,
+     private aiDesignationsFacade: AiDesignationsFacade,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -58,20 +63,61 @@ export class AiDesignationsOrchestratorEffects {
           estimateId: action.aiDesignationsRequest.estimateId,
         };
 
-        return this.aiDesignationsService.orchestrateGetAiDesignations(aiDesignationsRequest).pipe(
+        return this.aiDesignationsService.getAiDesignations(aiDesignationsRequest).pipe(
           map((_) => {
             return AiDesignationsActions.getAiDesignationsStarted();
           }),
           catchError((error) => {
-              this.toastService.error(`Failed to get designations: ${error.message}`);
-            return of(
-             AiDesignationsActions.getAiDesignationsFailed({ errorMessage: error.message})
+            this.toastService.error(
+              this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
             );
+            return of(AiDesignationsActions.getAiDesignationsFailed({
+              aiSchedule: {
+                id: '',
+                drawingId: action.aiDesignationsRequest.drawingId, 
+                name: '', 
+                designations: []
+              }}));
           })
         );
       })
     )
   );
+
+  //Do not copy this pattern.
+  //This is a stop gap solution and will be moved to the service to use mass transit in a future ticket
+  createAiDesignations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.createAiDesignations),
+      //dispatch an action to create the content list first
+      //'tap' is used because we don't want to change the observable stream.
+      tap((action) => {
+        this.store.dispatch(ContentListManagementCommands.addList({categories: [action.listCategories], list: action.contentList}));
+      }),
+      switchMap((action) =>
+        this.actions$.pipe(
+          ofType(ContentListManagementEvents.listAddedSuccess),
+          take(1),
+          map(successAction => ({
+            createRequest: action,
+            contentListSuccess: successAction
+          }))
+          // ESSENTIAL: ensures this part of the stream completes after one emission.
+          // Without this, the effect could be re-triggered by old success actions.
+        )
+      ),
+      switchMap((nextAction) => {
+        return this.aiDesignationsService.createAiDesignations({
+          estimateId: nextAction.createRequest.estimateId,
+          designations: nextAction.createRequest.designations,
+          listId: nextAction.contentListSuccess.list.id
+        }).pipe(
+          map(() => {
+            return AiDesignationsActions.createAiDesignationsSuccess({drawingId: nextAction.createRequest.drawingId});
+          }),
+        )
+      })
+  ));
 
   listenToAiDesignationsEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -84,15 +130,54 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
-                this.toastService.success(
-                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
-                );
-                return AiDesignationsActions.getAiDesignationsReturned({
-                  aiSchedule: result.schedules[0]
-              })
+                //Only show messages if schedule is in the list of schedules in progress
+                //This is to avoid showing messages for old requests that are no longer relevant
+                const schedulesInProgress = this.aiDesignationsFacade.aiSchedulesInProgress();
+                if (!schedulesInProgress || !schedulesInProgress.find(d => d == result.schedules[0].drawingId)){
+                  return { type: 'NO_ACTION' };
+                }
+
+                if (!result.schedules[0].designations || result.schedules[0].designations.length == 0) {
+                  this.toastService.error(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound')
+                  );
+                  return AiDesignationsActions.getAiDesignationsNoResultsFound({aiSchedule: result.schedules[0]});
+                }
+                else{
+                  this.toastService.success(
+                    this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                  );
+                  return AiDesignationsActions.getAiDesignationsReturned({aiSchedule: this.getSchedule(result.schedules)});
+                }
           }));
+
+        const onGetAiDesignationsFailed$ = hub
+          .on<{
+            drawingId;
+          }>('GetAiDesignationsFailed')
+          .pipe(
+              map((result) => {
+                //Only show messages if schedule is in the list of schedules in progress
+                //This is to avoid showing messages for old requests that are no longer relevant
+                const schedulesInProgress = this.aiDesignationsFacade.aiSchedulesInProgress();
+                if (!schedulesInProgress || !schedulesInProgress.find(d => d == result.drawingId)){
+                  return { type: 'NO_ACTION' };
+                }
+
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsFailed')
+                );
+                return AiDesignationsActions.getAiDesignationsFailed({
+                  aiSchedule: {
+                    id: '',
+                    drawingId: result.drawingId, 
+                    name: '', 
+                    designations: []
+                }});
+            }));
         return merge(
           onGetAiDesignationsSuccess$,
+          onGetAiDesignationsFailed$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })
@@ -105,8 +190,9 @@ export class AiDesignationsOrchestratorEffects {
       map((action) => {
         return ContentListManagementCommands.checkListExists({
             description: action.aiSchedule.name,
-            categories: ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()],
-            parentId: null
+            categories: ['Estimating:Designations'],
+            parentId: null,
+            entityId: this.estimatesApi.selectedEstimateId()
           })
       })
     ));
@@ -114,27 +200,45 @@ export class AiDesignationsOrchestratorEffects {
   checkListExistsComplete$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementEvents.checkListExistsComplete),
-      filter(action => action.categories[0] == 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId()),
+      filter(action => action.categories[0] === 'Estimating:Designations' && action.entityId === this.estimatesApi.selectedEstimateId()),
       map((action) => {
         const listName = action.exists ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return  AiDesignationsActions.getAiDesignationsSuccess({ listName });
       })
     ));
 
-    private getDateTimeString() {
-      const now = new Date();
+  private getDateTimeString() {
+    const now = new Date();
 
-      const year = now.getFullYear();
-      // getMonth() is 0-indexed (0=January), so we add 1
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
+    const year = now.getFullYear();
+    // getMonth() is 0-indexed (0=January), so we add 1
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
 
-      const hours = String(now.getHours()).padStart(2, '0');
-      const minutes = String(now.getMinutes()).padStart(2, '0');
-      const seconds = String(now.getSeconds()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
 
-      const formattedDateTime = `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
-      
-      return formattedDateTime
-    }
+    const formattedDateTime = `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
+    
+    return formattedDateTime
+  }
+
+  //Temporary solution to show the key and description of the designations in the schedule
+  //This will be removed when we implement they key and description columns in the UI
+  private getSchedule(schedules): AISchedule{
+    const schedule = schedules[0];
+    const pageTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.page');
+    const scheduleTranslated = this.translocoService.translate('assemblies.designationsAutoCreate.schedule');
+    schedule.name = !!schedule.name ? schedule.name 
+    : `${this.aiDesignationsFacade.aiSelectedDrawing()?.name}, ${pageTranslated} ${this.aiDesignationsFacade.aiSelectedDrawing().pageNumber}: ${scheduleTranslated}`;
+
+    schedule.designations = schedule.designations.map(d => {
+      return {
+        ...d,
+        description: !!d.id ? d.id + " - " + d.description : d.description
+      }
+    });
+    return schedule;
+  }
 }

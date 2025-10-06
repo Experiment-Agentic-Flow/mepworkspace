@@ -59,7 +59,8 @@ export class CloseoutQuotesEffects {
               tax: quote.tax,
               overhead: quote.overhead,
               markup: quote.markup,
-              total: quote.total
+              total: quote.total,
+              createdDate: quote.createdDate
             }));
             return CloseoutActions.loadQuotesSuccess({ quotes: quoteData });
           }),
@@ -90,7 +91,8 @@ export class CloseoutQuotesEffects {
               tax: quote.tax,
               overhead: quote.overhead,
               markup: quote.markup,
-              total: quote.total
+              total: quote.total,
+              createdDate: quote.createdDate
             };
             return CloseoutActions.quoteCreatedSuccess({ quote: quoteData });
           }),
@@ -212,6 +214,26 @@ export class CloseoutQuotesEffects {
       )
     )
   );
+
+    updateQuotesDetails$ = createEffect(() =>
+      this.actions$.pipe(
+        ofType(CloseoutActions.updateQuotesDetails),
+        switchMap(({ quoteId, description, supplier }) =>
+          this.closeoutQuotesService.updateQuoteDetails(quoteId, description, supplier).pipe(
+            map((quote) =>
+              CloseoutActions.updateQuotesDetailsSuccess({ 
+                quoteId: quote.id, 
+                description: quote.description, 
+                supplier: quote.supplier 
+              })
+            ),
+            catchError((error) =>
+              of(CloseoutActions.updateQuotesDetailsFailure({ error }))
+            )
+          )
+        )
+      )
+    );
 
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>

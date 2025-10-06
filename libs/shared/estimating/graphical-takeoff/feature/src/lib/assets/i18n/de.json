@@ -36,6 +36,10 @@
     "linkButton": "Verknüpfen",
     "cancelButton": "Abbrechen"
   },
+  "linkTakeoff": {
+    "drawNewAnnotation": "[Draw new]",
+    "selectExistingAnnotation": "[Select existing]"
+  },
   "drawings": {
     "manualRenameDrawing": "Manuelles Umbenennen",
     "autoRenameDrawing": "Automatisches Umbenennen",
@@ -95,6 +99,7 @@
     "linkedView": "Linked View",
     "count": "Count",
     "length": "Length",
+    "pathway": "Pathway",
     "autoCount": "Auto Count",
     "activatePolarMode": "Activate Polar Mode",
     "deactivatePolarMode": "Deactivate Polar Mode",

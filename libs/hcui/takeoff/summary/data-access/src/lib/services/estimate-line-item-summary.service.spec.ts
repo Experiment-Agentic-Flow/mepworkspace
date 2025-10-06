@@ -372,23 +372,6 @@ describe('Estimate Line Item Summary Service', () => {
     });
   });
 
-  describe('applyEstimateLineItemsForPriceUpdate', () => {
-    it('should call httpClient with correct URL', () => {
-      const updates: EstimateLineItemPriceUpdate[] = <any>[{}];
-      const estimateId = 'estimate-id';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-      subject.applyEstimateLineItemsForPriceUpdate(estimateId, updates).subscribe();
-
-      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/summary/priceupdate/' + estimateId;
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('POST');
-    });
-  });
-
   describe('getOriginalItemDetails', () => {
     it('should retrieve original item details by replace id', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

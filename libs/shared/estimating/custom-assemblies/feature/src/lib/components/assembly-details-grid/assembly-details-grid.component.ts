@@ -44,13 +44,14 @@ import {
   CalculationBaseTypeCombination,
 } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-    selector: 'mep-assembly-details-grid',
-    templateUrl: './assembly-details-grid.component.html',
-    styleUrls: ['./assembly-details-grid.component.scss'],
-    providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
-    imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent]
+  selector: 'mep-assembly-details-grid',
+  templateUrl: './assembly-details-grid.component.html',
+  styleUrls: ['./assembly-details-grid.component.scss'],
+  providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
+  imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
@@ -62,6 +63,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
+  selectedAssemblyType: CalculationBaseType;
+  isDesignationInUse: boolean;
 
   itemArrayStore: ArrayStore;
 
@@ -84,12 +87,15 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     private assembliesFacade: AssembliesFacade,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService
-  ) { 
+  ) {
     this.configureDelete();
   }
 
   ngOnInit(): void {
-    
+    this.assembliesFacade.selectedDesignationInUse$.pipe(takeUntil(this.unsubscribe$)).subscribe((inUse) => {
+      this.isDesignationInUse = inUse;
+    });
+
     this.setupGridOptions();
 
     this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
@@ -118,7 +124,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       //makes sure the isQuotedItem property is set otherwise the checkbox shows a dot
       this.assemblyItems.forEach((assemblyItem) => {
         assemblyItem.isQuotedItem = assemblyItem.isQuotedItem || false;
-      })
+      });
       this.gridOptions.dataSource = this.assemblyItems;
 
       // Unselect the row to avoid corner cases where the assembly "type" is changed but the user can still delete (or not) the row
@@ -139,6 +145,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
         );
       });
 
+    this.assembliesFacade.selectedAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((assembly) => {
+      this.selectedAssemblyType = this.assemblyTypeToCalculationBaseType(assembly?.assemblyType);
+    });
   }
 
   setupGridOptions(): void {
@@ -179,6 +188,29 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
     this.gridConfig.columnDefinitions.registerBaseValuesCallback(this.onLookupBaseValues.bind(this));
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+
+    if (this.assemblyCategory === AssemblyCategory.Designation && this.isDesignationInUse) {
+      this.gridConfig.columnDefinitions.registerBaseValidationCallback(this.validateBaseCallback.bind(this));
+    }
+  }
+
+  validateBaseCallback(eventArg): boolean {
+    return (
+      !this.selectedAssemblyType || // length and count designation allows all types of items
+      eventArg?.value === CalculationBaseType.Absolute || // absolute items are ignored
+      eventArg?.value === this.selectedAssemblyType
+    );
+  }
+
+  private assemblyTypeToCalculationBaseType(assemblyType: AssemblyType): CalculationBaseType {
+    switch (assemblyType) {
+      case AssemblyType.Count:
+        return CalculationBaseType.Count;
+      case AssemblyType.Length:
+        return CalculationBaseType.Length;
+      default:
+        return null;
+    }
   }
 
   private configureDelete() {

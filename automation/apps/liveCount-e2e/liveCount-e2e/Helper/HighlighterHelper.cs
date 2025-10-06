@@ -96,17 +96,12 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 
-    // PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdateHighlighterStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterColorBlue();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterWidth("30");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveHighlighterTransparencySlider(35);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
   }
 }

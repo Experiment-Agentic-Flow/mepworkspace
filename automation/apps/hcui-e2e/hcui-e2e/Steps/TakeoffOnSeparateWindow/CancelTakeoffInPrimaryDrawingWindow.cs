@@ -172,7 +172,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, drawingPointCoords, true, true, true);
     }
 
@@ -182,7 +182,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, drawingPointCoords, true, false);
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _graphicalTakeOffHelper.CancelTakeoff(false);

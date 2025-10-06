@@ -51,6 +51,10 @@ export interface FinalPricingSheetTemplate {
   subContractors_total: RowTemplate;
   subContractors_subtotal: RowTemplate;
   subContractors_adjustment: RowTemplate;
+  quotes: RowTemplate;
+  quotes_total: RowTemplate;
+  quotes_subtotal: RowTemplate;
+  quotes_adjustment: RowTemplate;
 }
 
 export interface DrawingsSheetTemplate {
@@ -88,6 +92,8 @@ export interface BomSheetTemplate {
   manufacturer: ColumnTemplate;
   vendor: ColumnTemplate;
   quantity: ColumnTemplate;
+  quantityCount: ColumnTemplate;
+  quantityLength: ColumnTemplate;
   price: ColumnTemplate;
   discountMultiplier: ColumnTemplate;
   netPrice: ColumnTemplate;

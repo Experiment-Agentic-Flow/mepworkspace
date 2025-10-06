@@ -317,6 +317,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() isAnEmptyRow = false;
   @Input() enableTakeoff2D: boolean;
   @Input() itemTitleVisible = false;
+
+  @Output() moveToNextPrevItem = new EventEmitter<{ previous: boolean, moveToZero: boolean}>();
   @Input() autoLinkEnabled = false;
   @Output() addToQuantity = new EventEmitter<TakeoffCalculatorResult>();
   @Output() subtractFromQuantity = new EventEmitter<TakeoffCalculatorResult>();
@@ -860,6 +862,16 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   onUpdateClicked() {
     this.onAddOrSubtractOrUpdateClicked(ChangeMethod.UpdateQuantity);
+  }
+
+  onNextItemClicked(event: Event) {
+    const moveToZero = event instanceof MouseEvent && event.shiftKey;
+    this.moveToNextPrevItem.emit({previous: false, moveToZero: moveToZero});
+  }
+  
+  onPreviousItemClicked(event: Event) {
+    const moveToZero = event instanceof MouseEvent && event.shiftKey;    
+    this.moveToNextPrevItem.emit({previous: true, moveToZero: moveToZero});
   }
 
   showBusyCalculatingSnackBar() {
@@ -1876,6 +1888,7 @@ export enum TakeoffCalculatorMessageKey {
   Add = "takeoffCalculator.add",
   Subtract = "takeoffCalculator.subtract",
   Update = "takeoffCalculator.update",
+  MoveToNextItem = "takeoffCalculator.moveToNextItem",
   ReplacePass = "takeoffCalculator.replacePass",
   RemovePass = "takeoffCalculator.removePass",
   AnnotationsChanged = "takeoffCalculator.annotationsChanged",

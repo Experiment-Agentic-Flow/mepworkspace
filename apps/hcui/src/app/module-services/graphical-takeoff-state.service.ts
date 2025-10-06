@@ -17,9 +17,6 @@ import { Observable } from 'rxjs';
 export class GraphicalTakeoffStateService extends StateService {
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
-  currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
-  currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;

@@ -17,7 +17,6 @@ export interface DownloadFile {
 
 export interface FileDownloadParams {
   productId: number;
-  fileTypes?: string[];
   items?: FileDownloadItem[];
 }
 

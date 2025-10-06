@@ -34,7 +34,7 @@ import {
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { CableDetailsComponent } from './cable-details.component';
 import { ElectableNumberWithOptions, NumberWithOptions, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { defNumberOptions } from '../../../test';
+import { defNumberOptions } from '../../../test-setup';
 import { CableCpcComponent } from '../cable-cpc/cable-cpc.component';
 import { CableSeparateCpcComponent } from '../cable-separate-cpc/cable-separate-cpc.component';
 import { CableMetallicConduitCpcComponent } from '../cable-metallic-conduit-cpc/cable-metallic-conduit-cpc.component';

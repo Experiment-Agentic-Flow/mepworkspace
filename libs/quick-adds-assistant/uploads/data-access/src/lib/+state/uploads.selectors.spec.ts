@@ -38,6 +38,10 @@ describe('Uploads Selectors', () => {
         isResumed: false,
         isPaused: false,
         isCancelled: false,
+        selectedResultUploadIds: [],
+        analyticsDownloadUrl: null,
+        analyticsGeneratingInProgress: false,
+        selectionCleared: false,
       },
     };
   });
@@ -156,6 +160,34 @@ describe('Uploads Selectors', () => {
   describe('getIsCancelled', () => {
     it('should return the cancel state', () => {
       const result = uploadsQuery.getIsCancelled(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getSelectedResultUploadIds', () => {
+    it('should return the selectedResultUploadIds state', () => {
+      const result = uploadsQuery.getSelectedResultUploadIds(storeState);
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getAnalyticsDownloadUrl', () => {
+    it('should return the analyticsDownloadUrl state', () => {
+      const result = uploadsQuery.getAnalyticsDownloadUrl(storeState);
+      expect(result).toEqual(null);
+    });
+  });
+
+  describe('getAnalyticsGeneratingInProgress', () => {
+    it('should return the analyticsGeneratingInProgress state', () => {
+      const result = uploadsQuery.getAnalyticsGeneratingInProgress(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getSelectionCleared', () => {
+    it('should return the selectionCleared state', () => {
+      const result = uploadsQuery.getSelectionCleared(storeState);
       expect(result).toEqual(false);
     });
   });

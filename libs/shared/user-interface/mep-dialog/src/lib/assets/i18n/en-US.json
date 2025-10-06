@@ -1,7 +1,7 @@
 {
   "ok": "OK",
   "permanentlyDeleteItem": "Permanently Delete Item?",
-  "yesDelete": "Delete Takeoffs",
+  "yesDelete": "Yes, Delete",
   "cancelButton": "Cancel",
   "quitEdit": "Quit Editing?",
   "warningQuit": "Changes you made will not be saved",
@@ -16,7 +16,5 @@
   "confirmation": "Confirmation",
   "discardChangesTitle": "Discard Changes?",
   "discardChangesMessage": "Changes you made will not be saved",
-  "discardButton": "Discard",
-  "permanentlyDeleteMultipleItems": "Delete Takeoffs",
-  "warningDeleteMultipleItems": "This action cannot be undone. Are you sure you want to continue?"
+  "discardButton": "Discard"
 }

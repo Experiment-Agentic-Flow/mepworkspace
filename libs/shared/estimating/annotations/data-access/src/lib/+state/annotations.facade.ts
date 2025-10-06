@@ -81,15 +81,6 @@ export class AnnotationsFacade {
     filter((result) => result.changedAnnotationGroupIds.length > 0)
   );
 
-  currentAnnotationLinkedQty$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup).pipe(
-    map((group) => {
-      if (!group?.estimateLineItemId || !group.annotations) {
-        return undefined;
-      }
-      return this.annotationQuantityProcessor.getGroupQuantities(group, true);
-    })
-  );
-
   currentAnnotation$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup);
   isAnnotationGroupsUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
@@ -263,10 +254,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
   }
 
-  deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
-    this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
-  }
-
   deleteAnnotationGroupById(id: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
@@ -347,6 +334,9 @@ export class AnnotationsFacade {
 
     const updatedGroup = cloneDeep(existingGroup);
     update(updatedGroup);
+    // update callback can update properties like elevation, we must re-calculate quantities after and set the updated
+    // value in multiDrawingLink counts
+    this.updateHelper.afterUpdateGroup_updateMultiDrawingLink(updatedGroup);
 
     this.setPendingAnnotationGroup(updatedGroup);
 

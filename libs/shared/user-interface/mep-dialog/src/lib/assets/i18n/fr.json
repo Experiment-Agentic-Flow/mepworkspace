@@ -1,7 +1,7 @@
 {
   "ok": "OK",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
-  "yesDelete": "Supprimer saisies",
+  "yesDelete": "Oui, supprimer",
   "cancelButton": "Annuler",
   "quitEdit": "Quitter la modification ?",
   "warningQuit": "Vos modifications ne seront pas enregistrées",
@@ -16,7 +16,5 @@
   "confirmation": "Confirmation",
   "discardChangesTitle": "Changements dans les rejets ?",
   "discardChangesMessage": "Les modifications apportées ne seront pas sauvegardées",
-  "discardButton": "Rejeter",
-  "permanentlyDeleteMultipleItems": "Supprimer saisies",
-  "warningDeleteMultipleItems": "Cette action ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?"
+  "discardButton": "Rejeter"
 }
