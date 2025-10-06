@@ -231,7 +231,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       AssertEqual("Discount Multiplier", summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
       AssertEqual("Net Price", summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
 
-      if (lineItemRowindex > 0 || scrollRequired)
+      if (lineItemRowindex > 0 && scrollRequired)
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }
