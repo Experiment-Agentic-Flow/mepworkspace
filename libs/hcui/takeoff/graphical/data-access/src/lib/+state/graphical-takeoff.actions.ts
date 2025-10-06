@@ -45,6 +45,5 @@ export const updateTakeoff = createAction(
   '[GraphicalTakeoff] Update Takeoff',
   props<{
     updateTakeoffInformation: UpdateTakeoffSagaRequest;
-    actionType: ActionType;
   }>()
 );
