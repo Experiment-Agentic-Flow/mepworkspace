@@ -60,6 +60,7 @@ describe('AssembliesGridComponent', () => {
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
       selectedList$: EMPTY,
       lists$: of([]),
+      listsLoaded$: of(false),
     });
 
     const gridConfigStub = MockService(AssembliesGridConfig, {
