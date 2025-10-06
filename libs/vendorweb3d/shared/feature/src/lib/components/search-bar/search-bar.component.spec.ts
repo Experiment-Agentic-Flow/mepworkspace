@@ -177,8 +177,7 @@ describe('HomePageComponent', () => {
       expect(component.suggestions.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('should sort suggestions alphabetically and limit to 5', () => {
-      // Adaugă mai multe sugestii pentru a testa limitarea la 5
+    it('should sort suggestions alphabetically and limit to 10', () => {
       component.filters = {
         categories: [
           { name: 'A1', value: 'a1' },
@@ -186,18 +185,17 @@ describe('HomePageComponent', () => {
           { name: 'A3', value: 'a3' },
           { name: 'A4', value: 'a4' },
           { name: 'A5', value: 'a5' },
-          { name: 'A6', value: 'a6' }
+          { name: 'A6', value: 'a6' },
+          { name: 'A7', value: 'a7' },
+          { name: 'A8', value: 'a8' },
+          { name: 'A9', value: 'a9' },
+          { name: 'A10', value: 'a10' },
+          { name: 'A11', value: 'a11' },
         ]
       } as any;
       component.findSuggestionsProcess('A');
-      expect(component.suggestions.length).toBe(5);
-      expect(component.suggestions).toEqual([
-        'A1 (Categories)',
-        'A2 (Categories)',
-        'A3 (Categories)',
-        'A4 (Categories)',
-        'A5 (Categories)'
-      ]);
+      expect(component.suggestions.length).toBe(10);
+      expect(component.suggestions).toEqual(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']);
     });
 
     it('should emit findProductSuggestions if no filter suggestions found', () => {
