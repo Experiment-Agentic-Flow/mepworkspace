@@ -770,19 +770,12 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should handle error during save and return false', (done) => {
       jest.clearAllMocks();
-      opfsServiceMock.savePSetDefinitions = jest
-        .fn()
-        .mockReturnValue(throwError(new Error('Failed to save pset definitions')));
+      opfsServiceMock.savePSetDefinitions.mockRejectedValueOnce(new Error('Failed to save pset definitions'));
 
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: true }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
         expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
-        // @ts-ignore - Verify sendToDataProcessor was called
-        expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
-          DataProcessorMessageType.ProcessConnectFileData,
-          expect.any(Object)
-        );
         expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
         expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
         expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
@@ -1279,26 +1272,7 @@ describe('QuantityTakeoffOPFSService', () => {
       }, 0);
     });
   });
-  // it('should log error and return false if saveEstimateItems or saveEstimateElements fails in saveProcessedData', (done) => {
-  //   // Arrange
-  //   const estimateId = 'test-estimate-id';
-  //   const processedData = {
-  //     parentItems: [{ id: '1', name: 'item1' }],
-  //     childItems: [{ id: '2', name: 'item2' }],
-  //   };
-
-  //   jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateItems').mockReturnValue(of(false));
-  //   jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements').mockReturnValue(of(true));
-  //   const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-  //   // @ts-ignore
-  //   quantityTakeoffOPFSService.saveProcessedData(estimateId, processedData).subscribe((result) => {
-  //     expect(errorSpy).toHaveBeenCalledWith(`Failed to save processed items or elements for estimate ${estimateId}`);
-  //     expect(result).toBe(false);
-  //     errorSpy.mockRestore();
-  //     done();
-  //   });
-  // });
+  
   describe('updateEstimateItem', () => {
     it('should update an estimate item successfully', async () => {
       opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(true);

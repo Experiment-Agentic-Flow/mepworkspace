@@ -3,6 +3,7 @@ import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface'; // Ensure this path is correct
 import { OriginType, QuantityTakeoffItemType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { throwError } from 'rxjs';
 
 describe('OPFSService', () => {
   let service: OPFSService;
@@ -12,6 +13,7 @@ describe('OPFSService', () => {
   let fileHandle: jest.Mocked<FileSystemFileHandle>;
   let writableStream: jest.Mocked<FileSystemWritableFileStream>;
   let file: jest.Mocked<File>;
+  let psetDefinitionFile: jest.Mocked<File>;
   // Mock data
   const mockConnectFileId = 'test-connect-file-id';
   const mockPsetDefinitions: PsetDefinition[] = [
@@ -28,7 +30,13 @@ describe('OPFSService', () => {
 
     // Create reusable mock instance of a file handle
     fileHandle = {
-      getFile: jest.fn().mockResolvedValue(file),
+      getFile: jest.fn().mockImplementation((fileName) => {
+        if (fileName === 'pSetDef.json') {
+          return psetDefinitionFile;
+        } else {
+          return file;
+        }
+      }),
       createWritable: jest.fn().mockResolvedValue(writableStream),
       name: 'mockFile.json',
       kind: 'file',
@@ -43,6 +51,14 @@ describe('OPFSService', () => {
         })
       ),
       name: 'mockFile.json',
+      type: 'application/json',
+      size: 123,
+      lastModified: Date.now(),
+    } as unknown as jest.Mocked<File>;
+
+    psetDefinitionFile = {
+      text: jest.fn().mockResolvedValue(JSON.stringify(mockPsetDefinitions)),
+      name: 'pSetDef.json',
       type: 'application/json',
       size: 123,
       lastModified: Date.now(),
@@ -85,41 +101,6 @@ describe('OPFSService', () => {
       configurable: true,
     });
 
-    connectFilesDirectoryHandle = {
-      getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-      getDirectoryHandle: jest.fn().mockResolvedValue({
-        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-        name: 'test-dir',
-        kind: 'directory',
-      } as unknown as FileSystemDirectoryHandle),
-      name: 'connect-files',
-      kind: 'directory',
-      entries: jest.fn().mockImplementation(async function* () {
-        yield ['file1.json', { kind: 'file', name: 'file1.json' } as FileSystemFileHandle];
-        yield ['file2.json', { kind: 'file', name: 'file2.json' } as FileSystemFileHandle];
-        yield ['not-json.txt', { kind: 'file', name: 'not-json.txt' } as FileSystemFileHandle];
-        yield ['test-file-id', { kind: 'directory', name: 'test-file-id' } as FileSystemDirectoryHandle];
-        yield ['test-file-id.json', { kind: 'file', name: 'test-file-id.json' } as FileSystemFileHandle];
-        yield ['existing-file-id.json', { kind: 'file', name: 'existing-file-id.json' } as FileSystemFileHandle];
-      }),
-    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-    estimatesDirectoryHandle = {
-      getDirectoryHandle: jest.fn().mockResolvedValue({
-        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-        name: 'estimate-subdir',
-        kind: 'directory',
-      } as unknown as FileSystemDirectoryHandle),
-      name: 'estimates',
-      kind: 'directory',
-      entries: jest.fn().mockImplementation(async function* () {
-        yield ['estimate1', { kind: 'directory', name: 'estimate1' } as FileSystemDirectoryHandle];
-        yield ['estimate2', { kind: 'directory', name: 'estimate2' } as FileSystemDirectoryHandle];
-        yield ['not-a-directory.json', { kind: 'file', name: 'not-a-directory.json' } as FileSystemFileHandle];
-        yield ['test-estimate-id', { kind: 'directory', name: 'test-estimate-id' } as FileSystemDirectoryHandle];
-      }),
-    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
     // Set up the root directory to return our mock connect files directory
     rootDirectoryHandle.getDirectoryHandle.mockImplementation((name: string, options) => {
       if (name === 'connect-files') {
@@ -131,27 +112,8 @@ describe('OPFSService', () => {
       return Promise.reject(new Error(`Directory ${name} not found`));
     });
 
-    // Set up file handle to return our mock writable stream
-    fileHandle.createWritable.mockResolvedValue(writableStream);
-    fileHandle.getFile.mockResolvedValue(file);
-
     // Initialize the service
     service = new OPFSService();
-
-    // Add spies for internal methods to make testing easier
-    jest.spyOn(service as any, 'ensureRootInitialized').mockResolvedValue(rootDirectoryHandle);
-    jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue(connectFilesDirectoryHandle);
-    jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValue(estimatesDirectoryHandle);
-
-    // Add spies for JSON file operations
-    jest.spyOn(service as any, 'readJsonFromFile').mockImplementation((fileHandle, errorContext, defaultValue) => {
-      if (typeof errorContext === 'string' && errorContext.includes('pSetDef')) {
-        return Promise.resolve(mockPsetDefinitions);
-      }
-      // Return default value for other cases
-      return Promise.resolve(defaultValue || { data: 'Mock JSON data' });
-    });
-    jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -172,7 +134,10 @@ describe('OPFSService', () => {
 
     it('should throw if root initialization fails', async () => {
       jest.spyOn(service, 'initialize').mockResolvedValueOnce(false as any);
-      (service as any).root = null;
+      (service as any).root = undefined;
+      // Simulate uninitialized state
+      (navigator.storage.getDirectory as jest.Mock).mockRejectedValueOnce(new Error('Failed to get directory'));
+
       await expect((service as any).ensureRootInitialized()).rejects.toThrow(
         'Failed to initialize OPFS root directory'
       );
@@ -236,6 +201,13 @@ describe('OPFSService', () => {
     describe('loadPSetDefinition', () => {
       it('should load PSet definition successfully', async () => {
         const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile');
+        jest.spyOn(service as any, 'readJsonFromFile').mockImplementation((fileHandle, errorContext, defaultValue) => {
+          if (typeof errorContext === 'string' && errorContext.includes('pSetDef')) {
+            return Promise.resolve(mockPsetDefinitions);
+          }
+          // Return default value for other cases
+          return Promise.resolve(defaultValue || { data: 'Mock JSON data' });
+        });
 
         const result = await service.loadPSetDefinition(mockConnectFileId);
 
@@ -324,37 +296,30 @@ describe('OPFSService', () => {
     });
 
     it('should return false when writing data fails', async () => {
-      const connectFileId = 'test-file-id';
       const data: ConnectFileItem[] = [
         {
           id: '1',
           itemType: QuantityTakeoffItemType.objectType,
-          referenceId: connectFileId,
+          referenceId: mockConnectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
         },
       ];
-      const mockConnectFileSubDirHandle = {
-        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
-        removeEntry: jest.fn(), // Added removeEntry for completeness
-      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-      // Set up the estimates directory to return our mock estimate subfolder
-      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
-
       // Make the write operation fail
       writableStream.write.mockRejectedValueOnce(new Error('Write error'));
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      const result = await service.saveConnectFileData(connectFileId, data);
+      const result = await service.saveConnectFileData(mockConnectFileId, data);
 
-      expect(connectFilesDirectoryHandle.getFileHandle).toHaveBeenCalled();
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalled();
       expect(fileHandle.createWritable).toHaveBeenCalled();
       expect(writableStream.write).toHaveBeenCalled();
       expect(result).toBe(false);
       // Updated expectation to match the actual implementation's error message format
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to write connect file test-file-id:', expect.any(Error));
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Failed to write connect file test-connect-file-id:',
+        expect.any(Error)
+      );
       consoleErrorSpy.mockRestore();
     });
   });
@@ -366,55 +331,40 @@ describe('OPFSService', () => {
         {
           id: '1',
           itemType: QuantityTakeoffItemType.objectType,
-          referenceId: connectFileId,
+          referenceId: mockConnectFileId,
           origin: OriginType.model3D,
           'Product Name,Product': 'M_RPC Beetle',
         },
       ];
-      const mockConnectFileSubDirHandle = {
-        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
-        removeEntry: jest.fn(), // Added removeEntry for completeness
-      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-      // Set up the estimates directory to return our mock estimate subfolder
-      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
 
       // Set up the file to return mock JSON data
       file.text.mockResolvedValueOnce(JSON.stringify(mockData));
 
-      const result = await service.loadConnectFileData(connectFileId);
+      const result = await service.loadConnectFileData(mockConnectFileId);
 
-      expect(connectFilesDirectoryHandle.getFileHandle).toHaveBeenCalledWith(`${connectFileId}.json`);
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockConnectFileId);
       expect(fileHandle.getFile).toHaveBeenCalled();
       expect(file.text).toHaveBeenCalled();
       expect(result).toEqual(mockData);
     });
 
-    it('should throw an error when file does not exist', async () => {
+    it('should throw an error when Directory does not exist', async () => {
       const connectFileId = 'non-existent-file-id';
 
       // Make the getFileHandle operation fail
-      connectFilesDirectoryHandle.getFileHandle.mockRejectedValueOnce(new Error('File not found'));
+      connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(
+        new Error(`Directory ${connectFileId} not found`)
+      );
 
       await expect(service.loadConnectFileData(connectFileId)).rejects.toThrow(
         `Connect file ${connectFileId} not found or corrupted: Directory ${connectFileId} not found`
       );
 
-      expect(connectFilesDirectoryHandle.getFileHandle).toHaveBeenCalled();
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalled();
     });
 
     it('should throw an error when file content is not valid JSON', async () => {
       const connectFileId = 'corrupted-file-id';
-      const mockConnectFileSubDirHandle = {
-        getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
-        removeEntry: jest.fn(), // Added removeEntry for completeness
-      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-      // Set up the estimates directory to return our mock estimate subfolder
-      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
-
       // Set up the file to return invalid JSON
       file.text.mockResolvedValueOnce('{"id": "1", "name": "Test Item"'); // Invalid JSON
 
@@ -461,22 +411,6 @@ describe('OPFSService', () => {
     it('should return true when a file exists', async () => {
       const connectFileId = 'existing-file-id';
       const mockConnectFileSubDirHandle = {
-        getFileHandle: fileHandle,
-        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
-        removeEntry: jest.fn(), // Added removeEntry for completeness
-      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-      // Set up the estimates directory to return our mock estimate subfolder
-      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
-      const result = await service.connectFileExists(connectFileId);
-
-      expect(connectFilesDirectoryHandle.getFileHandle).toHaveBeenCalledWith(`${connectFileId}.json`);
-      expect(result).toBe(true);
-    });
-
-    it('should return false when a file does not exist', async () => {
-      const connectFileId = 'non-existent-file-id';
-      const mockConnectFileSubDirHandle = {
         getFileHandle: jest.fn().mockResolvedValue(fileHandle),
         entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
         removeEntry: jest.fn(), // Added removeEntry for completeness
@@ -486,7 +420,23 @@ describe('OPFSService', () => {
       connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
       const result = await service.connectFileExists(connectFileId);
 
-      expect(connectFilesDirectoryHandle.getFileHandle).toHaveBeenCalledWith(`${connectFileId}.json`);
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId);
+      expect(result).toBe(true);
+    });
+
+    it('should return false when a file does not exist', async () => {
+      const connectFileId = 'non-existent-file-id';
+      const mockConnectFileSubDirHandle = {
+        getFileHandle: jest.fn().mockRejectedValueOnce("File does not exist"),
+        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
+        removeEntry: jest.fn(), // Added removeEntry for completeness
+      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+      // Set up the estimates directory to return our mock estimate subfolder
+      connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
+      const result = await service.connectFileExists(connectFileId);
+
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId);
       expect(result).toBe(false);
     });
   });
@@ -525,7 +475,7 @@ describe('OPFSService', () => {
 
   describe('saveEstimateItems and saveEstimateElements', () => {
     const mockEstimateSubDirHandle = {
-      getFileHandle: jest.fn().mockResolvedValue(fileHandle),
+      getFileHandle: jest.fn(),
       entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
       removeEntry: jest.fn(), // Added removeEntry for completeness
     } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
@@ -535,7 +485,7 @@ describe('OPFSService', () => {
       estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
 
       // Set up the estimate subfolder to return our mock file handle
-      // mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+      mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
     });
 
     it('should save estimate items successfully', async () => {
@@ -1387,6 +1337,25 @@ describe('OPFSService', () => {
         consoleErrorSpy.mockRestore();
       });
 
+      it('should return false and log error when new item does not contain id', async () => {
+        // Arrange
+        const newItem = createMockConnectFileItem('new-item-123', exceptionEstimateId);
+        newItem.id = undefined; // Invalidate the id
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        // Act
+        const result = await service.addTakeoffItem(exceptionEstimateId, newItem);
+
+        // Assert
+        expect(result).toBe(false);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Cannot add takeoff item: missing required fields`
+        );
+
+        // Clean up
+        consoleErrorSpy.mockRestore();
+      });
+
       it('should preserve the order of existing items after adding the new item', async () => {
         // Arrange
         const newItem = createMockConnectFileItem('new-item-123', multipleItemsEstimateId);
@@ -1506,6 +1475,26 @@ describe('OPFSService', () => {
         existingElements.unshift(newElement);
         expect(saveEstimateElementsSpy).toHaveBeenCalledWith(structureEstimateId, existingElements);
       });
+
+      
+      it('should return false and log error when new element does not contain id', async () => {
+        // Arrange
+        const newItem = createMockConnectFileItem('new-item-123', exceptionEstimateId);
+        newItem.id = undefined; // Invalidate the id
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        // Act
+        const result = await service.addTakeoffElement(exceptionEstimateId, newItem);
+
+        // Assert
+        expect(result).toBe(false);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Cannot add takeoff element: missing required fields`
+        );
+
+        // Clean up
+        consoleErrorSpy.mockRestore();
+      });
     });
   });
 
@@ -1615,9 +1604,9 @@ describe('OPFSService', () => {
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
         // Make the writeJsonToFile fail
-        const writeJsonSpy = jest
-          .spyOn(service as any, 'writeJsonToFile')
-          .mockRejectedValueOnce(new Error('Failed to write'));
+        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockImplementationOnce(() => {
+          throw new Error('Write error');
+        });
 
         // Set up the directory handling
         jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
@@ -1688,7 +1677,7 @@ describe('OPFSService', () => {
         // Mock loadPSetDefinition to succeed for first ID and fail for second ID
         const loadPSetDefSpy = jest.spyOn(service, 'loadPSetDefinition').mockImplementation((id) => {
           if (id === mockConnectFileId) return Promise.resolve(mockPsetDefinitions);
-          if (id === mockConnectFileId2) return Promise.resolve(null); // Simulate failure
+          if (id === mockConnectFileId2) return Promise.reject(new Error('Test Error')); // Simulate failure
           return Promise.resolve(null);
         });
         const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -1854,7 +1843,9 @@ describe('OPFSService', () => {
         const result = await service.loadManualTakeoffData(mockEstimateId);
 
         expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalledWith(`Manual takeoff data for estimate ${mockEstimateId} not found or corrupted: Directory not found`);
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          `Manual takeoff data for estimate ${mockEstimateId} not found or corrupted: Directory not found`
+        );
         consoleWarnSpy.mockRestore();
       });
     });
@@ -1927,7 +1918,9 @@ describe('OPFSService', () => {
         const result = await service.loadChangesets(mockEstimateId);
 
         expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalledWith(`Changesets for estimate ${mockEstimateId} not found or corrupted: Directory not found`);
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          `Changesets for estimate ${mockEstimateId} not found or corrupted: Directory not found`
+        );
         consoleWarnSpy.mockRestore();
       });
     });
