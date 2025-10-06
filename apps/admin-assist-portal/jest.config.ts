@@ -1,6 +1,6 @@
 import jestConfigBuilder from '../../jest.config-builder';
 
-export default jestConfigBuilder('admin-assist', {
+export default jestConfigBuilder('admin-assist-portal', {
   coverageThreshold: {
     global: {
       statements: 100,
