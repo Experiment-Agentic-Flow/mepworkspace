@@ -43,7 +43,8 @@ namespace hcui_e2e.Pages.Summary
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-itemContainer");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
-    private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
+    private By _byQuantityCount = By.CssSelector("[data-test-field='quantityCount']");
+    private By _byQuantityLength = By.CssSelector("[data-test-field='quantityLength']");
     private By _byQuotes = By.CssSelector("[data-test-field='quotes']");
     private By _byScrollbar = By.CssSelector(".dx-datagrid-rowsview .dx-scrollbar-horizontal .dx-scrollable-scroll-content");
     private By _bySelectAllCheckBox = By.CssSelector("div[aria-label='Select all'] span[class='dx-checkbox-icon']");
@@ -62,9 +63,9 @@ namespace hcui_e2e.Pages.Summary
     private By _byUnitPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _byUpdateNetPriceIcon = By.CssSelector("[data-test-field='netPrice']> div > div.col-auto.mr-2");
     private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
-    private By byInputGridCellDiscountMultiplier = By.CssSelector("[aria-colindex=\"15\"] .dx-texteditor-input");
-    private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"17\"] .dx-texteditor-input");
-    private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
+    private By byInputGridCellDiscountMultiplier = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
+    private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"18\"] .dx-texteditor-input");
+    private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"17\"] .dx-texteditor-input");
     private By byInputGridCellSupplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
 
     #endregion By locators
@@ -200,6 +201,7 @@ namespace hcui_e2e.Pages.Summary
     public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
+
     public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byScrollbar, coords);
 
     public int ReturnNoOfRowsInSummaryGrid() => ActionsHelper.ReturnCount(_byCatalogNumber);
@@ -256,7 +258,9 @@ namespace hcui_e2e.Pages.Summary
 
     public string ReturnTextForPriceQuantity(int index) => ActionsHelper.ReturnText(_byPriceQuantity, index: index);
 
-    public string ReturnTextForQuantity(int index) => ActionsHelper.ReturnText(_byQuantity, index: index);
+    public string ReturnTextForQuantityCount(int index) => ActionsHelper.ReturnText(_byQuantityCount, index: index);
+
+    public string ReturnTextForQuantityLength(int index) => ActionsHelper.ReturnText(_byQuantityLength, index: index);
 
     public string ReturnTextForQuotes(int index) => ActionsHelper.ReturnText(_byQuotes, index: index);
 
@@ -321,10 +325,11 @@ namespace hcui_e2e.Pages.Summary
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 
     public void WaitForSummaryToolBarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryToolBar);
+
     public void EnterDataInDiscountMultiplierTextboxBasedOnIndex(string value, int index, int rowindex)
     {
       WaitHelper.PowerNap("large");
-      ActionsHelper.Click(_byDiscountMuliplier,rowindex);
+      ActionsHelper.Click(_byDiscountMuliplier, rowindex);
       ActionsHelper.SendKeys(byInputGridCellDiscountMultiplier, value + Keys.Enter, index: index);
       WaitHelper.PowerNap("large");
     }

@@ -16,8 +16,7 @@ export class ConsumeTakeoffOrchestratorCommandsEffects {
       ofType(TakeoffOrchestratorCommands.updateTakeoff),
       map((action) => {
         return TakeoffOrchestratorActions.updateTakeoff({
-          updateTakeoffInformation: action.updateTakeoffInformation,
-          actionType: action.actionType,
+          updateTakeoffInformation: action.updateTakeoffInformation
         });
       })
     );

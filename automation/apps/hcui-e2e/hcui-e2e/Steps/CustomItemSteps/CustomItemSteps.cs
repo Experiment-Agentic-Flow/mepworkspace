@@ -47,6 +47,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private EstimateItemsHelper _estimateItemsHelper;
     private TakeoffOptionsPage _takeoffOptionsPage;
     private TakeoffPage _takeoffPage;
+    private int[] xyCoords = { 0, 0, 348, 0 };
 
     public CustomItemSteps(
       AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, ScenarioContext scenarioContext, CommonHelper commonHelper,
@@ -214,6 +215,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCountBasedCustomItemAsCountBased, 0);
+      _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
       _projectHelper.DeleteAllProjects();
     }
