@@ -8,6 +8,7 @@ import {
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { throwError } from 'rxjs';
 
 // Mock the entire worker file so we can control `self` and its interactions
 // This is important because the worker file directly uses `self`
@@ -282,6 +283,40 @@ describe('Data Processor Worker', () => {
       });
     });
 
+    it('should return default filed for items if projectFields are undefined', async () => {
+      const requestId = 'project-req-default';
+      const mockItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          'Product Name': 'Laptop',
+          Product: 'Electronics',
+          itemType: '',
+          origin: '',
+        },
+      ];
+
+      const request: ProjectFieldsRequest = {
+        items: mockItems,
+        projectFields: undefined,
+      }; // No projectFields
+      await simulateWorkerMessage({ type: DataProcessorMessageType.ProjectFields, payload: request, requestId });
+
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: {
+          items: [
+            {
+              id: '1',
+              itemType: '',
+              origin: '',
+            },
+          ],
+        },
+        requestId,
+      });
+    });
+
     it('should handle items with missing fields gracefully during projection', async () => {
       const requestId = 'project-req-missing';
       const mockItems: ConnectFileItem[] = [
@@ -424,20 +459,20 @@ describe('Data Processor Worker', () => {
 
   describe('ProcessConnectFileData', () => {
     const mockModelsList: Model3D[] = [
-        {
-          id: 'model1',
-          connectFileId: 'file1',
-          groupingDefinition: [],
-          estimateId: '',
-          name: '',
-          thumbnailPath: '',
-          createdDate: '',
-          status: '',
-          selectedItemTypes: [],
-          activeProperties: [],
-          IsModelConverted: false,
-        },
-      ];
+      {
+        id: 'model1',
+        connectFileId: 'file1',
+        groupingDefinition: [],
+        estimateId: '',
+        name: '',
+        thumbnailPath: '',
+        createdDate: '',
+        status: '',
+        selectedItemTypes: [],
+        activeProperties: [],
+        IsModelConverted: false,
+      },
+    ];
 
     beforeEach(async () => {
       // Ensure worker is initialized
@@ -775,7 +810,21 @@ describe('Data Processor Worker', () => {
 
       const request: ProcessConnectFileDataRequest = {
         connectFileIds: ['file1'],
-        modelsList: mockModelsList,
+        modelsList: [
+          {
+            id: 'model1',
+            connectFileId: 'file1',
+            groupingDefinition: undefined,
+            estimateId: '',
+            name: '',
+            thumbnailPath: '',
+            createdDate: '',
+            status: '',
+            selectedItemTypes: undefined,
+            activeProperties: [],
+            IsModelConverted: false,
+          },
+        ],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
       };
@@ -841,6 +890,44 @@ describe('Data Processor Worker', () => {
       });
     });
 
+    it('should handle errors during loadAndProcessConnectFiles and send sucess as false', async () => {
+      const requestId = 'process-error-req';
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['file1'], // This ID will trigger an error in our mock
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+      };
+
+      // Mock console.error to prevent the error from showing in test output
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      postMessageSpy = jest.spyOn(self, 'postMessage').mockImplementationOnce(() => {
+        throw new Error('Simulated postMessage error');
+      });
+      postMessageSpy.mockClear();
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      // Restore console.error
+      consoleErrorSpy.mockRestore();
+
+      expect(postMessageSpy).toHaveBeenCalledTimes(2);
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        {
+          type: DataProcessorMessageType.Error,
+          payload: {
+            errorMessage: "Simulated postMessage error",
+            success: false,
+          },
+          requestId,
+        }
+      );
+    });
     it('should handle unknown message types', async () => {
       const initRequestId = 'init-req-123';
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: initRequestId });

@@ -66,14 +66,12 @@ export class ModelsOrchestratorEffects {
           .on<ModelConversionResponse>('ModelConversionCompleted')
           .pipe(
             map((message) => {
-              console.log('ModelConversionCompleted: ', message);
               this.modelsFacade.updateJobModelFileDownloadUrl(message.jobModelId, message.modelFileDownloadUrl);
               return ModelsOrchestratorActions.modelConversionCompleted({ message });
             })
           );
         const onModelConversionFailure$ = hub.on<any>('ModelConversionFailed').pipe(
           map((message) => {
-            console.log('ModelConversionFailed: ', message);
             return ModelsOrchestratorActions.modelConversionFailed({ message });
           })
         );
