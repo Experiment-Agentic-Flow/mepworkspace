@@ -121,12 +121,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       showUnlinkButton: false,
     });
 
-    // this.selectedLinkedDrawings.sort((a, b) => {
-    //   const fullNameA = this.getFullName(a.currentDrawing);
-    //   const fullNameB = this.getFullName(b.currentDrawing);
-    //   return fullNameA.localeCompare(fullNameB, undefined, { numeric: true, sensitivity: 'base' });
-    // });
-
     this.sortDrawingsByFullName(this.selectedLinkedDrawings);
 
     let indexCurrent = this.availableCurrentDrawings.indexOf(currentDrawing);
