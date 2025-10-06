@@ -1001,30 +1001,28 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return formula;
   }
 
-  // TODOSS - what's the difference between allUnitsWithCode and unitByCodeRepository? allUnitsWithCode come from UnitRepository, is it different than RepositoryByKey<UnitWithCode>?
-  // it's also possible to use UnitRepository.getRepositoryByKey()
-  private static createAutoFormulaFromFormulaId(formulaId: string, allUnitsWithCode: UnitWithCode[], unitByCodeRepository: RepositoryByKey<UnitWithCode>): Formula {
+  createAutoFormulaFromFormulaId(formulaId: string): Formula {
     let formula: Formula = undefined;
     let unit = Formula.decomposeAutoFormulaId(formulaId);
-    const unitNumber = allUnitsWithCode.find((unitWithCode) => unitWithCode.code === "");
+    const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
     const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
     formula = FormulaTools.createAutoFormula(
       unit,
-      (code: string) => unitByCodeRepository.getByKey(code),
+      (code: string) => this.unitByCodeRepository.getByKey(code),
       unitTypeNameOfNumber
     );
 
     return formula;
   }
 
-  public static getFormulaForPass(formulaId: string, formulaRepository: FormulaRepository, allUnitsWithCode: UnitWithCode[], unitByCodeRepository: RepositoryByKey<UnitWithCode>): Observable<Formula> {
+  getFormulaForPass(formulaId: string): Observable<Formula> {
     let result: Observable<Formula> = of(undefined);
 
     if (Formula.isAutoFormulaId(formulaId)) {
-      const formula = TakeoffCalculatorComponent.createAutoFormulaFromFormulaId(formulaId, allUnitsWithCode, unitByCodeRepository);
+      const formula = this.createAutoFormulaFromFormulaId(formulaId);
       result = of(formula);
     } else if (formulaId) {
-      result = formulaRepository.getById(formulaId);
+      result = this.formulaRepository.getById(formulaId);
     }
 
     return result;
@@ -1418,7 +1416,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else if (!pass.formulaId || this.formula?.id === pass.formulaId) {
       this.changedCurrentPass();
     } else {
-      TakeoffCalculatorComponent.getFormulaForPass(pass.formulaId, this.formulaRepository, this.allUnits, this.unitByCodeRepository).subscribe((formula) => {
+      this.getFormulaForPass(pass.formulaId).subscribe((formula) => {
         if (formula) {
           this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
           this.initializeFromFormula(formula);

@@ -10,8 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class MeasurementsApiService implements MeasurementsApi {
   private readonly measurementService = inject(MeasurementService);
-
-  constructor(private measurementsFacade: MeasurementsFacade) {}
+  private readonly measurementsFacade = inject(MeasurementsFacade);
 
   isSummaryOpen = this.measurementsFacade.isSummaryOpen;
   isSummaryDownloadInProgress = this.measurementsFacade.isSummaryDownloadInProgress;
