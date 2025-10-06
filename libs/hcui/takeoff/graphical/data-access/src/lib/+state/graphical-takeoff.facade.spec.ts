@@ -57,7 +57,6 @@ describe('ItemManagerFacade', () => {
 
       const batchToSend = [
         {
-          itemIds: ['id1', 'id2'],
           annotationDetails: {
             annotationGroup: annotationGroup,
             countedCount: 5,
@@ -72,20 +71,6 @@ describe('ItemManagerFacade', () => {
         GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
           updateLineItemsBatch: batchToSend,
         })
-      );
-    });
-  });
-
-  describe('deleteLineItemsAndAnnotationGroup', () => {
-    it('should dispatch an action that deletes line items and annotations', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-
-      subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id1');
-
-      expect(dispatchSpy.mock.calls[0][0]).toEqual(
-        GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id1' })
       );
     });
   });

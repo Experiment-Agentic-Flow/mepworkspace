@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   QuantityTakeoffFacade,
@@ -16,7 +16,7 @@ import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estima
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -83,9 +83,7 @@ describe('TakeoffContainerComponent', () => {
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       activeDrawingId$: EMPTY,
-      currentAnnotation$: EMPTY,
-      currentAnnotationLinkedQty$: EMPTY,
-      loadAnnotationsForDrawing: () => {},
+      loadAnnotationsForDrawing: jest.fn(),
     });
     spyOnAllFunctions(stateService);
 
@@ -93,6 +91,7 @@ describe('TakeoffContainerComponent', () => {
       get cancelRunSuccess$() {
         return EMPTY;
       },
+      takeoffInProgressQty: signal(undefined),
       startTakeoff: jest.fn(),
     });
 
@@ -415,7 +414,8 @@ describe('TakeoffContainerComponent', () => {
       annotationGroupType: AnnotationGroupType.manualCountTakeoff,
       isLinkToEstimatingStep: false,
       canDraw: true,
-    });
+      presentation: 'primary',
+    } as TakeoffInProgress);
   }));
 
   it('should reset current takeoff when quantity takeoff has cancelled', () => {
@@ -454,9 +454,7 @@ describe('TakeoffContainerComponent', () => {
 
   it('should update takeoff count value with current annotation quantities value', () => {
     const quantity = { countedCount: 1 } as Quantities;
-    const stateService = TestBed.inject(StateService);
-    stateService.currentAnnotation$ = of(<any>{ id: '1' });
-    stateService.currentAnnotationLinkedQty$ = of(quantity);
+    jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockImplementation(signal(quantity));
     quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
       name: 'count',
       annotationType: QuantityAnnotationType.count,

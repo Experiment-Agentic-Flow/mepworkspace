@@ -526,38 +526,6 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: false,
       });
     });
-
-    [true, false].forEach((ff) => {
-      it('should use the value from featureFlagsApi.getFlagStatus when saving document to convert', async () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(ff));
-
-        const subject = TestBed.inject(DrawingsFacade);
-
-        jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
-        jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
-          await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-          return;
-        });
-
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
-        estimatesApi.selectedEstimate$ = of({
-          id: '1111',
-          measurementSystem: MeasurementSystem.MetricScale,
-        } as Estimate);
-
-        await subject.uploadDrawings([], 'estimate-id');
-
-        expect(featureFlagsApi.getFlagStatus).toHaveBeenCalledWith('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo');
-        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
-          estimateId: 'estimate-id',
-          connectFileId: 'connect-file-id',
-          documentId: 'drawing-id',
-          scaleId: NOT_SET_SCALE_ID,
-          runScaleDetectionOption: RunScaleDetectionOption.No,
-          runTitleBlockExtraction: ff,
-        });
-      });
-    });
   });
 
   describe('saveDocumentToConvert', () => {
@@ -1595,6 +1563,124 @@ describe('DrawingsFacade', () => {
 
       mockDrawingsConfigService.showSpinnerDuringScaleChange = false;
       expect(subject.showSpinnerDuringScaleChange).toBe(false);
+    });
+  });
+
+  describe('runTitleBlockExtraction', () => {
+    [false, undefined, null].forEach((optoutFlag) => {
+      it('should return true when extract title block flag is true and opt-out flag is false or undefined', async () => {
+        const mockFeatureFlagsApi = {
+          getFlagStatus: jest.fn().mockImplementation((flag) => {
+            if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
+              return signal(true);
+            } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
+              return signal(optoutFlag);
+            }
+            return signal(false);
+          }),
+        };
+
+        TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+        const facade = TestBed.inject(DrawingsFacade);
+
+        jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
+        jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+          await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+          return;
+        });
+
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+        estimatesApi.selectedEstimate$ = of({
+          id: '1111',
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate);
+
+        await facade.uploadDrawings([], 'estimate-id');
+
+        expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
+          'file-name',
+          expect.objectContaining({
+            runTitleBlockExtraction: true,
+          })
+        );
+      });
+    });
+
+    it('should return false when extract title block flag is true and opt-out flag is also true', async () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag) => {
+          if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
+            return signal(true);
+          } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
+            return signal(true);
+          }
+          return signal(false);
+        }),
+      };
+
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+      estimatesApi.selectedEstimate$ = of({
+        id: '1111',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      await facade.uploadDrawings([], 'estimate-id');
+
+      expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
+        'file-name',
+        expect.objectContaining({
+          runTitleBlockExtraction: false,
+        })
+      );
+    });
+
+    it('should return false when extract title block flag is false', async () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag) => {
+          if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
+            return signal(false);
+          } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
+            return signal(false);
+          }
+          return signal(false);
+        }),
+      };
+
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+      estimatesApi.selectedEstimate$ = of({
+        id: '1111',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      await facade.uploadDrawings([], 'estimate-id');
+
+      expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
+        'file-name',
+        expect.objectContaining({
+          runTitleBlockExtraction: false,
+        })
+      );
     });
   });
 });
