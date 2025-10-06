@@ -159,6 +159,37 @@ describe('CloseoutQuotesFacade', () => {
       facade.disconnectQuotesSignalR('estId');
       expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId: 'estId' }));
     });
+
+    describe('updateQuoteDetails()', () => {
+      it('should dispatch updateQuotesDetails', () => {
+        const spy = jest.spyOn(store, 'dispatch');
+        facade.updateQuotesDetails('quoteId', 'desc', 'supplier');
+        expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuotesDetails({ quoteId: 'quoteId', description: 'desc', supplier: 'supplier' }));
+      });
+
+      it('should expose a success stream that emits when quote details have been updated', () => {
+        const emits = [];
+        const updatedDetails = { quoteId: 'quoteId', description: 'desc', supplier: 'supplier' };
+        facade.quoteDetailsUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(CloseoutQuotesActions.updateQuotesDetailsSuccess({ quoteId: 'quoteId', description: 'desc', supplier: 'supplier' }));
+
+        // Assert
+        expect(emits[0]).toEqual(updatedDetails);
+      });
+
+      it('should expose a failure stream that emits an error when quote details update fails', () => {
+        const emits = [];
+        facade.quoteDetailsUpdatedFailure$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(CloseoutQuotesActions.updateQuotesDetailsFailure({ error: 'details error' }));
+
+        // Assert
+        expect(emits[0]).toEqual('details error');
+      });
+    });
   });
 
   describe('loadQuotes', () => {
