@@ -17,10 +17,12 @@ import { toObservable } from '@angular/core/rxjs-interop';
 export class ContentListManagementApiService implements ContentListManagementApi {
   selectedList$: Observable<ContentList>;
   lists$: Observable<ContentList[]>;
+  listsLoaded$: Observable<boolean>;
 
   constructor(private contentListFacade: ContentListFacade, private contextFacade : ContextFacade) {
     this.selectedList$ = toObservable(this.contentListFacade.selectedList);
     this.lists$ = toObservable(this.contentListFacade.lists);
+    this.listsLoaded$ = toObservable(this.contentListFacade.listsLoaded);
   }
 
   public showOrderedContent(): void {

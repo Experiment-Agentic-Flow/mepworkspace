@@ -47,6 +47,10 @@ describe('ContentListManagementApiService', () => {
     service.lists$.pipe(take(1)).subscribe((lists) => expect(lists).toEqual(contentListFacade.lists()));
   });
 
+  it('should have listsLoaded$ observable', () => {
+    service.listsLoaded$.pipe(take(1)).subscribe((loaded) => expect(loaded).toEqual(contentListFacade.listsLoaded()));
+  });
+
   it('should call showOrderedContent from context facade', () => {
     service.showOrderedContent();
     expect(contextFacade.showOrderedContent).toHaveBeenCalled();

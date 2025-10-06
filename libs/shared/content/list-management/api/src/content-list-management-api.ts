@@ -6,5 +6,6 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 export abstract class ContentListManagementApi {
   abstract selectedList$: Observable<ContentList>;
   abstract lists$: Observable<ContentList[]>;
+  abstract listsLoaded$: Observable<boolean>;
   abstract showOrderedContent(): void;
 }
