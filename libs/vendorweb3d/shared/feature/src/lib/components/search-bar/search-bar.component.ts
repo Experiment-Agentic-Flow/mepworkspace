@@ -21,6 +21,8 @@ export class SearchBarComponent implements OnInit, OnDestroy {
     if (value && value.length) {
       this.suggestions = [...value];
       this.showSuggestions = true;
+    } else {
+      this.showSuggestions = false;
     }
   }
 
@@ -83,10 +85,7 @@ export class SearchBarComponent implements OnInit, OnDestroy {
 
   onSuggestionSelected(suggestion: string) {
     this.showSuggestions = false;
-
-    if(this.suggestions.includes(suggestion)) {
-      this.searchQuery = '';
-    } 
+    this.searchQuery = suggestion;
 
     this.suggestionSelected.emit({
       suggestion,
@@ -110,6 +109,19 @@ export class SearchBarComponent implements OnInit, OnDestroy {
     // clean up user input: keep only alphanumeric characters, hyphens, underscores, and hashes
     userInput = this.sanitizeUserInput(userInput);
 
+    // find duplicated names from different filters
+    const nameCount = new Map<string, number>();
+    Object.values(this.filters ?? {}).forEach(subFilters => {
+      if (Array.isArray(subFilters)) {
+        subFilters.forEach(item => {
+          if (item.name) {
+            const key = item.name.toLowerCase();
+            nameCount.set(key, (nameCount.get(key) || 0) + 1);
+          }
+        });
+      }
+    });
+
     Object.entries(this.filters ?? {}).forEach(([category, subFilters]) => {
       if (Array.isArray(subFilters)) {
         subFilters.forEach(item => {
@@ -117,15 +129,20 @@ export class SearchBarComponent implements OnInit, OnDestroy {
             (item.name && item.name.toLowerCase().startsWith(userInput.toLowerCase())) ||
             (item.value && item.value.toLowerCase().startsWith(userInput.toLowerCase()))
           ) {
-            const displayCategory = category.charAt(0).toUpperCase() + category.slice(1);
-            this.suggestions.push(`${item.name} (${displayCategory})`);
+            const key = item.name?.toLowerCase();
+            if (key && nameCount.get(key)! > 1) {
+              const displayCategory = category.charAt(0).toUpperCase() + category.slice(1);
+              this.suggestions.push(`${item.name} (${displayCategory})`);
+            } else {
+              this.suggestions.push(item.name);
+            }
           }
         });
       }
     });
 
-    // sort result alphabetically and limit to 5 suggestions
-    this.suggestions = this.suggestions.sort((a, b) => a.localeCompare(b)).slice(0, 5);
+    // limit results to 10 suggestions
+    this.suggestions = this.suggestions.slice(0, 10);
 
     if(!this.suggestions.length) {
       // find suggestions in product if there are no filters available
