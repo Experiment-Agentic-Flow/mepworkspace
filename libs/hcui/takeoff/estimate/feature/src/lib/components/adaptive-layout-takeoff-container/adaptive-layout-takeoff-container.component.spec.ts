@@ -2,7 +2,7 @@ import { Component, ElementRef, NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
@@ -118,43 +118,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     });
   });
 
-  describe('Layout mode management', () => {
-    it('should initialize with Standard layout when isSplitAuditTrailMode is false', () => {
-      fixture.componentRef.setInput('isSplitAuditTrailMode', false);
-      fixture.detectChanges();
-      expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.Standard);
-    });
-
-    it('should set SplitAuditTrail layout when isSplitAuditTrailMode is true', () => {
-      fixture.componentRef.setInput('isSplitAuditTrailMode', true);
-      fixture.detectChanges();
-      expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.SplitAuditTrail);
-    });
-
-    it('should automatically update takeoff layout mode when isSplitAuditTrailMode changes', () => {
-      fixture.componentRef.setInput('isSplitAuditTrailMode', false);
-      fixture.detectChanges();
-      expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.Standard);
-
-      fixture.componentRef.setInput('isSplitAuditTrailMode', true);
-      fixture.detectChanges();
-      expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.SplitAuditTrail);
-
-      fixture.componentRef.setInput('isSplitAuditTrailMode', false);
-      fixture.detectChanges();
-      expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.Standard);
-    });
-  });
-
   describe('Panel management', () => {
-    it('should emit the correct panel type when toolbar item changes in standard mode', () => {
-      jest.spyOn(component.takeoffToolbarMenuClicked, 'emit');
-
-      component.onStandardToolbarItemChange(ToolbarOptions.AuditTrail);
-
-      expect(component.takeoffToolbarMenuClicked.emit).toHaveBeenCalledWith(TakeoffContainerType.AuditTrail);
-    });
-
     it('should update active search toolbar item when toolbar item changes in split view', () => {
       component.onSplitViewSearchItemChange(ToolbarOptions.Favorites);
 
@@ -227,7 +191,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     });
 
     it('should refresh audit trail when takeoff success event occurs', fakeAsync(() => {
-      component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
       fixture.componentRef.setInput('activeContainer', TakeoffContainerType.AuditTrail);
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
 
@@ -236,18 +199,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       flushMicrotasks();
 
       expect(component.splitViewAuditTrail.refreshAuditTrail).toHaveBeenCalled();
-    }));
-
-    it('should not refresh audit trail when not in split audit trail mode', fakeAsync(() => {
-      component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
-      fixture.componentRef.setInput('activeContainer', TakeoffContainerType.AuditTrail);
-      component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
-
-      takeoffSuccessSubject.next({});
-
-      flushMicrotasks();
-
-      expect(component.splitViewAuditTrail.refreshAuditTrail).not.toHaveBeenCalled();
     }));
   });
 
@@ -319,10 +270,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       expect(applyLatestSplitSizeSpy).not.toHaveBeenCalled();
     });
 
-    it('should call refreshGridWithoutDataReload when collapseTakeoffArea is called in split audit trail mode', () => {
-      // Arrange
-      component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
-      component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
+      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
 
       // Act
       component.collapseTakeoffArea();
@@ -335,6 +283,15 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       // Arrange
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
+
+      const mockToolbarElement = {
+        offsetHeight: 50,
+        closest: () => ({
+          offsetHeight: 500,
+        }),
+      } as unknown as HTMLElement;
+
+      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
 
       // Act
       component.collapseTakeoffArea();
@@ -456,22 +413,9 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       expect(component['splitConfig'].size).toBe(maxSize);
     });
 
-    it('should trigger grid refresh when drag ends in split audit trail mode', () => {
+    it('should trigger grid refresh when drag ends', () => {
       // Arrange
-      component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
-      const mockSizes = { sizes: [500, 264] };
-
-      // Act
-      component.onDragEnd(mockSizes);
-
-      // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
-    });
-
-    it('should not trigger grid refresh when drag ends in standard mode', () => {
-      // Arrange
-      component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
-      const mockSizes = { sizes: [500, 264] };
+      const mockSizes = { sizes: [25, 75] } as IOutputData;
 
       // Act
       component.onDragEnd(mockSizes);

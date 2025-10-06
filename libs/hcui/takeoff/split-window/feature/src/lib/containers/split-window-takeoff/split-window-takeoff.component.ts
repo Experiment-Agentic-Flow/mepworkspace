@@ -1,11 +1,10 @@
-import { Component, DestroyRef, OnDestroy, OnInit, Signal, computed, inject } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
@@ -13,7 +12,6 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
 import {
   BehaviorSubject,
-  Observable,
   Subject,
   combineLatest,
   distinctUntilChanged,
@@ -38,7 +36,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly customItemsTakeoffApi = inject(CustomItemsTakeoffApi);
   private readonly destroy = inject(DestroyRef);
   private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly router = inject(Router);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly stateService = inject(PrimaryDrawingStateService);
@@ -62,19 +59,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     ).pipe(distinctUntilChanged()),
     { initialValue: true }
   );
-
-  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    'TruEst_DEV_ImproveAuditTrailVisibility'
-  );
-  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
-
-  // Always in separate windows mode in this component
-  private separateWindowsMode = toSignal(new BehaviorSubject<boolean>(true).asObservable(), { initialValue: true });
-
-  private readonly shouldUseSplitAuditTrailLayout = computed(
-    () => this.separateWindowsMode() && this.isSplitAuditTrailEnabled()
-  );
-  isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 
   ngOnInit(): void {
     combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])

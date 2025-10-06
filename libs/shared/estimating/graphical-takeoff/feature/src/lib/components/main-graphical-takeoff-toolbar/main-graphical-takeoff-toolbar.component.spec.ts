@@ -106,6 +106,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       areaTool: signal(false),
       debugPanel: signal(false),
+      autoBranching: signal(false),
     });
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
@@ -132,6 +133,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       pointText: { dataTestId: 'canvasToolPointText' } as ToolbarButtonData,
       crosshair: { dataTestId: 'canvasToolCrosshair' } as ToolbarButtonData,
       polar: { dataTestId: 'canvasToolPolar' } as ToolbarButtonData,
+      pathway: { dataTestId: 'canvasToolPathway' } as ToolbarButtonData,
     });
 
     await TestBed.configureTestingModule({
@@ -376,6 +378,26 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     it('should not add autoCount button to the end of the dataSource if enableAutoCountTool is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag !== 'TruEst_LC_AutoCount'));
 
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource()).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should add pathway button to the dataSource if enableAutoBranching is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+
+      createComponent();
+      expect(component.takeoffButtonsDataSource()).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.pathway,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should not add pathway button to the dataSource if enableAutoBranching is false', () => {
       createComponent();
 
       expect(component.takeoffButtonsDataSource()).toEqual([

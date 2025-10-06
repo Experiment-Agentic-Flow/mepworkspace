@@ -19,7 +19,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
@@ -39,8 +39,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   readonly BREADCRUMB_HEIGHT = 36; // Height of the breadcrumb component in pixels
   readonly MIN_AUDIT_TRAIL_SIZE = 0.1; // Minimum audit trail size in pixels
 
-  // Note: The type mismatch warning in HTML between TakeoffContainerType and ToolbarOptions
-  // is intentionally not addressed as this relates to legacy layout mode scheduled for removal.
   activeContainer = input<TakeoffContainerType>();
   isPanelOpen = input<boolean>(true);
   isQuantityReadOnly = input<boolean>(false);
@@ -49,8 +47,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   allowCombinePrimaryDrawing = input<boolean>(false);
   isTakeoffBottomPanelDisabled = input<boolean>(false);
   hasGraphicalTakeoff = input<boolean>(false);
-  showExpandCollapseButton = input<boolean>(true);
-  isSplitAuditTrailMode = input<boolean>(false);
 
   @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
@@ -58,7 +54,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
   @ViewChild('takeoffToolbar', { read: ElementRef }) takeoffToolbarRef: ElementRef;
   takeoffContainersStorageKey = '';
-  takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
   private splitConfig: TakeoffContainersStorage;
   isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
@@ -80,7 +75,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   private destroyRef = inject(DestroyRef);
   private gridRefreshService = inject(GridRefreshService);
 
-  activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
 
   readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
@@ -98,12 +92,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
 
     // Handle window resize to adjust the split sizes
     window.addEventListener('resize', this.handleWindowResize.bind(this));
-
-    effect(() => {
-      // This will run only when isSplitAuditTrailMode() changes
-      this.isSplitAuditTrailMode();
-      this.updateTakeoffLayoutMode();
-    });
 
     effect(() => {
       if (this.isTakeoffContainerCollapsed() === undefined) {
@@ -126,21 +114,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshAuditTrail();
     });
-  }
-
-  private updateTakeoffLayoutMode(): void {
-    const takeoffLayoutMode = this.isSplitAuditTrailMode()
-      ? TakeoffLayoutMode.SplitAuditTrail
-      : TakeoffLayoutMode.Standard;
-    this.setActiveTakeoffLayoutMode(takeoffLayoutMode);
-  }
-
-  private setActiveTakeoffLayoutMode(takeoffLayoutMode: TakeoffLayoutMode): void {
-    this.activeTakeoffLayoutMode = takeoffLayoutMode;
-
-    if (takeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
-      this.activeSearchToolbarItem = ToolbarOptions.Favorites;
-    }
   }
 
   onSelectItemId(id: string): void {
@@ -186,7 +159,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   }
 
   private refreshAuditTrail(): void {
-    if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
+    if (this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
   }
@@ -244,9 +217,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   }
 
   private refreshGridWithoutDataReload(): void {
-    if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
-      this.gridRefreshService.triggerGridRefreshWithoutDataReload();
-    }
+    this.gridRefreshService.triggerGridRefreshWithoutDataReload();
   }
 
   ngOnDestroy(): void {
