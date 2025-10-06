@@ -99,7 +99,7 @@ describe('Typicals Actions', () => {
   });
 
   it('should create an action to add items to a typical', () => {
-    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1'] };
+    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1'], estimateId: 'est-001' };
     const action = TypicalsActions.addItemsToTypical({ typicalInfo });
 
     expect(action.type).toBe('[Typicals] Add Items To Typical');
