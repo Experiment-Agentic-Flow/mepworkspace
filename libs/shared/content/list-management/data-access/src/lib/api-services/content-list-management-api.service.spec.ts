@@ -4,6 +4,7 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApiService } from './content-list-management-api.service';
 import { ContentListFacade } from '../+state/list/content-list.facade';
 import { ContextFacade } from '../+state/context/context.facade';
+import { signal } from '@angular/core';
 
 describe('ContentListManagementApiService', () => {
   let service: ContentListManagementApiService;
@@ -19,6 +20,7 @@ describe('ContentListManagementApiService', () => {
           useValue: {
             selectedList$: of({ id: '1' } as ContentList),
             lists$: of([{ id: '1' } as ContentList] as ContentList[]),
+            listsLoaded$: signal(true),
           },
         },
         {
@@ -47,8 +49,8 @@ describe('ContentListManagementApiService', () => {
     service.lists$.pipe(take(1)).subscribe((lists) => expect(lists).toEqual(contentListFacade.lists()));
   });
 
-  it('should have listsLoaded$ observable', () => {
-    service.listsLoaded$.pipe(take(1)).subscribe((loaded) => expect(loaded).toEqual(contentListFacade.listsLoaded()));
+  it('should have listsLoaded', () => {
+    expect(service.listsLoaded).toEqual(contentListFacade.listsLoaded);
   });
 
   it('should call showOrderedContent from context facade', () => {
