@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, Signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -35,9 +35,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   drawings: Drawing[];
   selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
-  constructor(
-    private translocoService: TranslocoService
-  ) {
+  constructor(private translocoService: TranslocoService) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
 
@@ -433,7 +431,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     return { dataField, dataSource };
   }
 
-  private getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
+  getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
     const wbsTags = this.hcuiWbsApi.wbsNodesList();
     const tags = wbsTags.filter((node) => node.treeId === tree.id);
 
@@ -554,4 +552,5 @@ export class TakeoffAuditTrailGridColumnDefinition {
       ],
     ];
   }
+  
 }

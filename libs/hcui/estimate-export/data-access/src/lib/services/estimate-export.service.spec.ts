@@ -1,17 +1,16 @@
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { Workbook } from 'exceljs';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { Bom } from '../models/bom.model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateExportService } from './estimate-export.service';
-import { MockService } from 'ng-mocks';
-import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
-import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
-import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
+import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
+import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 
 describe('EstimateExportService', () => {
   let closeoutApiStub: HcuiCloseoutApi;
@@ -21,7 +20,7 @@ describe('EstimateExportService', () => {
 
   beforeEach(() => {
     closeoutApiStub = MockService(HcuiCloseoutApi, <any>{
-      closeoutState$: of(),
+      closeoutState$: of({}),
       loadedSub$: of(true),
       loadedEquipment$: of(true),
       loadedGeneralExpense$: of(true),
@@ -54,8 +53,15 @@ describe('EstimateExportService', () => {
   });
 
   describe('exportEstimate', () => {
-    it('Should continue and create the spreadsheet and use the reloaded closeout state when all state is reloaded', () => {
+    it('Should continue and create the spreadsheet and use the reloaded closeout state when all state is reloaded', (done) => {
       const closeoutApi = TestBed.inject(HcuiCloseoutApi);
+      const mockArrayBuffer = new ArrayBuffer(8);
+      const mockBlob = new Blob(['mock data'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      mockBlob.arrayBuffer = jest.fn().mockResolvedValue(mockArrayBuffer);
+      jest.spyOn(Workbook.prototype.xlsx, 'load').mockResolvedValue(undefined as any);
+      jest.spyOn(Workbook.prototype.xlsx, 'writeBuffer').mockResolvedValue(new ArrayBuffer(1));
 
       const estimate = <any>{ id: '9101112' };
       const allActiveDrawings = <any>{ id: '13141516' };
@@ -64,23 +70,22 @@ describe('EstimateExportService', () => {
       jest.spyOn(closeoutApi, 'loadSubcontractors');
       jest.spyOn(closeoutApi, 'loadEquipment');
       jest.spyOn(closeoutApi, 'loadGeneralExpense');
-      jest.spyOn(FinalPricingWorksheet.prototype, 'export');
-      jest.spyOn(DrawingsWorksheet.prototype, 'export');
-      jest.spyOn(BomWorksheet.prototype, 'export');
-      jest.spyOn(Workbook.prototype.xlsx, 'load');
+      jest.spyOn(FinalPricingWorksheet.prototype, 'export').mockImplementation(() => {});
+      jest.spyOn(DrawingsWorksheet.prototype, 'export').mockImplementation(() => {});
+      jest.spyOn(BomWorksheet.prototype, 'export').mockImplementation(() => {});
+      jest.spyOn(Workbook.prototype.xlsx, 'load').mockImplementation(() => {});
 
       const estimateExportService = TestBed.inject(EstimateExportService);
-      let resource;
-      estimateExportService.getExcelTemplate().subscribe((blob) => {
-        resource = blob;
-        estimateExportService.exportEstimate(resource, estimate, allActiveDrawings, bomList, quotes);
+      estimateExportService.exportEstimate(mockBlob, estimate, allActiveDrawings, bomList, quotes).subscribe(() => {
+        expect(closeoutApi.loadSubcontractors).toHaveBeenCalledWith(estimate.id);
+        expect(closeoutApi.loadEquipment).toHaveBeenCalledWith(estimate.id);
+        expect(closeoutApi.loadGeneralExpense).toHaveBeenCalledWith(estimate.id);
+
         expect(Workbook.prototype.xlsx.load).toHaveBeenCalled();
         expect(FinalPricingWorksheet.prototype.export).toHaveBeenCalled();
         expect(DrawingsWorksheet.prototype.export).toHaveBeenCalled();
         expect(BomWorksheet.prototype.export).toHaveBeenCalled();
-        expect(closeoutApi.loadSubcontractors).toHaveBeenCalledWith(estimate.id);
-        expect(closeoutApi.loadEquipment).toHaveBeenCalledWith(estimate.id);
-        expect(closeoutApi.loadGeneralExpense).toHaveBeenCalledWith(estimate.id);
+        done();
       });
     });
   });
@@ -98,14 +103,15 @@ describe('EstimateExportService', () => {
 
   describe('getBomListSummary()', () => {
     it('should get bom list for summary', () => {
-      const estimateLineItems: EstimateLineItem[] = [
-        <any>{
+      const lineItemSummary: any[] = [
+        {
           itemType: 'testTestTesttestTestTesttestTestTest',
           catalogNumber: 'testTestTesttestTestTesttestTestTest',
           itemDescription: 'testTestTesttestTestTesttestTestTest',
           sizeString: 'testTestTesttestTestTesttestTestTest',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
-          quantity: 1,
+          quantityCount: 1,
+          quantityLength: 2,
           unitPrice: 0,
           componentProperties: { installationType: 'None', material: 'material1', color: 'color1', finish: 'finish1' },
           discountMultiplier: 1,
@@ -123,7 +129,8 @@ describe('EstimateExportService', () => {
           itemDescription: 'test',
           sizeString: 'test',
           manufacturer: 'test',
-          quantity: 1,
+          quantityCount: 3,
+          quantityLength: 4,
           unitPrice: 1,
           componentProperties: { installationType: 'None2', material: 'material2', color: 'color2', finish: 'finish2' },
           discountMultiplier: 1,
@@ -148,7 +155,8 @@ describe('EstimateExportService', () => {
           finish: 'finish1',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           supplier: 'testTestTesttestTestTesttestTestTest',
-          quantity: 1,
+          quantityCount: 1,
+          quantityLength: 2,
           price: 0,
           discountMultiplier: null,
           netPrice: 0,
@@ -169,7 +177,8 @@ describe('EstimateExportService', () => {
           finish: 'finish2',
           manufacturer: 'test',
           supplier: undefined,
-          quantity: 1,
+          quantityCount: 3,
+          quantityLength: 4,
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
@@ -182,7 +191,7 @@ describe('EstimateExportService', () => {
       ];
 
       const estimateExportService = TestBed.inject(EstimateExportService);
-      const result = estimateExportService.getBomListSummary(estimateLineItems);
+      const result = estimateExportService.getBomListSummary(lineItemSummary);
 
       expect(result).toEqual(bomList);
     });

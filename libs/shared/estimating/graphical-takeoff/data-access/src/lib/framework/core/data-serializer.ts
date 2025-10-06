@@ -16,6 +16,7 @@ import {
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
+  AnnotationToDeleteInfo,
   FabricAnnotation,
   FabricLegend,
   FabricObjectWith,
@@ -138,10 +139,7 @@ export default class DataSerializer {
       this.annotationsApi.handleGroupPersistence({
         groupsToSave,
         groupIdsToDelete,
-        takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
-          // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-          (takeoffIdToDelete) => !groupsToSave.find((group) => group.estimateLineItemId === takeoffIdToDelete)
-        ),
+        annotationsToDeleteInfo: options.annotationsToDeleteInfo,
         actionType: options.actionType,
       });
     }
@@ -371,10 +369,6 @@ interface CanvasDataSaveOptions {
   recalcOrdinal?: boolean;
   runEnded?: boolean;
   actionType: ActionType;
-  /**
-   * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
-   * represents a fitting (an estimate line item that itself requires deletion).
-   */
-  takeoffIdsToDelete?: string[];
+  annotationsToDeleteInfo?: AnnotationToDeleteInfo[];
   action?: FabricAction;
 }

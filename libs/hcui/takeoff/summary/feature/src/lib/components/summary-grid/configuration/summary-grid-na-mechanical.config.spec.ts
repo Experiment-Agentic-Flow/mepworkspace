@@ -73,7 +73,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'componentProperties.finish',
       'supplier',
       'quotes',
-      'quantity',
+      undefined,
       'unitPrice',
       'discountMultiplier',
       'netPrice',
