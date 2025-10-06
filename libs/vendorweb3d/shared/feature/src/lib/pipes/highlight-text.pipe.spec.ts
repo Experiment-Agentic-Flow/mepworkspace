@@ -14,7 +14,8 @@ describe('HighlightTextPipe', () => {
   });
 
   it('should return original text if search is empty', () => {
-    expect(pipe.transform('Angular', '')).toBe('Angular');
+    expect(pipe.transform('Some text', '')).toBe('Some text');
+    expect(pipe.transform('Some text', '   ')).toBe('Some text');
   });
 
   it('should return original text if search not found', () => {
