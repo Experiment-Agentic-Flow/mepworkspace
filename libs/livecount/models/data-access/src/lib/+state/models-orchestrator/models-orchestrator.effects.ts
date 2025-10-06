@@ -62,14 +62,6 @@ export class ModelsOrchestratorEffects {
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName == this.modelSagaHubURI.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        // const onModelConversionStart$ = hub.on<{ status: string; progress: string }>('ModelConversionStatus').pipe(
-        //   map((message) => {
-        //     console.log('Received message for ModelConversionStatus: ', message);
-        //     if (message.status === 'Started') {
-        //       return ModelsOrchestratorActions.modelConversionStarted({ message });
-        //     }
-        //   })
-        // );
         const onModelConversionSuccess$ = hub
           .on<ModelConversionResponse>('ModelConversionCompleted')
           .pipe(
@@ -86,7 +78,6 @@ export class ModelsOrchestratorEffects {
           })
         );
         return merge(
-          //onModelConversionStart$,
           onModelConversionSuccess$,
           onModelConversionFailure$,
           of(ngrxSignalr.startSignalRHub(hub))

@@ -772,7 +772,9 @@ describe('QuantityTakeoffOPFSService', () => {
       jest.clearAllMocks();
       opfsServiceMock.savePSetDefinitions = jest
         .fn()
-        .mockReturnValueOnce(throwError(new Error('Failed to save pset definitions')));
+        .mockReturnValue(throwError(new Error('Failed to save pset definitions')));
+
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: true }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
         expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
