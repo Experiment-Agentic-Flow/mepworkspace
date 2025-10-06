@@ -96,6 +96,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.selectedEstimate = { ...estimate };
         this.isCreateJobPopUpVisible = true;
       });
+      this.hideEditEstimateButton = false;
   }
 
   get isDataLoaded(): boolean {
