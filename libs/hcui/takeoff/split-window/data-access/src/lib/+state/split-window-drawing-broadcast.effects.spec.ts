@@ -166,8 +166,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastUpdateLineItemsByChangingAnnotationGroups$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups action when SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups action has been dispatched', () => {
-      const actionType = ActionType.addToRun;
-
       const annotationGroup1 = {
         estimateId: 'test-estimate-id-1',
         estimateLineItemId: 'test-line-item-id-1',
@@ -204,8 +202,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       ];
 
       const action = SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend: batchToSend,
-        actionType: actionType,
+        batchToSend: batchToSend
       });
 
       actions$ = hot('-a', { a: action });
@@ -214,8 +211,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-            batchToSend: batchToSend,
-            actionType: actionType,
+            batchToSend: batchToSend
           })
         );
       });
