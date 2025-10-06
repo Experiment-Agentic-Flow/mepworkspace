@@ -452,6 +452,15 @@ describe('AssembliesGridComponent', () => {
         expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
       });
     });
+
+    it('should set listsLoaded on true if list loading is complete', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded$ = of(true);
+      initializeComponent();
+
+      expect(component.listsLoaded).toEqual(true);
+    });
   });
 
   describe('Grid reload', () => {

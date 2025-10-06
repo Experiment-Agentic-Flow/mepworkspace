@@ -65,6 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   assembliesLoaded$: Observable<boolean>;
   translationScope: ProviderScope;
   private mepGridApi: MepGridApi;
+  listsLoaded: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -154,6 +155,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         });
 
         this.assembliesFacade.showOrderedContent();
+
+        this.contentListManagementApi.listsLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe((loaded) => {
+          this.listsLoaded = loaded;
+        });
       });
   }
 
@@ -241,12 +246,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
-       disableItem$: combineLatest([this.assembliesFacade.selectedDesignationInUse$, this.assembliesFacade.selectedAssembly$]).pipe(
-          map(([inUse, assembly]) => inUse || !Boolean(assembly))
-        ),
-        tooltipText$: combineLatest([this.assembliesFacade.selectedDesignationInUse$, this.assembliesFacade.selectedAssembly$]).pipe(
-          map(([inUse, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), inUse))
-        ),
+        disableItem$: combineLatest([
+          this.assembliesFacade.selectedDesignationInUse$,
+          this.assembliesFacade.selectedAssembly$,
+        ]).pipe(map(([inUse, assembly]) => inUse || !Boolean(assembly))),
+        tooltipText$: combineLatest([
+          this.assembliesFacade.selectedDesignationInUse$,
+          this.assembliesFacade.selectedAssembly$,
+        ]).pipe(map(([inUse, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), inUse))),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssembly.id);
         },
