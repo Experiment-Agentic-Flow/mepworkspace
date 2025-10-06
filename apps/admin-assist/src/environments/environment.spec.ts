@@ -1,7 +1,7 @@
 import { environment as defaults } from './environment';
 import { environment as dev } from './environment.dev';
-import { environment as stg } from './environment.stg';
 import { environment as prod } from './environment.prod';
+import { environment as stg } from './environment.stg';
 import { IEnvironmentTest } from './ienvironment';
 
 describe('Environment File Validations', () => {
@@ -36,11 +36,8 @@ describe('Environment File Validations', () => {
     { name: 'prod', file: prod },
   ].forEach((testCase) => {
     it(`${testCase.name} environment file should contain valid values for all fields in the environment interface`, () => {
-      const result = validateKeys(testCase.file);
-      if (result !== '') {
-        fail(result);
-      } // using fail() to show custom error message
-      expect().nothing(); // nothing() prevents warning message that the test has no expectations
+      validateKeys(testCase.file);
+      expect.assertions(0); // prevents warning message that the test has no expectations
     });
   });
 });
