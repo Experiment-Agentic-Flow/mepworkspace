@@ -144,8 +144,8 @@ export class AddDrawingsComponent implements OnDestroy {
   }
 
   onAutoRenameDrawingsChange(event: Event): void {
-    const checkbox = event.target as HTMLInputElement;
-    this.autoRenameDrawings$.next(checkbox.checked);
+    const checked = (event.target as HTMLInputElement).checked;
+    this.autoRenameDrawings$.next(checked);
   }
 
   addDrawings() {

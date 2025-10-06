@@ -190,7 +190,7 @@ export class DrawingsFacade {
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string,
-    autoRenameDrawings?: boolean
+    autoRenameDrawings: boolean
   ) {
     this.store.dispatch(resetDrawingsConverted());
     this.store.dispatch(
