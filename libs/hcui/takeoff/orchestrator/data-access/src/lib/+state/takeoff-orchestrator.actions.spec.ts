@@ -122,7 +122,7 @@ describe('TakeoffOrchestrator Actions', () => {
       expect(
         TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: {
-            annotationGroupId: 'annotationGroupId',
+            measurementId: 'measurementId',
             count: 3,
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
@@ -191,24 +191,6 @@ describe('TakeoffOrchestrator Actions', () => {
         },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change');
-  });
-
-  it('should return deleteAnnotations action', () => {
-    expect(
-      TakeoffOrchestratorActions.deleteAnnotations({
-        updateTakeoffInformation: {
-          estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'lineItemId',
-              length: 10,
-              count: 2,
-            },
-          ],
-          annotationGroups: [],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Delete Annotations');
   });
 
   it('should return updateTakeoffByScaleChangeSuccess action', () => {

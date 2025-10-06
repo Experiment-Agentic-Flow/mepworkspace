@@ -1223,40 +1223,6 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('updateTakeoff$', () => {
-    it('should dispatch updateTakeoff', () => {
-      const updateTakeoffInformation = {
-        estimateId: 'estimateId',
-        estimateLineItemQuantityUpdates: [
-          {
-            estimateLineItemId: 'lineItemId',
-            length: 10,
-            count: 2,
-          },
-        ],
-        annotationGroups: [
-          {
-            id: 'annotationGroup1Id',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup,
-        ],
-      };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation }),
-      });
-
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-      expect(effect.updateTakeoff$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation }),
-        })
-      );
-    });
-  });
-
-  describe('updateTakeoff$', () => {
     it('should trigger the saga orchestration workflow by performing a request using updateTakeoff() method', () => {
       const updateTakeoffInformation = {
         estimateId: 'estimateId',
@@ -1316,15 +1282,15 @@ describe('TakeoffOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation }),
       });
 
-      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const error = 'Server error';
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(throwError(error));
+  const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+  const error = { message: 'Server error' };
+  const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(throwError(error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.updateTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateTakeoffErrorInformation: { errorMessage: error } }),
+          a: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateTakeoffErrorInformation: { errorMessage: error.message } }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
