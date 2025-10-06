@@ -1,0 +1,25 @@
+{
+  "name": "shared-estimating-content-provider-item-library-util",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/content-provider/item-library/util/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:estimating", "type:util"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content-provider/item-library/util/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/content-provider/item-library/util/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-item-library-util"]
+    }
+  }
+}

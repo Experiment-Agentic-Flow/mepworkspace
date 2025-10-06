@@ -130,10 +130,11 @@ export class DesignationsAutoCreateComponent {
 
    onCreateDesignationsButtonClicked(e) {
     this.createAiDesignationsInProgress = true;
-    const listCategories = 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId();
+    const listCategories = 'Estimating:Designations';
     const contentList = {
       description: this.currentSchedule?.name,
       parentId: null,
+      entityId: this.estimatesApi.selectedEstimateId(),
     } as ContentList;
     this.aiDesignationsFacade.createAiDesignations(
       this.estimatesApi.selectedEstimateId(), this.currentSchedule?.designations, contentList, listCategories, this.currentSchedule?.drawingId);

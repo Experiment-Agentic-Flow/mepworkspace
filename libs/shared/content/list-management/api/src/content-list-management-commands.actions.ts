@@ -3,7 +3,7 @@ import { ContentList } from '../../model/src';
 
 export const checkListExists = createAction(
   '[Content List Management API] Check List Exists',
-  props<{ description: string, categories: string[], parentId: string }>()
+  props<{ description: string, categories: string[], parentId: string, entityId?: string }>()
 );
 
 export const addList = createAction(
