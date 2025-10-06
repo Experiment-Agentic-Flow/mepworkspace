@@ -1900,7 +1900,7 @@ describe('GraphicalTakeoffComponent', () => {
             'estimate1Id'
           );
           expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledTimes(1);
-          expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledWith(updateTakeoffInformation, actionType);
+          expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledWith(updateTakeoffInformation);
         });
       });
     });

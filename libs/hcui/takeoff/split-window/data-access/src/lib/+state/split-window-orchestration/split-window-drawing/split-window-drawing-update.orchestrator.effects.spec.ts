@@ -67,16 +67,13 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         userId: 'userId1',
         additionalData: {},
       };
-      const actionType = ActionType.addToRun;
       const action = SplitWindowBroadcastActions.broadcastUpdateTakeoffWithSaga({
-        updateTakeoffInformation,
-        actionType,
+        updateTakeoffInformation
       });
       actions$ = hot('-a', { a: action });
       const expected = hot('-b', {
         b: GraphicalTakeoffActions.updateTakeoff({
-          updateTakeoffInformation,
-          actionType,
+          updateTakeoffInformation
         }),
       });
       expect(effects.broadcastUpdateTakeoffWithSaga$).toBeObservable(expected);
