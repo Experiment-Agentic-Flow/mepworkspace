@@ -60,7 +60,7 @@ describe('AssembliesGridComponent', () => {
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
       selectedList$: EMPTY,
       lists$: of([]),
-      listsLoaded$: of(false),
+      listsLoaded: signal(false),
     });
 
     const gridConfigStub = MockService(AssembliesGridConfig, {
@@ -457,10 +457,30 @@ describe('AssembliesGridComponent', () => {
     it('should set listsLoaded on true if list loading is complete', () => {
       const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
 
-      contentListManagementApi.listsLoaded$ = of(true);
+      contentListManagementApi.listsLoaded = signal(true);
       initializeComponent();
 
-      expect(component.listsLoaded).toEqual(true);
+      expect(component.listsLoaded()).toEqual(true);
+    });
+
+    it('should show noListsContainer when lists loading is completed and there are no lists', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      initializeComponent();
+
+      const noListsContainer = fixture.debugElement.nativeElement.querySelector('#noListsContainer');
+      expect(noListsContainer).toBeDefined();
+    });
+
+    it('should not show noListsContainer when lists loading is not completed and there are no lists', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(false);
+      initializeComponent();
+
+      const noListsContainer = fixture.debugElement.nativeElement.querySelector('#noListsContainer');
+      expect(noListsContainer).toBeNull();
     });
   });
 

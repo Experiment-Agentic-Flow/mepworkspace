@@ -1,5 +1,5 @@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Component, Inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
@@ -65,7 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   assembliesLoaded$: Observable<boolean>;
   translationScope: ProviderScope;
   private mepGridApi: MepGridApi;
-  listsLoaded: boolean;
+  listsLoaded: Signal<boolean>;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -156,9 +156,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
         this.assembliesFacade.showOrderedContent();
 
-        this.contentListManagementApi.listsLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe((loaded) => {
-          this.listsLoaded = loaded;
-        });
+        this.listsLoaded = this.contentListManagementApi.listsLoaded;
       });
   }
 
