@@ -8,7 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-version-drawings',
   templateUrl: './version-drawings.component.html',
   styleUrls: ['./version-drawings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class VersionDrawingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -25,7 +25,7 @@ export class VersionDrawingsComponent implements OnInit {
 
   constructor(
     private versionDrawingsGridConfig: VersionDrawingsConfig,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
@@ -41,6 +41,20 @@ export class VersionDrawingsComponent implements OnInit {
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'single';
+
+    if (this.gridOptions.columns) {
+      const nameColumn = this.gridOptions.columns.find((c) => c.dataField === 'name');
+      if (nameColumn) {
+        nameColumn.calculateCellValue = (rowData: Drawing) => {
+          if (rowData.numberText && rowData.name) {
+            return `${rowData.numberText} - ${rowData.name}`;
+          } else {
+            return rowData.name || '';
+          }
+        };
+      }
+    }
+
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.showColumnLines = false;
     this.gridOptions.selection.mode = 'multiple';
@@ -48,7 +62,7 @@ export class VersionDrawingsComponent implements OnInit {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
-    this.gridOptions.selectedRowKeys = this.initiallySelectedDrawings.map(d => d.id);
+    this.gridOptions.selectedRowKeys = this.initiallySelectedDrawings.map((d) => d.id);
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
