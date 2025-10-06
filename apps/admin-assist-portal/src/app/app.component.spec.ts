@@ -13,9 +13,9 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'Admin Assist'`, () => {
+  it(`should have as title 'Admin Assist Portal'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('Admin Assist');
+    expect(app.title).toEqual('Admin Assist Portal');
   });
 });

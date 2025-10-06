@@ -1,9 +1,9 @@
 {
-  "name": "admin-assist",
+  "name": "admin-assist-portal",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "prefix": "mep",
-  "sourceRoot": "apps/admin-assist/src",
+  "sourceRoot": "apps/admin-assist-portal/src",
   "tags": [],
   "generators": {
     "@schematics/angular:component": {
@@ -14,22 +14,22 @@
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
       "options": {
-        "outputPath": "dist/apps/admin-assist",
-        "index": "apps/admin-assist/src/index.html",
-        "main": "apps/admin-assist/src/main.ts",
-        "polyfills": "apps/admin-assist/src/polyfills.ts",
-        "tsConfig": "apps/admin-assist/tsconfig.app.json",
-        "assets": [ "apps/admin-assist/src/assets" ],
+        "outputPath": "dist/apps/admin-assist-portal",
+        "index": "apps/admin-assist-portal/src/index.html",
+        "main": "apps/admin-assist-portal/src/main.ts",
+        "polyfills": "apps/admin-assist-portal/src/polyfills.ts",
+        "tsConfig": "apps/admin-assist-portal/tsconfig.app.json",
+        "assets": [ "apps/admin-assist-portal/src/assets" ],
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "apps/admin-assist/src/styles.scss"
+          "apps/admin-assist-portal/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/admin-assist/src/styles"]
+          "includePaths": ["apps/admin-assist-portal/src/styles"]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -43,8 +43,8 @@
         "dev": {
           "fileReplacements": [
             {
-              "replace": "apps/admin-assist/src/environments/environment.ts",
-              "with": "apps/admin-assist/src/environments/environment.dev.ts"
+              "replace": "apps/admin-assist-portal/src/environments/environment.ts",
+              "with": "apps/admin-assist-portal/src/environments/environment.dev.ts"
             }
           ],
           "optimization": true,
@@ -64,8 +64,8 @@
           ],
           "fileReplacements": [
             {
-              "replace": "apps/admin-assist/src/environments/environment.ts",
-              "with": "apps/admin-assist/src/environments/environment.stg.ts"
+              "replace": "apps/admin-assist-portal/src/environments/environment.ts",
+              "with": "apps/admin-assist-portal/src/environments/environment.stg.ts"
             }
           ],
           "optimization": true,
@@ -85,8 +85,8 @@
           ],
           "fileReplacements": [
             {
-              "replace": "apps/admin-assist/src/environments/environment.ts",
-              "with": "apps/admin-assist/src/environments/environment.prod.ts"
+              "replace": "apps/admin-assist-portal/src/environments/environment.ts",
+              "with": "apps/admin-assist-portal/src/environments/environment.prod.ts"
             }
           ],
           "optimization": true,
@@ -104,43 +104,43 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "buildTarget": "admin-assist:build"
+        "buildTarget": "admin-assist-portal:build"
       },
       "configurations": {
         "dev": {
-          "buildTarget": "admin-assist:build:dev"
+          "buildTarget": "admin-assist-portal:build:dev"
         },
         "stg": {
-          "buildTarget": "admin-assist:build:stg"
+          "buildTarget": "admin-assist-portal:build:stg"
         },
         "prod": {
-          "buildTarget": "admin-assist:build:prod"
+          "buildTarget": "admin-assist-portal:build:prod"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "buildTarget": "admin-assist:build"
+        "buildTarget": "admin-assist-portal:build"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/admin-assist/src/test.ts",
-        "polyfills": "apps/admin-assist/src/polyfills.ts",
-        "tsConfig": "apps/admin-assist/tsconfig.spec.json",
-        "jestConfig": "apps/admin-assist/jest.config.ts",
+        "main": "apps/admin-assist-portal/src/test.ts",
+        "polyfills": "apps/admin-assist-portal/src/polyfills.ts",
+        "tsConfig": "apps/admin-assist-portal/tsconfig.spec.json",
+        "jestConfig": "apps/admin-assist-portal/jest.config.ts",
         "styles": [],
         "scripts": [],
-        "assets": ["apps/admin-assist/src/assets"]
+        "assets": ["apps/admin-assist-portal/src/assets"]
       },
-      "outputs": ["{workspaceRoot}/testreports/admin-assist"]
+      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["apps/admin-assist/**/*.ts", "apps/admin-assist/**/*.html"]
+        "lintFilePatterns": ["apps/admin-assist-portal/**/*.ts", "apps/admin-assist-portal/**/*.html"]
       }
     }
   }
