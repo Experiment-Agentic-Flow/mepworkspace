@@ -39,7 +39,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
-import { BehaviorSubject, combineLatest, firstValueFrom, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, firstValueFrom, of, Subject, Subscription } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -186,6 +186,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // No need to save annotation group to state since it's only needed in this component
           // Directly notify that the quantity is resolved
           this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
+          this.annotationsApi.resetCurrentAnnotationGroup();
         } else {
           this.annotationsApi.persistGroups(data);
         }
@@ -1784,18 +1785,40 @@ removeAnnotationGroupById(annotationGroupId: string): boolean {
    * @param removedGroup The annotation group that was removed
    */
   private updateUIAfterAnnotationRemoval(removedGroup: AnnotationGroup<any>): void {
-    // Find any cells in the grid that reference this annotation group
-    // and update their display if needed
     if (this.hasValidGridInstance()) {
-      this.mepGrid.dxGrid.instance.refresh();
-      
-      // If this annotation was associated with the active quantity, we might
-      // need to reset the active quantity or update its status
-      if (this.activeQuantity && removedGroup) {
-        // Force UI refresh for the affected cells
+      const gridInstance = this.mepGrid.dxGrid.instance;
+
+      // First check if there are any editing changes (newly added rows)
+      const editingChanges = gridInstance.option('editing')?.changes;
+      const insertedRow = editingChanges?.find((e) => e.type === 'insert');
+
+      // Determine field to update based on active quantity
+      const targetField = this.findFieldByQuantityTakeoffId(insertedRow.data, removedGroup.estimateLineItemId);
+
+      if (targetField) {
+        // Reset the identified cell
+        insertedRow.data[targetField] = {
+          value: null,
+          hasAnnotation: false,
+          quantityTakeoffId: null,
+        };
+
+        // Refresh grid to show updates
+        gridInstance.refresh();
         this.changeDetectorRef.detectChanges();
       }
     }
+  }
+
+  private findFieldByQuantityTakeoffId(rowData: any, quantityTakeoffId: string): string | undefined {
+    if (!rowData || !quantityTakeoffId) {
+      return undefined;
+    }
+
+    return Object.keys(rowData).find((field) => {
+      const cellData = rowData[field];
+      return cellData && typeof cellData === 'object' && cellData.quantityTakeoffId === quantityTakeoffId;
+    });
   }
 
   private hasValidGridInstance(): boolean {

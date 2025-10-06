@@ -21,34 +21,32 @@
         [ngClass]="{
           row: cell.data[cell.column.name]?.hasAnnotation,
           modelBasedEditedQuantity: cell.data[cell.column.name]?.isManuallyEdited,
-        }"
-      >
-    <div #takeoffQuantityAnnotationIcon id="takeoffQuantityAnnotationIcon" class="col-auto link-icon-container"
-      placement="top" container="body" *ngIf="cell.data[cell.column.name]?.hasAnnotation">
-      <dx-tooltip id="takeoffQuantityAnnotationIconTooltip" [target]="takeoffQuantityAnnotationIcon" position="top"
-        showEvent="dxhoverstart" hideEvent="dxhoverend">
-        <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
-          {{ t('linkedAnnotation') }}
-        </div>
-      </dx-tooltip>
-      <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon><svg-icon class="svg-icon-link-filled"
-        src="/assets/images/link-filled.svg"></svg-icon>
-    </div>
-  <div *ngIf="cell.data[cell.column.name]?.hasAnnotation" class="col text-truncate d-flex align-items-center justify-content-between">
-  <span>
-    {{
-      cell.data[cell.column.name]?.value
-        | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-    }}
-  </span>
-  <svg-icon 
-    class="svg-icon-cancel ms-2 d-block" 
-    src="/assets/images/cancel.svg"
-    (click)="onCancelAnnotationClick(cell)"
-    [svgStyle]="{'min-width': '16px', 'height': '16px'}"
-  ></svg-icon>
-</div>
-        
+        }">
+        <ng-container *ngIf="cell.data[cell.column.name]?.hasAnnotation">
+          <div #takeoffQuantityAnnotationIcon id="takeoffQuantityAnnotationIcon" class="col-auto link-icon-container"
+            placement="top" container="body">
+            <dx-tooltip id="takeoffQuantityAnnotationIconTooltip" [target]="takeoffQuantityAnnotationIcon" position="top"
+              showEvent="dxhoverstart" hideEvent="dxhoverend">
+              <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
+                {{ t('linkedAnnotation') }}
+              </div>
+            </dx-tooltip>
+            <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon><svg-icon class="svg-icon-link-filled"
+              src="/assets/images/link-filled.svg"></svg-icon>
+          </div>
+          <div
+            class="col text-truncate d-flex align-items-center justify-content-between">
+            <span>
+              {{
+              cell.data[cell.column.name]?.value
+              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}
+            </span>
+            <svg-icon *ngIf="!cell.data?.id" class="svg-icon-cancel ms-2 d-block" src="/assets/images/cancel.svg"
+              (click)="onCancelAnnotationClick(cell)" [svgStyle]="{'min-width': '16px', 'height': '16px'}"></svg-icon>
+          </div>
+        </ng-container>
+
         <!-- Manually edited cell with undo button -->
         <div class="model-based-edited-quantity-cell" *ngIf="cell.data[cell.column.name]?.isManuallyEdited">
           <div

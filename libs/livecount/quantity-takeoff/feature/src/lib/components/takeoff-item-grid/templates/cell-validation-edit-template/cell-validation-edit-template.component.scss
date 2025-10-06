@@ -1,4 +1,9 @@
 .takeoff-quantity-edit-template {
+
+  .svg-icon-cancel {
+      cursor: pointer;
+    }
+
   &.read-only-cell {
     padding-left: 16px;
     padding-right: 16px;
