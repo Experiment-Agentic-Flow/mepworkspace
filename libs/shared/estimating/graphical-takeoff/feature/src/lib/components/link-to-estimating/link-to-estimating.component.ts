@@ -16,7 +16,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
         }"
         *transloco="let t; read: 'sharedGraphicalTakeoffFeature.annotationLinkToast'"
       >
-        <button (click)="linkToEstimating()">{{ t('linkButton') }}</button>
+        <button data-test-id="linkToEstimatingButton" (click)="linkToEstimating()">{{ t('linkButton') }}</button>
       </div>
     }
   `,

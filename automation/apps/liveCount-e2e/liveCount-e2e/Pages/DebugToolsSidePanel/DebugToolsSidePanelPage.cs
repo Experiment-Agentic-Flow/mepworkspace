@@ -22,7 +22,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     private By _byDrawNewlinkedButton = By.CssSelector("div#toggle-draw-new-annotation > button:nth-child(1)");
     private By _byEnableTakeoffEditingButton = By.XPath("//button[.='enableTakeoffEditing']");
     private By _byFilterAnnotationsByIdButton = By.XPath("//button[.='filterAnnotationsByTakeoffIds']");
-    private By _byLinkExistingTakeoffAnnotationButton = By.ClassName("theme-button-primary");
+    private By _byLinkExistingAnnotationButton = By.CssSelector("[data-test-id = \"linkToEstimatingButton\"]");
     private By _bySelecExistingButton = By.CssSelector("div#toggle-draw-new-annotation > button:nth-child(2)");
     private By _bySelectTakeoffButton = By.XPath("//button[.='selectTakeoffs']");
     private By _byTakeoffDescriptionTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'description:')]//input");
@@ -50,7 +50,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickFilterAnnotationsByIdButton() => ActionsHelper.Click(_byFilterAnnotationsByIdButton);
 
-    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 0);
+    public void ClickLinkExistingAnnotationButton() => ActionsHelper.Click(_byLinkExistingAnnotationButton);
 
     public void ClickSelectExistingButton() => ActionsHelper.Click(_bySelecExistingButton);
 

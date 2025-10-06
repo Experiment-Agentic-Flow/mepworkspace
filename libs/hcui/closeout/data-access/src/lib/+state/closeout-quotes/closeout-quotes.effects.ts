@@ -215,6 +215,26 @@ export class CloseoutQuotesEffects {
     )
   );
 
+    updateQuotesDetails$ = createEffect(() =>
+      this.actions$.pipe(
+        ofType(CloseoutActions.updateQuotesDetails),
+        switchMap(({ quoteId, description, supplier }) =>
+          this.closeoutQuotesService.updateQuoteDetails(quoteId, description, supplier).pipe(
+            map((quote) =>
+              CloseoutActions.updateQuotesDetailsSuccess({ 
+                quoteId: quote.id, 
+                description: quote.description, 
+                supplier: quote.supplier 
+              })
+            ),
+            catchError((error) =>
+              of(CloseoutActions.updateQuotesDetailsFailure({ error }))
+            )
+          )
+        )
+      )
+    );
+
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>
     this.actionsHub$.pipe(
