@@ -3,11 +3,7 @@
     <mep-main-graphical-takeoff
       [hasBottomPanel]="false"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
-    >
-      <ng-template #actionBarTemplate>
-        <mep-link-takeoff class="action-bar"></mep-link-takeoff>
-      </ng-template>
-    </mep-main-graphical-takeoff>
+    />
   } @else {
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"

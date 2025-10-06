@@ -1,5 +1,8 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -7,7 +10,6 @@ import {
   DrawingViewport,
   LeftCanvasPanelContext,
   RightCanvasPanelData,
-  SelectionRectangle,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
@@ -28,6 +30,23 @@ import { SelectionRectangleService } from '../services/selection-rectangle.servi
 export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffApi {
   takeoffInProgress$ = this.sharedGraphicalTakeoffFacade.takeoffInProgress$;
   takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
+
+  private readonly currentAnnotation = toSignal(this.annotationsApi.currentAnnotation$);
+  readonly takeoffInProgressQty = computed(() => {
+    const takeoffInProgress = this.takeoffInProgress();
+    if (!takeoffInProgress) {
+      return undefined;
+    }
+
+    const group = takeoffInProgress.isLinkToEstimatingStep
+      ? this.annotationsApi.selectedAnnotationGroups()[0]
+      : this.currentAnnotation();
+    if (!group?.annotations) {
+      return undefined;
+    }
+
+    return this.annotationQuantityProcessor.getGroupQuantities(group, true);
+  });
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
 
@@ -74,10 +93,14 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffFacade.rightCanvasPanelData;
 
+  readonly showAddEndpointPopup = this.sharedGraphicalTakeoffFacade.showAddEndpointPopup;
+
   constructor(
+    private annotationsApi: AnnotationsApi,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
-    private selectionRectangleService: SelectionRectangleService,
+    private selectionRectangleService: SelectionRectangleService
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -86,6 +109,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   startTakeoff(takeoff: TakeoffInProgress): void {
     this.sharedGraphicalTakeoffFacade.startTakeoff(takeoff);
+  }
+
+  commitTakeoff(): void {
+    this.sharedGraphicalTakeoffFacade.commit();
   }
 
   clearTakeoffInProgress(): void {
@@ -124,10 +151,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
 
-  endRun(): void {
-    this.sharedGraphicalTakeoffFacade.endRun();
-  }
-
   enableTakeoffEditing(): void {
     this.sharedGraphicalTakeoffFacade.enableTakeoffEditing();
   }
@@ -162,5 +185,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   cancelSelectionRectangle(): void {
     this.selectionRectangleService.cancelSelectionRectangle();
+  }
+
+  setShowAddEndpointPopup(show: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
   }
 }

@@ -4,6 +4,7 @@ import {
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
+  ProductDetails,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
@@ -106,6 +107,23 @@ describe('Search Actions', () => {
     expect(action.errorMessage).toBe(errorMessage);
   });
 
+  it('should create loadProductSuggestions action with payload', () => {
+    const searchWords = 'test';
+    const action = SearchActions.loadProductSuggestions({ searchWords });
+    expect(action.type).toBe('[Search] Load Product Suggestions');
+    expect(action.searchWords).toBe(searchWords);
+  });
+
+  it('should create loadProductSuggestionsSuccess action with payload', () => {
+    const suggestions: ProductDetails[] = [
+      { id: 1, description: 'Prod1' } as ProductDetails,
+      { id: 2, description: 'Prod2' } as ProductDetails,
+    ];
+    const action = SearchActions.loadProductSuggestionsSuccess({ suggestions });
+    expect(action.type).toBe('[Search] Load Product Suggestions Success');
+    expect(action.suggestions).toEqual(suggestions);
+  });
+  
   it('should create setProductViewType action with payload', () => {
     const viewType = 'Grid View';
     const action = SearchActions.setProductViewType({ viewType });

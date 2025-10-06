@@ -36,6 +36,10 @@
     "linkButton": "Linken",
     "cancelButton": "Annuleren"
   },
+  "linkTakeoff": {
+    "drawNewAnnotation": "Teken nieuw",
+    "selectExistingAnnotation": "Selecteer bestaande"
+  },
   "drawings": {
     "manualRenameDrawing": "Handmatig hernoemen",
     "autoRenameDrawing": "Automatisch hernoemen",
@@ -97,6 +101,7 @@
     "linkedView": "Gelinkte weergave",
     "count": "Aantal",
     "length": "Lengte",
+    "pathway": "Pad",
     "autoCount": "Auto Count",
     "activatePolarMode": "Polaire modus activeren",
     "deactivatePolarMode": "Polaire modus deactiveren",
@@ -173,5 +178,12 @@
         "splitSelectADifferentPoint": "Om het splitsen te voltooien, selecteer een ander punt dan dat is gebruikt tijdens het initiëren van het splitsen"
       }
     }
+  },
+  "endPoint": {
+    "endPointName": "Eindpuntnaam",
+    "namePlaceholder": "Eindpuntnaam invoeren",
+    "nameRequired": "Eindpuntnaam is vereist",
+    "cancelButton": "Annuleren",
+    "confirmButton": "Bevestigen"
   }
 }

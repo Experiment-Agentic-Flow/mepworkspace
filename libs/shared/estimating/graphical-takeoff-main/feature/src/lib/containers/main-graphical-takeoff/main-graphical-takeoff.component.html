@@ -81,9 +81,7 @@
       <mep-rename-drawing></mep-rename-drawing>
     }
 
-    <div>
-      <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
-    </div>
+    <mep-takeoff-in-progress />
 
     <div id="annotation-flyout-container">
       <mep-annotation-flyout></mep-annotation-flyout>
@@ -229,4 +227,24 @@
   ></mep-snackbar>
 
   <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
+
+  <div *transloco="let t; prefix: 'sharedGraphicalTakeoffFeature.endPoint'">
+    <dx-popup
+      [visible]="showAddEndpointPopup()"
+      [height]="'auto'"
+      [width]="'auto'"
+      [minWidth]="'448px'"
+      [showTitle]="true"
+      [title]="t('endPointName')"
+      [dragEnabled]="false"
+      [closeOnOutsideClick]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="true"
+      (onHiding)="setShowAddEndpointPopup(false)"
+      (onContentReady)="onAddEndpointContentReady($event)"
+    >
+      <mep-add-endpoint></mep-add-endpoint>
+    </dx-popup>
+  </div>
 </ng-container>

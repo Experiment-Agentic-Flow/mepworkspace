@@ -103,9 +103,10 @@ describe('CanvasContextMenuComponent', () => {
     spyOnAllFunctions(annotationSplitProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canLinkToEstimating: signal(false),
+      splitMode: signal(false),
       takeoffInProgress: signal(undefined),
       verticalLengthEnabled: signal(false),
-      splitMode: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -346,17 +347,33 @@ describe('CanvasContextMenuComponent', () => {
           });
         });
 
-        it('should show commit item if run can be ended', () => {
-          (contextProcessor.canEndRun as any).mockReturnValue(true);
+        describe('commit item', () => {
+          it('should be shown if can commit', () => {
+            (contextProcessor.canCommit as any).mockReturnValue(true);
 
-          createComponent().onShowing(e);
+            createComponent().onShowing(e);
 
-          const item = component.items.find((x) => x.id === 'commitRunMenuItem');
-          expect(item).toBeDefined();
-          expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.commit');
+            const item = component.items.find((x) => x.id === 'commitRunMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.commit');
 
-          item.callback();
-          expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+            item.callback();
+            expect(sharedGraphicalTakeoffFacade.commit).toHaveBeenCalled();
+          });
+
+          it('should be disabled if in link to estimating step ("Select existing") but cannot link', () => {
+            (contextProcessor.canCommit as any).mockReturnValue(true);
+            jest
+              .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+              .mockImplementation(signal({ isLinkToEstimatingStep: true } as TakeoffInProgress));
+            jest.spyOn(sharedGraphicalTakeoffFacade, 'canLinkToEstimating').mockImplementation(signal(false));
+
+            createComponent().onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'commitRunMenuItem');
+            expect(item).toBeDefined();
+            expect(item.disabled).toBeTrue();
+          });
         });
 
         it('should show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is true', () => {
@@ -527,8 +544,8 @@ describe('CanvasContextMenuComponent', () => {
           });
         });
 
-        it('should show cancel item if run can be canceled', () => {
-          (contextProcessor.canCancelRun as any).mockReturnValue(true);
+        it('should show cancel item if can cancel', () => {
+          (contextProcessor.canCancel as any).mockReturnValue(true);
 
           createComponent().onShowing(e);
 
@@ -537,7 +554,7 @@ describe('CanvasContextMenuComponent', () => {
           expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.cancel');
 
           item.callback();
-          expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
+          expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalledWith(false);
         });
 
         it('should not show Copy item if is not selected object ', () => {
@@ -945,7 +962,7 @@ describe('CanvasContextMenuComponent', () => {
               const copyItem = component.items.find((x) => x.id === 'copyMenuItem');
               expect(copyItem).toBeDefined();
               expect(copyItem.disabled).toBeTruthy();
-              expect(copyItem.cssStyle).toBeFalsy();
+              expect(copyItem.bottomDivider).toBeFalsy();
               expect(copyItem.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.copy');
 
               copyItem.callback();
@@ -954,7 +971,7 @@ describe('CanvasContextMenuComponent', () => {
               const addToRunItem = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(addToRunItem).toBeDefined();
               expect(addToRunItem.disabled).toBeFalsy();
-              expect(addToRunItem.cssStyle).toEqual(BORDER_BOTTOM_STYLE);
+              expect(addToRunItem.bottomDivider).toBeTruthy();
             });
           });
 
@@ -1057,7 +1074,6 @@ describe('CanvasContextMenuComponent', () => {
       createComponent().onItemClick({
         itemData: {
           id: '',
-          cssStyle: '',
           text: '',
           callback,
         },
@@ -1069,7 +1085,6 @@ describe('CanvasContextMenuComponent', () => {
       createComponent().onItemClick({
         itemData: {
           id: '',
-          cssStyle: '',
           text: '',
           callback: () => {},
         },

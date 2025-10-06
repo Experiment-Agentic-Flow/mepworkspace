@@ -162,13 +162,28 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'quantity',
+        propertyName: 'quantityCountLength',
         expected: {
-          dataField: 'quantity',
+          dataField: undefined,
+          alignment: 'center',
+          isBand: true
+        },
+      },
+      {
+        propertyName: 'quantityCount',
+        expected: {
+          dataField: 'quantityCount',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'quantityLength',
+        expected: {
+          dataField: 'quantityLength',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
           allowFiltering: true,
         },
       },
@@ -633,6 +648,46 @@ describe('SummaryGridColumnDefinition', () => {
         expect(result).toBe('someItemType');
       });
     });
+
+    describe('quantityCount column', () => {
+      it('should return the value when greater than 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityCount: 100 };
+
+        const result = definitions.quantityCount.calculateCellValue(data);
+
+        expect(result).toBe(100);
+      });
+
+      it('should return null when equal to 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityCount: 0 };
+
+        const result = definitions.quantityCount.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+    })
+
+    describe('quantityLength column', () => {
+      it('should return the value when greater than 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityLength: 200 };
+
+        const result = definitions.quantityLength.calculateCellValue(data);
+
+        expect(result).toBe(200);
+      });
+
+      it('should return null when equal to 0', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { quantityLength: 0 };
+
+        const result = definitions.quantityLength.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+    })
   });
 
   it('ngOnDestroy set isAlive false', () => {

@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { RecommendedItemsContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 import { Observable, of } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
@@ -12,11 +11,10 @@ export class TakeoffRecommendedFeatureStateService extends TakeoffRecommendedFea
   annotationGroups$: Observable<AnnotationGroup[]>;
 
   constructor(
-    private recommendedItems: RecommendedItemsContentProvider,
     private annotationsFacade: AnnotationsFacade
   ) {
     super();
-    this.searchProviderConfigs$ = of([this.recommendedItems.contentSearchConfig]);    
+    this.searchProviderConfigs$ = of([]);
     this.annotationGroups$ = this.annotationsFacade.annotationGroups$;
   }
 
