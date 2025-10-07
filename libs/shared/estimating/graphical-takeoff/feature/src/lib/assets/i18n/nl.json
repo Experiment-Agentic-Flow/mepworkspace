@@ -28,7 +28,13 @@
       "enable": "Hoogte inschakelen",
       "disable": "Hoogte uitschakelen"
     },
-    "findInMeasurementSummary": "In tellijst vinden"
+    "findInMeasurementSummary": "In tellijst vinden",
+    "connectToEndpoint": "Verbinding maken met eindpunt",
+    "submenu": {
+      "endpoints": "Eindpunten",
+      "selectOnDrawing": "Selecteer op tekening",
+      "newEndpoint": "Nieuw eindpunt"
+    }
   },
   "annotationGroupsSelected": "annotatiegroepen geselecteerd. ",
   "annotationLinkToast": {
