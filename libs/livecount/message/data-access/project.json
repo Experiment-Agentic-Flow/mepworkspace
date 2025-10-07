@@ -1,25 +1,25 @@
 {
-  "name": "livecount-notifications-data-access",
+  "name": "livecount-message-data-access",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/livecount/notifications/data-access/src",
+  "sourceRoot": "libs/livecount/message/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/livecount/notifications/data-access/**/*.ts",
-          "libs/livecount/notifications/data-access/**/*.html"
+          "libs/livecount/message/data-access/**/*.ts",
+          "libs/livecount/message/data-access/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/livecount/notifications/data-access/jest.config.ts"
+        "jestConfig": "libs/livecount/message/data-access/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/livecount-notifications-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/livecount-message-data-access"]
     }
   },
   "generators": {

@@ -1,5 +1,5 @@
 import { Injectable, NgZone, inject } from '@angular/core';
-import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/notifications/tokens';
+import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/message/tokens';
 import {
   HubAction,
   SIGNALR_CONNECTED,
@@ -29,12 +29,12 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { combineLatest, merge, of } from 'rxjs';
 import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage } from './models/notification-message';
-import * as NotificationsActions from './notifications.actions';
-import { NotificationsFacade } from './notifications.facade';
-import { NotificationsHandler } from './notifications.handler';
-import { NotificationsSender } from './notifications.sender';
+import * as NotificationsActions from './livecount-message.actions';
+import { LiveCountMessageFacade } from './livecount-message.facade';
+import { LiveCountMessageHandler } from './livecount-message.handler';
+import { LiveCountMessageSender } from './livecount-message.sender';
+import { LiveCountMessageName } from './models/livecount-message-names';
+import { ReceivedLiveCountMessage } from './models/livecount-messages';
 
 export const ngrxSignalr = {
   findHub,
@@ -43,15 +43,15 @@ export const ngrxSignalr = {
 };
 
 @Injectable()
-export class NotificationEffects {
+export class LiveCountMessageEffects {
   private readonly actions$ = inject(Actions<HubAction>);
   private readonly lcMessageUri = inject(LC_MESSAGE_URI);
   private readonly logger = inject(Logger);
   private readonly mepAuthenticateFacade = inject(MepAuthenticateFacade);
   private readonly ngZone = inject(NgZone);
-  private readonly notificationsFacade = inject(NotificationsFacade);
-  private readonly notificationsHandler = inject(NotificationsHandler);
-  private readonly notificationsSender = inject(NotificationsSender);
+  private readonly livecountMessageFacade = inject(LiveCountMessageFacade);
+  private readonly livecountMessageHandler = inject(LiveCountMessageHandler);
+  private readonly notificationsSender = inject(LiveCountMessageSender);
   private readonly store = inject(Store);
 
   private initializedSender = false;
@@ -62,7 +62,7 @@ export class NotificationEffects {
       ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
           map((strMessage: string) => {
-            const message = JSON.parse(strMessage) as ReceivedNotificationMessage;
+            const message = JSON.parse(strMessage) as ReceivedLiveCountMessage;
 
             this.logger.debug('%c ReceiveMessageToUser', 'background: #222; color: pink', message);
 
@@ -71,7 +71,7 @@ export class NotificationEffects {
             // automatically (without this there are warnings on route changes).
             // see: https://angular.io/guide/zone#ngzone-run-and-runoutsideofangular
             this.ngZone.run(() => {
-              this.notificationsHandler.handle(message);
+              this.livecountMessageHandler.handle(message);
             });
 
             return NotificationsActions.receivedMessage(message);
@@ -112,11 +112,11 @@ export class NotificationEffects {
           this.initializedSender = true;
         }
 
-        this.notificationsFacade.disconnected.set(false);
+        this.livecountMessageFacade.disconnected.set(false);
 
         return of(
           NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.connectionReady,
+            action: LiveCountMessageName.connectionReady,
             actionParams: {},
           })
         );
@@ -131,7 +131,7 @@ export class NotificationEffects {
         // SIGNALR_DISCONNECTED is rarely dispatched
         ofType(SIGNALR_RECONNECTING),
         tap(() => {
-          this.notificationsFacade.disconnected.set(true);
+          this.livecountMessageFacade.disconnected.set(true);
         })
       ),
     { dispatch: false }
@@ -142,7 +142,7 @@ export class NotificationEffects {
       this.actions$.pipe(
         ofType(SIGNALR_DISCONNECTED),
         tap(() => {
-          this.notificationsFacade.disconnected.set(true);
+          this.livecountMessageFacade.disconnected.set(true);
         })
       ),
     { dispatch: false }
@@ -171,7 +171,7 @@ export class NotificationEffects {
       mergeMap(({ drawingId }) => {
         return of(
           NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.scaleChanged,
+            action: LiveCountMessageName.scaleChanged,
             actionParams: { drawingId },
           })
         );
@@ -185,7 +185,7 @@ export class NotificationEffects {
       mergeMap(({ drawingId }) => {
         return of(
           NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            action: LiveCountMessageName.setDrawingDeleted,
             actionParams: { drawingId, deleted: true, message: '' },
           })
         );
@@ -201,7 +201,7 @@ export class NotificationEffects {
         drawingIds.forEach((drawingId) => {
           actions.push(
             NotificationsActions.sendMessage({
-              action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+              action: LiveCountMessageName.setDrawingDeleted,
               actionParams: { drawingId, deleted: true, message: '' },
             })
           );
@@ -218,7 +218,7 @@ export class NotificationEffects {
       mergeMap(({ inactiveVersionId }) => {
         return of(
           NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            action: LiveCountMessageName.setDrawingDeleted,
             actionParams: {
               drawingId: inactiveVersionId,
               deleted: true,

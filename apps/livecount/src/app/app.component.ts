@@ -1,7 +1,6 @@
-import { Component, OnDestroy, OnInit, Renderer2, computed, effect, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, Renderer2, computed, effect, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { NotificationsFacade } from '@hcworkspace/livecount/notifications/data-access';
-import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/notifications/tokens';
+import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
@@ -46,7 +45,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const disconnectedDebounced = signal(false);
 
     effect(() => {
-      const disconnected = this.notificationsFacade.disconnected();
+      const disconnected = this.livecountMessageFacade.disconnected();
       if (disconnected) {
         // if just disconnected, debounce (so that we don't show the message in case of a quick reconnection)
         timeoutId = setTimeout(() => disconnectedDebounced.set(true), SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS);
@@ -79,11 +78,11 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private notificationsFacade: NotificationsFacade
+    private livecountMessageFacade: LiveCountMessageFacade
   ) {
     let disconnectedTimestamp: number | null = null;
     effect(() => {
-      const disconnected = this.notificationsFacade.disconnected();
+      const disconnected = this.livecountMessageFacade.disconnected();
       if (disconnected) {
         disconnectedTimestamp = Date.now();
       } else {
@@ -122,7 +121,7 @@ export class AppComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.notificationsFacade.createSignalRHub();
+        this.livecountMessageFacade.createSignalRHub();
       });
 
     let isSidebarExpanded = false;

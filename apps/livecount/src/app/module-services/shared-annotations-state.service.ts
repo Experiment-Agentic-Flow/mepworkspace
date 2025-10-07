@@ -1,10 +1,10 @@
 import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  NOTIFICATION_COMMANDS,
-  NotificationsHandler,
-  ReceivedNotificationMessage,
-} from '@hcworkspace/livecount/notifications/data-access';
+  LiveCountMessageHandler,
+  LiveCountMessageName,
+  ReceivedLiveCountMessage,
+} from '@hcworkspace/livecount/message/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -59,7 +59,7 @@ export class SharedAnnotationStateService extends StateService {
     private layersFacade: LayersFacade,
     private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private notificationsHandler: NotificationsHandler,
+    private livecountMessageHandler: LiveCountMessageHandler,
     private scalesFacade: ScalesFacade,
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private viewsFacade: ViewsFacade
@@ -106,11 +106,11 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   handleDebugMessage(message: { action: string; actionParams: any }): void {
-    if (!NOTIFICATION_COMMANDS[message.action]) {
-      throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
+    if (!LiveCountMessageName[message.action]) {
+      throw new Error(message.action + ' is not in LiveCountMessageName');
     }
-    this.notificationsHandler.handle({
-      action: message.action as ReceivedNotificationMessage['action'],
+    this.livecountMessageHandler.handle({
+      action: message.action as ReceivedLiveCountMessage['action'],
       actionParams: message.actionParams,
     });
   }

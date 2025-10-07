@@ -23,11 +23,11 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
-import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
-import { NotificationsHandler } from './notifications.handler';
+import { LiveCountMessageHandler } from './livecount-message.handler';
+import { LiveCountMessageName } from './models/livecount-message-names';
+import { ReceivedLiveCountMessage, RefreshType } from './models/livecount-messages';
 
-describe('NotificationsHandler', () => {
+describe('LiveCountMessageHandler', () => {
   let annotationsApi: AnnotationsApi;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
@@ -38,7 +38,7 @@ describe('NotificationsHandler', () => {
   let layersFacade: LayersFacade;
   let livecountJobsFacade: LivecountJobsFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let notificationsHandler: NotificationsHandler;
+  let livecountMessageHandler: LiveCountMessageHandler;
   let router: Router;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let stylesFacade: StylesFacade;
@@ -114,7 +114,7 @@ describe('NotificationsHandler', () => {
     spyOnAllFunctions(detachedWindowService);
     jest.spyOn(detachedWindowService, 'isThisWindowDetached').mockReturnValue(false);
 
-    notificationsHandler = TestBed.configureTestingModule({
+    livecountMessageHandler = TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -139,7 +139,7 @@ describe('NotificationsHandler', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: StylesFacade, useValue: stylesFacade },
       ],
-    }).inject(NotificationsHandler);
+    }).inject(LiveCountMessageHandler);
   });
 
   describe('handle', () => {
@@ -150,8 +150,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should set length takeoff tool if takeoffMode is Length', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.addTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.addTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
             takeoffMode: 'Length',
@@ -172,8 +172,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should set manual count takeoff tool if takeoffMode is Count', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.addTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.addTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
             takeoffMode: 'Count',
@@ -194,8 +194,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should set area takeoff tool if takeoffMode is Area', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.addTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.addTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
             takeoffMode: 'Area',
@@ -216,8 +216,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should throw if takeoffMode is unknown', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.addTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.addTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
             takeoffMode: 'NotAKnownMode',
@@ -233,8 +233,8 @@ describe('NotificationsHandler', () => {
       it('should navigate to drawing canvas page if the actual route is not graphical takeoff', () => {
         (router.isActive as jest.Mock).mockReturnValue(false);
 
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.addTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.addTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
             takeoffMode: 'Count',
@@ -248,8 +248,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should select drawing and tool after navigate to graphical takeoff page', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.addTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.addTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
             takeoffMode: 'Count',
@@ -266,8 +266,8 @@ describe('NotificationsHandler', () => {
         it('should do nothing if the layer name from LayersFacade.layers$ is null or undefined', () => {
           layersFacade.layers$ = of([{ nodeName: null } as LayerNode]);
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.addTakeoff,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.addTakeoff,
             actionParams: {
               takeoffId: 'test-takeoffId',
               takeoffMode: 'Count',
@@ -282,8 +282,8 @@ describe('NotificationsHandler', () => {
         });
 
         it('should do nothing for empty layer name', () => {
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.addTakeoff,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.addTakeoff,
             actionParams: {
               takeoffId: 'test-takeoffId',
               takeoffMode: 'Count',
@@ -303,8 +303,8 @@ describe('NotificationsHandler', () => {
           layersFacade.layers$ = of([{ id: layerId, nodeName: layerName } as LayerNode]);
           stylesFacade.activeStyleId$ = of('styleId');
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.addTakeoff,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.addTakeoff,
             actionParams: {
               takeoffId: 'test-takeoffId',
               takeoffMode: 'Count',
@@ -326,8 +326,8 @@ describe('NotificationsHandler', () => {
           ]);
           stylesFacade.activeStyleId$ = of('styleId');
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.addTakeoff,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.addTakeoff,
             actionParams: {
               takeoffId: 'test-takeoffId',
               takeoffMode: 'Count',
@@ -356,8 +356,8 @@ describe('NotificationsHandler', () => {
               }
             });
 
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
+            livecountMessageHandler.handle({
+              action: LiveCountMessageName.addTakeoff,
               actionParams: {
                 takeoffId: 'test-takeoffId',
                 takeoffMode: 'Count',
@@ -391,8 +391,8 @@ describe('NotificationsHandler', () => {
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
             stylesFacade.activeStyleId$ = of(styleId);
 
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
+            livecountMessageHandler.handle({
+              action: LiveCountMessageName.addTakeoff,
               actionParams: {
                 takeoffId: 'test-takeoffId',
                 takeoffMode: 'Count',
@@ -423,8 +423,8 @@ describe('NotificationsHandler', () => {
             stylesFacade.companyStyles$ = of([]);
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
 
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
+            livecountMessageHandler.handle({
+              action: LiveCountMessageName.addTakeoff,
               actionParams: {
                 takeoffId: 'test-takeoffId',
                 takeoffMode: 'Count',
@@ -455,8 +455,8 @@ describe('NotificationsHandler', () => {
             stylesFacade.jobStyles$ = of([]);
             stylesFacade.companyStyles$ = of(undefined);
 
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
+            livecountMessageHandler.handle({
+              action: LiveCountMessageName.addTakeoff,
               actionParams: {
                 takeoffId: 'test-takeoffId',
                 takeoffMode: 'Count',
@@ -475,8 +475,8 @@ describe('NotificationsHandler', () => {
       it('should do nothing if window is detached', () => {
         (detachedWindowService.isThisWindowDetached as jest.Mock).mockReturnValue(true);
 
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.addTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.addTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
             takeoffMode: 'Count',
@@ -492,8 +492,8 @@ describe('NotificationsHandler', () => {
 
     describe('updateAccessToken', () => {
       it('should update access token', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateAccessToken,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.updateAccessToken,
           actionParams: {
             accessToken: 'test-accessToken',
           },
@@ -505,8 +505,8 @@ describe('NotificationsHandler', () => {
 
     describe('updateJob', () => {
       it('should patch imperial job by id', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.updateJob,
           actionParams: {
             id: 'updated_job_id',
             name: 'updated_job_name',
@@ -523,8 +523,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should patch metric job by id', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.updateJob,
           actionParams: {
             id: 'updated_job_id',
             name: 'updated_job_name',
@@ -543,8 +543,8 @@ describe('NotificationsHandler', () => {
 
     describe('setDrawingActive', () => {
       it('should select drawing', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.setDrawingActive,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.setDrawingActive,
           actionParams: {
             drawingId: 'test-drawingId',
           },
@@ -565,8 +565,8 @@ describe('NotificationsHandler', () => {
           jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(setJobId));
           jest.spyOn(livecountJobsFacade, 'pendingJobToSelect').mockImplementation(signal(undefined));
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.setJobActive,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.setJobActive,
             actionParams: {
               id: setJobId,
               filterJobId: 'sub-id',
@@ -585,8 +585,8 @@ describe('NotificationsHandler', () => {
             .spyOn(livecountJobsFacade, 'pendingJobToSelect')
             .mockImplementation(signal({ id: setJobId } as EstimateWithCustomerId));
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.setJobActive,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.setJobActive,
             actionParams: {
               id: setJobId,
             },
@@ -601,8 +601,8 @@ describe('NotificationsHandler', () => {
             .spyOn(livecountJobsFacade, 'pendingJobToSelect')
             .mockImplementation(signal({ id: 'test-nextEstimateId' } as EstimateWithCustomerId));
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.setJobActive,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.setJobActive,
             actionParams: {
               id: 'test-jobId',
             },
@@ -620,8 +620,8 @@ describe('NotificationsHandler', () => {
             .spyOn(livecountJobsFacade, 'pendingJobToSelect')
             .mockImplementation(signal({ id: 'test-nextEstimateId' } as EstimateWithCustomerId));
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.setJobActive,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.setJobActive,
             actionParams: {
               id: 'test-jobId',
               filterJobId: 'sub-id',
@@ -655,8 +655,8 @@ describe('NotificationsHandler', () => {
             .spyOn(livecountJobsFacade, 'pendingJobToSelect')
             .mockImplementation(signal({ id: setJobId } as EstimateWithCustomerId));
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.setJobActive,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.setJobActive,
             actionParams: {
               id: setJobId,
             },
@@ -672,11 +672,11 @@ describe('NotificationsHandler', () => {
 
     describe('softDeleteTakeoffs/restoreTakeoffs', () => {
       [
-        { command: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings, expected: false } as const,
-        { command: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings, expected: true } as const,
+        { command: LiveCountMessageName.softDeleteTakeoffsOnDrawings, expected: false } as const,
+        { command: LiveCountMessageName.restoreTakeoffsOnDrawings, expected: true } as const,
       ].forEach((testCase) => {
         it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
-          notificationsHandler.handle({
+          livecountMessageHandler.handle({
             action: testCase.command,
             actionParams: [
               {
@@ -698,12 +698,12 @@ describe('NotificationsHandler', () => {
       });
 
       [
-        { command: NOTIFICATION_COMMANDS.softDeleteTakeoff, expected: false } as const,
-        { command: NOTIFICATION_COMMANDS.restoreTakeoff, expected: true } as const,
+        { command: LiveCountMessageName.softDeleteTakeoff, expected: false } as const,
+        { command: LiveCountMessageName.restoreTakeoff, expected: true } as const,
       ].forEach((testCase) => {
         it(`should call setAnnotationsVisibilityByTakeoffId from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
           drawingsFacade.selectedId$ = of('active_drawing_id');
-          notificationsHandler.handle({
+          livecountMessageHandler.handle({
             action: testCase.command,
             actionParams: {
               takeoffId: ['test-takeoffId'],
@@ -722,14 +722,14 @@ describe('NotificationsHandler', () => {
       });
 
       [
-        NOTIFICATION_COMMANDS.softDeleteTakeoff as const,
-        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings as const,
-        NOTIFICATION_COMMANDS.restoreTakeoff as const,
-        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings as const,
+        LiveCountMessageName.softDeleteTakeoff as const,
+        LiveCountMessageName.softDeleteTakeoffsOnDrawings as const,
+        LiveCountMessageName.restoreTakeoff as const,
+        LiveCountMessageName.restoreTakeoffsOnDrawings as const,
       ].forEach((command) => {
         [null, undefined].forEach((actionParams) => {
           it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParams are ${actionParams}`, () => {
-            notificationsHandler.handle({
+            livecountMessageHandler.handle({
               action: command,
               actionParams: actionParams,
             });
@@ -739,11 +739,11 @@ describe('NotificationsHandler', () => {
       });
 
       [
-        NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings as const,
-        NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings as const,
+        LiveCountMessageName.softDeleteTakeoffsOnDrawings as const,
+        LiveCountMessageName.restoreTakeoffsOnDrawings as const,
       ].forEach((command) => {
         it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade for command ${command} if actionParams are not array`, () => {
-          notificationsHandler.handle({
+          livecountMessageHandler.handle({
             action: command,
             actionParams: {
               drawingId: 'test-drawingId',
@@ -755,10 +755,10 @@ describe('NotificationsHandler', () => {
       });
 
       [null, undefined, 'test-takeoffId'].forEach((value) => {
-        [NOTIFICATION_COMMANDS.softDeleteTakeoff as const, NOTIFICATION_COMMANDS.restoreTakeoff as const].forEach(
+        [LiveCountMessageName.softDeleteTakeoff as const, LiveCountMessageName.restoreTakeoff as const].forEach(
           (command) => {
             it(`should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade and selectedId from drawingsFacade for command ${command} if actionParams are not array`, () => {
-              notificationsHandler.handle({
+              livecountMessageHandler.handle({
                 action: command,
                 actionParams: {
                   takeoffId: value as any, // bad request
@@ -772,8 +772,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if takeoffIds are invalid', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.softDeleteTakeoffsOnDrawings,
           actionParams: [
             {
               drawingId: 'test-drawingId',
@@ -785,8 +785,8 @@ describe('NotificationsHandler', () => {
       });
 
       it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade and filter invalid takeoff ids', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.softDeleteTakeoffsOnDrawings,
           actionParams: [
             {
               drawingId: 'test-drawingId-1',
@@ -820,11 +820,11 @@ describe('NotificationsHandler', () => {
 
     describe('deleteMeasurement/restoreMeasurement', () => {
       [
-        { command: NOTIFICATION_COMMANDS.deleteMeasurement, expected: false } as const,
-        { command: NOTIFICATION_COMMANDS.restoreMeasurement, expected: true } as const,
+        { command: LiveCountMessageName.deleteMeasurement, expected: false } as const,
+        { command: LiveCountMessageName.restoreMeasurement, expected: true } as const,
       ].forEach((testCase) => {
         it(`should call setAnnotationsVisibilityByGroupIds from annotationsFacade with isVisible ${testCase.expected} if command is ${testCase.command}`, () => {
-          notificationsHandler.handle({
+          livecountMessageHandler.handle({
             action: testCase.command,
             actionParams: {
               measurementIds: ['group1', 'group1'],
@@ -837,11 +837,11 @@ describe('NotificationsHandler', () => {
         });
       });
 
-      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+      [LiveCountMessageName.deleteMeasurement as const, LiveCountMessageName.restoreMeasurement as const].forEach(
         (command) => {
           [null, undefined].forEach((actionParams) => {
             it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are ${actionParams}`, () => {
-              notificationsHandler.handle({
+              livecountMessageHandler.handle({
                 action: command,
                 actionParams: actionParams,
               });
@@ -851,10 +851,10 @@ describe('NotificationsHandler', () => {
         }
       );
 
-      [NOTIFICATION_COMMANDS.deleteMeasurement as const, NOTIFICATION_COMMANDS.restoreMeasurement as const].forEach(
+      [LiveCountMessageName.deleteMeasurement as const, LiveCountMessageName.restoreMeasurement as const].forEach(
         (command) => {
           it(`should not call setAnnotationsVisibilityByGroupIds from annotationsFacade for command ${command} if actionParams are not array`, () => {
-            notificationsHandler.handle({
+            livecountMessageHandler.handle({
               action: command,
               actionParams: {
                 measurementIds: 'group1',
@@ -868,8 +868,8 @@ describe('NotificationsHandler', () => {
 
     describe('unlinkTakeoff', () => {
       it('should clear annotation takeoff', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.unlinkTakeoff,
           actionParams: {
             takeoffId: 'takeoffId',
             measurementId: 'groupId',
@@ -887,8 +887,8 @@ describe('NotificationsHandler', () => {
             takeoffId: takeoffId,
           } as TakeoffInProgress);
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.unlinkTakeoff,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.unlinkTakeoff,
             actionParams: {
               takeoffId: 'takeoffId',
               measurementId: 'groupId',
@@ -902,8 +902,8 @@ describe('NotificationsHandler', () => {
 
     describe('cancelTakeoff', () => {
       it('should call cancelRun from canvasManager and clearNextTakeoff from sharedGraphicalTakeoffApi', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.cancelTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.cancelTakeoff,
           actionParams: {
             takeoffId: 'test-takeoffId',
           },
@@ -918,8 +918,8 @@ describe('NotificationsHandler', () => {
 
     describe('enableTakeoffEditing', () => {
       it('should enable canvas', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.enableTakeoffEditing,
           actionParams: '',
         });
         expect(sharedGraphicalTakeoffApi.enableTakeoffEditing).toHaveBeenCalled();
@@ -928,8 +928,8 @@ describe('NotificationsHandler', () => {
 
     describe('disableTakeoffEditing', () => {
       it('should disable canvas', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.disableTakeoffEditing,
           actionParams: '',
         });
         expect(sharedGraphicalTakeoffApi.disableTakeoffEditing).toHaveBeenCalled();
@@ -940,8 +940,8 @@ describe('NotificationsHandler', () => {
       it('should select annotations by takeoffId if canvas is initialized', () => {
         jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager').mockReturnValue(true);
 
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.selectTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.selectTakeoff,
           actionParams: {
             takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
           },
@@ -957,8 +957,8 @@ describe('NotificationsHandler', () => {
       it('should not select annotations by takeoffId if canvas is not initialized', () => {
         jest.spyOn(sharedGraphicalTakeoffApi, 'isInitializedCanvasManager').mockReturnValue(false);
 
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.selectTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.selectTakeoff,
           actionParams: {
             takeoffId: ['test-takeoffId1', 'test-takeoffId2'],
           },
@@ -970,22 +970,22 @@ describe('NotificationsHandler', () => {
 
     describe('filterTakeoff', () => {
       it('should do nothings if the takeoffIds from message.actionParams are not array (or empty)', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.filterTakeoff,
-        } as ReceivedNotificationMessage);
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.filterTakeoff,
+        } as ReceivedLiveCountMessage);
 
         expect(annotationsApi.updateFilterTakeoffIds).not.toHaveBeenCalled();
 
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.filterTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.filterTakeoff,
           actionParams: {},
-        } as ReceivedNotificationMessage);
+        } as ReceivedLiveCountMessage);
         expect(annotationsApi.updateFilterTakeoffIds).not.toHaveBeenCalled();
       });
 
       it('should filter annotations by takeoffIds on canvas', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.filterTakeoff,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.filterTakeoff,
           actionParams: {
             takeoffId: ['takeoffId1'],
           },
@@ -1007,8 +1007,8 @@ describe('NotificationsHandler', () => {
             description: 'description-2',
           },
         ];
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.updateDescriptionsByTakeoffIds,
           actionParams,
         });
 
@@ -1023,8 +1023,8 @@ describe('NotificationsHandler', () => {
           description: 'test-description',
         };
 
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateDescription,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.updateDescription,
           actionParams,
         });
 
@@ -1041,8 +1041,8 @@ describe('NotificationsHandler', () => {
           message: 'test-message',
         };
 
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.rejectDrawingDelete,
+        livecountMessageHandler.handle({
+          action: LiveCountMessageName.rejectDrawingDelete,
           actionParams,
         });
 
@@ -1057,8 +1057,8 @@ describe('NotificationsHandler', () => {
             type: RefreshType.Unknown,
           };
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.refresh,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.refresh,
             actionParams,
           });
 
@@ -1072,8 +1072,8 @@ describe('NotificationsHandler', () => {
 
           estimatesApi.selectedEstimateId$ = of(null);
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.refresh,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.refresh,
             actionParams,
           });
 
@@ -1087,8 +1087,8 @@ describe('NotificationsHandler', () => {
 
           estimatesApi.selectedEstimateId$ = of('selectedEstimateId-test');
 
-          notificationsHandler.handle({
-            action: NOTIFICATION_COMMANDS.refresh,
+          livecountMessageHandler.handle({
+            action: LiveCountMessageName.refresh,
             actionParams,
           });
 
@@ -1102,7 +1102,7 @@ describe('NotificationsHandler', () => {
         action: 'unsupported_action',
       };
 
-      notificationsHandler.handle(unsupportedMessage as any);
+      livecountMessageHandler.handle(unsupportedMessage as any);
 
       expect(TestBed.inject(Logger).warn).toHaveBeenCalledWith('handler not implemented', unsupportedMessage);
     });

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NOTIFICATION_COMMANDS, NotificationsHandler } from '@hcworkspace/livecount/notifications/data-access';
+import { LiveCountMessageHandler, LiveCountMessageName } from '@hcworkspace/livecount/message/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -26,7 +26,7 @@ describe('SharedAnnotationStateService', () => {
     downloadDrawingOverlay() {},
   };
 
-  let notificationsHandler: NotificationsHandler;
+  let livecountMessageHandler: LiveCountMessageHandler;
   let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
 
   beforeEach(() => {
@@ -46,8 +46,8 @@ describe('SharedAnnotationStateService', () => {
     const featureFlagsApi = MockService(FeatureFlagsApi);
     featureFlagsApi.featureFlagData$ = of();
 
-    notificationsHandler = MockService(NotificationsHandler);
-    spyOnAllFunctions(notificationsHandler);
+    livecountMessageHandler = MockService(LiveCountMessageHandler);
+    spyOnAllFunctions(livecountMessageHandler);
 
     sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
       get graphicalTakeoffSettings$() {
@@ -81,7 +81,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MepAuthenticateFacade, useValue: {} },
-        { provide: NotificationsHandler, useValue: notificationsHandler },
+        { provide: LiveCountMessageHandler, useValue: livecountMessageHandler },
         { provide: ScalesFacade, useValue: scalesFacade },
         {
           provide: SharedGraphicalTakeoffSettingsFacade,
@@ -322,21 +322,21 @@ describe('SharedAnnotationStateService', () => {
 
       expect(function () {
         subject.handleDebugMessage(debugMessage);
-      }).toThrow(new Error('test_action is not in NOTIFICATION_COMMANDS'));
+      }).toThrow(new Error('test_action is not in LiveCountMessageName'));
     });
 
     it('Should handle the notification if a known notification type', () => {
-      const notificationHandler = TestBed.inject(NotificationsHandler);
+      const notificationHandler = TestBed.inject(LiveCountMessageHandler);
       const subject = TestBed.inject(SharedAnnotationStateService);
       const debugMessage = {
-        action: NOTIFICATION_COMMANDS.changeRouterState,
+        action: LiveCountMessageName.changeRouterState,
         actionParams: 'test',
       };
 
       subject.handleDebugMessage(debugMessage);
 
       expect(notificationHandler.handle).toHaveBeenCalledWith(<any>{
-        action: NOTIFICATION_COMMANDS.changeRouterState,
+        action: LiveCountMessageName.changeRouterState,
         actionParams: 'test',
       });
     });
