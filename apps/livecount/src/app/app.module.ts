@@ -346,6 +346,10 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_ai_symbol_suggestion: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
         ),
+        feature_ai_rename: computed(
+          () =>
+            !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
+        ),
       };
     }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
