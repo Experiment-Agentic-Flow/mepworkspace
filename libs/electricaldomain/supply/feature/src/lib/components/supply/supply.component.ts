@@ -20,8 +20,6 @@ import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/s
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 defineCustomElements();
 
@@ -63,8 +61,7 @@ export class SupplyComponent {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
     route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
-    private uiConfigReaderService : UiConfigReaderService, private applyService: ApplyStateService,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+    private uiConfigReaderService : UiConfigReaderService, private applyService: ApplyStateService) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
