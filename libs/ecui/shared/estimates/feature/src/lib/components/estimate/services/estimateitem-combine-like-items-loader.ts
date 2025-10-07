@@ -31,11 +31,16 @@ export class EstimateItemCombineLikeItemsLoader {
     const laborCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Labor);
     const equipmentCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Equipment);
     const materialCostTypes = estimate.costTypes.filter((ct) => ct.costCategory === CostCategory.Material);
+    let fieldName;
 
     // add crew to the copy-same fields
     if (laborCostTypes?.length) {
       laborCostTypes.forEach((laborCostType) => {
-        const fieldName = EstimateItem.composeCostItemFieldName(laborCostType, CostItem.nameof("code")); // crew
+        fieldName = EstimateItem.composeCostItemFieldName(laborCostType, CostItem.nameof("code")); // crew
+        copyIfIdenticalFieldNames.push(fieldName);
+        fieldName = EstimateItem.composeCostItemFieldName(laborCostType, CostItem.nameof("rate"));
+        copyIfIdenticalFieldNames.push(fieldName);
+        fieldName = EstimateItem.composeCostItemFieldName(laborCostType, CostItem.nameof("rateAdjusted"));
         copyIfIdenticalFieldNames.push(fieldName);
       });
     }
@@ -43,7 +48,11 @@ export class EstimateItemCombineLikeItemsLoader {
     // add fleet to the copy-same fields
     if (equipmentCostTypes?.length) {
       equipmentCostTypes.forEach((equipmentCostType) => {
-        const fieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, CostItem.nameof("code")); // fleet
+        fieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, CostItem.nameof("code")); // fleet
+        copyIfIdenticalFieldNames.push(fieldName);
+        fieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, CostItem.nameof("rate"));
+        copyIfIdenticalFieldNames.push(fieldName);
+        fieldName = EstimateItem.composeCostItemFieldName(equipmentCostType, CostItem.nameof("rateAdjusted"));
         copyIfIdenticalFieldNames.push(fieldName);
       });
     }
@@ -53,6 +62,10 @@ export class EstimateItemCombineLikeItemsLoader {
       materialCostTypes.forEach((materialCostType) => {
         const fieldInfo = new FieldInfo(EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof("unit")), "unit", DataType.String);
         likeItemCriteriaFieldInfos.push(fieldInfo);
+        fieldName = EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof("rate")); // Material Price
+        copyIfIdenticalFieldNames.push(fieldName);
+        fieldName = EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof("rateAdjusted")); // Material Price Adjusted
+        copyIfIdenticalFieldNames.push(fieldName);
       });
     }
 

@@ -37,7 +37,13 @@ describe(EstimateItemCombineLikeItemsLoader.name, () => {
 
     expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("wbsItemsByCode") + ".UniFormat#1")).toBeTruthy();
     expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Labor.code")).toBeTruthy();
+    expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Labor.rate")).toBeTruthy();
+    expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Labor.rateAdjusted")).toBeTruthy();
     expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Equipment.code")).toBeTruthy();
+    expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Equipment.rate")).toBeTruthy();
+    expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Equipment.rateAdjusted")).toBeTruthy();
+    expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Material.rate")).toBeTruthy();
+    expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("costItemsByCode") + ".Material.rateAdjusted")).toBeTruthy();
     expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("code"))).toBeTruthy();
     expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("keyQuantityType"))).toBeTruthy();
     expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof("partNumber"))).toBeTruthy();
