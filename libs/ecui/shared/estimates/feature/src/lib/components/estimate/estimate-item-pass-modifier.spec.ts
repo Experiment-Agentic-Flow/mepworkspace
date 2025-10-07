@@ -9,6 +9,7 @@ import { Estimate } from '../../data/Estimate';
 const createUnitRepository = (converter?: (value: number, fromUnit?: string, toUnit?: string) => any) => {
   return {
     doUnitConversion: (value: number, fromUnit?: string, toUnit?: string) => {
+      console.log(`Converting ${value} from ${fromUnit} to ${toUnit}`);
       if (converter) {
         return converter(value, fromUnit, toUnit);
       }
@@ -60,8 +61,7 @@ let defaultUnitRepository : UnitRepository;
 let defaultViewState : ViewState;
 let modifier : EstimateItemPassModifier;
 
-// This spec provides a starting test for replaceItemTakeoffQty.
-fdescribe('EstimateItemPassModifier', () => {
+describe('EstimateItemPassModifier', () => {
   beforeEach(() => {
     defaultEstimateItem = createEstimateItem();
     defaultUnitRepository = createUnitRepository();
@@ -376,8 +376,38 @@ fdescribe('EstimateItemPassModifier', () => {
       expect(result.failureReason).toBe('CONVERSION_ERROR');
     });
 
+    it('should return CONVERSION_ERROR when conversion fails inside getTotal after initial conversion', () => {
+      const estimateItem = createEstimateItem({ takeoffUnit: 'm', takeoffQuantity: 0 });
+
+      // Converter that succeeds for the initial convertedValue call, but fails when getTotal calls it
+      let callCount = 0;
+      const unitRepository = createUnitRepository(() => {
+        console.log('Conversion call count:', callCount);
+        callCount++;
+        if (callCount === 1) {
+          return 5;
+        }
+        return undefined;
+      });
+
+      const result = modifier.updateItemTakeoffQty(
+        estimateItem,
+        5,
+        'mm',
+        [] as PassValue[],
+        'update-remark',
+        'formula-1',
+        ChangeMethod.UpdateQuantity,
+        unitRepository,
+        defaultViewState,
+        { components: [] }
+      );
+
+      expect(result.failureReason).toBe('CONVERSION_ERROR');
+    });
+
     it('should add a pass, update takeoffQuantity and passesByNumber on success', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: {}, takeoffQuantity: 0 });
+      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
 
       const result = modifier.updateItemTakeoffQty(
         estimateItem,
@@ -387,6 +417,31 @@ fdescribe('EstimateItemPassModifier', () => {
         'update-remark',
         'formula-1',
         ChangeMethod.UpdateQuantity,
+        defaultUnitRepository,
+        defaultViewState,
+        { components: [] }
+      );
+
+      expect(result.failureReason).toBeUndefined();
+      // takeoffQuantity should be updated to the new total
+      expect(estimateItem.takeoffQuantity).toBe(5);
+      // a new pass should have been added
+      expect(estimateItem.passesByNumber['passNumber_1']).toBeDefined();
+    });
+
+    it('should add a pass when the estimate item existing takeoff unit and quantity are undefined', () => {
+      const estimateItem = createEstimateItem({ passesByNumber: {} });
+      estimateItem.takeoffUnit = undefined;
+      estimateItem.takeoffQuantity = undefined;
+
+      const result = modifier.updateItemTakeoffQty(
+        estimateItem,
+        5,
+        'm',
+        [] as PassValue[],
+        'update-remark',
+        'formula-1',
+        ChangeMethod.AddQuantity,
         defaultUnitRepository,
         defaultViewState,
         { components: [] }
@@ -423,7 +478,7 @@ fdescribe('EstimateItemPassModifier', () => {
     });
 
     it('should call viewState.applyUserTrackableChange with provided changeMethod and include to pass values', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: {}, takeoffQuantity: 0 });
+      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 20) }, takeoffQuantity: 20 });
 
       let capturedTrackable: any = undefined;
       const viewState = createViewState((ei: any, trackableChange: any) => { capturedTrackable = trackableChange; });
@@ -445,9 +500,12 @@ fdescribe('EstimateItemPassModifier', () => {
       expect(capturedTrackable).toBeDefined();
       expect(capturedTrackable.changeMethod).toBe(ChangeMethod.SubtractQuantity);
       expect(capturedTrackable.toValues).toBeDefined();
+      expect(capturedTrackable.fromValues['passesByNumber']).toBeUndefined();
+      // passNumber_1 is not part of the toValues since it remains unchanged
       expect(capturedTrackable.toValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_1: jasmine.objectContaining({
-          passNumber: 1,
+        passNumber_2: jasmine.objectContaining({
+          passNumber: 2,
+          type: PassType.Subtract,
           formulaId: 'formula-3',
           remark: 'update-remark',
           values: jasmine.any(Array),
@@ -457,7 +515,6 @@ fdescribe('EstimateItemPassModifier', () => {
     });
   });
   
-
   describe('getLinkedAnnotationsFromPasses', () => {
     it('should return empty array when no passes or no annotations', () => {
       const estimateItem = createEstimateItem();

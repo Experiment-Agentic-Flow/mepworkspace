@@ -119,8 +119,6 @@ export class EstimateItemPassModifier {
       return { failureReason: CONVERSION_ERROR };
     }     
     
-    console.log('Remove Pass - New Takeoff Qty: ', newValue);
-
     estimateItem.takeoffQuantity = newValue;      
     estimateItem.passesByNumber = passTable.passesByNumber;
 
@@ -182,12 +180,14 @@ export class EstimateItemPassModifier {
     pass.formulaId = formulaId;
 
     const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
-
     if (newValue === undefined) {
       return { failureReason: CONVERSION_ERROR };
     }
+    console.log('Remove Pass - New Takeoff Qty: ', newValue);
+
     estimateItem.takeoffQuantity = newValue;
     estimateItem.passesByNumber = passTable.passesByNumber;
+    console.log('Remove Pass - New Passes: ', estimateItem.passesByNumber);
 
     const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldTakeoffQuantity, newValue);
     trackableChangeUpdate.changeMethod = changeMethod;
