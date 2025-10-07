@@ -12,15 +12,21 @@
   border-radius: 8px;
   border: 1px solid #6a6e79;
 
-  .dx-menu-item.dx-state-hover {
-    background-color: transparent; // reset
-  }
+  .dx-menu-item {
+    &.dx-state-hover {
+      background-color: transparent; // reset
+    }
 
-  .dx-menu-item.dx-state-disabled {
-    opacity: 1; // reset
+    &.dx-state-disabled {
+      opacity: 1; // reset
 
-    .menu-item {
-      color: colors.$col_neutral_gray_4;
+      .menu-item {
+        color: colors.$col_neutral_gray_4;
+      }
+    }
+
+    &.dx-menu-item-expanded {
+      background-color: transparent; // reset
     }
   }
 
@@ -40,7 +46,7 @@
 
 .menu-item {
   color: colors.$col_trimble_brand_neutral_gray;
-  padding: 7px 8px;
+  padding: theme-variables.$spacing-02;
   border-radius: 4px;
   min-width: 278px;
   font-family: font.$primary-font;
@@ -48,10 +54,23 @@
   font-weight: font.$font-weight-regular;
   font-style: normal;
   line-height: 18px;
+  display: flex;
+  align-items: center;
+  gap: theme-variables.$spacing-02;
 
   &:hover {
     background-color: colors.$col_blue_pale_2;
   }
+}
+
+.menu-item-text {
+  flex-grow: 1;
+}
+
+.menu-item-header {
+  font-weight: font.$font-weight-bold;
+  color: colors.$col_trimble_gray !important;
+  font-size: font.$font-size-12;
 }
 
 hr.menu-item-divider {

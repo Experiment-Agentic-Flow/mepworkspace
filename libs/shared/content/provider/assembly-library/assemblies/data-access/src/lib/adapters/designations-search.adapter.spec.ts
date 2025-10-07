@@ -10,7 +10,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 
-describe('DesignationSearchAdapter', () => {
+describe('DesignationsSearchAdapter', () => {
   beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
@@ -88,7 +88,7 @@ describe('DesignationSearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize);
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize, undefined);
     });
 
     it('should execute a paged search using one filtercategory', () => {
@@ -106,7 +106,7 @@ describe('DesignationSearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize, undefined);
     });
 
     it('should execute a paged search using last element in filtercategories', () => {
@@ -124,7 +124,7 @@ describe('DesignationSearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize);
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize, undefined);
     });
 
     it('should throw error and show the toast error message when an error occurs', () => {
@@ -179,7 +179,7 @@ describe('DesignationSearchAdapter', () => {
 
       expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(
         'Estimating:Designations',
-        null,
+        undefined,
         '123456'
       );
     });
@@ -210,7 +210,105 @@ describe('DesignationSearchAdapter', () => {
       expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(
         'parentId',
         'Estimating:Designations',
-        null,
+        undefined,
+        '123456'
+      );
+    });
+  });
+});
+
+describe('DesignationsSearchAdapter with OrderBy', () => {
+  let orderBy: string;
+  beforeEach(() => {
+    const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
+    const mepToastServiceStub = MockService(MepToastService);
+    const translocoServiceStub = MockService(TranslocoService);
+    const estimatesApiStub = MockService(EstimatesApi, {
+      selectedEstimateId: signal('123456'),
+    });
+
+    orderBy = 'orderKey';
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        {
+          provide: DesignationsSearchAdapter,
+          useFactory: () =>
+            new DesignationsSearchAdapter(
+              assemblyLibrarySearchServiceStub,
+              mepToastServiceStub,
+              translocoServiceStub,
+              estimatesApiStub,
+              orderBy
+            ),
+        },
+        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
+        {
+          provide: TranslocoService,
+          useFactory: () => translocoServiceStub,
+        },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+      ],
+    });
+  });
+
+  describe('runPagedSearchQuery', () => {
+    it('should pass orderBy parameter when getting designations', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getAssemblies')
+        .mockReturnValue(of({ items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+
+      const subject = TestBed.inject(DesignationsSearchAdapter);
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 50, filters: [], searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblyLibrarySearchService.getAssemblies).toHaveBeenCalledWith(undefined, 1, 50, orderBy);
+    });
+  });
+
+  describe('Load Filter Categories with OrderBy', () => {
+    it('should load filter categories with orderBy', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getRootFolders')
+        .mockReturnValue(
+          of([{ id: 'id', description: 'description', isSeeded: true, parentId: 'parentId', hasChildren: true }])
+        );
+
+      const subject = TestBed.inject(DesignationsSearchAdapter);
+      const emits = [];
+      subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
+
+      expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(
+        'Estimating:Designations',
+        orderBy,
+        '123456'
+      );
+    });
+  });
+
+  describe('Load Filter Sub Categories with OrderBy', () => {
+    it('should load sub filter categories with orderBy', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest.spyOn(assemblyLibrarySearchService, 'getFoldersByParentId').mockImplementation((arg) => {
+        if (arg === 'parentId')
+          return of([
+            { id: 'id-2', description: 'description-2', isSeeded: true, parentId: 'parentId', hasChildren: false },
+          ]);
+      });
+
+      const subject = TestBed.inject(DesignationsSearchAdapter);
+      const emits = [];
+      subject.loadFilterSubCategories('parentId').subscribe((filterCategories) => emits.push(filterCategories));
+
+      expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(
+        'parentId',
+        'Estimating:Designations',
+        orderBy,
         '123456'
       );
     });

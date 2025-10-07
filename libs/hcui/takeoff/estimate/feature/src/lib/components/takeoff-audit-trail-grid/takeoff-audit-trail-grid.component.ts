@@ -33,6 +33,7 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -286,10 +287,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.filterRow.visible = true;
 
-    this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
-      loadWbsLookUpData: this.loadWbsLookUpData,
-    });
+    const countLengthLookupExtensionMethods: CountLengthCellTemplateExtensionMethods = {
+      loadCellLookupData: this.lengthAndCountCellLookupData.bind(this),
+    };
+    const wbsLookupExtensionMethods: TakeoffAuditTrailGridExtensionMethods = {
+      loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
+    };
+    const combinedExtensionMethods = {
+      ...countLengthLookupExtensionMethods,
+      ...wbsLookupExtensionMethods,
+    };
+    this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);

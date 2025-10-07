@@ -65,6 +65,7 @@ export class AssembliesHelper {
   ): ItemRequest[] {
     let createdItems: AssemblyItemUi[] = []; // Newly created items
     let updatedItems: AssemblyItemUi[] = []; // Updated items
+    let unModifiedItems: AssemblyItemUi[] = []; // Unmodified items
     let deletedItemIds: string[] = []; // Deleted items
 
     deletedItemIds = trackingAssemblyItems
@@ -78,27 +79,29 @@ export class AssembliesHelper {
         const originalItem = trackingAssemblyItems.find((item) => item.id === updatedItem.id);
         if (originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem)) {
           updatedItems.push(updatedItem);
-          continue;
+        }
+        else {
+          unModifiedItems.push(updatedItem);
         }
       } else {
         createdItems.push(updatedItem);
-        continue;
       }
     }
 
     const itemCreateRequests = AssembliesHelper.convertToItemRequests(OperationType.Create, createdItems);
     const itemUpdateRequests = AssembliesHelper.convertToItemRequests(OperationType.Update, updatedItems);
+    const itemUnmodifiedRequests = AssembliesHelper.convertToItemRequests(OperationType.Unmodified, unModifiedItems);
     const itemDeleteRequests = deletedItemIds.map((id) => ({
       operation: OperationType.Delete,
       itemId: id,
       item: null,
     }));
 
-    return [...itemCreateRequests, ...itemUpdateRequests, ...itemDeleteRequests];
+    return [...itemCreateRequests, ...itemUpdateRequests, ...itemUnmodifiedRequests, ...itemDeleteRequests];
   }
 
   //Convert the processed assembly items list to ItemRequest
-  private static convertToItemRequests(operation: string, assemblyItems: AssemblyItemUi[]): ItemRequest[] {
+  private static convertToItemRequests(operation: OperationType, assemblyItems: AssemblyItemUi[]): ItemRequest[] {
     return assemblyItems.map((item) => {
       const itemRequest: ItemRequest = {
         operation: operation,

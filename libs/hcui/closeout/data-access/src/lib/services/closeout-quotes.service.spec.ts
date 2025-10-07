@@ -69,6 +69,16 @@ describe('CloseoutQuotesService', () => {
     });
   });
 
+  describe('updateQuoteDetails()', () => {
+    it('should update the quote details', () => {
+      closeoutQuotesService.updateQuoteDetails('quoteId', 'desc', 'supplier').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/quotes/details");
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual({ Id: 'quoteId', Description: 'desc', Supplier: 'supplier' });
+    });
+  });
+
   describe('updateMarkupCost()', () => {
     it('should update the quote markup', () => {
       closeoutQuotesService.updateQuoteMarkup('quoteId', 100).subscribe();

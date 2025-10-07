@@ -2,6 +2,10 @@
   "settings": "Paramètres",
   "scales": "Échelles",
   "companyDetails": "Détails",
+  "companyDetailsSettings": {
+    "companyName": "Nom de l'entreprise",
+    "companyNamePlaceholder": "Entrez le nom de l'entreprise"
+  },
   "goBack": "Retourner",
   "performance": "Performance",
   "canvasSettings": {

@@ -54,8 +54,7 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
   (payload: {
     batchToSend: {
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[];
-    actionType: ActionType;
+    }[],
   }) => ({ payload })
 );
 
@@ -63,7 +62,6 @@ export const updateTakeoffWithSaga = createAction(
   '[Split Window Drawing] Update Takeoff With Saga',
   props<{
     updateTakeoffInformation: UpdateTakeoffSagaRequest;
-    actionType: ActionType;
   }>()
 );
 
