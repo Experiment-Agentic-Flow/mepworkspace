@@ -92,6 +92,14 @@ export class TakeoffContainerComponent implements OnInit {
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });
+
+    this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
+      .pipe(
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.collapseBottomPanel();
+      });
   }
 
   ngOnInit(): void {
