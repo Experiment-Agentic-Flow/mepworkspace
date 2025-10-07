@@ -16,7 +16,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
 import { TakeoffVariable } from './takeoffVariable';
-import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import {
   FocusHelper,
   FormatParse,
@@ -336,7 +336,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
-  @ViewChildren('variableInput') variableInputs: QueryList<any>;
+  @ViewChildren('variableInput') variableInputs: QueryList<TextInputComponent>;
 
   public isActiveState = false;
   private focusHelper = new FocusHelper();
@@ -921,12 +921,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     // it's not graphical takeoff (this.canLinkVariables)
     if (
       this.focusFirstVariable && !this.isLoading &&
-      !this.noCalculatorFormulaLoaded &&!this.hideVariables &&
+      !this.noCalculatorFormulaLoaded && !this.hideVariables &&
       this.variableInputs && !this.canLinkVariables
     ) {
-      const firstInputComponent = this.variableInputs.first;
-      this.focusHelper.requestFocusOnElement(firstInputComponent.input.nativeElement);
-      this.focusFirstVariable = false;
+      // Check if variableInputs has any elements 
+      if (this.variableInputs.length > 0) {
+        const firstInputComponent = this.variableInputs.first;
+        if (firstInputComponent) {
+          this.focusHelper.requestFocusOnElement(firstInputComponent.input.nativeElement);
+          this.focusFirstVariable = false;
+        }
+      } else {
+        // Reset focus flag 
+        this.focusFirstVariable = false;
+      }
     }
   }
 

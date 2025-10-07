@@ -1,5 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
-import { ElementRef, SimpleChange } from '@angular/core';
+import { ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -7,7 +7,7 @@ import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/da
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -1657,9 +1657,10 @@ describe('TakeoffCalculatorComponent', () => {
       };
       
       component.variableInputs = {
+        length: 1,
         first: mockFirstInputComponent,
         toArray: () => [mockFirstInputComponent]
-      } as any;
+      } as QueryList<TextInputComponent>;
       
       // Even though focusHelper is private, we can access it using reflection and spy on its methods
       const focusHelper = (component as any).focusHelper;
@@ -1686,9 +1687,10 @@ describe('TakeoffCalculatorComponent', () => {
       };
       
       component.variableInputs = {
+        length: 1,
         first: mockFirstInputComponent,
         toArray: () => [mockFirstInputComponent]
-      } as any;
+      } as QueryList<TextInputComponent>;
       
       // Access the focusHelper via reflection and spy on it
       const focusHelper = (component as any).focusHelper;
@@ -1716,9 +1718,10 @@ describe('TakeoffCalculatorComponent', () => {
       };
       
       component.variableInputs = {
+        length: 1,
         first: mockFirstInputComponent,
         toArray: () => [mockFirstInputComponent]
-      } as any;
+      } as QueryList<TextInputComponent>;
       
       // Access the focusHelper via reflection and spy on it
       const focusHelper = (component as any).focusHelper;
@@ -1746,9 +1749,10 @@ describe('TakeoffCalculatorComponent', () => {
       };
       
       component.variableInputs = {
+        length: 1,
         first: mockFirstInputComponent,
         toArray: () => [mockFirstInputComponent]
-      } as any;
+      } as QueryList<TextInputComponent>;
       
       // Act
       component.ngAfterViewChecked();
@@ -1771,9 +1775,10 @@ describe('TakeoffCalculatorComponent', () => {
       };
       
       component.variableInputs = {
+        length: 1,
         first: mockFirstInputComponent,
         toArray: () => [mockFirstInputComponent]
-      } as any;
+      } as QueryList<TextInputComponent>;
       
       // Act
       component.ngAfterViewChecked();
@@ -1793,6 +1798,51 @@ describe('TakeoffCalculatorComponent', () => {
       // Assert
       expect(component['focusFirstVariable']).toBe(true); // Should remain true as no focus was attempted
     });
+    
+    it('should not attempt to focus if variableInputs.first is null', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      
+      // Create a QueryList with a null first element but with length > 0
+      component.variableInputs = {
+        length: 1,
+        first: null,
+        toArray: () => []
+      } as QueryList<TextInputComponent>;
+      
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(true); // Should remain true as no focus was attempted
+    });
+    
+    it('should not attempt to focus when there are no variables (empty QueryList) and reset focusFirstVariable flag', () => {
+      // Arrange
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.variablesList = []; // No variables in the list
+      
+      // Create an empty QueryList with length property = 0
+      component.variableInputs = {
+        length: 0,
+        first: undefined,
+        toArray: () => []
+      } as QueryList<TextInputComponent>;
+      
+      const focusHelper = (component as any).focusHelper;
+      spyOn(focusHelper, 'requestFocusOnElement');
+      
+      // Act
+      component.ngAfterViewChecked();
+      
+      // Assert
+      expect(focusHelper.requestFocusOnElement).not.toHaveBeenCalled();
+      expect(component['focusFirstVariable']).toBe(false); // Should be reset to false even though no focus was attempted
+    });
 
     it('should not attempt to focus if focusFirstVariable is false', () => {
       // Arrange
@@ -1808,9 +1858,10 @@ describe('TakeoffCalculatorComponent', () => {
       };
       
       component.variableInputs = {
+        length: 1,
         first: mockFirstInputComponent,
         toArray: () => [mockFirstInputComponent]
-      } as any;
+      } as QueryList<TextInputComponent>;
       
       // Create a spy to verify the method was called but no focus was requested
       const focusFirstVariableFieldIfNeededSpy = spyOn<any>(component, 'focusFirstVariableFieldIfNeeded').and.callThrough();
