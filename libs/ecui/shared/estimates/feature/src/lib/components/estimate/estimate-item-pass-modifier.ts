@@ -38,12 +38,12 @@ export class EstimateItemPassModifier {
       return { failureReason: PASS_NOT_FOUND };
     }
 
-    const fieldName = EstimateItem.nameof("takeoffQuantity");
-    const takeoffUnit = estimateItem.takeoffUnit ?? "";
+    const fieldName = EstimateItem.nameof('takeoffQuantity');
+    const takeoffUnit = estimateItem.takeoffUnit ?? '';
     const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
     const existingTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
     const passResult = new PassValue(
-      "",
+      '',
       resultUnit,
       resultValue
     );
@@ -70,16 +70,16 @@ export class EstimateItemPassModifier {
     }
 
     trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
-    trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
-    trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: newPass };
+    trackableChangeUpdate.fromValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: replacedPass };
+    trackableChangeUpdate.toValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: newPass };
 
     // Allow for communication with the takeoff calculator service in order to sync the measurment changes
     const annotationsAfter = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
     if (!estimateItem.takeoffId) {
       if (annotationsAfter.length) {
         estimateItem.takeoffId = FieldUtils.createGuidString();
-        trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
-        trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+        trackableChangeUpdate.fromValues[EstimateItem.nameof('takeoffId')] = '';
+        trackableChangeUpdate.toValues[EstimateItem.nameof('takeoffId')] = estimateItem.takeoffId;
       }
     }
 
@@ -105,11 +105,10 @@ export class EstimateItemPassModifier {
     if (!removedPass) {
       return { failureReason: PASS_NOT_FOUND };
     }
-    const fieldName = EstimateItem.nameof("takeoffQuantity");
-    const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-    const takeoffUnit = estimateItem.takeoffUnit ?? "";
+    const fieldName = EstimateItem.nameof('takeoffQuantity');
+    const oldTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
+    const takeoffUnit = estimateItem.takeoffUnit ?? '';
     const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
-    const oldValue = takeoffQuantity;
     
     let passTable = new PassTable(estimateItem.passesByNumber);
 
@@ -118,15 +117,17 @@ export class EstimateItemPassModifier {
     let newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
     if (newValue === undefined) {
       return { failureReason: CONVERSION_ERROR };
-    }      
+    }     
+    
+    console.log('Remove Pass - New Takeoff Qty: ', newValue);
 
     estimateItem.takeoffQuantity = newValue;      
     estimateItem.passesByNumber = passTable.passesByNumber;
 
-    const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+    const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldTakeoffQuantity, newValue);
     trackableChangeUpdate.changeMethod = ChangeMethod.RemovePass;
 
-    trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: removedPass };
+    trackableChangeUpdate.fromValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: removedPass };
     
     viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, uiContext);
 
@@ -151,8 +152,8 @@ export class EstimateItemPassModifier {
     annotationsBefore? : string[];
     annotationsAfter? : string[];
   } {
-    const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-    const takeoffUnit = estimateItem.takeoffUnit ?? "";
+    const oldTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
+    const takeoffUnit = estimateItem.takeoffUnit ?? '';
 
     const convertedValue = unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);      
     if (!convertedValue) {
@@ -166,12 +167,11 @@ export class EstimateItemPassModifier {
       passType = PassType.Update;
     }
 
-    const fieldName = EstimateItem.nameof("takeoffQuantity");
+    const fieldName = EstimateItem.nameof('takeoffQuantity');
     const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
-    const oldValue = takeoffQuantity;
 
     const passResult = new PassValue(
-      "",
+      '',
       resultUnit,
       resultValue
     );
@@ -189,18 +189,18 @@ export class EstimateItemPassModifier {
     estimateItem.takeoffQuantity = newValue;
     estimateItem.passesByNumber = passTable.passesByNumber;
 
-    const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+    const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldTakeoffQuantity, newValue);
     trackableChangeUpdate.changeMethod = changeMethod;
 
     const passKey = Pass.composePassNumberFieldName(pass.passNumber);
-    trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
+    trackableChangeUpdate.toValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: pass };
     
     const annotationsAfter = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
-    if (! estimateItem.takeoffId) {
+    if (!estimateItem.takeoffId) {
       if (annotationsAfter.length) {
         estimateItem.takeoffId = FieldUtils.createGuidString();
-        trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
-        trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+        trackableChangeUpdate.fromValues[EstimateItem.nameof('takeoffId')] = '';
+        trackableChangeUpdate.toValues[EstimateItem.nameof('takeoffId')] = estimateItem.takeoffId;
       }
     }
 
