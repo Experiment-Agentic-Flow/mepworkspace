@@ -107,8 +107,11 @@ export class EstimateDataAccess {
   // this is for writing 
   writeToHistory(trackableChanges: TrackableChange[], completed?: (error?: HttpErrorResponse) => void) {
     if (trackableChanges.length) {
-      // Use the chunking method to process the trackable changes
-      this.processChunkedEstimateItems(trackableChanges).subscribe({
+      const tcPayloads = trackableChanges.map((tc) => JSON.stringify(tc));
+      // this method "addEstimateItems" is terribly named.  It is used to submit trackablechanges
+      // to the estimateItem service which will handle updating history for multiple types of records,
+      // but it also parses the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them
+      this.estimateItemService.addEstimateItems(tcPayloads).subscribe({
         next: () => {
           if (completed)
             completed();
@@ -198,17 +201,7 @@ export class EstimateDataAccess {
    * Divides the changes into smaller batches and processes them with a limited concurrency.
    * This method splits large sets of trackable changes into smaller chunks (maximum maxItemsPerBatch),
    * converts each chunk into a separate HTTP request, and then processes these requests with
-   * limited concurrency to prevent overwhelming the server.
-   * 
-   * @param trackableChanges The array of trackable changes to process
-   * @returns An Observable that completes when all changes have been processed
-   * @example
-   * // Example of chunking a large set of changes
-   * const largeChanges = [...]; // Array with hundreds of changes
-   * this.processChunkedEstimateItems(largeChanges).subscribe({
-   *   next: () => console.log('All changes processed successfully'),
-   *   error: (err) => console.error('Error processing changes:', err)
-   * });
+   * limited concurrency to prevent timeout.
    */
   private processChunkedEstimateItems(trackableChanges: TrackableChange[]): Observable<any> {
     if (!trackableChanges || trackableChanges.length === 0) {
@@ -430,18 +423,11 @@ export class EstimateDataAccess {
         estimateItems.push(estimateItem);
       });
 
-      // Process trackable changes in chunks
-      this.processChunkedEstimateItems(tcus).subscribe({
-        next: () => {
-          this.updateEstimateModifiedDate(lastModifiedOn);
-          this.estimateChangeNotifyUpdated(tcus as TrackableChangeUpdate[]);
-          this.doneBatch(ChangeType.Update, estimateItems, completed ?? (() => {}), typeId);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.estimateChangeNotifyUpdateFailed(tcus as TrackableChangeUpdate[], error);
-          this.doneBatch(ChangeType.Update, [], completed ?? (() => {}), typeId);
-        }
-      });
+      this.applyEstimateItemChanges(tcus, 
+        lastModifiedOn,
+        () => this.doneBatch(ChangeType.Update, estimateItems, completed, typeId),
+        () => this.doneBatch(ChangeType.Update, undefined, completed, typeId)
+      );
     }
   }
 
