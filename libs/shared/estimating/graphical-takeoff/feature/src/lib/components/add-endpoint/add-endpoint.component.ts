@@ -28,6 +28,7 @@ export class AddEndpointComponent {
     name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, this.noWhitespaceValidator],
+      updateOn: 'submit',
     }),
   });
 
@@ -74,11 +75,13 @@ export class AddEndpointComponent {
     });
 
     this.endPointForm.reset();
+    this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
   }
 
   onCancel() {
     this.endPointForm.reset();
+    this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
   }
 }
