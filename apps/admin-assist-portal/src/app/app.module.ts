@@ -1,8 +1,33 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { NgModule } from "@angular/core";
+import { AppComponent } from "./app.component";
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import * as env from '../environments/environment';
+import { BrowserModule } from "@angular/platform-browser";
+import { AppRoutingModule } from "./app-routing.module";
+import { RouterModule } from "@angular/router";
+import { AdminAssistPortalLogInFeatureModule } from '@hcworkspace/admin-assist-portal/log-in/feature';
+import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
 
-export const appConfig: ApplicationConfig = {
+@NgModule({
+  declarations: [AppComponent],
   providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    }
   ],
-};
+  imports: [
+    BrowserModule,
+    RouterModule,
+    AppRoutingModule,
+    AdminAssistPortalLogInFeatureModule,
+    AdminAssistPortalHomeFeatureModule
+  ],
+
+  bootstrap: [AppComponent],
+})
+export class AppModule {}
