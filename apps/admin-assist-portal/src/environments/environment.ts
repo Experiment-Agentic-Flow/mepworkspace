@@ -8,5 +8,6 @@ export const environment: IEnvironment = {
   production: false,
   redirectUrl: '', //TODO
   tpaasUrl: '', //TODO
+  region: 'NA',
   type: 'dev',
 };
