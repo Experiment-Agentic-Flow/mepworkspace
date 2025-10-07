@@ -141,19 +141,14 @@ export class SupplyComponent {
 
   private routeChangedHandler(params: Params): void {
     this.isLoaded$ = this.supplyFacade.isLoaded$;
-      this.projectId = params['projectId'];
-      this.supplyId = params['supplyId'];
-      console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
-      this.initializeSupply(this.projectId, this.supplyId);
-  }
-
-  initializeSupply(prjId: string, supId: string): void {
-    if (this.navigationService.action !== NavigationServiceAction.Select && this.navigationService.action !== NavigationServiceAction.Cancel) {
-        this.store.dispatch(initializeSupply({ projectId: prjId, supplyId: supId }));
-    }
-    this.supplyFacade.fetchedSupply$.pipe().subscribe((supply => {
-      console.log('%cIn onFetchedSupply$.pipe()', 'background: black; color: LightGreen');
-      if (supply !== null && supply !== undefined) {
+    this.projectId = params['projectId'];
+    this.supplyId = params['supplyId'];
+    console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
+    this.supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe((supply => {
+      if (supply === null || supply === undefined) {
+        this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
+      } 
+      else {
         this.supply = supply;
       }
     }));
