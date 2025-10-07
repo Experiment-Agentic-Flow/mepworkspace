@@ -1,1 +1,13 @@
 @use 'trimbleThemes/theme.scss' as *;
+
+.select-icon {
+  background-image: url('/assets/estimation/images/select.svg');
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.new-endpoint-icon {
+  background-image: url('/assets/estimation/images/endpoint-black.svg');
+  background-position: center center;
+  background-repeat: no-repeat;
+}

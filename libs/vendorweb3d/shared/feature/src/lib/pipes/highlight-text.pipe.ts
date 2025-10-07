@@ -10,11 +10,20 @@ export class HighlightTextPipe implements PipeTransform {
       return text;
     }
 
-    const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    
-    return text.replace(
-      new RegExp(escaped, 'gi'),
-      match => `<b>${match}</b>`
-    );
+    // extract words from search string
+    const words = search
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+    if (!words.length) {
+      return text;
+    }
+
+    // create a regex that matches any of the words, ignoring case
+    const regex = new RegExp(`(${words.join('|')})`, 'gi');
+
+    return text.replace(regex, match => `<b>${match}</b>`);
   }
 }

@@ -14,7 +14,8 @@ export class ConsumeContentListManagementCommandsEffects {
     return this.actions$.pipe(
       ofType(ContentListManagementCommands.checkListExists),
       map((action) => {
-        return ContentListActions.checkListExists({description: action.description, categories: action.categories, parentId: action.parentId});
+        return ContentListActions.checkListExists({description: action.description, 
+          categories: action.categories, parentId: action.parentId, entityId: action.entityId});
       })
     );
   });

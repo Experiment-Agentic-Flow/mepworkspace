@@ -19,7 +19,6 @@ export class TakeoffContainerComponent implements OnInit {
   @Input() allowCombinePrimaryDrawing = false;
   @Input() isTakeoffBottomPanelDisabled = false;
   @Input() hasGraphicalTakeoff = false;
-  @Input() showExpandCollapseButton = true;
 
   isChevronDownButton = model.required<boolean>();
 

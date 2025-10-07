@@ -2087,4 +2087,21 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.showAddEndpointPopup()).toBe(false);
     });
   });
+
+  describe('endPoints()', () => {
+    it('should return endPoints', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => {
+        return [
+          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
+          { id: 'endpoint-2' } as UngroupedAnnotation,
+          { id: 'endpoint-3', endPoint: { name: 'Endpoint 3' } } as UngroupedAnnotation,
+        ];
+      });
+      expect(facade.endPoints()).toEqual([
+        { annotationId: 'endpoint-1', name: 'Endpoint 1' },
+        { annotationId: 'endpoint-3', name: 'Endpoint 3' },
+      ]);
+    });
+  });
 });

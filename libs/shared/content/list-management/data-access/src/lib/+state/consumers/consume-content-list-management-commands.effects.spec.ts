@@ -26,14 +26,15 @@ describe('ConsumeContentListManagementCommandsEffects', () => {
       actions$ = hot('a', { a: ContentListManagementCommands.checkListExists({
         categories: ['category1'],
         description: 'description1',
-        parentId: 'parentId1'
+        parentId: 'parentId1',
+        entityId: 'entityId1'
       })});
 
       const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
 
       expect(effects.checkListExists$).toBeObservable(
         hot('a', {
-          a: ContentListActions.checkListExists({categories: ['category1'], description: 'description1', parentId: 'parentId1' }),
+          a: ContentListActions.checkListExists({categories: ['category1'], description: 'description1', parentId: 'parentId1', entityId: 'entityId1' }),
         })
       );
     });

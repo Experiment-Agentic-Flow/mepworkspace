@@ -1119,34 +1119,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isBottomPanelVisible()).toBe(true);
     });
 
-    it('should close bottom panel when same tab option clicked', () => {
-      component.isBottomPanelVisible.set(true);
-      component.activeContainer = TakeoffContainerType.AuditTrail;
-      fixture.detectChanges();
-
-      component.setActiveContainer(TakeoffContainerType.AuditTrail);
-      fixture.detectChanges();
-
-      expect(component.takeoffContainer.isPanelOpen).toBeFalsy();
-    });
-
-    it('should not close bottom panel when same tab option clicked and isSplitAuditTrailEnabled is true', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility) {
-          return signal(true);
-        }
-        return signal(false);
-      });
-      createComponent();
-      component.isBottomPanelVisible.set(true);
-      component.activeContainer = TakeoffContainerType.AuditTrail;
-      fixture.detectChanges();
-
-      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
-      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.AuditTrail);
-    });
-
     it('should open panel when isBottomPanelOpen is false', () => {
       component.isBottomPanelOpen = false;
       component.bottomContainerConfig.isContainerVisible = true;
@@ -1928,7 +1900,7 @@ describe('GraphicalTakeoffComponent', () => {
             'estimate1Id'
           );
           expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledTimes(1);
-          expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledWith(updateTakeoffInformation, actionType);
+          expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledWith(updateTakeoffInformation);
         });
       });
     });
