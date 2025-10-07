@@ -329,14 +329,14 @@ describe('SharedAnnotationStateService', () => {
       const notificationHandler = TestBed.inject(LiveCountMessageHandler);
       const subject = TestBed.inject(SharedAnnotationStateService);
       const debugMessage = {
-        action: LiveCountMessageName.changeRouterState,
+        action: LiveCountMessageName.connectionReady,
         actionParams: 'test',
       };
 
       subject.handleDebugMessage(debugMessage);
 
       expect(notificationHandler.handle).toHaveBeenCalledWith(<any>{
-        action: LiveCountMessageName.changeRouterState,
+        action: LiveCountMessageName.connectionReady,
         actionParams: 'test',
       });
     });
