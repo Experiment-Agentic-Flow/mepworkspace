@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -22,7 +23,6 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
-import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
@@ -149,7 +149,7 @@ describe('NotificationsHandler', () => {
         (router.isActive as jest.Mock).mockReturnValue(true);
       });
 
-      it('should set connectedLine tool if takeoffMode is Length', () => {
+      it('should set length takeoff tool if takeoffMode is Length', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
           actionParams: {
@@ -171,7 +171,7 @@ describe('NotificationsHandler', () => {
         } as TakeoffInProgress);
       });
 
-      it('should set pointGroup tool if takeoffMode is Count', () => {
+      it('should set manual count takeoff tool if takeoffMode is Count', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
           actionParams: {
@@ -187,6 +187,28 @@ describe('NotificationsHandler', () => {
           takeoffId: 'test-takeoffId',
           itemDescription: undefined,
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+          isLinkToEstimatingStep: false,
+          canDraw: true,
+          presentation: 'primary',
+        } as TakeoffInProgress);
+      });
+
+      it('should set area takeoff tool if takeoffMode is Area', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'Area',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'Test Layer Name',
+          },
+        });
+
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
+          takeoffId: 'test-takeoffId',
+          itemDescription: undefined,
+          annotationGroupType: AnnotationGroupType.areaTakeoff,
           isLinkToEstimatingStep: false,
           canDraw: true,
           presentation: 'primary',
@@ -1073,6 +1095,16 @@ describe('NotificationsHandler', () => {
           expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('selectedEstimateId-test');
         });
       });
+    });
+
+    it('should log warning if action is not supported', () => {
+      const unsupportedMessage = {
+        action: 'unsupported_action',
+      };
+
+      notificationsHandler.handle(unsupportedMessage as any);
+
+      expect(TestBed.inject(Logger).warn).toHaveBeenCalledWith('handler not implemented', unsupportedMessage);
     });
   });
 });

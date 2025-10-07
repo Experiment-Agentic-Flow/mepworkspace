@@ -31,10 +31,11 @@ import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
-import { NotificationEffects, ngrxSignalr, notificationsSettings } from './notifications.effects';
+import { NotificationEffects, ngrxSignalr } from './notifications.effects';
 import { NotificationsFacade } from './notifications.facade';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
+import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/notifications/tokens';
 
 describe('NotificationEffects', () => {
   let actions$: Observable<any>;
@@ -46,9 +47,6 @@ describe('NotificationEffects', () => {
   let logger: Logger;
 
   beforeEach(() => {
-    notificationsSettings.hubName = 'test-hub-name';
-    notificationsSettings.url = 'test-notifications-url';
-
     jest.spyOn(ngrxSignalr, 'findHub');
     jest.spyOn(ngrxSignalr, 'startSignalRHub');
 
@@ -83,6 +81,7 @@ describe('NotificationEffects', () => {
         { provide: NotificationsSender, useValue: notificationsSender },
         { provide: NotificationsFacade, useValue: notificationsFacade },
         provideMockStore({}),
+        { provide: LC_MESSAGE_URI, useValue: 'test-notifications-url' },
       ],
     });
   });
@@ -305,7 +304,7 @@ describe('NotificationEffects', () => {
           })
         );
 
-        expect(ngrxSignalr.findHub).toHaveBeenCalledExactlyOnceWith('test-hub-name', 'test-notifications-url');
+        expect(ngrxSignalr.findHub).toHaveBeenCalledExactlyOnceWith(LC_MESSAGE_HUB_NAME, 'test-notifications-url');
         expect(hub.send).toHaveBeenCalledExactlyOnceWith(
           'SendMessageToUser',
           'fake-userId',
@@ -334,13 +333,13 @@ describe('NotificationEffects', () => {
         expect(notificationEffects.sendMessageToUser$).toBeObservable(
           hot('-a-|', {
             a: hubNotFound({
-              hubName: 'test-hub-name',
+              hubName: LC_MESSAGE_HUB_NAME,
               url: 'test-notifications-url',
             }),
           })
         );
 
-        expect(ngrxSignalr.findHub as jest.Mock).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+        expect(ngrxSignalr.findHub as jest.Mock).toHaveBeenCalledWith(LC_MESSAGE_HUB_NAME, 'test-notifications-url');
       });
     });
   });

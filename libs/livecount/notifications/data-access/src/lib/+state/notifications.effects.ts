@@ -1,11 +1,12 @@
-import { Injectable, NgZone } from '@angular/core';
+import { Injectable, NgZone, inject } from '@angular/core';
+import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/notifications/tokens';
 import {
   HubAction,
   SIGNALR_CONNECTED,
   SIGNALR_DISCONNECTED,
+  SIGNALR_ERROR,
   SIGNALR_HUB_UNSTARTED,
   SIGNALR_RECONNECTING,
-  SIGNALR_ERROR,
   SignalRExtendedConnectionOptions,
   createReconnectEffect,
   findHub,
@@ -28,7 +29,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { combineLatest, merge, of } from 'rxjs';
 import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { environment } from '../../../environments/environment';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
@@ -42,25 +42,19 @@ export const ngrxSignalr = {
   startSignalRHub,
 };
 
-export const notificationsSettings = {
-  hubName: environment.notificationsSettings.notificationsHubName,
-  url: environment.notificationsSettings.notificationsURI,
-};
-
 @Injectable()
 export class NotificationEffects {
-  private initializedSender = false;
+  private readonly actions$ = inject(Actions<HubAction>);
+  private readonly lcMessageUri = inject(LC_MESSAGE_URI);
+  private readonly logger = inject(Logger);
+  private readonly mepAuthenticateFacade = inject(MepAuthenticateFacade);
+  private readonly ngZone = inject(NgZone);
+  private readonly notificationsFacade = inject(NotificationsFacade);
+  private readonly notificationsHandler = inject(NotificationsHandler);
+  private readonly notificationsSender = inject(NotificationsSender);
+  private readonly store = inject(Store);
 
-  constructor(
-    private actions$: Actions<HubAction>,
-    private logger: Logger,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private ngZone: NgZone,
-    private notificationsFacade: NotificationsFacade,
-    private notificationsHandler: NotificationsHandler,
-    private notificationsSender: NotificationsSender,
-    private store: Store<any>
-  ) {}
+  private initializedSender = false;
 
   hubUnstarted$ = createEffect(() =>
     this.actions$.pipe(
@@ -260,10 +254,9 @@ export class NotificationEffects {
         ofType(NotificationsActions.sendMessage),
         withLatestFrom(this.mepAuthenticateFacade.userId$),
         mergeMap(([message, userId]) => {
-          const { hubName, url } = notificationsSettings;
-          const hub = ngrxSignalr.findHub(hubName, url);
+          const hub = ngrxSignalr.findHub(LC_MESSAGE_HUB_NAME, this.lcMessageUri);
           if (!hub) {
-            return of(hubNotFound({ hubName, url }));
+            return of(hubNotFound({ hubName: LC_MESSAGE_HUB_NAME, url: this.lcMessageUri }));
           }
 
           this.logger.debug('%c SendMessageToUser', 'background: #222; color: cyan', message);
