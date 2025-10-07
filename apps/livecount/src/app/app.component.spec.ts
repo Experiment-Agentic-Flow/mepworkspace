@@ -22,10 +22,10 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../environments/environment';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { AppComponent, SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { NotificationsFacade } from '@hcworkspace/livecount/notifications/data-access';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -79,6 +79,7 @@ describe('AppComponent', () => {
 
     notificationsFacade = MockService(NotificationsFacade, {
       disconnected: signal(false),
+      createSignalRHub: jest.fn(),
     });
 
     router = MockService(Router);
@@ -204,13 +205,7 @@ describe('AppComponent', () => {
 
     createComponent();
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({
-        hubName: 'NotificationHub',
-        url: 'https://dev-portal.mepdevelopment.com/notifications',
-        type: '@ngrx/signalr/createHub',
-      })
-    );
+    expect(notificationsFacade.createSignalRHub).toHaveBeenCalled();
   });
 
   it('should not connect to signalR if application is standalone', () => {
@@ -235,13 +230,7 @@ describe('AppComponent', () => {
 
     createComponent();
 
-    expect(store.dispatch).not.toHaveBeenCalledWith(
-      expect.objectContaining({
-        hubName: 'NotificationHub',
-        url: 'https://dev-portal.mepdevelopment.com/notifications',
-        type: '@ngrx/signalr/createHub',
-      })
-    );
+    expect(notificationsFacade.createSignalRHub).not.toHaveBeenCalled();
   });
 
   describe('ngOnInit', () => {

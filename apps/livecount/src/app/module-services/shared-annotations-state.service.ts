@@ -1,5 +1,10 @@
 import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  NOTIFICATION_COMMANDS,
+  NotificationsHandler,
+  ReceivedNotificationMessage,
+} from '@hcworkspace/livecount/notifications/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -18,9 +23,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
-import { ReceivedNotificationMessage } from '../+state/notifications/models/notification-message';
-import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {

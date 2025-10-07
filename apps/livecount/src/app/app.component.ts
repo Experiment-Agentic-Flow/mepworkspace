@@ -1,6 +1,8 @@
-import { Component, OnDestroy, OnInit, Renderer2, computed, effect, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, Renderer2, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ISignalRHub, createSignalRHub } from '@hcworkspace/livecount/signalr/data-access';
+import { NotificationsFacade } from '@hcworkspace/livecount/notifications/data-access';
+import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/notifications/tokens';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -20,8 +22,6 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
@@ -122,13 +122,7 @@ export class AppComponent implements OnInit, OnDestroy {
           return;
         }
 
-        const hub = {
-          hubName: environment.notificationsSettings.notificationsHubName,
-          url: environment.notificationsSettings.notificationsURI,
-        } as ISignalRHub;
-
-        // this dispatches SIGNALR_HUB_UNSTARTED, which is listened for in notifications.effects
-        this.store.dispatch(createSignalRHub(hub));
+        this.notificationsFacade.createSignalRHub();
       });
 
     let isSidebarExpanded = false;
