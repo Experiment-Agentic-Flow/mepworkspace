@@ -140,7 +140,7 @@ describe('ModelsService', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       };
 
       subject.deleteModel(model).subscribe();

@@ -86,7 +86,7 @@ describe('ModelGridComponent', () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
-          IsModelConverted: false,
+          isModelConverted: false,
         } as Model3D,
       ]),
       modelsLoaded$: of(true),
@@ -207,7 +207,7 @@ describe('ModelGridComponent', () => {
           customerId: '',
           projectId: '',
           versionId: '',
-          IsModelConverted: false,
+          isModelConverted: false,
         } as Model3D,
       ];
       modelsFacade.models$ = of(testModels);
@@ -382,7 +382,7 @@ describe('ModelGridComponent', () => {
         selectedItemTypes: [],
         activeProperties: [],
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       };
       const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -417,7 +417,7 @@ describe('ModelGridComponent', () => {
         selectedItemTypes: [],
         activeProperties: [],
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       };
       const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -556,7 +556,7 @@ describe('ModelGridComponent', () => {
         selectedItemTypes: [],
         activeProperties: [],
         versionId: '1',
-        IsModelConverted: true,
+        isModelConverted: true,
       },
     ];
 

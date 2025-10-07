@@ -15,7 +15,7 @@ export interface Model3D {
   selectedItemTypes: string[];
   activeProperties: PsetDefinition[];
   fileDownloadUrl?: string;
-  IsModelConverted: boolean;
+  isModelConverted: boolean;
 }
 
 export enum StatusType {

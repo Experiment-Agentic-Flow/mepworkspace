@@ -470,7 +470,7 @@ describe('Data Processor Worker', () => {
         status: '',
         selectedItemTypes: [],
         activeProperties: [],
-        IsModelConverted: false,
+        isModelConverted: false,
       },
     ];
 
@@ -512,7 +512,7 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
-          IsModelConverted: false,
+          isModelConverted: false,
         },
         {
           id: 'model2',
@@ -525,7 +525,7 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
-          IsModelConverted: false,
+          isModelConverted: false,
         },
       ];
 
@@ -782,7 +782,7 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
-          IsModelConverted: false,
+          isModelConverted: false,
         },
       ];
 
@@ -822,7 +822,7 @@ describe('Data Processor Worker', () => {
             status: '',
             selectedItemTypes: undefined,
             activeProperties: [],
-            IsModelConverted: false,
+            isModelConverted: false,
           },
         ],
         isMetricJob: false,

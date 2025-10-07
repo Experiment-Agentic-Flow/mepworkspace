@@ -14,7 +14,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
@@ -54,6 +54,7 @@ export class TakeoffContainerComponent implements OnInit {
   );
   newGridHeight: number;
   show3DView: boolean;
+  isSpinnerVisible$: Observable<boolean> = of(false);
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -106,6 +107,7 @@ export class TakeoffContainerComponent implements OnInit {
         });
       }
     });
+    this.isSpinnerVisible$ = this.quantityTakeoffManagerFacade.isModelDataLoading$;
   }
 
   ngOnInit(): void {

@@ -30,7 +30,7 @@ describe('models selectors', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       },
       {
         id: 'id2',
@@ -46,7 +46,7 @@ describe('models selectors', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       },
       {
         id: 'id3',
@@ -62,7 +62,7 @@ describe('models selectors', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       },
     ];
     const results = ModelsQuery.getAllModels(storeState);

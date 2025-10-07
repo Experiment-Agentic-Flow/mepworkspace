@@ -38,7 +38,7 @@ describe('ModelsFacade', () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
-          IsModelConverted: false,
+          isModelConverted: false,
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -196,7 +196,7 @@ describe('ModelsFacade', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       };
       subject.selectedModel(model.connectFileId);
       const action = dispatchSpy.mock.calls[0][0];
@@ -223,7 +223,7 @@ describe('ModelsFacade', () => {
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       };
       subject.deleteModel(model);
       const action = dispatchSpy.mock.calls[0][0];
