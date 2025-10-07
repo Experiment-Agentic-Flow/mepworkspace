@@ -346,19 +346,21 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_symbol_suggestion: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
       ),
-      feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
+      feature_autoBranching: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
+      ),
     };
   }),
 
-   provideGraphicalTakeoffSettingsConfig(() => {
-      return {
-        feature_companyDetails : computed(() => {
-          const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
+  provideGraphicalTakeoffSettingsConfig(() => {
+    return {
+      feature_companyDetails: computed(() => {
+        const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
 
-          return feature !== -1;
-        }),
-      };
-    }),
+        return feature !== -1;
+      }),
+    };
+  }),
   {
     provide: McaaFeatureStateServiceInterface,
     useExisting: McaaFeatureStateService,
