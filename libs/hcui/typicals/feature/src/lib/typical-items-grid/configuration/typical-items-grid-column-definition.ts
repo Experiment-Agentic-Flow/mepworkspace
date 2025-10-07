@@ -10,7 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { CountLengthCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 
 @Injectable()
