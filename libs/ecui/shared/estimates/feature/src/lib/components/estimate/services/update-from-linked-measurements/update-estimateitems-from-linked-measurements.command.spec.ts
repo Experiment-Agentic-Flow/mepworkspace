@@ -1,7 +1,7 @@
 import { UpdateEstimateItemsFromLinkedMeasurementsCommand } from './update-estimateitems-from-linked-measurements.command';
 import { Subject, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Injector } from '@angular/core';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -66,7 +66,7 @@ const defaultUiContext = { components: [] };
 const confirmModal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
 const confirmModalAdapter = new ModalAdapter(ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal, confirmModal);
 
-fdescribe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
+describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
   let viewState: ViewStateMock;
   let undoRedo: UndoRedoStackMock;
   let snackbar: SnackbarServiceMock;
@@ -173,7 +173,7 @@ fdescribe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
     });
   });
 
-  fdescribe('executeCommand', () => {
+  describe('executeCommand', () => {
     it('should not execute when no rows selected', () => {
       viewState.setSelectedRows([]);
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') } as any;
@@ -195,6 +195,203 @@ fdescribe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).not.toHaveBeenCalled();
       expect(estimateItemPassModifierMock.replaceItemTakeoffQty).not.toHaveBeenCalled();
     });
+
+    it('should show confirm modal when selected items exceed max limit', () => {
+      // create many items (> UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS)
+      const items: any[] = [];
+      const many = 600; // greater than the default 500
+      for (let i = 0; i < many; i++) {
+        items.push({ dataItem: createEstimateItem(`i${i}`) });
+      }
+      viewState.setSelectedRows(items);
+
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') } as any;
+
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+        viewState as any,
+        undoRedo as any,
+        translation as any,
+        snackbar as any,
+        estimateDataAccess as any,
+        defaultUiContext,
+        estimateItemPassModifierMock,
+        confirmModalAdapter,
+        injector
+      );
+
+      const executed = command.executeCommand();
+      expect(executed).toBeTrue();
+      // confirm modal should be shown
+      expect(spyShow).toHaveBeenCalled();
+    });
+
+    it('should not proceed when selected items have no linked annotations', () => {
+      // create items without annotationId in pass values
+      const itemNoAnnot = createEstimateItem('noAnnot');
+      // remove annotation ids
+      for (const p of (Object.values((itemNoAnnot as any).passesByNumber) as any[])) {
+        for (const v of (p as any).values) {
+          delete v.annotationId;
+        }
+      }
+      viewState.setSelectedRows([{ dataItem: itemNoAnnot }]);
+
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') } as any;
+
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+        viewState as any,
+        undoRedo as any,
+        translation as any,
+        snackbar as any,
+        estimateDataAccess as any,
+        defaultUiContext,
+        estimateItemPassModifierMock,
+        confirmModalAdapter,
+        injector
+      );
+
+      const executed = command.executeCommand();
+      expect(executed).toBeFalse();
+      // snackbar should be shown with primary message for no items with linked measurements (first arg is id, third arg is text)
+      expect(snackbar.show).toHaveBeenCalled();
+      const snackbarArgs = snackbar.show.calls.mostRecent().args;
+      expect(snackbarArgs[1]).toBeDefined();
+    });
+
+  it('should process child estimate items when an EstimateItemGroupRow is selected', () => {
+      const childA = createEstimateItem('childA');
+      const childB = createEstimateItem('childB');
+      const groupRow = new EstimateItemGroupRow('est1', 'grp1');
+      (groupRow as any).childItems = [childA, childB];
+
+      viewState.setSelectedRows([{ dataItem: groupRow }]);
+
+      const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      (estimateDataAccess.batchUpdateEnd as any) = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
+
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+        viewState as any,
+        undoRedo as any,
+        translation as any,
+        snackbar as any,
+        estimateDataAccess as any,
+        defaultUiContext,
+        estimateItemPassModifierMock,
+        confirmModalAdapter,
+        injector
+      );
+
+      const executed = command.executeCommand();
+      expect(executed).toBeTrue();
+      expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalledTimes(1);
+      const mapArg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.calls.mostRecent().args[0] as Map<string, any>;
+      expect(mapArg.has('childA')).toBeTrue();
+      expect(mapArg.has('childB')).toBeTrue();
+
+      // finish processing - emit and flush async work synchronously
+      const resultPayload = { itemsWithOutOfSyncMeasurements: [ { estimateItem: childA, passes: new Map<string, any>() } ] };
+      itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
+      itemsWithOutOfSyncMeasurementsSubject.complete();
+
+      expect(undoRedo.startBlock).toHaveBeenCalled();
+      expect(undoRedo.endBlock).toHaveBeenCalled();
+      expect(snackbar.show).toHaveBeenCalled();
+    });
+
+    it('should not proceed when long-running confirm modal is cancelled', () => {
+      // create items just over the limit
+      const items: any[] = [];
+      const many = 501;
+      for (let i = 0; i < many; i++) {
+        items.push({ dataItem: createEstimateItem(`c${i}`) });
+      }
+      viewState.setSelectedRows(items);
+
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') } as any;
+
+      // spy on linkedMeasurementsService to ensure it is not called when cancelled
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.calls.reset();
+
+      // override confirm modal handlers to simulate cancel
+      spyShow.and.callFake(() => {
+        // simulate user clicking cancel
+        confirmModalAdapter.cancelClicked && confirmModalAdapter.cancelClicked();
+      });
+
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+        viewState as any,
+        undoRedo as any,
+        translation as any,
+        snackbar as any,
+        estimateDataAccess as any,
+        defaultUiContext,
+        estimateItemPassModifierMock,
+        confirmModalAdapter,
+        injector
+      );
+
+      const executed = command.executeCommand();
+      expect(executed).toBeTrue();
+
+      // linkedMeasurementsService should not be called because user cancelled
+      expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).not.toHaveBeenCalled();
+      // confirm modal hide should have been called via cancel
+      expect(spyHide).toHaveBeenCalled();
+    });
+
+  it('should proceed when long-running confirm modal is confirmed', fakeAsync(() => {
+      // create items just over the limit
+      const items: any[] = [];
+      const many = 501;
+      for (let i = 0; i < many; i++) {
+        items.push({ dataItem: createEstimateItem(`p${i}`) });
+      }
+      viewState.setSelectedRows(items);
+
+      const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+
+      (estimateDataAccess.batchUpdateEnd as any) = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
+
+      // simulate user clicking confirm
+      spyShow.and.callFake(() => {
+        confirmModalAdapter.confirmClicked && confirmModalAdapter.confirmClicked(true);
+      });
+
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+        viewState as any,
+        undoRedo as any,
+        translation as any,
+        snackbar as any,
+        estimateDataAccess as any,
+        defaultUiContext,
+        estimateItemPassModifierMock,
+        confirmModalAdapter,
+        injector
+      );
+
+      const executed = command.executeCommand();
+      expect(executed).toBeTrue();
+
+      // now emit a minimal payload to let the processing finish and flush microtasks
+      const resultPayload = {
+        itemsWithOutOfSyncMeasurements: [ { estimateItem: items[0].dataItem, passes: new Map<string, any>() } ]
+      };
+      itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
+      itemsWithOutOfSyncMeasurementsSubject.complete();
+      tick();
+
+      // verify processing called
+      expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalled();
+      expect(undoRedo.startBlock).toHaveBeenCalled();
+      expect(undoRedo.endBlock).toHaveBeenCalled();
+      expect(snackbar.show).toHaveBeenCalled();
+    }));
 
     it('should wrap updates in undo/redo block and show snackbar after batch end', () => {
       const selectedItem = createEstimateItem('i1');
