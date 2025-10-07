@@ -42,6 +42,7 @@ apps/sxui/                                          @@Blaze
 apps/sxmobile/                                      @@Fireflies
 apps/vendorweb3d/                                   @@Fireflies
 apps/quick-adds-assistant/                          @@SoftServe
+apps/materials-gpt/                                 @@SoftServe
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 
