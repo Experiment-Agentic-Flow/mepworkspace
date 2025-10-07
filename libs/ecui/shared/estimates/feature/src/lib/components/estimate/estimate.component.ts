@@ -346,6 +346,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("tablePopup") tablePopup: TablePopupComponent;
   @ViewChild("takeoffCalculator") takeoffCalculator: TakeoffCalculatorComponent;
   @ViewChild("simpleModal", { static: true }) simpleModal: BsSimpleModalComponent;
+  @ViewChild("updateFromLinkedMeasurementsConfirmModal", { static: true }) updateFromLinkedMeasurementsConfirmModal: BsConfirmModalComponent;
   
   private destroying = false;
   attributeWbsTypeIds: string[] = [];
@@ -1896,6 +1897,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
     this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.SimpleModal, this.simpleModal));
+    this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal, this.updateFromLinkedMeasurementsConfirmModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
@@ -1908,6 +1910,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
     this.simpleModal.hide();
   }
+
+  updateFromLinkedMeasurementsConfirmOk() {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    if (modalAdapter) {
+      modalAdapter.confirmClicked();
+    }
+    this.updateFromLinkedMeasurementsConfirmModal.hide(); // TODOSS
+  }
+
+  updateFromLinkedMeasurementsConfirmCancel() {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    if (modalAdapter) {
+      modalAdapter.cancelClicked();
+    }
+    this.updateFromLinkedMeasurementsConfirmModal.hide(); // TODOSS
+  }
+
+  
 
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {

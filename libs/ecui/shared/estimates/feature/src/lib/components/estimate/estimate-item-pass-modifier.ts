@@ -183,11 +183,9 @@ export class EstimateItemPassModifier {
     if (newValue === undefined) {
       return { failureReason: CONVERSION_ERROR };
     }
-    console.log('Remove Pass - New Takeoff Qty: ', newValue);
 
     estimateItem.takeoffQuantity = newValue;
     estimateItem.passesByNumber = passTable.passesByNumber;
-    console.log('Remove Pass - New Passes: ', estimateItem.passesByNumber);
 
     const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldTakeoffQuantity, newValue);
     trackableChangeUpdate.changeMethod = changeMethod;

@@ -6,44 +6,39 @@ import {
   SnackbarService,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
+  ConfirmModalData,
 } from '@hcworkspace/ecui/ui-common';
 import {
   UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
 import { ViewRow } from '@hcworkspace/ecui/ui-common';
 import {
-EstimateItem,
+  EstimateItem,
   EstimateItemGroupRow,
-EstimateItemParentFooter,
+  EstimateItemParentFooter,
 } from '../../../../data/EstimateItem';
-import { EstimateViewRecManager } from '../../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
-import { ModalAdapterIds } from '../../modal-adapter-ids';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { inject, Injector, runInInjectionContext } from '@angular/core';
-import { TakeoffQuantityChange } from '../../takeoff-quantity-change';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemPassModifier } from '../../estimate-item-pass-modifier';
 
-export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
-  private readonly errorMessageModalAdapter: ModalAdapter;
+const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
 
+export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
   constructor (
-    private viewState: ViewState,
-    private undoRedoStack: UndoRedoStack,
-    private translation: TranslocoService,
-    private snackbarService: SnackbarService,   
-    private estimateDataAccess: EstimateDataAccess,
-    private uiContext: { components: { component: any; data: any }[]},
-    private modalAdapters: ModalAdapter[],
-    private estimateItemPassModifier: EstimateItemPassModifier,
-    private injector: Injector
-  ) {
-      //this.modifyCellsModalAdapter = modalAdapters.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells); TODOSS
-      this.errorMessageModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
-  }
+    private readonly viewState: ViewState,
+    private readonly undoRedoStack: UndoRedoStack,
+    private readonly translation: TranslocoService,
+    private readonly snackbarService: SnackbarService,
+    private readonly estimateDataAccess: EstimateDataAccess,
+    private readonly uiContext: { components: { component: any; data: any }[]},
+    private readonly estimateItemPassModifier: EstimateItemPassModifier,
+    private readonly confirmLongOperationModal: ModalAdapter,
+    private readonly injector: Injector,
+  ) {}
 
   public queryCommand(state: CommandState, arg?: any): boolean {
     // TODOSS implementation
@@ -51,31 +46,18 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
     const selection = this.viewState.getSelection();
     if (selection.isRowSelection) {
       const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
-      if (selection.isSingleRowSelection) {
-        canUpdate =
-          rows.filter(
-            (row) =>
-              !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
-          ).length > 0;
-      } else {
-        let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
-
-        if (selectedGroupRow) {
-          canUpdate = false;
-        } else {
-          canUpdate = true;
-        }
-      }
+      canUpdate = rows.filter((row) => !(row.dataItem instanceof EstimateItemParentFooter)).length > 0;
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canUpdate;
+    }
 
-      const viewInfo = this.viewState.getViewInfo();
-      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
-        state.isHidden = canUpdate;
-        canUpdate = false;
-      }
+    const viewInfo = this.viewState.getViewInfo();
+    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+      state.isHidden = canUpdate;
+      canUpdate = false;
+    }
 
     return canUpdate;
   }
@@ -85,24 +67,63 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
       return false;
     }
 
-    const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-    let selectedEstimateItems: EstimateItem[] = [];
-
     const selectedRows = this.viewState.getSelectedRows();
-
-    //libs/ecui/shared/takeoff-calculator/feature/src/lib/components/takeoff-calculator/takeoff-calculator-state.ts calculateQuantity
     
-    // TODOSS - handle grouped rows, combined rows
-    for (let ix = 0; ix < selectedRows.length; ix++) {
-      let rowData = selectedRows[ix].dataItem as EstimateItem;
-      if (rowData) {
-        selectedEstimateItems.push(rowData);
-      }
+    const allSelectedItems = UpdateEstimateItemsFromLinkedMeasurementsCommand.getAllIndividualEstimateItems(selectedRows);
+    console.log(`Found ${allSelectedItems.size} individual estimate items from selection.`);
+
+    const itemsWithMeasurements = this.filterOutItemsWithoutMeasurements(allSelectedItems);
+    console.log(`Found ${itemsWithMeasurements.size} individual estimate items with measurements.`);
+    if (itemsWithMeasurements.size === 0) {
+      this.snackbarService.show(
+        'UpdateEstimateItemsFromLinkedMeasurementsCommand', // TODOSS - use a constant
+        SnackbarEntryMessageType.Primary,
+        this.translation.translate('noItemsWithLinkedMeasurementsFound'), // TODOSS - translation
+        SnackbarEntryActionType.None
+      );
+      return false;
     }
 
-    const allItems = UpdateEstimateItemsFromLinkedAnnotationsCommand.getAllIndividualEstimateItems(selectedEstimateItems);
+    if (itemsWithMeasurements.size > UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS) {
+      this.showConfirmLongRunningOperation(itemsWithMeasurements);
+      return true;
+    } else {
+      this.processUpdateOperation(itemsWithMeasurements);
+    }
 
+    return true;
+  }
+
+  private showConfirmLongRunningOperation(selectedItems: Map<string,EstimateItem>): void {
+    const data = new ConfirmModalData();
+    data.width = '460px';
+
+    data.title = this.translation.translate('Confirm long running operation'); // TODOSS - new translation
+    data.paragraphs = [
+      //this.translation.translate("estimates.estimate.saveViewPara", { name: this.viewState.getViewInfo().name }),
+      `This operation will update up to ${selectedItems.size} estimate items with linked measurements. This may take a few minutes. Do you want to continue?` // TODOSS - new translation
+    ];
+    data.cancelText = this.translation.translate('cancelButton');
+    data.okText = this.translation.translate('continueButton');
+    data.confirmText = '';
+
+    this.confirmLongOperationModal.confirmClicked = (result: any) => {
+      this.processUpdateOperation(selectedItems);
+      this.confirmLongOperationModal.hide();
+    };
+
+    this.confirmLongOperationModal.cancelClicked = () => {
+      this.confirmLongOperationModal.hide();
+    };
+
+    this.confirmLongOperationModal.init(data);
+    this.confirmLongOperationModal.show();
+  }
+
+  private processUpdateOperation(allItems: Map<string,EstimateItem>): void {
     runInInjectionContext(this.injector, () => {
+      console.log(`[${new Date().toLocaleTimeString()}] Starting update from linked annotations for ${allItems.size} items...`); // TODOSS remove
+
       const linkedMeasurementsService = inject(LinkedMeasurementsService);
       const unitRepository = inject(UnitRepository);
 
@@ -156,7 +177,7 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
                 const message = `Successfully updated ${successfullyUpdatedPasesCount} of ${passesWithOutOfSyncMeasurementsCount} passes for ${estimateItemsWithOutOfSyncMeasurementsCount} items with out-of-sync measurements. Count ${count}`; // TODOSS - translation
                 console.log(message); // TODOSS - remove
                 this.snackbarService.show(
-                  'UpdateEstimateItemsFromLinkedAnnotationsCommand', // TODOSS - use a constant
+                  'UpdateEstimateItemsFromLinkedMeasurementsCommand', // TODOSS - use a constant
                   SnackbarEntryMessageType.Success,
                   message, //this.translation.translate(`updateFromLinkedAnnotationsCompleted ${ count }`), // TODOSS - translation
                   SnackbarEntryActionType.None
@@ -166,7 +187,7 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
           },
           error: (err) => {
             this.snackbarService.show(
-              'UpdateEstimateItemsFromLinkedAnnotationsCommand', // TODOSS - use a constant
+              'UpdateEstimateItemsFromLinkedMeasurementsCommand', // TODOSS - use a constant
               SnackbarEntryMessageType.Warning,
               this.translation.translate('getUpdatedValuesFromOutOfSyncAnnotations', { error: err.message || err.toString() }), // TODOSS - translation
               SnackbarEntryActionType.None
@@ -177,15 +198,28 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
         // TODOSS: Stop spinner
       }
     });
-
-    return true;
   }
 
-  private static getAllIndividualEstimateItems(selectedEstimateItems: EstimateItem[]) : Map<string, EstimateItem> {
-    const allItems: Map<string, EstimateItem> = new Map();
+  private static getAllIndividualEstimateItems(selectedRows:  ViewRow[]) : Map<string, EstimateItem> {
+    let selectedEstimateItems: EstimateItem[] = [];
+    for (let ix = 0; ix < selectedRows.length; ix++) {
+      const currentDataItem = selectedRows[ix].dataItem;
+      const selectedGroupRow = currentDataItem instanceof EstimateItemGroupRow;
+      if (selectedGroupRow) {
+        for (const child of currentDataItem.childItems) {
+          if (child instanceof EstimateItem) {
+            selectedEstimateItems.push(child);
+          }
+        }
+      } else {
+        const isEstimateItem = currentDataItem instanceof EstimateItem;
+        if (isEstimateItem) {
+          selectedEstimateItems.push(currentDataItem as EstimateItem);
+        }
+      }      
+    }
 
-    // Gather all the items from child items recursively - mainly intended for assemblies
-    // TODOSS - check how this works for combined like items, combined totals item etc. 
+    const allItems: Map<string, EstimateItem> = new Map();
     const collectItemsRecursively = (item: EstimateItem): void => {
       allItems.set(item.id, item);
       if (item.childItems && item.childItems.length > 0) {
@@ -198,5 +232,28 @@ export class UpdateEstimateItemsFromLinkedAnnotationsCommand {
       collectItemsRecursively(item);
     }
     return allItems;
+  }
+
+  private filterOutItemsWithoutMeasurements(estimateItems: Map<string, EstimateItem>): Map<string, EstimateItem> {
+    const filteredItems = new Map<string, EstimateItem>();
+    let hasLinkedMeasurements = false;
+    for (const [itemId, item] of estimateItems) {
+      for (const [passNumber, pass] of Object.entries(item.passesByNumber)) {
+        for (const passValue of pass.values) {
+          if (passValue.annotationId) {
+            hasLinkedMeasurements = true;
+            break;
+          }
+        }
+        if (hasLinkedMeasurements) {
+          break;
+        }
+      }
+      if (hasLinkedMeasurements) {
+        filteredItems.set(itemId, item);
+      }
+    }
+
+    return filteredItems;
   }
 }
