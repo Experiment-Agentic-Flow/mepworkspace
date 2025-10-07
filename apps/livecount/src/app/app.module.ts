@@ -15,15 +15,12 @@ import {
   LivecountMepGridViewsFeatureModule,
   StateService as LivecountMepGridViewsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import {
   LivecountModelsFeatureModule,
   StateService as ModelsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/models/feature';
-import {
-  LiveCountNotificationsDataAccessModule,
-  NotificationsFacade,
-} from '@hcworkspace/livecount/notifications/data-access';
 import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
 import { StateService as QuantityTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/quantity-takeoff/data-access';
@@ -219,7 +216,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedApplicationNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
-    LiveCountNotificationsDataAccessModule,
+    LiveCountMessageDataAccessModule,
     LivecountProjectsFeatureModule,
     LivecountProjectsDataAccessModule,
     MultiWindowModule.forRoot({
@@ -381,7 +378,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
-    NotificationsFacade,
+    LiveCountMessageFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,

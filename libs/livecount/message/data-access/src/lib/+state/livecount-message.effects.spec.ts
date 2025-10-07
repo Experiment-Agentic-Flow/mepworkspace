@@ -1,5 +1,6 @@
 import { NgZone, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/message/tokens';
 import {
   ISignalRHub,
   SIGNALR_CONNECTED,
@@ -28,22 +29,21 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
-import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
-import * as NotificationsActions from './notifications.actions';
-import { NotificationEffects, ngrxSignalr } from './notifications.effects';
-import { NotificationsFacade } from './notifications.facade';
-import { NotificationsHandler } from './notifications.handler';
-import { NotificationsSender } from './notifications.sender';
-import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/notifications/tokens';
+import * as NotificationsActions from './livecount-message.actions';
+import { LiveCountMessageEffects, ngrxSignalr } from './livecount-message.effects';
+import { LiveCountMessageFacade } from './livecount-message.facade';
+import { LiveCountMessageHandler } from './livecount-message.handler';
+import { LiveCountMessageSender } from './livecount-message.sender';
+import { LiveCountMessageName } from './models/livecount-message-names';
+import { ReceivedLiveCountMessage, SentLiveCountMessage } from './models/livecount-messages';
 
-describe('NotificationEffects', () => {
+describe('LiveCountMessageEffects', () => {
   let actions$: Observable<any>;
   let mepAuthenticationFacade: MepAuthenticateFacade;
-  let notificationEffects: NotificationEffects;
-  let notificationsHandler: NotificationsHandler;
-  let notificationsSender: NotificationsSender;
-  let notificationsFacade: NotificationsFacade;
+  let livecountMessageEffects: LiveCountMessageEffects;
+  let livecountMessageHandler: LiveCountMessageHandler;
+  let notificationsSender: LiveCountMessageSender;
+  let livecountMessageFacade: LiveCountMessageFacade;
   let logger: Logger;
 
   beforeEach(() => {
@@ -55,13 +55,13 @@ describe('NotificationEffects', () => {
     mepAuthenticationFacade.token$ = of('fake-authToken');
     spyOnAllFunctions(mepAuthenticationFacade);
 
-    notificationsHandler = MockService(NotificationsHandler);
-    spyOnAllFunctions(notificationsHandler);
+    livecountMessageHandler = MockService(LiveCountMessageHandler);
+    spyOnAllFunctions(livecountMessageHandler);
 
-    notificationsSender = MockService(NotificationsSender);
+    notificationsSender = MockService(LiveCountMessageSender);
     spyOnAllFunctions(notificationsSender);
 
-    notificationsFacade = MockService(NotificationsFacade, {
+    livecountMessageFacade = MockService(LiveCountMessageFacade, {
       disconnected: signal(false),
     });
 
@@ -73,13 +73,13 @@ describe('NotificationEffects', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        NotificationEffects,
+        LiveCountMessageEffects,
         provideMockActions(() => actions$),
         { provide: Logger, useValue: logger },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticationFacade },
-        { provide: NotificationsHandler, useValue: notificationsHandler },
-        { provide: NotificationsSender, useValue: notificationsSender },
-        { provide: NotificationsFacade, useValue: notificationsFacade },
+        { provide: LiveCountMessageHandler, useValue: livecountMessageHandler },
+        { provide: LiveCountMessageSender, useValue: notificationsSender },
+        { provide: LiveCountMessageFacade, useValue: livecountMessageFacade },
         provideMockStore({}),
         { provide: LC_MESSAGE_URI, useValue: 'test-notifications-url' },
       ],
@@ -100,8 +100,8 @@ describe('NotificationEffects', () => {
           .mockName('hub.on')
           .mockImplementation((eventName) => {
             if (eventName === 'ReceiveMessageToUser') {
-              const message: ReceivedNotificationMessage = {
-                action: NOTIFICATION_COMMANDS.setDrawingActive,
+              const message: ReceivedLiveCountMessage = {
+                action: LiveCountMessageName.setDrawingActive,
                 actionParams: { drawingId: 'fake-drawingId' },
               };
               return of(JSON.stringify(message));
@@ -126,23 +126,23 @@ describe('NotificationEffects', () => {
       actions$ = hot('a|', {
         a: createAction(SIGNALR_HUB_UNSTARTED),
       });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.hubUnstarted$).toBeObservable(
+      expect(livecountMessageEffects.hubUnstarted$).toBeObservable(
         hot('ab|', {
           a: NotificationsActions.receivedMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingActive,
+            action: LiveCountMessageName.setDrawingActive,
             actionParams: { drawingId: 'fake-drawingId' },
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
-      expect(notificationsHandler.handle).not.toHaveBeenCalled();
+      expect(livecountMessageHandler.handle).not.toHaveBeenCalled();
 
-      expect(notificationEffects.hubUnstarted$).toSatisfyOnFlush(() => {
-        ngZoneRunSpy.mock.lastCall[0](); // notificationsHandler.handle should be called within zone
-        expect(notificationsHandler.handle).toHaveBeenCalledWith({
-          action: NOTIFICATION_COMMANDS.setDrawingActive,
+      expect(livecountMessageEffects.hubUnstarted$).toSatisfyOnFlush(() => {
+        ngZoneRunSpy.mock.lastCall[0](); // livecountMessageHandler.handle should be called within zone
+        expect(livecountMessageHandler.handle).toHaveBeenCalledWith({
+          action: LiveCountMessageName.setDrawingActive,
           actionParams: { drawingId: 'fake-drawingId' },
         });
       });
@@ -155,17 +155,17 @@ describe('NotificationEffects', () => {
       const dispatch = jest.spyOn(store, 'dispatch');
 
       actions$ = hot('-a-b-|', { a: createAction(SIGNALR_CONNECTED), b: createAction(SIGNALR_CONNECTED) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.connected$).toSatisfyOnFlush(() => {
-        expect(notificationEffects.connected$).toBeObservable(
+      expect(livecountMessageEffects.connected$).toSatisfyOnFlush(() => {
+        expect(livecountMessageEffects.connected$).toBeObservable(
           hot('-a-b-|', {
             a: NotificationsActions.sendMessage({
-              action: NOTIFICATION_COMMANDS.connectionReady,
+              action: LiveCountMessageName.connectionReady,
               actionParams: {},
             }),
             b: NotificationsActions.sendMessage({
-              action: NOTIFICATION_COMMANDS.connectionReady,
+              action: LiveCountMessageName.connectionReady,
               actionParams: {},
             }),
           })
@@ -174,14 +174,14 @@ describe('NotificationEffects', () => {
         expect(notificationsSender.initialize).toHaveBeenCalledTimes(1);
 
         const sendMessage = (notificationsSender.initialize as jest.Mock).mock.lastCall[0];
-        const message: SentNotificationMessage = {
-          action: NOTIFICATION_COMMANDS.setDrawingActive,
+        const message: SentLiveCountMessage = {
+          action: LiveCountMessageName.setDrawingActive,
           actionParams: { drawingId: 'test-drawingId' },
         };
         sendMessage(message);
         expect(dispatch).toHaveBeenCalledWith(
           NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingActive,
+            action: LiveCountMessageName.setDrawingActive,
             actionParams: { drawingId: 'test-drawingId' },
           })
         );
@@ -189,13 +189,13 @@ describe('NotificationEffects', () => {
     });
 
     it('should set disconnected to false', () => {
-      notificationsFacade.disconnected.set(true);
+      livecountMessageFacade.disconnected.set(true);
 
       actions$ = hot('a|', { a: createAction(SIGNALR_CONNECTED) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.connected$).toSatisfyOnFlush(() => {
-        expect(notificationsFacade.disconnected()).toBe(false);
+      expect(livecountMessageEffects.connected$).toSatisfyOnFlush(() => {
+        expect(livecountMessageFacade.disconnected()).toBe(false);
       });
     });
   });
@@ -203,10 +203,10 @@ describe('NotificationEffects', () => {
   describe('reconnecting$', () => {
     it('should set disconnected to true', () => {
       actions$ = hot('a|', { a: createAction(SIGNALR_RECONNECTING) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.reconnecting$).toSatisfyOnFlush(() => {
-        expect(notificationsFacade.disconnected()).toBe(true);
+      expect(livecountMessageEffects.reconnecting$).toSatisfyOnFlush(() => {
+        expect(livecountMessageFacade.disconnected()).toBe(true);
       });
     });
   });
@@ -214,10 +214,10 @@ describe('NotificationEffects', () => {
   describe('disconnected$', () => {
     it('should set disconnected to true', () => {
       actions$ = hot('a|', { a: createAction(SIGNALR_DISCONNECTED) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.disconnected$).toSatisfyOnFlush(() => {
-        expect(notificationsFacade.disconnected()).toBe(true);
+      expect(livecountMessageEffects.disconnected$).toSatisfyOnFlush(() => {
+        expect(livecountMessageFacade.disconnected()).toBe(true);
       });
     });
   });
@@ -237,9 +237,9 @@ describe('NotificationEffects', () => {
         }),
       });
 
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.error$).toSatisfyOnFlush(() => {
+      expect(livecountMessageEffects.error$).toSatisfyOnFlush(() => {
         expect(logger.error).toHaveBeenCalledWith(SIGNALR_ERROR, error, {
           extra: {
             hubName: 'test-hub',
@@ -254,12 +254,12 @@ describe('NotificationEffects', () => {
   describe('sendScaleChanged', () => {
     it('should send scaleChanged message', () => {
       actions$ = hot('-a-|', { a: updateAnnotationScaleSuccess('test-drawing-id', 1.5) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.sendScaleChanged$).toBeObservable(
+      expect(livecountMessageEffects.sendScaleChanged$).toBeObservable(
         hot('-a-|', {
           a: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.scaleChanged,
+            action: LiveCountMessageName.scaleChanged,
             actionParams: { drawingId: 'test-drawing-id' },
           }),
         })
@@ -279,14 +279,14 @@ describe('NotificationEffects', () => {
 
       actions$ = hot('-a-|', {
         a: NotificationsActions.sendMessage({
-          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          action: LiveCountMessageName.setDrawingActive,
           actionParams: { drawingId: 'fake-drawingId' },
         }),
       });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.sendMessageToUser$).toSatisfyOnFlush(() => {
-        expect(notificationEffects.sendMessageToUser$).toBeObservable(
+      expect(livecountMessageEffects.sendMessageToUser$).toSatisfyOnFlush(() => {
+        expect(livecountMessageEffects.sendMessageToUser$).toBeObservable(
           hot('-a-|', {
             a: {
               type: 'fake hub sent',
@@ -295,7 +295,7 @@ describe('NotificationEffects', () => {
                 'fake-userId',
                 JSON.stringify(
                   NotificationsActions.sendMessage({
-                    action: NOTIFICATION_COMMANDS.setDrawingActive,
+                    action: LiveCountMessageName.setDrawingActive,
                     actionParams: { drawingId: 'fake-drawingId' },
                   })
                 ),
@@ -310,7 +310,7 @@ describe('NotificationEffects', () => {
           'fake-userId',
           JSON.stringify(
             NotificationsActions.sendMessage({
-              action: NOTIFICATION_COMMANDS.setDrawingActive,
+              action: LiveCountMessageName.setDrawingActive,
               actionParams: { drawingId: 'fake-drawingId' },
             })
           )
@@ -323,14 +323,14 @@ describe('NotificationEffects', () => {
 
       actions$ = hot('-a-|', {
         a: NotificationsActions.sendMessage({
-          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          action: LiveCountMessageName.setDrawingActive,
           actionParams: { drawingId: 'fake-drawingId' },
         }),
       });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.sendMessageToUser$).toSatisfyOnFlush(() => {
-        expect(notificationEffects.sendMessageToUser$).toBeObservable(
+      expect(livecountMessageEffects.sendMessageToUser$).toSatisfyOnFlush(() => {
+        expect(livecountMessageEffects.sendMessageToUser$).toBeObservable(
           hot('-a-|', {
             a: hubNotFound({
               hubName: LC_MESSAGE_HUB_NAME,
@@ -357,9 +357,9 @@ describe('NotificationEffects', () => {
           layerName: 'test-layer-name',
         }),
       });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.setNewLayerStyle$).toBeObservable(
+      expect(livecountMessageEffects.setNewLayerStyle$).toBeObservable(
         hot('-a-|', {
           a: setLayerStyle({ styleId: testStyle.id, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
         })
@@ -378,9 +378,9 @@ describe('NotificationEffects', () => {
           layerName: 'test-layer-name',
         }),
       });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.setNewLayerStyle$).toBeObservable(
+      expect(livecountMessageEffects.setNewLayerStyle$).toBeObservable(
         hot('-a-|', {
           a: setLayerStyle({ styleId: testStyle.id, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
         })
@@ -391,9 +391,9 @@ describe('NotificationEffects', () => {
   describe('setStyleForLayer$', () => {
     it('should send setActiveStyle message', () => {
       actions$ = hot('-a-|', { a: setLayerStyleSuccess({ layerId: 'test-layer-id', styleId: 'test-style-id' }) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.setActiveStyleForNewLayer$).toBeObservable(
+      expect(livecountMessageEffects.setActiveStyleForNewLayer$).toBeObservable(
         hot('-a-|', {
           a: setActiveStyle({ styleId: 'test-style-id' }),
         })
@@ -404,12 +404,12 @@ describe('NotificationEffects', () => {
   describe('sendDrawingDeleted$', () => {
     it('should send setDrawingDeleted message', () => {
       actions$ = hot('-a-|', { a: deleteDrawingSuccess({ drawingId: 'test-drawing-id' }) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.sendDrawingDeleted$).toBeObservable(
+      expect(livecountMessageEffects.sendDrawingDeleted$).toBeObservable(
         hot('-a-|', {
           a: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            action: LiveCountMessageName.setDrawingDeleted,
             actionParams: { drawingId: 'test-drawing-id', deleted: true, message: '' },
           }),
         })
@@ -422,20 +422,20 @@ describe('NotificationEffects', () => {
       const drawingIds = ['drawing-Id-1', 'drawing-Id-2', 'drawing-Id-3'];
 
       actions$ = hot('-a-----|', { a: deleteDrawingsSuccess({ drawingIds }) });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.sendDrawingsDeleted$).toBeObservable(
+      expect(livecountMessageEffects.sendDrawingsDeleted$).toBeObservable(
         hot('-(bcd)-|', {
           b: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            action: LiveCountMessageName.setDrawingDeleted,
             actionParams: { drawingId: drawingIds[0], deleted: true, message: '' },
           }),
           c: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            action: LiveCountMessageName.setDrawingDeleted,
             actionParams: { drawingId: drawingIds[1], deleted: true, message: '' },
           }),
           d: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            action: LiveCountMessageName.setDrawingDeleted,
             actionParams: { drawingId: drawingIds[2], deleted: true, message: '' },
           }),
         })
@@ -448,12 +448,12 @@ describe('NotificationEffects', () => {
       actions$ = hot('a', {
         a: DrawingsEvents.drawingVersionCreated({ activeVersionId: 'active-id', inactiveVersionId: 'inactive-id' }),
       });
-      notificationEffects = TestBed.inject(NotificationEffects);
+      livecountMessageEffects = TestBed.inject(LiveCountMessageEffects);
 
-      expect(notificationEffects.sendDrawingDeletedForInactiveVersion$).toBeObservable(
+      expect(livecountMessageEffects.sendDrawingDeletedForInactiveVersion$).toBeObservable(
         hot('a', {
           a: NotificationsActions.sendMessage({
-            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            action: LiveCountMessageName.setDrawingDeleted,
             actionParams: {
               drawingId: 'inactive-id',
               deleted: true,

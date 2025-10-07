@@ -1,4 +1,4 @@
-export enum NOTIFICATION_COMMANDS {
+export enum LiveCountMessageName {
   // general
   appState = 'appState',
   changeRouterState = 'changeRouterState',
