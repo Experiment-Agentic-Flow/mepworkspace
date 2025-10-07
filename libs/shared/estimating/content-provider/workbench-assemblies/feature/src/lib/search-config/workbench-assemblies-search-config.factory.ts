@@ -59,7 +59,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
         const config = {
-          searchAdapter: this.factory.createDesignationsAdapter(),
+          searchAdapter: this.factory.createDesignationsAdapter('orderKey'),
           providerName,
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           components: {

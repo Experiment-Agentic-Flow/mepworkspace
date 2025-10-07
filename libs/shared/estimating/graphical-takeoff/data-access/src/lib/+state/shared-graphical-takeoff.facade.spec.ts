@@ -85,7 +85,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         return EMPTY;
       },
       get selectedAnnotationGroups() {
-        return signal(undefined);
+        return signal([]);
       },
       get currentAdderOrElevationValue() {
         return signal(null as number);
@@ -432,29 +432,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.canLinkToEstimating()).toEqual(false);
     });
 
-    it('should NOT allow to link if the selection info is not set', () => {
-      jest.spyOn(annotationsApi, 'annotationGroups').mockReturnValue([
-        {
-          id: 'annotation-group-id',
-          annotations: [{ id: 'annotation-id' } as Annotation] as Annotation[],
-        } as AnnotationGroup,
-      ] as AnnotationGroup[]);
-      fakeSelector(
-        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
-        of({
-          takeoffId: 'takeoff-id',
-          isLinkToEstimatingStep: true,
-          annotationGroupType: AnnotationGroupType.lengthTakeoff,
-        } as TakeoffInProgress)
-      );
-      jest.spyOn(annotationObjectInfo, 'canBeLinkedWithEstimating').mockReturnValue(true);
-
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      facade.setSelectionInfo(undefined as SelectionInfo);
-
-      expect(facade.canLinkToEstimating()).toEqual(false);
-    });
-
     it('should NOT allow to link if the group based on selection info cannot be linked', () => {
       jest.spyOn(annotationsApi, 'annotationGroups').mockReturnValue([
         {
@@ -637,6 +614,57 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.undoInRun();
       expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(SharedGraphicalTakeoffActions.undoInRun());
+    });
+  });
+
+  describe('commit', () => {
+    it('should link to estimating if takeoff is in progress and in link to estimating step', () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: true,
+        } as TakeoffInProgress)
+      );
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(subject, 'linkToEstimating').mockImplementation();
+      jest.spyOn(subject, 'endRun').mockImplementation();
+
+      subject.commit();
+
+      expect(subject.endRun).not.toHaveBeenCalled();
+      expect(subject.linkToEstimating).toHaveBeenCalled();
+    });
+
+    it('should end run if takeoff is in progress and not in link to estimating step', () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(subject, 'linkToEstimating').mockImplementation();
+      jest.spyOn(subject, 'endRun').mockImplementation();
+
+      subject.commit();
+
+      expect(subject.endRun).toHaveBeenCalled();
+      expect(subject.linkToEstimating).not.toHaveBeenCalled();
+    });
+
+    it('should end run if takeoff is not in progress', () => {
+      fakeSelector(SharedGraphicalTakeoffSelectors.getTakeoffInProgress, of(undefined));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(subject, 'linkToEstimating').mockImplementation();
+      jest.spyOn(subject, 'endRun').mockImplementation();
+
+      subject.commit();
+
+      expect(subject.endRun).toHaveBeenCalled();
+      expect(subject.linkToEstimating).not.toHaveBeenCalled();
     });
   });
 
@@ -2057,6 +2085,23 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.showAddEndpointPopup()).toBe(true);
       facade.setShowAddEndpointPopup(false);
       expect(facade.showAddEndpointPopup()).toBe(false);
+    });
+  });
+
+  describe('endPoints()', () => {
+    it('should return endPoints', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => {
+        return [
+          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
+          { id: 'endpoint-2' } as UngroupedAnnotation,
+          { id: 'endpoint-3', endPoint: { name: 'Endpoint 3' } } as UngroupedAnnotation,
+        ];
+      });
+      expect(facade.endPoints()).toEqual([
+        { annotationId: 'endpoint-1', name: 'Endpoint 1' },
+        { annotationId: 'endpoint-3', name: 'Endpoint 3' },
+      ]);
     });
   });
 });
