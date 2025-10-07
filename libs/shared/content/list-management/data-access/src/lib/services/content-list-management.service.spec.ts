@@ -123,6 +123,17 @@ describe('ContentListManagementService', () => {
       testRequest.flush({});
     });
 
+     it('should send the specified entityId as a query parameter', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+
+      const entityId = 'entity-123';
+      subject.checkListExists('-', [], null,entityId).subscribe();
+
+      const testRequest = httpTestingController.expectOne((req) => req.params.get('entityId') === entityId);
+      testRequest.flush({});
+    });
+
     it('should send all the specified categories as query parameters', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);

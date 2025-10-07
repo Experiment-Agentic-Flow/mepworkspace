@@ -75,7 +75,7 @@ export class Vendorweb3dSearchEffects {
     this.actions$.pipe(
       ofType(SearchActions.loadProductSuggestions),
       concatMap((action) =>
-        this.searchService.getItems(action.searchWords, 5, 1, null).pipe(
+        this.searchService.getItems(action.searchWords, 10, 1, action.filters).pipe(
           map((response) =>
             SearchActions.loadProductSuggestionsSuccess({
               suggestions: response.items ?? [],
