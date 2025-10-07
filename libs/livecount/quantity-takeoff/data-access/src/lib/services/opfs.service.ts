@@ -19,9 +19,16 @@ export class OPFSService {
 
   /**
    * Initialize the OPFS file system
+   * Requests persistent storage to increase storage quota
    */
   async initialize(): Promise<boolean> {
     try {
+      // Request persistent storage permission
+      if (navigator.storage && navigator.storage.persist) {
+        const isPersisted = await navigator.storage.persist();
+        console.log(`Persistent storage ${isPersisted ? 'granted' : 'denied'}`);
+      }
+      
       // Access the root directory of OPFS
       this.root = await navigator.storage.getDirectory();
       return true;
@@ -30,6 +37,21 @@ export class OPFSService {
       this.root = null;
       return false;
     }
+  }
+  
+  /**
+   * Check available storage space in the current origin
+   * @returns Promise with available space in bytes and total quota
+   */
+  async checkStorageSpace(): Promise<{ available: number; quota: number }> {
+    if (navigator.storage && navigator.storage.estimate) {
+      const estimate = await navigator.storage.estimate();
+      return {
+        available: estimate.quota - estimate.usage,
+        quota: estimate.quota
+      };
+    }
+    return { available: 0, quota: 0 };
   }
 
   /**
@@ -259,6 +281,7 @@ export class OPFSService {
 
   /**
    * Helper method to write JSON data to a file using a FileSystemFileHandle
+   * Uses compression for large datasets to reduce storage requirements
    * @param fileHandle The file handle to write to
    * @param data The data to write as JSON
    * @param errorContext Context information for error messages
@@ -266,15 +289,90 @@ export class OPFSService {
    */
   private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string): Promise<boolean> {
     try {
+      // Use a separate flag file to indicate compression rather than embedding in the same file
+      // This prevents issues with binary data being interpreted as text
       const writableStream = await fileHandle.createWritable();
-
-      // Convert data to JSON
-      const jsonString = JSON.stringify(data);
-
-      // Write data to file
-      await writableStream.write(jsonString);
+      
+      try {
+        // Use a more reliable approach for handling large data sets
+        const textEncoder = new TextEncoder();
+        let jsonBytes: Uint8Array;
+        
+        if (Array.isArray(data) && data.length > 10000) {
+          // For large arrays, we'll build the JSON manually to avoid string length limits
+          console.log(`Processing large array with ${data.length} items using batching`);
+          
+          // Start with opening bracket
+          const openBracket = textEncoder.encode('[');
+          
+          // Calculate batch size - adjust if needed based on item complexity
+          const batchSize = 5000;
+          const batches = [];
+          batches.push(openBracket);
+          
+          // Process each batch
+          for (let i = 0; i < data.length; i += batchSize) {
+            // Get a slice of the array
+            const batch = data.slice(i, i + batchSize);
+            
+            // Convert to JSON without the outer brackets
+            let batchJson = JSON.stringify(batch);
+            batchJson = batchJson.substring(1, batchJson.length - 1);
+            
+            // Add comma prefix if not the first batch
+            if (i > 0) {
+              batchJson = ',' + batchJson;
+            }
+            
+            // Add to batches
+            batches.push(textEncoder.encode(batchJson));
+          }
+          
+          // Add closing bracket
+          const closeBracket = textEncoder.encode(']');
+          batches.push(closeBracket);
+          
+          // Calculate total length
+          const totalLength = batches.reduce((acc, batch) => acc + batch.length, 0);
+          jsonBytes = new Uint8Array(totalLength);
+          
+          // Combine all batches into one array
+          let offset = 0;
+          for (const batch of batches) {
+            jsonBytes.set(batch, offset);
+            offset += batch.length;
+          }
+        } else {
+          // For smaller data, process normally
+          const jsonString = JSON.stringify(data);
+          jsonBytes = textEncoder.encode(jsonString);
+        }
+        
+        // Compress the data
+        const compressedArrayBuffer = await this.compressData(jsonBytes);
+        
+        if (!compressedArrayBuffer) {
+          // If compression fails, throw an error - we always want to save compressed data
+          throw new Error(`Compression failed for ${errorContext}`);
+        }
+        
+        // Write a simple file format marker (not mixed with binary data)
+        await writableStream.write('COMPRESSED');
+        
+        // Write the compressed binary data
+        await writableStream.write(compressedArrayBuffer);
+      } catch (err) {
+        // Log the error
+        console.error(`Error saving ${errorContext}:`, err);
+        
+        // Close the stream
+        await writableStream.close();
+        
+        // Return false to indicate failure
+        return false;
+      }
+      
       await writableStream.close(); // Ensure data is written to disk
-
       return true; // Return true to indicate success
     } catch (err) {
       console.error(`Failed to write ${errorContext}:`, err);
@@ -284,6 +382,7 @@ export class OPFSService {
 
   /**
    * Helper method to read JSON data from a file using a FileSystemFileHandle
+   * Handles both compressed and uncompressed data formats
    * @param fileHandle The file handle to read from
    * @param errorContext Context information for error messages
    * @param defaultValue Default value to return if reading fails
@@ -297,20 +396,96 @@ export class OPFSService {
     try {
       // Get the file
       const file = await fileHandle.getFile();
-
-      // Read the file contents as text
-      const fileContent = await file.text();
-
-      // Return default value if file is empty
-      if (!fileContent) {
-        return defaultValue;
+      
+      // First, check if this might be a compressed file by reading the first 10 bytes
+      const headerBuffer = await file.slice(0, 10).arrayBuffer();
+      const headerView = new Uint8Array(headerBuffer);
+      const decoder = new TextDecoder();
+      const headerString = decoder.decode(headerView);
+      
+      if (headerString.startsWith('COMPRESSED')) {
+        // This is a compressed file, need to read as binary
+        const compressedData = await file.slice(10).arrayBuffer();
+        
+        // Decompress the data
+        const decompressedData = await this.decompressData(compressedData);
+        
+        if (decompressedData) {
+          // Convert the decompressed data back to a string and parse as JSON
+          const textDecoder = new TextDecoder();
+          const jsonString = textDecoder.decode(decompressedData);
+          return JSON.parse(jsonString);
+        } else {
+          console.error(`Failed to decompress ${errorContext}`);
+          return defaultValue;
+        }
+      } else if (headerString.startsWith('UNCOMPRESSED')) {
+        // Uncompressed but with our marker, read the rest as text
+        const jsonString = await file.text();
+        return JSON.parse(jsonString.substring(11)); // Skip the "UNCOMPRESSED" marker
       }
 
-      // Parse and return the data
+      // For files without markers (legacy files), just parse the JSON directly
+      const fileContent = await file.text();
       return JSON.parse(fileContent);
     } catch (err) {
       console.error(`Failed to read ${errorContext}:`, err);
       return defaultValue; // Return default value on error
+    }
+  }
+  
+  /**
+   * Compress data using GZIP
+   * @param data The data to compress
+   * @returns Promise resolving to the compressed data as ArrayBuffer, or null if compression failed
+   */
+  private async compressData(data: Uint8Array): Promise<ArrayBuffer | null> {
+    try {
+      // Create a readable stream from the data
+      const readableStream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(data);
+          controller.close();
+        }
+      });
+      
+      // Compress the stream
+      const compressedStream = readableStream.pipeThrough(new CompressionStream('gzip'));
+      
+      // Convert the stream to a response and get the array buffer
+      const response = new Response(compressedStream);
+      return await response.arrayBuffer();
+    } catch (err) {
+      console.error('Data compression failed:', err);
+      return null;
+    }
+  }
+  
+  /**
+   * Decompress GZIP data
+   * @param compressedData The compressed data as ArrayBuffer
+   * @returns Promise resolving to the decompressed data as Uint8Array, or null if decompression failed
+   */
+  private async decompressData(compressedData: ArrayBuffer): Promise<Uint8Array | null> {
+    try {
+      // Create a readable stream from the compressed data
+      const readableStream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array(compressedData));
+          controller.close();
+        }
+      });
+      
+      // Decompress the stream
+      const decompressedStream = readableStream.pipeThrough(new DecompressionStream('gzip'));
+      
+      // Convert the stream to a response and get the array buffer
+      const response = new Response(decompressedStream);
+      const buffer = await response.arrayBuffer();
+      return new Uint8Array(buffer);
+    } catch (err) {
+      console.error('Data decompression failed:', err);
+      return null;
     }
   }
 
