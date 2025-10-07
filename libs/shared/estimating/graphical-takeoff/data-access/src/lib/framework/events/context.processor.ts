@@ -311,6 +311,16 @@ export class ContextProcessor {
     );
   }
 
+  canConnectToEndpoint(contextInfo: ContextInfo) {
+    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
+
+    return (
+      !activeRun &&
+      groups.length === 1 &&
+      Boolean(selectedObject) &&
+      this.annotationObjectInfo.supportConnectToEndpoint(selectedObject)
+    );
+  }
   private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
     let object: any;
 

@@ -758,4 +758,47 @@ describe('AnnotationObjectInfo', () => {
       });
     });
   });
+
+  describe('supportConnectToEndpoint()', () => {
+    [null, undefined, {}].forEach((testObject) => {
+      it(`should return false when object is ${JSON.stringify(testObject)}`, () => {
+        const result = annotationObjectInfo.supportConnectToEndpoint(testObject as Annotation);
+        expect(result).toBe(false);
+      });
+    });
+
+    [
+      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, isIsometric: false, expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, isIsometric: true, expected: false },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, isIsometric: false, expected: false },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, isIsometric: true, expected: false },
+      {
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.circle,
+        isIsometric: false,
+        expected: true,
+      },
+      {
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.line,
+        isIsometric: false,
+        expected: true,
+      },
+      { groupType: null, type: AnnotationType.line, isIsometric: false, expected: false },
+      {
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.rectangle,
+        isIsometric: false,
+        expected: false,
+      },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: null, isIsometric: false, expected: false },
+      { groupType: AnnotationGroupType.image, type: AnnotationType.line, isIsometric: false, expected: false },
+    ].forEach(({ groupType, type, isIsometric, expected }) => {
+      it(`should return ${expected} when groupType is ${groupType}, type is ${type}, and isIsometric is ${isIsometric}`, () => {
+        const testObject = { groupType, type, isIsometric } as Annotation;
+        const result = annotationObjectInfo.supportConnectToEndpoint(testObject);
+        expect(result).toBe(expected);
+      });
+    });
+  });
 });
