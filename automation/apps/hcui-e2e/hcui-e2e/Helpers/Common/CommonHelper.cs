@@ -33,6 +33,7 @@ using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -1583,6 +1584,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit()
     {
       _waitHelper.PowerNap("large");
+      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoordsForBends);
       CommonStepsToContextMenuCommit(true);
     }
