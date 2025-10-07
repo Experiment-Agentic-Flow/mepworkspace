@@ -68,7 +68,7 @@ export class EstimateDataAccess {
   public isBusyAdding: boolean;
   public estimateId: string;
   public noUpdatesOnAdd = false;
-  public maxItemsPerBatch = 500; // Maximum number of items to send in a single addEstimateItems request
+  public maxItemsPerBatch = 500; // Maximum number of items to send in a single request
   public concurrencyLimit = 5; // Maximum number of concurrent HTTP requests
 
   constructor(
@@ -1104,7 +1104,6 @@ export class EstimateDataAccess {
     return trackableChangeDelete;
   }
 }
-
 
 @Injectable({ providedIn: "root" })
 export class EstimateChangeNotifier {
