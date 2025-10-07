@@ -243,9 +243,6 @@ describe('ModelsOrchestratorEffects', () => {
           );
         }
       });
-
-      // Verify that the hub.on method was called with the correct event names
-      //expect(mockHub.on).toHaveBeenCalledWith('ModelConversionCompleted');
     });
 
     it('should handle model conversion completed event1', () => {
@@ -292,9 +289,6 @@ describe('ModelsOrchestratorEffects', () => {
           expect(resultAction).toEqual(ModelsOrchestratorActions.modelConversionFailed({ message: mockErrorMessage }));
         }
       });
-
-      // Verify that the hub.on method was called with the correct event names
-      //expect(mockHub.on).toHaveBeenCalledWith('ModelConversionFailed');
     });
   });
 });

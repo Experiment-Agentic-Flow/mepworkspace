@@ -4,7 +4,7 @@ import { Component, OnInit } from '@angular/core';
   selector: 'mep-models-container',
   templateUrl: './models-container.component.html',
   styleUrls: ['./models-container.component.scss'],
-  standalone: false,
+  standalone: false
 })
 export class ModelsContainerComponent implements OnInit {
   constructor() {}
