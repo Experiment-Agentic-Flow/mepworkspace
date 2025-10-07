@@ -37,7 +37,7 @@ describe(ModelsEffects.name, () => {
     selectedItemTypes: [],
     activeProperties: [],
     versionId: '1',
-    IsModelConverted: false,
+    isModelConverted: false,
   };
   let addModel: AddModelDetails = {
     id: 'id1',
@@ -97,7 +97,7 @@ describe(ModelsEffects.name, () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
-          IsModelConverted: false,
+          isModelConverted: false,
         },
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));

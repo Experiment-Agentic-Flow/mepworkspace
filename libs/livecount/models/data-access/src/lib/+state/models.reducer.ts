@@ -68,8 +68,8 @@ export const partialModelsReducer  = createReducer<ModelsState>(
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
-    model3DTakeoffItemsAdded: action.model.IsModelConverted,
-    model3DTakeoffItemsAdding: !action.model.IsModelConverted,
+    model3DTakeoffItemsAdded: action.model.isModelConverted,
+    model3DTakeoffItemsAdding: !action.model.isModelConverted,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,

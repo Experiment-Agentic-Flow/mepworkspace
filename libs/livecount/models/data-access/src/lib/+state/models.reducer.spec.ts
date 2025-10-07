@@ -41,7 +41,7 @@ describe('Models Reducer', () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
-          IsModelConverted: false,
+          isModelConverted: false,
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });
@@ -128,7 +128,7 @@ describe('Models Reducer', () => {
         customerId: 'customerId',
         projectId: 'projectId',
         versionId: '1',
-        IsModelConverted: false,
+        isModelConverted: false,
       };
 
       const stateWithUndefinedList: ModelsState = {
