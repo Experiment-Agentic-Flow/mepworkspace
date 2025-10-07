@@ -9,7 +9,6 @@ import { Estimate } from '../../data/Estimate';
 const createUnitRepository = (converter?: (value: number, fromUnit?: string, toUnit?: string) => any) => {
   return {
     doUnitConversion: (value: number, fromUnit?: string, toUnit?: string) => {
-      console.log(`Converting ${value} from ${fromUnit} to ${toUnit}`);
       if (converter) {
         return converter(value, fromUnit, toUnit);
       }
@@ -382,7 +381,6 @@ describe('EstimateItemPassModifier', () => {
       // Converter that succeeds for the initial convertedValue call, but fails when getTotal calls it
       let callCount = 0;
       const unitRepository = createUnitRepository(() => {
-        console.log('Conversion call count:', callCount);
         callCount++;
         if (callCount === 1) {
           return 5;

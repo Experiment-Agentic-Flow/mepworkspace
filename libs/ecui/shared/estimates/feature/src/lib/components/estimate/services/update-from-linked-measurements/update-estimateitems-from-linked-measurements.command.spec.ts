@@ -1,4 +1,4 @@
-import { UpdateEstimateItemsFromLinkedAnnotationsCommand } from './update-estimateitems-from-linkedannotations.command';
+import { UpdateEstimateItemsFromLinkedMeasurementsCommand } from './update-estimateitems-from-linked-measurements.command';
 import { Subject, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TestBed } from '@angular/core/testing';
@@ -6,10 +6,11 @@ import { Injector } from '@angular/core';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
-import { EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/EstimateItem';
+import { ModalAdapter, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/EstimateItem';
+import { ModalAdapterIds } from '../../modal-adapter-ids';
+import { Estimate } from '../../../../data/Estimate';
 
-// Minimal interface shims for collaborators we only spy on
 class ViewStateMock {
   private selection = { isRowSelection: true, isSingleRowSelection: true } as any;
   private rows: any[] = [];
@@ -27,8 +28,14 @@ class UndoRedoStackMock {
   endBlock = jasmine.createSpy('endBlock');
 }
 
-class SnackbarServiceMock { show = jasmine.createSpy('show'); }
-class EstimateDataAccessMock { batchUpdateBegin = jasmine.createSpy('batchUpdateBegin'); batchUpdateEnd = jasmine.createSpy('batchUpdateEnd'); }
+class SnackbarServiceMock { 
+  show = jasmine.createSpy('show'); 
+}
+
+class EstimateDataAccessMock { 
+  batchUpdateBegin = jasmine.createSpy('batchUpdateBegin'); 
+  batchUpdateEnd = jasmine.createSpy('batchUpdateEnd'); 
+}
 
 // Will be injected via runInInjectionContext inside command.executeCommand
 class LinkedMeasurementsServiceMock {
@@ -36,17 +43,30 @@ class LinkedMeasurementsServiceMock {
 }
 class UnitRepositoryMock {}
 
-// Simple EstimateItem + Pass shapes used by command
-interface PassValue { name: string; }
-interface Pass { passNumber: number; values: PassValue[]; remark?: string; }
-interface EstimateItem { id: string; passesByNumber: Record<string, Pass>; childItems?: EstimateItem[]; }
+const estimate = new Estimate('e1', 'est1');
 
 function createEstimateItem(id: string): EstimateItem {
-  return { id, passesByNumber: { 
-    '1': { passNumber: 0, values: [], remark: 'r' } } } as EstimateItem;
+  const estimateItem = new EstimateItem(estimate, id);
+
+  Object.assign(estimateItem, { id, passesByNumber: { 
+    '1': { 
+      passNumber: 0, 
+      remark: 'r',       
+      values: [
+        { name: 'L', value: 10, unit: 'ft', annotationId: 'a1' },
+      ] 
+    } 
+  }});
+
+  return estimateItem;
 }
 
-describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
+const defaultUiContext = { components: [] };
+
+const confirmModal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+const confirmModalAdapter = new ModalAdapter(ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal, confirmModal);
+
+fdescribe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
   let viewState: ViewStateMock;
   let undoRedo: UndoRedoStackMock;
   let snackbar: SnackbarServiceMock;
@@ -55,6 +75,8 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
   let unitRepo: UnitRepositoryMock;
   let injector: Injector;
   let translation: TranslocoService;
+  let spyShow;
+  let spyHide;
 
   beforeEach(() => {
     linkedMeasurementsService = new LinkedMeasurementsServiceMock();
@@ -74,20 +96,23 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
     undoRedo = new UndoRedoStackMock();
     snackbar = new SnackbarServiceMock();
     estimateDataAccess = new EstimateDataAccessMock();
+
+    spyShow = spyOn(confirmModalAdapter, "show");
+    spyHide = spyOn(confirmModalAdapter, "hide");
   });
 
   describe('queryCommand', () => {
-    let command: UpdateEstimateItemsFromLinkedAnnotationsCommand;
+    let command: UpdateEstimateItemsFromLinkedMeasurementsCommand;
     beforeEach(() => {
-      command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+      command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
         translation as any,
         snackbar as any,
         estimateDataAccess as any,
         { components: [] } as any,
-        [] as any,
         { replaceItemTakeoffQty: () => {} } as any,
+        confirmModalAdapter,
         injector
       );
     });
@@ -114,14 +139,14 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
       expect(state.isDisabled).toBeTrue();
     });
 
-    it('should disable command when a group row is selected', () => {
+    it('should enable command when a group row is selected', () => {
       viewState.setSelectedRows([{ dataItem: new EstimateItemGroupRow('est1', 'grp1') }]);
       const state: any = { isDisabled: false, isHidden: false };
 
       const canExecute = command.queryCommand(state);
 
-      expect(canExecute).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
+      expect(canExecute).toBeTrue();
+      expect(state.isDisabled).toBeFalse();
     });
 
     it('should disable command when a footer row is selected', () => {
@@ -148,22 +173,20 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
     });
   });
 
-  describe('executeCommand', () => {
+  fdescribe('executeCommand', () => {
     it('should not execute when no rows selected', () => {
-      const uiContext = { components: [] } as any;
-      const modalAdapters: any[] = [];
       viewState.setSelectedRows([]);
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') } as any;
 
-      const command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
         translation as any,
         snackbar as any,
         estimateDataAccess as any,
-        uiContext,
-        modalAdapters as any,
+        defaultUiContext,
         estimateItemPassModifierMock,
+        confirmModalAdapter,
         injector
       );
 
@@ -174,8 +197,6 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
     });
 
     it('should wrap updates in undo/redo block and show snackbar after batch end', () => {
-      const uiContext = { components: [] } as any;
-      const modalAdapters: any[] = [];
       const selectedItem = createEstimateItem('i1');
       const secondItem = createEstimateItem('i2');
       viewState.setSelectedRows([{ dataItem: selectedItem }, { dataItem: secondItem }]);
@@ -186,15 +207,15 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
 
-      const command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
         translation as any,
         snackbar as any,
         estimateDataAccess as any,
-        uiContext,
-        modalAdapters as any,
+        defaultUiContext,
         estimateItemPassModifierMock,
+        confirmModalAdapter,
         injector
       );
 
@@ -256,8 +277,6 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
     });
 
     it('should log error and continue when replaceItemTakeoffQty throws for a pass', () => {
-      const uiContext = { components: [] } as any;
-      const modalAdapters: any[] = [];
       const selectedItem = createEstimateItem('i1');
       viewState.setSelectedRows([{ dataItem: selectedItem }]);
 
@@ -268,15 +287,15 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
       const erroringSpy = jasmine.createSpy('replaceItemTakeoffQty').and.callFake(() => { throw new Error('Replace item takeoff quantity failed'); });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: erroringSpy } as any;
 
-      const command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
         translation as any,
         snackbar as any,
         estimateDataAccess as any,
-        uiContext,
-        modalAdapters as any,
+        defaultUiContext,
         estimateItemPassModifierMock,
+        confirmModalAdapter,
         injector
       );
 
@@ -311,8 +330,6 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
     });
 
     it('should show warning snackbar when observable errors', () => {
-      const uiContext = { components: [] } as any;
-      const modalAdapters: any[] = [];
       const selectedItem = createEstimateItem('i1');
       viewState.setSelectedRows([{ dataItem: selectedItem }]);
 
@@ -322,15 +339,15 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty');
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
 
-      const command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
         translation as any,
         snackbar as any,
         estimateDataAccess as any,
-        uiContext,
-        modalAdapters as any,
+        defaultUiContext,
         estimateItemPassModifierMock,
+        confirmModalAdapter,
         injector
       );
 
@@ -344,10 +361,7 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
       expect(snackbarArgs[1]).toBe(SnackbarEntryMessageType.Warning); // message type Warning
     });
 
-    it('should recursively collect child estimate items when executing', () => {
-      const uiContext = { components: [] } as any;
-      const modalAdapters: any[] = [];
-
+   it('should recursively collect child estimate items when executing', () => {
       // Parent with two children (one child has its own child) forming a small tree
       const parent = createEstimateItem('parent');
       const child1 = createEstimateItem('child1');
@@ -364,19 +378,20 @@ describe('UpdateEstimateItemsFromLinkedAnnotationsCommand', () => {
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
 
-      const command = new UpdateEstimateItemsFromLinkedAnnotationsCommand(
+      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
         translation as any,
         snackbar as any,
         estimateDataAccess as any,
-        uiContext,
-        modalAdapters as any,
+        defaultUiContext,
         estimateItemPassModifierMock,
+        confirmModalAdapter,
         injector
       );
 
       const executed = command.executeCommand();
+
       expect(executed).toBeTrue();
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalledTimes(1);
       const allItemsArg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.calls.mostRecent().args[0] as Map<string, any>;

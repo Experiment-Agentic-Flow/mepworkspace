@@ -477,6 +477,15 @@
 >
 </bs-confirm-modal>
 
+<bs-confirm-modal
+  #updateFromLinkedMeasurementsConfirmModal
+  [id]="'updateFromLinkedMeasurementsConfirmModal'"
+  [isBubbleErrorToolTip]="true"
+  [showInput]="false"
+  (okClicked)="updateFromLinkedMeasurementsConfirmOk()"
+  (cancelClicked)="updateFromLinkedMeasurementsConfirmCancel()"
+></bs-confirm-modal>
+
 <!-- Can't be inside 2nd div or UT will have null ref -->
 <twineworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">
   <view-popup
