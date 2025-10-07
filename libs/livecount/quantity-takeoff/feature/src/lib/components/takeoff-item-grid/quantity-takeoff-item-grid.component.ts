@@ -683,9 +683,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const insertedRow = editingChanges?.find((e) => e.type === 'insert');
 
     if (insertedRow?.data) {
-      // This is likely a newly added row at the top
-      console.log('Updating newly added row:', insertedRow.data);
-
       // Update the cell in the editing data
       insertedRow.data[fieldName] = {
         value: valueInfo.value,
@@ -1288,9 +1285,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       // Preserve specific properties from rowData
       ...rowData,
       // Override with new values
-      id: this.selectedDrawing.id,
+      id: Guid.create().toString(),
       estimateId: this.selectedEstimateId,
-      referenceId: this.selectedDrawing.connectFileId
+      referenceId: this.selectedDrawing.connectFileId,
+      jobModelId: this.selectedDrawing.id
     };
 
     // Create the element with relation to the parent
