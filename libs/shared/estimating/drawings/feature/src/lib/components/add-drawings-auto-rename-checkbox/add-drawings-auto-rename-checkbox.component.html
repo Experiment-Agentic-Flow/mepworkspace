@@ -1,33 +1,31 @@
-@if (isDrawingExtractionEnabled()) {
-  <div class="auto-rename-container" *transloco="let t; read: 'drawingsFeature'">
-    <input
-      type="checkbox"
-      #autoRenameCheckbox
-      [checked]="isAutoRenameEnabled()"
-      (change)="onAutoRenameDrawingsChange($event)"
-    />
-    <label [for]="autoRenameCheckbox" class="auto-rename-label">
-      {{ t('takeoff.drawingPopup.autoRenameDrawings') }}
-    </label>
+<div class="auto-rename-container" *transloco="let t; read: 'drawingsFeature'">
+  <input
+    type="checkbox"
+    #autoRenameCheckbox
+    [checked]="isAutoRenameEnabled()"
+    (change)="onAutoRenameDrawingsChange($event)"
+  />
+  <label [for]="autoRenameCheckbox" class="auto-rename-label">
+    {{ t('takeoff.drawingPopup.autoRenameDrawings') }}
+  </label>
 
-    <div class="question-mark-container" #svgQuestionMark>
-      <svg-icon
-        class="svg-question-mark"
-        data-test-image="info-outlined"
-        src="/assets/shared/images/question-mark-outlined.svg"
-      ></svg-icon>
+  <div class="question-mark-container" #svgQuestionMark>
+    <svg-icon
+      class="svg-question-mark"
+      data-test-image="info-outlined"
+      src="/assets/shared/images/question-mark-outlined.svg"
+    ></svg-icon>
 
-      <dx-tooltip
-        class="auto-rename-tooltip"
-        [target]="svgQuestionMark"
-        position="top"
-        showEvent="dxhoverstart"
-        hideEvent="dxhoverend"
-      >
-        <div *dxTemplate="let data of 'content'">
-          {{ t('takeoff.drawingPopup.autoRenameDrawingsTooltip') }}
-        </div>
-      </dx-tooltip>
-    </div>
+    <dx-tooltip
+      class="auto-rename-tooltip"
+      [target]="svgQuestionMark"
+      position="top"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <div *dxTemplate="let data of 'content'">
+        {{ t('takeoff.drawingPopup.autoRenameDrawingsTooltip') }}
+      </div>
+    </dx-tooltip>
   </div>
-}
+</div>

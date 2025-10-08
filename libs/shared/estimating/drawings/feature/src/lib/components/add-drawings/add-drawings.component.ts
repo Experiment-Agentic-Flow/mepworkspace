@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, OnDestroy, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
@@ -19,6 +19,7 @@ import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -38,6 +39,7 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(false);
   readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
+  readonly isDrawingExtractionEnabled = this.sharedGraphicalTakeoffFeatures.aiRename();
   readonly FILE_TYPE = FILE_TYPE;
   readonly documentManagerRouteLink = this.config.documentManagerRouteLink;
   isDropZoneActive = false;
@@ -96,6 +98,7 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly projectFilesFacade: ProjectFilesFacade,
     private readonly projectsApi: ProjectsApi,
     private estimatesApi: EstimatesApi,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private readonly translocoService: TranslocoService,
     @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
   ) {
@@ -162,7 +165,11 @@ export class AddDrawingsComponent implements OnDestroy {
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
-              this.drawingsFacade.uploadDrawings(files, this.selectedEstimateId, this.isAutoRenameEnabled());
+              this.drawingsFacade.uploadDrawings(
+                files,
+                this.selectedEstimateId,
+                this.isDrawingExtractionEnabled ? this.isAutoRenameEnabled() : false
+              );
             }
           })
           .catch((error) => {
@@ -190,7 +197,7 @@ export class AddDrawingsComponent implements OnDestroy {
           },
         ],
         this.selectedEstimateId,
-        this.isAutoRenameEnabled()
+        this.isDrawingExtractionEnabled ? this.isAutoRenameEnabled() : false
       );
 
       this.uploadMoreEnabled = true;

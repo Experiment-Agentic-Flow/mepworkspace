@@ -59,20 +59,15 @@
     min-height: 0;
   }
 
-  #add-drawings-buttons-container {
+  #add-drawings-buttons-container,
+  .upload-drawings-buttons-container {
     display: flex;
-    margin-top: $spacing-03;
-    align-items: center;
     justify-content: space-between;
+    margin-top: $spacing-03;
+  }
 
-    .auto-rename-container {
-      flex: 1;
-      margin-right: auto;
-    }
-
-    .add-drawings-modal-buttons {
-      margin-left: auto;
-    }
+  .add-drawings-modal-buttons {
+    margin-left: auto;
   }
 
   #hideAddedFilesToggle {
@@ -112,18 +107,6 @@
     justify-content: flex-end;
     align-items: center;
     gap: $spacing-02;
-  }
-
-  .upload-drawings-modal-buttons {
-    display: flex;
-    margin-top: $spacing-03;
-    align-items: center;
-    justify-content: space-between;
-
-    .auto-rename-container {
-      flex: 1;
-      margin-right: auto;
-    }
   }
 
   #selected-drawings-counter {
