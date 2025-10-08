@@ -8,7 +8,7 @@ import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reduc
 import { UploadsService } from '../services/uploads/uploads.service';
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
 import { from, of } from 'rxjs';
-import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import { PaginatedFileUploads, PaginatedResultUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 const mockUploadsResponse = {
   items: [],
@@ -17,7 +17,16 @@ const mockUploadsResponse = {
   totalItems: 0,
   pageNumber: 1,
   pageSize: 15,
-} as PaginatedUploads;
+} as PaginatedFileUploads;
+
+const mockResultUploadsResponse = {
+  items: [],
+  itemCount: 0,
+  totalPages: 1,
+  totalItems: 0,
+  pageNumber: 1,
+  pageSize: 15,
+} as PaginatedResultUploads;
 
 @Injectable()
 export class QuickAddsAssistantUploadsEffects {
@@ -45,39 +54,56 @@ export class QuickAddsAssistantUploadsEffects {
     )
   );
 
-  uploadCSVFile$ = createEffect(() =>
+  uploadFile$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(UploadsActions.uploadCSVFile),
+      ofType(UploadsActions.uploadFile),
       switchMap((action) =>
-        this.uploadsService.uploadCSVFile(action.file.name).pipe(
+        this.uploadsService.uploadFile(action.file.name).pipe(
           switchMap((response) =>
             from(this.uploadsService.uploadFileToBlob(action.file, response.uploadUrl)).pipe(
-              switchMap(() => [UploadsActions.uploadCSVFileSuccess(), UploadsActions.reloadUploads()]),
-              catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message })))
+              switchMap(() => [UploadsActions.uploadFileSuccess(), UploadsActions.reloadFileUploadsGrid()]),
+              catchError((error) => of(UploadsActions.uploadFileFailure({ errorMessage: error.message })))
             )
           ),
-          catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message })))
+          catchError((error) => of(UploadsActions.uploadFileFailure({ errorMessage: error.message })))
         )
       )
     )
   );
 
-  loadUploads$ = createEffect(() =>
+  uploadResult$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(UploadsActions.loadUploads),
+      ofType(UploadsActions.uploadResult),
+      switchMap((action) =>
+        this.uploadsService.uploadResult(action.files.map((file) => file.name)).pipe(
+          switchMap((response) =>
+            from(this.uploadsService.uploadMultipleFilesToBlob(action.files, response.uploadUrls)).pipe(
+              switchMap(() => [UploadsActions.uploadResultSuccess(), UploadsActions.reloadResultUploadsGrid()]),
+              catchError((error) => of(UploadsActions.uploadResultFailure({ errorMessage: error.message })))
+            )
+          ),
+          catchError((error) => of(UploadsActions.uploadResultFailure({ errorMessage: error.message })))
+        )
+      )
+    )
+  );
+
+  loadFileUploads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.loadFileUploads),
       concatMap((action) => {
-        return this.uploadsService.getUploads(action.pageSize, action.pageNumber).pipe(
+        return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber).pipe(
           map((response) => {
             if (response.status === 204) {
-              return UploadsActions.loadUploadsSuccess({ uploads: mockUploadsResponse });
+              return UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse });
             }
-            return UploadsActions.loadUploadsSuccess({
+            return UploadsActions.loadFileUploadsSuccess({
               uploads: response.body,
             });
           }),
           catchError((error) => {
             return of(
-              UploadsActions.loadUploadsFailure({
+              UploadsActions.loadFileUploadsFailure({
                 errorMessage: error,
               })
             );
@@ -87,17 +113,22 @@ export class QuickAddsAssistantUploadsEffects {
     )
   );
 
-  pause$ = createEffect(() =>
+  loadResultUploads$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(UploadsActions.pause),
+      ofType(UploadsActions.loadResultUploads),
       concatMap((action) => {
-        return this.uploadsService.pause(action.fileUploadId).pipe(
-          map(() => {
-            return UploadsActions.pauseSuccess();
+        return this.uploadsService.getResultUploads(action.pageSize, action.pageNumber).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return UploadsActions.loadResultUploadsSuccess({ uploads: mockResultUploadsResponse });
+            }
+            return UploadsActions.loadResultUploadsSuccess({
+              uploads: response.body,
+            });
           }),
           catchError((error) => {
             return of(
-              UploadsActions.pauseFailure({
+              UploadsActions.loadResultUploadsFailure({
                 errorMessage: error,
               })
             );
@@ -107,17 +138,17 @@ export class QuickAddsAssistantUploadsEffects {
     )
   );
 
-  resume$ = createEffect(() =>
+  pauseFileUpload$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(UploadsActions.resume),
+      ofType(UploadsActions.pauseFileUpload),
       concatMap((action) => {
-        return this.uploadsService.resume(action.fileUploadId).pipe(
+        return this.uploadsService.pauseFileUpload(action.fileUploadId).pipe(
           map(() => {
-            return UploadsActions.resumeSuccess();
+            return UploadsActions.pauseFileUploadSuccess();
           }),
           catchError((error) => {
             return of(
-              UploadsActions.resumeFailure({
+              UploadsActions.pauseFileUploadFailure({
                 errorMessage: error,
               })
             );
@@ -127,17 +158,77 @@ export class QuickAddsAssistantUploadsEffects {
     )
   );
 
-  cancel$ = createEffect(() =>
+  resumeFileUpload$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(UploadsActions.cancel),
+      ofType(UploadsActions.resumeFileUpload),
       concatMap((action) => {
-        return this.uploadsService.cancel(action.fileUploadId).pipe(
+        return this.uploadsService.resumeFileUpload(action.fileUploadId).pipe(
           map(() => {
-            return UploadsActions.cancelSuccess();
+            return UploadsActions.resumeFileUploadSuccess();
           }),
           catchError((error) => {
             return of(
-              UploadsActions.cancelFailure({
+              UploadsActions.resumeFileUploadFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  cancelFileUpload$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.cancelFileUpload),
+      concatMap((action) => {
+        return this.uploadsService.cancelFileUpload(action.fileUploadId).pipe(
+          map(() => {
+            return UploadsActions.cancelFileUploadSuccess();
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.cancelFileUploadFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  cancelResultUpload$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.cancelResultUpload),
+      concatMap((action) => {
+        return this.uploadsService.cancelResultUpload(action.resultUploadId).pipe(
+          map(() => {
+            return UploadsActions.cancelResultUploadSuccess();
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.cancelResultUploadFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  generateAnalyticsReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.generateAnalyticsReport),
+      concatMap((action) => {
+        return this.uploadsService.generateAnalyticsReport(action.resultUploadIds).pipe(
+          map((response) => {
+            return UploadsActions.generateAnalyticsReportSuccess({ downloadUrl: response.downloadUrl });
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.generateAnalyticsReportFailure({
                 errorMessage: error,
               })
             );

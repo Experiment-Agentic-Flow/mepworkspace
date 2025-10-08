@@ -3,8 +3,9 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
-import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
   LoginComponent,
   LogoutComponent,
@@ -22,9 +23,9 @@ import {
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
+import { canActivateWithActiveDrawings } from './services/guards/with-active-drawings.guard';
 import { canActivateWithConnectLicense } from './services/guards/with-connect-license.guard';
 import { canActivateWithSelectedJob } from './services/guards/with-selected-job.guard';
 import { canActivateWithSelectedProject } from './services/guards/with-selected-project.guard';
@@ -196,10 +197,12 @@ const routes: Routes = [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerAndRegion,
       canActivateWithSelectedJob,
+      canActivateWithActiveDrawings,
       canActivateWithoutFeatureFlag,
     ],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      drawingsGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
       redirectFeatureFlagGuard: {

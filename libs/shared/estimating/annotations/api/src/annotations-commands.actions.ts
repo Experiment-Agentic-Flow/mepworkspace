@@ -10,16 +10,11 @@ export const syncSaveAnnotationGroupsSuccess = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const setCurrentAnnotationGroup = createAction(
-  '[Annotations API] Update Current Annotation Group',
-  (group: AnnotationGroup) => ({ group })
-);
-
 export const syncLinkedAnnotationGroup = createAction(
   '[Annotations API] Sync Linked Annotation Group',
-  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+  (estimateLineItemId: string, measurementId: string, itemDescription: string) => ({
     estimateLineItemId,
-    annotationGroupId,
+    measurementId,
     itemDescription,
   })
 );
@@ -36,12 +31,15 @@ export const syncSavedAnnotationGroups = createAction(
 
 export const syncDeletedAnnotationGroups = createAction(
   '[Annotations API] Sync Delete Annotation Group',
-  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+  (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
 );
 
 export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   '[Annotations API] Delete Annotation Groups By Item Ids From Typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({ deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId })
+  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({
+    deletedLineItemIdsWithLinkedAnnotations,
+    typicalHeaderId,
+  })
 );
 
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
@@ -62,7 +60,6 @@ export const loadAnnotationGroupsForDrawing = createAction(
 
 export const AnnotationCommands = {
   syncSaveAnnotationGroupsSuccess,
-  setCurrentAnnotationGroup,
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
   syncSavedAnnotationGroups,
@@ -71,7 +68,7 @@ export const AnnotationCommands = {
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   reloadAnnotationGroups,
-  loadAnnotationGroupsForDrawing
+  loadAnnotationGroupsForDrawing,
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

@@ -141,6 +141,13 @@ const getSubcontractorPricing = createSelector(
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.finalPricing.subContractorsPricing : null;
   });
+
+const getQuotesPricing = createSelector(
+  getCloseoutState,
+  getLoadedFinalPricing,
+  (state: CloseoutState, isLoaded) => {
+    return isLoaded ? state.finalPricing.quotesPricing : null;
+  });
 //end finalpricing
 
 //begin breakdown
@@ -216,6 +223,7 @@ export const closeoutQuery = {
   getRentalEquipmentPricing,
   getGeneralExpensePricing,
   getSubcontractorPricing,
+  getQuotesPricing,
   getLoadedBreakdown,
   getBreakdown,
   getGlobalFactor,

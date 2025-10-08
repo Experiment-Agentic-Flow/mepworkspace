@@ -1,6 +1,3 @@
 {
-  "linkTakeoff": {
-    "drawNewAnnotation": "Dessiner un nouveau",
-    "selectExistingAnnotation": "Sélectionner existant"
-  }
+  "livecountDisconnectedTakeoffNotCommitted": "LiveCount est déconnecté de l'application Estimation. Le relevé n'a pas pu être validé. Veuillez réessayer."
 }

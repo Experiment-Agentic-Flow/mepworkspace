@@ -103,10 +103,9 @@ describe('IsoQuantityPopupComponent', () => {
       component.onSave();
 
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToCreate: [{ id: 'testGroupId', totalIsoLength: 25 }],
-        groupsToUpdate: [],
+        groupsToSave: [{ id: 'testGroupId', totalIsoLength: 25 }],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
         actionType: undefined,
       });
     });

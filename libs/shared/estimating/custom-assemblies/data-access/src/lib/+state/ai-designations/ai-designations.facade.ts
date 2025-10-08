@@ -9,6 +9,8 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +18,7 @@ import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 export class AiDesignationsFacade {
   constructor(
     protected store: Store<AssembliesPartialState>,
+    private actions$: Actions,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -24,6 +27,8 @@ export class AiDesignationsFacade {
   aiSelectedDrawing = this.store.selectSignal(aiDesignationsQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
   aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
+  aiSchedulesInProgress = this.store.selectSignal(aiDesignationsQuery.getAiSchedulesInProgress);
+  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsSuccess));
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest }));
@@ -58,5 +63,13 @@ export class AiDesignationsFacade {
     };
 
     this.store.dispatch(stopSignalRHub(hub));
+  }
+
+  createAiDesignationsCancelled(drawingId){
+    this.store.dispatch(AiDesignationsActions.createAiDesignationsCancelled({drawingId}));
+  }
+
+  createAiDesignations(estimateId: string, designations: any[], contentList: ContentList, listCategories: string, drawingId: string) {
+    this.store.dispatch(AiDesignationsActions.createAiDesignations({ estimateId, designations, contentList, listCategories, drawingId }));
   }
 }

@@ -12,7 +12,7 @@ import { FeatureFlags } from '../../../../../drawings-flags';
   selector: 'mep-version-drawings-link',
   templateUrl: './version-drawings-link.component.html',
   styleUrls: ['./version-drawings-link.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -26,35 +26,46 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   selectedLinkedDrawings: LinkedDrawingItem[] = [];
   availableNewDrawings: ExtendedDrawing[];
   allCurrentDrawings: Drawing[];
-  availableCurrentDrawings: Drawing[];  
+  availableCurrentDrawings: Drawing[];
   estimateId = null;
-  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DrawingCompareServiceChange);
+  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DrawingCompareServiceChange
+  );
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-      this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
-        this.estimateId = selectedEstimateId;
-      });
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
+      this.estimateId = selectedEstimateId;
+    });
   }
 
   ngOnInit(): void {
-    this.allCurrentDrawings = this.selectedDrawings ? [... this.selectedDrawings] : [];
+    this.allCurrentDrawings = this.selectedDrawings ? [...this.selectedDrawings] : [];
+
+    this.sortDrawingsByFullName(this.allCurrentDrawings);
+
     this.availableCurrentDrawings = [...this.allCurrentDrawings];
-    this.drawingsSelectedQuantity = "0";
+    this.drawingsSelectedQuantity = '0';
     this.drawingsSelectedOfQuantity = this.allCurrentDrawings?.length.toString();
     this.drawingsFacade.currentActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((currentActiveDrawings) => {
-      const updatedDrawingsList: ExtendedDrawing[] = currentActiveDrawings.filter((activeDrawing) => {
-        return activeDrawing.isDigitalDrawing
-        && !activeDrawing.hasAnnotations
-        && !this.allCurrentDrawings.some(selectedDrawing => selectedDrawing.id === activeDrawing.id)
-        && !(activeDrawing.versionNumber > 1);
-      }).map((drawing) => {
-        return {...drawing, showLinkButton: false}
-      });
+      const updatedDrawingsList: ExtendedDrawing[] = currentActiveDrawings
+        .filter((activeDrawing) => {
+          return (
+            activeDrawing.isDigitalDrawing &&
+            !activeDrawing.hasAnnotations &&
+            !this.allCurrentDrawings.some((selectedDrawing) => selectedDrawing.id === activeDrawing.id) &&
+            !(activeDrawing.versionNumber > 1)
+          );
+        })
+        .map((drawing) => {
+          return { ...drawing, showLinkButton: false };
+        });
+
+      this.sortDrawingsByFullName(updatedDrawingsList);
 
       this.availableNewDrawings = [...updatedDrawingsList];
     });
@@ -78,35 +89,47 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   // build the available list from the all list, removing linked drawings.  This will preserve order
   getAvailableCurrentDrawings(): Drawing[] {
     let availableCurrentDrawings = [];
-    this.allCurrentDrawings.forEach(drawing => {
-      if ( ! this.selectedLinkedDrawings.some(ld => ld.currentDrawing.id === drawing.id))
+    this.allCurrentDrawings.forEach((drawing) => {
+      if (!this.selectedLinkedDrawings.some((ld) => ld.currentDrawing.id === drawing.id))
         availableCurrentDrawings.push(drawing);
     });
+
+    this.sortDrawingsByFullName(availableCurrentDrawings);
 
     return availableCurrentDrawings;
   }
 
   onUnlinkDrawingsClicked(e: LinkedDrawingItem) {
-    this.selectedLinkedDrawings = this.selectedLinkedDrawings.filter(ldi => ldi.currentDrawing.id !== e.currentDrawing.id);
+    this.selectedLinkedDrawings = this.selectedLinkedDrawings.filter(
+      (ldi) => ldi.currentDrawing.id !== e.currentDrawing.id
+    );
     this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
     this.availableNewDrawings = [...this.availableNewDrawings, e.newDrawing as ExtendedDrawing];
+
+    this.sortDrawingsByFullName(this.availableNewDrawings);
+
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();
   }
 
-  addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing){
+  addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing) {
     const arrowRight = '\u2B9E';
 
     this.selectedLinkedDrawings.push({
       currentDrawing: currentDrawing,
       newDrawing: newDrawing,
       drawingNamesTooltip: currentDrawing.name + '  ' + arrowRight + '  ' + newDrawing.name,
-      showUnlinkButton: false
+      showUnlinkButton: false,
     });
+
+    this.sortDrawingsByFullName(this.selectedLinkedDrawings);
 
     let indexCurrent = this.availableCurrentDrawings.indexOf(currentDrawing);
 
     this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
-    this.availableNewDrawings.splice(this.availableNewDrawings.findIndex((item) => item.id === newDrawing.id), 1);
+    this.availableNewDrawings.splice(
+      this.availableNewDrawings.findIndex((item) => item.id === newDrawing.id),
+      1
+    );
     this.selectedCurrentDrawing = this.getDrawingByIndex(this.availableCurrentDrawings, indexCurrent); // keep selection so user can move through drawings
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();
     newDrawing.showLinkButton = false;
@@ -130,8 +153,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     if (this.selectedLinkedDrawings.length === 0) {
       return;
     }
-    
-    const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map(sld => {
+
+    const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map((sld) => {
       return {
         correlationId: Guid.create().toString(),
         originalDrawingId: sld.currentDrawing.id,
@@ -140,16 +163,37 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         transformMatrix: null,
         estimateId: this.estimateId,
         status: null,
-        useServiceEndpoint: useNewServiceEndpoint
-      }
+        useServiceEndpoint: useNewServiceEndpoint,
+      };
     });
 
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
     this.copyingAnnotations.emit(versionDrawingRequests.length);
   }
- 
-  
- 
+
+  private sortDrawingsByFullName(drawings: (LinkedDrawingItem | Drawing)[]): void {
+    if (!drawings || !drawings.length) return;
+
+    drawings.sort((a, b) => {
+      const fullNameA = this.getFullName('currentDrawing' in a ? a.currentDrawing : a);
+      const fullNameB = this.getFullName('currentDrawing' in b ? b.currentDrawing : b);
+
+      return fullNameA.localeCompare(fullNameB, undefined, { numeric: true, sensitivity: 'base' });
+    });
+  }
+
+  private getFullName(drawing: Drawing): string {
+    if (!drawing.numberText && !drawing.name) {
+      return '';
+    }
+
+    if (drawing.numberText && drawing.name) {
+      return `${drawing.numberText} - ${drawing.name}`;
+    } else {
+      return drawing.name || '';
+    }
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }

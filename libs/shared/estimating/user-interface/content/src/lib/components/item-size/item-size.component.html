@@ -28,9 +28,7 @@
       (change)="onSizeSelectionChanged($event)"
       (focus)="onSizeSelectionFocused()"
     >
-      <ng-option *ngFor="let size of availableSizes" [value]="size" [attr.data-test-option]="size">{{
-        size
-      }}</ng-option>
+      <ng-option *ngFor="let size of availableSizes" [value]="size">{{ size }}</ng-option>
     </ng-select>
   </ng-container>
 

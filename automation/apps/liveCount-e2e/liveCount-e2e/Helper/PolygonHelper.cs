@@ -96,21 +96,14 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 
-    // PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdatePolygonStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
   }
 }

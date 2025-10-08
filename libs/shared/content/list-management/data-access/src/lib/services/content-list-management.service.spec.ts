@@ -43,7 +43,7 @@ describe('ContentListManagementService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
-      subject.loadLists(['Electrical'], 'id').subscribe((response) => emits.push(response));
+      subject.loadLists(['Electrical'], null, 'id').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
         `${listManagementURI}/contentlist/lists?categories=Electrical&parentId=id`
       );
@@ -59,9 +59,24 @@ describe('ContentListManagementService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
-      subject.loadLists(['Electrical'], null, 'orderBy').subscribe((response) => emits.push(response));
+      subject.loadLists(['Electrical'], null, null, 'orderBy').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
         `${listManagementURI}/contentlist/lists?categories=Electrical&orderBy=orderBy`
+      );
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.body).toBeNull();
+    });
+
+    it('should call the specified URI with selected categories, entityId and orderBy', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.loadLists(['Electrical'], 'entityId', null, 'orderBy').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists?categories=Electrical&orderBy=orderBy&entityId=entityId`
       );
       testRequest.flush({ data: {} });
 
@@ -105,6 +120,17 @@ describe('ContentListManagementService', () => {
       subject.checkListExists('-', [], parentId).subscribe();
 
       const testRequest = httpTestingController.expectOne((req) => req.params.get('parentId') === parentId);
+      testRequest.flush({});
+    });
+
+     it('should send the specified entityId as a query parameter', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+
+      const entityId = 'entity-123';
+      subject.checkListExists('-', [], null,entityId).subscribe();
+
+      const testRequest = httpTestingController.expectOne((req) => req.params.get('entityId') === entityId);
       testRequest.flush({});
     });
 
@@ -567,7 +593,9 @@ describe('ContentListManagementService', () => {
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
       subject.getDescendantsListIds('listId').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/listId/descendant-ids`);
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists/listId/descendant-ids`
+      );
       testRequest.flush(['id1', 'id2']);
 
       expect(testRequest.request.method).toEqual('GET');

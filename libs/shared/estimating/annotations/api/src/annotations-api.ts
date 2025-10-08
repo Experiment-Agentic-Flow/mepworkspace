@@ -1,13 +1,14 @@
 import { Signal } from '@angular/core';
 import { ActionType, AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export interface AnnotationGroupPersistenceData {
-  groupsToCreate: AnnotationGroup[];
-  groupsToUpdate: AnnotationGroup[];
+  groupsToSave: AnnotationGroup[];
   groupIdsToDelete: string[];
-  takeoffIdsToDelete: string[];
+  annotationsToDeleteInfo: AnnotationToDeleteInfo[];
   actionType: ActionType;
 }
 
@@ -62,8 +63,9 @@ export abstract class AnnotationsApi {
   readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
 
   readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
-
   readonly selectedAnnotationGroups: Signal<AnnotationGroup[]>;
+
+  readonly selectedAnnotationIds: Signal<string[]>;
 
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
@@ -72,7 +74,7 @@ export abstract class AnnotationsApi {
   readonly isAnnotationGroupDeleted$: Observable<boolean>;
 
   /**
-   * Emits annotation groups to save, update and/or delete if at least one of those groups is linked.
+   * Emits annotation groups to save and/or delete if at least one of those groups is linked.
    *
    * `persistGroups` can be used to finalize this operations with the Annotation service.
    *
@@ -105,7 +107,11 @@ export abstract class AnnotationsApi {
    */
   currentAdderOrElevationValue: Signal<number>;
 
+  readonly updateHelper: AnnotationUpdateHelper;
+
   abstract loadAnnotationsForDrawing(drawingId: string);
+
+  abstract reloadAnnotationGroups(): void;
 
   /**
    * Send annotation groups to save, update and/or delete.
@@ -166,6 +172,20 @@ export abstract class AnnotationsApi {
   abstract toggleAnnotationDetailsPanel(): void;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
+
+  /**
+   * Optimistically updates the state and schedules the annotation group to be saved to the server after a fixed
+   * 1 second debounce period. Calling this function multiple times for the same annotation group will reset the
+   * debounce timer.
+   */
+  abstract scheduleAnnotationGroupUpdate(groupId: string, update: (group: AnnotationGroup) => void): void;
+
+  /**
+   * Optimistically updates the state and schedules the annotation groups to be saved to the server after a fixed
+   * 1 second debounce period. Calling this function multiple times for the same annotation groups will reset the
+   * debounce timer.
+   */
+  abstract scheduleAnnotationGroupsUpdate(groups: AnnotationGroup[], update: (group: AnnotationGroup) => void): void;
 
   abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
 

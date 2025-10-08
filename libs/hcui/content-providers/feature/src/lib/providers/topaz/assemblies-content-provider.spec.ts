@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -107,6 +107,7 @@ describe('AssembliesContentProvider', () => {
           expect(assemblyDetail).toEqual(
             jasmine.objectContaining({
               assemblyType: testCase.assemblyType,
+              assemblyCategory: AssemblyCategory.Assembly,
               itemId: lenghtCountAssemblyDetails.assemblyId,
               catalog: Catalog.Assemblies,
               itemDescription: lenghtCountAssemblyDetails.name,
@@ -149,6 +150,7 @@ describe('AssembliesContentProvider', () => {
             catalog: Catalog.Assemblies,
             itemDescription: assemblyDetails.name,
             measureType: ItemMeasureType.Count,
+            assemblyCategory: AssemblyCategory.Assembly,
           })
         );
         done();
@@ -178,6 +180,7 @@ describe('AssembliesContentProvider', () => {
             catalog: Catalog.Assemblies,
             itemDescription: '100A 480V SERVICE',
             measureType: ItemMeasureType.Count,
+            assemblyCategory: AssemblyCategory.Assembly,
           })
         );
         done();
@@ -387,6 +390,7 @@ describe('AssembliesContentProvider', () => {
             jasmine.objectContaining({
               assemblyType: testCase.expectedAssemblyType,
               measureType: testCase.expectedMeasureType,
+              assemblyCategory: AssemblyCategory.Assembly,
             })
           );
           done();

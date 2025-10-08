@@ -7,9 +7,6 @@ import {
   LoadSummaryNotification,
   SummaryNotificationLoaded,
   SummaryNotificationError,
-  ApplyPricingUpdateforEstimateLineItems,
-  ApplyPricingUpdateforEstimateLineItemsSuccess,
-  ApplyPricingUpdateforEstimateLineItemsError,
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
@@ -119,95 +116,6 @@ describe('SummaryEffects', () => {
 
       // Assert
       expect(emits).toEqual([new SummaryNotificationError('error')]);
-    });
-  });
-
-  describe('applyPricingUpdateforEstimateLineItems$', () => {
-    it('should dispatch a ApplyPricingUpdateforEstimateLineItemsSuccess action when the price update was successfull', () => {
-      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimateFacade.selectedEstimateId$ = of('estimate-id');
-
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      const update: EstimateLineItemPriceUpdate[] = [
-        {
-          itemId: '1',
-          catalog: 'luckins',
-          labor: 10,
-          unitPrice: 20,
-          sizeString: '1',
-        },
-      ];
-      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
-
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').mockReturnValue(of(true));
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
-
-      // Assert
-      expect(emits).toEqual(expect.arrayContaining([new ApplyPricingUpdateforEstimateLineItemsSuccess('estimate-id')]));
-    });
-
-    it('should dispatch a LoadSummaryNotifications action when the price update was successfull', () => {
-      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimateFacade.selectedEstimateId$ = of('estimate-id');
-
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      const update: EstimateLineItemPriceUpdate[] = [];
-      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
-
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate').mockReturnValue(of(true));
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
-
-      // Assert
-      expect(emits).toEqual(expect.arrayContaining([new LoadSummaryNotification()]));
-    });
-
-    it('should catch error while pricing update for estimate line items', () => {
-      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimateFacade.selectedEstimateId$ = of('estimate-id');
-
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      const update: EstimateLineItemPriceUpdate[] = [
-        {
-          itemId: '1',
-          catalog: 'luckins',
-          labor: 10,
-          unitPrice: 20,
-          sizeString: '1',
-        },
-      ];
-      summaryFacade.priceUpdateEstimateLineItems$ = of(<any>update);
-
-      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest
-        .spyOn(estLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
-        .mockReturnValue(throwError('error'));
-
-      const subject = TestBed.inject(SummaryEffects);
-
-      const emits = [];
-      subject.applyPricingUpdateforEstimateLineItems$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(new ApplyPricingUpdateforEstimateLineItems());
-
-      // Assert
-      expect(emits).toEqual([new ApplyPricingUpdateforEstimateLineItemsError('error')]);
     });
   });
 

@@ -1,21 +1,27 @@
 import { createReducer, on } from '@ngrx/store';
 import * as UploadsActions from './uploads.actions';
-import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import { PaginatedFileUploads, PaginatedResultUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 export const UPLOADS_FEATURE_KEY = 'uploads';
 
 export interface UploadsState {
-  isCsvUploading: boolean;
-  isCsvUploaded: boolean;
+  isFileUploading: boolean;
+  isFileUploaded: boolean;
   lastLoadedAt: Date;
   uploadingFileName: string;
-  reloadUploads: boolean;
-  uploads: PaginatedUploads;
+  reloadFileUploadsGrid: boolean;
+  reloadResultUploadsGrid: boolean;
+  fileUploads: PaginatedFileUploads;
+  resultUploads: PaginatedResultUploads;
   failedToLoadUploads: boolean;
-  failedToUploadCSVFile: boolean;
+  failedToUploadFile: boolean;
   isResumed: boolean;
   isPaused: boolean;
   isCancelled: boolean;
+  selectedResultUploadIds: string[];
+  analyticsDownloadUrl: string;
+  analyticsGeneratingInProgress: boolean;
+  selectionCleared: boolean;
 }
 
 export interface UploadsPartialState {
@@ -23,12 +29,22 @@ export interface UploadsPartialState {
 }
 
 export const initialState: UploadsState = {
-  isCsvUploading: false,
-  isCsvUploaded: false,
+  isFileUploading: false,
+  isFileUploaded: false,
   lastLoadedAt: null,
   uploadingFileName: null,
-  reloadUploads: false,
-  uploads: {
+  reloadFileUploadsGrid: false,
+  reloadResultUploadsGrid: false,
+  fileUploads: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+    loading: false,
+  },
+  resultUploads: {
     items: [],
     itemCount: null,
     totalPages: null,
@@ -38,19 +54,33 @@ export const initialState: UploadsState = {
     loading: false,
   },
   failedToLoadUploads: false,
-  failedToUploadCSVFile: false,
+  failedToUploadFile: false,
   isResumed: false,
   isPaused: false,
   isCancelled: false,
+  selectedResultUploadIds: [],
+  analyticsDownloadUrl: null,
+  analyticsGeneratingInProgress: false,
+  selectionCleared: false,
 };
 
 const emptyStateCopy: UploadsState = {
-  isCsvUploading: false,
-  isCsvUploaded: false,
+  isFileUploading: false,
+  isFileUploaded: false,
   uploadingFileName: null,
   lastLoadedAt: null,
-  reloadUploads: false,
-  uploads: {
+  reloadFileUploadsGrid: false,
+  reloadResultUploadsGrid: false,
+  fileUploads: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+    loading: false,
+  },
+  resultUploads: {
     items: [],
     itemCount: null,
     totalPages: null,
@@ -60,10 +90,14 @@ const emptyStateCopy: UploadsState = {
     loading: false,
   },
   failedToLoadUploads: false,
-  failedToUploadCSVFile: false,
+  failedToUploadFile: false,
   isResumed: false,
   isPaused: false,
   isCancelled: false,
+  selectedResultUploadIds: [],
+  analyticsDownloadUrl: null,
+  analyticsGeneratingInProgress: false,
+  selectionCleared: false,
 };
 
 const emptyPaginatedState = {
@@ -82,37 +116,37 @@ export const uploadsReducer = createReducer(
     ...state,
     ...restoredState,
   })),
-  on(UploadsActions.uploadCSVFile, (state, action) => ({
+  on(UploadsActions.uploadFile, (state, action) => ({
     ...state,
-    isCsvUploading: true,
+    isFileUploading: true,
     uploadingFileName: action.file.name,
-    isCsvUploaded: false,
-    failedToUploadCSVFile: false,
+    isFileUploaded: false,
+    failedToUploadFile: false,
   })),
-  on(UploadsActions.uploadCSVFileSuccess, (state) => ({
+  on(UploadsActions.uploadFileSuccess, (state) => ({
     ...state,
-    isCsvUploading: false,
-    isCsvUploaded: true,
+    isFileUploading: false,
+    isFileUploaded: true,
   })),
-  on(UploadsActions.uploadCSVFileFailure, (state) => {
+  on(UploadsActions.uploadFileFailure, (state) => {
     return {
       ...state,
-      isCsvUploading: false,
-      isCsvUploaded: false,
-      failedToUploadCSVFile: true,
+      isFileUploading: false,
+      isFileUploaded: false,
+      failedToUploadFile: true,
     };
   }),
-  on(UploadsActions.clearCSVUploaded, (state) => {
+  on(UploadsActions.clearFileUploaded, (state) => {
     return {
       ...state,
-      isCsvUploaded: false,
+      isFileUploaded: false,
     };
   }),
-  on(UploadsActions.loadUploads, (state) => {
+  on(UploadsActions.loadFileUploads, (state) => {
     return {
       ...state,
-      uploads: {
-        ...state.uploads,
+      fileUploads: {
+        ...state.fileUploads,
         loading: true,
       },
       failedToLoadUploads: false,
@@ -120,86 +154,196 @@ export const uploadsReducer = createReducer(
       isResumed: false,
       isPaused: false,
       isCancelled: false,
+      selectionCleared: false,
     };
   }),
-  on(UploadsActions.loadUploadsSuccess, (state, action) => ({
+  on(UploadsActions.loadFileUploadsSuccess, (state, action) => ({
     ...state,
-    uploads: {
+    fileUploads: {
       ...action.uploads,
       loading: false,
     },
     lastLoadedAt: !state.lastLoadedAt || action.uploads?.pageNumber === 1 ? new Date() : state.lastLoadedAt,
   })),
-  on(UploadsActions.loadUploadsFailure, (state) => {
+  on(UploadsActions.loadFileUploadsFailure, (state) => {
     return {
       ...state,
-      uploads: emptyPaginatedState,
+      fileUploads: emptyPaginatedState,
       failedToLoadUploads: true,
     };
   }),
-  on(UploadsActions.clearUploads, (state) => {
+  on(UploadsActions.clearFileUploads, (state) => {
     return {
       ...state,
-      uploads: emptyPaginatedState,
+      fileUploads: emptyPaginatedState,
     };
   }),
-  on(UploadsActions.reloadUploads, (state) => {
+  on(UploadsActions.reloadFileUploadsGrid, (state) => {
     return {
       ...state,
-      reloadUploads: true,
+      reloadFileUploadsGrid: true,
     };
   }),
-  on(UploadsActions.resetReloadUploads, (state) => {
+  on(UploadsActions.resetReloadFileUploads, (state) => {
     return {
       ...state,
-      reloadUploads: false,
+      reloadFileUploadsGrid: false,
+    };
+  }),
+  on(UploadsActions.reloadResultUploadsGrid, (state) => {
+    return {
+      ...state,
+      reloadResultUploadsGrid: true,
+    };
+  }),
+  on(UploadsActions.resetReloadResultUploads, (state) => {
+    return {
+      ...state,
+      reloadResultUploadsGrid: false,
+    };
+  }),
+  on(UploadsActions.clearResultUploads, (state) => {
+    return {
+      ...state,
+      resultUploads: emptyPaginatedState,
     };
   }),
   on(UploadsActions.resetState, () => {
     return emptyStateCopy;
   }),
-  on(UploadsActions.pause, (state, action) => ({
+  on(UploadsActions.pauseFileUpload, (state, action) => ({
     ...state,
     uploadingFileName: action.fileName,
     isPaused: false,
   })),
-  on(UploadsActions.pauseSuccess, (state) => ({
+  on(UploadsActions.pauseFileUploadSuccess, (state) => ({
     ...state,
     isPaused: true,
   })),
-  on(UploadsActions.pauseFailure, (state) => {
+  on(UploadsActions.pauseFileUploadFailure, (state) => {
     return {
       ...state,
       isPaused: false,
     };
   }),
-  on(UploadsActions.resume, (state) => ({
+  on(UploadsActions.resumeFileUpload, (state) => ({
     ...state,
     isResumed: false,
   })),
-  on(UploadsActions.resumeSuccess, (state) => ({
+  on(UploadsActions.resumeFileUploadSuccess, (state) => ({
     ...state,
     isResumed: true,
   })),
-  on(UploadsActions.resumeFailure, (state) => {
+  on(UploadsActions.resumeFileUploadFailure, (state) => {
     return {
       ...state,
       isResumed: false,
     };
   }),
-  on(UploadsActions.cancel, (state, action) => ({
+  on(UploadsActions.cancelFileUpload, (state, action) => ({
     ...state,
     isCancelled: false,
     uploadingFileName: action.fileName,
   })),
-  on(UploadsActions.cancelSuccess, (state) => ({
+  on(UploadsActions.cancelFileUploadSuccess, (state) => ({
     ...state,
     isCancelled: true,
   })),
-  on(UploadsActions.cancelFailure, (state) => {
+  on(UploadsActions.cancelFileUploadFailure, (state) => {
     return {
       ...state,
       isCancelled: false,
     };
-  })
+  }),
+  on(UploadsActions.uploadResult, (state, action) => ({
+    ...state,
+    isFileUploading: true,
+    uploadingFileName:
+      action.files.length === 1 ? action.files[0].name : `${action.files[0].name}, + ${action.files.length - 1}`,
+    isFileUploaded: false,
+    failedToUploadFile: false,
+  })),
+  on(UploadsActions.uploadResultSuccess, (state) => ({
+    ...state,
+    isFileUploading: false,
+    isFileUploaded: true,
+  })),
+  on(UploadsActions.uploadResultFailure, (state) => {
+    return {
+      ...state,
+      isFileUploading: false,
+      isFileUploaded: false,
+      failedToUploadFile: true,
+    };
+  }),
+  on(UploadsActions.loadResultUploads, (state) => {
+    return {
+      ...state,
+      resultUploads: {
+        ...state.resultUploads,
+        loading: true,
+      },
+      failedToLoadUploads: false,
+      failedToUploadCSVFile: false,
+      isCancelled: false,
+      selectionCleared: false,
+    };
+  }),
+  on(UploadsActions.loadResultUploadsSuccess, (state, action) => ({
+    ...state,
+    resultUploads: {
+      ...action.uploads,
+      loading: false,
+    },
+    lastLoadedAt: !state.lastLoadedAt || action.uploads?.pageNumber === 1 ? new Date() : state.lastLoadedAt,
+  })),
+  on(UploadsActions.loadResultUploadsFailure, (state) => {
+    return {
+      ...state,
+      resultUploads: emptyPaginatedState,
+      failedToLoadUploads: true,
+    };
+  }),
+  on(UploadsActions.cancelResultUpload, (state, action) => ({
+    ...state,
+    isCancelled: false,
+    uploadingFileName: action.fileName,
+  })),
+  on(UploadsActions.cancelResultUploadSuccess, (state) => ({
+    ...state,
+    isCancelled: true,
+  })),
+  on(UploadsActions.cancelResultUploadFailure, (state) => {
+    return {
+      ...state,
+      isCancelled: false,
+    };
+  }),
+  on(UploadsActions.selectedResultUploadIds, (state, { resultUploadIds }) => ({
+    ...state,
+    selectedResultUploadIds: Array.from(new Set([...resultUploadIds])),
+    selectionCleared: false
+  })),
+  on(UploadsActions.clearSelectedResultUploads, (state) => ({
+    ...state,
+    selectedResultUploadIds: [],
+    selectionCleared: true,
+  })),
+  on(UploadsActions.generateAnalyticsReport, (state) => ({
+    ...state,
+    analyticsGeneratingInProgress: true,
+  })),
+  on(UploadsActions.generateAnalyticsReportSuccess, (state, { downloadUrl }) => ({
+    ...state,
+    analyticsDownloadUrl: downloadUrl,
+    analyticsGeneratingInProgress: false,
+  })),
+  on(UploadsActions.generateAnalyticsReportFailure, (state) => ({
+    ...state,
+    analyticsGeneratingInProgress: false,
+  })),
+  on(UploadsActions.clearAnalyticsReportDownloadUrl, (state) => ({
+    ...state,
+    analyticsDownloadUrl: null,
+  }))
 );
