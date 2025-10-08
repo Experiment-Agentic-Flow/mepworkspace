@@ -7,12 +7,12 @@ import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/da
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
-import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
+import { EstimateItem, EstimateItemGroupRow } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { Pass, PassType, PassValue, PassTable } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { MockService } from 'ng-mocks';
@@ -235,6 +235,30 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should onNextItemClicked', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: false});
+  });
+
+  it('should onPreviousItemClicked', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: false});
+  });
+
+  it('should onNextItemClicked with shift key', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: true});
+  });
+
+  it('should onPreviousItemClicked with shift key', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
+  });
+
   it('should emit onAddResult and onSubtractResult', () => {
     component.calculationResultLogic.setValueDirect(12);
     const onAddSpy = spyOn(component.addToQuantity, 'emit');
@@ -399,6 +423,43 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
+  describe('noCalculatorFormulaLoaded', () => {
+
+    it('should disable noCalculatorFormulaLoaded when loading', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
+      expect(component.noCalculatorFormulaLoaded).toBe(false);
+    });
+
+    it('should enable noCalculatorFormulaLoaded when not loading and no formula and no estimateIItem', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.formula = undefined;
+      component.takeoffCalculatorEstimateItem = undefined;
+      expect(component.noCalculatorFormulaLoaded).toBe(true);
+    });
+
+    it('should disable noCalculatorFormulaLoaded when not loading but there is a formula', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.formula = { id: '1' } as Formula;
+      component.takeoffCalculatorEstimateItem = undefined;
+      expect(component.noCalculatorFormulaLoaded).toBe(false);
+    });
+
+    it('should disable noCalculatorFormulaLoaded when not loading but there is a normal estimateIItem', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      component.formula = undefined;
+      component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+      expect(component.noCalculatorFormulaLoaded).toBe(false);
+    });
+
+    it('should enable noCalculatorFormulaLoaded when we have a Combine Total Item', () => {
+      component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+      const group = new EstimateItemGroupRow("1", "2");
+      group.groupType = ViewRecGroupType.CombinedTotal;
+      component.takeoffCalculatorEstimateItem = group;
+      expect(component.noCalculatorFormulaLoaded).toBe(true);
+    });
+  });
+ 
   it('should disableFormulaSelect', () => {
     component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
     component.passTable = new PassTable();

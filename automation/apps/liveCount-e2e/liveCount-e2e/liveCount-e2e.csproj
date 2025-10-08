@@ -29,9 +29,9 @@
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.4.0" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.8.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="139.0.7258.13800" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="141.0.7390.5400" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
   <ItemGroup>
@@ -50,19 +50,19 @@
     <Compile Update="Features\Annotations\LinkedManualCount\BasicDraw\BasicDrawLinkedManualCount.Feature.cs">
       <DependentUpon>BasicDrawLinkedManualCount.feature</DependentUpon>
     </Compile>
-    <Compile Update="Features\TakeoffManager\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature.cs">
+    <Compile Update="Features\3DQTO\QuantityTakeoff\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature.cs">
       <DependentUpon>ManualTakeoffWithHardcodedQuantities.feature</DependentUpon>
     </Compile>
-    <Compile Update="Features\TakeoffManager\AddTakeoff\ManualTakeoffWithLinkedQuantities.feature.cs">
+    <Compile Update="Features\3DQTO\QuantityTakeoff\AddTakeoff\ManualTakeoffWithLinkedQuantities.feature.cs">
       <DependentUpon>ManualTakeoffWithLinkedQuantities.feature</DependentUpon>
     </Compile>
-    <Compile Update="Features\TakeoffManager\CancelTakeoff\CancelTakeoff.feature.cs">
+    <Compile Update="Features\3DQTO\QuantityTakeoff\CancelTakeoff\CancelTakeoff.feature.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
-    <Compile Update="Features\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItem.feature.cs">
+    <Compile Update="Features\3DQTO\QuantityTakeoff\DeleteTakeoffItem\DeleteTakeoffItem.feature.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
-    <Compile Update="Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature.cs">
+    <Compile Update="Features\3DQTO\QuantityTakeoff\EditTakeoffItem\EditTakeoffItem.feature.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
     <Compile Update="TestData\AlertMessages\AlertMessages.cs">
@@ -274,6 +274,9 @@
     <None Update="TestData\Models\ModelProperties.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Models\TakeoffManagerGrid.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Models\TakeoffQuantities.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -326,8 +329,6 @@
     <Folder Include="Features\Annotations\Circle\BasicDraw\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
-    <Folder Include="Features\Annotations\LinkedArea\Delete\" />
-    <Folder Include="Features\Annotations\LinkedArea\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\LinkedLength\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
@@ -341,11 +342,9 @@
     <Folder Include="Features\CanvasDrawingsList\" />
     <Folder Include="Features\EstimatingClient\" />
     <Folder Include="Features\MeasurementSummary\" />
-    <Folder Include="Features\Models\" />
+    <Folder Include="Features\3DQTO\Models\" />
     <Folder Include="Features\CanvasNonTakeoff\" />
     <Folder Include="Features\DrawingLegend\" />
-    <Folder Include="Features\ManagePropertiesAndColumns\" />
-    <Folder Include="Features\TakeoffManager\Views\" />
     <Folder Include="Steps\CanvasFilters\" />
     <Folder Include="TestData\ComparisonImages\ActualImage\" />
     <Folder Include="TestData\ComparisonImages\ActualCroppedImage\" />
@@ -353,23 +352,23 @@
     <Folder Include="TestData\ComparisonImages\BaselineImage\" />
   </ItemGroup>
   <ItemGroup>
-    <SpecFlowFeatureFiles Update="Features\TakeoffManager\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature">
+    <SpecFlowFeatureFiles Update="Features\3DQTO\QuantityTakeoff\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
-    <SpecFlowFeatureFiles Update="Features\TakeoffManager\AddTakeoff\ManualTakeoffWithLinkedQuantities.feature">
+    <SpecFlowFeatureFiles Update="Features\3DQTO\QuantityTakeoff\AddTakeoff\ManualTakeoffWithLinkedQuantities.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
-    <SpecFlowFeatureFiles Update="Features\TakeoffManager\CancelTakeoff\CancelTakeoff.feature">
+    <SpecFlowFeatureFiles Update="Features\3DQTO\QuantityTakeoff\CancelTakeoff\CancelTakeoff.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
-    <SpecFlowFeatureFiles Update="Features\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItem.feature">
+    <SpecFlowFeatureFiles Update="Features\3DQTO\QuantityTakeoff\DeleteTakeoffItem\DeleteTakeoffItem.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
-    <SpecFlowFeatureFiles Update="Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature">
+    <SpecFlowFeatureFiles Update="Features\3DQTO\QuantityTakeoff\EditTakeoffItem\EditTakeoffItem.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>

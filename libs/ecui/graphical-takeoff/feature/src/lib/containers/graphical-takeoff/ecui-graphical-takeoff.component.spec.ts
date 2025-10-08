@@ -221,7 +221,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
+        groupsToSave: [annotationGroup],
       } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =

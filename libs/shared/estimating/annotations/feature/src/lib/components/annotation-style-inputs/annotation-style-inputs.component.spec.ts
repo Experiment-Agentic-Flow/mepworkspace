@@ -3,8 +3,13 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationType,
+  CircleStyle,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationUpdateHelper, SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointSelectorComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -34,8 +39,11 @@ describe('AnnotationStyleInputsComponent', () => {
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationIds$: EMPTY,
       annotationGroupType$: EMPTY,
+      scheduleAnnotationGroupUpdate: jest.fn(),
+      updateHelper: MockService(AnnotationUpdateHelper, {
+        updateGroup_setProperties: jest.fn(),
+      }),
     });
-    jest.spyOn(annotationsFacade, 'updateAnnotationProperties').mockImplementation();
 
     selectedAnnotationsHelper = MockService(SelectedAnnotationsHelper);
     jest.spyOn(selectedAnnotationsHelper, 'getSelectedAnnotations').mockImplementation((annotationsGroup, ids) => {
@@ -441,7 +449,7 @@ describe('AnnotationStyleInputsComponent', () => {
       jest.useRealTimers();
     });
 
-    it('should call annotationsFacade.updateAnnotationProperties when radius value changes', fakeAsync(() => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when radius value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -467,14 +475,17 @@ describe('AnnotationStyleInputsComponent', () => {
 
       tick(1001);
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
         selectedAnnotationIds: ['id_1'],
         radius: 10,
       });
     }));
 
-    it('should call annotationsFacade.updateAnnotationProperties when pointText value changes', fakeAsync(() => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when pointText value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -499,14 +510,17 @@ describe('AnnotationStyleInputsComponent', () => {
 
       tick(1001);
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
-        pointText: 'Texty',
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
         selectedAnnotationIds: ['id_1'],
+        pointText: 'Texty',
       });
     }));
 
-    it('should call annotationsFacade.updateAnnotationProperties when linePattern value changes', fakeAsync(() => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when linePattern value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -530,15 +544,18 @@ describe('AnnotationStyleInputsComponent', () => {
 
       tick(1001);
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
         selectedAnnotationIds: ['id_1'],
-        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
+        linePattern: 1,
         baseStrokeDashArray: [10, 3],
       });
     }));
 
-    it('should call annotationsFacade.updateAnnotationProperties when strokeWidth value changes', fakeAsync(() => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when strokeWidth value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -562,14 +579,17 @@ describe('AnnotationStyleInputsComponent', () => {
 
       tick(1001);
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
         selectedAnnotationIds: ['id_1'],
         strokeWidth: 15,
       });
     }));
 
-    it('should call annotationsFacade.updateAnnotationProperties when transparency value changes', fakeAsync(() => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when transparency value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -593,14 +613,17 @@ describe('AnnotationStyleInputsComponent', () => {
 
       tick(1001);
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
         selectedAnnotationIds: ['id_1'],
         opacity: 0.2,
       });
     }));
 
-    it('should call annotationsFacade.updateAnnotationProperties when values are changed', fakeAsync(() => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when values are changed', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -639,14 +662,17 @@ describe('AnnotationStyleInputsComponent', () => {
 
       tick(1001);
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
         angle: 123.45,
         baseStrokeDashArray: [10, 3],
         fontFamily: 'font Family',
         fontSize: '12',
         fontWeight: 'font Weight',
-        groupId: 'gid1',
-        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
+        linePattern: 1,
         opacity: 0.2,
         selectedAnnotationIds: ['id_1'],
         strokeWidth: 8,
@@ -979,7 +1005,7 @@ describe('AnnotationStyleInputsComponent', () => {
   });
 
   describe('onPointStyleChanged', () => {
-    it('should call annotationsFacade.updateAnnotationProperties when point style changes', () => {
+    it('should call annotationsFacade.scheduleAnnotationGroupUpdate when point style changes', () => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -996,12 +1022,15 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
-      component.onPointStyleChanged({ circleStyle: 'circle_style', symbolPointId: 'symbol_point_id' });
+      component.onPointStyleChanged({ circleStyle: CircleStyle.triangle, symbolPointId: 'symbol_point_id' });
 
-      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
         selectedAnnotationIds: ['id_1'],
-        circleStyle: 'circle_style',
+        circleStyle: CircleStyle.triangle,
         symbolPointId: 'symbol_point_id',
       });
     });

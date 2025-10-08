@@ -244,17 +244,6 @@ describe('SummaryNotificationsComponent', () => {
         .componentInstance as NotificationCardComponent;
       expect(notification).toBeTruthy();
     });
-
-    it('should invoke applyEstimateLineItemsPricingUpdate when use click on Update prices', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      jest.spyOn(summaryFacade, 'applyEstimateLineItemsPricingUpdate');
-
-      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
-      fixture.detectChanges();
-
-      fixture.componentInstance.onUpdateAll();
-      expect(summaryFacade.applyEstimateLineItemsPricingUpdate).toHaveBeenCalled();
-    });
   });
 
   describe('price missing notification (labor & price)', () => {

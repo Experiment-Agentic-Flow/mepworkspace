@@ -1,13 +1,15 @@
-import { computed, inject, Injectable, Signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsTagSelectCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   createColumnOptions,
   createCustomRule,
@@ -17,11 +19,8 @@ import {
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@jsverse/transloco';
-import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -32,12 +31,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly drawingsApi = inject(DrawingsApi);
 
-  drawings: Drawing[];
-  selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
-
-  constructor(
-    private translocoService: TranslocoService
-  ) {
+  constructor(private translocoService: TranslocoService) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
 
@@ -73,8 +67,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     })();
 
     this.drawing = computed(() => {
-      this.drawings = this.drawingsApi.allActiveDrawings();
-
       return createColumnOptions({
         dataField: 'drawingId',
         calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
@@ -83,7 +75,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         allowSorting: false,
         allowFiltering: true,
         lookup: {
-          dataSource: this.drawings,
+          dataSource: this.drawingsApi.allActiveDrawings(),
           valueExpr: 'id',
           displayExpr: function (item) {
             return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
@@ -406,9 +398,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
   }
 
   drawingCalculateDisplayValue(lineItem) {
-    const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
+    const drawing: Drawing = this.drawingsApi.allActiveDrawings().find((drawing) => drawing.id === lineItem.drawingId);
     return lineItem.origin === Origin.Model3D
-      ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
+      ? this.hcuiEstimatesApi
+          .selectedEstimatePhysicalDrawings()
+          .find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
         : drawing.numberText
@@ -433,7 +427,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     return { dataField, dataSource };
   }
 
-  private getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
+  getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
     const wbsTags = this.hcuiWbsApi.wbsNodesList();
     const tags = wbsTags.filter((node) => node.treeId === tree.id);
 

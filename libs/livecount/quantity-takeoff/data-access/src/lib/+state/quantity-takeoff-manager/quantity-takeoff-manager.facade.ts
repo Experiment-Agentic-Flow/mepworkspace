@@ -22,12 +22,14 @@ export class QuantityTakeoffManagerFacade {
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
-  isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
+  getPropertyCellDataToReset$ = this.store.select(quantityTakeoffManagerQuery.getPropertyCellDataToReset);
+  isPropertyChangesetRemoved$ = this.store.select(quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
+  isModelDataLoading$ = this.store.select(quantityTakeoffManagerQuery.getIsModelDataLoading);
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
@@ -86,8 +88,12 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.clear3DObjectsToHighlight());
   }
 
-  restoreQuantity(restoreRequest: RestoreTakeoffQuantity) {
-    this.store.dispatch(quantityTakeoffManagerAction.restoreQuantity({ restoreRequest: restoreRequest }));
+  resetProperty(propertyResetRequest: any) {
+    this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest }));
+  }
+
+  removePropertyChangeset(removePropertyChangesetRequest: ChangeSetUpdateRequest) {
+    this.store.dispatch(quantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest }));
   }
 
   clearDrawingSelection() {

@@ -30,6 +30,7 @@ describe('QuantityTakeoffOPFSService', () => {
   let featureFlagsApiMock: jest.Mocked<FeatureFlagsApi>;
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
+  let originalConsoleInfo: typeof console.info;
 
   // Add a fail function since it's not globally available in the test environment
   const fail = (message: string) => {
@@ -66,16 +67,19 @@ describe('QuantityTakeoffOPFSService', () => {
   beforeAll(() => {
     originalConsoleError = console.error;
     originalConsoleWarn = console.warn;
+    originalConsoleInfo = console.info;
 
     // Suppress console output during tests
     console.error = jest.fn();
     console.warn = jest.fn();
+    console.info = jest.fn();
   });
 
   // Restore console methods after all tests
   afterAll(() => {
     console.error = originalConsoleError;
     console.warn = originalConsoleWarn;
+    console.info = originalConsoleInfo;
   });
 
   beforeEach(() => {
@@ -103,6 +107,9 @@ describe('QuantityTakeoffOPFSService', () => {
       getEstimateElementById: jest.fn(),
       getEstimateItemById: jest.fn(),
       replaceEstimateItem: jest.fn().mockResolvedValue(true),
+      savePSetDefinitions: jest.fn().mockResolvedValue(true),
+      saveChangesets: jest.fn().mockResolvedValue(true),
+      saveManualTakeoffData: jest.fn().mockResolvedValue(true),
     } as unknown as jest.Mocked<OPFSService>;
 
     estimatesApiMock = {
@@ -114,7 +121,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     // Add mock for feature flags API
     featureFlagsApiMock = {
-      getFlagStatus: jest.fn().mockReturnValue(() => true),
+      featureFlagData$: of({ LC_3dQuantityTakeoff: true }),
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
     TestBed.configureTestingModule({
@@ -146,7 +153,6 @@ describe('QuantityTakeoffOPFSService', () => {
       // So we just verify the expected calls were made
       expect(opfsServiceMock.initialize).toHaveBeenCalled();
     });
-
     it('should handle initialization failure', async () => {
       opfsServiceMock.initialize.mockRejectedValueOnce(new Error('Failed to initialize OPFS'));
 
@@ -257,7 +263,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
       // First create a new mock with the disabled flag
       const disabledFeatureFlagsMock = {
-        getFlagStatus: jest.fn().mockReturnValue(createMockSignal(false)),
+        featureFlagData$: of({ LC_3dQuantityTakeoff: false }),
       } as unknown as jest.Mocked<FeatureFlagsApi>;
 
       // Then create a new instance with the disabled feature flag mock
@@ -266,6 +272,26 @@ describe('QuantityTakeoffOPFSService', () => {
         opfsServiceMock,
         quantityTakeoffService,
         disabledFeatureFlagsMock
+      );
+
+      // Verify initialization was not called
+      expect(opfsServiceMock.initialize).not.toHaveBeenCalled();
+    });
+    it('should not initialize OPFS and worker when feature flag data is unavailable', () => {
+      // Clear any previous calls to initialize
+      jest.clearAllMocks();
+
+      // First create a new mock with the disabled flag
+      const testFeatureFlagsMock = {
+        featureFlagData$: of({ TestFlag: true }),
+      } as unknown as jest.Mocked<FeatureFlagsApi>;
+
+      // Then create a new instance with the disabled feature flag mock
+      const quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
+        estimatesApiMock,
+        opfsServiceMock,
+        quantityTakeoffService,
+        testFeatureFlagsMock
       );
 
       // Verify initialization was not called
@@ -299,71 +325,6 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('loadConnectFile', () => {
-    it('should load connect file data successfully', (done) => {
-      quantityTakeoffOPFSService.loadConnectFile(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.loadConnectFileData).toHaveBeenCalledWith(mockConnectFileId);
-        expect(result).toEqual(mockConnectFileItems);
-        done();
-      });
-    });
-
-    it('should propagate errors when loading fails', (done) => {
-      opfsServiceMock.loadConnectFileData.mockRejectedValueOnce(new Error('File not found'));
-
-      quantityTakeoffOPFSService.loadConnectFile(mockConnectFileId).subscribe(
-        () => {
-          fail('Should have thrown an error');
-          done();
-        },
-        (error) => {
-          expect(error).toBeTruthy();
-          expect(error.message).toBe('File not found');
-          done();
-        }
-      );
-    });
-  });
-
-  describe('loadConnectFiles', () => {
-    it('should load multiple connect files successfully', (done) => {
-      const connectFileIds = [mockConnectFileId, 'another-file-id'];
-
-      // Mock the second file to return a different set of items
-      opfsServiceMock.loadConnectFileData
-        .mockResolvedValueOnce(mockConnectFileItems)
-        .mockResolvedValueOnce([
-          { id: '3', itemType: QuantityTakeoffItemType.other } as ConnectFileItem,
-          { id: '4', itemType: QuantityTakeoffItemType.other } as ConnectFileItem,
-        ]);
-
-      quantityTakeoffOPFSService.loadConnectFiles(connectFileIds).subscribe((result) => {
-        expect(result).toHaveProperty(mockConnectFileId);
-        expect(result).toHaveProperty('another-file-id');
-        expect(result[mockConnectFileId]).toEqual(mockConnectFileItems);
-        expect(result['another-file-id'].length).toBe(2);
-        done();
-      });
-    });
-
-    it('should handle errors for individual files and continue loading others', (done) => {
-      const connectFileIds = [mockConnectFileId, 'error-file-id'];
-
-      opfsServiceMock.loadConnectFileData
-        .mockResolvedValueOnce(mockConnectFileItems)
-        .mockRejectedValueOnce(new Error('File not found'));
-
-      quantityTakeoffOPFSService.loadConnectFiles(connectFileIds).subscribe((result) => {
-        expect(result).toHaveProperty(mockConnectFileId);
-        expect(result).toHaveProperty('error-file-id');
-        expect(result[mockConnectFileId]).toEqual(mockConnectFileItems);
-        expect(result['error-file-id']).toEqual([]);
-        expect(console.error).toHaveBeenCalledWith(`Error loading connect file error-file-id:`, expect.any(Error));
-        done();
-      });
-    });
-  });
-
   describe('checkConnectFileExists', () => {
     it('should check if a connect file exists', (done) => {
       quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId).subscribe((result) => {
@@ -378,47 +339,6 @@ describe('QuantityTakeoffOPFSService', () => {
 
       quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId).subscribe((result) => {
         expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
-        expect(result).toBe(false);
-        done();
-      });
-    });
-  });
-
-  describe('listConnectFileIds', () => {
-    it('should list all connect file IDs', (done) => {
-      opfsServiceMock.listConnectFiles.mockResolvedValueOnce(['file1', 'file2']);
-
-      quantityTakeoffOPFSService.listConnectFileIds().subscribe((result) => {
-        expect(opfsServiceMock.listConnectFiles).toHaveBeenCalled();
-        expect(result).toEqual(['file1', 'file2']);
-        done();
-      });
-    });
-
-    it('should return an empty array if no connect files exist', (done) => {
-      opfsServiceMock.listConnectFiles.mockResolvedValueOnce([]);
-
-      quantityTakeoffOPFSService.listConnectFileIds().subscribe((result) => {
-        expect(result).toEqual([]);
-        done();
-      });
-    });
-  });
-
-  describe('deleteConnectFile', () => {
-    it('should delete a connect file successfully', (done) => {
-      quantityTakeoffOPFSService.deleteConnectFile(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.deleteConnectFile).toHaveBeenCalledWith(mockConnectFileId);
-        expect(result).toBe(true);
-        done();
-      });
-    });
-
-    it('should return false when deleting a connect file fails', (done) => {
-      opfsServiceMock.deleteConnectFile.mockResolvedValueOnce(false);
-
-      quantityTakeoffOPFSService.deleteConnectFile(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.deleteConnectFile).toHaveBeenCalledWith(mockConnectFileId);
         expect(result).toBe(false);
         done();
       });
@@ -782,78 +702,40 @@ describe('QuantityTakeoffOPFSService', () => {
       // @ts-ignore - Simulate worker response
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockImplementation((type, payload) => {
         if (type === DataProcessorMessageType.ProcessConnectFileData) {
-          return of({ parentItems: mockConnectFileItems, childItems: mockConnectFileItems });
+          return of({ success: true });
         }
         return of(null);
       });
     });
 
     it('should process connect files data successfully', (done) => {
-      // Setup mocks for loadConnectFiles
-      // @ts-ignore - Mock loadConnectFiles
-      quantityTakeoffOPFSService.loadConnectFiles = jest
-        .fn()
-        .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
-
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
         expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
-        // @ts-ignore - Verify loadConnectFiles was called
-        expect(quantityTakeoffOPFSService.loadConnectFiles).toHaveBeenCalledWith([mockConnectFileId]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
           expect.any(Object)
         );
-        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(mockEstimateId, mockConnectFileItems);
-        expect(opfsServiceMock.saveEstimateElements).toHaveBeenCalledWith(mockEstimateId, mockConnectFileItems);
+        expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
+        expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
         expect(result).toBe(true);
         done();
       });
-    });
-
-    it('should handle errors when loading connect files', (done) => {
-      // Properly mock the implementation to return the exact error message we expect
-      // @ts-ignore - Mock loadConnectFiles to fail
-      quantityTakeoffOPFSService.loadConnectFiles = jest.fn().mockReturnValue(throwError(new Error('Failed to load')));
-
-      // We don't need this mock since we're testing directly with loadConnectFiles
-      // @ts-ignore - Mock private method
-      // quantityTakeoffOPFSService['loadConnectFilesForProcessing'] = jest
-      //   .fn()
-      //   .mockReturnValue(throwError(new Error('Failed to load connect files')));
-
-      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe(
-        () => {
-          fail('Should have thrown an error');
-          done();
-        },
-        (error) => {
-          expect(error).toBeTruthy();
-          expect(error.message).toBe('Failed to load');
-          done();
-        }
-      );
     });
 
     it('should return true when no models provided', (done) => {
       quantityTakeoffOPFSService.processConnectFilesData([]).subscribe((result) => {
         expect(result).toBe(true);
-        expect(console.warn).toHaveBeenCalledWith('No job models provided for processing');
+        expect(console.info).toHaveBeenCalledWith('No job models provided for processing, skipping');
         done();
       });
     });
 
     it('should successfully process and save empty data from connect files', (done) => {
-      // @ts-ignore - Mock loadConnectFiles
-      quantityTakeoffOPFSService.loadConnectFiles = jest
-        .fn()
-        .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
-
       // Mock worker to return empty processed data
       // @ts-ignore - Mock sendToDataProcessor
-      quantityTakeoffOPFSService['sendToDataProcessor'] = jest
-        .fn()
-        .mockReturnValue(of({ parentItems: [], childItems: [] }));
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: true }));
 
       // Mock save operations to return success
       jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateItems').mockReturnValue(of(true));
@@ -867,28 +749,56 @@ describe('QuantityTakeoffOPFSService', () => {
     });
 
     it('should process connect files data successfully even when there is an error in loading the change set details for the estimate', (done) => {
-      // Setup mocks for loadConnectFiles
-      // @ts-ignore - Mock loadConnectFiles
-      quantityTakeoffOPFSService.loadConnectFiles = jest
-        .fn()
-        .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
-
       quantityTakeoffService.getChangeSetsForEstimate = jest
         .fn()
         .mockReturnValue(throwError(new Error('Failed to load change sets')));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
         expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
-        // @ts-ignore - Verify loadConnectFiles was called
-        expect(quantityTakeoffOPFSService.loadConnectFiles).toHaveBeenCalledWith([mockConnectFileId]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
           expect.any(Object)
         );
-        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(mockEstimateId, mockConnectFileItems);
-        expect(opfsServiceMock.saveEstimateElements).toHaveBeenCalledWith(mockEstimateId, mockConnectFileItems);
+        expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
+        expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
         expect(result).toBe(true);
+        done();
+      });
+    });
+
+    it('should handle error during save and return false', (done) => {
+      jest.clearAllMocks();
+      opfsServiceMock.savePSetDefinitions.mockRejectedValueOnce(new Error('Failed to save pset definitions'));
+
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: true }));
+
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
+        expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
+        expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(result).toBe(false);
+        done();
+      });
+    });
+
+    it('should return false if data worker return false', (done) => {
+      jest.clearAllMocks();
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: false }));
+
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(['test-connect-file-id']);
+        // @ts-ignore - Verify sendToDataProcessor was called
+        expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
+          DataProcessorMessageType.ProcessConnectFileData,
+          expect.any(Object)
+        );
+        expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
+        expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(result).toBe(false);
         done();
       });
     });
@@ -910,7 +820,9 @@ describe('QuantityTakeoffOPFSService', () => {
         .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
 
       // Mock getPsetDefinitions
-      quantityTakeoffService.getPsetDefinitions.mockReturnValue(of([]));
+      quantityTakeoffService.getPsetDefinitions.mockReturnValue(
+        throwError(() => new Error('Failed to load pset definitions'))
+      );
 
       // Mock getChangeSetsForEstimate
       quantityTakeoffService.getChangeSetsForEstimate.mockReturnValue(of([]));
@@ -922,15 +834,14 @@ describe('QuantityTakeoffOPFSService', () => {
 
       // Mock worker to return processed data
       // @ts-ignore - Mock sendToDataProcessor
-      quantityTakeoffOPFSService['sendToDataProcessor'] = jest
-        .fn()
-        .mockReturnValue(of({ parentItems: mockConnectFileItems, childItems: mockConnectFileItems }));
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: true }));
 
       // Act
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
         // Assert
         expect(result).toBe(true);
         expect(quantityTakeoffService.getManualTakeoffEntries).toHaveBeenCalledWith(mockEstimateId);
+        expect(console.error).toHaveBeenCalledWith('Error loading PSet definitions:', expect.any(Error));
         expect(console.error).toHaveBeenCalledWith('Error loading manual takeoff data:', expect.any(Error));
         done();
       });
@@ -1207,10 +1118,10 @@ describe('QuantityTakeoffOPFSService', () => {
       const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       // Act
       // @ts-ignore
-      quantityTakeoffOPFSService.processDataInWorker({}, []).subscribe((result) => {
+      quantityTakeoffOPFSService.processDataWithWorker({}, [], false).subscribe((result) => {
         // Assert
-        expect(errorSpy).toHaveBeenCalledWith('Error processing data in worker:', error);
-        expect(result).toEqual({ parentItems: [], childItems: [] });
+        expect(errorSpy).toHaveBeenCalledWith('Error during worker processing:', error);
+        expect(result).toEqual(false);
         errorSpy.mockRestore();
         done();
       });
@@ -1361,26 +1272,7 @@ describe('QuantityTakeoffOPFSService', () => {
       }, 0);
     });
   });
-  it('should log error and return false if saveEstimateItems or saveEstimateElements fails in saveProcessedData', (done) => {
-    // Arrange
-    const estimateId = 'test-estimate-id';
-    const processedData = {
-      parentItems: [{ id: '1', name: 'item1' }],
-      childItems: [{ id: '2', name: 'item2' }],
-    };
-
-    jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateItems').mockReturnValue(of(false));
-    jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements').mockReturnValue(of(true));
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-    // @ts-ignore
-    quantityTakeoffOPFSService.saveProcessedData(estimateId, processedData).subscribe((result) => {
-      expect(errorSpy).toHaveBeenCalledWith(`Failed to save processed items or elements for estimate ${estimateId}`);
-      expect(result).toBe(false);
-      errorSpy.mockRestore();
-      done();
-    });
-  });
+  
   describe('updateEstimateItem', () => {
     it('should update an estimate item successfully', async () => {
       opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(true);
@@ -2194,6 +2086,16 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(opfsServiceMock['addTakeoffItem']).toHaveBeenCalledWith(mockEstimateId, manualTakeoffData[0]);
         expect(opfsServiceMock['addTakeoffElement']).toHaveBeenCalledWith(mockEstimateId, manualTakeoffData[1]);
         expect(console.error).toHaveBeenCalledWith('Error creating takeoff entries:', testError);
+        done();
+      });
+    });
+
+    it('should return false, if the parameter is empty', (done) => {
+      // Act & Assert
+      quantityTakeoffOPFSService.addTakeoffEntries([]).subscribe((result) => {
+        expect(result).toBe(false);
+        expect(opfsServiceMock['addTakeoffItem']).not.toHaveBeenCalled();
+        expect(opfsServiceMock['addTakeoffElement']).not.toHaveBeenCalled();
         done();
       });
     });

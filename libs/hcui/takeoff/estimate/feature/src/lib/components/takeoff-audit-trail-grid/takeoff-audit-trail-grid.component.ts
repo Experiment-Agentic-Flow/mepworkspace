@@ -19,6 +19,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   AssemblyCategory,
@@ -30,16 +31,19 @@ import {
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -71,8 +75,6 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -103,10 +105,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isChangeWorkBreakdowns: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
-  );
-
   isGridLoadPanelDisabled = computed(() => {
     return this.mepGridApi()?.isRowEditing();
   });
@@ -134,6 +132,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
   private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
+  private drawingsApi = inject(DrawingsApi);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -205,6 +204,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       const shouldRefresh = this.gridRefreshTrigger();
       if (shouldRefresh) {
         this.refreshGridWithoutDataReload();
+      }
+    });
+
+    // Set up effect for grid repaint when drawings change
+    effect(() => {
+      if (this.drawingsApi.allActiveDrawings().length > 0) {
+        this.mepGrid?.dxGrid?.instance.repaint();
       }
     });
   }
@@ -281,10 +287,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.filterRow.visible = true;
 
-    this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
-      loadWbsLookUpData: this.loadWbsLookUpData,
-    });
+    const countLengthLookupExtensionMethods: CountLengthCellTemplateExtensionMethods = {
+      loadCellLookupData: this.lengthAndCountCellLookupData.bind(this),
+    };
+    const wbsLookupExtensionMethods: TakeoffAuditTrailGridExtensionMethods = {
+      loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
+    };
+    const combinedExtensionMethods = {
+      ...countLengthLookupExtensionMethods,
+      ...wbsLookupExtensionMethods,
+    };
+    this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
@@ -402,7 +415,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             }
           })
         ),
-        visible: this.isChangeWorkBreakdowns() === true,
+        visible: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.changeWorkBreakdowns();
         },
@@ -545,8 +558,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         ),
         itemClicked: (action: MEPToolbarItem) => {
           if (this.isMultipleDeleteEnabled()) {
-            const deleteDialog = this.dialogService.deleteMultipleItemsConfirmation();
-
+            const dialogOptions = createDialogOptions({
+              title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
+              message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
+              primaryButtonText: this.translocoService.translate(
+                `estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`
+              ),
+              secondaryButtonText: this.translocoService.translate(
+                `estimateTakeoffFeature.deleteMultipleItemsCancelButton`
+              ),
+              dialogWidth: '380px',
+              useInnerHTML: true,
+              wrapperClass: 'delete-items-dialog',
+            });
+            const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
             deleteDialog.afterClosed$.subscribe((dialogResult) => {
               if (dialogResult) {
                 this.deleteSelectedRows();
@@ -657,7 +682,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         takeUntil(this.unsubscribe$),
         filter(
           ([isUnlinkedSuccessfully, linkSuccessResult]) =>
-            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.annotationGroupId != null)
+            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.measurementId != null)
         )
       )
       .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
@@ -673,7 +698,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         if (linkSuccessResult?.success) {
           const linkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
-            annotationGroupId: linkSuccessResult.annotationGroupId,
+            annotationGroupId: linkSuccessResult.measurementId,
           };
           this.selectedRows.next([linkedLineItem]);
         }
@@ -1114,6 +1139,102 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private checkEditColumnDataFieldForWbs(dataField: string) {
     const treeName = this.getWbsTreeNameFromDatafield(dataField);
     return this.estimateWbsTrees.some((tree) => tree.name === treeName);
+  }
+
+  private countFilterExpression = (filterValue: any, selectedFilterOperation?: string) => {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
+
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'count'],
+          'and',
+          ['isAssembly', '=', false],
+        ],
+        'or',
+        [
+          ['assemblyCount', '>=', filterValue[0]],
+          'and',
+          ['assemblyCount', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'count'],
+        'and',
+        ['isAssembly', '=', false],
+      ],
+      'or',
+      [
+        ['assemblyCount', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
+  };
+
+  private lengthFilterExpression(filterValue: any, selectedFilterOperation?: string) {
+    if (selectedFilterOperation == null) {
+      selectedFilterOperation = '=';
+    }
+
+    if (selectedFilterOperation === 'between') {
+      return [
+        [
+          ['quantity', '>=', filterValue[0]],
+          'and',
+          ['quantity', '<=', filterValue[1]],
+          'and',
+          ['measureType', '=', 'length'],
+          'and',
+          ['assemblyType', '<>', 'C'],
+          'and',
+          ['assemblyType', '<>', 'L'],
+          'and',
+          ['assemblyType', '<>', 'LnC'],
+        ],
+        'or',
+        [
+          ['assemblyLength', '>=', filterValue[0]],
+          'and',
+          ['assemblyLength', '<=', filterValue[1]],
+          'and',
+          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+        ],
+      ];
+    }
+
+    return [
+      [
+        ['quantity', selectedFilterOperation, filterValue],
+        'and',
+        ['measureType', '=', 'length'],
+        'and',
+        ['assemblyType', '<>', 'C'],
+        'and',
+        ['assemblyType', '<>', 'L'],
+        'and',
+        ['assemblyType', '<>', 'LnC'],
+      ],
+      'or',
+      [
+        ['assemblyLength', selectedFilterOperation, filterValue],
+        'and',
+        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
+      ],
+    ];
   }
 
   ngOnDestroy() {

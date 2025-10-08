@@ -31,65 +31,87 @@ describe('UploadsService', () => {
     expect(uploadsService).toBeTruthy();
   });
 
-  describe('getUploads', () => {
+  describe('uploadFile', () => {
     beforeEach(() => {
       setupTestBed('dev');
     });
 
-    it('should get uploads successfully', () => {
-      const mockItems = { results: [], totalCount: 0 };
-
-      uploadsService.getUploads(10, 1).subscribe((data) => {
-        expect(data).toEqual(mockItems);
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/fileUploads?pageSize=10&pageNumber=1`);
-      expect(req.request.method).toEqual('GET');
-      req.flush(mockItems);
-    });
-
-    it('should handle errors when getting items', () => {
-      uploadsService.getUploads(10, 1).subscribe({
-        next: () => fail('should have failed with a 400 error'),
-        error: (error) => {
-          expect(error.status).toEqual(400);
-        },
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/fileUploads?pageSize=10&pageNumber=1`);
-      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
-    });
-  });
-
-  describe('uploadCSVFile', () => {
-    beforeEach(() => {
-      setupTestBed('dev');
-    });
-
-    it('should upload csv file', () => {
+    it('should upload file', () => {
       const fileName = 'test.csv';
-
-      uploadsService.uploadCSVFile(fileName).subscribe((data) => {
-        expect(data).toEqual(fileName);
+      const mockResponse = { uploadUrl: 'http://example.com/upload' };
+      uploadsService.uploadFile(fileName).subscribe((data) => {
+        expect(data).toEqual(mockResponse);
       });
-
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual({ fileName });
-      req.flush(fileName);
+      req.flush(mockResponse);
+    });
+  });
+
+  describe('uploadResult', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
     });
 
-    it('should handle errors when getting items', () => {
-      const fileName = 'test.csv';
-      uploadsService.uploadCSVFile(fileName).subscribe({
-        next: () => fail('should have failed with a 400 error'),
-        error: (error) => {
-          expect(error.status).toEqual(400);
-        },
+    it('should upload result files', () => {
+      const fileNames = ['a.txt', 'b.txt'];
+      const mockResponse = { uploadUrls: ['url1', 'url2'] };
+      uploadsService.uploadResult(fileNames).subscribe((data) => {
+        expect(data).toEqual(mockResponse);
       });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({ fileNames });
+      req.flush(mockResponse);
+    });
+  });
 
-      const req = httpTestingController.expectOne(`${baseUri}/fileUploads`);
-      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+  describe('getFileUploads', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get file uploads', () => {
+      const mockResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
+      uploadsService.getFileUploads(10, 1).subscribe((resp) => {
+        expect(resp.body).toEqual(mockResponse);
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/fileUploads?pageSize=10&pageNumber=1`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockResponse);
+    });
+  });
+
+  describe('getResultUploads', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get result uploads', () => {
+      const mockResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
+      uploadsService.getResultUploads(10, 1).subscribe((resp) => {
+        expect(resp.body).toEqual(mockResponse);
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads?pageSize=10&pageNumber=1`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockResponse);
     });
   });
 
@@ -122,12 +144,41 @@ describe('UploadsService', () => {
     });
   });
 
+  describe('uploadMultipleFilesToBlob', () => {
+    it('should upload multiple files to blob', async () => {
+      const files = [
+        new File(['a'], 'a.txt', { type: 'text/plain' }),
+        new File(['b'], 'b.txt', { type: 'text/plain' }),
+      ];
+      const sasUrls = ['url1', 'url2'];
+      (window as any).fetch = jest.fn().mockResolvedValue({ ok: true });
+      await expect(uploadsService.uploadMultipleFilesToBlob(files, sasUrls)).resolves.toBeUndefined();
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(fetch).toHaveBeenNthCalledWith(1, 'url1', expect.objectContaining({ body: files[0] }));
+      expect(fetch).toHaveBeenNthCalledWith(2, 'url2', expect.objectContaining({ body: files[1] }));
+    });
+    it('should throw if files and sasUrls length mismatch', async () => {
+      const files = [new File(['a'], 'a.txt', { type: 'text/plain' })];
+      const sasUrls = ['url1', 'url2'];
+      await expect(uploadsService.uploadMultipleFilesToBlob(files, sasUrls)).rejects.toThrow(
+        'Files and SAS URLs count mismatch'
+      );
+    });
+    it('should throw if any upload fails', async () => {
+      const files = [new File(['a'], 'a.txt', { type: 'text/plain' })];
+      const sasUrls = ['url1'];
+      (window as any).fetch = jest.fn().mockResolvedValue({ ok: false });
+      await expect(uploadsService.uploadMultipleFilesToBlob(files, sasUrls)).rejects.toThrow(
+        'Upload failed for file: a.txt'
+      );
+    });
+  });
+
   it('should create an anchor element, trigger click, and remove it from DOM', () => {
     const appendChildSpy = jest.spyOn(document.body, 'appendChild');
     const removeChildSpy = jest.spyOn(document.body, 'removeChild');
     const realAnchor = document.createElement('a');
     const clickSpy = jest.spyOn(realAnchor, 'click').mockImplementation(() => {});
-
     const createElementSpy = jest.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
       if (tagName === 'a') {
         return realAnchor;
@@ -148,98 +199,137 @@ describe('UploadsService', () => {
     clickSpy.mockRestore();
   });
 
-  describe('cancel', () => {
+  describe('cancelFileUpload', () => {
     beforeEach(() => {
       setupTestBed('dev');
     });
-
-    it('should cancel', () => {
+    it('should cancel file upload', () => {
       const fileUploadId = 1;
-
-      uploadsService.cancel(fileUploadId).subscribe((data) => {
-        expect(data).toEqual(fileUploadId);
+      uploadsService.cancelFileUpload(fileUploadId).subscribe((data) => {
+        expect(data).toBeUndefined();
       });
-
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Cancel`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual({ fileUploadId });
-      req.flush(fileUploadId);
+      req.flush(null);
     });
-
-    it('should handle errors when getting items', () => {
+    it('should handle errors when cancelling file upload', () => {
       const fileUploadId = 1;
-      uploadsService.cancel(fileUploadId).subscribe({
+      uploadsService.cancelFileUpload(fileUploadId).subscribe({
         next: () => fail('should have failed with a 400 error'),
         error: (error) => {
           expect(error.status).toEqual(400);
         },
       });
-
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Cancel`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
 
-  describe('pause', () => {
+  describe('pauseFileUpload', () => {
     beforeEach(() => {
       setupTestBed('dev');
     });
-
-    it('should pause', () => {
+    it('should pause file upload', () => {
       const fileUploadId = 1;
-
-      uploadsService.pause(fileUploadId).subscribe((data) => {
-        expect(data).toEqual(fileUploadId);
+      uploadsService.pauseFileUpload(fileUploadId).subscribe((data) => {
+        expect(data).toBeUndefined();
       });
-
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Pause`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual({ fileUploadId });
-      req.flush(fileUploadId);
+      req.flush(null);
     });
-
-    it('should handle errors when getting items', () => {
+    it('should handle errors when pausing file upload', () => {
       const fileUploadId = 1;
-      uploadsService.pause(fileUploadId).subscribe({
+      uploadsService.pauseFileUpload(fileUploadId).subscribe({
         next: () => fail('should have failed with a 400 error'),
         error: (error) => {
           expect(error.status).toEqual(400);
         },
       });
-
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Pause`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
 
-  describe('resume', () => {
+  describe('resumeFileUpload', () => {
     beforeEach(() => {
       setupTestBed('dev');
     });
-
-    it('should resume', () => {
+    it('should resume file upload', () => {
       const fileUploadId = 1;
-
-      uploadsService.resume(fileUploadId).subscribe((data) => {
-        expect(data).toEqual(fileUploadId);
+      uploadsService.resumeFileUpload(fileUploadId).subscribe((data) => {
+        expect(data).toBeUndefined();
       });
-
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Resume`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual({ fileUploadId });
-      req.flush(fileUploadId);
+      req.flush(null);
     });
-
-    it('should handle errors when getting items', () => {
+    it('should handle errors when resuming file upload', () => {
       const fileUploadId = 1;
-      uploadsService.resume(fileUploadId).subscribe({
+      uploadsService.resumeFileUpload(fileUploadId).subscribe({
         next: () => fail('should have failed with a 400 error'),
         error: (error) => {
           expect(error.status).toEqual(400);
         },
       });
-
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Resume`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('cancelResultUpload', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+    it('should cancel result upload', () => {
+      const resultUploadId = 42;
+      uploadsService.cancelResultUpload(resultUploadId).subscribe((data) => {
+        expect(data).toBeUndefined();
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/Cancel`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({ resultUploadId });
+      req.flush(null);
+    });
+    it('should handle errors when cancelling result upload', () => {
+      const resultUploadId = 42;
+      uploadsService.cancelResultUpload(resultUploadId).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/Cancel`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('generateAnalyticsReport', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+    it('should generate analytics report', () => {
+      const resultUploadIds = ['42'];
+      uploadsService.generateAnalyticsReport(resultUploadIds).subscribe((data) => {
+        expect(data).toBeUndefined();
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/TrendReport`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({ resultUploadIds });
+      req.flush(null);
+    });
+    it('should handle errors when generating analytics report', () => {
+      const resultUploadIds = ['42'];
+      uploadsService.generateAnalyticsReport(resultUploadIds).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/TrendReport`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });

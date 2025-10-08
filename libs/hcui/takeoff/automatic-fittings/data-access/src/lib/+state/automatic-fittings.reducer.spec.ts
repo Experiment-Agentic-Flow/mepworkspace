@@ -1,28 +1,14 @@
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
+import * as AutomaticFittingsAction from './automatic-fittings.actions';
 import * as AutomaticFittingsToggleActions from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
 import { AutomaticFittingsState, reducer, initialState } from './automatic-fittings.reducer';
-import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AutomaticFittings Reducer', () => {
-  describe('generateFittingsToggleInit', () => {
-    [
-      { currentValue: undefined, expectedValue: true },
-      { currentValue: false, expectedValue: false },
-      { currentValue: true, expectedValue: true },
-    ].forEach((testCase) => {
-      it('should ONLY update the flag to be enabled when the toggle has not previously been set', () => {
-        const state = {
-          ...initialState,
-          isFittingGenerationEnabled: testCase.currentValue,
-        };
-        const result = reducer(state, AutomaticFittingsToggleActions.generateFittingsToggleInit());
-
-        expect(result.isFittingGenerationEnabled).toEqual(testCase.expectedValue);
-      });
-    });
-  });
-
   describe('generateFittingsToggled', () => {
     [
       { currentValue: true, expectedValue: false },
@@ -38,6 +24,28 @@ describe('AutomaticFittings Reducer', () => {
 
         expect(result.isFittingGenerationEnabled).toEqual(testCase.expectedValue);
       });
+    });
+  });
+
+  describe('setAutoFittingsSupported', () => {
+    it('when not supported, should disable fitting generation', () => {
+      const result = reducer(
+        { ...initialState, isFittingGenerationSupported: true, isFittingGenerationEnabled: true },
+        AutomaticFittingsAction.setAutoFittingsSupported({ isSupported: false })
+      );
+
+      expect(result.isFittingGenerationSupported).toEqual(false);
+      expect(result.isFittingGenerationEnabled).toEqual(false);
+    });
+
+    it('when supported, should not disable fitting generation', () => {
+      const result = reducer(
+        { ...initialState, isFittingGenerationSupported: true, isFittingGenerationEnabled: true },
+        AutomaticFittingsAction.setAutoFittingsSupported({ isSupported: true })
+      );
+
+      expect(result.isFittingGenerationSupported).toEqual(true);
+      expect(result.isFittingGenerationEnabled).toEqual(true);
     });
   });
 
@@ -89,7 +97,7 @@ describe('AutomaticFittings Reducer', () => {
       connectors: currentConnectors,
       lineSegments: currentLineSegments,
       connectorToSolve: currentConnectors[1],
-      partialFittingSolutions: fittingSolutions
+      partialFittingSolutions: fittingSolutions,
     };
 
     const result = reducer(state, AutomaticFittingsActions.removeLastConnector());
@@ -113,7 +121,7 @@ describe('AutomaticFittings Reducer', () => {
       connectors: currentConnectors,
       lineSegments: currentLineSegments,
       connectorToSolve: currentConnectors[1],
-      partialFittingSolutions: [<EstimateLineItem>{ id: '12' }]
+      partialFittingSolutions: [<EstimateLineItem>{ id: '12' }],
     };
 
     const result = reducer(state, AutomaticFittingsActions.clearSolutions());
@@ -132,7 +140,12 @@ describe('AutomaticFittings Reducer', () => {
     };
 
     const expectedLineItemFittingSolution = <any>{ id: '12' };
-    const result = reducer(state, AutomaticFittingsActions.generateCustomSolutionSuccess({ partialLineItemFittingSolution: expectedLineItemFittingSolution }));
+    const result = reducer(
+      state,
+      AutomaticFittingsActions.generateCustomSolutionSuccess({
+        partialLineItemFittingSolution: expectedLineItemFittingSolution,
+      })
+    );
 
     expect(result.partialFittingSolutions).toEqual([...fittingSolutions, expectedLineItemFittingSolution]);
   });

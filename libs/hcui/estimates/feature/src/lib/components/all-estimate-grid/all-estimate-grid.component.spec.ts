@@ -1,12 +1,12 @@
-import { signal } from '@angular/core';
+import { provideNgReflectAttributes, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { EstimateToCreate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { EstimateGridComponent, EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
@@ -16,12 +16,11 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
+import { CopyEstimateComponent } from '../copy-estimate/copy-estimate.component';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
-import { CopyEstimateComponent } from '../copy-estimate/copy-estimate.component';
-import { provideNgReflectAttributes } from '@angular/core';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -31,6 +30,7 @@ describe('HcuiAllEstimateGridComponent', () => {
   let authenticateApi: AuthenticateApi;
   let router: Router;
   let isValidMCAATokenForSelectedEstimateSubject = new Subject<boolean>();
+  let estimateLastOpenedService: EstimateLastOpenedService;
 
   beforeEach(() => {
     const gridConfigFactoryStub = {
@@ -64,6 +64,12 @@ describe('HcuiAllEstimateGridComponent', () => {
 
     authenticateApi = MockService(AuthenticateApi);
     authenticateApi.userId = signal('test');
+
+    estimateLastOpenedService = MockService(EstimateLastOpenedService);
+    spyOnAllFunctions(estimateLastOpenedService);
+    (estimateLastOpenedService.enrichEstimatesWithLastOpenedDates as jest.Mock).mockImplementation(
+      (estimates) => estimates
+    );
 
     estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -123,7 +129,8 @@ describe('HcuiAllEstimateGridComponent', () => {
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: Router, useValue: router },
-        provideNgReflectAttributes()
+        { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
+        provideNgReflectAttributes(),
       ],
     }).compileComponents();
   });
@@ -245,6 +252,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       initComponent();
       expect(component.allEstimates.length).toEqual(estimatesInfo.length);
       expect(component.isDataLoaded).toBeTruthy();
+      expect(estimateLastOpenedService.enrichEstimatesWithLastOpenedDates).toHaveBeenCalledWith(estimatesInfo);
     });
 
     it('allEstimates is empty and isDataLoaded is false when estimates are not loaded', () => {
@@ -421,7 +429,7 @@ describe('HcuiAllEstimateGridComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('should trigger selectEstimate from estimatesFacade when the user opens an estimate', () => {
+    it('should trigger selectEstimate from estimatesFacade and update last opened date when the user opens an estimate', () => {
       const expectedEstimate = {
         id: '123587',
       } as HcuiEstimateViewModel;
@@ -432,6 +440,8 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
       expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -458,12 +468,12 @@ describe('HcuiAllEstimateGridComponent', () => {
 
   describe('isBusy', () => {
     [
-       { isSpinnerVisible: false, expected: false },
+      { isSpinnerVisible: false, expected: false },
       { isSpinnerVisible: true, expected: true },
     ].forEach((testCase) => {
       it(`should set isBusy to ${testCase.expected} when
          isSpinnerVisible is on ${testCase.isSpinnerVisible}`, () => {
-         estimatesFacade.isSpinnerVisible = signal(testCase.isSpinnerVisible);
+        estimatesFacade.isSpinnerVisible = signal(testCase.isSpinnerVisible);
 
         initComponent();
 
@@ -493,7 +503,7 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
       expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false, 'test-estimate');
-       expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled()
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
     });
   });
 
@@ -528,14 +538,14 @@ describe('HcuiAllEstimateGridComponent', () => {
     });
   });
 
-   it('should properly close the dialog when duplicate estimate exists', () => {
-      initComponent();
-      component.isCopyEstimatePopUpVisible = true;
-      component.duplicateEstimate = { id: 'test-id', name: 'test-estimate' } as EstimateInfo;
+  it('should properly close the dialog when duplicate estimate exists', () => {
+    initComponent();
+    component.isCopyEstimatePopUpVisible = true;
+    component.duplicateEstimate = { id: 'test-id', name: 'test-estimate' } as EstimateInfo;
 
-      component.onCloseCopyEstimatePopup();
+    component.onCloseCopyEstimatePopup();
 
-      expect(component.isCopyEstimatePopUpVisible).toBeFalsy();
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
-    });
+    expect(component.isCopyEstimatePopUpVisible).toBeFalsy();
+    expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
+  });
 });

@@ -1,21 +1,45 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host ::ng-deep .ng-select.ng-select-single .ng-select-container {
-  background-image: url('/assets/estimation/images/style-icon.svg');
-  background-size: 18px;
-  background-repeat: no-repeat;
-  background-position: 2px;
-}
 :host ::ng-deep {
-  .ng-placeholder,
-  .ng-value {
-    padding-left: 15px;
+  .ng-select .ng-select-container .ng-value-container {
+    padding-left: 2px;
+  }
+  .ng-dropdown-panel .ng-dropdown-footer {
+    padding: 0;
+  }
+}
+
+.option-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  mep-point-style-viewer,
+  mep-line-style-viewer {
+    display: contents;
+  }
+
+  span {
+    flex: 1;
+    min-width: 0;
+    padding-left: 6px;
   }
 }
 
 #manage-styles {
-  padding: 2px 7px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
   cursor: pointer;
+
+  font-family: $primary-font;
+  font-size: 14px;
+
+  i {
+    font-size: 18px;
+  }
 }
 
 #btnClearStyleFilter {

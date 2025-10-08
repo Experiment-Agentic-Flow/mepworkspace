@@ -7,10 +7,12 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LaborHelperService } from '../utils/labor-helper.service';
 import { signal } from '@angular/core';
-import { ItemLibraryComponentPropertyMapper } from '../utils/item-library-component-property-mapper';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import {
+  ItemLibraryComponentPropertyMapper,
+  LaborHelperService,
+} from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 
 describe('Item Library Content Provider', () => {
   const componentMapper = MockService(ItemLibraryComponentPropertyMapper);
@@ -355,8 +357,6 @@ describe('Item Library Content Provider', () => {
           });
         });
       });
-
-
     });
   });
 });

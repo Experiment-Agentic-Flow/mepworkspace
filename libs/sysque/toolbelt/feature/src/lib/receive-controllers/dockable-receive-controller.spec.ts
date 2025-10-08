@@ -204,6 +204,14 @@ describe('DockableReceiveController', () => {
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
 
+    it('should update the add fitting dialog data in local storage', () => {
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.SendRefreshDataRequest();
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.REFRESH_ADD_FITTING_DIALOG_DATA, undefined);
+  });
+
   it('should update local storage with SHOW_NON_STANDARD_RESPONSE', () => {
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     controller.ShowNonStandardResult(true);
