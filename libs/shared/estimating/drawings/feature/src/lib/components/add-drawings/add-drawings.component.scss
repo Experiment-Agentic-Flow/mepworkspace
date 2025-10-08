@@ -34,23 +34,6 @@
     width: 10px;
   }
 
-  .auto-rename-container {
-    display: flex;
-    align-items: center;
-    margin: $spacing-02 0;
-    justify-content: flex-start;
-
-    input[type='checkbox'] {
-      margin-right: $spacing-01;
-    }
-
-    .auto-rename-label {
-      font-size: $font-size-16;
-      margin-left: 8px;
-      margin-bottom: 0px;
-    }
-  }
-
   #tabsContainer {
     display: flex;
     gap: 16px;
@@ -90,12 +73,6 @@
     .add-drawings-modal-buttons {
       margin-left: auto;
     }
-
-    .svg-question-mark {
-      margin-left: 6px;
-      margin-bottom: 0px;
-      size: 30px;
-    }
   }
 
   #hideAddedFilesToggle {
@@ -128,6 +105,7 @@
       }
     }
   }
+
   .add-drawings-modal-buttons,
   .upload-drawings-modal-buttons {
     display: flex;
@@ -137,7 +115,15 @@
   }
 
   .upload-drawings-modal-buttons {
+    display: flex;
     margin-top: $spacing-03;
+    align-items: center;
+    justify-content: space-between;
+
+    .auto-rename-container {
+      flex: 1;
+      margin-right: auto;
+    }
   }
 
   #selected-drawings-counter {
