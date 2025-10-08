@@ -266,14 +266,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
     };
 
-    if (this.isTypicalsEnabled()) {
-      this.gridOptions.selection = createSelectionOptions({
-        mode: 'multiple',
-        selectAllMode: 'page',
-        allowSelectAll: true,
-        showCheckBoxesMode: 'onClick',
-      });
-    }
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      selectAllMode: 'page',
+      allowSelectAll: true,
+      showCheckBoxesMode: 'onClick',
+    });
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
