@@ -10,6 +10,7 @@ interface SharedGraphicalTakeoffConfig {
   readonly feature_ai_scales?: Signal<boolean>;
   readonly feature_ai_takeoff_all?: Signal<boolean>;
   readonly feature_ai_symbol_suggestion?: Signal<boolean>;
+  readonly feature_ai_rename: Signal<boolean>;
   readonly feature_autoBranching?: Signal<boolean>;
 }
 
@@ -36,5 +37,6 @@ export class SharedGraphicalTakeoffFeatures {
   readonly aiScales = this.config?.feature_ai_scales || signal(false);
   readonly aiTakeoffAll = this.config?.feature_ai_takeoff_all || signal(false);
   readonly aiSymbolSuggestion = this.config?.feature_ai_symbol_suggestion || signal(false);
+  readonly aiRename = this.config?.feature_ai_rename || signal(false);
   readonly autoBranching = this.config?.feature_autoBranching || signal(false);
 }
