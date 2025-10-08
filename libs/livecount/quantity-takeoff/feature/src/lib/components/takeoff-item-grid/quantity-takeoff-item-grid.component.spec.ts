@@ -98,7 +98,9 @@ describe(TakeoffItemGridComponent.name, () => {
         isSuccess: boolean;
       }>(),
       getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
+      isElementResetCompleted$: new Subject<boolean>(),
       setGridEdited: jest.fn(),
+      setIsElementResetted: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
@@ -2121,10 +2123,15 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             beginCustomLoading: beginLoadingSpy,
           } as any);
-          (quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<boolean>).next({
-            fieldname: 'count',
-            data: { count: '1' },
-          } as any);
+          (
+            quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<{
+              fieldName: string;
+              takeoffData: ConnectFileItem;
+            }>
+          ).next({
+            fieldName: 'count',
+            takeoffData: { id: 'item1', count: { value: '1' } } as ConnectFileItem,
+          });
 
           expect(beginLoadingSpy).toHaveBeenCalled();
           expect(component.loaderEnabled).toBeTruthy();
@@ -2132,7 +2139,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
         it('should end loader and reload the grid when the property is resetted', fakeAsync(() => {
           const endLoadingSpy = jest.fn();
-         component.mepGrid = {
+          component.mepGrid = {
             dxGrid: {
               instance: {
                 refresh: jest.fn(),
@@ -2146,7 +2153,11 @@ describe(TakeoffItemGridComponent.name, () => {
             reload: jest.fn().mockReturnValue(Promise.resolve()),
           } as any;
           component.takeoffItems = dataSource;
+
+          // With combineLatest, we need both observables to emit
           (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+          // Emit false for isElementResetCompleted$ to simulate a regular item reset
+          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(false);
 
           tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
@@ -2154,11 +2165,85 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
         }));
 
+        it('should reset element flag when an element reset is completed', fakeAsync(() => {
+          const endLoadingSpy = jest.fn();
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                refresh: jest.fn(),
+                instance: jest.fn().mockReturnValue({
+                  endCustomLoading: endLoadingSpy,
+                } as any),
+              },
+            },
+          } as any;
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          // Mock the setIsElementResetted method
+          const setIsElementResettedSpy = jest.spyOn(quantityTakeoffManagerFacade, 'setIsElementResetted');
+
+          // For element reset, both observables emit true
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(true);
+
+          tick(100);
+          expect(endLoadingSpy).toHaveBeenCalled();
+          expect(dataSource.reload).toHaveBeenCalledTimes(1);
+          expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+          expect(setIsElementResettedSpy).toHaveBeenCalledWith(false);
+        }));
+
         it('should not reload the dataSource when the property is not resetted', fakeAsync(() => {
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(undefined);
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(false);
           tick(100);
 
-          expect((component.mepGrid.dxGrid.dataSource as DataSource).reload).not.toHaveBeenCalled();
+          expect(dataSource.reload).not.toHaveBeenCalled();
+        }));
+
+        it('should wait for both observables to emit before handling reset', fakeAsync(() => {
+          const endLoadingSpy = jest.fn();
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                refresh: jest.fn(),
+                instance: jest.fn().mockReturnValue({
+                  endCustomLoading: endLoadingSpy,
+                } as any),
+              },
+            },
+          } as any;
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          // Emit only the first observable
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+
+          tick(100);
+
+          // Nothing should happen yet
+          expect(endLoadingSpy).not.toHaveBeenCalled();
+          expect(dataSource.reload).not.toHaveBeenCalled();
+
+          // Now emit the second observable
+          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(false);
+
+          tick(100);
+
+          // Now the action should be performed
+          expect(endLoadingSpy).toHaveBeenCalled();
+          expect(dataSource.reload).toHaveBeenCalledTimes(1);
+          expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
         }));
 
         it('should end custom loading when takeoff manager is loaded', () => {

@@ -21,6 +21,7 @@ export enum QuantityTakeoffManagerActionTypes {
   Set3DObjectsToHighlight = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
   Clear3DObjectsToHighlight = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
   ResetProperty = '[Quantity Takeoff] Property Reset',
+  IsElementResetCompleted = '[Quantity Takeoff] Is Element Reset Completed',
   RemovePropertyChangeset = '[Quantity Takeoff] Remove Property Changeset',
   SetPropertyChangesetRemovalResult = '[Quantity Takeoff] Set Property Changeset Removal Result',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
@@ -92,6 +93,10 @@ export const clear3DObjectsToHighlight = createAction(
 export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,
   props<{ propertyResetRequest: PropertyResetRequest  }>()
+);
+export const isElementResetCompleted = createAction(
+  QuantityTakeoffManagerActionTypes.IsElementResetCompleted,
+  props<{ isElementResetCompleted: boolean }>()
 );
 export const removePropertyChangeset = createAction(
   QuantityTakeoffManagerActionTypes.RemovePropertyChangeset,

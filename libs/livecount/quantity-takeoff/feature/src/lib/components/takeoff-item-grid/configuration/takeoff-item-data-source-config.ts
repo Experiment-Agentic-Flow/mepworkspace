@@ -779,24 +779,27 @@ export class TakeoffItemDataSourceConfig {
     originalModelValue: number | string,
     manuallyEditedValue: number | string
   ): Promise<void> {
-    const parentItem = await this.getItemFromOPFS(parentId);
-    if (!parentItem) {
-      console.warn(`Parent item ${parentId} not found during element reset.`);
-      return;
-    }
-    await this.updateParentItemOnElementUpdate(
-      parentItem,
-      fieldName,
-      originalModelValue, // The new value
-      manuallyEditedValue // The previous value
-    );
+    try {
+      const parentItem = await this.getItemFromOPFS(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found during element reset.`);
+        return;
+      }
+      await this.updateParentItemOnElementUpdate(
+        parentItem,
+        fieldName,
+        originalModelValue,
+        manuallyEditedValue
+      );
 
-    // Persist the changes made by the update function
-    await this.updateEstimateItemOrElementOnOPFS(
-      parentItem,
-      fieldName,
-      false // isElementUpdate is false for parent items
-    );
+      await this.updateEstimateItemOrElementOnOPFS(
+        parentItem,
+        fieldName,
+        false
+      );
+    } finally {
+      this.quantityTakeoffManagerFacade.setIsElementResetted(true);
+    }
   }
 
   private async resetTakeoffPropertyValue(takeoffEntry, fieldName) {

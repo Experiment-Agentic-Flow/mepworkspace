@@ -5,10 +5,7 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import {
-  QuantityTakeoffItem,
-  QuantityTakeoffItemType,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
@@ -153,22 +150,24 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should dispatch resetProperty action with propertyResetRequest', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const cellData = { 
-        column: { name: 'count' }, 
-        data: { 
-          id: '1', 
-          count: { 
-            value: '10', 
+      const cellData = {
+        column: { name: 'count' },
+        data: {
+          id: '1',
+          count: {
+            value: '10',
             originalValue: '5',
-            isManuallyEdited: true
-          } 
-        } 
+            isManuallyEdited: true,
+          },
+        },
       };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.resetProperty(cellData);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData })
+      );
     });
   });
 
@@ -181,14 +180,16 @@ describe('QuantityTakeoffManagerFacade', () => {
         estimateId: 'est1',
         changeset: {
           fieldName: 'count',
-          value: null
-        }
+          value: null,
+        },
       };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.removePropertyChangeset(removePropertyChangesetRequest);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest })
+      );
     });
   });
 
@@ -275,11 +276,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.processModelUpdates(jobModelsList);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.processModelUpdates({ jobModelsList })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.processModelUpdates({ jobModelsList }));
     });
-  })
+  });
 
   describe('publishTakeoffData', () => {
     it('should dispatch publishTakeoffData action with takeoffDataPublishRequest', () => {
@@ -320,90 +319,103 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should dispatch setFieldsToProject action with the fields data', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const fields = ["count", "length", "area"];
+      const fields = ['count', 'length', 'area'];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.setFieldsToProject(fields);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.setFieldsToProject({ value: fields })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setFieldsToProject({ value: fields }));
     });
   });
 
   describe('createTakeoffItem', () => {
-  describe('createTakeoffItem', () => {
-    it('should dispatch addTakeoffEntry action with provided data', () => {
-      // Arrange
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const manualTakeoffEntries = [
-        {
-          id: 'mock-guid-123',
-          itemDescription: 'Test Item',
-          itemType: 'Object',
-          origin: 'Manual',
-          count: { value: 2 },
-          estimateId: 'mock-estimate-id'
-        },
-        {
-          id: 'mock-guid-456',
-          itemDescription: 'Test Item (1)',
-          parentId: 'mock-guid-123',
-          itemType: 'Object',
-          origin: 'Manual',
-          count: { value: 2 },
-          estimateId: 'mock-estimate-id'
-        }
-      ];
+    describe('createTakeoffItem', () => {
+      it('should dispatch addTakeoffEntry action with provided data', () => {
+        // Arrange
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+        const manualTakeoffEntries = [
+          {
+            id: 'mock-guid-123',
+            itemDescription: 'Test Item',
+            itemType: 'Object',
+            origin: 'Manual',
+            count: { value: 2 },
+            estimateId: 'mock-estimate-id',
+          },
+          {
+            id: 'mock-guid-456',
+            itemDescription: 'Test Item (1)',
+            parentId: 'mock-guid-123',
+            itemType: 'Object',
+            origin: 'Manual',
+            count: { value: 2 },
+            estimateId: 'mock-estimate-id',
+          },
+        ];
 
-      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
+        const facade = TestBed.inject(QuantityTakeoffManagerFacade);
 
-      // Act
-      facade.addTakeoffEntry(manualTakeoffEntries);
+        // Act
+        facade.addTakeoffEntry(manualTakeoffEntries);
 
-      // Assert
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries })
-      );
+        // Assert
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          QuantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries })
+        );
+      });
+    });
+
+    describe('setIsElementResetted', () => {
+      it('should dispatch isElementResetCompleted action with the provided boolean value', () => {
+        // Arrange
+        const storeMock = TestBed.inject(MockStore);
+        const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+
+        // Act - Test with true value
+        subject.setIsElementResetted(true);
+
+        // Assert
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          QuantityTakeoffManagerAction.isElementResetCompleted({ isElementResetCompleted: true })
+        );
+    });
+
+    describe('createTakeoffItemResponse$', () => {
+      it('should emit true when addTakeoffEntrySuccess action is dispatched', (done) => {
+        // Arrange
+        facade = TestBed.inject(QuantityTakeoffManagerFacade);
+        const action = QuantityTakeoffManagerAction.addTakeoffEntrySuccess({
+          result: true,
+        });
+
+        // Act & Assert
+        facade.addTakeoffEntryResponse$.subscribe((response) => {
+          expect(response).toEqual({ isSuccess: true });
+          done();
+        });
+
+        // Dispatch the action
+        actions$.next(action);
+      });
+
+      it('should emit false when addTakeoffEntryFailure action is dispatched', (done) => {
+        // Arrange
+        facade = TestBed.inject(QuantityTakeoffManagerFacade);
+        const action = QuantityTakeoffManagerAction.addTakeoffEntryFailure({
+          error: new Error('Failed to create takeoff item'),
+        });
+
+        // Act & Assert
+        facade.addTakeoffEntryResponse$.subscribe((response) => {
+          expect(response).toEqual({ isSuccess: false });
+          done();
+        });
+
+        // Dispatch the action
+        actions$.next(action);
+      });
     });
   });
-  
-  describe('createTakeoffItemResponse$', () => {
-    it('should emit true when addTakeoffEntrySuccess action is dispatched', (done) => {
-      // Arrange
-      facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const action = QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ 
-        result: true
-      });
-      
-      // Act & Assert
-      facade.addTakeoffEntryResponse$.subscribe(response => {
-        expect(response).toEqual({ isSuccess: true });
-        done();
-      });
-      
-      // Dispatch the action
-      actions$.next(action);
-    });
-
-    it('should emit false when addTakeoffEntryFailure action is dispatched', (done) => {
-      // Arrange
-      facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const action = QuantityTakeoffManagerAction.addTakeoffEntryFailure({ 
-        error: new Error('Failed to create takeoff item') 
-      });
-      
-      // Act & Assert
-      facade.addTakeoffEntryResponse$.subscribe(response => {
-        expect(response).toEqual({ isSuccess: false });
-        done();
-      });
-      
-      // Dispatch the action
-      actions$.next(action);
-    });
-    
-  });
-});
 });
