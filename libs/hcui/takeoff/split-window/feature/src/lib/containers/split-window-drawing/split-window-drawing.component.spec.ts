@@ -1335,7 +1335,7 @@ describe('SplitWindowDrawingComponent', () => {
           allData,
           'estimateId'
         );
-        expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest, ActionType.addToRun);
+        expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
       });
 
       it('should call updateLineItemsByChangingAnnotationGroups and persistGroups when isUpdateFaultToleranceEnabled is false', () => {
@@ -1384,7 +1384,7 @@ describe('SplitWindowDrawingComponent', () => {
 
         linkedAnnotationGroupsPersistenceRequiresHandling$.next(allData as AnnotationGroupPersistenceData);
         expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(allData);
-        expect(updateLineItemsSpy).toHaveBeenCalledWith(linkageResult.linkedPersistenceData, actionType);
+        expect(updateLineItemsSpy).toHaveBeenCalledWith(linkageResult.linkedPersistenceData);
         expect(persistGroupsSpy).toHaveBeenCalledWith(linkageResult.unlinkedPersistenceData);
       });
     });

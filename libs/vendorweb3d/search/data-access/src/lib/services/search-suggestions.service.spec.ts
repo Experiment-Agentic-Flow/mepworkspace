@@ -14,10 +14,12 @@ describe('SearchSuggestionService', () => {
 
   const filtersData: Filters = {
     categories: [
+      { name: 'Accessories', value: 'cat-acc', count: 10 },
       { name: 'Pipe', value: 'pipe', count: 10 },
       { name: 'Valve', value: 'valve', count: 5 }
     ],
     manufacturers: [
+      { name: 'Accessories', value: 'man-acc', count: 3 },
       { name: 'BrandA', value: 'a', count: 3 }
     ],
     materials: [],
@@ -40,13 +42,13 @@ describe('SearchSuggestionService', () => {
     touched: false
   };
 
-  it('should set filter state and query when suggestion matches a filter', () => {
+  it('should set filter state and query when suggestion matches a filter (no parens)', () => {
     const setFiltersState = jest.fn();
     const setFilterQuery = jest.fn();
     const startSearchProcess = jest.fn();
 
     service.handleSuggestionSelected(
-      'Pipe (categories)',
+      'BrandA',
       filtersData,
       filtersState,
       setFiltersState,
@@ -56,10 +58,33 @@ describe('SearchSuggestionService', () => {
 
     expect(setFiltersState).toHaveBeenCalledWith({
       ...filtersState,
-      categories: 'pipe',
+      manufacturers: 'a',
       touched: true
     });
-    expect(setFilterQuery).toHaveBeenCalledWith('categories', 'pipe');
+    expect(setFilterQuery).toHaveBeenCalledWith('manufacturers', 'a');
+    expect(startSearchProcess).not.toHaveBeenCalled();
+  });
+
+  it('should set filter state and query when suggestion matches a filter', () => {
+    const setFiltersState = jest.fn();
+    const setFilterQuery = jest.fn();
+    const startSearchProcess = jest.fn();
+
+    service.handleSuggestionSelected(
+      'Accessories (Categories)',
+      filtersData,
+      filtersState,
+      setFiltersState,
+      setFilterQuery,
+      startSearchProcess
+    );
+
+    expect(setFiltersState).toHaveBeenCalledWith({
+      ...filtersState,
+      categories: 'cat-acc',
+      touched: true
+    });
+    expect(setFilterQuery).toHaveBeenCalledWith('categories', 'cat-acc');
     expect(startSearchProcess).not.toHaveBeenCalled();
   });
 
@@ -82,57 +107,11 @@ describe('SearchSuggestionService', () => {
     expect(startSearchProcess).toHaveBeenCalledWith('NonExisting');
   });
 
-  it('should set correct filter when multiple filters exist', () => {
-    const setFiltersState = jest.fn();
-    const setFilterQuery = jest.fn();
-    const startSearchProcess = jest.fn();
-
-    service.handleSuggestionSelected(
-      'BrandA (manufacturers)',
-      filtersData,
-      filtersState,
-      setFiltersState,
-      setFilterQuery,
-      startSearchProcess
-    );
-
-    expect(setFiltersState).toHaveBeenCalledWith({
-      ...filtersState,
-      manufacturers: 'a',
-      touched: true
-    });
-    expect(setFilterQuery).toHaveBeenCalledWith('manufacturers', 'a');
-    expect(startSearchProcess).not.toHaveBeenCalled();
-  });
-
   it('should call redirectToProducts if filter is found and redirectToProducts is provided', () => {
-    const filtersData = {
-      categories: [{ name: 'Pipe', value: 'pipe', count: 1 }],
-      manufacturers: [],
-      materials: [],
-      installTypes: [],
-      productTypes: [],
-      materialSchedule: [],
-      pressureClass: []
-    };
-    const filtersState = {
-      categories: '',
-      manufacturers: '',
-      materials: '',
-      installTypes: '',
-      productTypes: '',
-      path: '',
-      manufProductLine: 0,
-      materialSchedule: '',
-      pressureClass: '',
-      touched: false
-    };
     const setFiltersState = jest.fn();
     const setFilterQuery = jest.fn();
     const startSearchProcess = jest.fn();
     const redirectToProducts = jest.fn();
-
-    const service = new SearchSuggestionService();
 
     service.handleSuggestionSelected(
       'Pipe (categories)',
@@ -147,6 +126,29 @@ describe('SearchSuggestionService', () => {
     expect(setFiltersState).toHaveBeenCalled();
     expect(setFilterQuery).toHaveBeenCalled();
     expect(redirectToProducts).toHaveBeenCalled();
+    expect(startSearchProcess).not.toHaveBeenCalled();
+  });
+
+  it('should match filterType with key ignoring case', () => {
+    const setFiltersState = jest.fn();
+    const setFilterQuery = jest.fn();
+    const startSearchProcess = jest.fn();
+
+    service.handleSuggestionSelected(
+      'Accessories (Categories)',
+      filtersData,
+      filtersState,
+      setFiltersState,
+      setFilterQuery,
+      startSearchProcess
+    );
+
+    expect(setFiltersState).toHaveBeenCalledWith({
+      ...filtersState,
+      categories: 'cat-acc',
+      touched: true
+    });
+    expect(setFilterQuery).toHaveBeenCalledWith('categories', 'cat-acc');
     expect(startSearchProcess).not.toHaveBeenCalled();
   });
 });

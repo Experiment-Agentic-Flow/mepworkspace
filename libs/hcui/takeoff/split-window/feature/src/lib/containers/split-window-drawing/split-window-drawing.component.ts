@@ -175,7 +175,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
           this.estimatesApi.selectedEstimateId()
         );
 
-      this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest, allData.actionType);
+      this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
     }
     // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
     else {
@@ -183,8 +183,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         this.annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage(allData);
 
       this.splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups(
-        linkedPersistenceData,
-        allData.actionType
+        linkedPersistenceData
       );
       this.annotationsApi.persistGroups(unlinkedPersistenceData);
     }

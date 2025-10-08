@@ -28,7 +28,13 @@
       "enable": "Activer l'élévation",
       "disable": "Désactiver l'élévation"
     },
-    "findInMeasurementSummary": "Trouver dans le résumé des mesures"
+    "findInMeasurementSummary": "Trouver dans le résumé des mesures",
+    "connectToEndpoint": "Se connecter au point de terminaison",
+    "submenu": {
+      "endpoints": "Points de terminaison",
+      "selectOnDrawing": "Sélectionner sur le dessin",
+      "newEndpoint": "Nouveau point de terminaison"
+    }
   },
   "annotationGroupsSelected": "groupes d'annotations sélectionnés.",
   "annotationLinkToast": {
@@ -185,7 +191,7 @@
     }
   },
   "selectionRectangleButtons": {
-     "cancel": "Annuler"
+    "cancel": "Annuler"
   },
   "endPoint": {
     "endPointName": "Nom du point de terminaison",

@@ -326,6 +326,21 @@ describe('Closeout Selectors', () => {
     });
   });
 
+  describe('getQuotesPricing()', () => {
+    it('should return quotes pricing', () => {
+      storeState.closeout.finalPricingLoaded = true;
+      storeState.closeout.finalPricing = <any>{ quotesPricing: {} };
+      const result = closeoutQuery.getQuotesPricing(storeState);
+      expect(result).toEqual(storeState.closeout.finalPricing.quotesPricing);
+    });
+
+    it('should return null', () => {
+      storeState.closeout.finalPricingLoaded = false;
+      const result = closeoutQuery.getQuotesPricing(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
   // Breakdown
   it("getLoadedBreakdown() should return the current 'loaded' status", () => {
     const result = closeoutQuery.getLoadedBreakdown(storeState);
