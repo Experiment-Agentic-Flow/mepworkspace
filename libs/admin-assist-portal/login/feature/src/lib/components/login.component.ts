@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 
 @Component({
   selector: 'mep-login',
@@ -8,7 +10,14 @@ import { Component, OnInit } from '@angular/core';
 })
 export class LoginComponent implements OnInit {
 
-  constructor() {}
+  copyrightStartYear = 2018;
+  copyrightCurrentYear = new Date().getFullYear();
+
+  constructor(private router: Router) {}
 
   ngOnInit() { }
+
+  signInClick() {
+    this.router.navigate(['/', AdminAssistPortalRoutes.home]);
+  }
 }
