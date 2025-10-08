@@ -6,19 +6,16 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -56,7 +53,6 @@ export class TakeoffContainerComponent implements OnInit {
   show3DView: boolean;
 
   constructor(
-    private annotationsApi: AnnotationsApi,
     private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
@@ -72,13 +68,6 @@ export class TakeoffContainerComponent implements OnInit {
       this.show3DView = show3DViewer;
     });
 
-    // this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
-    //   .pipe(
-    //     takeUntil(this.unsubscribe$)
-    //   )
-    //   .subscribe(() => {
-    //     this.collapseBottomPanel();
-    //   });
   }
 
   ngOnInit(): void {
@@ -94,10 +83,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.set3DViewerStatus();
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.onTakeoffStarted();
-    // this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
-    // this.resetOnQuantityCleared();
-    // this.updateTakeoffCountOnAnnotationDrawn();
   }
 
   ngOnDestroy(): void {
