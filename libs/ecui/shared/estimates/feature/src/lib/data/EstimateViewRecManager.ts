@@ -81,6 +81,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   private totalsPageEngineSub: Subscription;
 
   combinedTotalItemStringCostItemFields: string[] = [
+    CostItem.nameof("unit"),
     CostItem.nameof("conversionUnit"),
     CostItem.nameof("code"),
   ];  

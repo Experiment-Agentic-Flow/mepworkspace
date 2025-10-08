@@ -418,6 +418,13 @@ describe('estimateViewRecManager', () => {
     costItem.costType = costType;
     costItem.conversion = 1;
     costItem.costCategory = CostCategory.Labor;
+    let costItemMaterial = new CostItem(estimate, "2");
+    let costTypeMaterial = new CostType(estimate, "3", "Material", "Material", CostTypeFlags.HasRate);
+    costTypeMaterial.costCategory = CostCategory.Material;
+    costItemMaterial.costType = costTypeMaterial;
+    costItemMaterial.unit = "ft";
+    costItemMaterial.costCategory = CostCategory.Material;
+
     dataItemCombinedTotalItem.takeoffUnit = "LF";
     dataItemCombinedTotalItem.costItemsByCode["Labor"] = costItem;
 
@@ -444,6 +451,8 @@ describe('estimateViewRecManager', () => {
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, ConversionUnitKey.TimePerQty, EstimateItem.composeCostItemFieldName(costType, "conversionUnit"), DataType.String, "", undefined)).toBe(conversionUnit);
 
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, "wbsitemname", EstimateItem.composeWbsItemFieldName(wbsType, "name"), DataType.String, "", undefined)).toBe("wbsitemname");
+
+      expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, "ft", EstimateItem.composeCostItemFieldName(costTypeMaterial, "unit"), DataType.String, "", undefined)).toBe("ft");
     });
 
     it('should test number values', () => {

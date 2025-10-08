@@ -32,6 +32,7 @@ export class EstimateItemCombineLikeItemsLoader {
     ];    
 
     const copyIfIdenticalCostItemMaterialFieldNames: (keyof CostItem)[] = [
+      CostItem.nameof("unit"),
       CostItem.nameof("rate"),
       CostItem.nameof("rateAdjusted")
     ];      
