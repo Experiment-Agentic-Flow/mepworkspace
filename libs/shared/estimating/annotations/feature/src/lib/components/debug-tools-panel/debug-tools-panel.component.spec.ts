@@ -1,10 +1,11 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -19,21 +20,17 @@ describe('DebugToolsPanelComponent', () => {
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
-      annotationCount$: EMPTY,
       annotationGroups$: EMPTY,
       annotationGroupType$: EMPTY,
       annotationLength$: EMPTY,
       annotationQtyOrLinkChanged$: EMPTY,
       annotationsDeleted$: EMPTY,
       annotationsSaved$: EMPTY,
-      countedValueByAnnotationId$: EMPTY,
       currentAdderOrElevationValue$: EMPTY,
       currentAnnotation$: EMPTY,
       drawingCompareMatrix$: EMPTY,
-      selectedAnnotationSegmentsCount$: EMPTY,
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationId$: EMPTY,
-      selectedAnnotationSegmentDetails$: EMPTY,
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -45,6 +42,7 @@ describe('DebugToolsPanelComponent', () => {
       isCurrentDrawingScaleIsometric$: EMPTY,
       featureShowSourceName$: EMPTY,
       selectedEstimateId$: EMPTY,
+      disconnected: signal(false),
     });
 
     await TestBed.configureTestingModule({

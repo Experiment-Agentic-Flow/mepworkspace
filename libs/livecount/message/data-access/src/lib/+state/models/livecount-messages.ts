@@ -1,17 +1,17 @@
 import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
-import { NOTIFICATION_COMMANDS } from './notification-commands';
+import { LiveCountMessageName } from './livecount-message-names';
 
-export type SentNotificationMessage =
+export type SentLiveCountMessage =
   | {
-      action: NOTIFICATION_COMMANDS.connectionReady;
+      action: LiveCountMessageName.connectionReady;
       actionParams: {};
     }
   | {
-      action: NOTIFICATION_COMMANDS.scaleChanged;
+      action: LiveCountMessageName.scaleChanged;
       actionParams: { drawingId: string };
     }
   | {
-      action: NOTIFICATION_COMMANDS.updateTakeoffData;
+      action: LiveCountMessageName.updateTakeoffData;
       actionParams: {
         takeoffId: string;
         measurements: {
@@ -25,19 +25,19 @@ export type SentNotificationMessage =
       }[];
     }
   | {
-      action: NOTIFICATION_COMMANDS.setDrawingActive;
+      action: LiveCountMessageName.setDrawingActive;
       actionParams: { drawingId: string };
     }
   | {
-      action: NOTIFICATION_COMMANDS.cancelTakeoff;
+      action: LiveCountMessageName.cancelTakeoff;
       actionParams: {};
     }
   | {
-      action: NOTIFICATION_COMMANDS.selectTakeoff;
+      action: LiveCountMessageName.selectTakeoff;
       actionParams: { takeoffId: string[] };
     }
   | {
-      action: NOTIFICATION_COMMANDS.setDrawingDeleted;
+      action: LiveCountMessageName.setDrawingDeleted;
       actionParams: {
         drawingId: string;
         deleted: boolean;
@@ -45,9 +45,9 @@ export type SentNotificationMessage =
       };
     };
 
-export type ReceivedNotificationMessage =
+export type ReceivedLiveCountMessage =
   | {
-      action: NOTIFICATION_COMMANDS.addTakeoff;
+      action: LiveCountMessageName.addTakeoff;
       actionParams: {
         takeoffId: string;
         takeoffMode: string;
@@ -57,23 +57,23 @@ export type ReceivedNotificationMessage =
       };
     }
   | {
-      action: NOTIFICATION_COMMANDS.cancelTakeoff;
+      action: LiveCountMessageName.cancelTakeoff;
       actionParams: { takeoffId: string };
     }
   | {
-      action: NOTIFICATION_COMMANDS.enableTakeoffEditing;
+      action: LiveCountMessageName.enableTakeoffEditing;
       actionParams?: any;
     }
   | {
-      action: NOTIFICATION_COMMANDS.disableTakeoffEditing;
+      action: LiveCountMessageName.disableTakeoffEditing;
       actionParams?: any;
     }
   | {
-      action: NOTIFICATION_COMMANDS.updateAccessToken;
+      action: LiveCountMessageName.updateAccessToken;
       actionParams: { accessToken: string };
     }
   | {
-      action: NOTIFICATION_COMMANDS.updateJob;
+      action: LiveCountMessageName.updateJob;
       actionParams: {
         id: string;
         name: string;
@@ -82,11 +82,11 @@ export type ReceivedNotificationMessage =
       };
     }
   | {
-      action: NOTIFICATION_COMMANDS.setDrawingActive;
+      action: LiveCountMessageName.setDrawingActive;
       actionParams: { drawingId: string };
     }
   | {
-      action: NOTIFICATION_COMMANDS.setJobActive;
+      action: LiveCountMessageName.setJobActive;
       actionParams: {
         id: string;
         filterJobId?: string;
@@ -94,61 +94,61 @@ export type ReceivedNotificationMessage =
       };
     }
   | {
-      action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings;
+      action: LiveCountMessageName.softDeleteTakeoffsOnDrawings;
       actionParams: TakeOffIdsByDrawingId[];
     }
   | {
-      action: NOTIFICATION_COMMANDS.softDeleteTakeoff;
+      action: LiveCountMessageName.softDeleteTakeoff;
       actionParams: { takeoffId: string[] };
     }
   | {
-      action: NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings;
+      action: LiveCountMessageName.restoreTakeoffsOnDrawings;
       actionParams: TakeOffIdsByDrawingId[];
     }
   | {
-      action: NOTIFICATION_COMMANDS.restoreTakeoff;
+      action: LiveCountMessageName.restoreTakeoff;
       actionParams: { takeoffId: string[] };
     }
   | {
-      action: NOTIFICATION_COMMANDS.unlinkTakeoff;
+      action: LiveCountMessageName.unlinkTakeoff;
       actionParams: { takeoffId: string; measurementId: string };
     }
   | {
-      action: NOTIFICATION_COMMANDS.selectTakeoff;
+      action: LiveCountMessageName.selectTakeoff;
       actionParams: { takeoffId: string[]; drawingId?: string };
     }
   | {
-      action: NOTIFICATION_COMMANDS.filterTakeoff;
+      action: LiveCountMessageName.filterTakeoff;
       actionParams: { takeoffId: string[] };
     }
   | {
-      action: NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds;
+      action: LiveCountMessageName.updateDescriptionsByTakeoffIds;
       actionParams: DescriptionByTakeoffIds[];
     }
   | {
-      action: NOTIFICATION_COMMANDS.updateDescription;
+      action: LiveCountMessageName.updateDescription;
       actionParams: {
         takeoffId: string;
         description: string;
       };
     }
   | {
-      action: NOTIFICATION_COMMANDS.deleteMeasurement;
+      action: LiveCountMessageName.deleteMeasurement;
       actionParams: { measurementIds: string[] };
     }
   | {
-      action: NOTIFICATION_COMMANDS.restoreMeasurement;
+      action: LiveCountMessageName.restoreMeasurement;
       actionParams: { measurementIds: string[] };
     }
   | {
-      action: NOTIFICATION_COMMANDS.rejectDrawingDelete;
+      action: LiveCountMessageName.rejectDrawingDelete;
       actionParams: {
         drawingId: string;
         message: string;
       };
     }
   | {
-      action: NOTIFICATION_COMMANDS.refresh;
+      action: LiveCountMessageName.refresh;
       actionParams: {
         type: RefreshType;
       };

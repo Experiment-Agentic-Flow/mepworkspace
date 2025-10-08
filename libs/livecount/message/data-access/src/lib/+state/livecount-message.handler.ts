@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -20,17 +20,17 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { filter, map, take } from 'rxjs/operators';
-import { ROUTE_PATHS } from '../../app.constants';
-import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
+import { LiveCountMessageName } from './models/livecount-message-names';
+import { ReceivedLiveCountMessage, RefreshType } from './models/livecount-messages';
 
 @Injectable({
   providedIn: 'root',
 })
-export class NotificationsHandler {
+export class LiveCountMessageHandler {
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationsFacade: AnnotationsFacade,
@@ -48,12 +48,12 @@ export class NotificationsHandler {
     private stylesFacade: StylesFacade
   ) {}
 
-  handle(message: ReceivedNotificationMessage) {
+  handle(message: ReceivedLiveCountMessage) {
     if (this.detachedWindowService.isThisWindowDetached()) {
       return;
     }
     switch (message.action) {
-      case NOTIFICATION_COMMANDS.addTakeoff: {
+      case LiveCountMessageName.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
 
         this.drawingsFacade.selectDrawing(drawingId);
@@ -76,48 +76,48 @@ export class NotificationsHandler {
 
         break;
       }
-      case NOTIFICATION_COMMANDS.cancelTakeoff: {
+      case LiveCountMessageName.cancelTakeoff: {
         const { takeoffId } = message.actionParams;
 
         this.cancelTakeoff(takeoffId);
         break;
       }
-      case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
+      case LiveCountMessageName.enableTakeoffEditing: {
         this.sharedGraphicalTakeoffApi.enableTakeoffEditing();
         return;
       }
-      case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
+      case LiveCountMessageName.disableTakeoffEditing: {
         this.sharedGraphicalTakeoffApi.disableTakeoffEditing();
         return;
       }
-      case NOTIFICATION_COMMANDS.updateAccessToken: {
+      case LiveCountMessageName.updateAccessToken: {
         const { accessToken } = message.actionParams;
         this.mepAuthenticateFacade.updateAccessToken(accessToken);
         break;
       }
-      case NOTIFICATION_COMMANDS.updateJob: {
+      case LiveCountMessageName.updateJob: {
         const { id, name, systemOfMeasurement, industry } = message.actionParams;
         this.updateJob(id, name, systemOfMeasurement, industry);
         break;
       }
-      case NOTIFICATION_COMMANDS.setDrawingActive: {
+      case LiveCountMessageName.setDrawingActive: {
         const { drawingId } = message.actionParams;
         this.drawingsFacade.selectDrawing(drawingId);
         break;
       }
-      case NOTIFICATION_COMMANDS.setJobActive: {
+      case LiveCountMessageName.setJobActive: {
         const { id, filterJobId, filterJobName } = message.actionParams;
         this.setJobActive(id, filterJobId, filterJobName);
         break;
       }
-      case NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings: {
+      case LiveCountMessageName.softDeleteTakeoffsOnDrawings: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
         this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, false);
         break;
       }
-      case NOTIFICATION_COMMANDS.softDeleteTakeoff: {
+      case LiveCountMessageName.softDeleteTakeoff: {
         if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
           return;
         }
@@ -126,7 +126,7 @@ export class NotificationsHandler {
         this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, false);
         break;
       }
-      case NOTIFICATION_COMMANDS.restoreTakeoffsOnDrawings: {
+      case LiveCountMessageName.restoreTakeoffsOnDrawings: {
         if (!message.actionParams || !Array.isArray(message.actionParams)) {
           return;
         }
@@ -134,7 +134,7 @@ export class NotificationsHandler {
         this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, true);
         break;
       }
-      case NOTIFICATION_COMMANDS.restoreTakeoff: {
+      case LiveCountMessageName.restoreTakeoff: {
         if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
           return;
         }
@@ -143,7 +143,7 @@ export class NotificationsHandler {
         this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, true);
         break;
       }
-      case NOTIFICATION_COMMANDS.unlinkTakeoff: {
+      case LiveCountMessageName.unlinkTakeoff: {
         const takeoffId = message.actionParams.takeoffId,
           groupId = message.actionParams.measurementId;
 
@@ -151,7 +151,7 @@ export class NotificationsHandler {
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
-      case NOTIFICATION_COMMANDS.selectTakeoff: {
+      case LiveCountMessageName.selectTakeoff: {
         const takeoffIds: string[] = message.actionParams.takeoffId;
         const drawingId: string = message.actionParams.drawingId;
 
@@ -160,7 +160,7 @@ export class NotificationsHandler {
         }
         break;
       }
-      case NOTIFICATION_COMMANDS.filterTakeoff: {
+      case LiveCountMessageName.filterTakeoff: {
         if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
           return;
         }
@@ -170,18 +170,18 @@ export class NotificationsHandler {
         this.annotationsApi.updateFilterTakeoffIds(takeoffIds);
         break;
       }
-      case NOTIFICATION_COMMANDS.updateDescriptionsByTakeoffIds: {
+      case LiveCountMessageName.updateDescriptionsByTakeoffIds: {
         this.annotationsFacade.updateDescriptionsByTakeoffIds(message.actionParams);
         break;
       }
-      case NOTIFICATION_COMMANDS.updateDescription: {
+      case LiveCountMessageName.updateDescription: {
         const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [
           { description: message.actionParams.description, takeoffIds: [message.actionParams.takeoffId] },
         ];
         this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
         break;
       }
-      case NOTIFICATION_COMMANDS.deleteMeasurement: {
+      case LiveCountMessageName.deleteMeasurement: {
         if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
           return;
         }
@@ -190,7 +190,7 @@ export class NotificationsHandler {
 
         break;
       }
-      case NOTIFICATION_COMMANDS.restoreMeasurement: {
+      case LiveCountMessageName.restoreMeasurement: {
         if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
           return;
         }
@@ -199,11 +199,11 @@ export class NotificationsHandler {
 
         break;
       }
-      case NOTIFICATION_COMMANDS.rejectDrawingDelete: {
+      case LiveCountMessageName.rejectDrawingDelete: {
         this.drawingsFacade.restoreDrawing(message.actionParams.drawingId);
         break;
       }
-      case NOTIFICATION_COMMANDS.refresh: {
+      case LiveCountMessageName.refresh: {
         if (message.actionParams.type === RefreshType.Drawings) {
           this.estimatesApi.selectedEstimateId$
             .pipe(
