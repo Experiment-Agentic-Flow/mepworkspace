@@ -1118,6 +1118,11 @@ describe('EstimateComponent', () => {
     setupGrid(component);
     setupRows(20, component);
   
+    const viewInfo = component.viewState.getViewInfo();
+    const ViewInfoKey = viewInfo.key;
+    
+    viewInfo.key = '' as ViewInfoKeys;
+
     const rowCount = component.viewState.viewTable.getRowCount();
     expect(rowCount).toBe(20);
 
@@ -1128,7 +1133,52 @@ describe('EstimateComponent', () => {
     component.moveToQuantifyNextPrevEstimateItem(1, true);
     cellIndexes = component.viewState.getSelectedCellIndexes();
     expect(cellIndexes[0].rowIndex).toBe(0);
+
+    let row4 = component.viewState.getRowAtIndex(4);
+    let estimateItem4 = row4.dataItem as EstimateItem;
+    estimateItem4.isNormalItem = false;
+    component.moveToQuantifyNextPrevEstimateItem(3, false);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(5);
+
+    component.moveToQuantifyNextPrevEstimateItem(5, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(3);
+
+    viewInfo.key = ViewInfoKey;
   });
+
+  it('should go to next and previous item on a takeoff view', () => {
+    setupGrid(component);
+    setupRows(20, component);
+  
+    const viewInfo = component.viewState.getViewInfo();
+    const ViewInfoKey = viewInfo.key;
+    
+    viewInfo.key = ViewInfoKeys.Takeoff;
+
+    const rowCount = component.viewState.viewTable.getRowCount();
+    expect(rowCount).toBe(20);
+
+    let row4 = component.viewState.getRowAtIndex(4);
+    let estimateItem4 = row4.dataItem as EstimateItem;
+    estimateItem4.isAssemblyHeader = true;
+
+    let row5 = component.viewState.getRowAtIndex(5);
+    let estimateItem5 = row5.dataItem as EstimateItem;
+    estimateItem5.isAssemblyMember = true;
+
+    component.moveToQuantifyNextPrevEstimateItem(4, false);
+    let cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(6);
+
+    component.moveToQuantifyNextPrevEstimateItem(6, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(4);
+
+    viewInfo.key = ViewInfoKey;    
+  });
+
 
   it('should Find items', () => {
     setupGrid(component);
