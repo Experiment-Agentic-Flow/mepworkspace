@@ -99,22 +99,28 @@ describe('SupplyComponent', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(SupplyActions.updateSupply({ projectId, supplyId, viewSupply: supply }));
     expect(emitSaveProtectionEventSpy).toHaveBeenCalled();
   });
-
-  it('should dispatch initializeSupply when fetchedSupply$ emits null and route params change', fakeAsync(() => {
+  
+  it('should dispatch initializeSupply only once per route change, but again for a new route', fakeAsync(() => {
     const injector = TestBed.inject(Injector);
     runInInjectionContext(injector, () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      // Simulates the route change
+      // First route change
       routeParamsSubject$.next({ projectId: 'prjX', supplyId: 'supX' });
       tick();
-
-      // Simulates the emission of null from fetchedSupply$
       fetchedSupplySubject$.next(null);
       tick();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(SupplyActions.initializeSupply({ projectId: 'prjX', supplyId: 'supX' })
-      );
+      // Second route change (different params)
+      routeParamsSubject$.next({ projectId: 'prjY', supplyId: 'supY' });
+      tick();
+      fetchedSupplySubject$.next(null);
+      tick();
+
+      // Should dispatch once per route change
+      expect(dispatchSpy).toHaveBeenCalledTimes(2);
+      expect(dispatchSpy).toHaveBeenNthCalledWith(1,SupplyActions.initializeSupply({ projectId: 'prjX', supplyId: 'supX' }));
+      expect(dispatchSpy).toHaveBeenNthCalledWith(2,SupplyActions.initializeSupply({ projectId: 'prjY', supplyId: 'supY' }));
     });
   }));
 
@@ -125,7 +131,10 @@ describe('SupplyComponent', () => {
 
       // Simulates the route change
       routeParamsSubject$.next({ projectId: 'prjTest', supplyId: 'supTest' });
-      tick();
+      tick();    
+      
+      // Assert that supply is not set before emission
+      expect(component.supply).toEqual({});
 
       // Emits the supply value after the route change
       fetchedSupplySubject$.next(validSupply);
