@@ -32,4 +32,5 @@ export abstract class EstimatesApi {
   abstract selectEstimate(estimate: Estimate): void;
   abstract selectSubJob(subJob: SubJob): void;
   abstract updateSelectedEstimate(estimate: Estimate): void;
+  abstract deleteEstimate(estimateId: string): void;
 }
