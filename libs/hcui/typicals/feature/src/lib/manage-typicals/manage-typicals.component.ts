@@ -210,11 +210,18 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         if (
           this.typicalName.value.localeCompare(this.typicalDefinition.typicalHeaderName, undefined, {
             sensitivity: 'base',
-          }) !== 0
+          }) === 0
         ) {
-          this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
-        } else {
+          if (
+            this.typicalName.value.localeCompare(this.typicalDefinition.typicalHeaderName, undefined, {
+              sensitivity: 'variant',
+            }) !== 0
+          ) {
+            this.editTypicalRequest.typicalHeaderName = this.typicalName?.value;
+          }
           this.submitEditTypical();
+        } else {
+          this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
         }
       } else {
         this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });

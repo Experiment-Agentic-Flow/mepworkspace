@@ -269,12 +269,11 @@ describe('WindowDrawingFacade', () => {
       },
     ];
 
-    facade.updateLineItemsByChangingAnnotationGroups(batchToSend, actionType);
+    facade.updateLineItemsByChangingAnnotationGroups(batchToSend);
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend,
-        actionType,
+        batchToSend
       })
     );
   });
@@ -288,14 +287,12 @@ describe('WindowDrawingFacade', () => {
       userId: 'userId1',
       additionalData: {},
     } as UpdateTakeoffSagaRequest;
-    const actionType = ActionType.addToRun;
 
-    facade.updateTakeoffWithSaga(updateTakeoffInformation, actionType);
+    facade.updateTakeoffWithSaga(updateTakeoffInformation);
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateTakeoffWithSaga({
         updateTakeoffInformation,
-        actionType,
       })
     );
   });

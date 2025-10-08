@@ -554,7 +554,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           this.estimatesApi.selectedEstimateId()
         );
 
-      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest, allData.actionType);
+      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest);
     }
     // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
     else {
