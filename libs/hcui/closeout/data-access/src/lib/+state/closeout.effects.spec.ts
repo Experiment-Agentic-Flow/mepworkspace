@@ -18,6 +18,8 @@ import {
   LaborPricingModel,
   MaterialPricingModel,
   RentalEquipmentPricingModel,
+  GeneralExpensePricingModel,
+  SubContractorsPricingModel
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
@@ -53,6 +55,7 @@ describe('CloseoutEffects', () => {
         laborPricing: null,
         rentalEquipmentPricing: null,
         subContractorPricing: null,
+        quotesPricing: null,
         breakdown: null,
         laborLoaded: false,
         equipmentLoaded: false,
@@ -63,6 +66,7 @@ describe('CloseoutEffects', () => {
         rentalEquipmentAdjusted: false,
         generalExpenseAdjusted: false,
         subcontractorAdjusted: false,
+        quotesAdjusted: false,
       },
       estimates: { selectedEstimate: { id: 'est-1' } },
     };
@@ -238,7 +242,7 @@ describe('CloseoutEffects', () => {
     });
 
     it('should update general expense', () => {
-      const data: RentalEquipmentPricingModel = <any>{};
+      const data: GeneralExpensePricingModel = <any>{};
       const response: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
 
       jest.spyOn(closeoutService, 'adjustGeneralExpense').mockReturnValue(of(response));
@@ -262,7 +266,7 @@ describe('CloseoutEffects', () => {
     });
 
     it('should update subcontractor', () => {
-      const data: RentalEquipmentPricingModel = <any>{};
+      const data: SubContractorsPricingModel = <any>{};
       const response: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
 
       jest.spyOn(closeoutService, 'adjustSubContractor').mockReturnValue(of(response));
@@ -1339,6 +1343,38 @@ describe('CloseoutEffects', () => {
       });
 
       expect(effects.updateRentalEquipmentFinalPricingUsingLineItemData$).toBeObservable(
+        hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
+      );
+    });
+  });
+
+  describe('updateQuotesFinalPricingUsingLineItemData$', () => {
+    it('should emit a updateQuotesPricingModelUsingLineItemSuccess action', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      const responseStub = cold('-a|', { a: <any>{} }, null);
+      jest.spyOn(closeoutService, 'adjustQuotesPricingUsingLineItemData').mockReturnValue(responseStub);
+      TestBed.inject(CloseoutFacade);
+      const subject = TestBed.inject(CloseoutEffects);
+      actions = hot('-a', {
+        a: CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: <any>{} }),
+      });
+      expect(subject.updateQuotesFinalPricingUsingLineItemData$).toBeObservable(
+        hot('--a', {
+          a: CloseoutActions.updateQuotesPricingModelUsingLineItemSuccess({ data: <any>{} }),
+        })
+      );
+    });
+
+    it('should emit a createFinalPricingPayloadModelUsingLineItemFailure on error from server', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      const responseStub = cold('#', null, 'error');
+      jest.spyOn(closeoutService, 'adjustQuotesPricingUsingLineItemData').mockReturnValue(responseStub);
+      TestBed.inject(CloseoutFacade);
+      actions = hot('-a', {
+        a: CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: <any>{} }),
+      });
+
+      expect(effects.updateQuotesFinalPricingUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
