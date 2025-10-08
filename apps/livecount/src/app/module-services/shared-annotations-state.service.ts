@@ -1,5 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import {
   LiveCountMessageHandler,
   LiveCountMessageName,
@@ -48,6 +49,7 @@ export class SharedAnnotationStateService extends StateService {
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  disconnected = this.livecountMessageApi.disconnected;
 
   featureShowSourceName$: Observable<boolean>;
 
@@ -59,6 +61,7 @@ export class SharedAnnotationStateService extends StateService {
     private layersFacade: LayersFacade,
     private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticationFacade: MepAuthenticateFacade,
+    private livecountMessageApi: LiveCountMessageApi,
     private livecountMessageHandler: LiveCountMessageHandler,
     private scalesFacade: ScalesFacade,
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,

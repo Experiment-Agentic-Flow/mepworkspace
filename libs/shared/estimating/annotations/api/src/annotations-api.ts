@@ -111,6 +111,8 @@ export abstract class AnnotationsApi {
 
   abstract loadAnnotationsForDrawing(drawingId: string);
 
+  abstract reloadAnnotationGroups(): void;
+
   /**
    * Send annotation groups to save, update and/or delete.
    *
