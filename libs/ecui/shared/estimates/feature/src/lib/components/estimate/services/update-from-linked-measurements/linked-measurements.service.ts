@@ -11,6 +11,7 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { PassValue } from '../../../../data/pass';
 import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
+import { translate, TranslocoService } from '@jsverse/transloco';
 
 interface EvaluatedFormulaResultWithContext {
   result: EvaluatedFormulaResult,
@@ -34,6 +35,7 @@ export class LinkedMeasurementsService {
   private readonly measurementsApi = inject(MeasurementsApi);
   private readonly formulaEngineManager = inject(FormulaEngineManager);
   private readonly unitRepository = inject(UnitRepository);
+  private readonly translocoService = inject(TranslocoService);
   private formulaRetrievalConcurrencyLimit: number = 5; // Define how many formulas to retrieve concurrently. Note some of the formulas will actually be available in the repository
   private formulaEvaluationConcurrencyLimit: number = 5; // Define how many formulas to evaluate concurrently. Note some of the formulas will be evaluated locally.
 
@@ -102,9 +104,8 @@ export class LinkedMeasurementsService {
           const currentPass = currentItem.passes.get(formulaEvaluationResultWithContext.passNumber);
           const formulaResult = formulaEvaluationResultWithContext.result;
           if (formulaResult) {
-            // Partially copied from TakeoffCalculatorState
             if (formulaResult.errors?.length) {
-              currentPass.failureReason = 'Encountered formula evaluation errors: ' + formulaResult.errors.map(e => e.message).join('; '); // TODOSS - translation
+              currentPass.failureReason = this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationErrors') + ' ' + formulaResult.errors.map(e => e.message).join('; ');
             }
             if (formulaResult.userErrorMessages?.length) {
               if (!currentPass.failureReason) {
@@ -112,7 +113,7 @@ export class LinkedMeasurementsService {
               } else {
                 currentPass.failureReason += '. ';
               }
-              currentPass.failureReason += 'Encountered formula evaluation user error messages: ' + formulaResult.userErrorMessages.join('; '); // TODOSS - translation
+              currentPass.failureReason += this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUserErrorMessages') + ' ' + formulaResult.userErrorMessages.join('; ');
             }
             if (formulaResult.userWarningMessages?.length) {
               if (!currentPass.failureReason) {
@@ -120,7 +121,7 @@ export class LinkedMeasurementsService {
               } else {
                 currentPass.failureReason += '. ';
               }
-              currentPass.failureReason += 'Encountered formula evaluation user warning messages: ' + formulaResult.userWarningMessages.join('; '); // TODOSS - translation
+              currentPass.failureReason += this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUserWarningMessages') + ' ' + formulaResult.userWarningMessages.join('; ');
             }
             if (!currentPass.failureReason) {
               currentPass.updatedPassResult = new PassValue(
@@ -134,7 +135,7 @@ export class LinkedMeasurementsService {
               currentPass.updatedPassValues = formulaEvaluationResultWithContext.usedPassValues;
             }
           } else {
-            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || 'Unknown error during formula evaluation'; // TODOSS - translation
+            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUnknownError')
           }
         }
         operationResult.itemsWithOutOfSyncMeasurements = Array.from(estimateItemsWithOutOfSyncAnnotations.values());
@@ -179,7 +180,7 @@ export class LinkedMeasurementsService {
               outOfSyncPassValues.set(passValue.name, {
                   originalPassValue: passValue,
                   updatedMeasurementValue: null,
-                  failureReason: 'The linked annotation was not found' // TODOSS - translation
+                  failureReason: this.translocoService.translate('updateFromLinkedMeasurements.linkedMeasurementNotFound'),
                 });
             }
           }
@@ -265,7 +266,7 @@ export class LinkedMeasurementsService {
               formula,
               itemKey: itemId,
               passNumber: passNumber,
-              failureReason: formula ? null : 'Failed to retrieve the formula to compute the pass value.' // TODOSS - translation
+              failureReason: formula ? null : this.translocoService.translate('updateFromLinkedMeasurements.formulaRetrievalError')
             };
           }),
           tap((fc) => {
@@ -277,7 +278,7 @@ export class LinkedMeasurementsService {
               formula: null,
               itemKey: itemId,
               passNumber: passNumber,
-              failureReason: 'Failed to retrieve the formula to compute the pass value.' // TODOSS - error format, translation
+              failureReason: this.translocoService.translate('updateFromLinkedMeasurements.formulaRetrievalError')
             });
           })
         );
@@ -349,7 +350,7 @@ export class LinkedMeasurementsService {
               itemKey: itemId, 
               passNumber: passNumber,
               usedPassValues: usedPassValues,
-              failureReason: 'Failed to evaluate the formula to compute the pass value.' // TODOSS - error format, translation
+              failureReason: this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationException') + ' ' + error.message
             });
           })
         );
@@ -422,7 +423,7 @@ export class LinkedMeasurementsService {
       return this.getMeasurementValueByUnitTypeName(unitRepository, measurement, unit, unitByCode.unitTypeDisplayName);
     }
 
-    return {measurementValue: 0, failureReason: 'Pass unit is not recognized'}; // TODOSS - translation
+    return {measurementValue: 0, failureReason: this.translocoService.translate('updateFromLinkedMeasurements.passUnitNotRecognized')};
   }
 
   private getMeasurementValueByUnitTypeName(unitRepository: UnitRepository, measurement: Measurement, 
@@ -450,25 +451,23 @@ export class LinkedMeasurementsService {
     }
     let failureReason: string = null;
     if (!measurementValue) {
-      failureReason = `The measurement value could not be retrieved for the expected pass unit type ${unitTypeDisplayName}`; // TODOSS - translation
+      failureReason = this.translocoService.translate('updateFromLinkedMeasurements.measurementUnitDoesntMatchPass') + ` ${unitTypeDisplayName}`;
     }
 
     return {measurementValue, failureReason};
   }
 
-  // TODOSS - copied from takeoff-calculator.component
+  // TODOSS - These methods below are copied from takeoff-calculator.component
   private getDrawingAreaUnit(): string {
     // Since we only support imperial, we always have only 'sqft' from canvas.
     return 'sqft';
   }
 
-  // TODOSS - copied from takeoff-calculator.component
   private getDrawingLengthUnit(): string {
     // Since we only support imperial, we always have only 'ft' from canvas.
     return 'ft';
   }
 
-  // TODOSS - copied from takeoff-calculator.component
   private getDrawingCountUnit(): string {
     return 'each';
   }

@@ -883,8 +883,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           tooltip: "",
         },
         {
-          commandName: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedAnnotations,
-          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.UpdateEstimateItemsFromLinkedAnnotations),
+          commandName: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements,
+          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements),
           buttonLabel: "",
           tooltip: "",
         }

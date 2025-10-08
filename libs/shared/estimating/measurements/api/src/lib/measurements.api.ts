@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { Measurement } from '@hcworkspace/shared/estimating/measurements/model'; // TODOSS explicit type?
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { Observable } from 'rxjs';
 
 export abstract class MeasurementsApi {

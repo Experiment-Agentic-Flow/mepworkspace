@@ -43,7 +43,7 @@ describe('MeasurementsApiService', () => {
     expect(measurementsFacade.findInSummary).toHaveBeenCalledWith('id');
   });
 
-  it('should find in summary', () => {
+  it('getMeasurementsByEstimateId should call measurementService', () => {
     TestBed.inject(MeasurementsApiService).getMeasurementsByEstimateId('estimateId');
     expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('estimateId');
   });

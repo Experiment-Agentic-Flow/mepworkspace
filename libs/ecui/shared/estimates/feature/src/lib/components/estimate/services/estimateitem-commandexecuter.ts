@@ -66,7 +66,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private _costTypeService: CosttypeService;
     private _costLibraryFacade: CostLibrariesFacade;
     private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
-    private environmentInjector = inject(EnvironmentInjector); // TODOSS - check the alternatives (e.g. pass viewstate in the command itself)
+    private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
 
     constructor(
       public commandRouter: CommandRouter,      
@@ -409,7 +409,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       return false;
     }
 
-    public queryUpdateEstimateItemsFromLinkedAnnotations(state: CommandState, arg?: any): boolean {
+    public queryUpdateEstimateItemsFromLinkedMeasurements(state: CommandState, arg?: any): boolean {
       const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
       
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
@@ -426,7 +426,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       return command.queryCommand(state, arg);
     }
 
-    public executeUpdateEstimateItemsFromLinkedAnnotations(arg?: any): boolean {
+    public executeUpdateEstimateItemsFromLinkedMeasurements(arg?: any): boolean {
       const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
 
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
