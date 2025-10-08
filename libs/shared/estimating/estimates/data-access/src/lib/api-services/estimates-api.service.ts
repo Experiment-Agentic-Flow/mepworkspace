@@ -84,4 +84,8 @@ export class EstimatesApiService implements EstimatesApi {
   updateSelectedEstimate(estimate: Estimate) {
     this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
   }
+
+  deleteEstimate(estimateId: string) {
+    this.store.dispatch(EstimateActions.deleteEstimate({ id: estimateId }));    
+  }
 }

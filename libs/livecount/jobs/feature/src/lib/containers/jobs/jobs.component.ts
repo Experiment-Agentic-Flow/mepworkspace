@@ -42,7 +42,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
   hideCopyEstimateWithTakeoffButton = true;
-  hideEditEstimateButton: boolean;
+  hideEditEstimateButton= true;
 
   isOnEditJob = this.livecountJobsFacade.isOnEditJob;
   isSpinnerVisible$: Observable<boolean>;
@@ -58,8 +58,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.sorting.mode = 'multiple';
-    this.hideEditEstimateButton = this.jobsPageConfig.showAllJobs;
+    this.gridOptions.sorting.mode = 'multiple';    
   }
 
   ngOnInit(): void {
@@ -79,7 +78,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         )
       )
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
-        this.projectId = selectedProjectId;
+      this.projectId = selectedProjectId;
         this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
