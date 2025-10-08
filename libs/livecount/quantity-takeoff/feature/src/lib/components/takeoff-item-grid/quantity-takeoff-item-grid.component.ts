@@ -367,19 +367,31 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.beginCustomLoading();
       });
 
-    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((isPropertyChangesetRemoved) => isPropertyChangesetRemoved !== undefined)
-      )
-      .subscribe(() => {
-        setTimeout(() => {
-          this.endCustomLoading();
-          this.takeoffItems.reload().then(() => {
-            this.mepGrid.dxGrid?.instance.refresh(); // Ensures UI is updated
-          });
-        }, 100);
+ combineLatest([
+  this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$,
+  this.quantityTakeoffManagerFacade.isElementResetCompleted$
+])
+.pipe(
+  takeUntil(this.unsubscribe$),
+  filter(([isPropertyChangesetRemoved, isElementResetCompleted]) => {
+    return isPropertyChangesetRemoved && (isElementResetCompleted || !isElementResetCompleted);
+  })
+)
+.subscribe(([isPropertyChangesetRemoved, isElementResetCompleted]) => {
+  setTimeout(() => {
+    this.endCustomLoading();
+    if (this.takeoffItems) {
+      this.takeoffItems.reload().then(() => {
+        this.mepGrid.dxGrid?.instance.refresh();
       });
+    }
+  }, 100);
+
+  // Reset the flag after reload so future resets don’t auto-trigger
+  if (isElementResetCompleted) {
+    this.quantityTakeoffManagerFacade.setIsElementResetted(false);
+  }
+});
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
 

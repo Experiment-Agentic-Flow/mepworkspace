@@ -126,16 +126,16 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('resetProperty', () => {
     it('should set the reset property cell data', () => {
-      const cellData = { 
-        column: { name: 'count' }, 
-        data: { 
-          id: '1', 
-          count: { 
-            value: '10', 
+      const cellData = {
+        column: { name: 'count' },
+        data: {
+          id: '1',
+          count: {
+            value: '10',
             originalValue: '5',
-            isManuallyEdited: true
-          } 
-        } 
+            isManuallyEdited: true,
+          },
+        },
       };
       const result = quantityTakeoffManagerReducer(
         state,
@@ -259,6 +259,17 @@ describe('QunatityTakeoffItemDetailReducer', () => {
         quantityTakeoffManagerAction.processModelUpdates({ jobModelsList })
       );
       expect(result.connectModelsDataProcessed).toBe(false);
+    });
+  });
+
+  describe('isElementResetCompleted', () => {
+    it('should set isElementResetCompleted to true', () => {
+      state.isElementResetCompleted = false;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.isElementResetCompleted({ isElementResetCompleted: true })
+      );
+      expect(result.isElementResetCompleted).toBe(true);
     });
   });
 

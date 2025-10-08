@@ -29,6 +29,7 @@ export class QuantityTakeoffManagerFacade {
   connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
+  isElementResetCompleted$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetCompleted);
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
@@ -121,6 +122,10 @@ export class QuantityTakeoffManagerFacade {
 
   addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
+  }
+
+  setIsElementResetted(isElementResetCompleted: boolean) {
+    this.store.dispatch(quantityTakeoffManagerAction.isElementResetCompleted({ isElementResetCompleted }));
   }
 
   ngOnDestroy() {

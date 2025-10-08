@@ -17,6 +17,7 @@ export interface QuantityTakeoffManagerState {
   show3DView: boolean;
   connectModelsDataDownloaded: boolean;
   connectModelsDataProcessed: boolean;
+  isElementResetCompleted: boolean; 
   fieldsToProject?: (keyof ConnectFileItem)[];
 }
 
@@ -34,6 +35,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   show3DView: true,
   connectModelsDataDownloaded: false,
   connectModelsDataProcessed: false,
+  isElementResetCompleted: false,
   fieldsToProject: undefined,
 };
 
@@ -138,4 +140,8 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     fieldsToProject: action.value,
   })),
+  on(quantityTakeoffManagerAction.isElementResetCompleted, (state, { isElementResetCompleted }) => ({
+    ...state,
+    isElementResetCompleted,
+  }))
 );
