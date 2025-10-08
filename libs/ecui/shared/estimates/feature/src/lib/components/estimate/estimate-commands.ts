@@ -45,7 +45,7 @@ export class EstimateCommands {
       this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, true);
       this.queryCommand(SpreadsheetRowCellCommandNames.ModifyCells, true);
       this.queryCommand(EstimateItemCommandNames.RepriceEstimateItem, true);
-      this.queryCommand(EstimateItemCommandNames.UpdateEstimateItemsFromLinkedAnnotations, true); // TODOSS - check if needed
+      this.queryCommand(EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true);
     }, 1);
   }
 
@@ -189,8 +189,8 @@ export class EstimateCommands {
       case "combineLikeItems":
         command = SpreadsheetRowCellCommandNames.CombineLikeItems;
         break;        
-      case "updateEstimateItemsFromLinkedAnnotations":
-        command = EstimateItemCommandNames.UpdateEstimateItemsFromLinkedAnnotations;
+      case "updateEstimateItemsFromLinkedMeasurements":
+        command = EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements;
         break;
       }
   

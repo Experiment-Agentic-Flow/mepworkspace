@@ -168,7 +168,7 @@ export class TwineContextMenu {
       EstimateItemCommandNames.EstimateItemExplorer,
       EstimateItemCommandNames.RepriceEstimateItem,
       EstimateItemCommandNames.RepriceCostLibraryItem,
-      EstimateItemCommandNames.UpdateEstimateItemsFromLinkedAnnotations,
+      EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements,
       SpreadsheetRowCellCommandNames.ExpandAllRows,
       SpreadsheetRowCellCommandNames.CollapseAllRows,
       SpreadsheetRowCellCommandNames.ExpandRow,

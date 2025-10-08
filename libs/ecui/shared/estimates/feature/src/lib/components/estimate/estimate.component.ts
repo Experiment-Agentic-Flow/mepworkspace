@@ -394,7 +394,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
     new ToolbarItem('combineLikeItems', 'items_equal.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
-    new ToolbarItem('updateEstimateItemsFromLinkedAnnotations', 'update-from-linked-annotations.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedAnnotations, true),
+    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'update-from-linked-measurements.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
     new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
     new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     
@@ -1904,7 +1904,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   simplePopupOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.SimpleModal);
+    const modalAdapter = this.modalAdapters.find((mw) => mw.id == ModalAdapterIds.SimpleModal);
     if (modalAdapter) {
       modalAdapter.confirmClicked();
     }
@@ -1912,19 +1912,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   updateFromLinkedMeasurementsConfirmOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    const modalAdapter = this.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
     if (modalAdapter) {
       modalAdapter.confirmClicked();
     }
-    this.updateFromLinkedMeasurementsConfirmModal.hide(); // TODOSS
+    this.updateFromLinkedMeasurementsConfirmModal.hide();
   }
 
   updateFromLinkedMeasurementsConfirmCancel() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    const modalAdapter = this.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
     if (modalAdapter) {
       modalAdapter.cancelClicked();
     }
-    this.updateFromLinkedMeasurementsConfirmModal.hide(); // TODOSS
+    this.updateFromLinkedMeasurementsConfirmModal.hide();
   }
 
   

@@ -635,7 +635,7 @@ describe('LinkedMeasurementsService', () => {
                     { name: 'L2', value: 222 }
                   ],
                 outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
-                  ['L1', { updatedMeasurementValue: null, failureReason: 'The linked annotation was not found' } as PassValueWithOutOfSyncMeasurement],
+                  ['L1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.linkedMeasurementNotFound' } as PassValueWithOutOfSyncMeasurement],
                   ['L2', { updatedMeasurementValue: 222, failureReason: null } as PassValueWithOutOfSyncMeasurement]
                 ]),
                 failureReason: null,
@@ -644,9 +644,9 @@ describe('LinkedMeasurementsService', () => {
             ['2',
               {
                 outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
-                  ['L3', { updatedMeasurementValue: null, failureReason: 'The linked annotation was not found' } as PassValueWithOutOfSyncMeasurement]
+                  ['L3', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.linkedMeasurementNotFound' } as PassValueWithOutOfSyncMeasurement]
                 ]),
-                failureReason: 'The linked annotation was not found',
+                failureReason: 'updateFromLinkedMeasurements.linkedMeasurementNotFound',
                 updatedPassResult: null,
                 updatedPassValues: null,
               } as PassWithOutOfSyncMeasurements
@@ -711,9 +711,9 @@ describe('LinkedMeasurementsService', () => {
                 updatedPassResult: null,
                 updatedPassValues: null,
                 outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
-                  ['L1', { updatedMeasurementValue: null, failureReason: 'Pass unit is not recognized' } as PassValueWithOutOfSyncMeasurement],
+                  ['L1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.passUnitNotRecognized' } as PassValueWithOutOfSyncMeasurement],
                 ]),
-                failureReason: 'Pass unit is not recognized',
+                failureReason: 'updateFromLinkedMeasurements.passUnitNotRecognized',
               } as PassWithOutOfSyncMeasurements
             ],
           ]),
@@ -758,11 +758,11 @@ describe('LinkedMeasurementsService', () => {
                 updatedPassResult: null,
                 updatedPassValues: null,
                 outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
-                  ['L1', { updatedMeasurementValue: null, failureReason: 'The measurement value could not be retrieved for the expected pass unit type Length' } as PassValueWithOutOfSyncMeasurement],
-                  ['A1', { updatedMeasurementValue: null, failureReason: 'The measurement value could not be retrieved for the expected pass unit type Area' } as PassValueWithOutOfSyncMeasurement],
-                  ['C2', { updatedMeasurementValue: null, failureReason: 'The measurement value could not be retrieved for the expected pass unit type Count' } as PassValueWithOutOfSyncMeasurement],
+                  ['L1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Length' } as PassValueWithOutOfSyncMeasurement],
+                  ['A1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Area' } as PassValueWithOutOfSyncMeasurement],
+                  ['C2', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Count' } as PassValueWithOutOfSyncMeasurement],
                 ]),
-                failureReason: 'The measurement value could not be retrieved for the expected pass unit type Length',
+                failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Length',
               } as PassWithOutOfSyncMeasurements
             ],
           ]),
@@ -799,7 +799,7 @@ describe('LinkedMeasurementsService', () => {
               outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
                 ['L1', { updatedMeasurementValue: 25, failureReason: null } as PassValueWithOutOfSyncMeasurement]
               ]),
-              failureReason: 'Failed to retrieve the formula to compute the pass value.'
+              failureReason: 'updateFromLinkedMeasurements.formulaRetrievalError'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -865,7 +865,7 @@ describe('LinkedMeasurementsService', () => {
               outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
                 ['L1', { updatedMeasurementValue: 50, failureReason: null } as PassValueWithOutOfSyncMeasurement]
               ]),
-              failureReason: 'Failed to retrieve the formula to compute the pass value.'
+              failureReason: 'updateFromLinkedMeasurements.formulaRetrievalError'
             } as PassWithOutOfSyncMeasurements]
           ])
         },
@@ -878,7 +878,7 @@ describe('LinkedMeasurementsService', () => {
               outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
                 ['L1', { updatedMeasurementValue: 60, failureReason: null } as PassValueWithOutOfSyncMeasurement]
               ]),
-              failureReason: 'Failed to retrieve the formula to compute the pass value.'
+              failureReason: 'updateFromLinkedMeasurements.formulaRetrievalError'
             } as PassWithOutOfSyncMeasurements]
           ])
         },
@@ -904,7 +904,7 @@ describe('LinkedMeasurementsService', () => {
               outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
                 ['L1', { updatedMeasurementValue: 60, failureReason: null } as PassValueWithOutOfSyncMeasurement]
               ]),
-              failureReason: 'Failed to retrieve the formula to compute the pass value.'
+              failureReason: 'updateFromLinkedMeasurements.formulaRetrievalError'
             } as PassWithOutOfSyncMeasurements]
           ])
         },
@@ -939,7 +939,7 @@ describe('LinkedMeasurementsService', () => {
               outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
                 ['L1', { updatedMeasurementValue: 50, failureReason: null } as PassValueWithOutOfSyncMeasurement]
               ]),
-              failureReason: 'Failed to evaluate the formula to compute the pass value.'
+              failureReason: 'updateFromLinkedMeasurements.formulaEvaluationException Formula evaluation exception'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -971,7 +971,7 @@ describe('LinkedMeasurementsService', () => {
             ['1', {
               updatedPassResult: null,
               updatedPassValues: null,
-              failureReason: 'Encountered formula evaluation errors: E1'
+              failureReason: 'updateFromLinkedMeasurements.formulaEvaluationErrors E1'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -1004,7 +1004,7 @@ describe('LinkedMeasurementsService', () => {
             ['1', {
               updatedPassResult: null,
               updatedPassValues: null,
-              failureReason: 'Encountered formula evaluation user error messages: UE1; UE2'
+              failureReason: 'updateFromLinkedMeasurements.formulaEvaluationUserErrorMessages UE1; UE2'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -1037,7 +1037,7 @@ describe('LinkedMeasurementsService', () => {
             ['1', {
               updatedPassResult: null,
               updatedPassValues: null,
-              failureReason: 'Encountered formula evaluation user warning messages: W1'
+              failureReason: 'updateFromLinkedMeasurements.formulaEvaluationUserWarningMessages W1'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -1070,7 +1070,7 @@ describe('LinkedMeasurementsService', () => {
             ['1', {
               updatedPassResult: null,
               updatedPassValues: null,
-              failureReason: 'Unknown error during formula evaluation'
+              failureReason: 'updateFromLinkedMeasurements.formulaEvaluationUnknownError'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -1104,7 +1104,7 @@ describe('LinkedMeasurementsService', () => {
             ['1', {
               updatedPassResult: null,
               updatedPassValues: null,
-              failureReason: 'Encountered formula evaluation errors: E1. Encountered formula evaluation user error messages: UE. Encountered formula evaluation user warning messages: W1; W2'
+              failureReason: 'updateFromLinkedMeasurements.formulaEvaluationErrors E1. updateFromLinkedMeasurements.formulaEvaluationUserErrorMessages UE. updateFromLinkedMeasurements.formulaEvaluationUserWarningMessages W1; W2'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -1165,7 +1165,7 @@ describe('LinkedMeasurementsService', () => {
     for (let i = 1; i <= size; i++) {
       passes.push(createPass('formula-' + i, 10 * i, 'ft', [ new PassValue('L' + i, 'ft', i, 'Length', 'drawing1', 'm' + i) ]));
     }
-    const item = createEstimateItem('g3-item', ...passes);
+    const item = createEstimateItem('item', ...passes);
     const measurements: Measurement[] = [];
     for (let i = 1; i <= size; i++) {
       measurements.push({ id: 'm' + i, length: 40 + i, area: 0, count: 0, isLinked: true } as Measurement);
@@ -1203,12 +1203,12 @@ describe('LinkedMeasurementsService', () => {
     const passesMap = result.itemsWithOutOfSyncMeasurements[0].passes;
     expect(passesMap.size).toBe(6);
     // Pass 2 retrieval failure
-    expect(passesMap.get('2').failureReason).toBe('Failed to retrieve the formula to compute the pass value.');
+    expect(passesMap.get('2').failureReason).toBe('updateFromLinkedMeasurements.formulaRetrievalError');
     expect(passesMap.get('2').updatedPassResult).toBeNull();
     // Pass 3 evaluation failure
-    expect(passesMap.get('3').failureReason).toBe('Failed to evaluate the formula to compute the pass value.');
+    expect(passesMap.get('3').failureReason).toBe('updateFromLinkedMeasurements.formulaEvaluationException eval fail');
     // Pass 5 evaluation result errors
-    expect(passesMap.get('5').failureReason).toBe('Encountered formula evaluation errors: E5');
+    expect(passesMap.get('5').failureReason).toBe('updateFromLinkedMeasurements.formulaEvaluationErrors E5');
     // Success passes 1,4,6
     ['1','4','6'].forEach(id => {
       const p = passesMap.get(id);
@@ -1272,7 +1272,7 @@ describe('LinkedMeasurementsService', () => {
     tick();
 
     const passResult = result.itemsWithOutOfSyncMeasurements[0].passes.get('1');
-    expect(passResult.failureReason).toBe('Failed to evaluate the formula to compute the pass value.');
+    expect(passResult.failureReason).toBe('updateFromLinkedMeasurements.formulaEvaluationException Auto evaluation failed');
     expect(passResult.updatedPassResult).toBeNull();
   }));
 
@@ -1311,7 +1311,7 @@ describe('LinkedMeasurementsService', () => {
         ])},
         { estimateItem: memberItem, passes: new Map([
           ['1', {
-            failureReason: 'Failed to retrieve the formula to compute the pass value.',
+            failureReason: 'updateFromLinkedMeasurements.formulaRetrievalError',
             updatedPassValues: [ { name: 'L2', value: 50 } ] } as PassWithOutOfSyncMeasurements
           ]
         ])}
@@ -1352,7 +1352,7 @@ describe('LinkedMeasurementsService', () => {
       itemsWithOutOfSyncMeasurements: [
         { estimateItem: headerItem, passes: new Map([
           ['1', { 
-            failureReason: 'Failed to evaluate the formula to compute the pass value.',
+            failureReason: 'updateFromLinkedMeasurements.formulaEvaluationException header eval fail',
             updatedPassValues: [ { name: 'L1', value: 45 } ] } as PassWithOutOfSyncMeasurements
           ]
         ])},
@@ -1481,7 +1481,7 @@ describe('LinkedMeasurementsService', () => {
         ])},
         { estimateItem: memberItem, passes: new Map([
           ['1', { 
-            failureReason: 'Failed to evaluate the formula to compute the pass value.', 
+            failureReason: 'updateFromLinkedMeasurements.formulaEvaluationException member eval fail', 
             updatedPassValues: [ { name: 'L2', value: 150 } ] } as PassWithOutOfSyncMeasurements
           ]
         ])}
@@ -1529,9 +1529,9 @@ describe('LinkedMeasurementsService', () => {
             ['1', {
               updatedPassResult: null,
               outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
-                  ['A1', { updatedMeasurementValue: null, failureReason: 'The measurement value could not be retrieved for the expected pass unit type Area' } as PassValueWithOutOfSyncMeasurement],
+                  ['A1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Area' } as PassValueWithOutOfSyncMeasurement],
               ]),
-              failureReason: 'The measurement value could not be retrieved for the expected pass unit type Area'
+              failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Area'
             } as PassWithOutOfSyncMeasurements]
           ])
         }
@@ -1579,7 +1579,7 @@ describe('LinkedMeasurementsService', () => {
     expect(passData.updatedPassResult).toBeNull();
     const pv = passData.outOfSyncPassValues.get('L1');
     expect(pv.updatedMeasurementValue).toBe(25);
-    expect(passData.failureReason).toBe('Failed to retrieve the formula to compute the pass value.');
+    expect(passData.failureReason).toBe('updateFromLinkedMeasurements.formulaRetrievalError');
   }));
 });
 

@@ -53,7 +53,7 @@ import {
 import { SnackbarEntryMessageType, TestHelper, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, ModalAdapterIds, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -1552,6 +1552,26 @@ describe('EstimateComponent', () => {
     component.simplePopupOk();
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('updateFromLinkedMeasurementsConfirmOk', () => {
+    const spyHide = spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
+    const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    const spyConfirmClicked = spyOn(modalAdapter, 'confirmClicked');
+    component.updateFromLinkedMeasurementsConfirmOk();
+
+    expect(spyHide).toHaveBeenCalled();
+    expect(spyConfirmClicked).toHaveBeenCalled();
+  });
+
+  it('updateFromLinkedMeasurementsConfirmCancel', () => {
+    const spyHide = spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
+    const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    const spyCancelClicked = spyOn(modalAdapter, 'cancelClicked');
+    component.updateFromLinkedMeasurementsConfirmCancel();
+
+    expect(spyHide).toHaveBeenCalled();
+    expect(spyCancelClicked).toHaveBeenCalled();
   });
 
   describe('takeoffCalculatorService', () => {

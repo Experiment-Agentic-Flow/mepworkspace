@@ -50,7 +50,7 @@ export class EstimateItemPassModifier {
 
     let passTable = new PassTable(estimateItem.passesByNumber);
 
-    const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
+    const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, replacedPass.formulaId, passValues, passResult);
     
     const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
 

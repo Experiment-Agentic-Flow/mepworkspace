@@ -29,7 +29,7 @@ import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { CONVERSION_ERROR, EstimateItemPassModifier } from './estimate-item-pass-modifier';
 
-export interface LinkUnlinkStateService {
+interface LinkUnlinkStateService {
   linkAnnotationGroup: (groupId: string, takeoffId: string) => void; 
   unlinkTakeoffs: (unlinkTakeoffIds: UnlinkTakeoffId[]) => void;  
 }

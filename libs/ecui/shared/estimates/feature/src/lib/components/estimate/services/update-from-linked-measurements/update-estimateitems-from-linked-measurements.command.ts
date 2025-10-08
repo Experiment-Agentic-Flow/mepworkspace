@@ -26,6 +26,7 @@ import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemPassModifier } from '../../estimate-item-pass-modifier';
 
 const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
+const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
 
 export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
   constructor (
@@ -41,7 +42,6 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
   ) {}
 
   public queryCommand(state: CommandState, arg?: any): boolean {
-    // TODOSS implementation
     let canUpdate = false;
     const selection = this.viewState.getSelection();
     if (selection.isRowSelection) {
@@ -76,9 +76,9 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     console.log(`Found ${itemsWithMeasurements.size} individual estimate items with measurements.`);
     if (itemsWithMeasurements.size === 0) {
       this.snackbarService.show(
-        'UpdateEstimateItemsFromLinkedMeasurementsCommand', // TODOSS - use a constant
+        SNACKBAR_CALLER,
         SnackbarEntryMessageType.Primary,
-        this.translation.translate('noItemsWithLinkedMeasurementsFound'), // TODOSS - translation
+        this.translation.translate('updateFromLinkedMeasurements.noItemsWithLinkedMeasurements'),
         SnackbarEntryActionType.None
       );
       return false;
@@ -98,10 +98,9 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     const data = new ConfirmModalData();
     data.width = '460px';
 
-    data.title = this.translation.translate('Confirm long running operation'); // TODOSS - new translation
+    data.title = this.translation.translate('updateFromLinkedMeasurements.confirmLongRunningOperationTitle');
     data.paragraphs = [
-      //this.translation.translate("estimates.estimate.saveViewPara", { name: this.viewState.getViewInfo().name }),
-      `This operation will update up to ${selectedItems.size} estimate items with linked measurements. This may take a few minutes. Do you want to continue?` // TODOSS - new translation
+      this.translation.translate('updateFromLinkedMeasurements.confirmLongRunningOperationMessage', { selectedItemsSize: selectedItems.size }),
     ];
     data.cancelText = this.translation.translate('cancelButton');
     data.okText = this.translation.translate('continueButton');
@@ -126,77 +125,75 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
 
       const linkedMeasurementsService = inject(LinkedMeasurementsService);
       const unitRepository = inject(UnitRepository);
+  
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(allItems).subscribe({
+        next: (result) => {
+          console.log(`[${new Date().toLocaleTimeString()}] Update from linked annotations completed.`, result); // TODOSS remove
 
-      try {  
-        // TODOSS: Start spinner
-        linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(allItems).subscribe({
-          next: (result) => {
-            console.log(`[${new Date().toLocaleTimeString()}] Update from linked annotations completed.`, result); // TODOSS remove
-
-            let estimateItemsWithOutOfSyncMeasurementsCount = 0;
-            let passesWithOutOfSyncMeasurementsCount = 0;
-            let successfullyUpdatedPasesCount = 0;
-            try {
-              this.estimateDataAccess.batchUpdateBegin();
-              this.undoRedoStack.startBlock(
-                this.uiContext,
-                ChangeType.Update,
-                ChangeMethod.ReplacePass
-              );
-              for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
-                estimateItemsWithOutOfSyncMeasurementsCount++;
-                for (const currentPass of currentItem.passes.values()) {
-                  try {
-                    passesWithOutOfSyncMeasurementsCount++;
-                    if (currentPass.failureReason) {
-                      continue;
-                    }
-
-                    const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty( // TODOSS - failureReason
-                      currentItem.estimateItem,
-                      currentPass.updatedPassResult.value,
-                      currentPass.updatedPassResult.unit,
-                      currentPass.updatedPassValues,
-                      currentPass.originalPass.remark,
-                      currentPass.originalPass.passNumber,
-                      unitRepository,
-                      this.viewState,
-                      this.uiContext,
-                    );
-                    if (!failureReason) {
-                      successfullyUpdatedPasesCount++;
-                    }
-                  } catch (e) {
-                    console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e); // TODOSS - remove
+          let estimateItemsWithOutOfSyncMeasurementsCount = 0;
+          let passesWithOutOfSyncMeasurementsCount = 0;
+          let successfullyUpdatedPasesCount = 0;
+          try {
+            this.estimateDataAccess.batchUpdateBegin();
+            this.undoRedoStack.startBlock(
+              this.uiContext,
+              ChangeType.Update,
+              ChangeMethod.ReplacePass
+            );
+            for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
+              estimateItemsWithOutOfSyncMeasurementsCount++;
+              for (const currentPass of currentItem.passes.values()) {
+                try {
+                  passesWithOutOfSyncMeasurementsCount++;
+                  if (currentPass.failureReason) {
+                    continue;
                   }
+
+                  const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
+                    currentItem.estimateItem,
+                    currentPass.updatedPassResult.value,
+                    currentPass.updatedPassResult.unit,
+                    currentPass.updatedPassValues,
+                    currentPass.originalPass.remark,
+                    currentPass.originalPass.passNumber,
+                    unitRepository,
+                    this.viewState,
+                    this.uiContext,
+                  );
+                  if (!failureReason) {
+                    successfullyUpdatedPasesCount++;
+                  }
+                } catch (e) {
+                  console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e); // TODOSS - remove
                 }
               }
-            } finally {
-              this.undoRedoStack.endBlock();
-              this.estimateDataAccess.batchUpdateEnd((count: number, typeId?: string) => {
-                const message = `Successfully updated ${successfullyUpdatedPasesCount} of ${passesWithOutOfSyncMeasurementsCount} passes for ${estimateItemsWithOutOfSyncMeasurementsCount} items with out-of-sync measurements. Count ${count}`; // TODOSS - translation
-                console.log(message); // TODOSS - remove
-                this.snackbarService.show(
-                  'UpdateEstimateItemsFromLinkedMeasurementsCommand', // TODOSS - use a constant
-                  SnackbarEntryMessageType.Success,
-                  message, //this.translation.translate(`updateFromLinkedAnnotationsCompleted ${ count }`), // TODOSS - translation
-                  SnackbarEntryActionType.None
-                );
-              });
             }
-          },
-          error: (err) => {
-            this.snackbarService.show(
-              'UpdateEstimateItemsFromLinkedMeasurementsCommand', // TODOSS - use a constant
-              SnackbarEntryMessageType.Warning,
-              this.translation.translate('getUpdatedValuesFromOutOfSyncAnnotations', { error: err.message || err.toString() }), // TODOSS - translation
-              SnackbarEntryActionType.None
-            );
+          } finally {
+            this.undoRedoStack.endBlock();
+            this.estimateDataAccess.batchUpdateEnd((count: number, typeId?: string) => {
+              const message = this.translation.translate("updateFromLinkedMeasurements.operationSuccessful", {
+                successfullyUpdatedPasesCount,
+                passesWithOutOfSyncMeasurementsCount,
+                estimateItemsWithOutOfSyncMeasurementsCount
+              });
+              this.snackbarService.show(
+                SNACKBAR_CALLER,
+                SnackbarEntryMessageType.Success,
+                message,
+                SnackbarEntryActionType.None
+              );
+            });
           }
-        });
-      } finally {
-        // TODOSS: Stop spinner
-      }
+        },
+        error: (err) => {
+          this.snackbarService.show(
+            SNACKBAR_CALLER,
+            SnackbarEntryMessageType.Error,
+            this.translation.translate('updateFromLinkedMeasurements.exceptionEncounteredWhileRetrievingMeasurements') + ` ${err.message || err.toString()}`,
+            SnackbarEntryActionType.None
+          );
+        }
+      });
     });
   }
 

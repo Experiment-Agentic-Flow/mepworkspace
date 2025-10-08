@@ -555,7 +555,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       // Since error is synchronous in throwError, snackbar should be called immediately with warning type argument
       expect(snackbar.show).toHaveBeenCalled();
       const snackbarArgs = snackbar.show.calls.mostRecent().args;
-      expect(snackbarArgs[1]).toBe(SnackbarEntryMessageType.Warning); // message type Warning
+      expect(snackbarArgs[1]).toBe(SnackbarEntryMessageType.Error);
     });
 
    it('should recursively collect child estimate items when executing', () => {
