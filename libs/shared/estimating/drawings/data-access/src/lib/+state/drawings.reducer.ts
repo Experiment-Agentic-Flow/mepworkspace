@@ -68,6 +68,7 @@ import {
   setCurrentDrawingsSelection,
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
@@ -113,6 +114,8 @@ export interface DrawingsState {
   drawingsRealigned: boolean;
 
   previousScale: Scale;
+
+  isAutoRenameEnabled: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -142,6 +145,7 @@ export const initialState: DrawingsState = {
   drawingOverlayList: [],
   drawingsRealigned: false,
   previousScale: null,
+  isAutoRenameEnabled: true,
 };
 
 const reducer = createReducer(
@@ -780,7 +784,11 @@ const reducer = createReducer(
       drawingsList: setProperties(state.drawingsList, changes),
       previousScale: null,
     };
-  })
+  }),
+  on(setDrawingsAutoRenameCheckbox, (state, action) => ({
+    ...state,
+    isAutoRenameEnabled: action.isAutoRenameEnabled,
+  }))
 );
 
 export function drawingsReducer(state: DrawingsState | undefined, action: Action) {

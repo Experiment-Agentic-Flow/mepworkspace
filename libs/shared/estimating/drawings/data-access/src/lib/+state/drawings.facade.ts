@@ -67,8 +67,10 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
+  setDrawingsAutoRenameCheckbox,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -79,6 +81,7 @@ export class DrawingsFacade {
   constructor(
     private readonly store: Store<any>,
     private readonly estimatesApi: EstimatesApi,
+    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly trimbleConversionService: TrimbleConversionService,
     private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private readonly actions$: Actions,
@@ -125,6 +128,12 @@ export class DrawingsFacade {
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
+
+  readonly isAutoRenameEnabled = computed(() => {
+    const isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled)();
+
+    return !this.extractTitleBlock() ? false : isAutoRenameEnabled;
+  });
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.estimatesApi.selectedEstimateId$),
@@ -417,5 +426,9 @@ export class DrawingsFacade {
 
   drawingsPageDestroyed(estimateId: string) {
     this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId }));
+  }
+
+  setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
+    this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
   }
 }

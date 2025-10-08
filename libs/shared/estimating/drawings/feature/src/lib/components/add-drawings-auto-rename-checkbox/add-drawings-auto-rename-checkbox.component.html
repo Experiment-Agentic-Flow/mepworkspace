@@ -3,7 +3,7 @@
     <input
       type="checkbox"
       #autoRenameCheckbox
-      [checked]="autoRenameDrawings()"
+      [checked]="isAutoRenameEnabled()"
       (change)="onAutoRenameDrawingsChange($event)"
     />
     <label [for]="autoRenameCheckbox" class="auto-rename-label">

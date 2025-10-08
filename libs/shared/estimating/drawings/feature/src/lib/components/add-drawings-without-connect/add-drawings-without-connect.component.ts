@@ -13,8 +13,7 @@ export class AddDrawingsWithoutConnectComponent {
   @Output() close = new EventEmitter();
   @Output() isCreateNewProjectPopupVisible = new EventEmitter<boolean>();
   @Output() isSelectExistingProjectPopupVisible = new EventEmitter<boolean>();
-  readonly autoRenameDrawings = signal(true);
-
+  readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
   isDropZoneActive = false;
   uploadInProgress = false;
   filesToUpload: {
@@ -46,7 +45,7 @@ export class AddDrawingsWithoutConnectComponent {
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
         this.selectedEstimateId,
-        this.autoRenameDrawings()
+        this.isAutoRenameEnabled()
       );
 
       fileToUpload.uploadInProgress = false;
