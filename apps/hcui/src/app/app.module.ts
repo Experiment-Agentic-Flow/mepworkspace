@@ -25,7 +25,6 @@ import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } fro
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
-import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
@@ -212,7 +211,6 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
-import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
@@ -291,7 +289,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
   { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
-  { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
   { provide: TermsStateServiceInterface, useExisting: TermsStateService },
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
