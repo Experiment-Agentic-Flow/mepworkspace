@@ -380,4 +380,20 @@ describe('VersionDrawingsComponent', () => {
       expect(component.continueToLink.emit).toHaveBeenCalledWith(<any>[{ id: 'test' }]);
     });
   });
+
+  describe('sorting by full drawing name', () => {
+    it('should retrieve the full drawing name for display and sorting', () => {
+      createComponent();
+      component.ngOnInit();
+
+      const nameColumn = component.gridOptions.columns?.find((c) => c.dataField === 'name');
+
+      expect(nameColumn?.calculateCellValue).toBeDefined();
+
+      if (nameColumn?.calculateCellValue) {
+        const result = nameColumn.calculateCellValue({ name: 'Test Drawing', numberText: 'A101' });
+        expect(result).toBe('A101 - Test Drawing');
+      }
+    });
+  });
 });
