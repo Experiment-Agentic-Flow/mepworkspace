@@ -12,7 +12,7 @@ import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { Observable, of } from 'rxjs';
+import { Observable, of, switchMap } from 'rxjs';
 import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
@@ -104,7 +104,24 @@ export class SupplyComponent {
     } 
 
     this.supplyFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe(isloaded => this.loaded = isloaded);
-    route.params.pipe(takeUntilDestroyed()).subscribe(routeParams => this.routeChangedHandler(routeParams));
+    route.params
+      .pipe(
+        takeUntilDestroyed(),
+        switchMap((params) => {
+          this.isLoaded$ = this.supplyFacade.isLoaded$;
+          this.projectId = params['projectId'];
+          this.supplyId = params['supplyId'];
+          console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
+          return this.supplyFacade.fetchedSupply$;
+        })
+      )
+      .subscribe((supply) => {
+        if (!supply) {
+          this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
+        } else {
+          this.supply = supply;
+        }
+      });
   }
 
   supplies: SupplyEntity[];
@@ -135,21 +152,6 @@ export class SupplyComponent {
 
   isApplyEnabledSignal: Signal<boolean>;
   isApplying$: Observable<boolean>;
-
-  private routeChangedHandler(params: Params): void {
-    this.isLoaded$ = this.supplyFacade.isLoaded$;
-    this.projectId = params['projectId'];
-    this.supplyId = params['supplyId'];
-    console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
-    this.supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe((supply => {
-      if (supply === null || supply === undefined) {
-        this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
-      } 
-      else {
-        this.supply = supply;
-      }
-    }));
-  }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
     console.log("Saving supply..")
