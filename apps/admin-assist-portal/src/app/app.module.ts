@@ -7,6 +7,7 @@ import { AppRoutingModule } from "./app-routing.module";
 import { RouterModule } from "@angular/router";
 import { AdminAssistPortalLogInFeatureModule } from '@hcworkspace/admin-assist-portal/log-in/feature';
 import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
+import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 
 @NgModule({
   declarations: [AppComponent],
@@ -24,6 +25,7 @@ import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-po
     BrowserModule,
     RouterModule,
     AppRoutingModule,
+    ModusAngularComponentsModule,
     AdminAssistPortalLogInFeatureModule,
     AdminAssistPortalHomeFeatureModule
   ],
