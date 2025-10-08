@@ -42,39 +42,11 @@
     </div>
 
     <div id="add-drawings-buttons-container">
-      @if (isDrawingExtractionEnabled()) {
-        <div class="auto-rename-container">
-          <input
-            type="checkbox"
-            id="autoRenameCheckbox"
-            [checked]="autoRenameDrawings$ | async"
-            (change)="onAutoRenameDrawingsChange($event)"
-          />
-          <label for="autoRenameCheckbox" class="auto-rename-label">
-            {{ t('takeoff.drawingPopup.autoRenameDrawings') }}
-          </label>
-
-          <div class="question-mark-container" #svgQuestionMark>
-            <svg-icon
-              class="svg-question-mark"
-              data-test-image="info-outlined"
-              src="/assets/shared/images/question-mark-outlined.svg"
-            ></svg-icon>
-
-            <dx-tooltip
-              class="auto-rename-tooltip"
-              [target]="svgQuestionMark"
-              position="top"
-              showEvent="dxhoverstart"
-              hideEvent="dxhoverend"
-            >
-              <div *dxTemplate="let data of 'content'">
-                {{ t('takeoff.drawingPopup.autoRenameDrawingsTooltip') }}
-              </div>
-            </dx-tooltip>
-          </div>
-        </div>
-      }
+      <div class="auto-rename-drawings-container">
+        <mep-add-drawings-auto-rename-checkbox
+          (autoRenameChange)="autoRenameDrawings.set($event)"
+        ></mep-add-drawings-auto-rename-checkbox>
+      </div>
 
       <div class="add-drawings-modal-buttons">
         <span id="selected-drawings-counter">
@@ -136,6 +108,12 @@
     }
 
     <div class="upload-drawings-modal-buttons">
+      <div class="auto-rename-drawings-container">
+        <mep-add-drawings-auto-rename-checkbox
+          (autoRenameChange)="autoRenameDrawings.set($event)"
+        ></mep-add-drawings-auto-rename-checkbox>
+      </div>
+
       <button
         id="add-drawings-cancel"
         class="theme-button-outline"

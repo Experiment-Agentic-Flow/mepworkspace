@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { take } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -7,12 +7,13 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-add-drawings-without-connect',
   templateUrl: './add-drawings-without-connect.component.html',
   styleUrls: ['./add-drawings-without-connect.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddDrawingsWithoutConnectComponent {
   @Output() close = new EventEmitter();
   @Output() isCreateNewProjectPopupVisible = new EventEmitter<boolean>();
   @Output() isSelectExistingProjectPopupVisible = new EventEmitter<boolean>();
+  readonly autoRenameDrawings = signal(true);
 
   isDropZoneActive = false;
   uploadInProgress = false;
@@ -44,7 +45,8 @@ export class AddDrawingsWithoutConnectComponent {
     try {
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
-        this.selectedEstimateId
+        this.selectedEstimateId,
+        this.autoRenameDrawings()
       );
 
       fileToUpload.uploadInProgress = false;
