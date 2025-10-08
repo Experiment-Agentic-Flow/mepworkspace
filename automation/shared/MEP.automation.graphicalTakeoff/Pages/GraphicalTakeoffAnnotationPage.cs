@@ -57,7 +57,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byShowHideCrosshairsTooltip = By.XPath("//div[contains(@class, 'dx-template-wrapper') and contains(text(), 'Hide Crosshairs')]");
     private By _byShowHidePointTextButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPointText\"]");
     private By _byShowHidePointTextTooltip = By.XPath("//div[contains(@class, 'dx-template-wrapper') and contains(text(), 'Hide Point Text')]");
-    private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byStyleComboBox = By.CssSelector("[class=\"option-container\"]");
     private By _byToolbarStyleDropdown = By.CssSelector("#canvas-toolbar #style-selector");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");

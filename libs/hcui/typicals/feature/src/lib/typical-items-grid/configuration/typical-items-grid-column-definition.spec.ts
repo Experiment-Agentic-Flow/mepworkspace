@@ -9,8 +9,9 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { CountLengthCellTemplateComponent, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { Column } from 'devextreme/ui/data_grid';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {

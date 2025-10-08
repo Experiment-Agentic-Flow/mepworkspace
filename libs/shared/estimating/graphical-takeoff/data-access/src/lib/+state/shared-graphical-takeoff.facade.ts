@@ -2,6 +2,7 @@ import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  AnnotationEndpoint,
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
@@ -109,6 +110,14 @@ export class SharedGraphicalTakeoffFacade {
   selectionRectangle = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
+
+  endPoints: Signal<AnnotationEndpoint[]> = computed(() => {
+    return this.loadedAnnotations()
+      .map((annotation) =>
+        'endPoint' in annotation && annotation.endPoint ? { annotationId: annotation.id, ...annotation.endPoint } : null
+      )
+      .filter((ep) => ep !== null);
+  });
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
   areAnnotationsHidden = toSignal(this.areAnnotationsHidden$);
