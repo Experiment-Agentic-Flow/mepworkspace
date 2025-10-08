@@ -11,6 +11,7 @@ describe('ContentList Reducer', () => {
     initialState = {
       lists: [],
       selectedList: undefined,
+      entityId: undefined,
       expandedListIds: [],
       listsLoaded: false,
       categories: [],
@@ -21,14 +22,15 @@ describe('ContentList Reducer', () => {
   });
 
   describe('loadLists', () => {
-    it('should set categories with received value from action and contentListTreeStatesByCategory', () => {
+    it('should set categories and entityId with received value from action and contentListTreeStatesByCategory', () => {
       initialState.categories = ['Favorites', 'Electrical'];
       const state = Object.freeze({ ...initialState });
 
-      const newState = contentListReducer(state, ContentListActions.loadLists({ categories: ['Mechanical'] }));
+      const newState = contentListReducer(state, ContentListActions.loadLists({ categories: ['Mechanical'], entityId: 'entity123' }));
       expect(newState).toEqual({
         ...state,
         categories: ['Mechanical'],
+        entityId: 'entity123',
         listsLoaded: false,
         isSpinnerVisible: true,
         contentListTreeStatesByCategory: { 'Favorites,Electrical': { selectedListId: undefined, expandedListIds: [] } },

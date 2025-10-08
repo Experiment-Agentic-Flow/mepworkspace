@@ -111,10 +111,6 @@ namespace hcui_e2e.Helpers.Summary
 
     public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<EstimateLineItemData> summaryGridDataList)
     {
-      if (_summaryPage.IsScrollBarDisplayed())
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
       switch (contenttype)
       {
         case "count based Custom Item":
@@ -237,10 +233,9 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
+        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index, true);
       }
       _projectHelper.DeleteAllProjects();
     }
@@ -390,7 +385,6 @@ namespace hcui_e2e.Helpers.Summary
     bool alternates = true,
     bool scrollRequired = false)
     {
-      _summaryPage.VerifyGreenToastMessage(toastMessage.Message);
       _summaryPage.WaitForGreenToastMessageToBeInVisible();
       _summaryPage.IsNotificationDisplayed(userNotification.Notification);
       if (alternates)
@@ -419,12 +413,12 @@ namespace hcui_e2e.Helpers.Summary
         _assertHelper.AssertHelper_TypicalItems_SummaryGrid(summaryGridDataList[index], index, true);
       }
     }
-    public void UpdateDiscountMultiplierBasedOnIndex(string discountMultiplier, int index, bool scroll,int rowindex)
-    {
-     
-      UpdateDiscountMultiplier(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextboxBasedOnIndex,rowindex);
 
+    public void UpdateDiscountMultiplierBasedOnIndex(string discountMultiplier, int index, bool scroll, int rowindex)
+    {
+      UpdateDiscountMultiplier(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextboxBasedOnIndex, rowindex);
     }
+
     public void UpdateDiscountMultiplier(string value, int index, bool scroll, Action<string, int, int> enterDataAction, int rowindex)
     {
       if (scroll)

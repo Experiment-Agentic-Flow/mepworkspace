@@ -1,5 +1,11 @@
 import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
+import {
+  LiveCountMessageHandler,
+  LiveCountMessageName,
+  ReceivedLiveCountMessage,
+} from '@hcworkspace/livecount/message/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -18,9 +24,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
-import { ReceivedNotificationMessage } from '../+state/notifications/models/notification-message';
-import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -46,6 +49,7 @@ export class SharedAnnotationStateService extends StateService {
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  disconnected = this.livecountMessageApi.disconnected;
 
   featureShowSourceName$: Observable<boolean>;
 
@@ -57,7 +61,8 @@ export class SharedAnnotationStateService extends StateService {
     private layersFacade: LayersFacade,
     private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private notificationsHandler: NotificationsHandler,
+    private livecountMessageApi: LiveCountMessageApi,
+    private livecountMessageHandler: LiveCountMessageHandler,
     private scalesFacade: ScalesFacade,
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private viewsFacade: ViewsFacade
@@ -104,11 +109,11 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   handleDebugMessage(message: { action: string; actionParams: any }): void {
-    if (!NOTIFICATION_COMMANDS[message.action]) {
-      throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');
+    if (!LiveCountMessageName[message.action]) {
+      throw new Error(message.action + ' is not in LiveCountMessageName');
     }
-    this.notificationsHandler.handle({
-      action: message.action as ReceivedNotificationMessage['action'],
+    this.livecountMessageHandler.handle({
+      action: message.action as ReceivedLiveCountMessage['action'],
       actionParams: message.actionParams,
     });
   }

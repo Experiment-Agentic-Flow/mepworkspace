@@ -16,7 +16,7 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byCatalogNumberHeader = By.CssSelector("[data-test-header='catalogNumber']");
     private By _byCreateItemButton = By.Id("secondaryButtonContainer");
     private By _byInput = By.CssSelector(".dx-texteditor-input");
-    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byItemDescription = By.CssSelector("#customItemsTakeoffContainer [data-test-field='itemDescription']");
     private By _byItemType = By.CssSelector("[data-test-field='itemType']");
     private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
     private By _byLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");

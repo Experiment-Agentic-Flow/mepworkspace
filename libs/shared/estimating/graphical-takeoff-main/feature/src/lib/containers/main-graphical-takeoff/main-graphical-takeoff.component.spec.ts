@@ -61,6 +61,7 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
+  AddEndpointComponent,
   AddImageComponent,
   CalibrateScalePaneComponent,
   CanvasComponent,
@@ -75,6 +76,7 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
+  TakeoffInProgressComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CanvasTool,
@@ -155,6 +157,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       closeRightCanvasPanel: jest.fn(),
       cancelRun: jest.fn(),
       canvasTool: signal<CanvasTool>(undefined),
+      setShowAddEndpointPopup: jest.fn(),
+      get showAddEndpointPopup() {
+        return signal(false);
+      },
       get splitMode() {
         return signal(undefined);
       },
@@ -315,7 +321,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       currentAnnotation$: EMPTY,
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationGroups$: of([]),
-      selectedAnnotationsAdderElevation$: EMPTY,
+      selectedAnnotationsAdderElevation: signal([]),
       selectedCircleAnnotations$: of([]),
     });
     spyOnAllFunctions(annotationsFacade);
@@ -430,40 +436,41 @@ describe('MainGraphicalTakeoffComponent', () => {
         DxTemplateTestDoubleDirective,
         MainGraphicalTakeoffComponent,
         MepSpinnerDirectiveStub,
+        MockComponent(AddEndpointComponent),
         MockComponent(AdderElevationPaneComponent),
+        MockComponent(AddImageComponent),
         MockComponent(AnnotationFiltersPanelComponent),
-        MockComponent(DrawingsListPanelComponent),
-        MockComponent(ViewsPanelComponent),
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(AnnotationPropertiesComponent),
+        MockComponent(AutoCountContainerComponent),
+        MockComponent(AutoRenameDrawingsContainerComponent),
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
-        MockComponent(DebugToolsPanelComponent),
-        MockComponent(DrawingTabComponent),
-        MockComponent(DrawingCompareSetupContainerComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(CanvasWorkflowToolbarComponent),
-        MockComponent(ManageAnnotationLayerComponent),
+        MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(DebugToolsPanelComponent),
+        MockComponent(DrawingCompareSetupContainerComponent),
+        MockComponent(DrawingsListPanelComponent),
+        MockComponent(DrawingTabComponent),
+        MockComponent(FoundScaleAiNotificationComponent),
         MockComponent(HoverPanelComponent),
+        MockComponent(IsoQuantityPopupComponent),
+        MockComponent(KeyboardShortcutsComponent),
         MockComponent(MainGraphicalTakeoffToolbarComponent),
+        MockComponent(ManageAnnotationLayerComponent),
+        MockComponent(MeasurementSummaryComponent),
         MockComponent(MepInfographicComponent),
         MockComponent(RenameDrawingPopupComponent),
         MockComponent(SliderPanelComponent),
-        MockDirective(AutoSelectDirective),
-        MockDirective(SpinnerDirective),
-        MockComponent(AutoRenameDrawingsContainerComponent),
         MockComponent(SnackbarComponent),
         MockComponent(SymbolPointCreateComponent),
-        MockComponent(AddImageComponent),
-        MockComponent(AutoCountContainerComponent),
-        MockComponent(CalibrateScalePaneComponent),
-        MockComponent(KeyboardShortcutsComponent),
-        MockComponent(FoundScaleAiNotificationComponent),
-        MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(MeasurementSummaryComponent),
-        MockComponent(IsoQuantityPopupComponent),
+        MockComponent(TakeoffInProgressComponent),
+        MockComponent(ViewsPanelComponent),
+        MockDirective(AutoSelectDirective),
+        MockDirective(SpinnerDirective),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -478,6 +485,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         RouterTestingModule,
         MockModule(SharedUserInterfaceMepSnackbarModule),
         MockModule(SharedUserInterfaceMepInfographicModule),
+        //DevextremeTestDoublesModule,
+        DxPopupTestDoubleComponent,
       ],
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
@@ -1782,6 +1791,20 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('setShowAddEndpointPopup()', () => {
+    it('should call sharedGraphicalTakeoffApi.setShowAddEndpointPopup', () => {
+      createComponent();
+
+      component.setShowAddEndpointPopup(true);
+      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(true);
+
+      (sharedGraphicalTakeoffApi.setShowAddEndpointPopup as jest.Mock).mockReset();
+
+      component.setShowAddEndpointPopup(false);
+      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
 });

@@ -12,4 +12,11 @@ describe('AutomaticFittingsToggle Selectors', () => {
 
     expect(result).toEqual(true);
   });
+
+  it("getIsFittingGenerationSupported() should return the current value of 'isFittingGenerationSupported'", () => {
+    const storeState = { automaticFittings: { isFittingGenerationSupported: true } };
+    const result = AutomaticFittingsToggleQuery.getIsFittingGenerationSupported(storeState);
+
+    expect(result).toEqual(true);
+  });
 });

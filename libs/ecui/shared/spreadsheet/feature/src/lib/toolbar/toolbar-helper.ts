@@ -10,8 +10,12 @@ export class ToolbarItem {
   disabled: boolean = false;
   checked: boolean = false;
   toolTip: string = "";
-  constructor(public id: string, public icon: string, public cmdName: string, public isSvgIcon = false) {
-    // constructor
+  constructor(
+    public id: string, 
+    public icon: string, 
+    public cmdName: string, 
+    public isSvgIcon = false,
+    public isCheckable = false) {
   }
 }
 
@@ -115,7 +119,10 @@ export class ToolbarHelper {
       item.disabled = cmdState.isDisabled;
       // TODO
       //item.visible = ! cmdState.isHidden;
-      item.checked = ! cmdState.isChecked;
+      
+      if (item.isCheckable) {
+        item.checked = cmdState.isChecked;
+      }
     }
   }
   /* Uncomment if needed

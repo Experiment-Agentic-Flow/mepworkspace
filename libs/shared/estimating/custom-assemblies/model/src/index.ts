@@ -31,3 +31,5 @@ export * from './lib/models/assembly-orchestration-request';
 export * from './lib/models/ai-schedule.model';
 export * from './lib/models/ai-designations-orchestration-request';
 export * from './lib/models/designation.model';
+export * from './lib/models/create-ai-designations-request';
+export * from './lib/models/designation-component';

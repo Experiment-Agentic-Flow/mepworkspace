@@ -16,11 +16,12 @@
         </ng-container>
       </div>
       <div class="style-content">
-        <div class="company-style-container" *ngIf="activeTab === StyleLevel.Company">
-          <mep-grid id="companyStylesGrid" [gridOptions]="gridOptions"></mep-grid>
-        </div>
-        <div class="job-style-container" *ngIf="activeTab === StyleLevel.Job">
-          <mep-grid id="jobStylesGrid" [gridOptions]="gridOptions"></mep-grid>
+        <div [ngClass]="activeTab === StyleLevel.Company ? 'company-style-container' : 'job-style-container'">
+          <mep-grid
+            [id]="activeTab === StyleLevel.Company ? 'companyStylesGrid' : 'jobStylesGrid'"
+            [gridOptions]="gridOptions"
+            [isLoadPanelDisabled]="true"
+          />
         </div>
       </div>
     </div>

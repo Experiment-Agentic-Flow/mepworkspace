@@ -10,9 +10,6 @@ export enum SummaryActionTypes {
   SummaryNotificationError = '[Summary] Load Summary Notifications(Missing Price Information) Error',
   CheckingPriceUpdateForEstimateLineItems = '[Summary] Checking Price Update For Estimate Line Items',
   PriceUpdateEstimateLineItemsLoaded = '[Summary] Price Update Estimate Line Items Loaded',
-  ApplyPricingUpdateforEstimateLineItems = '[Summary] Apply Pricing Update for Estimate Line Items',
-  ApplyPricingUpdateforEstimateLineItemsSuccess = '[Summary] Apply Pricing Update for Estimate Line Items Success',
-  ApplyPricingUpdateforEstimateLineItemsError = '[Summary] Apply Pricing Update for Estimate Line Items Error',
   FilterSummaryPricingUpdateItems = '[Summary] Filter Pricing Update Items',
   FilterSummaryMissingPriceItems = '[Summary] Filter Missing Price Items',
   FilterSummaryMissingLaborItems = '[Summary] Filter Missing Labor Items',
@@ -50,20 +47,6 @@ export class CheckingPriceUpdateForEstimateLineItems implements Action {
 export class PriceUpdateEstimateLineItemsLoaded implements Action {
   readonly type = SummaryActionTypes.PriceUpdateEstimateLineItemsLoaded;
   constructor(public payload: EstimateLineItemPriceUpdate[]) {}
-}
-
-export class ApplyPricingUpdateforEstimateLineItems implements Action {
-  readonly type = SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems;
-}
-
-export class ApplyPricingUpdateforEstimateLineItemsSuccess implements Action {
-  readonly type = SummaryActionTypes.ApplyPricingUpdateforEstimateLineItemsSuccess;
-  constructor(public payload: string) {}
-}
-
-export class ApplyPricingUpdateforEstimateLineItemsError implements Action {
-  readonly type = SummaryActionTypes.ApplyPricingUpdateforEstimateLineItemsError;
-  constructor(public payload: any) {}
 }
 
 export class FilterSummaryPricingUpdateItems implements Action {
@@ -112,9 +95,6 @@ export type SummaryAction =
   | SummaryNotificationError
   | CheckingPriceUpdateForEstimateLineItems
   | PriceUpdateEstimateLineItemsLoaded
-  | ApplyPricingUpdateforEstimateLineItems
-  | ApplyPricingUpdateforEstimateLineItemsSuccess
-  | ApplyPricingUpdateforEstimateLineItemsError
   | FilterSummaryPricingUpdateItems
   | FilterSummaryMissingPriceItems
   | FilterSummaryMissingLaborItems
@@ -131,9 +111,6 @@ export const fromSummaryActions = {
   SummaryNotificationError,
   CheckingPriceUpdateForEstimateLineItems,
   PriceUpdateEstimateLineItemsLoaded,
-  ApplyPricingUpdateforEstimateLineItems,
-  ApplyPricingUpdateforEstimateLineItemsSuccess,
-  ApplyPricingUpdateforEstimateLineItemsError,
   FilterSummaryPricingUpdateItems,
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,

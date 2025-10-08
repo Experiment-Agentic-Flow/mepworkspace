@@ -2,6 +2,7 @@ import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  AnnotationEndpoint,
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
@@ -110,6 +111,14 @@ export class SharedGraphicalTakeoffFacade {
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
+  endPoints: Signal<AnnotationEndpoint[]> = computed(() => {
+    return this.loadedAnnotations()
+      .map((annotation) =>
+        'endPoint' in annotation && annotation.endPoint ? { annotationId: annotation.id, ...annotation.endPoint } : null
+      )
+      .filter((ep) => ep !== null);
+  });
+
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
   areAnnotationsHidden = toSignal(this.areAnnotationsHidden$);
 
@@ -187,18 +196,12 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly canLinkToEstimating = computed(() =>
-    Boolean(
-      this.takeoffInProgress()?.isLinkToEstimatingStep && this.selectionInfo() && this.canGroupBeLinkedWithEstimating()
-    )
-  );
+  readonly canLinkToEstimating = computed(() => {
+    if (!this.takeoffInProgress()?.isLinkToEstimatingStep) {
+      return false;
+    }
 
-  readonly selectionInfo = signal<SelectionInfo>(undefined);
-
-  private readonly canGroupBeLinkedWithEstimating = computed(() => {
-    const selectedAnnotationGroup = this.annotationsApi
-      .annotationGroups()
-      .find((group) => group.id === this.selectionInfo()?.groupId);
+    const selectedAnnotationGroup = this.annotationsApi.selectedAnnotationGroups()[0];
 
     return this.annotationObjectInfo.canBeLinkedWithEstimating(
       selectedAnnotationGroup?.annotations[0],
@@ -206,8 +209,12 @@ export class SharedGraphicalTakeoffFacade {
     );
   });
 
+  readonly selectionInfo = signal<SelectionInfo>(undefined);
+
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
+
+  readonly showAddEndpointPopup = signal(false);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -272,7 +279,14 @@ export class SharedGraphicalTakeoffFacade {
       this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
-    this.annotationsApi.resetCurrentAnnotationGroup();
+  }
+
+  commit() {
+    if (this.takeoffInProgress()?.isLinkToEstimatingStep) {
+      this.linkToEstimating();
+    } else {
+      this.endRun();
+    }
   }
 
   endRun() {
@@ -310,6 +324,7 @@ export class SharedGraphicalTakeoffFacade {
 
   resetActiveTool() {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
+    this.annotationsApi.resetCurrentAnnotationGroup();
   }
 
   toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext) {
@@ -644,14 +659,16 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   linkToEstimating() {
-    const selectedAnnotationGroup = this.annotationsApi
-      .selectedAnnotationGroups()
-      .find((group) => group.id === this.selectionInfo().groupId);
+    const selectedAnnotationGroup = this.annotationsApi.selectedAnnotationGroups()[0];
 
     const { takeoffId } = this.takeoffInProgress();
 
     this.annotationsApi.linkAnnotationGroup(selectedAnnotationGroup.id, takeoffId);
 
     this.setSelectionInfo(undefined);
+  }
+
+  setShowAddEndpointPopup(show: boolean) {
+    this.showAddEndpointPopup.set(show);
   }
 }

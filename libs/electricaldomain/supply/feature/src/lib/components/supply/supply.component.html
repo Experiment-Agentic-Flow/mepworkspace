@@ -51,7 +51,10 @@
   <div class="common-footer">
     <div class="common-apply-button-container">
       <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
-        (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!isApplyEnabledSignal()">
+        (click)="saveSupply(projectId,supplyId, supply)" 
+        [disabled]="!isApplyEnabledSignal()"
+        (mouseenter)="onMouseOverApply()"
+        (mouseleave)="onMouseOutApply()">
         @if (isApplying$ | async) {
           <span>
             <modus-spinner color="white" size=".5rem"></modus-spinner>

@@ -50,6 +50,7 @@ import { GuestPopupComponent } from './components/guest-popup/guest-popup.compon
 import { GuestPopupTitleComponent } from './components/guest-popup/guest-popup-title/guest-popup-title.component';
 import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-form/guest-popup-form.component';
 import { ImageFallbackDirective } from './directives/image-fallback.directive';
+import { CheckTruncationDirective } from './directives/check-truncation.directive';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
@@ -89,6 +90,7 @@ import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 import { DownloadDropdownComponent } from './components/download-dropdown/download-dropdown.component';
 import { DownloadInProgressPopupComponent } from './components/download-inprogress-popup/download-inprogress-popup.component';
+import { HighlightTextPipe } from './pipes/highlight-text.pipe';
 
 @NgModule({
   imports: [
@@ -113,6 +115,7 @@ import { DownloadInProgressPopupComponent } from './components/download-inprogre
     FittingIssueStatusIconPipe,
     FittingIssueStatusClassPipe,
     FittingIssueTypesPipe,
+    HighlightTextPipe,
     DxTooltipModule,
     DxTagBoxModule,
     DxTextAreaModule,
@@ -147,6 +150,7 @@ import { DownloadInProgressPopupComponent } from './components/download-inprogre
     GuestPopupTitleComponent,
     GuestPopupFormComponent,
     ImageFallbackDirective,
+    CheckTruncationDirective,
     FileReplacementPopupComponent,
     FileReplacementPopupTitleComponent,
     FileReplacementPopupActionsComponent,
@@ -180,6 +184,7 @@ import { DownloadInProgressPopupComponent } from './components/download-inprogre
     DisclaimerPopupComponent,
     GuestPopupComponent,
     ImageFallbackDirective,
+    CheckTruncationDirective,
     FileReplacementPopupComponent,
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,

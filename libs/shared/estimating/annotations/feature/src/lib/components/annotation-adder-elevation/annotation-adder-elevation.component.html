@@ -1,17 +1,17 @@
-<form id="updateAdderElevationForm" [formGroup]="updateAdderElevationForm" class="adder-elevation-form">
+<form id="updateAdderElevationForm" [formGroup]="form">
   <div class="form-group" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
-    <label #adderLabel for="editAdderElevation" class="theme-input-label">
-      {{ t('adderLabel') }}
+    <label for="editAdderElevation" class="theme-input-label">
+      {{ mode() === 'Adder' ? t('adderLabel') : t('elevationLabel') }}
     </label>
     <input
-      #editAdderElevation
       id="editAdderElevation"
-      formControlName="editAdderOrElevationValue"
+      formControlName="adderElevation"
       class="theme-input"
       type="number"
-      min="0"
+      [min]="minValue()"
       max="9999"
       step="0.01"
+      [placeholder]="inputPlaceholder()"
     />
   </div>
 </form>

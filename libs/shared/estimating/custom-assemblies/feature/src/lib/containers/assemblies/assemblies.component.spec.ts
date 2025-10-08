@@ -7,7 +7,7 @@ import {
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
@@ -56,7 +56,9 @@ describe('AssembliesComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade);
+    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+      createAiDesignationsSuccess$: EMPTY,
+    });
 
     const defaultAssembliesConfig: SplitterConfig = {
       name: 'Assemblies',
@@ -95,7 +97,7 @@ describe('AssembliesComponent', () => {
     assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
     assembliesListDeletionHandler = MockService(AssembliesListDeletionHandler, {
-      deletionRejected: signal(false)
+      deletionRejected: signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -140,6 +142,22 @@ describe('AssembliesComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('createAiDesignationsSuccess$', () => {
+    it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
+      const aiDesignationsFacade: AiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const createAiDesignationsSubject = new Subject<any>();
+      aiDesignationsFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
+      initComponent();
+      jest.spyOn(component, 'closePopUp');
+      component.showDesignationsAutoCreate = true;
+
+      expect(component.closePopUp).not.toHaveBeenCalled();
+      createAiDesignationsSubject.next({ drawingId: '123456' });
+
+      expect(component.closePopUp).toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnInit', () => {
     it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
@@ -154,6 +172,7 @@ describe('AssembliesComponent', () => {
         {
           id: 'addListFromSchedules',
           text: 'designationsAutoCreate.createDesignationsFromSchedules',
+          imageSrc: 'assets/shared/images/ai-outline.svg',
         },
       ]);
     });
@@ -177,32 +196,6 @@ describe('AssembliesComponent', () => {
       initComponent();
 
       expect(component.customAddActions).toEqual([]);
-    });
-
-    it('should set the categories tag to Estimating:Designations_the estimate id if the assembly category is designation', () => {
-      initComponent();
-
-      component.categories = [];
-      component.assemblyCategory = AssemblyCategory.Designation;
-
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      expect(component.categories).toEqual(['Estimating:Designations_123456']);
-    });
-
-    it('should set the categories tag to Estimating:Assemblies if the assembly category is not designation', () => {
-      initComponent();
-
-      component.categories = [];
-      component.assemblyCategory = 'test';
-
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      expect(component.categories).toEqual(['Estimating:Assemblies']);
     });
   });
 
@@ -356,6 +349,28 @@ describe('AssembliesComponent', () => {
       expect(component.showDesignationsAutoCreate).toEqual(false);
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
       expect(component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle).toHaveBeenCalled();
+    });
+  });
+
+  describe('Assembly List Loading', () => {
+    it('should load designation lists that are scoped to the estimate when the assembly category is designations', () => {
+      fixture = TestBed.createComponent(AssembliesComponent);
+      component = fixture.componentInstance;
+      component.assemblyCategory = AssemblyCategory.Designation;
+      fixture.detectChanges();
+
+      expect(component.estimateId).toEqual('123456');
+      expect(component.categories).toEqual(['Estimating:Designations']);
+    });
+
+    it('should load assembly lists which are NOT scoped to the estimate when the assembly category is assemblies', () => {
+      fixture = TestBed.createComponent(AssembliesComponent);
+      component = fixture.componentInstance;
+      component.assemblyCategory = AssemblyCategory.Assembly;
+      fixture.detectChanges();
+
+      expect(component.estimateId).toBeNull();
+      expect(component.categories).toEqual(['Estimating:Assemblies']);
     });
   });
 });

@@ -75,10 +75,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   beforeEach(async () => {
     stateService = MockService(StateService);
-    (stateService.annotationGroupType$ = EMPTY),
-      (stateService.selectedAnnotationGroup$ = EMPTY),
-      (stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup')),
-      (stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup'));
+    stateService.selectedAnnotationGroup$ = EMPTY;
+    stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup');
+    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
     sharedTakeoffCalulatorFeatureStateService = MockService(SharedTakeoffCalulatorFeatureStateService);
@@ -257,6 +256,13 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         );
       });
     });
+  });
+
+  it('should call store function when onMoveSelectionToNextPrevItem', () => {
+    let expected = {previous: false, moveToZero: false};
+    component.onMoveSelectionToNextPrevItem(expected);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.MoveToNextItem, expected);
   });
 
   it('should call store function on TC service when click on Add button ', () => {

@@ -1,6 +1,8 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -14,6 +16,7 @@ import { MenuJobsConfig } from './menu-jobs-config';
 
 describe('MenuJobsConfig', () => {
   let mepAuthenticateFacade;
+  let drawingsApi: DrawingsApi;
   let featureFlagsApi: FeatureFlagsApi;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let estimatesFacade: EstimatesFacade;
@@ -66,6 +69,11 @@ describe('MenuJobsConfig', () => {
       hasIdToken$: EMPTY,
     });
     spyOnAllFunctions(mepAuthenticateFacade);
+
+    drawingsApi = MockService(DrawingsApi, {
+      allActiveDrawings$: of([{ id: 'drawing-id', isDigitalDrawing: false }] as Drawing[]),
+    });
+
     featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: of({ LC_3dQuantityTakeoff: false } as FeatureToggleData),
     });
@@ -87,6 +95,7 @@ describe('MenuJobsConfig', () => {
     TestBed.configureTestingModule({
       providers: [
         MenuJobsConfig,
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
@@ -241,5 +250,18 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[4].id).toEqual('menuGraphicalTakeoff');
+  });
+
+  it('should not include GraphicalTakeoff when no drawings were uploaded', (done) => {
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    drawingsApi.allActiveDrawings$ = of([] as Drawing[]);
+
+    TestBed.inject(MenuJobsConfig)
+      .getMenuItems()
+      .subscribe((opt) => {
+        expect(opt.menuTop.some((item) => item.id === 'menuGraphicalTakeoff')).toEqual(false);
+
+        done();
+      });
   });
 });

@@ -8,7 +8,6 @@ import { AnnotationGroupType, DescriptionByTakeoffIds } from '@hcworkspace/share
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -18,9 +17,6 @@ import { Observable } from 'rxjs';
 export class GraphicalTakeoffStateService extends StateService {
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
-  currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
-  currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
@@ -32,7 +28,7 @@ export class GraphicalTakeoffStateService extends StateService {
   linkSuccessResult$: Observable<{
     success: boolean;
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     itemDescription: string;
   }>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
@@ -87,12 +83,13 @@ export class GraphicalTakeoffStateService extends StateService {
 
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     estimateId: string;
     count: number;
     length: number;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }

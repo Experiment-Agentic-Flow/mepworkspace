@@ -10,6 +10,7 @@ export interface EstimateInfo {
   hasAccessToProject?: boolean;
   id: string;
   industry: Industry;
+  lastOpenedDate?: Date | null;
   name: string;
   projectId: string;
   projectName: string;

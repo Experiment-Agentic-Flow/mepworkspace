@@ -56,12 +56,17 @@ export class AssemblyLibrarySearchService {
   getRootFolders(
     categoryId: string,
     orderBy?: string,
+    entityId?: string
   ): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
     queryParams.append('Categories', categoryId);
 
     if (!!orderBy) {
       queryParams.append('OrderBy', orderBy);
+    }
+
+    if (!!entityId) {
+      queryParams.append('EntityId', entityId);
     }
 
     return this.httpClient
@@ -79,7 +84,8 @@ export class AssemblyLibrarySearchService {
   getFoldersByParentId(
     parentId: string,
     categoryId: string,
-    orderBy?: string
+    orderBy?: string,
+    entityId?: string
   ): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
     queryParams.append('Categories', categoryId);
@@ -87,6 +93,10 @@ export class AssemblyLibrarySearchService {
 
     if (!!orderBy) {
       queryParams.append('OrderBy', orderBy);
+    }
+
+    if (!!entityId) {
+      queryParams.append('EntityId', entityId);
     }
 
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(

@@ -6,9 +6,9 @@ import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextr
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { MockComponent } from 'ng-mocks';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { provideNgReflectAttributes } from '@angular/core';
+import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 validateDevExtremeLicense();
 
@@ -97,8 +97,8 @@ describe('CountLengthEditCellTemplateComponent', () => {
     ];
 
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: () => cellLookupData,
+    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
     };
 
     fixture.detectChanges();
@@ -114,8 +114,8 @@ describe('CountLengthEditCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: () => cellLookupData,
+    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
     };
     const dataSourceRow = {};
     component.dataSource = [dataSourceRow];
@@ -137,8 +137,8 @@ describe('CountLengthEditCellTemplateComponent', () => {
   it('should not display the annotation icon when showAnnotationIcon is false', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: () => cellLookupData,
+    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
     };
     const component = fixture.componentInstance;
     const dataSourceRow = {};
@@ -162,8 +162,8 @@ describe('CountLengthEditCellTemplateComponent', () => {
   it('should not display tooltip when showAnnotationIcon is false', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: () => cellLookupData,
+    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
     };
     const component = fixture.componentInstance;
     const dataSourceRow = {};
@@ -187,8 +187,8 @@ describe('CountLengthEditCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     const cellLookupData = { cellText: 3, isReadOnly: true };
-    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: () => cellLookupData,
+    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
     };
     const dataSourceRow = {};
     component.dataSource = [dataSourceRow];
@@ -225,8 +225,8 @@ describe('CountLengthEditCellTemplateComponent', () => {
     ];
 
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: () => cellLookupData,
+    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
     };
 
     fixture.detectChanges();
@@ -241,8 +241,8 @@ describe('CountLengthEditCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     const cellLookupData = { cellText: 12, isReadOnly: false };
-    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: () => cellLookupData,
+    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
     };
     const dataSourceRow = {};
     component.dataSource = [dataSourceRow];
