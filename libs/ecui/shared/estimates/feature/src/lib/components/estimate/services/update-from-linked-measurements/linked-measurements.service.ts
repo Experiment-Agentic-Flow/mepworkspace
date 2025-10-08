@@ -39,10 +39,6 @@ export class LinkedMeasurementsService {
   private formulaRetrievalConcurrencyLimit: number = 5; // Define how many formulas to retrieve concurrently. Note some of the formulas will actually be available in the repository
   private formulaEvaluationConcurrencyLimit: number = 5; // Define how many formulas to evaluate concurrently. Note some of the formulas will be evaluated locally.
 
-  constructor() {
-    console.log(`[${new Date().toLocaleTimeString()}]`, 'LinkedMeasurementsService instantiated');
-  }
-
   // Return the updated pass values corresponding to the out of sync measurements linked to the input estimate items
   // No changes are done on the estimate items themselves
   public getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string,EstimateItem>): Observable<UpdateFromOutOfSyncMeasurementsResult> {
@@ -60,13 +56,7 @@ export class LinkedMeasurementsService {
     return this.measurementsApi.getMeasurementsByEstimateId(estimateId).pipe(
       withLatestFrom(this.unitRepository.getUnits()),
       first(),
-      catchError(error => {
-        console.error(`Failed to retrieve measurements or units for estimate id ${estimateId}:`, error); // TODOSS - remove logging
-        return throwError(() => error); // TODOSS - remove
-      }),
       switchMap(([measurements, allUnitsWithCode]) => {
-        console.log(`[${new Date().toLocaleTimeString()}] Retrieved measurements for the estimate:`, measurements); // TODOSS - remove
-
         const measurementsByIds = new Map<string, Measurement>();
         for (const measurement of measurements) {
           measurementsByIds.set(measurement.id, measurement);
@@ -80,8 +70,6 @@ export class LinkedMeasurementsService {
         );
       }),
       switchMap(({formulasWithContext, estimateItemsWithOutOfSyncAnnotations}) => {
-        console.log(`[${new Date().toLocaleTimeString()}] All required formulas are retrieved!`); // TODOSS remove logging
-
         for (const formulaWithContext of formulasWithContext) {
           const foundItem = estimateItemsWithOutOfSyncAnnotations.get(formulaWithContext.itemKey);
           const foundPassWithOutOfSyncMeasurements = foundItem.passes.get(formulaWithContext.passNumber);
@@ -94,12 +82,8 @@ export class LinkedMeasurementsService {
           map(resultsWithContext => ({ resultsWithContext, estimateItemsWithOutOfSyncAnnotations }))
         );
       }),
-      map(({resultsWithContext, estimateItemsWithOutOfSyncAnnotations}) => {   
-        console.log(`[${new Date().toLocaleTimeString()}] All calculations are finished!`); // TODOSS remove logging         
-
+      map(({resultsWithContext, estimateItemsWithOutOfSyncAnnotations}) => {
         for (const formulaEvaluationResultWithContext of resultsWithContext) {
-          console.log(`Result for Item '${formulaEvaluationResultWithContext.itemKey}', Pass #${formulaEvaluationResultWithContext.passNumber} is:`, formulaEvaluationResultWithContext.result);
-
           const currentItem = estimateItemsWithOutOfSyncAnnotations.get(formulaEvaluationResultWithContext.itemKey);
           const currentPass = currentItem.passes.get(formulaEvaluationResultWithContext.passNumber);
           const formulaResult = formulaEvaluationResultWithContext.result;
@@ -241,13 +225,6 @@ export class LinkedMeasurementsService {
           continue;
         }
 
-        // console.log(`Retrieving formula for Item '${itemId}', Pass #${passNumber}...`); // TODOSS remove logging
-        // console.log('passWithOutOfSyncMeasurements.formula', passWithOutOfSyncMeasurements.formula); // TODOSS remove logging
-        // console.log('passWithOutOfSyncMeasurements.failureReason', passWithOutOfSyncMeasurements.failureReason); // TODOSS remove logging
-        // for (const [passValueName, passValueWithOutOfSyncMeasurement] of passWithOutOfSyncMeasurements.outOfSyncPassValues) {
-        //   console.log('  outOfSyncPassValue', passValueName, passValueWithOutOfSyncMeasurement); // TODOSS remove logging
-        // }
-
         let currentPassFormula$ : Observable<Formula> = currentItemFormula$;
         if (passWithOutOfSyncMeasurements.originalPass.formulaId) {
           currentPassFormula$ = LinkedMeasurementsService.getFormulaForPass(
@@ -269,11 +246,7 @@ export class LinkedMeasurementsService {
               failureReason: formula ? null : this.translocoService.translate('updateFromLinkedMeasurements.formulaRetrievalError')
             };
           }),
-          tap((fc) => {
-            console.log(`Retrieved formula for Item '${itemId}', Pass #${passNumber}:`, fc.formula); // TODOSS remove logging
-          }),
           catchError(error => {
-            console.error(`Failed to retrieve formula for Item '${itemId}', Pass #${passNumber}:`, error); // TODOSS remove logging
             return of({
               formula: null,
               itemKey: itemId,
@@ -344,7 +317,6 @@ export class LinkedMeasurementsService {
             failureReason: null
           })),
           catchError(error => {
-            console.error(`Failed to evaluate formula for Item '${itemId}', Pass #${passNumber}:`, error); // TODOSS remove logging
             return of({
               result: null,
               itemKey: itemId, 
@@ -445,8 +417,6 @@ export class LinkedMeasurementsService {
       const count = measurement.count;
       if (count !== 0) {
         measurementValue = unitRepository.doUnitConversion(count, this.getDrawingCountUnit(), unit);
-        console.log(`Count measurement value for unit '${unit}' is:`, measurementValue); // TODOSS - remove logging
-        console.log('The count measurement is:', count); // TODOSS - remove logging
       }
     }
     let failureReason: string = null;

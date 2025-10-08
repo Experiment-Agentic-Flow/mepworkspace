@@ -70,10 +70,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     const selectedRows = this.viewState.getSelectedRows();
     
     const allSelectedItems = UpdateEstimateItemsFromLinkedMeasurementsCommand.getAllIndividualEstimateItems(selectedRows);
-    console.log(`Found ${allSelectedItems.size} individual estimate items from selection.`);
-
     const itemsWithMeasurements = this.filterOutItemsWithoutMeasurements(allSelectedItems);
-    console.log(`Found ${itemsWithMeasurements.size} individual estimate items with measurements.`);
     if (itemsWithMeasurements.size === 0) {
       this.snackbarService.show(
         SNACKBAR_CALLER,
@@ -121,15 +118,11 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
 
   private processUpdateOperation(allItems: Map<string,EstimateItem>): void {
     runInInjectionContext(this.injector, () => {
-      console.log(`[${new Date().toLocaleTimeString()}] Starting update from linked annotations for ${allItems.size} items...`); // TODOSS remove
-
       const linkedMeasurementsService = inject(LinkedMeasurementsService);
       const unitRepository = inject(UnitRepository);
   
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(allItems).subscribe({
         next: (result) => {
-          console.log(`[${new Date().toLocaleTimeString()}] Update from linked annotations completed.`, result); // TODOSS remove
-
           let estimateItemsWithOutOfSyncMeasurementsCount = 0;
           let passesWithOutOfSyncMeasurementsCount = 0;
           let successfullyUpdatedPasesCount = 0;
@@ -143,28 +136,24 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
             for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
               estimateItemsWithOutOfSyncMeasurementsCount++;
               for (const currentPass of currentItem.passes.values()) {
-                try {
-                  passesWithOutOfSyncMeasurementsCount++;
-                  if (currentPass.failureReason) {
-                    continue;
-                  }
+                passesWithOutOfSyncMeasurementsCount++;
+                if (currentPass.failureReason) {
+                  continue;
+                }
 
-                  const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
-                    currentItem.estimateItem,
-                    currentPass.updatedPassResult.value,
-                    currentPass.updatedPassResult.unit,
-                    currentPass.updatedPassValues,
-                    currentPass.originalPass.remark,
-                    currentPass.originalPass.passNumber,
-                    unitRepository,
-                    this.viewState,
-                    this.uiContext,
-                  );
-                  if (!failureReason) {
-                    successfullyUpdatedPasesCount++;
-                  }
-                } catch (e) {
-                  console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e); // TODOSS - remove
+                const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
+                  currentItem.estimateItem,
+                  currentPass.updatedPassResult.value,
+                  currentPass.updatedPassResult.unit,
+                  currentPass.updatedPassValues,
+                  currentPass.originalPass.remark,
+                  currentPass.originalPass.passNumber,
+                  unitRepository,
+                  this.viewState,
+                  this.uiContext,
+                );
+                if (!failureReason) {
+                  successfullyUpdatedPasesCount++;
                 }
               }
             }
