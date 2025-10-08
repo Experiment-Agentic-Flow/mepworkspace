@@ -32,7 +32,9 @@
     </div>
   </div>
 
-  <div class="modal-footer">
-    <mep-add-drawings-auto-rename-checkbox />
-  </div>
+  @if (isDrawingExtractionEnabled()) {
+    <div class="modal-footer">
+      <mep-add-drawings-auto-rename-checkbox />
+    </div>
+  }
 </div>

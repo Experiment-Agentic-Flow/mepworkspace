@@ -42,9 +42,9 @@
     </div>
 
     <div id="add-drawings-buttons-container">
-      <div class="auto-rename-drawings-container">
+      @if (isDrawingExtractionEnabled()) {
         <mep-add-drawings-auto-rename-checkbox />
-      </div>
+      }
 
       <div class="add-drawings-modal-buttons">
         <span id="selected-drawings-counter">
@@ -105,35 +105,36 @@
       </dx-scroll-view>
     }
 
-    <div class="upload-drawings-modal-buttons">
-      <div class="auto-rename-drawings-container">
+    <div class="upload-drawings-buttons-container">
+      @if (isDrawingExtractionEnabled()) {
         <mep-add-drawings-auto-rename-checkbox />
+      }
+      <div class="upload-drawings-modal-buttons">
+        <button
+          id="add-drawings-cancel"
+          class="theme-button-outline"
+          (click)="cancelAddDrawingsModal()"
+          *ngIf="!uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.cancel') }}
+        </button>
+        <button
+          id="upload-more-drawings"
+          class="theme-button-outline"
+          (click)="addMoreDrawings()"
+          *ngIf="uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.uploadMore') }}
+        </button>
+        <button
+          id="add-drawings-close"
+          class="theme-button-primary btn-primary"
+          (click)="cancelAddDrawingsModal()"
+          *ngIf="uploadMoreEnabled"
+        >
+          {{ t('newDrawingList.close') }}
+        </button>
       </div>
-
-      <button
-        id="add-drawings-cancel"
-        class="theme-button-outline"
-        (click)="cancelAddDrawingsModal()"
-        *ngIf="!uploadMoreEnabled"
-      >
-        {{ t('newDrawingList.cancel') }}
-      </button>
-      <button
-        id="upload-more-drawings"
-        class="theme-button-outline"
-        (click)="addMoreDrawings()"
-        *ngIf="uploadMoreEnabled"
-      >
-        {{ t('newDrawingList.uploadMore') }}
-      </button>
-      <button
-        id="add-drawings-close"
-        class="theme-button-primary btn-primary"
-        (click)="cancelAddDrawingsModal()"
-        *ngIf="uploadMoreEnabled"
-      >
-        {{ t('newDrawingList.close') }}
-      </button>
     </div>
   </ng-container>
 </div>

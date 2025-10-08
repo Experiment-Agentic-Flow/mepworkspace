@@ -129,11 +129,7 @@ export class DrawingsFacade {
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
 
-  readonly isAutoRenameEnabled = computed(() => {
-    const isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled)();
-
-    return !this.extractTitleBlock() ? false : isAutoRenameEnabled;
-  });
+  readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.estimatesApi.selectedEstimateId$),
