@@ -3,8 +3,8 @@ import { GuardResult, Router, UrlTree } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { ROUTE_PATHS } from '../../app.constants';
 import { canActivateWithSelectedCustomer } from './with-selected-customer.guard';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 
 describe('canActivateWithSelectedCustomer', () => {
   let customerFacade: CustomerFacade;

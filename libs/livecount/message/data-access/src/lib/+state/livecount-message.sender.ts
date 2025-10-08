@@ -6,13 +6,13 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { SentNotificationMessage } from './models/notification-message';
+import { LiveCountMessageName } from './models/livecount-message-names';
+import { SentLiveCountMessage } from './models/livecount-messages';
 
 @Injectable({
   providedIn: 'root',
 })
-export class NotificationsSender implements OnDestroy {
+export class LiveCountMessageSender implements OnDestroy {
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -27,7 +27,7 @@ export class NotificationsSender implements OnDestroy {
     this.unsubscribe.next();
   }
 
-  initialize(sendMessageCallback: (message: SentNotificationMessage) => void) {
+  initialize(sendMessageCallback: (message: SentLiveCountMessage) => void) {
     if (this.detachedWindowService.isThisWindowDetached()) {
       return;
     }
@@ -37,7 +37,7 @@ export class NotificationsSender implements OnDestroy {
         .pipe(filter((data) => Boolean(data)))
         .subscribe((data) => {
           sendMessageCallback({
-            action: NOTIFICATION_COMMANDS.updateTakeoffData,
+            action: LiveCountMessageName.updateTakeoffData,
             actionParams: data,
           });
         });
@@ -50,7 +50,7 @@ export class NotificationsSender implements OnDestroy {
       )
       .subscribe((drawingId) => {
         sendMessageCallback({
-          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          action: LiveCountMessageName.setDrawingActive,
           actionParams: { drawingId },
         });
       });
@@ -58,7 +58,7 @@ export class NotificationsSender implements OnDestroy {
     this.graphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe)).subscribe(({ isExternal }) => {
       if (!isExternal) {
         sendMessageCallback({
-          action: NOTIFICATION_COMMANDS.cancelTakeoff,
+          action: LiveCountMessageName.cancelTakeoff,
           actionParams: {},
         });
       }
@@ -73,7 +73,7 @@ export class NotificationsSender implements OnDestroy {
       .subscribe(([selectedAnnotation, isExternal]) => {
         if (!isExternal && selectedAnnotation?.estimateLineItemId) {
           sendMessageCallback({
-            action: NOTIFICATION_COMMANDS.selectTakeoff,
+            action: LiveCountMessageName.selectTakeoff,
             actionParams: { takeoffId: [selectedAnnotation.estimateLineItemId] },
           });
         }
