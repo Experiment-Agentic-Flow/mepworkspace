@@ -149,20 +149,13 @@ export class TakeoffOrchestratorEffects {
         const onUpdateTakeoffSuccess$ = hub
           .on<{
             success: boolean;
-            annotationGroups: AnnotationGroup[];
+            annotationGroups: AnnotationGroupSaveObject[];
             estimateLineItemIds: string[];
           }>('UpdateTakeoffCompleted')
           .pipe(
             mergeMap((updateResultInformation) => {
               this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.update.successUpdate'));
-              const annotationGroupSaveObjects = updateResultInformation.annotationGroups.map(
-                (group) =>
-                  ({
-                    annotationGroup: group,
-                    crudOperation: CrudOperation.save,
-                  }) as AnnotationGroupSaveObject
-              );
-
+              const annotationGroupSaveObjects = updateResultInformation.annotationGroups;
               return of(
                 TakeoffOrchestratorEvents.updateTakeoffSuccess({
                   annotationGroupSaveObjects,
