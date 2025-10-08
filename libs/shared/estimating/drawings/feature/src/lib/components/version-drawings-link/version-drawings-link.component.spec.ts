@@ -145,6 +145,44 @@ describe('VersionDrawingsLinkComponent', () => {
         { id: '3', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 1, showLinkButton: false },
       ]);
     });
+
+    it('should sort allCurrentDrawings by full name in ngOnInit', () => {
+      createComponent();
+      component.selectedDrawings = [
+        { name: 'B Drawing', numberText: '2' },
+        { name: 'A Drawing', numberText: '1' },
+        { name: 'C Drawing', numberText: '3' },
+      ] as Drawing[];
+
+      component.ngOnInit();
+
+      expect(component.allCurrentDrawings[0].name).toBe('A Drawing');
+      expect(component.allCurrentDrawings[0].numberText).toBe('1');
+      expect(component.allCurrentDrawings[1].name).toBe('B Drawing');
+      expect(component.allCurrentDrawings[1].numberText).toBe('2');
+      expect(component.allCurrentDrawings[2].name).toBe('C Drawing');
+      expect(component.allCurrentDrawings[2].numberText).toBe('3');
+    });
+
+    it('should sort new drawings by full name', () => {
+      createComponent();
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      component.selectedDrawings = [<any>{ id: '1' }];
+      drawingsFacade.currentActiveDrawings$ = of([
+        { isDigitalDrawing: true, hasAnnotations: false, name: 'C Drawing', numberText: '3' },
+        { isDigitalDrawing: true, hasAnnotations: false, name: 'A Drawing', numberText: '1' },
+        { isDigitalDrawing: true, hasAnnotations: false, name: 'B Drawing', numberText: '2' },
+      ] as Drawing[]);
+
+      component.ngOnInit();
+
+      expect(component.availableNewDrawings[0].name).toBe('A Drawing');
+      expect(component.availableNewDrawings[0].numberText).toBe('1');
+      expect(component.availableNewDrawings[1].name).toBe('B Drawing');
+      expect(component.availableNewDrawings[1].numberText).toBe('2');
+      expect(component.availableNewDrawings[2].name).toBe('C Drawing');
+      expect(component.availableNewDrawings[2].numberText).toBe('3');
+    });
   });
 
   describe('cancelClicked', () => {
@@ -286,6 +324,31 @@ describe('VersionDrawingsLinkComponent', () => {
       drawing = component.getDrawingByIndex([], 0);
       expect(drawing).toBeNull();
     });
+
+    it('should sort the selectedLinkedDrawings by current drawing full name when adding a new item', () => {
+      createComponent();
+
+      const currentDrawing1 = <Drawing>{ id: '1', name: 'B Drawing', numberText: '2' };
+      const currentDrawing2 = <Drawing>{ id: '2', name: 'A Drawing', numberText: '1' };
+      const newDrawing1 = <ExtendedDrawing>{ id: '3', name: 'New B', numberText: 'NB', showLinkButton: false };
+      const newDrawing2 = <ExtendedDrawing>{ id: '4', name: 'New A', numberText: 'NA', showLinkButton: false };
+
+      component.allCurrentDrawings = [currentDrawing1, currentDrawing2];
+      component.availableCurrentDrawings = [...component.allCurrentDrawings];
+      component.availableNewDrawings = [newDrawing1, newDrawing2];
+      component.selectedCurrentDrawing = currentDrawing1;
+      component.selectedLinkedDrawings = [];
+
+      component.addLinkedDrawingItem(currentDrawing1, newDrawing1);
+      component.selectedCurrentDrawing = currentDrawing2;
+      component.addLinkedDrawingItem(currentDrawing2, newDrawing2);
+
+      expect(component.selectedLinkedDrawings.length).toBe(2);
+      expect(component.selectedLinkedDrawings[0].currentDrawing.name).toBe('A Drawing');
+      expect(component.selectedLinkedDrawings[0].currentDrawing.numberText).toBe('1');
+      expect(component.selectedLinkedDrawings[1].currentDrawing.name).toBe('B Drawing');
+      expect(component.selectedLinkedDrawings[1].currentDrawing.numberText).toBe('2');
+    });
   });
 
   describe('onUnlinkDrawingsClicked', () => {
@@ -320,15 +383,124 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.selectedLinkedDrawings.length).toBe(0);
       expect(component.drawingsSelectedQuantity).toBe('0');
     });
+
+    it('should sort the available new drawings when a drawing is unlinked', () => {
+      createComponent();
+      let allCurrentDrawings = [
+        { id: '1', name: 'A Drawing', numberText: '1' },
+        { id: '2', name: 'B Drawing', numberText: '2' },
+      ] as Drawing[];
+
+      let availableNewDrawings = [
+        { id: '3', name: 'C Drawing', numberText: '3', showLinkButton: false },
+      ] as ExtendedDrawing[];
+
+      let linkedDrawingItem: LinkedDrawingItem = {
+        currentDrawing: allCurrentDrawings[1],
+        newDrawing: { id: '4', name: 'B Drawing', numberText: '2B', showLinkButton: false } as ExtendedDrawing,
+        drawingNamesTooltip: '',
+        showUnlinkButton: true,
+      };
+
+      component.allCurrentDrawings = [...allCurrentDrawings];
+      component.availableNewDrawings = [...availableNewDrawings];
+      component.selectedLinkedDrawings = [linkedDrawingItem];
+      component.availableCurrentDrawings = [allCurrentDrawings[0]];
+
+      component.onUnlinkDrawingsClicked(linkedDrawingItem);
+
+      expect(component.availableCurrentDrawings.length).toBe(2);
+      expect(component.availableNewDrawings.length).toBe(2);
+
+      expect(component.availableNewDrawings[0].name).toBe('B Drawing');
+      expect(component.availableNewDrawings[0].numberText).toBe('2B');
+      expect(component.availableNewDrawings[1].name).toBe('C Drawing');
+      expect(component.availableNewDrawings[1].numberText).toBe('3');
+    });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should unsubscribe from all subscriptions', () => {
+  describe('getAvailableCurrentDrawings', () => {
+    it('should return current drawings not in selectedLinkedDrawings and maintain sort order', () => {
       createComponent();
-      jest.spyOn(component.unsubscribe$, 'next');
-      component.ngOnDestroy();
+      component.allCurrentDrawings = [
+        { id: '1', name: 'C Drawing', numberText: '3' },
+        { id: '2', name: 'A Drawing', numberText: '1' },
+        { id: '3', name: 'B Drawing', numberText: '2' },
+      ] as Drawing[];
 
-      expect(component.unsubscribe$.next).toHaveBeenCalled();
+      component.selectedLinkedDrawings = [
+        {
+          currentDrawing: { id: '1', name: 'C Drawing', numberText: '3' } as Drawing,
+          newDrawing: { id: '4', name: 'New Drawing' } as Drawing,
+          drawingNamesTooltip: '',
+          showUnlinkButton: false,
+        },
+      ];
+
+      const result = component.getAvailableCurrentDrawings();
+
+      expect(result.length).toBe(2);
+      expect(result[0].id).toBe('2');
+      expect(result[0].name).toBe('A Drawing');
+      expect(result[1].id).toBe('3');
+      expect(result[1].name).toBe('B Drawing');
+    });
+  });
+
+  describe('sortDrawingsByFullName', () => {
+    it('should sort drawings by their full name (numberText + name)', () => {
+      createComponent();
+      const unsortedDrawings = [
+        { name: 'Z Drawing', numberText: '3' },
+        { name: 'A Drawing', numberText: '2' },
+        { name: 'M Drawing', numberText: '1' },
+        { name: 'Drawing with no number' },
+      ] as Drawing[];
+
+      const drawings = [...unsortedDrawings];
+      (component as any).sortDrawingsByFullName(drawings);
+
+      expect(drawings[0].name).toBe('M Drawing');
+      expect(drawings[0].numberText).toBe('1');
+      expect(drawings[1].name).toBe('A Drawing');
+      expect(drawings[1].numberText).toBe('2');
+      expect(drawings[2].name).toBe('Z Drawing');
+      expect(drawings[2].numberText).toBe('3');
+      expect(drawings[3].name).toBe('Drawing with no number');
+    });
+
+    it('should handle empty or undefined arrays', () => {
+      createComponent();
+      const emptyArray = [] as Drawing[];
+      const getFullName = jest.spyOn(component as any, 'getFullName');
+
+      (component as any).sortDrawingsByFullName(emptyArray);
+      expect(emptyArray.length).toBe(0);
+
+      (component as any).sortDrawingsByFullName(undefined);
+      expect(getFullName).not.toHaveBeenCalled();
+    });
+
+    describe('getFullName', () => {
+      it('should correctly concatenate numberText and name', () => {
+        createComponent();
+
+        const drawing1 = { name: 'Main Drawing', numberText: 'A101' } as Drawing;
+        expect((component as any).getFullName(drawing1)).toBe('A101 - Main Drawing');
+
+        const drawing2 = { name: 'Only Name' } as Drawing;
+        expect((component as any).getFullName(drawing2)).toBe('Only Name');
+      });
+    });
+
+    describe('ngOnDestroy', () => {
+      it('should unsubscribe from all subscriptions', () => {
+        createComponent();
+        jest.spyOn(component.unsubscribe$, 'next');
+        component.ngOnDestroy();
+
+        expect(component.unsubscribe$.next).toHaveBeenCalled();
+      });
     });
   });
 });

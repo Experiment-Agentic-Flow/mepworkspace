@@ -28,7 +28,13 @@
       "enable": "Enable Elevation",
       "disable": "Disable Elevation"
     },
-    "findInMeasurementSummary": "Find in Measurement Summary"
+    "findInMeasurementSummary": "Find in Measurement Summary",
+    "connectToEndpoint": "Connect to Endpoint",
+    "submenu": {
+      "endpoints": "Endpoints",
+      "selectOnDrawing": "Select on Drawing",
+      "newEndpoint": "New Endpoint"
+    }
   },
   "annotationGroupsSelected": "annotation groups selected.",
   "annotationLinkToast": {
@@ -185,7 +191,7 @@
     }
   },
   "selectionRectangleButtons": {
-     "cancel": "Cancel"
+    "cancel": "Cancel"
   },
   "endPoint": {
     "endPointName": "Endpoint name",
