@@ -5,7 +5,7 @@ import { createAction, props, union } from '@ngrx/store';
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator API] Update Takeoff',
-  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }>()
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; }>()
 );
 
 export const updateTakeoffByScaleChange = createAction(

@@ -16,10 +16,13 @@ import {
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
+  AnnotationToDeleteInfo,
+  FabricAnnotation,
   FabricLegend,
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
 import { cloneDeep, groupBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -99,17 +102,12 @@ export default class DataSerializer {
       annotationGroupSaveData[0].group[1]?.isIsometric &&
       (options.isNew || options.isAddition)
     ) {
-      const { groupsToCreate, groupsToUpdate } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
-      this.sharedGraphicalTakeoffFacade.requestIsoInput(
-        (groupsToCreate[0] || groupsToUpdate[0]) as AnnotationGroup<LengthTakeoffAnnotation>
-      );
+      const { groupsToSave } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
+      this.sharedGraphicalTakeoffFacade.requestIsoInput(groupsToSave[0] as AnnotationGroup<LengthTakeoffAnnotation>);
       return;
     }
 
-    const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
-      annotationGroupSaveData,
-      options
-    );
+    const { groupsToSave, groupIdsToDelete } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
 
     if (
       annotationGroupSaveData.length === 1 &&
@@ -128,10 +126,9 @@ export default class DataSerializer {
         ty: viewport.absolutePanY,
       };
 
-      this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
+      this.annotationsApi.updateLinkedViewAnnotation(groupsToSave[0] as AnnotationGroup, linkedViewViewport);
     } else if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
-      const pendingGroups = groupsToCreate.length > 0 ? groupsToCreate : groupsToUpdate;
-      this.annotationsApi.setPendingAnnotationGroups(pendingGroups);
+      this.annotationsApi.setPendingAnnotationGroups(groupsToSave);
       if (options.runEnded) {
         this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
           this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId
@@ -140,13 +137,9 @@ export default class DataSerializer {
       }
     } else {
       this.annotationsApi.handleGroupPersistence({
-        groupsToCreate,
-        groupsToUpdate,
+        groupsToSave,
         groupIdsToDelete,
-        takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
-          // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-          (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
-        ),
+        annotationsToDeleteInfo: options.annotationsToDeleteInfo,
         actionType: options.actionType,
       });
     }
@@ -156,8 +149,7 @@ export default class DataSerializer {
     annotationGroupSaveData: AnnotationGroupSaveData[],
     options: CanvasDataSaveOptions
   ) {
-    const groupsToCreate: AnnotationGroup[] = [];
-    const groupsToUpdate: AnnotationGroup[] = [];
+    const groupsToSave: AnnotationGroup[] = [];
     const groupIdsToDelete: string[] = [];
 
     annotationGroupSaveData.forEach((data) => {
@@ -168,10 +160,16 @@ export default class DataSerializer {
           this.saveLegendPosition(groupedAnnotations[0]);
           return;
         }
-
+        const otherGroups = Object.assign({}, groupedObjects);
+        delete otherGroups[groupId];
         this.applyChangesBeforeSave(groupedAnnotations);
 
-        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, data.group, options);
+        const commandData = this.getSaveAnnotationsCommandData(
+          groupedAnnotations as FabricAnnotation[],
+          otherGroups,
+          data.group,
+          options
+        );
 
         if (data.crudOperation === CrudOperation.delete) {
           groupIdsToDelete.push(groupId);
@@ -183,18 +181,13 @@ export default class DataSerializer {
             this.estimatesApi.selectedEstimateId(),
             this.estimatesApi.selectedSubJob()?.id
           );
-          if (options.isNew) {
-            groupsToCreate.push(group);
-          } else {
-            groupsToUpdate.push(group);
-          }
+          groupsToSave.push(group);
         }
       });
     });
 
     return {
-      groupsToCreate,
-      groupsToUpdate,
+      groupsToSave,
       groupIdsToDelete,
     };
   }
@@ -226,10 +219,17 @@ export default class DataSerializer {
     this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
   }
 
-  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options: CanvasDataSaveOptions) {
+  getSaveAnnotationsCommandData(
+    groupedAnnotations: FabricAnnotation[],
+    otherGroups: Record<string, FabricObjectWith<'groupId'>[]>,
+    objectsToSave: FabricObjectWith<'groupId'>[],
+    options: CanvasDataSaveOptions
+  ) {
     let objects: SerializedAnnotationObject[] = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
     let viewport = null;
+    const drawingId = groupedAnnotations[0].drawingId;
+    const groupId = groupedAnnotations[0].groupId;
 
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
@@ -239,13 +239,18 @@ export default class DataSerializer {
 
         this.utilities.moveToMainCanvas(annotation);
 
-        if (options.unCount) {
+        if (
+          options.unCount &&
+          (annotation.groupType === AnnotationGroupType.lengthTakeoff ||
+            annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
+            annotation.groupType === AnnotationGroupType.autoCountTakeoff)
+        ) {
           annotation.counted = false;
           groupCount.countedCount--;
           this.utilities.setObjectSpecialStyle(annotation);
         }
         if (annotation.shadow) {
-          annotation.set('shadow', null);
+          (annotation as fabric.Object).set('shadow', null);
           hasShadow = true;
         }
         if (annotation.groupId === undefined) {
@@ -253,11 +258,11 @@ export default class DataSerializer {
         }
 
         if (options.recalcOrdinal) {
-          annotation.ordinal = +obj + 1;
+          (annotation as FabricObjectWith<'ordinal'>).ordinal = +obj + 1;
         }
 
         //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
-        if (annotation.multiDrawingLink) {
+        if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {
           annotation.multiDrawingLink = cloneDeep(annotation.multiDrawingLink);
           annotation.multiDrawingLink.allCounts.forEach((drawingCount) => {
             if (drawingCount.revisionId === annotation.drawingId && drawingCount.groupId === annotation.groupId) {
@@ -278,10 +283,25 @@ export default class DataSerializer {
         //  objects.push(annotation);
         //TODO remove side effects
         if (Config.renderShadows && hasShadow) {
-          annotation.set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+          (annotation as fabric.Object).set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
         }
       }
     }
+
+    Object.values(otherGroups).forEach((groupedAnnotations) => {
+      groupedAnnotations.forEach((annotation) => {
+        if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {
+          annotation.multiDrawingLink = cloneDeep(annotation.multiDrawingLink);
+          annotation.multiDrawingLink.allCounts.forEach((drawingCount) => {
+            if (drawingCount.revisionId === drawingId && drawingCount.groupId === groupId) {
+              drawingCount.length = groupCount.countedLength;
+              drawingCount.count = groupCount.countedCount;
+              drawingCount.segment = groupCount.countedSegments;
+            }
+          });
+        }
+      });
+    });
 
     return {
       objects,
@@ -349,10 +369,6 @@ interface CanvasDataSaveOptions {
   recalcOrdinal?: boolean;
   runEnded?: boolean;
   actionType: ActionType;
-  /**
-   * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
-   * represents a fitting (an estimate line item that itself requires deletion).
-   */
-  takeoffIdsToDelete?: string[];
+  annotationsToDeleteInfo?: AnnotationToDeleteInfo[];
   action?: FabricAction;
 }

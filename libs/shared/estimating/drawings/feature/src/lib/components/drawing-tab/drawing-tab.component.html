@@ -4,15 +4,12 @@
   [ngClass]="{ disabled: isDisabled }"
 >
   <div #toggleButton class="dropdown-btn" (click)="toggleMenu()">
-    <div>{{ selectedDrawing.numberText | drawingFullName : selectedDrawing.name }}</div>
+    <div>{{ selectedDrawing?.numberText | drawingFullName: selectedDrawing?.name }}</div>
     <span class="arrow" [ngClass]="{ 'down-arrow': !isDropdownOpen, 'up-arrow': isDropdownOpen }"></span>
   </div>
   <div #dropdownContent *ngIf="isDropdownOpen" class="dropdown-content">
     <div class="dropdown-content-container">
-      <div
-        *ngIf="(activeDrawingsFilesAndFolders$ | async)?.length > 0"
-        class="drawing-selector-container"
-      >
+      <div *ngIf="(activeDrawingsFilesAndFolders$ | async)?.length > 0" class="drawing-selector-container">
         <mep-drawings-folder-options></mep-drawings-folder-options>
       </div>
       <div class="current-drawings-list">
@@ -56,12 +53,12 @@
               class="drawing-option"
               [ngClass]="{
                 'drawing-option-selected': item.id == selectedDrawing.id,
-                'no-drawing': item.isDigitalDrawing
+                'no-drawing': item.isDigitalDrawing,
               }"
             >
               <div class="drawing-option-namescale">
                 <div class="drawing-option-name" mepEllipsify>
-                  {{ item.numberText | drawingFullName : item.name }}
+                  {{ item.numberText | drawingFullName: item.name }}
                 </div>
                 <div class="drawing-option-scale">
                   {{ t('footer.scale') }}:

@@ -49,18 +49,6 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());
   }
 
-  deleteLineItem(itemId: string) {
-    this.store.dispatch(EstimateTakeoffActions.deleteLineItem({ itemId }));
-  }
-
-  deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
-    this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds, fittingId }));
-  }
-
-  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any[]) {
-    this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
-  }
-
   duplicateEstimateLineItems(estimateId: string, lineItems: EstimateLineItem[]) {
     this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
   }

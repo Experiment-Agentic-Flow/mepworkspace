@@ -273,7 +273,7 @@ namespace MEP.automation.settings.Helper
     {
       Assert.Equal("_CanvasStyle", _settingsStylePage.ReturnTextStyleName(0));
       Assert.Equal("GFI", _settingsStylePage.ReturnTextPointStyle());
-      Assert.Equal("Dashed", _settingsStylePage.ReturnTextLineStyle(0));
+      Assert.Equal("Solid", _settingsStylePage.ReturnTextLineStyle(0));
       Assert.Equal("15", _settingsStylePage.ReturnTextPointSize(0));
       Assert.Equal("15", _settingsStylePage.ReturnTextStrokeWidth(0));
       Assert.Equal("20", _settingsStylePage.ReturnStyleHighlighterWidth(0));

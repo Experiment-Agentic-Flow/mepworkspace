@@ -2,7 +2,6 @@ export * from './lib/components/takeoff-audit-trail-item-replace/takeoff-audit-t
 export * from './lib/components/takeoff-audit-trail/takeoff-audit-trail.component';
 export * from './lib/components/takeoff-container/takeoff-container.component';
 export * from './lib/components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-export * from './lib/components/templates/count-length-cell-template/count-length-cell-template.component';
 export * from './lib/components/templates/source-cell-template/source-cell-template.component';
 export * from './lib/containers/estimate-takeoff/estimate-takeoff.component';
 export * from './lib/hcui-takeoff-estimate-feature.module';

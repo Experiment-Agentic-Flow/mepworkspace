@@ -64,6 +64,9 @@ export type CommonPolygonAnnotationProps = CommonAnnotationProps & {
   length: number;
   /** unscaled perimeter in pixels */
   rawLength: number;
+  baseVertexStroke: string;
+  baseFill: string;
+  baseStrokeDashArray: number[];
 };
 
 export type CommonTakeoffAnnotationProps = CommonAnnotationProps & {
@@ -154,5 +157,8 @@ export type CommonPointTextProps = {
   pointTextColor?: string;
 };
 
+export type EndPoint = {
+  name: string;
+};
 export const DEFAULT_POINT_TEXT_BACKGROUND = '#ffffff';
 export const DEFAULT_POINT_TEXT_COLOR = '#000000';

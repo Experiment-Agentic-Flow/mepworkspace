@@ -1,4 +1,4 @@
-import { Component, computed, OnChanges, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -11,7 +11,7 @@ import { map } from 'rxjs/operators';
   selector: 'mep-iso-quantity-popup',
   templateUrl: './iso-quantity-popup.component.html',
   styleUrls: ['./iso-quantity-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class IsoQuantityPopupComponent {
   submitted = false;
@@ -58,10 +58,9 @@ export class IsoQuantityPopupComponent {
       totalIsoLength: this.quantityForm.value.quantity,
     };
     this.annotationsApi.handleGroupPersistence({
-      groupsToCreate: [group],
-      groupsToUpdate: [],
+      groupsToSave: [group],
       groupIdsToDelete: [],
-      takeoffIdsToDelete: [],
+      annotationsToDeleteInfo: [],
       actionType: undefined,
     });
 

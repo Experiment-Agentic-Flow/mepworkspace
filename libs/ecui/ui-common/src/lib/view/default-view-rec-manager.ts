@@ -1,4 +1,4 @@
-import { ViewRec, ViewGroupRec } from './view-rec';
+import { ViewRec, ViewGroupRec, GroupRowFactory } from './view-rec';
 import { ViewRow } from './view-row';
 import { ViewRecManager, CssStyleOverride } from './view-rec-manager';
 import { AddSubtractZero } from './view-table';
@@ -16,10 +16,10 @@ export class DefaultViewRecManager implements ViewRecManager {
     public recordTypeIdGetter: (dataItem: object) => string;
     public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
     public orderOverride: (dataItem: object, fieldName: string, value: any) => number;
-    public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
+    public viewGroupRecFactory: GroupRowFactory;
     public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void = (type, method) => { this.doBatchChangeBegin(type, method) };
     public batchChangeEnd: (type: ChangeType, method: ChangeMethod) => void = (type, method) => { this.doBatchChangeEnd(type, method); };
-    public viewGroupRecTotalsComplete: (record: object) => void;
+    public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
     public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;    
     public viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
 

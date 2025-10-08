@@ -1,11 +1,11 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import {
   CanvasComponent,
   CanvasLassoToolbarComponent,
@@ -18,6 +18,8 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { EMPTY, Subject } from 'rxjs';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -37,11 +39,21 @@ describe('DesignationsAutoCreateComponent ', () => {
     },
   };
 
+  @Directive({
+    selector: '[mepSpinner]',
+    standalone: true
+  })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+  }
+
   beforeEach(() => {
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
       aiSchedules: signal([]),
+      createAiDesignationsSuccess$: EMPTY
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -65,6 +77,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasLassoToolbarComponent),
         MockComponent(AiDesignationsPreviewPanelComponent),
+        MepSpinnerDirectiveStub,
         TranslocoTestingModule.forRoot({
           langs: { en: translations },
           translocoConfig: {
@@ -84,7 +97,7 @@ describe('DesignationsAutoCreateComponent ', () => {
     }).compileComponents();
     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
       set: {
-        imports: [TranslocoTestingModule, CommonModule],
+        imports: [TranslocoTestingModule, CommonModule, MepSpinnerDirectiveStub],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -110,12 +123,27 @@ describe('DesignationsAutoCreateComponent ', () => {
   });
 
   describe('Constructor effect', () => {
+    describe('createAiDesignationsSuccess$', () => {
+      it('should set createAiDesignationsInProgress to false when createAiDesignationsSuccess$ emits', () => {
+        const aiDesignationsFacade: AiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+        const createAiDesignationsSubject = new Subject<any>();
+        aiDesignationsFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
+        initComponent();
+        component.createAiDesignationsInProgress = true;
+
+        createAiDesignationsSubject.next({drawingId: '123456'});
+
+        expect(component.createAiDesignationsInProgress).toBe(false);
+      });
+    });
+
+
     it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes and is for the current drawing', () => {
       const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
       const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
       const component = fixture.componentInstance;
 
-      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [<any>{id: "12345"}], name: 'Schedule 1' }];
 
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.createDesignationsButtonDisabled).toBe(true);
@@ -129,6 +157,24 @@ describe('DesignationsAutoCreateComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.createDesignationsButtonDisabled).toBe(false);
       expect(component.currentSchedule).toEqual(aiSchedules[0]);
+    });
+
+    it('should set noResultsFound to true when aiSchedules changes and is for the current drawing and there are no designations', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+      component.noResultsFound = false;
+      component.scheduleLoaded = true;
+
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(aiDesignationsFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.noResultsFound).toBe(true);
+      expect(component.scheduleLoaded).toBe(false);
     });
 
      it('should set current schedule to null if there are no schedules for the current drawing', () => {
@@ -272,6 +318,31 @@ describe('DesignationsAutoCreateComponent ', () => {
     });
   });
 
+  describe('onCreateDesignationsButtonClicked', () => {
+    it('should call createAiDesignations with current schedule information', () => {
+      initComponent();
+      component.currentSchedule = { id: 'schedule-1', drawingId: 'drawing-1', designations: [<any>{id: "12345"}], name: 'Schedule 1' };
+      estimatesApi.selectedEstimateId = signal('estimate-1');
+      aiDesignationsFacade.aiSelectedDrawing = signal({ id: 'drawing-1' } as Drawing);
+
+      // Spy on the facade method
+      jest.spyOn(aiDesignationsFacade, 'createAiDesignations');
+
+      // Call the method
+      component.onCreateDesignationsButtonClicked({});
+
+      // Verify the facade method was called
+      expect(aiDesignationsFacade.createAiDesignations)
+      .toHaveBeenCalledWith(
+        'estimate-1',
+        [<any>{id: "12345"}],
+        {description: 'Schedule 1', parentId: null, entityId: 'estimate-1'} as any,
+        'Estimating:Designations',
+        'drawing-1'
+      );
+    });
+  });
+
   describe('onCloseSchedulesPanel', () => {
     it('should call AiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked when called', () => {
       initComponent();
@@ -296,6 +367,23 @@ describe('DesignationsAutoCreateComponent ', () => {
 
       // Verify the signal value is properly accessed
       expect(component.showPreviewPanel()).toBe(false);
+    });
+  });
+
+  describe('onSelectionRectangleCancel', () => {
+    it('should call createAiDesignationsCancelled', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSelectedDrawing = signal({
+        id: '123',
+        name: 'Test Drawing',
+        isDigitalDrawing: true,
+      } as Drawing);
+      jest.spyOn(aiDesignationsFacade, 'createAiDesignationsCancelled');
+      initComponent();
+
+      component.onSelectionRectangleCancel();
+
+      expect(aiDesignationsFacade.createAiDesignationsCancelled).toHaveBeenCalledWith('123');
     });
   });
 
@@ -344,6 +432,8 @@ describe('DesignationsAutoCreateComponent ', () => {
 
       // Spy on the facade method
       jest.spyOn(aiDesignationsFacade, 'getAiDesignations');
+      component.getAiSchedulesSuccess = true;
+      component.noResultsFound = true;
 
       // Call the method with a mock event
       component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
@@ -355,6 +445,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         estimateId: '456',
       });
       expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.noResultsFound).toBe(false);
     });
   });
 

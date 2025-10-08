@@ -1,0 +1,35 @@
+{
+  "name": "hcui-takeoff-shared-util",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/shared/util/src",
+  "prefix": "mep",
+  "tags": ["scope:hcui", "type:util"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/takeoff/shared/util/**/*.ts", "libs/hcui/takeoff/shared/util/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "main": "libs/hcui/takeoff/shared/util/src/test.ts",
+        "jestConfig": "libs/hcui/takeoff/shared/util/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-shared-util"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
+}

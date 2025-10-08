@@ -36,7 +36,6 @@ export class QuotationBreadcrumbResolver {
     estimateBreadcrumb: BreadcrumbData[],
     route: ActivatedRouteSnapshot
   ) {
-    const estimateNameBreadcrumb = estimateBreadcrumb[0];
     const breakdownType = route.queryParamMap.get('type');
 
     let quotationName;
@@ -55,7 +54,6 @@ export class QuotationBreadcrumbResolver {
       {
         name: this.translocoService.translate(`${featureScopeName}.quotation.finalPricing`),
         path: this.finalPricingPath,
-        parentUrl: estimateNameBreadcrumb.path,
       },
       {
         name: quotationName,

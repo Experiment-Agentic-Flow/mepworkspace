@@ -7,7 +7,15 @@
       [(ngModel)]="searchQuery"
       name="search"
       autocomplete="off"
-      #searchInput>
+      #searchInput
+      (ngModelChange)="onSearchQueryChange($event)">
+
+    <ul *ngIf="showSuggestions && suggestions.length" class="suggestions-dropdown">
+      <li *ngFor="let suggestion of suggestions" (mousedown)="onSuggestionSelected(suggestion)">
+        <span [innerHTML]="getSuggestionPrefix(suggestion) | highlightText : sanitizeUserInput(searchQuery)"></span>
+        <span>{{ getSuggestionSuffix(suggestion) }}</span>
+      </li>
+    </ul>
 
     <button
       *ngIf="searchQuery"

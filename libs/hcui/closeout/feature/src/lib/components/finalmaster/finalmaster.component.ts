@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Signal } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
@@ -10,11 +10,13 @@ import {
   RentalEquipmentPricingModel,
   GeneralExpensePricingModel,
   SubContractorsPricingModel,
+  QuotesPricingModel
 } from '@hcworkspace/hcui/closeout/data-access';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { filter } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../closeout-flags';
 
 @Component({
   selector: 'mep-finalmaster',
@@ -25,11 +27,13 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 export class FinalmasterComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   isV2Estimate: boolean;
+  quotesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.DEV_TruEst_Quotes);
 
   constructor(
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
   alive = true;
   materialPricingModel: MaterialPricingModel;
@@ -47,6 +51,9 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   subContractorsPricingModel: SubContractorsPricingModel;
   subModelState: SubContractorsPricingModel;
 
+  quotesPricingModel: QuotesPricingModel;
+  quoteState: QuotesPricingModel;
+
   key: string;
   value: number;
   index: number;
@@ -62,10 +69,12 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
         this.rentalEquipmentPricingModel = { ...finalPricing.rentalEquipmentPricing };
         this.generalExpensePricingModel = { ...finalPricing.generalExpensePricing };
         this.subContractorsPricingModel = { ...finalPricing.subContractorsPricing };
+        this.quotesPricingModel = { ...finalPricing.quotesPricing };
 
         this.geModelState = { ...finalPricing.generalExpensePricing };
         this.reModelState = { ...finalPricing.rentalEquipmentPricing };
         this.subModelState = { ...finalPricing.subContractorsPricing };
+        this.quoteState = { ...finalPricing.quotesPricing };
         this.laborPricingState = { ...finalPricing.laborPricing };
         this.materialPricingState = { ...finalPricing.materialPricing };
         this.isInitFinalPricing = true;
@@ -110,6 +119,11 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     this.isV2Estimate
       ? this.closeoutFacade.updateSubContractorsUsingLineItemData(e)
       : this.closeoutFacade.updateSubContractors(e);
+  }
+
+  onFinalQuotesChanged(e) {
+    this.aptrinsicHandleQuotePricingChange(e);
+    this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
   }
 
   //  ** begin aptrinsic
@@ -247,6 +261,19 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     }
     this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
       [aptrinsicEvents.Activity]: 'Subcontractors',
+      [aptrinsicEvents.Level]: 'Category',
+      [aptrinsicEvents.IsChange]: changed,
+      [aptrinsicEvents.Value]: e.adjustment,
+    });
+  }
+
+  aptrinsicHandleQuotePricingChange(e) {
+    let changed = true;
+    if (this.quoteState.adjustment === 0) {
+      changed = false;
+    }
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
+      [aptrinsicEvents.Activity]: 'Quotes',
       [aptrinsicEvents.Level]: 'Category',
       [aptrinsicEvents.IsChange]: changed,
       [aptrinsicEvents.Value]: e.adjustment,

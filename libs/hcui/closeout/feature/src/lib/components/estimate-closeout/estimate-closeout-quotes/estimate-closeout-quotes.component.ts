@@ -1,7 +1,7 @@
-import { Component, effect, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, computed, effect, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { MepGridApi, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
-import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCreateToolbarItem, getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -13,6 +13,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { ContactsPanelComponent } from 'libs/shared/platform/mep-contacts/feature/src/lib/contacts-panel/contacts-panel.component';
+import { createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -26,10 +27,14 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild('quotesContactsPanel') contactsPanel: ContactsPanelComponent;
   gridOptions: MEPGridOptions;
 
+  private readonly selectedQuoteId = signal(null);
+  private mepGridApi: MepGridApi;
+
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
   selectedContactForPanel: Contact;
   gridDisabled: boolean = false;
+  focusedCell: { rowKey: string; dataField: string };
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
@@ -54,12 +59,19 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
     this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(
       takeUntilDestroyed())
-      .subscribe(() => {
+      .subscribe((quote) => {
         //get the count of items on the grid
         const count = (this.gridOptions?.dataSource as DataSource)?.items().length ?? 0;
         //Only refresh the grid if the its the first quote being added. This is to hide the noDataInfoGraphic
         if (count === 0) {
           (this.gridOptions?.dataSource as DataSource)?.reload();
+        }
+        else { // Otherwise just push the new quote to the grid with any updates (calcs) from the server
+          (this.gridOptions.dataSource as DataSource).store().push([{
+          type: 'update',
+          key: quote.id,
+          data: quote
+        }]);
         }
       });
   }
@@ -70,7 +82,12 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.initContactsPanel();
   }
 
+  onGridApiReady(gridApi) {
+    this.mepGridApi = gridApi;
+  }
+
   private configureGridOptions() {
+    this.gridOptions.sorting = { mode: 'single' };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
@@ -82,11 +99,23 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
     this.gridOptions.summary = this.setupSummaryTotals();
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
     this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultDeleteToolbarItem,
+      getDeleteToolbarItem({
         id: 'deleteQuote',
-      },
+        isDisabled: computed(() => {
+          return !this.selectedQuoteId() && !this.mepGridApi.isNewRowActive();
+        }),
+        tooltip: computed(() => {
+          if (!this.selectedQuoteId() && !this.mepGridApi.isNewRowActive()) {
+            return this.translocoService.translate('closeoutFeature.quotesGrid.deleteQuoteDisabled');
+          } else {
+            return this.translocoService.translate('closeoutFeature.quotesGrid.deleteQuote');
+          }
+        }),
+        itemClicked: () => this.onDeleteQuoteClicked(),
+      }),
       {
         ...defaultCreateToolbarItem,
         id: 'createQuote',
@@ -101,6 +130,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
       message: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`, {
       }),
       showOnlyOnInitialLoad: false,
+    };
+
+    this.gridOptions.onSelectionChanged = (e) => {
+      this.selectedQuoteId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
     };
 
     this.gridOptions.onInitNewRow = (e) => {
@@ -119,6 +152,18 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         total: null
       } as CloseoutQuote;
     };
+
+    this.gridOptions.selection = createSelectionOptions({
+      showRowSelector: true,
+    });
+  }
+
+  private onDeleteQuoteClicked() {
+    if (this.mepGridApi.isNewRowActive()) {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    } else {
+      this.mepGrid.dxGrid.instance.deleteRow(this.mepGrid.dxGrid.instance.getRowIndexByKey(this.selectedQuoteId()));
+    }
   }
 
   private initContactsPanel(): void {
@@ -189,6 +234,25 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         }
       }]);
     });
+
+    this.closeoutQuotesFacade.quoteDeletedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as DataSource).store().push([{ 
+        type: 'remove', 
+        key: updatedQuoteValues.quoteId, 
+      }]);
+    });
+
+    this.closeoutQuotesFacade.quoteOverheadUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as DataSource).store().push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          overhead: updatedQuoteValues.overhead,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
   }
 
   private setupSummaryTotals() {
@@ -237,7 +301,64 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
+  // immediately validate and save the row when a cell edit is completed
+  onEditorPreparing(event) {
+    // open supplier dropdown when cell is focused and fix tabbing
+    if(event.dataField === 'supplier' && event.parentType === 'dataRow') {
+      var selectBoxOptions = event.editorOptions;
+      var originalOnInitialized = selectBoxOptions.onInitialized; // save default initialization
+
+      selectBoxOptions.onInitialized = function(args) {
+          if (originalOnInitialized) { // If there was an original handler, call it first
+              originalOnInitialized(args);
+          }
+          
+          args.component.open();
+      };
+    }
+
+    if(event.row.isNewRow) {
+      this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
+    }
+    if (event.parentType === 'dataRow' && event.row.isNewRow) {
+      const originalValueChange = event.editorOptions.onValueChanged;
+
+      event.editorOptions.onValueChanged = (args: any) => {
+        // Call the original value change handler to update the grid's value
+        originalValueChange.call(this, args);
+
+        // Manually save the row to trigger onRowUpdating, focus on correct edit field after redraw
+        this.mepGrid.dxGrid.instance.saveEditData().then(() => {
+          this.mepGrid.dxGrid.instance.repaint();
+        });
+      };
+    }
+  }
+
+  onContentReady(e: any): void {
+    // after content is ready, restore focus to the previously focused cell
+    if (this.focusedCell) {
+      // Re-open the editor after the content is ready if necessary
+      this.resetFocusedEditCell();
+    }
+  }
+
+  private resetFocusedEditCell() {
+    if (!this.focusedCell) return;
+
+    const focusedRow = (this.gridOptions.dataSource as DataSource).items().find(item => item.id === this.focusedCell.rowKey);
+    if (!focusedRow) return;
+    
+    const focusedRowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(focusedRow.id)
+    if(focusedRowIndex < 0 ) return;
+    
+    const field = this.focusedCell.dataField;
+    this.focusedCell = null;
+    this.mepGrid.dxGrid.instance.editCell(focusedRowIndex, field); // Refocus on cell being edited
+  }
+  
   ngOnDestroy(): void {
-    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());
+    this.focusedCell = null;
+    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());    
   }
 }

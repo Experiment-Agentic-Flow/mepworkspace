@@ -1,4 +1,4 @@
-import { Directive, Input, Signal, signal, WritableSignal } from '@angular/core';
+import { Directive, Input, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -7,6 +7,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -14,6 +15,8 @@ import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/w
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -35,7 +38,6 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -106,6 +108,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
   let gridRefreshService: GridRefreshService;
   let gridRefreshSignal: WritableSignal<number | null>;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -255,6 +258,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(gridRefreshService);
     jest.spyOn(gridRefreshService, 'getGridRefreshTrigger').mockReturnValue(gridRefreshSignal);
 
+    drawingsApi = MockService(DrawingsApi, {
+      allActiveDrawings: signal([]),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -296,6 +303,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAuditTrailGridToolbarHelperService },
         { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
         { provide: GridRefreshService, useValue: gridRefreshService },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -2791,7 +2799,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2822,7 +2830,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
@@ -2856,17 +2864,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
         linkSuccessResult: {
           success: false,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: '',
         },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: null, itemDescription: '' },
       },
       {
         isUnlinkedSuccessfully: false,
-        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: undefined, itemDescription: '' },
+        linkSuccessResult: { success: true, estimateLineItemId: '', measurementId: undefined, itemDescription: '' },
       },
     ].forEach((testcase) => {
       it(`should not call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${testcase.linkSuccessResult}`, () => {
@@ -3339,7 +3347,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const linkSuccessResult = {
           success: true,
           estimateLineItemId: '',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'annotationGroupId',
           itemDescription: '',
         };
         jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(of(linkSuccessResult));
@@ -3915,7 +3923,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   it('should call deleteSelectedRows when isMultipleDeleteEnabled is false', () => {
     let dialogService = TestBed.inject(MepDialogService);
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
+    jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(false);
@@ -3938,7 +3946,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   it('should open delete dialog and call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is true', () => {
     let dialogService = TestBed.inject(MepDialogService);
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(true) });
+    const dialogSpy = jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
@@ -3955,13 +3963,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
     jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
 
     toolbarItem.itemClicked({});
-
+    expect(dialogSpy).toHaveBeenCalled();
+    const dialogOptions = (dialogSpy as jest.Mock).mock.calls[0][0];
+    expect(dialogOptions.title).toEqual('estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle');
+    expect(dialogOptions.message).toEqual('estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage');
+    expect(dialogOptions.primaryButtonText).toEqual('estimateTakeoffFeature.deleteMultipleItemsConfirmationButton');
+    expect(dialogOptions.secondaryButtonText).toEqual('estimateTakeoffFeature.deleteMultipleItemsCancelButton');
+    expect(dialogOptions.dialogWidth).toEqual('380px');
+    expect(dialogOptions.useInnerHTML).toEqual(true);
+    expect(dialogOptions.wrapperClass).toEqual('delete-items-dialog');
     expect(component.deleteSelectedRows).toHaveBeenCalled();
   });
 
   it('should not call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is false', () => {
     let dialogService = TestBed.inject(MepDialogService);
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
+    jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
@@ -4123,13 +4139,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.expectedDisabled ? 'disabled' : 'enabled'} when ${testcase.state}`, () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-            return signal(true);
-          }
-          return signal(true);
-        });
-
         initComponent();
 
         const changeWorkBreakdownsButton = component.gridOptions.toolbarOptions.items.find(
@@ -4164,13 +4173,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       ].forEach((testcase) => {
         it(`should provide a translated tooltip text when ${testcase.state}`, () => {
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-              return signal(true);
-            }
-            return signal(true);
-          });
-
           initComponent();
 
           const translateService = TestBed.inject(TranslocoService);
@@ -4186,40 +4188,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         });
       });
 
-      [
-        {
-          isChangeWorkBreakdownsEnabled: true,
-          expectedVisibility: true,
-        },
-        {
-          isChangeWorkBreakdownsEnabled: false,
-          expectedVisibility: false,
-        },
+      it(`should be visible`, () => {
+        initComponent();
 
-        {
-          isChangeWorkBreakdownsEnabled: undefined,
-          expectedVisibility: false,
-        },
-        {
-          isChangeWorkBreakdownsEnabled: null,
-          expectedVisibility: false,
-        },
-      ].forEach((testcase) => {
-        it(`should be ${testcase.expectedVisibility ? 'visible' : 'hidden'} when the feature flag is ${
-          testcase.isChangeWorkBreakdownsEnabled ? 'enabled' : 'disabled'
-        }`, () => {
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-              return signal(testcase.isChangeWorkBreakdownsEnabled);
-            }
-            return signal(true);
-          });
-
-          initComponent();
-
-          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
-          expect(item.visible).toBe(testcase.expectedVisibility);
-        });
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+        expect(item.visible).toEqual(true);
       });
 
       it('should emit isChangeWorkBreakdownsPopUpVisible and set selected items', () => {
@@ -4493,7 +4466,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       jest.advanceTimersByTime(1);
       expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
-      
+
       jest.useRealTimers();
     });
 
@@ -4681,6 +4654,62 @@ describe('TakeoffAuditTrailGridComponent', () => {
       // Assert
       expect(component.refreshGrid).toHaveBeenCalled();
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('Drawings changes', () => {
+    it('should repaint the grid when active drawings change', () => {
+      // Arrange
+      const repaintMock = jest.fn();
+      const drawings = [{ id: 'drawing1' }, { id: 'drawing2' }] as Drawing[];
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      jest.spyOn(drawingsApi, 'allActiveDrawings').mockReturnValue(drawings);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: { repaint: repaintMock } } };
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(repaintMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not repaint the grid when there are no active drawings', () => {
+      // Arrange
+      const repaintMock = jest.fn();
+      const drawings: any[] = [];
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      jest.spyOn(drawingsApi, 'allActiveDrawings').mockReturnValue(drawings);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ repaintMock } } };
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(repaintMock).not.toHaveBeenCalled();
+    });
+
+    it('should gracefully handle undefined mepGrid during initialization', () => {
+      // Arrange
+      const drawings = [{ id: 'drawing1' }] as Drawing[];
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      jest.spyOn(drawingsApi, 'allActiveDrawings').mockReturnValue(drawings);
+
+      // Create component but don't set mepGrid (simulating component lifecycle where mepGrid isn't ready yet)
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = undefined;
+
+      // Act - should not throw error
+      const renderFn = () => fixture.detectChanges();
+
+      // Assert
+      expect(renderFn).not.toThrow();
     });
   });
 });

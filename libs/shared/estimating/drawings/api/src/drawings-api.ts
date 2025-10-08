@@ -14,14 +14,14 @@ import { Observable } from 'rxjs';
  */
 export abstract class DrawingsApi {
   /**
-   * List of all drawings that have been loaded for the currently selected estimate
+   * List of all active drawings that have been loaded for the currently selected estimate
    */
   allActiveDrawings$: Observable<Drawing[]>;
-
   /**
-   * Current active drawing for the currently selected estimate
+   * List of all active drawings that have been loaded for the currently selected estimate
    */
   allActiveDrawings: Signal<Drawing[]>;
+
   /**
    * List of all drawings that have been loaded for the currently selected estimate whether active or inactive
    */

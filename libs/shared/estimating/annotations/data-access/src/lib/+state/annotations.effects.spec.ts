@@ -8,7 +8,6 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  AnnotationPropertiesToUpdate,
   AnnotationType,
   CrudOperation,
   DescriptionByTakeoffIds,
@@ -23,7 +22,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { cold, hot } from 'jest-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take, toArray } from 'rxjs/operators';
@@ -189,39 +188,6 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.loadAnnotationsForDrawing$);
       expect(result.type).toEqual(AnnotationsActions.loadDrawingAnnotationsError.type);
 
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('deleteAnnotationGroupByEstimateLineItemId$', () => {
-    it('should call deleteAnnotationGroupByEstimateLineItemId and dispatch deleteAnnotationGroupByEstimateLineItemIdSuccess() action when service result is valid', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId'));
-
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId')
-        .mockReturnValue(of(true));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$);
-      expect(result.type).toEqual(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess.type);
-      expect((result as any).payload).toEqual('lineItemId');
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call deleteAnnotationGroupByEstimateLineItemId$ method and dispatch loadDrawingAnnotationsError when the service errors', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemId('lineItemId'));
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'deleteAnnotationGroupByEstimateLineItemId')
-        .mockReturnValue(throwError(() => 'Delete annotations error'));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.deleteAnnotationGroupByEstimateLineItemId$);
-      expect(result.type).toEqual(AnnotationsActions.deleteAnnotationGroupByEstimateLineItemIdError.type);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1555,11 +1521,10 @@ describe('AnnotationsEffects', () => {
       };
 
       const expectedPayload: AnnotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        actionType: ActionType.createGroup,
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
+        actionType: ActionType.commitPendingAnnotations,
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
       };
 
       stateService = TestBed.inject(StateService);
@@ -1932,78 +1897,6 @@ describe('AnnotationsEffects', () => {
     });
   });
 
-  describe('annotationStyleChanged$', () => {
-    it('should dispatch updateAnnotationProperties', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = {
-        id: 'style1',
-        fillColor: 'test-fill-color',
-        lineColor: 'test-line-color',
-        linePattern: 0,
-        opacity: 0.5,
-        pointColor: 'test-point-color',
-        pointSize: 7,
-        pointStyle: 'test-point-style',
-        pointText: 'this is point text',
-        strokeWidth: 3,
-        symbolPointId: 'test-symbol-point-id',
-        annotationDescription: 'test-description',
-        transparency: 50,
-      } as Style;
-      stylesFacade.jobStyles$ = of([mockStyle]);
-      annotationFacade.selectedAnnotationGroup$ = of({ id: 'test-group-id' } as AnnotationGroup);
-
-      actions$ = hot('a', { a: AnnotationsActions.annotationJobStyleChanged('style1') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const expectedPropertiesToUpdate: AnnotationPropertiesToUpdate = {
-        baseFill: 'test-fill-color',
-        baseStroke: 'test-line-color',
-        baseStrokeDashArray: null,
-        baseVertexStroke: 'test-point-color',
-        circleStyle: 'test-point-style',
-        groupId: 'test-group-id',
-        customDescription: 'test-description',
-        opacity: 0.5,
-        pointText: 'this is point text',
-        radius: 7,
-        strokeWidth: 3,
-        styleId: 'style1',
-        symbolPointId: 'test-symbol-point-id',
-      };
-      expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.updateAnnotationProperties(expectedPropertiesToUpdate) })
-      );
-    });
-
-    it('should do nothing if no annotation group was selected', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = {
-        id: 'style1',
-        fillColor: 'test-fill-color',
-        lineColor: 'test-line-color',
-        linePattern: 0,
-        opacity: 0.5,
-        pointColor: 'test-point-color',
-        pointSize: 7,
-        pointStyle: 'test-point-style',
-        pointText: 'this is point text',
-        strokeWidth: 3,
-        symbolPointId: 'test-symbol-point-id',
-        transparency: 50,
-      } as Style;
-      stylesFacade.jobStyles$ = of([mockStyle]);
-      annotationFacade.selectedAnnotationGroup$ = of(undefined);
-
-      actions$ = hot('a', { a: AnnotationsActions.annotationJobStyleChanged('style1') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(hot('-', {}));
-    });
-  });
-
   describe('setAnnotationsVisibilityByTakeoffId$', () => {
     it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', async () => {
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
@@ -2230,9 +2123,8 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.linkAnnotationGroup$);
       expect(result.type).toEqual(AnnotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling.type);
       expect((result as any).data).toEqual({
-        groupsToCreate: [],
         actionType: ActionType.linkGroup,
-        groupsToUpdate: [
+        groupsToSave: [
           {
             id: 'payload-group-id',
             estimateLineItemId: 'payload-takeoff-id',
@@ -2243,7 +2135,7 @@ describe('AnnotationsEffects', () => {
           },
         ],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
       });
 
       // it should not modify existing reference because that would be mutating state
@@ -2478,7 +2370,9 @@ describe('AnnotationsEffects', () => {
   });
   describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
     it('should call deleteAnnotationGroupsByItemIds and dispatch both success action and event when service call succeeds', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
+      const lineItemId = 'lineItemId';
+      const typicalHeaderId = 'typicalHeaderId';
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
@@ -2490,14 +2384,16 @@ describe('AnnotationsEffects', () => {
         annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray())
       );
       expect(results).toEqual([
-        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
-        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
+        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
+        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
       ]);
       expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
     });
 
     it('should call deleteAnnotationGroupsByItemIds and dispatch both error action and event when service call fails', async () => {
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
+      const lineItemId = 'lineItemId';
+      const typicalHeaderId = 'typicalHeaderId';
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
@@ -2512,7 +2408,7 @@ describe('AnnotationsEffects', () => {
         AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
         AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
       ]);
-      expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
+      expect(serviceSpy).toHaveBeenCalledWith([lineItemId]);
     });
   });
 
