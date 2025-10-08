@@ -619,7 +619,7 @@ export class CostItem extends CostItemBase {
             case CostItem.nameof("conversion"):
             case CostItem.nameof("conversionAdjusted"):
             case CostItem.nameof("conversionByUnit"): {
-                if (!costType?.hasHours || !costItem?.conversion) {
+                if (!(costType?.hasHours || costType.isMaterialCostType)) {
                     return false; //not allowed
                 }
 
