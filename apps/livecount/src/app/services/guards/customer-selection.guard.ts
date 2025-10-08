@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { ROUTE_PATHS } from '../../app.constants';
 
 export const canActivateCustomerSelection: CanActivateFn = () => {
   const livecountJobsFacade = inject(LivecountJobsFacade);

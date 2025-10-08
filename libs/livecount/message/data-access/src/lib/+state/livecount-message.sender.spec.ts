@@ -9,14 +9,14 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
-import { NOTIFICATION_COMMANDS } from './models/notification-commands';
-import { NotificationsSender } from './notifications.sender';
+import { LiveCountMessageSender } from './livecount-message.sender';
+import { LiveCountMessageName } from './models/livecount-message-names';
 
-describe('NotificationsSender', () => {
+describe('LiveCountMessageSender', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
-  let notificationsSender: NotificationsSender;
+  let notificationsSender: LiveCountMessageSender;
   let detachedWindowService: DetachedWindowService;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
@@ -72,7 +72,7 @@ describe('NotificationsSender', () => {
           useValue: graphicalTakeoffApi,
         },
       ],
-    }).inject(NotificationsSender);
+    }).inject(LiveCountMessageSender);
   });
 
   describe('initialize', () => {
@@ -90,14 +90,14 @@ describe('NotificationsSender', () => {
 
       selectedIdSubject.next('drawing-id1');
       expect(sendMessage).toHaveBeenCalledWith({
-        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        action: LiveCountMessageName.setDrawingActive,
         actionParams: { drawingId: 'drawing-id1' },
       });
 
       sendMessage.mockClear();
       selectedIdSubject.next('drawing-id2');
       expect(sendMessage).toHaveBeenCalledWith({
-        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        action: LiveCountMessageName.setDrawingActive,
         actionParams: { drawingId: 'drawing-id2' },
       });
 
@@ -120,7 +120,7 @@ describe('NotificationsSender', () => {
       sendMessage.mock.calls.length = 0;
       selectedIdSubject.next('drawing-id2');
       expect(sendMessage).toHaveBeenCalledWith({
-        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        action: LiveCountMessageName.setDrawingActive,
         actionParams: { drawingId: 'drawing-id2' },
       });
 
@@ -139,7 +139,7 @@ describe('NotificationsSender', () => {
       cancelRunSubject.next({ isExternal: false });
 
       expect(sendMessage).toHaveBeenCalledWith({
-        action: NOTIFICATION_COMMANDS.cancelTakeoff,
+        action: LiveCountMessageName.cancelTakeoff,
         actionParams: {},
       });
     });
@@ -181,7 +181,7 @@ describe('NotificationsSender', () => {
         });
 
         expect(sendMessage).toHaveBeenCalledWith({
-          action: NOTIFICATION_COMMANDS.updateTakeoffData,
+          action: LiveCountMessageName.updateTakeoffData,
           actionParams: [
             {
               takeoffId: 'test-takeoff-id',
@@ -250,7 +250,7 @@ describe('NotificationsSender', () => {
 
         selectedAnnotationGroupSubject.next(annotationGroup);
         expect(sendMessage).toHaveBeenCalledWith({
-          action: NOTIFICATION_COMMANDS.selectTakeoff,
+          action: LiveCountMessageName.selectTakeoff,
           actionParams: { takeoffId: [annotationGroup.estimateLineItemId] },
         });
       });

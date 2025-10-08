@@ -5,6 +5,7 @@ import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hc
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
   LoginComponent,
   LogoutComponent,
@@ -22,7 +23,6 @@ import {
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
 import { canActivateWithActiveDrawings } from './services/guards/with-active-drawings.guard';
