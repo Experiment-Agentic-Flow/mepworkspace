@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { LiveCountMessageHandler, LiveCountMessageName } from '@hcworkspace/livecount/message/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -26,6 +27,7 @@ describe('SharedAnnotationStateService', () => {
     downloadDrawingOverlay() {},
   };
 
+  let livecountMessageApi: LiveCountMessageApi;
   let livecountMessageHandler: LiveCountMessageHandler;
   let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
 
@@ -45,6 +47,10 @@ describe('SharedAnnotationStateService', () => {
 
     const featureFlagsApi = MockService(FeatureFlagsApi);
     featureFlagsApi.featureFlagData$ = of();
+
+    livecountMessageApi = MockService(LiveCountMessageApi, {
+      disconnected: signal(false),
+    });
 
     livecountMessageHandler = MockService(LiveCountMessageHandler);
     spyOnAllFunctions(livecountMessageHandler);
@@ -81,6 +87,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MepAuthenticateFacade, useValue: {} },
+        { provide: LiveCountMessageApi, useValue: livecountMessageApi },
         { provide: LiveCountMessageHandler, useValue: livecountMessageHandler },
         { provide: ScalesFacade, useValue: scalesFacade },
         {
