@@ -1584,7 +1584,6 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit()
     {
       _waitHelper.PowerNap("large");
-      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoordsForBends);
       CommonStepsToContextMenuCommit(true);
     }
@@ -1593,6 +1592,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
+      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
 
@@ -1666,6 +1666,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
+      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
@@ -1683,6 +1684,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
+      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
 
