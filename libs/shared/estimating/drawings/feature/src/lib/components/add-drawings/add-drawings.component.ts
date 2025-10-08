@@ -37,7 +37,7 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(false);
-  readonly autoRenameDrawings = signal(true);
+  readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
   readonly FILE_TYPE = FILE_TYPE;
   readonly documentManagerRouteLink = this.config.documentManagerRouteLink;
   isDropZoneActive = false;
@@ -162,7 +162,7 @@ export class AddDrawingsComponent implements OnDestroy {
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
-              this.drawingsFacade.uploadDrawings(files, this.selectedEstimateId, this.autoRenameDrawings());
+              this.drawingsFacade.uploadDrawings(files, this.selectedEstimateId, this.isAutoRenameEnabled());
             }
           })
           .catch((error) => {
@@ -190,7 +190,7 @@ export class AddDrawingsComponent implements OnDestroy {
           },
         ],
         this.selectedEstimateId,
-        this.autoRenameDrawings()
+        this.isAutoRenameEnabled()
       );
 
       this.uploadMoreEnabled = true;
