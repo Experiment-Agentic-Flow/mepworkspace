@@ -181,13 +181,21 @@ describe('HomePageComponent', () => {
 
       args[4]('categories', 'pipe');
       expect(router.navigate).toHaveBeenCalledWith(['/search'], {
-        queryParams: { categories: 'pipe' },
+        queryParams: { searchKey: 'Pipe', categories: 'pipe', mode: 'filter' },
         queryParamsHandling: 'merge'
       });
 
       component.startSearchProcess = jest.fn();
       args[5]('searchTerm');
       expect(component.startSearchProcess).toHaveBeenCalledWith('searchTerm');
+    });
+  });
+
+  describe('getSuggestionPrefix', () => {
+    it('should return the part before the parenthesis, trimmed', () => {
+      expect(component['getSuggestionPrefix']('Pipe (categories)')).toBe('Pipe');
+      expect(component['getSuggestionPrefix']('  Pipe   (categories)')).toBe('Pipe');
+      expect(component['getSuggestionPrefix']('Pipe')).toBe('Pipe');
     });
   });
 });

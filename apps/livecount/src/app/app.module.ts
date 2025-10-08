@@ -347,14 +347,18 @@ import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estim
         feature_ai_symbol_suggestion: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
         ),
+        feature_ai_rename: computed(
+          () =>
+            !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
+        ),
         feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
       };
     }),
-      provideGraphicalTakeoffSettingsConfig(() => {
-        return {
-          feature_companyDetails : signal(false),
-        };
-      }),
+    provideGraphicalTakeoffSettingsConfig(() => {
+      return {
+        feature_companyDetails: signal(false),
+      };
+    }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },

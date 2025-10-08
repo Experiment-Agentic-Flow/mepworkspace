@@ -1,5 +1,5 @@
 import { registerLocaleData } from '@angular/common';
-import { getDeviceName } from './common.functions';
+import { getClientApplicationName, getDeviceName } from './common.functions';
 import { ProtectiveDevice } from './common.models';
 import { languageGerman, languageEnglishGB, languageDutch } from './common.constants';
 
@@ -122,4 +122,20 @@ describe('getDeviceName', () => {
         const deviceName = getDeviceName(device, auto, 123.45);
         expect(deviceName).toBe("M1 F1 T1 P1 Auto (123.45 A)");
     });
+});
+
+describe("getClientApplicationName", () => {
+  it('should return "Nova" for "nova" configuration key', () => {
+    expect(getClientApplicationName("nova")).toBe("Nova");
+  });
+
+  it("should return empty string for unknown configuration key", () => {
+    expect(getClientApplicationName("unknown")).toBe("unknown");
+    expect(getClientApplicationName("")).toBe("");
+  });
+
+  it("should be case-sensitive", () => {
+    expect(getClientApplicationName("Nova")).toBe("Nova");
+    expect(getClientApplicationName('NOVA')).toBe('NOVA');
+  });
 });

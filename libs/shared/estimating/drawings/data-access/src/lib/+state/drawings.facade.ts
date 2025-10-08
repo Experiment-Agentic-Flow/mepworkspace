@@ -102,10 +102,12 @@ export class DrawingsFacade {
       )
     );
   }
-  
-  private readonly extractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo');
-  private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut');
-  
+
+  private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
+  private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut'
+  );
+
   private readonly runTitleBlockExtraction = computed(() => {
     return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
