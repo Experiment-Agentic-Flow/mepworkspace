@@ -1,8 +1,8 @@
 {
-  "name": "admin-assist-portal-log-in-feature",
+  "name": "admin-assist-portal-login-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/admin-assist-portal/log-in/feature/src",
+  "sourceRoot": "libs/admin-assist-portal/login/feature/src",
   "prefix": "mep",
   "tags": ["scope:admin-assist-portal", "type:feature"],
   "generators": {
@@ -15,17 +15,17 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/admin-assist-portal/log-in/feature/**/*.ts",
-          "libs/admin-assist-portal/log-in/feature/**/*.html"
+          "libs/admin-assist-portal/login/feature/**/*.ts",
+          "libs/admin-assist-portal/login/feature/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/admin-assist-portal/log-in/feature/jest.config.ts"
+        "jestConfig": "libs/admin-assist-portal/login/feature/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-log-in-feature"]
+      "outputs": ["{workspaceRoot}/testreports/admin-assist-portal-login-feature"]
     }
   }
 }
