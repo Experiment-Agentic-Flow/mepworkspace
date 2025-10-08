@@ -4,7 +4,7 @@ import { Routes, RouterModule } from '@angular/router';
 const routes: Routes = [
   { 
     path: 'login', 
-    loadChildren: () => import('@hcworkspace/admin-assist-portal/log-in/feature').then(m => m.AdminAssistPortalLogInFeatureModule) 
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/login/feature').then(m => m.AdminAssistPortalLoginFeatureModule) 
   },
   { 
     path: 'home', 

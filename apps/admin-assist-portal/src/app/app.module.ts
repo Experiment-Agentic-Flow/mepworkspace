@@ -5,7 +5,7 @@ import * as env from '../environments/environment';
 import { BrowserModule } from "@angular/platform-browser";
 import { AppRoutingModule } from "./app-routing.module";
 import { RouterModule } from "@angular/router";
-import { AdminAssistPortalLogInFeatureModule } from '@hcworkspace/admin-assist-portal/log-in/feature';
+import { AdminAssistPortalLoginFeatureModule } from '@hcworkspace/admin-assist-portal/login/feature';
 import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 
@@ -26,7 +26,7 @@ import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-an
     RouterModule,
     AppRoutingModule,
     ModusAngularComponentsModule,
-    AdminAssistPortalLogInFeatureModule,
+    AdminAssistPortalLoginFeatureModule,
     AdminAssistPortalHomeFeatureModule
   ],
 

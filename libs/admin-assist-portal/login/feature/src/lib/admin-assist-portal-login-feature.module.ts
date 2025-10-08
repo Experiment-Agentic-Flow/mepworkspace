@@ -1,21 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { LogInComponent } from './components/log-in.component';
+import { LoginComponent } from './components/login.component';
 
-export const logInFeatureRoutes: Routes = [
+export const loginFeatureRoutes: Routes = [
   {
     path: '',
-    component: LogInComponent,
+    component: LoginComponent,
   },
 ];
 
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(logInFeatureRoutes)
+    RouterModule.forChild(loginFeatureRoutes)
   ],
-  declarations: [LogInComponent],
+  declarations: [LoginComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AdminAssistPortalLogInFeatureModule {}
+export class AdminAssistPortalLoginFeatureModule {}

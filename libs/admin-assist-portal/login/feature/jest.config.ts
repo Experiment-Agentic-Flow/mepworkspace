@@ -1,7 +1,7 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
 const config = {
-  ...jestConfigBuilder('admin-assist-portal/log-in/feature'),
+  ...jestConfigBuilder('admin-assist-portal/login/feature'),
   coverageThreshold: {
     global: {
       branches: 100,
