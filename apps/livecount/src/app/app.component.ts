@@ -26,7 +26,7 @@ import { LivecountConnectLicenseService } from './module-services/livecount-conn
 
 validateDevExtremeLicense();
 
-export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 2000;
+export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 16_000;
 
 @Component({
   selector: 'mep-root',

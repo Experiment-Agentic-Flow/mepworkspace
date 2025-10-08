@@ -27,5 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:estimating", "type:data-access"]
+  "tags": ["scope:livecount", "type:data-access"]
 }
