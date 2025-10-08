@@ -14,7 +14,7 @@ export class HomeComponent implements OnInit {
 
   ngOnInit() { }
 
-  onSignOut() {
+  onSignOutClick() {
     this.router.navigate(['/', AdminAssistPortalRoutes.login]);
   }
 }
