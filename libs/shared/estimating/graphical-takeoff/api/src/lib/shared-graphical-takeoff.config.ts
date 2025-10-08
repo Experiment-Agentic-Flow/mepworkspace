@@ -10,7 +10,7 @@ interface SharedGraphicalTakeoffConfig {
   readonly feature_ai_scales?: Signal<boolean>;
   readonly feature_ai_takeoff_all?: Signal<boolean>;
   readonly feature_ai_symbol_suggestion?: Signal<boolean>;
-  readonly feature_ai_rename: Signal<boolean>;
+  readonly feature_ai_rename?: Signal<boolean>;
   readonly feature_autoBranching?: Signal<boolean>;
 }
 
