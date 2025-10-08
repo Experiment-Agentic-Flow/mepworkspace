@@ -140,7 +140,7 @@ describe('Models Reducer', () => {
       const result = modelsReducer(stateWithUndefinedList, action);
 
       expect(result.modelsList).toEqual([model]);
-      expect(result.model3DTakeoffItemsAdded).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(undefined);
       expect(result.model3DTakeoffItemsAdding).toBe(true);
     });
 

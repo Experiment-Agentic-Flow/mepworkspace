@@ -32,10 +32,10 @@ export const initialState: ModelsState = {
   properties: undefined,
   templates: [],
   templatesLoaded: false,
-  modelsOrchestratorState: modelsOrchestratorInitialState
+  modelsOrchestratorState: modelsOrchestratorInitialState,
 };
 
-export const partialModelsReducer  = createReducer<ModelsState>(
+export const partialModelsReducer = createReducer<ModelsState>(
   initialState,
   on(ModelsActions.loadModels, (state, action) => {
     return {
@@ -68,7 +68,7 @@ export const partialModelsReducer  = createReducer<ModelsState>(
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
-    model3DTakeoffItemsAdded: action.model.isModelConverted,
+    model3DTakeoffItemsAdded: action.model.isModelConverted === true ? true : undefined,
     model3DTakeoffItemsAdding: !action.model.isModelConverted,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
@@ -123,7 +123,7 @@ export const partialModelsReducer  = createReducer<ModelsState>(
     ...state,
     templates: action.templates,
     templatesLoaded: true,
-   })),
+  })),
   on(ModelsActions.updateJobModelFileDownloadUrl, (state, action) => ({
     ...state,
     modelsList: state.modelsList.map((model) =>

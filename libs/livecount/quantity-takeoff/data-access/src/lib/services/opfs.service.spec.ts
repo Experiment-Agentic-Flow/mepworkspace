@@ -5,6 +5,55 @@ import { OriginType, QuantityTakeoffItemType, PsetDefinition } from '@hcworkspac
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { throwError } from 'rxjs';
 
+// Mock web streams API
+// These mocks need to be added before the test runs
+class MockReadableStream {
+  constructor(source?: any) {
+    this.source = source;
+  }
+  source: any;
+  pipeThrough(transform: any) {
+    // Just return the mock stream to allow chaining
+    return new MockReadableStream();
+  }
+  getReader() {
+    return {
+      read: jest.fn().mockResolvedValue({ done: true, value: undefined }),
+      releaseLock: jest.fn(),
+    };
+  }
+}
+
+class MockCompressionStream {
+  constructor(format: string) {
+    this.format = format;
+  }
+  format: string;
+  writable = {};
+  readable = new MockReadableStream();
+}
+
+class MockDecompressionStream {
+  constructor(format: string) {
+    this.format = format;
+  }
+  format: string;
+  writable = {};
+  readable = new MockReadableStream();
+}
+
+// Mock Response for stream handling
+class MockResponse {
+  constructor(body?: any) {
+    this.body = body;
+  }
+  body: any;
+  // Mock returning a sample array buffer
+  arrayBuffer() {
+    return Promise.resolve(new ArrayBuffer(10));
+  }
+}
+
 describe('OPFSService', () => {
   let service: OPFSService;
   let rootDirectoryHandle: jest.Mocked<FileSystemDirectoryHandle>;
@@ -22,6 +71,12 @@ describe('OPFSService', () => {
   ];
 
   beforeEach(() => {
+    // Add the mock streams to the global scope
+    global.ReadableStream = MockReadableStream as any;
+    global.CompressionStream = MockCompressionStream as any;
+    global.DecompressionStream = MockDecompressionStream as any;
+    global.Response = MockResponse as any;
+
     // Create reusable mock instance of a writable stream
     writableStream = {
       write: jest.fn().mockResolvedValue(undefined),
@@ -42,7 +97,7 @@ describe('OPFSService', () => {
       kind: 'file',
     } as unknown as jest.Mocked<FileSystemFileHandle>;
 
-    // Create mock file with text method that returns JSON
+    // Create mock file with text method that returns JSON and slice for handling compressed data
     file = {
       text: jest.fn().mockResolvedValue(
         JSON.stringify({
@@ -50,6 +105,15 @@ describe('OPFSService', () => {
           data: 'mock file content',
         })
       ),
+      slice: jest.fn().mockImplementation((start, end) => {
+        // Create a new mock file representing the slice
+        const slicedMock = {
+          arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(end - start || 10)),
+          text: jest.fn().mockResolvedValue(start === 0 && end === 10 ? 'COMPRESSED' : 'regular content'),
+        };
+        return slicedMock;
+      }),
+      arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(10)),
       name: 'mockFile.json',
       type: 'application/json',
       size: 123,
@@ -118,6 +182,11 @@ describe('OPFSService', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    // Clean up global mocks
+    delete global.ReadableStream;
+    delete global.CompressionStream;
+    delete global.DecompressionStream;
+    delete global.Response;
   });
 
   it('should be created', () => {
@@ -165,6 +234,67 @@ describe('OPFSService', () => {
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to initialize OPFS:', 'some string error');
       consoleErrorSpy.mockRestore();
+    });
+
+    it('should request persistent storage when navigator.storage.persist is available', async () => {
+      // Setup mock for navigator.storage.persist
+      const persistMock = jest.fn().mockResolvedValue(true);
+      const originalPersist = navigator.storage.persist;
+      navigator.storage.persist = persistMock;
+      
+      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      
+      const result = await service.initialize();
+      
+      expect(persistMock).toHaveBeenCalled();
+      expect(consoleLogSpy).toHaveBeenCalledWith('Persistent storage granted');
+      expect(navigator.storage.getDirectory).toHaveBeenCalled();
+      expect(result).toBe(true);
+      
+      // Restore the original implementation
+      navigator.storage.persist = originalPersist;
+      consoleLogSpy.mockRestore();
+    });
+  });
+
+  describe('checkStorageSpace', () => {
+    it('should return available space and quota when storage.estimate is available', async () => {
+      // Mock the storage estimate
+      const mockEstimate = {
+        quota: 100000000, // 100MB
+        usage: 25000000,  // 25MB used
+      };
+      
+      const estimateMock = jest.fn().mockResolvedValue(mockEstimate);
+      const originalEstimate = navigator.storage.estimate;
+      navigator.storage.estimate = estimateMock;
+      
+      const result = await service.checkStorageSpace();
+      
+      expect(estimateMock).toHaveBeenCalled();
+      expect(result).toEqual({
+        available: 75000000, // 75MB available (100MB - 25MB)
+        quota: 100000000,    // 100MB total
+      });
+      
+      // Restore the original implementation
+      navigator.storage.estimate = originalEstimate;
+    });
+    
+    it('should return zero values when storage.estimate is not available', async () => {
+      // Temporarily remove the estimate method
+      const originalEstimate = navigator.storage.estimate;
+      delete navigator.storage.estimate;
+      
+      const result = await service.checkStorageSpace();
+      
+      expect(result).toEqual({
+        available: 0,
+        quota: 0,
+      });
+      
+      // Restore the original implementation
+      navigator.storage.estimate = originalEstimate;
     });
   });
 
@@ -259,7 +389,11 @@ describe('OPFSService', () => {
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
       expect(mockSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
-      expect(writableStream.write).toHaveBeenCalledWith(JSON.stringify(data));
+
+      // Updated assertions for compressed data format
+      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+      expect(writableStream.write).toHaveBeenCalledTimes(2); // Once for marker, once for data
+
       expect(writableStream.close).toHaveBeenCalled();
       expect(result).toBe(true);
     });
@@ -317,7 +451,7 @@ describe('OPFSService', () => {
       expect(result).toBe(false);
       // Updated expectation to match the actual implementation's error message format
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Failed to write connect file test-connect-file-id:',
+        'Error saving connect file test-connect-file-id:',
         expect.any(Error)
       );
       consoleErrorSpy.mockRestore();
@@ -427,7 +561,7 @@ describe('OPFSService', () => {
     it('should return false when a file does not exist', async () => {
       const connectFileId = 'non-existent-file-id';
       const mockConnectFileSubDirHandle = {
-        getFileHandle: jest.fn().mockRejectedValueOnce("File does not exist"),
+        getFileHandle: jest.fn().mockRejectedValueOnce('File does not exist'),
         entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
         removeEntry: jest.fn(), // Added removeEntry for completeness
       } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
@@ -508,7 +642,11 @@ describe('OPFSService', () => {
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(estimateId, { create: true });
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('items.json', { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
-      expect(writableStream.write).toHaveBeenCalledWith(JSON.stringify(items));
+
+      // Updated assertions for compressed data format
+      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+      expect(writableStream.write).toHaveBeenCalledTimes(2); // Once for marker, once for data
+
       expect(writableStream.close).toHaveBeenCalled();
       expect(result).toBe(true);
     });
@@ -532,7 +670,11 @@ describe('OPFSService', () => {
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(estimateId, { create: true });
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('elements.json', { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
-      expect(writableStream.write).toHaveBeenCalledWith(JSON.stringify(elements));
+
+      // Updated assertions for compressed data format
+      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+      expect(writableStream.write).toHaveBeenCalledTimes(2);
+
       expect(writableStream.close).toHaveBeenCalled();
       expect(result).toBe(true);
     });
@@ -564,7 +706,7 @@ describe('OPFSService', () => {
       expect(writableStream.write).toHaveBeenCalled();
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `Failed to write estimate data for ${estimateId} to items.json:`,
+        `Error saving estimate data for ${estimateId} to items.json:`,
         expect.any(Error)
       );
       consoleErrorSpy.mockRestore();
@@ -810,10 +952,13 @@ describe('OPFSService', () => {
     it('should return default value when file is empty', async () => {
       const defaultValue = { default: true };
       file.text.mockResolvedValueOnce('');
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await (service as any).readJsonFromFile(fileHandle, 'test file', defaultValue);
 
       expect(result).toEqual(defaultValue);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
     });
 
     it('should log error and return default value when JSON parsing fails', async () => {
@@ -878,9 +1023,8 @@ describe('OPFSService', () => {
         const result = await service.deleteEstimateItem(estimateId, 'item-1');
 
         expect(result).toBe(true);
-        expect(writableStream.write).toHaveBeenCalledWith(
-          JSON.stringify(mockItems.filter((item) => item.id !== 'item-1'))
-        );
+        expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+        expect(writableStream.write).toHaveBeenCalledTimes(2);
         expect(writableStream.close).toHaveBeenCalled();
       });
 
@@ -962,9 +1106,8 @@ describe('OPFSService', () => {
         const result = await service.deleteEstimateElement(estimateId, 'parent-1', true);
 
         expect(result).toBe(true);
-        expect(writableStream.write).toHaveBeenCalledWith(
-          JSON.stringify(mockElements.filter((item) => item.parentId !== 'parent-1'))
-        );
+        expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+        expect(writableStream.write).toHaveBeenCalledTimes(2);
         expect(writableStream.close).toHaveBeenCalled();
       });
 
@@ -1009,9 +1152,8 @@ describe('OPFSService', () => {
         const result = await service.deleteEstimateElement(estimateId, 'parent-1', true);
 
         expect(result).toBe(true);
-        expect(writableStream.write).toHaveBeenCalledWith(
-          JSON.stringify(multipleElements.filter((item) => item.parentId !== 'parent-1'))
-        );
+        expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+        expect(writableStream.write).toHaveBeenCalledTimes(2);
       });
     });
   });
@@ -1058,7 +1200,8 @@ describe('OPFSService', () => {
 
       expect(result).toBe(true);
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('items.json');
-      expect(writableStream.write).toHaveBeenCalledWith(JSON.stringify([updatedItem]));
+      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+      expect(writableStream.write).toHaveBeenCalledTimes(2);
       expect(writableStream.close).toHaveBeenCalled();
     });
 
@@ -1348,9 +1491,7 @@ describe('OPFSService', () => {
 
         // Assert
         expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Cannot add takeoff item: missing required fields`
-        );
+        expect(consoleErrorSpy).toHaveBeenCalledWith(`Cannot add takeoff item: missing required fields`);
 
         // Clean up
         consoleErrorSpy.mockRestore();
@@ -1476,7 +1617,6 @@ describe('OPFSService', () => {
         expect(saveEstimateElementsSpy).toHaveBeenCalledWith(structureEstimateId, existingElements);
       });
 
-      
       it('should return false and log error when new element does not contain id', async () => {
         // Arrange
         const newItem = createMockConnectFileItem('new-item-123', exceptionEstimateId);
@@ -1488,9 +1628,7 @@ describe('OPFSService', () => {
 
         // Assert
         expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Cannot add takeoff element: missing required fields`
-        );
+        expect(consoleErrorSpy).toHaveBeenCalledWith(`Cannot add takeoff element: missing required fields`);
 
         // Clean up
         consoleErrorSpy.mockRestore();
@@ -1758,6 +1896,59 @@ describe('OPFSService', () => {
     });
   });
 
+  // Add tests for compression and decompression methods
+  describe('Data Compression and Decompression', () => {
+    it('should compress data successfully', async () => {
+      // Access the private method using type assertion
+      const compressData = (service as any).compressData.bind(service);
+
+      // Create test data
+      const testData = new Uint8Array([1, 2, 3, 4, 5]);
+
+      // Call the method
+      const result = await compressData(testData);
+
+      // Expect the result to be an ArrayBuffer (mock returns a 10-byte buffer)
+      expect(result).toBeTruthy();
+      expect(result instanceof ArrayBuffer).toBe(true);
+    });
+
+    it('should decompress data successfully', async () => {
+      // Access the private method using type assertion
+      const decompressData = (service as any).decompressData.bind(service);
+
+      // Create test data (a mock compressed buffer)
+      const testData = new ArrayBuffer(10);
+
+      // Call the method
+      const result = await decompressData(testData);
+
+      // Expect the result to be a Uint8Array (mock should return something)
+      expect(result).toBeTruthy();
+    });
+
+    it('should handle compression errors gracefully', async () => {
+      // Override the mock to simulate an error
+      global.ReadableStream = class ErrorReadableStream {
+        constructor() {
+          throw new Error('Mock stream error');
+        }
+      } as any;
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      // Access the private method using type assertion
+      const compressData = (service as any).compressData.bind(service);
+
+      // Call the method with test data
+      const result = await compressData(new Uint8Array([1, 2, 3]));
+
+      // Expect the result to be null when compression fails
+      expect(result).toBeNull();
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Data compression failed:', expect.any(Error));
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
   describe('Additional Data Storage Operations', () => {
     const mockEstimateId = 'test-estimate-id';
     const mockItems = [
@@ -1923,6 +2114,93 @@ describe('OPFSService', () => {
         );
         consoleWarnSpy.mockRestore();
       });
+    });
+  });
+
+  // Add tests for compression and decompression
+  describe('compressData and decompressData', () => {
+    it('should compress data successfully', async () => {
+      // Create a sample data buffer to compress
+      const textEncoder = new TextEncoder();
+      const sampleData = textEncoder.encode('{"id":"test","data":"sample"}');
+
+      // Mock the Response.arrayBuffer to return a predictable result
+      const mockCompressedBuffer = new ArrayBuffer(20);
+      const responseSpy = jest.spyOn(Response.prototype, 'arrayBuffer').mockResolvedValueOnce(mockCompressedBuffer);
+
+      const result = await (service as any).compressData(sampleData);
+
+      // Verify compression functionality
+      expect(result).toBe(mockCompressedBuffer);
+
+      // Restore the mock
+      responseSpy.mockRestore();
+    });
+
+    it('should handle compression errors gracefully', async () => {
+      // Create a sample data buffer to compress
+      const textEncoder = new TextEncoder();
+      const sampleData = textEncoder.encode('{"id":"test","data":"sample"}');
+
+      // Mock the Response constructor to throw an error
+      const originalResponse = global.Response;
+      global.Response = jest.fn().mockImplementationOnce(() => {
+        throw new Error('Compression error');
+      }) as any;
+
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      const result = await (service as any).compressData(sampleData);
+
+      // Verify error handling
+      expect(result).toBeNull();
+      expect(consoleSpy).toHaveBeenCalledWith('Data compression failed:', expect.any(Error));
+
+      // Restore mocks
+      global.Response = originalResponse;
+      consoleSpy.mockRestore();
+    });
+
+    it('should decompress data successfully', async () => {
+      // Create a mock compressed buffer
+      const mockCompressedBuffer = new ArrayBuffer(20);
+
+      // Create a mock decompressed result
+      const mockDecompressedBuffer = new Uint8Array(10).buffer;
+
+      // Mock the Response.arrayBuffer to return a predictable result
+      const responseSpy = jest.spyOn(Response.prototype, 'arrayBuffer').mockResolvedValueOnce(mockDecompressedBuffer);
+
+      const result = await (service as any).decompressData(mockCompressedBuffer);
+
+      // Verify decompression functionality
+      expect(result).toEqual(new Uint8Array(mockDecompressedBuffer));
+
+      // Restore the mock
+      responseSpy.mockRestore();
+    });
+
+    it('should handle decompression errors gracefully', async () => {
+      // Create a mock compressed buffer
+      const mockCompressedBuffer = new ArrayBuffer(20);
+
+      // Mock the Response constructor to throw an error
+      const originalResponse = global.Response;
+      global.Response = jest.fn().mockImplementationOnce(() => {
+        throw new Error('Decompression error');
+      }) as any;
+
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      const result = await (service as any).decompressData(mockCompressedBuffer);
+
+      // Verify error handling
+      expect(result).toBeNull();
+      expect(consoleSpy).toHaveBeenCalledWith('Data decompression failed:', expect.any(Error));
+
+      // Restore mocks
+      global.Response = originalResponse;
+      consoleSpy.mockRestore();
     });
   });
 });

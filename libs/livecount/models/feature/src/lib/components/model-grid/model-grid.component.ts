@@ -52,7 +52,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
         filter((isHubConnected) => isHubConnected !== undefined)
       )
       .subscribe((isHubConnected) => {
-        console.log('models component - isHubConnected', isHubConnected);
         this.isHubConnected = isHubConnected;
       });
   }
