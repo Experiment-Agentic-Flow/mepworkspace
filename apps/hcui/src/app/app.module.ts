@@ -349,7 +349,9 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_rename: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
       ),
-      feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
+      feature_autoBranching: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
+      ),
     };
   }),
 
