@@ -1,120 +1,92 @@
-import { TestBed } from '@angular/core/testing';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { ActivatedRouteSnapshot } from '@angular/router';
+import { of, Subject } from 'rxjs';
 import { EstimateWbsBreadcrumbResolver } from './estimate-wbs-breadcrumb.resolver';
 
-describe('EstimateWbsBreadcrumbResolver', () => {
-  const scope = [{ scope: 'wbs' }, { scope: 'test' }];
+class WbsFacadeMock {
+  selectedCategory$ = new Subject<any>();
+}
+
+class TranslocoServiceMock {
+  calls: { key: string; scope?: string }[] = [];
+  selectTranslate(key: string, _params?: any, scope?: string) {
+    this.calls.push({ key, scope });
+    const label = key.split('.').pop() || key;
+    return of(label.replace(/([A-Z])/g, ' $1').trim());
+  }
+}
+
+describe('EstimateWbsBreadcrumbResolver (refactored)', () => {
+  let facade: WbsFacadeMock;
+  let transloco: TranslocoServiceMock;
+  let resolver: EstimateWbsBreadcrumbResolver;
+
   beforeEach(() => {
-    const wbsFacadeStub: WbsFacade = <any>{
-      getRegionalWbsReferenceDataByTier() {},
-    };
-
-    TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
-      providers: [
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: scope,
-          },
-          multi: true,
-        },
-      ],
-    });
+    facade = new WbsFacadeMock();
+    transloco = new TranslocoServiceMock();
+    resolver = new EstimateWbsBreadcrumbResolver(facade as any, transloco as any);
   });
 
-  it('should be created', () => {
-    const service = TestBed.inject(EstimateWbsBreadcrumbResolver);
-    expect(service).toBeTruthy();
+  it('should create resolver', () => {
+    expect(resolver).toBeTruthy();
   });
 
-  it('should return the breadcrumbs for tags page', (done) => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({
-      id: '1',
-      name: 'Area',
-      treeName: 'wbs3',
-      forestId: 'f1',
-      industry: Industry.Electrical,
-    });
-
-    const transloco = TestBed.inject(TranslocoService);
-    jest
-      .spyOn(transloco, 'translate')
-      .mockReturnValueOnce('Name')
-      .mockReturnValueOnce('Estimate Breadcrumb')
-      .mockReturnValueOnce('Area');
-
-    const expectedBreadcrumbsData: BreadcrumbData[] = [
-      {
-        path: '/estimatewbs',
-        name: 'Estimate Breadcrumb',
-      },
-      {
-        path: '/estimatewbs',
-        name: 'Area',
-      },
-    ];
-
-    const service = TestBed.inject(EstimateWbsBreadcrumbResolver);
-
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: { path: ':estimateWbsCategory' },
-    };
-
-    let result: any;
-    service.resolve(route).subscribe((res) => {
-      result = res;
-      expect(result).toEqual(expectedBreadcrumbsData);
+  it('should return single breadcrumb for base estimate route', (done) => {
+    const route: any = { routeConfig: { path: '' } };
+    resolver.resolve(route).subscribe((crumbs: BreadcrumbData[]) => {
+      expect(crumbs.length).toBe(1);
+      expect(crumbs[0].path).toBe('/estimatewbs');
+      const call = transloco.calls.find((c) => c.key === 'estimateCategoryBreadcrumb' && c.scope === 'wbs');
+      expect(call).toBeDefined();
       done();
     });
   });
 
-  it('should return the breadcrumbs for category page', (done) => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({
-      id: '1',
-      name: 'Area',
-      treeName: 'wbs3',
-      forestId: 'f1',
-      industry: Industry.Electrical,
-    });
+  it('should wait for selectedCategory and return two breadcrumbs for category route', (done) => {
+    const route: any = { routeConfig: { path: ':estimateWbsCategory' } };
+    let emitted = false;
 
-    const transloco = TestBed.inject(TranslocoService);
-    jest.spyOn(transloco, 'translate').mockReturnValueOnce('Name').mockReturnValueOnce('Estimate Breadcrumb');
+    resolver.resolve(route).subscribe((crumbs) => {
+      emitted = true;
+      expect(crumbs.length).toBe(2);
+      expect(crumbs[0].path).toBe('/estimatewbs');
+      expect(crumbs[1].path).toBe('/estimatewbs');
 
-    const expectedBreadcrumbsData: BreadcrumbData[] = [
-      {
-        path: '/estimatewbs',
-        name: 'Estimate Breadcrumb',
-      },
-    ];
+      const estimateCategoryCall = transloco.calls.find(
+        (c) => c.key === 'estimateCategoryBreadcrumb' && c.scope === 'wbs'
+      );
+      expect(estimateCategoryCall).toBeDefined();
 
-    const service = TestBed.inject(EstimateWbsBreadcrumbResolver);
-
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: { path: '' },
-    };
-
-    let result: any;
-    service.resolve(route).subscribe((res) => {
-      result = res;
-      expect(result).toEqual(expectedBreadcrumbsData);
+      const treeNameCall = transloco.calls.find(
+        (c) => c.key.startsWith('treeNames.') && c.scope === 'wbs'
+      );
+      expect(treeNameCall).toBeDefined();
       done();
     });
+
+    setTimeout(() => {
+      expect(emitted).toBe(false);
+      facade.selectedCategory$.next({ treeName: 'Work Breakdown' });
+      facade.selectedCategory$.complete();
+    }, 5);
+  });
+
+  it('should not emit prematurely for category route before category arrives', (done) => {
+    const route: any = { routeConfig: { path: ':estimateWbsCategory' } };
+    let emitted = false;
+
+    resolver.resolve(route).subscribe(() => {
+      emitted = true;
+    });
+
+    setTimeout(() => {
+      expect(emitted).toBe(false);
+      facade.selectedCategory$.next({ treeName: 'Phase' });
+      facade.selectedCategory$.complete();
+    }, 5);
+
+    setTimeout(() => {
+      expect(emitted).toBe(true);
+      done();
+    }, 20);
   });
 });
