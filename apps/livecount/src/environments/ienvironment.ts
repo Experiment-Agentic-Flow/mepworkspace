@@ -18,10 +18,6 @@ export interface IEnvironment {
   readonly scalesURI: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
-  readonly notificationsSettings: {
-    notificationsURI: string;
-    notificationsHubName: string;
-  };
   readonly organizerURI: string;
   readonly connectEcomURI: string;
   readonly logRocketKey: string;
@@ -73,7 +69,6 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   logoutUrl = null;
   featureFlagURI = null;
-  notificationsSettings = null;
   regionLocales = null;
   features = null;
   scalesURI = null;

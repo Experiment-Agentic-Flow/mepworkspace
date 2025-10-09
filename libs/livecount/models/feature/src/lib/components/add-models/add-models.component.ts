@@ -88,6 +88,11 @@ export class AddModelsComponent implements OnDestroy {
     this.emitClose();
   }
 
+  public cancelAddModel(): void {
+    this.modelsFacade.CancelAddModel();
+    this.emitClose();
+  }
+
   async addModel(): Promise<void> {
     this.emitClose();
     await this.checkAndSaveTemplate();
@@ -153,7 +158,7 @@ export class AddModelsComponent implements OnDestroy {
       });
   }
 
-  public emitClose() {
+  private emitClose() {
     this.close.emit();
   }
 

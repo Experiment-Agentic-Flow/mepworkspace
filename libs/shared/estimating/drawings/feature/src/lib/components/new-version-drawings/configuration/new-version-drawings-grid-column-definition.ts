@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
+import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
-import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -21,11 +21,13 @@ export class NewVersionDrawingsGridColumnDefinition {
       allowEditing: false,
       allowSearch: true,
       width: '70%',
-      customCellTemplate: {
-        templateName: 'drawingFullNameCellTemplate',
-        component: DrawingFullNameCellTemplateComponent,
+      calculateCellValue: (rowData: Drawing) => {
+        let name = rowData?.name;
+        if (rowData?.numberText && name) {
+          name = `${rowData.numberText} - ${name}`;
+        }
+        return name?.length > 250 ? name.substr(0, 250) : name;
       },
-      calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
 
