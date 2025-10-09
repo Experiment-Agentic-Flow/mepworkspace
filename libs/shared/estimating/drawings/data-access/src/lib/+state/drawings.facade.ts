@@ -1,4 +1,4 @@
-import { Injectable, computed } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
