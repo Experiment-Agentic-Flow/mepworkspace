@@ -1225,6 +1225,42 @@ describe('TakeoffCalculatorComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should set takeoffQuantityLogic when passesLoaded is called', () => {
+    // Setup
+    component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+    const mockTotal = 10.5;
+    let passesArray: Pass[] = [
+      new Pass(PassType.Add, 1),
+    ];
+    
+    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
+    
+    // Act
+    component.passesLoaded(passesArray);
+    
+    // Assert
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
+  });
+
+  it('should set takeoffQuantityLogic when passesLoaded is called and empty takeoffUnit', () => {
+    // Setup
+    component.takeoffCalculatorEstimateItem.takeoffUnit = '';
+    const mockTotal = 10.5;
+    let passesArray: Pass[] = [
+      new Pass(PassType.Add, 1),
+    ];
+    
+    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
+    
+    // Act
+    component.passesLoaded(passesArray);
+    
+    // Assert
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('', jasmine.any(Function));
+  });
+
   it('should set_formula', () => {
     component.formulaId = undefined;
     component.formula = undefined;

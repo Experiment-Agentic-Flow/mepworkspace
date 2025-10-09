@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -19,6 +20,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsApi: AnnotationsApi;
   let canvasManager: CanvasManager;
   let drawingCompareApi: DrawingCompareApi;
+  let livecountMessageApi: LiveCountMessageApi;
   let navigationFacade: NavigationFacade;
   let toastService: MepToastService;
   let translocoService: TranslocoService;
@@ -37,8 +39,8 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
       linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
       persistGroups: jest.fn(),
+      reloadAnnotationGroups: jest.fn(),
     });
-    spyOnAllFunctions(annotationsApi);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -51,6 +53,10 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
 
+    livecountMessageApi = MockService(LiveCountMessageApi, {
+      disconnected: signal(false),
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         LiveCountGraphicalTakeoffComponent,
@@ -60,10 +66,11 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       ],
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: NavigationFacade, useValue: navigationFacade },
-        { provide: MepToastService, useValue: toastService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: LiveCountMessageApi, useValue: livecountMessageApi },
+        { provide: MepToastService, useValue: toastService },
+        { provide: NavigationFacade, useValue: navigationFacade },
         { provide: TranslocoService, useValue: translocoService },
       ],
     }).compileComponents();
@@ -80,7 +87,8 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
-    it('should persist the annotation groups', () => {
+    it('if not disconnected from LC Message, should persist the annotation groups', () => {
+      jest.spyOn(livecountMessageApi, 'disconnected').mockImplementation(signal(false));
       const annotationGroup = {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
@@ -96,6 +104,29 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
+      expect(annotationsApi.reloadAnnotationGroups).not.toHaveBeenCalled();
+      expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('if disconnected from LC Message, should show red toaster and not save', () => {
+      jest.spyOn(livecountMessageApi, 'disconnected').mockImplementation(signal(true));
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
+      } as AnnotationGroupPersistenceData;
+
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+      expect(annotationsApi.persistGroups).not.toHaveBeenCalled();
+      expect(annotationsApi.reloadAnnotationGroups).toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalled();
     });
   });
 

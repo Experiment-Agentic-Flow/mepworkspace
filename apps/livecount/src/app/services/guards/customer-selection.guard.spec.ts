@@ -2,10 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
-import { ROUTE_PATHS } from '../../app.constants';
 import { canActivateCustomerSelection } from './customer-selection.guard';
 
 describe('canActivateCustomerSelection', () => {

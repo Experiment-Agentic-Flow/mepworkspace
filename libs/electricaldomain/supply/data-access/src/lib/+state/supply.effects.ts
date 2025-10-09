@@ -6,7 +6,7 @@ import { catchError, map, pairwise, switchMap, withLatestFrom, filter } from 'rx
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
-import { checkAndCoerceNumber, isConnectionType3Phase, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
+import { checkAndCoerceNumber, getClientApplicationName, isConnectionType3Phase, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
 import {
   ApplyResponse,
   FaultLevels,
@@ -21,12 +21,14 @@ import { SupplyFacade } from './supply.facade';
 import { FaultCurrent, GetFaultLevelsRequest, NominalVoltage, PowerFactor, Re, SupplyEntity, ViewSupply, Xe, Ze } from './supply.models';
 import { SupplyService } from './supply.services';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Injectable()
 export class SupplyEffects {
   private webViewService = inject(WebViewService);
   private aptrinsicService = inject(AptrinsicService);
   private applyStateService = inject(ApplyStateService);
+  private uiConfigReaderService = inject(UiConfigReaderService);
 
   getSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
@@ -203,6 +205,7 @@ export class SupplyEffects {
                 response
               );
               const aptrinsicParams = {
+                AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
                 ProjectId: projectId,
                 SupplyId: supplyId,
                 Activity: "Change to Supply Fault Levels",

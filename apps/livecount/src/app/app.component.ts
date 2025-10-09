@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, Renderer2, computed, effect, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ISignalRHub, createSignalRHub } from '@hcworkspace/livecount/signalr/data-access';
+import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -20,14 +21,12 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
 validateDevExtremeLicense();
 
-export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 2000;
+export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 16_000;
 
 @Component({
   selector: 'mep-root',
@@ -46,7 +45,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const disconnectedDebounced = signal(false);
 
     effect(() => {
-      const disconnected = this.notificationsFacade.disconnected();
+      const disconnected = this.livecountMessageFacade.disconnected();
       if (disconnected) {
         // if just disconnected, debounce (so that we don't show the message in case of a quick reconnection)
         timeoutId = setTimeout(() => disconnectedDebounced.set(true), SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS);
@@ -79,11 +78,11 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private notificationsFacade: NotificationsFacade
+    private livecountMessageFacade: LiveCountMessageFacade
   ) {
     let disconnectedTimestamp: number | null = null;
     effect(() => {
-      const disconnected = this.notificationsFacade.disconnected();
+      const disconnected = this.livecountMessageFacade.disconnected();
       if (disconnected) {
         disconnectedTimestamp = Date.now();
       } else {
@@ -122,13 +121,7 @@ export class AppComponent implements OnInit, OnDestroy {
           return;
         }
 
-        const hub = {
-          hubName: environment.notificationsSettings.notificationsHubName,
-          url: environment.notificationsSettings.notificationsURI,
-        } as ISignalRHub;
-
-        // this dispatches SIGNALR_HUB_UNSTARTED, which is listened for in notifications.effects
-        this.store.dispatch(createSignalRHub(hub));
+        this.livecountMessageFacade.createSignalRHub();
       });
 
     let isSidebarExpanded = false;
