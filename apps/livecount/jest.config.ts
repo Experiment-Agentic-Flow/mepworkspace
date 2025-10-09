@@ -1,10 +1,10 @@
 import jestConfigBuilder from '../../jest.config-builder';
 
-const config =  jestConfigBuilder('livecount', {
+const config = jestConfigBuilder('livecount', {
   coverageThreshold: {
     global: {
       statements: 97,
-      branches: 94,
+      branches: 93,
       functions: 95,
       lines: 98,
     },

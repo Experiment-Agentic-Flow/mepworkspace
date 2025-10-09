@@ -1,15 +1,17 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Actions } from '@ngrx/effects';
+import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
+import { Store } from '@ngrx/store';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -44,6 +46,7 @@ describe('AnnotationsApiService', () => {
         AnnotationsApiService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: Actions, useValue: actions$ },
+        provideMockStore(),
       ],
     });
   });
@@ -227,6 +230,17 @@ describe('AnnotationsApiService', () => {
       api.loadAnnotationsForDrawing('123');
 
       expect(loadAnnotationsForDrawingSpy).toHaveBeenCalledWith('123');
+    });
+  });
+
+  describe('reloadAnnotationGroups', () => {
+    it('should dispatch the reloadAnnotationGroups action', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const dispatchSpy = jest.spyOn(TestBed.inject(Store), 'dispatch');
+
+      api.reloadAnnotationGroups();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AnnotationCommands.reloadAnnotationGroups());
     });
   });
 

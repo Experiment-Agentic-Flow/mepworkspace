@@ -124,3 +124,11 @@ mep-takeoff-in-progress {
   right: 0;
   background: rgba(128, 128, 128, 0.8);
 }
+
+::ng-deep .mep-add-endpoint-popup {
+  .dx-toolbar-item-content {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    color: $col_trimble_brand_neutral_gray;
+  }
+}

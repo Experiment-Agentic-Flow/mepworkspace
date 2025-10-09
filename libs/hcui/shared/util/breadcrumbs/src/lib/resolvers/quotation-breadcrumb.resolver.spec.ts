@@ -52,7 +52,6 @@ describe('QuotationBreadcrumbResolver', () => {
     const expectedFinalPricingBreadcrumb: BreadcrumbData = {
       name: 'finalPricing',
       path: '/estimate-closeout/final-pricing',
-      parentUrl: 'estimate-takeoff',
     };
     const expectedQuotationBreadcrumb: BreadcrumbData = {
       name: 'quotationByArea',
@@ -116,7 +115,6 @@ describe('QuotationBreadcrumbResolver', () => {
       const expectedFinalPricingBreadcrumb: BreadcrumbData = {
         name: 'finalPricing',
         path: '/estimate-closeout/final-pricing',
-        parentUrl: 'estimate-takeoff',
       };
       const expectedQuotationBreadcrumb: BreadcrumbData = {
         name: breakdownType.expectedNameId,

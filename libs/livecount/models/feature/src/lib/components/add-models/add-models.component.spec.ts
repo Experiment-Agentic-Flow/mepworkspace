@@ -16,7 +16,13 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { PropertyInfo, PropertyType, SelectedQuantityFieldMapping, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
+import {
+  PropertyInfo,
+  PropertyType,
+  SelectedQuantityFieldMapping,
+  Template,
+  TemplateOptions,
+} from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -66,7 +72,7 @@ describe(AddModelsComponent.name, () => {
     });
     mepToastService = {
       success: jest.fn(),
-      error: jest.fn()
+      error: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -85,7 +91,6 @@ describe(AddModelsComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
@@ -136,7 +141,6 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
-        selectedItemTypes: [],
       };
 
       component.addModel();
@@ -152,7 +156,6 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
-        selectedItemTypes: [],
       };
       await component.addModel();
 
@@ -175,7 +178,6 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
-        selectedItemTypes: [],
       };
       processModelSpy = jest.spyOn(component, 'processModel');
     });
@@ -225,19 +227,34 @@ describe(AddModelsComponent.name, () => {
         const templateName = 'templateName';
         beforeEach(() => {
           dialogSpy.mockReturnValue({ afterClosed$: of(templateName) } as DialogRef);
-          const selectedItemTypes = [
-            { id: 'wall', name: 'Wall' },
-          ];
+          const selectedItemTypes = [{ id: 'wall', name: 'Wall' }];
           const selectedProperties = [
-            { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
-            { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
-            { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
+            {
+              id: 'Assembly Code,Identity Data',
+              name: 'Assembly Code',
+              setName: 'Identity Data',
+              type: PropertyType.StringValue,
+            },
+            {
+              id: 'NetSurfaceArea,Trimble Connect Quantity Data',
+              name: 'NetSurfaceArea',
+              setName: 'Trimble Connect Quantity Data',
+              type: PropertyType.IntValue,
+            },
+            {
+              id: 'NetVolume,Trimble Connect Quantity Data',
+              name: 'NetVolume',
+              setName: 'Trimble Connect Quantity Data',
+              type: PropertyType.IntValue,
+            },
           ];
           const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
 
           (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
           (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
-          (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
+          (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(
+            selectedToiBuilderProperties
+          );
           addModelDialogServiceMock.getCurrentSelectedData.mockReturnValue({
             selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
             selectedProperties: selectedProperties.map((property) => property.id),
@@ -291,7 +308,6 @@ describe(AddModelsComponent.name, () => {
     beforeEach(() => {
       featureFlagsApi.getFlagStatus = () => isTemplateFlagEnabledSignal;
       createComponent();
-      component.currentStep = AddModelSteps.PropertiesSelection;
     });
 
     it('should display the template dropdown if the getFlagStatus returns true', () => {
@@ -312,8 +328,6 @@ describe(AddModelsComponent.name, () => {
       expect(templateDropdown).toBeNull();
     });
   });
-
-
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
     estimatesApiStub.selectedEstimate$ = of({
@@ -368,29 +382,41 @@ describe(AddModelsComponent.name, () => {
 
     it('should process model with correct model details', async () => {
       await component.onAddModel();
-      
+
       expect(processModelSpy).toHaveBeenCalled();
       expect(component.selectedModelDetails).toEqual(mockModelDetails);
     });
 
     it('should emit close event', async () => {
       await component.onAddModel();
-      
+
       expect(emitCloseSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call processModel', async () => {
       await component.onAddModel();
-      
-      expect(processModelSpy).toHaveBeenCalledTimes(1);
-  });
-});
 
-describe('onItemTypesSelected', () => {
-    const mockItemTypes = [
-      { id: 'type1', name: 'Type 1' } as ItemType,
-      { id: 'type2', name: 'Type 2' } as ItemType
-    ];
+      expect(processModelSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('cancelAddModel()', () => {
+    let emitCloseSpy: jest.SpyInstance;
+    beforeEach(() => {
+      createComponent();
+      emitCloseSpy = jest.spyOn(component.close, 'emit');
+    });
+
+    it('should close model popup on cancel add model and call facade CancelAddModel', async () => {
+      await component.cancelAddModel();
+
+      expect(emitCloseSpy).toHaveBeenCalledTimes(1);
+      expect(modelsFacade.CancelAddModel).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onItemTypesSelected', () => {
+    const mockItemTypes = [{ id: 'type1', name: 'Type 1' } as ItemType, { id: 'type2', name: 'Type 2' } as ItemType];
 
     beforeEach(() => {
       createComponent();
@@ -400,7 +426,6 @@ describe('onItemTypesSelected', () => {
         selectedEstimateId: 'test-estimate',
         selectedProjectId: 'test-project',
         selectedCustomerId: 'test-customer',
-        selectedItemTypes: []
       };
     });
 
@@ -415,9 +440,8 @@ describe('onItemTypesSelected', () => {
 
     it('should handle empty array input', () => {
       component.onItemTypesSelected([]);
-      
+
       expect(component.selectedItemTypes).toEqual([]);
-      expect(component.selectedModelDetails.selectedItemTypes).toEqual([]);
     });
 
     describe('when selectedModelDetails is undefined', () => {
@@ -433,24 +457,22 @@ describe('onItemTypesSelected', () => {
         expect(component.selectedItemTypes).toEqual(mockItemTypes);
       });
     });
-
   });
 
-describe('onModelSelected', () => {
-    const mockItemTypes = [
-      { id: 'type1', name: 'Type 1' } as ItemType,
-      { id: 'type2', name: 'Type 2' } as ItemType
-    ];
+  describe('onModelSelected', () => {
+    const mockItemTypes = [{ id: 'type1', name: 'Type 1' } as ItemType, { id: 'type2', name: 'Type 2' } as ItemType];
 
     const mockModelDetails = {
-      allFilesPromises: [Promise.resolve({
-        blob: new Blob(['test content'], { type: 'text/plain' }),
-        fileName: 'test_file.rvt',
-        connectFileId: 'test_connect_id'
-      })],
+      allFilesPromises: [
+        Promise.resolve({
+          blob: new Blob(['test content'], { type: 'text/plain' }),
+          fileName: 'test_file.rvt',
+          connectFileId: 'test_connect_id',
+        }),
+      ],
       selectedEstimateId: 'test_estimate_id',
       selectedProjectId: 'test_project_id',
-      selectedCustomerId: 'test_customer_id'
+      selectedCustomerId: 'test_customer_id',
     };
 
     beforeEach(() => {
@@ -474,7 +496,7 @@ describe('onModelSelected', () => {
         selectedEstimateId: 'previous_id',
         selectedProjectId: 'previous_project',
         selectedCustomerId: 'previous_customer',
-        selectedItemTypes: []
+        selectedItemTypes: [],
       };
       component.selectedModelDetails = { ...previousModelDetails };
 
@@ -482,6 +504,5 @@ describe('onModelSelected', () => {
 
       expect(component.selectedModelDetails).toEqual(previousModelDetails);
     });
-
   });
 });

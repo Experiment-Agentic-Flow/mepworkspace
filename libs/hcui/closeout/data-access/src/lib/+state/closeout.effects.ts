@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
@@ -1080,6 +1080,27 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateSubContractorsPricingModelUsingLineItem');
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+   updateQuotesFinalPricingUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuotesPricingModelUsingLineItem),
+      withLatestFrom(this.closeoutFacade.finalPricing$),
+      switchMap(([action, payload]) => {
+        const newPayload = { ...payload };
+        newPayload.quotesPricing = action.data;
+        return this.closeoutService.adjustQuotesPricingUsingLineItemData(newPayload).pipe(
+          map((data) => {
+            return CloseoutActions.updateQuotesPricingModelUsingLineItemSuccess({ data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'updateQuotesPricingModelUsingLineItem');
             return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
