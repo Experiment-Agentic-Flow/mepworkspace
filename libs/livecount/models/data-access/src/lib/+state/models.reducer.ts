@@ -131,6 +131,12 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ),
     model3DTakeoffItemsAdded: true,
     model3DTakeoffItemsAdding: false,
+  })),
+  on(ModelsActions.handleModelConversionFailure, (state, action) => ({
+    ...state,
+    model3DTakeoffItemsAdding: false,
+    modelsList: state.modelsList.filter((model) => model.id !== action.jobModelId),
+    model3DTakeoffItemsAdded: false
   }))
 );
 
