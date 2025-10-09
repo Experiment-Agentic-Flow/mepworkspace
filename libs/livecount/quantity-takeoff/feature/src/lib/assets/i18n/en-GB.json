@@ -3,7 +3,7 @@
     "itemDescription": "Item Description",
     "itemType": "Item Type",
     "origin": "Origin",
-    "documentName": "Document Name",
+    "documentName": "Source File",
     "count": "Count"
   },
   "itemTypes": {
