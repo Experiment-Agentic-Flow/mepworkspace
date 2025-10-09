@@ -57,7 +57,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_DEV_Typicals: boolean;
-  TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
@@ -95,7 +94,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_ShowSourceName: false,
   TruEst_Calculations_State_Machine: false,
   TruEst_DEV_Typicals: false,
-  TruEst_DEV_TypicalsGraphicalTakeoff: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_Designations: false,
   TruEst_DEV_FaultToleranceUpdate: false,

@@ -1,5 +1,4 @@
 export const FeatureFlags = {
-  TruEst_DEV_TypicalsGraphicalTakeoff: 'TruEst_DEV_TypicalsGraphicalTakeoff',
   TruEst_HVAC: 'TruEst_HVAC',
   TruEst_AutomaticFittings: 'TruEst_AutomaticFittings',
   TruEst_DEV_RecommendedProducts: 'TruEst_DEV_RecommendedProducts',
