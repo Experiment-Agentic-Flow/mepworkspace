@@ -63,7 +63,7 @@ describe('AddEndpointComponent', () => {
   });
 
   describe('onSubmit', () => {
-    it('should update the endpoint property of selected annotation', () => {
+    it('should update the endpoint property of selected annotation and reset the form', () => {
       const group = {
         id: 'test-group-id',
         annotations: [{ id: 'id1', endPoint: { name: 'Old Endpoint name' } }],
@@ -76,6 +76,7 @@ describe('AddEndpointComponent', () => {
 
       jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
       jest.spyOn(component.endPointForm, 'reset').mockImplementation();
+      jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
 
       const newEndpointName = 'New endpoint name';
       component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
@@ -88,6 +89,7 @@ describe('AddEndpointComponent', () => {
       expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: newEndpointName });
 
       expect(component.endPointForm.reset).toHaveBeenCalled();
+      expect(component.endPointForm.markAsUntouched).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
     });
 
@@ -165,12 +167,14 @@ describe('AddEndpointComponent', () => {
   });
 
   describe('onCancel', () => {
-    it('should call sharedGraphicalTakeoffFacade.setShowAddEndpointPopup', () => {
+    it('should reset the form and call sharedGraphicalTakeoffFacade.setShowAddEndpointPopup', () => {
       createComponent();
       jest.spyOn(component.endPointForm, 'reset').mockImplementation();
+      jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
       component.onCancel();
 
       expect(component.endPointForm.reset).toHaveBeenCalled();
+      expect(component.endPointForm.markAsUntouched).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalled();
     });
   });

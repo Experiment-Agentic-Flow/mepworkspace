@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -9,7 +10,6 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError, debounceTime, filter, take, withLatestFrom } from 'rxjs/operators';
-import { ROUTE_PATHS } from '../app.constants';
 
 @Component({
   selector: 'mep-set-job',
