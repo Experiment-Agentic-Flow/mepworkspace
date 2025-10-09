@@ -32,6 +32,8 @@ export class DebugToolsPanelComponent implements OnDestroy {
   canvasMouseX = -1;
   canvasMouseY = -1;
 
+  readonly disconnected = this.stateService.disconnected;
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private estimatesApi: EstimatesApi,

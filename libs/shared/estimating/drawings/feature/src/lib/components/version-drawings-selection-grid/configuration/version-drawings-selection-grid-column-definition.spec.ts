@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { VersionDrawingsSelectionGridColumnDefinition } from './version-drawings-selection-grid-column-definition';
-import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 describe('DrawingsSelectionGridColumnDefinition', () => {
   beforeEach(() => {
@@ -41,13 +40,31 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
     });
   });
 
-  describe('customCellTemplate for name column', () => {
-    it('should have a customCellTemplate with correct templateName and component', () => {
+  describe('Name calculateCellValue', () => {
+    it(`should show first 250 characters if name exceeds 250 characters`, () => {
       const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
-      const nameCol = definitions.name;
-      expect(nameCol.customCellTemplate).toBeDefined();
-      expect(nameCol.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
-      expect(nameCol.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
+      const langLengthText =
+        'This is a free online calculator which counts the number of characters or letters in a text, useful for your tweets on Twitter, as well as a multitude of other applications This is a free online calculator which counts the number of characters or test';
+
+      expect(definitions.name.calculateCellValue({ name: langLengthText })).not.toEqual(langLengthText);
+    });
+
+    it(`should show name if name not exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+
+      expect(definitions.name.calculateCellValue({ name: 'Test' })).toEqual('Test');
+    });
+
+    it(`should check rowData have name property`, () => {
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+
+      expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
+    });
+
+    it(`should show numberText with name if numberText exists`, () => {
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+
+      expect(definitions.name.calculateCellValue({ name: 'Test', numberText: 'A123' })).toEqual('A123 - Test');
     });
   });
 });

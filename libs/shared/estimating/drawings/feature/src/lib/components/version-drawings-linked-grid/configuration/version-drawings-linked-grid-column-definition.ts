@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LinkedDrawingItem } from 'libs/shared/estimating/drawings/model/src/lib/models/linked-drawing-item';
 import { LinkedDrawingsCellTemplateComponent } from '../templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 import { UnlinkDrawingsCellTemplateComponent } from '../templates/unlink-drawings-cell-template/unlink-drawings-cell-template.component';
 
@@ -11,6 +12,7 @@ export class VersionDrawingsLinkedGridColumnDefinition {
     return createColumnOptions({
       dataField: 'drawingNamesTooltip',
       cssClass: 'read-only-cell',
+      sortOrder: 'asc',
       width: '85%',
       allowSearch: false,
       allowFiltering: false,
@@ -18,7 +20,14 @@ export class VersionDrawingsLinkedGridColumnDefinition {
       customCellTemplate: {
         templateName: 'linkedDrawingsCellTemplate',
         component: LinkedDrawingsCellTemplateComponent,
-      },  
+      },
+      calculateCellValue: (rowData: LinkedDrawingItem) => {
+        let name = rowData?.currentDrawing?.name;
+        if (rowData?.currentDrawing?.numberText && name) {
+          name = `${rowData.currentDrawing.numberText} - ${name}`;
+        }
+        return name?.length > 250 ? name.substr(0, 250) : name;
+      },
     });
   }
 
@@ -34,7 +43,7 @@ export class VersionDrawingsLinkedGridColumnDefinition {
       customCellTemplate: {
         templateName: 'unlinkDrawingsCellTemplate',
         component: UnlinkDrawingsCellTemplateComponent,
-      },  
+      },
     });
   }
 }

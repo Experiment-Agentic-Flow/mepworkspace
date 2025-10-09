@@ -1,4 +1,11 @@
 <div id="debugToolSidePanelContainer">
+  @if (disconnected()) {
+    <div style="color: #da212c; font-weight: 600; font-style: italic">
+      Disconnected.
+      <hr />
+    </div>
+  }
+
   <div style="display: flex; flex-wrap: wrap; gap: 4px">
     <label> takeoffId: <input [(ngModel)]="takeoffId" /> </label>
     <label> groupId: <input [(ngModel)]="groupId" /> </label>
