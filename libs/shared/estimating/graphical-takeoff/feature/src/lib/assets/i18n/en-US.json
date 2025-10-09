@@ -17,6 +17,7 @@
     "next": "Next",
     "undoInRun": "Undo",
     "deleteAnnotation": "Delete",
+    "setAsEndpoint": "Set as Endpoint",
     "copy": "Copy",
     "paste": "Paste",
     "multiPageRun": "Multi-Page Run",

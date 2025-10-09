@@ -57,7 +57,9 @@ describe('AnnotationDetailsComponent', () => {
       }),
     });
 
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    annotationObjectInfo = MockService(AnnotationObjectInfo, {
+      supportSetEndpoint: jest.fn().mockReturnValue(false),
+    });
 
     drawingsApi = MockService(DrawingsApi, {
       selectedDrawing: signal(undefined),
@@ -150,6 +152,7 @@ describe('AnnotationDetailsComponent', () => {
       });
 
       it('should have autoBranching enabled when FF is enabled and annotation group type is manualCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
           signal([
@@ -165,6 +168,7 @@ describe('AnnotationDetailsComponent', () => {
       });
 
       it('should have autoBranching enabled when FF is enabled and annotation group type is autoCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
           signal([
@@ -180,6 +184,7 @@ describe('AnnotationDetailsComponent', () => {
       });
 
       it('should have autoBranching disabled when FF is disabled and annotation group type is manualCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
           signal([
@@ -195,6 +200,7 @@ describe('AnnotationDetailsComponent', () => {
       });
 
       it('should have autoBranching disabled when FF is enabled and annotation group type is not manualCountTakeoff or autoCountTakeoff', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(false));
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
           signal([
@@ -210,6 +216,7 @@ describe('AnnotationDetailsComponent', () => {
       });
 
       it('should be disabled when multiple annotation groups are selected', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
           signal([
@@ -228,6 +235,7 @@ describe('AnnotationDetailsComponent', () => {
       });
 
       it('should be disabled when multiple annotations are selected', () => {
+        jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockImplementation(signal(true));
         jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
           signal([
