@@ -1,0 +1,31 @@
+{
+  "name": "materials-gpt-home-page-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/materials-gpt/home-page/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:materials-gpt", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/materials-gpt/home-page/data-access/**/*.ts",
+          "libs/materials-gpt/home-page/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/materials-gpt/home-page/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/materials-gpt-home-page-data-access"]
+    }
+  }
+}
