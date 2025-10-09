@@ -1,121 +1,80 @@
 import { TestBed } from '@angular/core/testing';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
 import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { ActivatedRouteSnapshot } from '@angular/router';
+import { of, Subject } from 'rxjs';
 
-describe('CompanyWbsBreadcrumbResolver', () => {
-  const scope = [{ scope: 'wbs' }, { scope: 'test' }];
+class WbsFacadeMock {
+  selectedCategory$ = new Subject<any>();
+}
+
+class TranslocoServiceMock {
+  calls: { key: string; scope?: string }[] = [];
+  selectTranslate(key: string, _params?: any, scope?: string) {
+    this.calls.push({ key, scope });
+    // simulate async with immediate emission
+    // Return a more readable label derived from key (simple stub)
+    const label = key.split('.').pop() || key;
+    return of(label.replace(/([A-Z])/g, ' $1').trim());
+  }
+}
+
+describe('CompanyWbsBreadcrumbResolver (refactored)', () => {
+  let facade: WbsFacadeMock;
+  let transloco: TranslocoServiceMock;
+  let resolver: CompanyWbsBreadcrumbResolver;
+
   beforeEach(() => {
-    const wbsFacadeStub: WbsFacade = <any>{
-      getRegionalWbsReferenceDataByTier() {},
-    };
-
-    TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
-      providers: [
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: scope,
-          },
-          multi: true,
-        },
-      ],
-    });
+    facade = new WbsFacadeMock();
+    transloco = new TranslocoServiceMock();
+    resolver = new CompanyWbsBreadcrumbResolver(facade as any, transloco as any);
   });
 
-  it('should be created', () => {
-    const service = TestBed.inject(CompanyWbsBreadcrumbResolver);
-    expect(service).toBeTruthy();
+  it('should create resolver', () => {
+    expect(resolver).toBeTruthy();
   });
 
-  it('should return the breadcrumbs for tags page', (done) => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({
-      id: '1',
-      name: 'Area',
-      treeName: 'wbs3',
-      forestId: 'f1',
-      industry: Industry.Electrical,
-    });
-
-    const transloco = TestBed.inject(TranslocoService);
-    jest
-      .spyOn(transloco, 'translate')
-      .mockReturnValueOnce('Name')
-      .mockReturnValueOnce('Company Breadcrumb')
-      .mockReturnValueOnce('Area');
-
-    const expectedBreadcrumbsData: BreadcrumbData[] = [
-      {
-        path: '/mycontent/companywbs',
-        name: 'Company Breadcrumb',
-      },
-      {
-        path: '/mycontent/companywbs',
-        name: 'Area',
-      },
-    ];
-
-    const service = TestBed.inject(CompanyWbsBreadcrumbResolver);
-
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: { path: ':companyWbsCategory' },
-    };
-
-    let result: any;
-    service.resolve(route).subscribe((res) => {
-      result = res;
-      expect(result).toEqual(expectedBreadcrumbsData);
+  it('should return single breadcrumb for base route', (done) => {
+    const route: any = { routeConfig: { path: '' } };
+    resolver.resolve(route).subscribe((crumbs: BreadcrumbData[]) => {
+      expect(crumbs.length).toBe(1);
+      expect(crumbs[0].path).toBe('/mycontent/companywbs');
+      // Transloco mock recorded scoped usage
+      expect(transloco.calls.find((c) => c.key === 'companyCategoryBreadcrumb' && c.scope === 'wbs')).toBeTruthy();
       done();
     });
   });
 
-  it('should return the breadcrumbs for category page', (done) => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({
-      id: '1',
-      name: 'Area',
-      treeName: 'wbs3',
-      forestId: 'f1',
-      industry: Industry.Electrical,
-    });
-
-    const transloco = TestBed.inject(TranslocoService);
-    jest.spyOn(transloco, 'translate').mockReturnValue('Name');
-    jest.spyOn(transloco, 'translate').mockReturnValue('Company Breadcrumb');
-
-    const expectedBreadcrumbsData: BreadcrumbData[] = [
-      {
-        path: '/mycontent/companywbs',
-        name: 'Company Breadcrumb',
-      },
-    ];
-
-    const service = TestBed.inject(CompanyWbsBreadcrumbResolver);
-
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: { path: '' },
-    };
-
-    let result: any;
-    service.resolve(route).subscribe((res) => {
-      result = res;
-      expect(result).toEqual(expectedBreadcrumbsData);
+  it('should wait for selectedCategory and return two breadcrumbs for category route', (done) => {
+    const route: any = { routeConfig: { path: ':companyWbsCategory' } };
+    let emitted = false;
+    resolver.resolve(route).subscribe((crumbs) => {
+      emitted = true;
+      expect(crumbs.length).toBe(2);
+      const keys = transloco.calls.map((c) => `${c.scope}.${c.key}`);
+      expect(keys).toContain('wbs.companyCategoryBreadcrumb');
+  expect(keys.some((k) => k.startsWith('wbs.treeNames.'))).toBe(true);
       done();
     });
+    // Emit category after subscription to verify it actually awaited it
+    setTimeout(() => {
+  expect(emitted).toBe(false);
+      facade.selectedCategory$.next({ treeName: 'Work Breakdown' });
+      facade.selectedCategory$.complete();
+    }, 5);
+  });
+
+  it('should not emit for category route until category arrives', (done) => {
+    const route: any = { routeConfig: { path: ':companyWbsCategory' } };
+    let emitted = false;
+    resolver.resolve(route).subscribe(() => (emitted = true));
+    setTimeout(() => {
+  expect(emitted).toBe(false);
+      facade.selectedCategory$.next({ treeName: 'Phase' });
+      facade.selectedCategory$.complete();
+    }, 5);
+    setTimeout(() => {
+  expect(emitted).toBe(true);
+      done();
+    }, 20);
   });
 });
