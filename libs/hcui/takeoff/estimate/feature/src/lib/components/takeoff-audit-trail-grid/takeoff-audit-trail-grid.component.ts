@@ -73,6 +73,7 @@ import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-tra
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
+import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -277,10 +278,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.filterRow.visible = true;
 
-    this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailGridExtensionMethods>{
-      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
-      loadWbsLookUpData: this.loadWbsLookUpData,
-    });
+    const countLengthLookupExtensionMethods: CountLengthCellTemplateExtensionMethods = {
+      loadCellLookupData: this.lengthAndCountCellLookupData.bind(this),
+    };
+    const wbsLookupExtensionMethods: TakeoffAuditTrailGridExtensionMethods = {
+      loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
+    };
+    const combinedExtensionMethods = {
+      ...countLengthLookupExtensionMethods,
+      ...wbsLookupExtensionMethods,
+    };
+    this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);

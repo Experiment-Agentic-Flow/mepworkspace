@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEndpoint, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -37,16 +39,11 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CanvasContextMenuComponent } from './canvas-context-menu.component';
-import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasContextMenuComponent, ContextMenuItem } from './canvas-context-menu.component';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
   let fixture: ComponentFixture<CanvasContextMenuComponent>;
-
-  const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
-
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -107,6 +104,7 @@ describe('CanvasContextMenuComponent', () => {
       splitMode: signal(false),
       takeoffInProgress: signal(undefined),
       verticalLengthEnabled: signal(false),
+      endPoints: signal([]),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -1063,11 +1061,76 @@ describe('CanvasContextMenuComponent', () => {
               });
             });
           });
+
+          describe('Connect to Endpoints', () => {
+            it('should not add the "Connect to Endpoints" item if canConnectToEndpoint is false', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(false);
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeUndefined();
+            });
+
+            it('should show disabled "Connect to Endpoints" item when don\'t exist endpoints', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+              expect(item.disabled).toBeTrue();
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+            });
+
+            it('should show enabled Connect to Endpoints item and sub-items when exist endpoints', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              const endPoints: AnnotationEndpoint[] = [
+                { annotationId: 'annotationId1', name: 'endpoint-name1' },
+                { annotationId: 'annotationId2', name: 'endpoint-name2' },
+              ];
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'endPoints').mockImplementation(signal(endPoints));
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+              expect(item.items.length).toBe(5);
+
+              const submenuItems: ContextMenuItem[] = item.items as ContextMenuItem[];
+
+              expect(submenuItems[0]).toEqual({
+                id: 'endpointsSubHeader',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.endpoints',
+                isHeader: true,
+                disabled: true,
+              });
+              expect(submenuItems[1]).toEqual({
+                id: 'connectToEndpoint-annotationId1',
+                text: 'endpoint-name1',
+              });
+              expect(submenuItems[2]).toEqual({
+                id: 'connectToEndpoint-annotationId2',
+                text: 'endpoint-name2',
+                bottomDivider: true,
+              } as ContextMenuItem);
+              expect(submenuItems[3]).toEqual({
+                id: 'selectOnDrawing',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
+                iconClass: 'select-icon',
+              });
+              expect(submenuItems[4]).toEqual({
+                id: 'newEndpoint',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
+                iconClass: 'new-endpoint-icon',
+              });
+            });
+          });
         });
       });
     });
   });
-
   describe('onItemClick()', () => {
     it('should call the item callback', () => {
       const callback = jest.fn();
