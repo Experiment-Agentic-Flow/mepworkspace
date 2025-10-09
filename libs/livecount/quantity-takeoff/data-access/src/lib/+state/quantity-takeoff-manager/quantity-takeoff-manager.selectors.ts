@@ -83,3 +83,8 @@ export const getFieldsToProject = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.fieldsToProject
 );
+
+export const getIsModelDataLoading = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => !state.connectModelsDataProcessed || !state.connectModelsDataDownloaded
+);

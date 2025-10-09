@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupSaveObjectRequest } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 /**
@@ -12,5 +12,5 @@ export interface UpdateTakeoffSagaRequest {
     length?: number;
     count?: number;
   }[];
-  annotationGroups?: AnnotationGroup[];
+  annotationGroups?: AnnotationGroupSaveObjectRequest[];
 }

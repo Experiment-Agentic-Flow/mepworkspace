@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   applicationSettingsFailure,
@@ -22,7 +23,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
-import { ROUTE_PATHS } from './../../app.constants';
 
 @Injectable()
 export class LoginEffects {

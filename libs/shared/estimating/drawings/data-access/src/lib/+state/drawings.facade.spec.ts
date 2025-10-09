@@ -112,6 +112,7 @@ describe('DrawingsFacade', () => {
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiScales: signal(false),
+      aiRename: signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -1569,14 +1570,10 @@ describe('DrawingsFacade', () => {
   describe('runTitleBlockExtraction', () => {
     [false, undefined, null].forEach((optoutFlag) => {
       it('should return true when extract title block flag is true and opt-out flag is false or undefined', async () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(true));
         const mockFeatureFlagsApi = {
           getFlagStatus: jest.fn().mockImplementation((flag) => {
-            if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
-              return signal(true);
-            } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
-              return signal(optoutFlag);
-            }
-            return signal(false);
+            return signal(optoutFlag);
           }),
         };
 
@@ -1608,14 +1605,10 @@ describe('DrawingsFacade', () => {
     });
 
     it('should return false when extract title block flag is true and opt-out flag is also true', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(false));
       const mockFeatureFlagsApi = {
         getFlagStatus: jest.fn().mockImplementation((flag) => {
-          if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
-            return signal(true);
-          } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
-            return signal(true);
-          }
-          return signal(false);
+          return signal(true);
         }),
       };
 
