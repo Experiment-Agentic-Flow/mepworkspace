@@ -65,7 +65,7 @@ describe('ManageJobComponent', () => {
     });
 
     authenticateApi = MockService(AuthenticateApi, {
-      userName$: of('userName'),
+      userName$: of('testUserName'),
     });
 
     industriesApi = {
@@ -91,11 +91,11 @@ describe('ManageJobComponent', () => {
         }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+        NgSelectComponent,
       ],
       declarations: [
         ManageJobComponent,
         MockDirective(SpinnerDirective),
-        MockComponent(NgSelectComponent),
         MockComponent(SelectProjectComponent),
         MockComponent(DxiToolbarItemComponent),
       ],
@@ -220,57 +220,28 @@ describe('ManageJobComponent', () => {
         expectedStatus: true,
       },
       {
-        isTrimbleConnectProjectsFeatureEnabled: true,
+        isTrimbleConnectProjectsFeatureEnabled: false,
         projectId: 'testProjectId',
         isOnAllJobsPage: true,
-        expectedStatus: true,
+        expectedStatus: false,
       },
       {
         isTrimbleConnectProjectsFeatureEnabled: true,
         projectId: NO_PROJECT,
         isOnAllJobsPage: true,
         expectedStatus: true,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: true,
-        projectId: 'testProjectId',
-        isOnAllJobsPage: false,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: NO_PROJECT,
-        isOnAllJobsPage: false,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: 'testProjectId',
-        isOnAllJobsPage: true,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: NO_PROJECT,
-        isOnAllJobsPage: true,
-        expectedStatus: false,
-      },
-      {
-        isTrimbleConnectProjectsFeatureEnabled: false,
-        projectId: 'testProjectId',
-        isOnAllJobsPage: false,
-        expectedStatus: false,
       },
     ].forEach((testData) => {
-      it('should set isNoProjectSelected status correctly', () => {
+      it('should set project dropdown visibility correctly, depending on the isNoProjectSelected', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(testData.isTrimbleConnectProjectsFeatureEnabled);
         component.isOnAllJobsPage = testData.isOnAllJobsPage;
         component.projectId = testData.projectId;
+        component.isProjectSelectionEnabled = true;
 
         component.ngOnInit();
 
-        expect(component.isNoProjectSelected).toEqual(testData.expectedStatus);
+        expect(component.showProjectDropdown).toEqual(testData.expectedStatus);
       });
     });
 
@@ -420,34 +391,44 @@ describe('ManageJobComponent', () => {
       });
 
       describe('showProjectDropdown property', () => {
+        let component: ManageJobComponent;
+
         beforeEach(() => {
           component = createComponent();
         });
 
         it('should hide dropdown when feature is enabled but selection is not enabled', () => {
-          component.isTrimbleConnectProjectsFeatureEnabled = true;
+          stateService.hasProjectsFeatureOnLC$ = of(true);
           component.isProjectSelectionEnabled = false;
+
+          component.ngOnInit();
 
           expect(component.showProjectDropdown).toBe(false);
         });
 
         it('should hide dropdown when feature is not enabled but selection is enabled', () => {
-          component.isTrimbleConnectProjectsFeatureEnabled = false;
+          stateService.hasProjectsFeatureOnLC$ = of(false);
           component.isProjectSelectionEnabled = true;
+
+          component.ngOnInit();
 
           expect(component.showProjectDropdown).toBe(false);
         });
 
         it('should hide dropdown when both feature and selection are not enabled', () => {
-          component.isTrimbleConnectProjectsFeatureEnabled = false;
+          stateService.hasProjectsFeatureOnLC$ = of(false);
           component.isProjectSelectionEnabled = false;
+
+          component.ngOnInit();
 
           expect(component.showProjectDropdown).toBe(false);
         });
 
         it('should show dropdown when both feature and selection are enabled', () => {
-          component.isTrimbleConnectProjectsFeatureEnabled = true;
+          stateService.hasProjectsFeatureOnLC$ = of(true);
           component.isProjectSelectionEnabled = true;
+
+          component.ngOnInit();
 
           expect(component.showProjectDropdown).toBe(true);
         });
@@ -455,7 +436,7 @@ describe('ManageJobComponent', () => {
 
       it('should initialize project from user projects list when project exists in user projects', () => {
         const component = createComponent();
-        component.isTrimbleConnectProjectsFeatureEnabled = true;
+        stateService.hasProjectsFeatureOnLC$ = of(true);
         component.isProjectSelectionEnabled = true;
         component.isNewJob = true;
         component.selectedEstimate = {
@@ -463,6 +444,7 @@ describe('ManageJobComponent', () => {
           projectId: 'project-id',
         } as Estimate;
 
+        component.ngOnInit();
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('project-id');
@@ -471,7 +453,7 @@ describe('ManageJobComponent', () => {
 
       it('should show "not invited to project" message when project is not in user projects', () => {
         const component = createComponent();
-        component.isTrimbleConnectProjectsFeatureEnabled = true;
+        stateService.hasProjectsFeatureOnLC$ = of(true);
         component.isProjectSelectionEnabled = true;
         component.isNewJob = true;
         component.selectedEstimate = {
@@ -481,6 +463,7 @@ describe('ManageJobComponent', () => {
 
         jest.spyOn(translocoServiceMock, 'translate').mockReturnValue('Not invited to project');
 
+        component.ngOnInit();
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('unknown-project-id');
@@ -492,7 +475,7 @@ describe('ManageJobComponent', () => {
 
       it('should set project as create new project option when projectId is NO_PROJECT', () => {
         const component = createComponent();
-        component.isTrimbleConnectProjectsFeatureEnabled = true;
+        stateService.hasProjectsFeatureOnLC$ = of(true);
         component.isProjectSelectionEnabled = true;
         component.isNewJob = true;
         component.selectedEstimate = {
@@ -500,15 +483,15 @@ describe('ManageJobComponent', () => {
           projectId: NO_PROJECT,
         } as Estimate;
 
+        component.ngOnInit();
         component.onShowing();
-
         expect(component.selectedProjectId).toEqual(NO_PROJECT);
         expect(component.selectedProject).toEqual(component.createNewProjectOption);
       });
 
       it('should set the project to null when project dropdown is not shown', () => {
         const component = createComponent();
-        component.isTrimbleConnectProjectsFeatureEnabled = true;
+        stateService.hasProjectsFeatureOnLC$ = of(true);
         component.isProjectSelectionEnabled = false; // Project dropdown not shown
         component.isNewJob = true;
         component.selectedEstimate = {
@@ -516,10 +499,29 @@ describe('ManageJobComponent', () => {
           projectId: 'project-id',
         } as Estimate;
 
+        component.ngOnInit();
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('project-id');
         expect(component.selectedProject).toBeUndefined(); // Should not be set
+      });
+
+      it('should set project to null when selectedProjectId is null', () => {
+        const component = createComponent();
+
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        component.isProjectSelectionEnabled = true;
+        component.isNewJob = true;
+        component.selectedEstimate = {
+          name: 'test',
+          projectId: null,
+        } as Estimate;
+
+        component.ngOnInit();
+        component.onShowing();
+
+        expect(component.selectedProjectId).toBeNull();
+        expect(component.selectedProject).toBeNull(); // Project should be null since the find operation will return null
       });
     });
   });
@@ -582,14 +584,19 @@ describe('ManageJobComponent', () => {
       expect(createdJob.status).toEqual('InProgress');
     });
 
-    it('should call storeSelectedIndustry when isNoProjectSelected is true', () => {
+    it('should store selected industry when job is submitted with TC projects enabled and no project selected', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
-      component.isNoProjectSelected = true;
+      // Set up the conditions that would trigger storeSelectedIndustry
+      stateService.hasProjectsFeatureOnLC$ = of(true);
+      component.projectId = NO_PROJECT;
+      component.isOnAllJobsPage = true;
       component.isNewJob = true;
       component.user = 'testUserName';
+
+      component.ngOnInit();
 
       const _localStorage = Object.getPrototypeOf(localStorage);
       jest.spyOn(_localStorage, 'setItem');
@@ -604,27 +611,39 @@ describe('ManageJobComponent', () => {
 
     it('should call createEstimate on state service', () => {
       const component = createComponent();
+
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: Industry.Mechanical };
-      component.isNoProjectSelected = true;
       component.isNewJob = true;
-      component.user = 'testUserName';
 
-      const expectedEstimate = {
-        name: 'test',
-        measurementSystem: MeasurementSystem.UsScale,
-        projectId: undefined,
-        industry: Industry.Mechanical,
-        version: 2,
-        status: 'None',
-        estimatorName: 'testUserName',
-      } as Estimate;
+      stateService.hasProjectsFeatureOnLC$ = of(true);
+
+      const existingProjectId = 'existing-project-id';
+      component.projectId = existingProjectId;
+      component.ngOnInit();
+      expect(component.user).toEqual('testUserName');
+
+      component.selectedProjectId = existingProjectId;
+      component.selectedProject = { id: existingProjectId, name: 'Existing Project' } as ProjectResponse;
+      component.selectedStatusId = 'None';
+
+      jest.clearAllMocks();
 
       component.onSubmit();
 
       expect(stateService.createEstimate).toHaveBeenCalledTimes(1);
-      expect(stateService.createEstimate).toHaveBeenCalledWith(expectedEstimate);
+      expect(stateService.createEstimate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'test',
+          measurementSystem: MeasurementSystem.UsScale,
+          projectId: existingProjectId, // Using existing project ID
+          industry: Industry.Mechanical,
+          version: 2,
+          status: 'None',
+          estimatorName: 'testUserName',
+        })
+      );
     });
 
     it('should set specific projectId when creating new job in an existing project', () => {

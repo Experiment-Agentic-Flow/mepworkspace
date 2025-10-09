@@ -201,4 +201,15 @@ describe('EstimatesApiService', () => {
       expect(selectedEstimateProjectId).toEqual('project-id');
     });
   });
+
+  describe('deleteEstimate', () => {
+    it('should dispatch the deleteEstimate action', () => {
+      const estimateId = 'estimate-id';
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      subject.deleteEstimate(estimateId);
+
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.deleteEstimate({ id: estimateId }));
+    });
+  });
 });

@@ -58,18 +58,18 @@ export class ManageJobComponent implements OnInit {
   selectedProject: ProjectResponse;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
-  projects: ProjectResponse[];
-  isNoProjectSelected: boolean;
+  projects: ProjectResponse[];  
 
   canSelectMeasurementUnits = computed(() => {
     const region = this.applicationSettingsApi.region();
     return region === 'US' || region === 'CA';
-  });
+  }); 
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
   user: string;
 
-  isTrimbleConnectProjectsFeatureEnabled = false;
+  private isNoProjectSelected: boolean;
+  private isTrimbleConnectProjectsFeatureEnabled = false;
   get showProjectDropdown(): boolean {
     return this.isTrimbleConnectProjectsFeatureEnabled && this.isProjectSelectionEnabled;
   }
