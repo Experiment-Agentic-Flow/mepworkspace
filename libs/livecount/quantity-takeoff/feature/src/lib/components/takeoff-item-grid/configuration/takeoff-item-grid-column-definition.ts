@@ -93,7 +93,7 @@ export class TakeoffItemGridColumnDefinition {
     dataType: 'string',
     filterOperations: ['contains'],
     calculateFilterExpression: this.documentNameFilterExpression.bind(this),
-    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.documentName'),
+    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.sourceFile'),
     allowFiltering: true,
     customCellTemplate: {
       templateName: 'customCellTemplate',
