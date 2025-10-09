@@ -207,17 +207,11 @@ describe('JobsComponent', () => {
       });
     });
 
-    [
-      { showAllJobsStatus: true, expectedHideEditEstimateButton: true },
-      { showAllJobsStatus: false, expectedHideEditEstimateButton: false },
-    ].forEach((testCase) => {
-      it('should set the hideEditEstimateButton correctly based on showAllJobs', () => {
-        jobsPageConfig.showAllJobs = testCase.showAllJobsStatus;
+    it('should set hideEditEstimateButton initially to true', () => {
+      fixture = TestBed.createComponent(JobsComponent);
+      component = fixture.componentInstance;
 
-        createComponent();
-
-        expect(component.hideEditEstimateButton).toEqual(testCase.expectedHideEditEstimateButton);
-      });
+      expect(component.hideEditEstimateButton).toBe(true);
     });
   });
 
@@ -254,6 +248,17 @@ describe('JobsComponent', () => {
 
       expect(component.isCreateJobPopUpVisible).toBeFalse();
       expect(component.selectedEstimate).toEqual(undefined);
+    });
+
+    it('should set hideEditEstimateButton to false', () => {
+      fixture = TestBed.createComponent(JobsComponent);
+      component = fixture.componentInstance;
+
+      expect(component.hideEditEstimateButton).toBe(true);
+
+      component.ngOnInit();
+
+      expect(component.hideEditEstimateButton).toBe(false);
     });
   });
 
