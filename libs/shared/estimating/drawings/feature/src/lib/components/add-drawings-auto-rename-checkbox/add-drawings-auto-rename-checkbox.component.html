@@ -1,11 +1,11 @@
 <div class="auto-rename-container" *transloco="let t; read: 'drawingsFeature'">
   <input
     type="checkbox"
-    #autoRenameCheckbox
+    id="autoRenameCheckbox"
     [checked]="isAutoRenameEnabled()"
     (change)="onAutoRenameDrawingsChange($event)"
   />
-  <label [for]="autoRenameCheckbox" class="auto-rename-label">
+  <label for="autoRenameCheckbox" class="auto-rename-label">
     {{ t('takeoff.drawingPopup.autoRenameDrawings') }}
   </label>
 

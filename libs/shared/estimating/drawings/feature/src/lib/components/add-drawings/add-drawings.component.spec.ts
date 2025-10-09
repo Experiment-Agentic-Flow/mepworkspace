@@ -21,8 +21,8 @@ import { FSObject } from 'trimble-connect-sdk';
 import { AddDrawingsComponent } from './add-drawings.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
@@ -32,7 +32,7 @@ describe('AddDrawingsComponent', () => {
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
   let mockDrawings: Drawing[];
-  let featureFlagsApi: FeatureFlagsApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
@@ -46,8 +46,15 @@ describe('AddDrawingsComponent', () => {
 
     mockDrawings = [];
 
-    drawingsFacade = MockService(DrawingsFacade, { allActiveAndInactiveDrawings$: of(mockDrawings) });
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveAndInactiveDrawings$: of(mockDrawings),
+      isAutoRenameEnabled: signal(true),
+    });
     spyOnAllFunctions(drawingsFacade);
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiRename: signal(false),
+    });
 
     projectFilesFacade = MockService(ProjectFilesFacade, {});
     spyOnAllFunctions(projectFilesFacade);
@@ -68,10 +75,6 @@ describe('AddDrawingsComponent', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
-    });
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -109,15 +112,15 @@ describe('AddDrawingsComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: ProjectsApi, useValue: projectsApi },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
           useFactory: () => configFactory(),
         },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -133,6 +136,14 @@ describe('AddDrawingsComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should set file name with translation string of drawing name', () => {
+      createComponent();
+
+      expect(component.fileName).toBe('drawingsFeature.newDrawingList.drawingName');
+    });
   });
 
   it('selectedEstimateName should be set', () => {
@@ -623,22 +634,6 @@ describe('AddDrawingsComponent', () => {
     });
   });
 
-  describe('onAutoRenameDrawingsChange$', () => {
-    it('should change autoRenameDrawings$ value', (done) => {
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: true } });
-
-      createComponent();
-
-      component.onAutoRenameDrawingsChange(event);
-
-      component.autoRenameDrawings$.pipe(take(1)).subscribe((autoRenameDrawings) => {
-        expect(autoRenameDrawings).toBeTrue();
-        done();
-      });
-    });
-  });
-
   describe('addDrawings()', () => {
     it('should download file from Trimble Connect and upload it to S3', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
@@ -679,12 +674,11 @@ describe('AddDrawingsComponent', () => {
           tp: FILE_TYPE,
         },
       ];
+      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
 
       projectsApi.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
-
-      component.autoRenameDrawings$.next(false);
 
       component.onFileSelectionChanged([
         { id: 'file_Id_1', name: 'file_name_1', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
@@ -699,8 +693,6 @@ describe('AddDrawingsComponent', () => {
       component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
         selectedFileIds = selFileIds;
       });
-
-      component.autoRenameDrawings$.next(false);
 
       flush();
 
@@ -718,7 +710,7 @@ describe('AddDrawingsComponent', () => {
           { blob: {} as Blob, fileName: 'file_name_3.pdf', connectFileId: 'file_Id_3' },
         ],
         'selected_estimate_Id',
-        false
+        true
       );
       expect(console.log).not.toHaveBeenCalled();
     }));
@@ -783,8 +775,6 @@ describe('AddDrawingsComponent', () => {
         selectedFileIds = selFileIds;
       });
 
-      component.autoRenameDrawings$.next(false);
-
       flush();
 
       expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
@@ -814,8 +804,9 @@ describe('AddDrawingsComponent', () => {
         expect(connectFileId).toEqual('connectFileId');
       });
 
+      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
+
       createComponent();
-      component.autoRenameDrawings$.next(false);
 
       expect(component.uploadMoreEnabled).toBeFalse();
 
@@ -827,7 +818,7 @@ describe('AddDrawingsComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
         'selected_estimate_Id',
-        false
+        true
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -870,9 +861,9 @@ describe('AddDrawingsComponent', () => {
         access: NO_ACCESS,
       } as ProjectResponse);
 
-      createComponent();
+      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
 
-      component.autoRenameDrawings$.next(false);
+      createComponent();
 
       expect(component.uploadMoreEnabled).toBeFalse();
 
@@ -882,7 +873,7 @@ describe('AddDrawingsComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
         'selected_estimate_Id',
-        false
+        true
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -903,9 +894,9 @@ describe('AddDrawingsComponent', () => {
         expect(connectFileId).toBeUndefined();
       });
 
-      createComponent();
+      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
 
-      component.autoRenameDrawings$.next(false);
+      createComponent();
 
       expect(component.uploadMoreEnabled).toBeFalse();
 
@@ -915,7 +906,7 @@ describe('AddDrawingsComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
         'selected_estimate_Id',
-        false
+        true
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -929,14 +920,6 @@ describe('AddDrawingsComponent', () => {
       expect(component.uploadInProgress).toBeFalse();
       expect(component.uploadMoreEnabled).toBeFalse();
       expect(component.filesToUpload).toEqual([]);
-    });
-  });
-
-  describe('constructor', () => {
-    it('should set file name with translation string of drawing name', () => {
-      createComponent();
-
-      expect(component.fileName).toBe('drawingsFeature.newDrawingList.drawingName');
     });
   });
 });

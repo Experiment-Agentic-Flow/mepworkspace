@@ -144,14 +144,12 @@ export class AddDrawingsComponent implements OnDestroy {
       .pipe(
         withLatestFrom(this.selectedFileIds$),
         map(([drawingsFilesOrFolders, selectedFileIds]) => {
-          return {
-            selectedFiles: drawingsFilesOrFolders.filter((file) => selectedFileIds.includes(file.id)),
-          };
+          return drawingsFilesOrFolders.filter((file) => selectedFileIds.includes(file.id));
         }),
         take(1),
-        filter(({ selectedFiles }) => selectedFiles.length > 0)
+        filter((files) => files.length > 0)
       )
-      .subscribe(({ selectedFiles }) => {
+      .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
           const downloadFilePromise = this.projectFilesFacade.downloadConnectFile(file.id).then((blob) => {
             return {

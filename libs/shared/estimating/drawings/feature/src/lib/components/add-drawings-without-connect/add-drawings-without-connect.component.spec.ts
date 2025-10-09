@@ -1,28 +1,34 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddDrawingsWithoutConnectComponent } from './add-drawings-without-connect.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { signal } from '@angular/core';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('AddDrawingsWithoutConnectComponent', () => {
   let component: AddDrawingsWithoutConnectComponent;
   let fixture: ComponentFixture<AddDrawingsWithoutConnectComponent>;
   let drawingsFacade: DrawingsFacade;
   let estimatesApi: EstimatesApi;
-  const project_root_Id = 'project_root_Id';
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   beforeEach(async () => {
-    drawingsFacade = MockService(DrawingsFacade);
-    spyOnAllFunctions(drawingsFacade);
-
-    estimatesApi = MockService(EstimatesApi, {
-      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),    
+    drawingsFacade = MockService(DrawingsFacade, {
+      uploadDrawings: jest.fn().mockResolvedValue(undefined),
+      isAutoRenameEnabled: signal(true),
     });
 
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
+    });
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiRename: signal(false),
+    });
 
     const translocoServiceStub: TranslocoService = <any>{
       translate(value: any) {
@@ -53,6 +59,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     }).compileComponents();
@@ -82,6 +89,60 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       await component.onFileUploaded(file);
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalled();
+    });
+
+    it('should respect drawing extraction settings when AI rename is enabled', async () => {
+      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
+
+      createComponent();
+
+      const file = new File([''], 'filename');
+
+      await component.onFileUploaded(file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: 'filename', connectFileId: null }],
+        'selected_estimate_Id',
+        true
+      );
+    });
+
+    for (const [aiRenameValue, expected] of [
+      [true, false],
+      [false, false],
+    ]) {
+      it(`should respect drawing extraction settings when AI rename is enable and isAutoRenameEnabled is ${expected}`, async () => {
+        (sharedGraphicalTakeoffFeatures.aiRename as any).set(aiRenameValue);
+        (drawingsFacade.isAutoRenameEnabled as any).set(expected);
+
+        createComponent();
+
+        const file = new File([''], 'filename');
+
+        await component.onFileUploaded(file);
+
+        expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+          [{ blob: file, fileName: 'filename', connectFileId: null }],
+          'selected_estimate_Id',
+          expected
+        );
+      });
+    }
+
+    it(`should sent false when AI rename is disable, async `, async () => {
+      (sharedGraphicalTakeoffFeatures.aiRename as any).set(false);
+
+      createComponent();
+
+      const file = new File([''], 'filename');
+
+      await component.onFileUploaded(file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: 'filename', connectFileId: null }],
+        'selected_estimate_Id',
+        false
+      );
     });
 
     it('should handle error when uploading file', async () => {

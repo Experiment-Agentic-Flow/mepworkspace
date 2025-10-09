@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { OperatorFunction } from 'rxjs';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
@@ -16,6 +17,7 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -66,6 +68,7 @@ import {
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
+  setDrawingsAutoRenameCheckbox,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
@@ -73,14 +76,15 @@ import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
 
 describe('DrawingsFacade', () => {
+  let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
   let estimatesApi: EstimatesApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
-  let actions$: Subject<any>;
+  let actions$: Subject<{ type: string; payload?: unknown }>;
   let drawingsConfigService: Partial<DrawingsConfigService>;
 
   beforeEach(() => {
-    actions$ = new Subject<any>();
+    actions$ = new Subject<{ type: string; payload?: unknown }>();
     const actionsObservable = new Observable((subscriber) => {
       actions$.subscribe({
         next: (action) => subscriber.next(action),
@@ -89,9 +93,13 @@ describe('DrawingsFacade', () => {
       });
     });
     Object.defineProperty(actionsObservable, 'pipe', {
-      value: (...operators: any[]) => {
+      value: <T>(...operators: OperatorFunction<unknown, T>[]) => {
         return actions$.pipe(...operators);
       },
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -113,6 +121,7 @@ describe('DrawingsFacade', () => {
       imports: [StoreModule.forRoot({})],
       providers: [
         provideMockStore(),
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
@@ -1560,113 +1569,35 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('runTitleBlockExtraction', () => {
-    [false, undefined, null].forEach((optoutFlag) => {
-      it('should return true when extract title block flag is true and opt-out flag is false or undefined', async () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(true));
-        const mockFeatureFlagsApi = {
-          getFlagStatus: jest.fn().mockImplementation((flag) => {
-            return signal(optoutFlag);
-          }),
-        };
+  describe('setDrawingsAutoRenameCheckbox', () => {
+    it('should dispatch setDrawingsAutoRenameCheckbox action with the provided boolean value', () => {
+      const store = TestBed.inject(Store);
+      store.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
-        TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+      subject.setDrawingsAutoRenameCheckbox(true);
 
-        const facade = TestBed.inject(DrawingsFacade);
+      expect(store.dispatch).toHaveBeenCalledWith(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled: true }));
 
-        jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
-        jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
-          await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-          return;
-        });
+      subject.setDrawingsAutoRenameCheckbox(false);
 
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
-        estimatesApi.selectedEstimate$ = of({
-          id: '1111',
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate);
-
-        await facade.uploadDrawings([], 'estimate-id');
-
-        expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
-          'file-name',
-          expect.objectContaining({
-            runTitleBlockExtraction: true,
-          })
-        );
-      });
+      expect(store.dispatch).toHaveBeenCalledWith(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled: false }));
     });
+  });
 
-    it('should return false when extract title block flag is true and opt-out flag is also true', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(false));
-      const mockFeatureFlagsApi = {
-        getFlagStatus: jest.fn().mockImplementation((flag) => {
-          return signal(true);
-        }),
-      };
+  describe('isAutoRenameEnabled', () => {
+    it('should provide the auto-rename enabled status from state as a signal', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getIsAutoRenameEnabled, true);
 
-      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+      const subject = TestBed.inject(DrawingsFacade);
 
-      const facade = TestBed.inject(DrawingsFacade);
+      expect(subject.isAutoRenameEnabled()).toBe(true);
 
-      jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
-      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
-        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-        return;
-      });
+      store.overrideSelector(drawingsQuery.getIsAutoRenameEnabled, false);
+      store.refreshState();
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
-      estimatesApi.selectedEstimate$ = of({
-        id: '1111',
-        measurementSystem: MeasurementSystem.MetricScale,
-      } as Estimate);
-
-      await facade.uploadDrawings([], 'estimate-id');
-
-      expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
-        'file-name',
-        expect.objectContaining({
-          runTitleBlockExtraction: false,
-        })
-      );
-    });
-
-    it('should return false when extract title block flag is false', async () => {
-      const mockFeatureFlagsApi = {
-        getFlagStatus: jest.fn().mockImplementation((flag) => {
-          if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
-            return signal(false);
-          } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
-            return signal(false);
-          }
-          return signal(false);
-        }),
-      };
-
-      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
-
-      const facade = TestBed.inject(DrawingsFacade);
-
-      jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
-      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
-        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-        return;
-      });
-
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
-      estimatesApi.selectedEstimate$ = of({
-        id: '1111',
-        measurementSystem: MeasurementSystem.MetricScale,
-      } as Estimate);
-
-      await facade.uploadDrawings([], 'estimate-id');
-
-      expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
-        'file-name',
-        expect.objectContaining({
-          runTitleBlockExtraction: false,
-        })
-      );
+      expect(subject.isAutoRenameEnabled()).toBe(false);
     });
   });
 });
