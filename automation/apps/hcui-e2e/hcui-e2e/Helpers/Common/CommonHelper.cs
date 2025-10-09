@@ -33,6 +33,7 @@ using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -1591,6 +1592,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
+      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
 
@@ -1664,6 +1666,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
+      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
@@ -1681,6 +1684,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
+      _contentSearchPage.ClickAutomaticFittingsGenerateButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
 

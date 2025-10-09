@@ -117,8 +117,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-              batchToSend: action.payload.batchToSend,
-              actionType: action.payload.actionType,
+              batchToSend: action.payload.batchToSend
             })
           )
         )
@@ -133,8 +132,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
-              updateTakeoffInformation: action.updateTakeoffInformation,
-              actionType: action.actionType,
+              updateTakeoffInformation: action.updateTakeoffInformation
             })
           )
         )

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
   clearApplicationSettings,
   loadApplicationSettings,
@@ -32,7 +33,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
-import { ROUTE_PATHS } from '../app.constants';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 

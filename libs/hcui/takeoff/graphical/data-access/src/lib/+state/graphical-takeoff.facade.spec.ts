@@ -102,14 +102,11 @@ describe('ItemManagerFacade', () => {
         ],
       };
 
-      const actionType = ActionType.addToRun;
-
-      subject.updateTakeoff(updateTakeoffInformation, actionType);
+      subject.updateTakeoff(updateTakeoffInformation);
 
       expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.updateTakeoff({
-          updateTakeoffInformation,
-          actionType,
+          updateTakeoffInformation
         })
       );
     });

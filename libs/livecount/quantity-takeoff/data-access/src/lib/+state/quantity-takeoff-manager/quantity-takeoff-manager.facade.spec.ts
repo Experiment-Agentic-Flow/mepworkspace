@@ -157,10 +157,10 @@ describe('QuantityTakeoffManagerFacade', () => {
           count: {
             value: '10',
             originalValue: '5',
-            isManuallyEdited: true,
-          },
-        },
-      };
+            isManuallyEdited: true
+          } 
+        } 
+      } as any;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.resetProperty(cellData);

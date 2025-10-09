@@ -15,6 +15,7 @@ import {
   LivecountMepGridViewsFeatureModule,
   StateService as LivecountMepGridViewsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import {
   LivecountModelsFeatureModule,
@@ -27,7 +28,6 @@ import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
-import { SignalREffects } from '@hcworkspace/livecount/signalr/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -73,6 +73,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -115,9 +116,6 @@ import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import * as env from '../environments/environment';
 import { metaReducers } from './+state/app.reducer';
 import { LoginEffects } from './+state/login/login.effects';
-import { NotificationEffects } from './+state/notifications/notifications.effects';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { notificationReducer } from './+state/notifications/notifications.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
@@ -167,7 +165,6 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
-import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -176,15 +173,18 @@ import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estim
     CommonModule,
     NgSelectModule,
     HttpClientModule,
-    StoreModule.forRoot(notificationReducer, {
-      metaReducers,
-      runtimeChecks: {
-        strictStateImmutability: env.environment.type === 'dev',
-        strictActionImmutability: false,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
-      },
-    }),
+    StoreModule.forRoot(
+      {},
+      {
+        metaReducers,
+        runtimeChecks: {
+          strictStateImmutability: env.environment.type === 'dev',
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false,
+        },
+      }
+    ),
     SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     LivecountJobsFeatureModule,
@@ -216,6 +216,7 @@ import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estim
     SharedApplicationNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
+    LiveCountMessageDataAccessModule,
     LivecountProjectsFeatureModule,
     LivecountProjectsDataAccessModule,
     MultiWindowModule.forRoot({
@@ -226,13 +227,7 @@ import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estim
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    EffectsModule.forRoot([
-      LoginEffects,
-      SignalREffects,
-      NotificationEffects,
-      OrchestrationEffects,
-      MepAuthenticateEffects,
-    ]),
+    EffectsModule.forRoot([LoginEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
@@ -347,14 +342,20 @@ import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estim
         feature_ai_symbol_suggestion: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
         ),
-        feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
+        feature_ai_rename: computed(
+          () =>
+            !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
+        ),
+        feature_autoBranching: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
+        ),
       };
     }),
-      provideGraphicalTakeoffSettingsConfig(() => {
-        return {
-          feature_companyDetails : signal(false),
-        };
-      }),
+    provideGraphicalTakeoffSettingsConfig(() => {
+      return {
+        feature_companyDetails: signal(false),
+      };
+    }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
@@ -383,7 +384,7 @@ import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estim
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
-    NotificationsFacade,
+    LiveCountMessageFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
