@@ -87,3 +87,8 @@ export const getIsElementResetCompleted = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isElementResetCompleted
 );
+
+export const getIsModelDataLoading = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => !state.connectModelsDataProcessed || !state.connectModelsDataDownloaded
+);

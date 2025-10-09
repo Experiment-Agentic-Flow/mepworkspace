@@ -109,6 +109,10 @@ export class UiConfigReaderService {
   setClientConfiguration(clientCfg: string) {
     this.clientCfg = clientCfg;
   }
+
+  getClientConfiguration() {
+    return this.clientCfg;
+  }
 }
 
 function isObject(item: unknown): item is Record<string, unknown> {

@@ -578,12 +578,9 @@ describe('GraphicalTakeoffEffects', () => {
         ],
       };
 
-      const actionType = ActionType.addToRun;
-
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateTakeoff({
-          updateTakeoffInformation,
-          actionType,
+          updateTakeoffInformation
         }),
       });
 
@@ -591,8 +588,7 @@ describe('GraphicalTakeoffEffects', () => {
       expect(effects.updateTakeoff$).toBeObservable(
         hot('(a)', {
           a: TakeoffOrchestratorCommands.updateTakeoff({
-            updateTakeoffInformation,
-            actionType,
+            updateTakeoffInformation
           }),
         })
       );

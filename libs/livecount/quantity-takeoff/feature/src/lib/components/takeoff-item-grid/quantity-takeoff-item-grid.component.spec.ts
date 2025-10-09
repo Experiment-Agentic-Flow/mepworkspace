@@ -40,6 +40,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { Guid } from 'guid-typescript';
+import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -145,6 +146,7 @@ describe(TakeoffItemGridComponent.name, () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
+          isModelConverted: false,
         },
       ]),
     };

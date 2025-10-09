@@ -2,11 +2,8 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { EnvironmentProviders, NgModule, Provider, computed, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
-import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
-import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
@@ -29,7 +26,6 @@ import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcwork
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
-import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
@@ -209,7 +205,6 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
-import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
@@ -243,7 +238,6 @@ import { TakeoffCustomItemsDataAccessStateService } from './module-services/take
 import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom-items-state.service';
 import { TakeoffEstimateAssembliesStateService } from './module-services/takeoff-estimate-assemblies-state.service';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
-import { TakeoffHvacFeatureStateService } from './module-services/takeoff-hvac-feature-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
 import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
 import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
@@ -295,7 +289,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-  { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
   { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
   { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
@@ -353,19 +346,24 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_symbol_suggestion: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
       ),
-      feature_autoBranching: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching'),
+      feature_ai_rename: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
+      ),
+      feature_autoBranching: computed(
+        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
+      ),
     };
   }),
 
-   provideGraphicalTakeoffSettingsConfig(() => {
-      return {
-        feature_companyDetails : computed(() => {
-          const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
+  provideGraphicalTakeoffSettingsConfig(() => {
+    return {
+      feature_companyDetails: computed(() => {
+        const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
 
-          return feature !== -1;
-        }),
-      };
-    }),
+        return feature !== -1;
+      }),
+    };
+  }),
   {
     provide: McaaFeatureStateServiceInterface,
     useExisting: McaaFeatureStateService,
@@ -514,13 +512,11 @@ if (env.environment.type === 'dev') {
     DxTooltipModule,
     DxMenuModule,
     HcuiEstimatesFeatureModule,
-    HcuiContentProvidersFeatureModule,
     SharedDrawingsDataAccessModule,
     SharedGraphicalTakeoffSettingsDataAccessModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
-    HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
     SharedPlatformProjectsDataAccessModule,
     StoreModule.forRoot(reducers, {
@@ -589,7 +585,6 @@ if (env.environment.type === 'dev') {
     AssembliesComponent,
     AssemblyBuilderComponent,
     SharedAssembliesDataAccessModule,
-    CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,

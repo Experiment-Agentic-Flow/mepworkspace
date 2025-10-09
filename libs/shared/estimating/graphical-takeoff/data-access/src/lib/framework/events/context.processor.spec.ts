@@ -1271,4 +1271,44 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
   });
+
+  describe('canConnectToEndpoint', () => {
+    it('should return false if active run is in progress', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: true, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const contextInfo = { activeRun: false, groups: [] } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but multiple groups are selected', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: false, groups: [[selectedObject], []], selectedObject } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and the selected object supports connect to endpoint', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: false, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValue(true);
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(true);
+      expect(annotationObjectInfo.supportConnectToEndpoint).toHaveBeenCalledWith(selectedObject);
+    });
+
+    it('should return false if not active run and the selected object does not support connect to endpoint', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: false, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValue(false);
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+      expect(annotationObjectInfo.supportConnectToEndpoint).toHaveBeenCalledWith(selectedObject);
+    });
+  });
 });

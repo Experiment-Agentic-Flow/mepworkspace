@@ -1,0 +1,31 @@
+{
+  "name": "livecount-message-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/livecount/message/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/livecount/message/data-access/**/*.ts",
+          "libs/livecount/message/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/livecount/message/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/livecount-message-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:livecount", "type:data-access"]
+}

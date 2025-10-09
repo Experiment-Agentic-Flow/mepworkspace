@@ -419,6 +419,41 @@ describe('EstimateCloseoutQuotesComponent', () => {
   });
 
   describe('onEditorPreparing', () => {
+    it('should update selectBox onInitialized for supplier row edit and set to open component', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      const initialInitialize = jest.fn();
+
+      const editorPreparingEvent = {
+        dataField: 'supplier',
+        parentType: 'dataRow',
+        row: { 
+          isNewRow: false,
+          data: { id: 'id' }
+        },
+        editorOptions: {
+          onInitialized: initialInitialize
+        }
+      };
+
+      component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+      expect(editorPreparingEvent.editorOptions.onInitialized).not.toEqual(initialInitialize);
+
+      const args = { 
+        component: {
+          open: jest.fn()
+        }
+      }
+
+      editorPreparingEvent.editorOptions.onInitialized(args);
+
+      expect(args.component.open).toHaveBeenCalled();
+    });
+
     it('should set focusedCell and onValueChanged in editorOptions', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;

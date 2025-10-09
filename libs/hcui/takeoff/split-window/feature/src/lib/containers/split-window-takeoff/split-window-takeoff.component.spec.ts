@@ -10,10 +10,8 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
-import { signal } from '@angular/core';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import {
@@ -34,7 +32,6 @@ describe('SplitWindowTakeoffComponent', () => {
 
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffApi: EstimateTakeoffApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let stateService: PrimaryDrawingStateService;
@@ -62,10 +59,6 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffApi = MockService(EstimateTakeoffApi);
     estimateTakeoffApi.linkAnnotation$ = EMPTY;
     estimateTakeoffApi.toggleTakeoff$ = EMPTY;
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(true),
-    });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
@@ -103,7 +96,6 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: CustomItemsTakeoffApi, useValue: customItemsTakeoffApi },
       ],
     }).compileComponents();

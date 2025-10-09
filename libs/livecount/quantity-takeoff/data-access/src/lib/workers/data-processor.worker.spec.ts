@@ -8,13 +8,115 @@ import {
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
-
+import { throwError } from 'rxjs';
 
 // Mock the entire worker file so we can control `self` and its interactions
 // This is important because the worker file directly uses `self`
 let postMessageSpy: jest.SpyInstance;
 let addEventListenerSpy: jest.SpyInstance;
 let messageHandler: ((event: MessageEvent) => void) | undefined;
+const mockConnectFilesData: ConnectFileItem[] = [
+  {
+    id: 'item1',
+    'Product Name,Product': 'A',
+    Product: 'Category A',
+    Length: 10,
+    Width: 5,
+    itemType: 'Type1',
+    origin: 'Origin1',
+  },
+  {
+    id: 'item2',
+    'Product Name,Product': 'B',
+    Product: 'Category B',
+    Length: 15,
+    Width: 8,
+    itemType: 'Type1',
+    origin: 'Origin1',
+  },
+  {
+    id: 'item3',
+    'Product Name,Product': 'C',
+    Product: 'Category C',
+    Length: 12,
+    Width: 6,
+    itemType: 'Type2',
+    origin: 'Origin2',
+  },
+];
+
+const mockPsetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[] = [
+  {
+    connectFileId: 'file1',
+    pSetDefinitions: [
+      {
+        pSetName: 'Product',
+        propertyName: 'Product Name',
+        propertyType: 5,
+      },
+    ],
+  },
+  {
+    connectFileId: 'file2',
+    pSetDefinitions: [
+      {
+        pSetName: 'Product',
+        propertyName: 'Product Name',
+        propertyType: 5,
+      },
+    ],
+  },
+];
+
+const mockManualTakeoffData: ConnectFileItem[] = [
+  {
+    id: 'manual-item1',
+    itemDescription: 'Manual Item 1',
+    itemType: 'Object',
+    origin: 'Manual',
+    estimateId: 'test-estimate-id',
+    count: { value: 5 },
+  },
+  {
+    id: 'manual-item2',
+    parentId: 'manual-item1',
+    itemDescription: 'Manual Item 1 (1)',
+    itemType: 'Object',
+    origin: 'Manual',
+    estimateId: 'test-estimate-id',
+    count: { value: 5 },
+  },
+];
+
+// At the top of your test file, before any worker code is loaded
+// Modified mock implementation with more debugging and explicit ID mapping
+jest.mock('../services/opfs.service', () => {
+  const mockOPFSService = jest.fn().mockImplementation(() => ({
+    initialize: jest.fn().mockResolvedValue(true),
+    loadConnectFileData: jest.fn().mockImplementation((id) => {
+      if (id === 'process-error-id') {
+        return Promise.reject(new Error('Simulated load error'));
+      }
+      console.log(`Mock loadConnectFileData called with ID: ${id}`);
+      // Return mock data for any connectFileId passed in
+      return Promise.resolve(mockConnectFilesData);
+    }),
+    loadPSetDefinitions: jest.fn().mockResolvedValue(mockPsetDefinitionsForConnectFileIds),
+    loadChangesets: jest.fn().mockResolvedValue([]),
+    loadManualTakeoffData: jest.fn().mockResolvedValue(mockManualTakeoffData),
+    saveEstimateItems: jest.fn().mockResolvedValue(true),
+    saveEstimateElements: jest.fn().mockImplementation((id, items) => {
+      if (id === 'process-error-id') {
+        return Promise.resolve(false);
+      }
+      // Return mock data for any connectFileId passed in
+      return Promise.resolve(true);
+    }),
+  }));
+  return {
+    OPFSService: mockOPFSService,
+  };
+});
 
 // Helper to simulate a message being sent to the worker
 async function simulateWorkerMessage(message: DataProcessorMessage) {
@@ -181,6 +283,40 @@ describe('Data Processor Worker', () => {
       });
     });
 
+    it('should return default filed for items if projectFields are undefined', async () => {
+      const requestId = 'project-req-default';
+      const mockItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          'Product Name': 'Laptop',
+          Product: 'Electronics',
+          itemType: '',
+          origin: '',
+        },
+      ];
+
+      const request: ProjectFieldsRequest = {
+        items: mockItems,
+        projectFields: undefined,
+      }; // No projectFields
+      await simulateWorkerMessage({ type: DataProcessorMessageType.ProjectFields, payload: request, requestId });
+
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: {
+          items: [
+            {
+              id: '1',
+              itemType: '',
+              origin: '',
+            },
+          ],
+        },
+        requestId,
+      });
+    });
+
     it('should handle items with missing fields gracefully during projection', async () => {
       const requestId = 'project-req-missing';
       const mockItems: ConnectFileItem[] = [
@@ -237,7 +373,7 @@ describe('Data Processor Worker', () => {
           origin: 'origin1',
           length: { value: 5, propertyType: 0 },
           width: { value: 2, propertyType: 0 },
-          material: { value: 'Steel', propertyType: 5 }
+          material: { value: 'Steel', propertyType: 5 },
         },
         {
           id: '2',
@@ -246,30 +382,29 @@ describe('Data Processor Worker', () => {
           origin: 'origin1',
           length: { value: 5, propertyType: 0 },
           width: { value: 3, propertyType: 0 },
-          material: { value: 'Steel', propertyType: 5 }
-        }
+          material: { value: 'Steel', propertyType: 5 },
+        },
       ];
 
       const request = {
-        elements: mockElements
+        elements: mockElements,
       };
 
       // Setup mock return value before worker initialization to ensure
       // the worker uses our mocked instance when it processes the message
-      jest.spyOn(ConnectFileProcessor.prototype, 'recomputeItemPropertiesFromElements')
-        .mockReturnValue({
-          propertyValues: { 
-            length: 10, 
-            width: 5,
-            material: 'Steel',
-            origin: 'origin1'
-          }
-        });
+      jest.spyOn(ConnectFileProcessor.prototype, 'recomputeItemPropertiesFromElements').mockReturnValue({
+        propertyValues: {
+          length: 10,
+          width: 5,
+          material: 'Steel',
+          origin: 'origin1',
+        },
+      });
 
       await simulateWorkerMessage({
         type: DataProcessorMessageType.RecomputeItemProperties,
         payload: request,
-        requestId
+        requestId,
       });
 
       // We can't verify direct method calls because the worker creates its own instance
@@ -279,34 +414,33 @@ describe('Data Processor Worker', () => {
         type: DataProcessorMessageType.Success,
         payload: {
           recomputedValues: {
-            propertyValues: { 
-              length: 10, 
+            propertyValues: {
+              length: 10,
               width: 5,
               material: 'Steel',
-              origin: 'origin1'
-            }
-          }
+              origin: 'origin1',
+            },
+          },
         },
-        requestId
+        requestId,
       });
     });
 
     it('should handle empty elements array', async () => {
       const requestId = 'recompute-empty-req';
       const request = {
-        elements: []
+        elements: [],
       };
 
       // Setup mock return value for empty elements array
-      jest.spyOn(ConnectFileProcessor.prototype, 'recomputeItemPropertiesFromElements')
-        .mockReturnValue({
-          propertyValues: {}
-        });
+      jest.spyOn(ConnectFileProcessor.prototype, 'recomputeItemPropertiesFromElements').mockReturnValue({
+        propertyValues: {},
+      });
 
       await simulateWorkerMessage({
         type: DataProcessorMessageType.RecomputeItemProperties,
         payload: request,
-        requestId
+        requestId,
       });
 
       // Verify the correct response was sent
@@ -315,15 +449,31 @@ describe('Data Processor Worker', () => {
         type: DataProcessorMessageType.Success,
         payload: {
           recomputedValues: {
-            propertyValues: {}
-          }
+            propertyValues: {},
+          },
         },
-        requestId
+        requestId,
       });
     });
   });
 
   describe('ProcessConnectFileData', () => {
+    const mockModelsList: Model3D[] = [
+      {
+        id: 'model1',
+        connectFileId: 'file1',
+        groupingDefinition: [],
+        estimateId: '',
+        name: '',
+        thumbnailPath: '',
+        createdDate: '',
+        status: '',
+        selectedItemTypes: [],
+        activeProperties: [],
+        isModelConverted: false,
+      },
+    ];
+
     beforeEach(async () => {
       // Ensure worker is initialized
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-process' });
@@ -332,16 +482,14 @@ describe('Data Processor Worker', () => {
       // Spy on the methods of the *actual* instance used by the worker
       // This is crucial if `ConnectFileProcessor` is directly instantiated within the worker.
       jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup').mockReturnValue([]);
-      jest
-        .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
-        .mockImplementation((items) => {
-          // Create a mock implementation that ensures each parent item has a count property
-          const parentItems = items.map(item => ({
-            ...item,
-            count: { value: 0 } // Add count property to all parent items
-          }));
-          return { parentItems, childItems: [] };
-        });
+      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockImplementation((items) => {
+        // Create a mock implementation that ensures each parent item has a count property
+        const parentItems = items.map((item) => ({
+          ...item,
+          count: { value: 0 }, // Add count property to all parent items
+        }));
+        return { parentItems, childItems: [] };
+      });
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-req-123' });
       postMessageSpy.mockClear(); // Clear the init message
     });
@@ -352,58 +500,6 @@ describe('Data Processor Worker', () => {
 
     it('should process connect file data and aggregate items', async () => {
       const requestId = 'process-data-req-1';
-      const mockConnectFilesData: Record<string, ConnectFileItem[]> = {
-        file1: [
-          {
-            id: 'item1',
-            'Product Name,Product': 'A',
-            Product: 'Category A',
-            Length: 10,
-            Width: 5,
-            itemType: 'Type1',
-            origin: 'Origin1',
-          },
-          {
-            id: 'item2',
-            'Product Name,Product': 'B',
-            Product: 'Category B',
-            Length: 15,
-            Width: 8,
-            itemType: 'Type1',
-            origin: 'Origin1',
-          },
-        ],
-        file2: [
-          {
-            id: 'item3',
-            'Product Name,Product': 'C',
-            Product: 'Category C',
-            Length: 12,
-            Width: 6,
-            itemType: 'Type2',
-            origin: 'Origin2',
-          },
-        ],
-      };
-      const mockManualTakeoffData: ConnectFileItem[] = [
-        {
-          id: 'manual-item1',
-          itemDescription: 'Manual Item 1',
-          itemType: 'Object',
-          origin: 'Manual',
-          estimateId: 'test-estimate-id',
-          count: { value: 5 },
-        },
-        {
-          id: 'manual-item2',
-          parentId: 'manual-item1',
-          itemDescription: 'Manual Item 1 (1)',
-          itemType: 'Object',
-          origin: 'Manual',
-          estimateId: 'test-estimate-id',
-          count: { value: 5 },
-        },
-      ];
       const mockModelsList: Model3D[] = [
         {
           id: 'model1',
@@ -416,6 +512,7 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
+          isModelConverted: false,
         },
         {
           id: 'model2',
@@ -428,40 +525,18 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
-        },
-      ];
-
-      const mockPsetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[] = [
-        {
-          connectFileId: 'file1',
-          pSetDefinitions: [
-            {
-              pSetName: 'Product',
-              propertyName: 'Product Name',
-              propertyType: 5,
-            },
-          ],
-        },
-        {
-          connectFileId: 'file2',
-          pSetDefinitions: [
-            {
-              pSetName: 'Product',
-              propertyName: 'Product Name',
-              propertyType: 5,
-            },
-          ],
+          isModelConverted: false,
         },
       ];
 
       // Reset all previous mocks to ensure clean state
       jest.clearAllMocks();
- 
+
       // Create parent items that match the actual structure
       const mockParentItems = [
-        { 
+        {
           // For model1, A is the value of the 'Product Name,Product_model1' field
-          id: 'model1_A', 
+          id: 'model1_A',
           jobModelId: 'model1',
           itemType: 'Type1',
           origin: 'Origin1',
@@ -469,26 +544,26 @@ describe('Data Processor Worker', () => {
           itemDescription: 'A', // Using group key as description
           estimateId: undefined,
           referenceId: undefined,
-          'Product Name,Product_model1': { 
-            value: 'A', 
-            propertyType: null 
+          'Product Name,Product_model1': {
+            value: 'A',
+            propertyType: null,
           },
-          Product: { 
-            value: 'Category A', 
-            propertyType: null 
+          Product: {
+            value: 'Category A',
+            propertyType: null,
           },
           Length: {
             value: 10,
-            propertyType: 0
+            propertyType: 0,
           },
           Width: {
             value: 5,
-            propertyType: 0
-          }
+            propertyType: 0,
+          },
         },
-        { 
+        {
           // For model1, B is the value of the 'Product Name,Product_model1' field
-          id: 'model1_B', 
+          id: 'model1_B',
           jobModelId: 'model1',
           itemType: 'Type1',
           origin: 'Origin1',
@@ -496,26 +571,26 @@ describe('Data Processor Worker', () => {
           itemDescription: 'B', // Using group key as description
           estimateId: undefined,
           referenceId: undefined,
-          'Product Name,Product_model1': { 
-            value: 'B', 
-            propertyType: null 
+          'Product Name,Product_model1': {
+            value: 'B',
+            propertyType: null,
           },
-          Product: { 
-            value: 'Category B', 
-            propertyType: null 
+          Product: {
+            value: 'Category B',
+            propertyType: null,
           },
           Length: {
             value: 15,
-            propertyType: 0
+            propertyType: 0,
           },
           Width: {
             value: 8,
-            propertyType: 0
-          }
+            propertyType: 0,
+          },
         },
-        { 
+        {
           // For model2, C is the value of the 'Product Name,Product_model2' field
-          id: 'model2_C', 
+          id: 'model2_C',
           jobModelId: 'model2',
           itemType: 'Type2',
           origin: 'Origin2',
@@ -523,27 +598,27 @@ describe('Data Processor Worker', () => {
           itemDescription: 'C', // Using group key as description
           estimateId: undefined,
           referenceId: undefined,
-          'Product Name,Product_model2': { 
-            value: 'C', 
-            propertyType: null 
+          'Product Name,Product_model2': {
+            value: 'C',
+            propertyType: null,
           },
-          Product: { 
-            value: 'Category C', 
-            propertyType: null 
+          Product: {
+            value: 'Category C',
+            propertyType: null,
           },
           Length: {
             value: 12,
-            propertyType: 0
+            propertyType: 0,
           },
           Width: {
             value: 6,
-            propertyType: 0
-          }
-        }
+            propertyType: 0,
+          },
+        },
       ];
-      
+
       const mockChildItems = [
-        { 
+        {
           id: 'model1_item1',
           'Product Name,Product_model1': 'A',
           Product: 'Category A',
@@ -553,9 +628,9 @@ describe('Data Processor Worker', () => {
           parentId: 'model1_A',
           itemDescription: 'A (1)',
           Length: 10,
-          Width: 5
+          Width: 5,
         },
-        { 
+        {
           id: 'model1_item2',
           'Product Name,Product_model1': 'B',
           Product: 'Category B',
@@ -565,9 +640,9 @@ describe('Data Processor Worker', () => {
           parentId: 'model1_B',
           itemDescription: 'B (1)',
           Length: 15,
-          Width: 8
+          Width: 8,
         },
-        { 
+        {
           id: 'model2_item3',
           'Product Name,Product_model2': 'C',
           Product: 'Category C',
@@ -577,72 +652,69 @@ describe('Data Processor Worker', () => {
           parentId: 'model2_C',
           itemDescription: 'C (1)',
           Length: 12,
-          Width: 6
-        }
+          Width: 6,
+        },
       ];
-      
+
       // Mock convertAndAggregateItemsByGroup to return the source items with additional properties
       const convertAndAggregateMock = jest.fn().mockImplementation((processingRequest) => {
         const { modelId } = processingRequest;
         if (modelId === 'model1') {
           return [
-            { 
-              id: 'item1', 
-              'Product Name,Product_model1': 'A', 
-              Product: 'Category A', 
+            {
+              id: 'item1',
+              'Product Name,Product_model1': 'A',
+              Product: 'Category A',
               modelId: 'model1',
               itemType: 'Type1',
               origin: 'Origin1',
               Length: 10,
-              Width: 5
+              Width: 5,
             },
-            { 
-              id: 'item2', 
-              'Product Name,Product_model1': 'B', 
-              Product: 'Category B', 
+            {
+              id: 'item2',
+              'Product Name,Product_model1': 'B',
+              Product: 'Category B',
               modelId: 'model1',
               itemType: 'Type1',
               origin: 'Origin1',
               Length: 15,
-              Width: 8
-            }
+              Width: 8,
+            },
           ];
         }
         if (modelId === 'model2') {
           return [
-            { 
-              id: 'item3', 
-              'Product Name,Product_model2': 'C', 
-              Product: 'Category C', 
+            {
+              id: 'item3',
+              'Product Name,Product_model2': 'C',
+              Product: 'Category C',
               modelId: 'model2',
               itemType: 'Type2',
               origin: 'Origin2',
               Length: 12,
-              Width: 6
-            }
+              Width: 6,
+            },
           ];
         }
         return [];
       });
-      
       // Create the proper mock implementation that matches the actual worker behavior
-      jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
+      jest
+        .spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
         .mockImplementation(convertAndAggregateMock);
-      
-      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
-        .mockReturnValue({
-          parentItems: mockParentItems,
-          childItems: mockChildItems // Include the child items that the worker actually produces
-        });
+
+      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockReturnValue({
+        parentItems: mockParentItems,
+        childItems: mockChildItems, // Include the child items that the worker actually produces
+      });
 
       // Create and send the request
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: mockConnectFilesData,
+        connectFileIds: ['file1', 'file2'],
         modelsList: mockModelsList,
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: mockPsetDefinitionsForConnectFileIds,
-        changeSetDetails: [],
-        manualTakeoffData: mockManualTakeoffData,
+        estimateId: 'test-estimate-id',
       };
 
       // We need to reinitialize the worker since we've reset mocks
@@ -657,66 +729,23 @@ describe('Data Processor Worker', () => {
       });
 
       // Verify response
-      expect(postMessageSpy).toHaveBeenCalledTimes(1);
-      
-      const responsePayload = postMessageSpy.mock.calls[0][0];
-      expect(responsePayload.type).toBe(DataProcessorMessageType.Success);
-      expect(responsePayload.requestId).toBe(requestId);
-      
-      expect(responsePayload.payload).toMatchObject({
-        parentItems: [
-          { id: 'manual-item1'},
-          { id: 'model1_A' },
-          { id: 'model1_B' },
-          { id: 'model2_C' },
-        ],
-        childItems: [
-          { id: 'manual-item2', parentId: 'manual-item1' },
-          { id: 'model1_item1', parentId: 'model1_A' },
-          { id: 'model1_item2', parentId: 'model1_B' },
-          { id: 'model2_item3', parentId: 'model2_C' },
-        ]
-      });
-      
-      // Verify parent items contain expected IDs and length
-      const parentItems = responsePayload.payload.parentItems;
-      expect(parentItems.length).toBe(4); // We have 4 parent items including manual item(one for each distinct value)
-      expect(parentItems[0].id).toBe('manual-item1');
-      expect(parentItems[1].id).toBe('model1_A');
-      expect(parentItems[2].id).toBe('model1_B');
-      expect(parentItems[3].id).toBe('model2_C');
-      
-      // Verify parent items have correct property values
-      expect(parentItems[0].count.value).toBe(5); // Manual item count
-      expect(parentItems[0].itemDescription).toBe('Manual Item 1');
-      expect(parentItems[0].itemType).toBe('Object');
-      expect(parentItems[0].origin).toBe('Manual');
-      expect(parentItems[1]['Product Name,Product_model1'].value).toBe('A');
-      expect(parentItems[2]['Product Name,Product_model1'].value).toBe('B');
-      expect(parentItems[3]['Product Name,Product_model2'].value).toBe('C');
-      
-      // Verify child items array has the right structure and length
-      const childItems = responsePayload.payload.childItems;
-      expect(childItems.length).toBe(4); // We have 4 child items including manual item
-      expect(childItems[0].id).toBe('manual-item2');
-      expect(childItems[0].parentId).toBe('manual-item1');
-      expect(childItems[1].id).toBe('model1_item1');
-      expect(childItems[1].parentId).toBe('model1_A');
-      expect(childItems[2].id).toBe('model1_item2');
-      expect(childItems[2].parentId).toBe('model1_B');
-      expect(childItems[3].id).toBe('model2_item3');
-      expect(childItems[3].parentId).toBe('model2_C');
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({
+            success: true,
+          }),
+        })
+      );
     });
 
     it('should handle empty connectFilesData or modelsList gracefully', async () => {
       const requestId = 'process-data-empty';
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: {},
+        connectFileIds: [],
+        estimateId: 'test-estimate-id',
         modelsList: [],
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: [],
-        changeSetDetails: [],
-        
       };
 
       await simulateWorkerMessage({
@@ -735,16 +764,12 @@ describe('Data Processor Worker', () => {
       postMessageSpy.mockClear();
 
       // Spy on groupItemsWithAggregation
-      const groupSpy = jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup').mockReturnValue([]);
+      jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup').mockReturnValue([]);
       jest
         .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
         .mockReturnValue({ parentItems: [], childItems: [] });
 
       const requestId = 'process-skip-empty';
-      const mockConnectFilesData: Record<string, ConnectFileItem[]> = {
-        file1: [], // empty array triggers the branch
-        file2: [], // also empty
-      };
       const mockModelsList: Model3D[] = [
         {
           id: 'model1',
@@ -757,15 +782,15 @@ describe('Data Processor Worker', () => {
           status: '',
           selectedItemTypes: [],
           activeProperties: [],
+          isModelConverted: false,
         },
       ];
 
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: mockConnectFilesData,
+        connectFileIds: [],
         modelsList: mockModelsList,
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: [],
-        changeSetDetails: [],
+        estimateId: 'test-estimate-id',
       };
 
       await simulateWorkerMessage({
@@ -779,44 +804,108 @@ describe('Data Processor Worker', () => {
 
     it('should use default grouping fields if groupingDefinition is empty', async () => {
       const requestId = 'process-data-default-grouping';
-      const mockConnectFilesData: Record<string, ConnectFileItem[]> = {
-        file1: [
-          {
-            id: 'item1',
-            'Product Name': 'A',
-            Product: 'Category A',
-            itemType: '',
-            origin: '',
-          },
-        ],
-      };
-      const mockModelsList: Model3D[] = [
-        {
-          id: 'model1',
-          connectFileId: 'file1',
-          groupingDefinition: [],
-          estimateId: '',
-          name: '',
-          thumbnailPath: '',
-          createdDate: '',
-          status: '',
-          selectedItemTypes: [],
-          activeProperties: [],
-        },
-      ];
-
       (ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup as jest.Mock).mockReturnValue([
         { id: 'grouped1', modelId: 'model1' },
       ]);
 
       const request: ProcessConnectFileDataRequest = {
-        connectFilesData: mockConnectFilesData,
+        connectFileIds: ['file1'],
+        modelsList: [
+          {
+            id: 'model1',
+            connectFileId: 'file1',
+            groupingDefinition: undefined,
+            estimateId: '',
+            name: '',
+            thumbnailPath: '',
+            createdDate: '',
+            status: '',
+            selectedItemTypes: undefined,
+            activeProperties: [],
+            isModelConverted: false,
+          },
+        ],
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+      };
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({
+            success: true,
+          }),
+        })
+      );
+    });
+
+    it('should handle errors during processing and send sucess as false', async () => {
+      const requestId = 'process-error-req';
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['file1'], // This ID will trigger an error in our mock
         modelsList: mockModelsList,
         isMetricJob: false,
-        psetDefinitionsForConnectFileIds: [],
-        changeSetDetails: [],
-        manualTakeoffData: [],
+        estimateId: 'process-error-id',
       };
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: {
+          success: false,
+        },
+        requestId,
+      });
+    });
+
+    it('should handle errors during processing and send sucess as false', async () => {
+      const requestId = 'process-error-req';
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['process-error-id'], // This ID will trigger an error in our mock
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+      };
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: {
+          success: false,
+        },
+        requestId,
+      });
+    });
+
+    it('should handle errors during loadAndProcessConnectFiles and send sucess as false', async () => {
+      const requestId = 'process-error-req';
+      const request: ProcessConnectFileDataRequest = {
+        connectFileIds: ['file1'], // This ID will trigger an error in our mock
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'test-estimate-id',
+      };
+
+      // Mock console.error to prevent the error from showing in test output
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      postMessageSpy = jest.spyOn(self, 'postMessage').mockImplementationOnce(() => {
+        throw new Error('Simulated postMessage error');
+      });
+      postMessageSpy.mockClear();
 
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
@@ -824,26 +913,21 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      expect(postMessageSpy).toHaveBeenCalledTimes(1);
-      // Only check the shape of the response object structure, but not the exact values 
-      // to avoid issues with missing count properties or other implementation details
-      const responsePayload = postMessageSpy.mock.calls[0][0];
-      expect(responsePayload.type).toBe(DataProcessorMessageType.Success);
-      expect(responsePayload.requestId).toBe('process-data-default-grouping');
-      
-      // Verify the response structure has parent and child items
-      expect(responsePayload.payload).toHaveProperty('parentItems');
-      expect(responsePayload.payload).toHaveProperty('childItems');
-      
-      // Verify the parentItems array has at least one item with the expected ID
-      expect(responsePayload.payload.parentItems.length).toBeGreaterThan(0);
-      expect(responsePayload.payload.parentItems[0].id).toBe('model1_');
-      
-      // Verify the childItems array has at least one item with the expected parent ID
-      expect(responsePayload.payload.childItems.length).toBeGreaterThan(0);
-      expect(responsePayload.payload.childItems[0].parentId).toBe('model1_');
-    });
+      // Restore console.error
+      consoleErrorSpy.mockRestore();
 
+      expect(postMessageSpy).toHaveBeenCalledTimes(2);
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        {
+          type: DataProcessorMessageType.Error,
+          payload: {
+            errorMessage: "Simulated postMessage error",
+            success: false,
+          },
+          requestId,
+        }
+      );
+    });
     it('should handle unknown message types', async () => {
       const initRequestId = 'init-req-123';
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: initRequestId });

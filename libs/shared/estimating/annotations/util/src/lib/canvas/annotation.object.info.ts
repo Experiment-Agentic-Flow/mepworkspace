@@ -5,10 +5,10 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CountTakeoffAnnotation,
+  PENDING_MULTI_DRAWING_LINK_ID,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricObject, FabricTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { PENDING_MULTI_DRAWING_LINK_ID } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Provides information about annotations, annotation groups or annotation objects (fabric canvas objects that represent annotations).
@@ -19,6 +19,23 @@ import { PENDING_MULTI_DRAWING_LINK_ID } from '@hcworkspace/shared/estimating/an
   providedIn: 'root',
 })
 export class AnnotationObjectInfo {
+  supportConnectToEndpoint(selectedObject: any) {
+    if (!selectedObject?.groupType || !selectedObject?.type || selectedObject?.isIsometric) {
+      return false;
+    }
+    switch (selectedObject.groupType) {
+      case AnnotationGroupType.lengthTakeoff: {
+        return selectedObject.type === AnnotationType.circle;
+      }
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.autoCountTakeoff:
+        return true;
+
+      default:
+        return false;
+    }
+  }
+
   isTakeoffType(annotation: Annotation): annotation is TakeoffAnnotation;
   isTakeoffType(annotation: FabricObject): annotation is FabricTakeoffAnnotation;
   isTakeoffType(annotation: Annotation | FabricObject): annotation is TakeoffAnnotation | FabricTakeoffAnnotation {

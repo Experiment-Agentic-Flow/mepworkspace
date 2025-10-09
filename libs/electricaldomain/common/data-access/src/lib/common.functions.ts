@@ -533,3 +533,17 @@ export function provideUiConfig( ...provider: ProviderUiConfig[]) {
     multi: true,
   }));    
 }
+
+/**
+ * Returns the display name of the client application based on its configuration key.
+ * @param clientConfiguration The configuration key for the client application.
+ * @returns The display name if the configuration key is recognized; otherwise, returns the original configuration key.
+ */
+export function getClientApplicationName(clientConfiguration: string): string {
+  const configMap: Record<string, string> = {
+    nova: "Nova"
+    // Add other mappings here
+  };
+
+  return configMap[clientConfiguration] ?? clientConfiguration;
+}

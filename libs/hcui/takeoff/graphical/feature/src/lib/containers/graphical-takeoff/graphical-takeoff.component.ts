@@ -134,10 +134,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
-  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
-  );
-  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
 
   readonly isChangeScaleInProgress$ = this.drawingsApi.isChangeScaleInProgress$.pipe(
     map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
@@ -531,14 +527,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       return;
     }
 
-    if (this.activeContainer === container && !this.isSplitAuditTrailEnabled()) {
-      this.isBottomPanelOpen = false;
-      this.activeContainer = undefined;
-      this.takeoffContainer.activeToolbarItem = undefined;
-      this.collapseBottomPanel();
-      return;
-    }
-
     this.isBottomPanelOpen = true;
     this.activeContainer = container;
   }
@@ -566,7 +554,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           this.estimatesApi.selectedEstimateId()
         );
 
-      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest, allData.actionType);
+      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest);
     }
     // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
     else {
