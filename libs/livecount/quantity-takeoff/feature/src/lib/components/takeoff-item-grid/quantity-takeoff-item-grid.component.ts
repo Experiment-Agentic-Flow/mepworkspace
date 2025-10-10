@@ -173,26 +173,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private annotationsApi: AnnotationsApi,
     private canvasManager: CanvasManager
   ) {
+    this.initializeAnnotationPersistence();
+    this.handleCancelRunSuccess();
   }
 
   ngOnInit(): void {
-    this.stateService.activeDrawingId$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
     this.quantityTakeoffManagerFacade.setGridEdited(false);
     this.initializeAnnotationWorkflowSubscriptions();
     this.initializeGridWithEstimateData();
-    this.stateService.activeDrawing$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((drawing) => (this.selectedDrawing = drawing));
   }
 
   private initializeAnnotationWorkflowSubscriptions() {
-    this.initializeAnnotationPersistence();
-    this.handleCancelRunSuccess();
     this.onTakeoffStarted();
     this.resetOnTakeoffFinished();
     this.resetOnQuantityCleared();
+    this.stateService.activeDrawingId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
+    this.stateService.activeDrawing$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((drawing) => (this.selectedDrawing = drawing));
   }
 
   private async initializeGridWithEstimateData(): Promise<void> {
@@ -1040,17 +1040,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
       if (takeoffIds.length > 0) {
         this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds);
-      } else {
-        // Fall back to cancelRun if no specific IDs are available
-        this.canvasManager.cancelRun(true);
       }
 
+      // Reload annotations for drawing to remove the unsaved annotations
+      this.stateService.loadAnnotationsForDrawing(this.selectedDrawingId);
       // Clear the annotation groups array since we're canceling
       this.annotationGroups = [];
-    } else {
-      // If no annotation groups, just do a general cancel
-      this.canvasManager.cancelRun(true);
+      this.isNewTakeoffInProgress = false;
     }
+
+      this.canvasManager.cancelRun(true);
   }
 
   onAddTakeoffItemCommit() {
@@ -1065,6 +1064,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         return;
       }
       this.saveAnnotationGroups();
+      this.isNewTakeoffInProgress = false;
+      this.canvasManager.cancelRun(true);
+
       const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
       this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
     }
@@ -1855,7 +1857,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // No need to save annotation group to state since it's only needed in this component
           // Directly notify that the quantity is resolved
           this.quantitiesResolvedWithAnnotation = true;
-          this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
           this.annotationsApi.resetCurrentAnnotationGroup();
         } else {
           this.annotationsApi.persistGroups(data);
