@@ -35,7 +35,7 @@ export class SingleLineDiagramComponent  implements OnInit {
       this.projectId = routeParams['projectId'];
       this.initializeProject(this.projectId);
       createChat({
-		    webhookUrl: 'https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/afacb55d-a508-4d18-b8f0-8cb7fb8fea6e/chat',
+		    webhookUrl: 'https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/3454aca7-d65c-4e05-9ba6-c5e7e819d67e/chat',
 		    webhookConfig: {
 		      method: 'POST',
 		        headers: {"Authorization": "Bearer " + this.authService.getAccessToken()}
