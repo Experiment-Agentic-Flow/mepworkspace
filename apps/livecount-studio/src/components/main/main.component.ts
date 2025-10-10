@@ -16,6 +16,7 @@ import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
 import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
+import { storedSignal } from '../../utils/stored-signal';
 import {
   lcInternalApiUrl,
   lcInternalApiUrls,
@@ -61,7 +62,7 @@ export class MainComponent {
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${livecountUrl()}/login?accesstoken=${accessToken}`);
   });
 
-  readonly jobId = signal(localStorage.getItem('jobId') || '');
+  readonly jobId = storedSignal('jobId', '');
 
   readonly modelId = signal('');
 
@@ -89,13 +90,11 @@ export class MainComponent {
   }
 
   setLoginEnvironment() {
-    localStorage.setItem('loginEnvironment', this.loginEnvironment());
     location.href = '/login';
   }
 
   clearJob() {
     this.jobId.set('');
-    localStorage.removeItem('jobId');
     location.href = '/login';
   }
 
@@ -105,7 +104,6 @@ export class MainComponent {
       return;
     }
 
-    localStorage.setItem('jobId', this.jobId());
     this.signalrApi.sendSignalRMessage({
       action: 'setJobActive',
       actionParams: { id: this.jobId() },
