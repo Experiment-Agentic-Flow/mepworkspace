@@ -7,6 +7,11 @@ import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DataSet, Edge, Node, Network, Options } from 'vis-network/standalone';
 
+
+export interface CustomNode extends Node {
+  componentData?: ViewComponent;
+}
+
 @Component({
   selector: 'mep-sld',
   imports: [CommonModule],
@@ -20,6 +25,8 @@ export class SldComponent implements OnInit {
   // components$: Observable<IComponentView[]>;
   viewComponents: ViewComponent[];
   project: Project;
+  nodes: DataSet<CustomNode>;
+  edges: DataSet<Edge>;
 
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,
     private route: ActivatedRoute, private readonly router: Router) {
@@ -30,7 +37,6 @@ export class SldComponent implements OnInit {
     this.project = {} as Project;
 
   }
-
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -48,29 +54,20 @@ export class SldComponent implements OnInit {
         project.components !== null && project.components !== undefined && 
         project.connections !== null && project.connections !== undefined) {
           this.viewComponents = [];
-          Object.entries(project.components).forEach(([key, value]) => this.viewComponents.push(value as ViewComponent));
+          //Object.entries(project.components).forEach(([key, value]) => this.viewComponents.push(value as ViewComponent));
           this.project = project;
-          this.drawNetwork();
+          this.drawNetwork(this.router, this.projectId);
         }
     }));
-
-
     
   }
 
-  drawNetwork(): void {
+
+  drawNetwork(router: Router, projectId: string): void {
     const schematic = document.getElementById('schematic-network');
     const infoPanel = document.getElementById('info-panel');
-    // const nodes = new DataSet<Node>([
-    //   { id: 1, label: 'Node 1' },
-    //   { id: 2, label: 'Node 2' },
-    //   { id: 3, label: 'Node 3' },
-    //   { id: 4, label: 'Node 4' },
-    // ]);
-
-    const nodes = this.getComponentsFromProject();
-
-    const edges = this.getConnectionsFromProject();
+    this.nodes = this.getComponentsFromProject();
+    this.edges = this.getConnectionsFromProject();
 
   const options : Options = { layout : {
       hierarchical: {
@@ -85,58 +82,48 @@ export class SldComponent implements OnInit {
     physics : { enabled: false },
     edges : { smooth: { type: 'cubicBezier', forceDirection: 'vertical', roundness: 0.4 } } } };  
 
-    var data = { nodes: nodes, edges: edges };
+    var data = { nodes: this.nodes, edges: this.edges };
     var network = new Network(schematic!, data, options);
-  }
 
-  // drawNetwork() {{
-  //   const container = document.getElementById('schematic-network');
-  //   const infoPanel : HTMLElement = document.getElementById('info-panel');
+    network.on("doubleClick", function (params) : void {
+      params.event = "[original event]";
 
-  //   if (!container || !infoPanel) {{
-  //       console.error('Container or info panel element not found');
-  //       return;
-  //   }
+      console.log('double click event, get node id: ' + JSON.stringify(params));
 
-  //   const initialInfoText = infoPanel.innerHTML;
-  
-  //   const options = {{
-  //       layout: {{ 
-  //           hierarchical: {{ 
-  //               enabled: true, 
-  //               levelSeparation: {VERTICAL_SPACING},
-  //               nodeSpacing: 150,
-  //               treeSpacing: 200,
-  //               direction: 'UD', 
-  //               sortMethod: 'directed'
-  //           }}
-  //       }},
-  //       physics: {{ enabled: false }},
-  //       edges: {{ smooth: {{ type: 'cubicBezier', forceDirection: 'vertical', roundness: 0.4 }}}}
-  //   }};
-  
-  //   const network = new vis.Network(container, graphData, options);
-  
-  //   network.on("selectNode", function (params) {{
-  //       const nodeId = params.nodes[0];
-  //       const nodeData = graphData.nodes.find(n => n.id === nodeId);
-  //       if (nodeData && nodeData.detailsHtml) {{
-  //           infoPanel.innerHTML = nodeData.detailsHtml;
-  //       }}
-  //   }});
-  
-  //   network.on("deselectNode", function (params) {{
-  //       infoPanel.innerHTML = initialInfoText;
-  //   }});
-  // }}
+      if (params.nodes.length > 0) {
+        var nodeId = params.nodes[0];
+        var nodeData = data.nodes.get(nodeId) as CustomNode;
+        if (nodeData && nodeData.componentData) {
+          if (nodeData.componentData.Discriminator === "Supply"){
+            router.navigate(['/supply/' + projectId + '/' + nodeData.componentData.Id]);
+          }
+          else if (nodeData.componentData.Discriminator === "Cable"){
+            router.navigate(['/cable/' + projectId + '/' + nodeData.componentData.Id]);
+          }
+          else if (nodeData.componentData.Discriminator === "Load"){
+            router.navigate(['/load/' + projectId + '/' + nodeData.componentData.Id]);
+          }
+          else if (nodeData.componentData.Discriminator === "DistributionBoard"){
+            router.navigate(['/db/' + projectId + '/' + nodeData.componentData.Id]);
+          }
+          else{
+            alert("We told you it was NEARLY done!");
+          }
+      }
+      
+    };
+  });
+}
 
- getComponentsFromProject() : DataSet<Node> {
-    let nodes = new DataSet<Node>();
+
+ getComponentsFromProject() : DataSet<CustomNode> {
+    let nodes = new DataSet<CustomNode>();
 
     Object.entries(this.project.components).forEach(([key, value]) => {
       nodes.add({id: key, 
                 label: value.Name, 
                 shape: this.getShapesFromDiscriminator(value.Discriminator!),
+                componentData: value
               });
     });
 
@@ -168,5 +155,3 @@ export class SldComponent implements OnInit {
     }
   
 }
-
-
