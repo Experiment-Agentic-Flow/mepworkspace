@@ -126,6 +126,7 @@
     "ts-key-enum": "2.0.0",
     "tslib": "2.6.2",
     "vectortracer": "0.1.2",
+    "vis-network": "^10.0.2",
     "zone.js": "0.15.1"
   },
   "devDependencies": {
