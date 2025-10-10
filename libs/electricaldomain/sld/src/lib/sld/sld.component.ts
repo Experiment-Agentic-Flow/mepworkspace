@@ -6,6 +6,8 @@ import { ProjectFacade, Project, initializeProject, ViewComponent } from '@hcwor
 import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DataSet, Edge, Node, Network, Options } from 'vis-network/standalone';
+import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
+import { createChat } from '@n8n/chat';
 
 @Component({
   selector: 'mep-sld',
@@ -22,12 +24,19 @@ export class SldComponent implements OnInit {
   project: Project;
 
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,
-    private route: ActivatedRoute, private readonly router: Router) {
+    private route: ActivatedRoute, private readonly router: Router, private readonly authService: ElectricalDomainAuthService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
     // this.components$ = of([]);
     this.viewComponents = [];
     this.project = {} as Project;
+      createChat({
+		    webhookUrl: 'https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/afacb55d-a508-4d18-b8f0-8cb7fb8fea6e/chat',
+		    webhookConfig: {
+		      method: 'POST',
+		        headers: {"Authorization": "Bearer " + this.authService.getAccessToken()}
+	      }
+      });
 
   }
 
@@ -38,6 +47,10 @@ export class SldComponent implements OnInit {
       this.projectId = routeParams['projectId'];
       this.initializeProject(this.projectId);
     });
+  }
+
+  refresh(): void{
+    this.store.dispatch(initializeProject({projectId: this.projectId}));
   }
 
   initializeProject(prjId: string): void {
