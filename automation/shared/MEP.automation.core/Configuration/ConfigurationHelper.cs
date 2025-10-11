@@ -34,18 +34,6 @@ namespace MEP.automation.core.Configuration
       EnvironmentConfiguration = GetEnvConfig(appExecEnvConfig);
     }
 
-    public static string GetExecutionType()
-    {
-      // NOTE: This assumes SauceLabs/SauceLabsSettings.json is available at the root/output directory
-      // and contains a structure like: {"RunSettings": {"ExecutionType": "remote|local"}}
-      ConfigurationBuilder executionTypeBuilder = new ConfigurationBuilder();
-      IConfigurationRoot configRoot = executionTypeBuilder.AddJsonFile("SauceLabs/SauceLabsSettings.json").Build();
-
-      // Retrieve the execution type from the configuration structure
-      return configRoot.GetSection("RunSettings")["ExecutionType"] ?? "local";
-    }
-
-
     private static EnvironmentConfiguration GetEnvConfig(IConfigurationRoot appExecEnvConfig)
     {
       ConfigurationBuilder envBuilder = new ConfigurationBuilder();

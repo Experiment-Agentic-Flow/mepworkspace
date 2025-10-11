@@ -1,25 +1,19 @@
 using liveCount_e2e.Helper;
-using MEP.automation.authentication.Helper;
 using MEP.automation.core;
-using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.SauceLabs;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Remote;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
 using Xunit;
-using MEP.automation.core.SauceLabs;
 
 // This needs to be uncommented when running locally
 //[assembly: CollectionBehavior(DisableTestParallelization = true)]
@@ -37,16 +31,13 @@ namespace liveCount_e2e.Hooks
     private readonly WebDriverManager _webDriverManager;
     private Dictionary<Thread, WebDriverManager> WebDriveManagerDictionary = new Dictionary<Thread, WebDriverManager>();
 
-    public RegionHooks
-      (
-     ScenarioContext scenarioContext,
-     ISpecFlowOutputHelper specFlowOutputHelper,
-     WebDriverManager webDriverManager,
-     ProjectHelper projectHelper,
-     Spinners spinners,
-     JobsHelper jobsHelper
-     )
-
+    public RegionHooks(
+      ScenarioContext scenarioContext,
+      ISpecFlowOutputHelper specFlowOutputHelper,
+      WebDriverManager webDriverManager,
+      ProjectHelper projectHelper,
+      Spinners spinners,
+      JobsHelper jobsHelper)
     {
       _scenarioContext = scenarioContext;
       _specFlowOutputHelper = specFlowOutputHelper;
@@ -72,11 +63,11 @@ namespace liveCount_e2e.Hooks
     #region BeforeScenario
 
     // **RESOURCE ACQUISITION HOOK (Order=1, Ghost Lock Fix)**
-    // This hook executes first to acquire the license, enabling parallel queueing.
+    // This hook executes first to acquire the license, enabling parallel queueing.
     [BeforeScenario(Order = 1)]
     public static void SetupLoginResource(
-        ScenarioContext scenarioContext,
-        ISpecFlowOutputHelper specFlowOutputHelper)
+      ScenarioContext scenarioContext,
+      ISpecFlowOutputHelper specFlowOutputHelper)
     {
       // Instantiates the DisposableLoginResource, which acquires the license (with 4-hour wait/retry).
       var loginResource = new DisposableLoginResource(scenarioContext, specFlowOutputHelper);
@@ -88,20 +79,18 @@ namespace liveCount_e2e.Hooks
     // **MAIN EXECUTION HOOK (Implicitly Order=10000)**
     // This hook retrieves the acquired license ID and starts the specific WebDriver session.
     [BeforeScenario()]
-    public static void BeforeScenarioRun
-(
-    FeatureContext featureContext,
-    ScenarioContext scenarioContext,
-    WebDriverManager webDriverManager,
-    ITestOutputHelper outputHelper
-)
+    public static void BeforeScenarioRun(
+      FeatureContext featureContext,
+      ScenarioContext scenarioContext,
+      WebDriverManager webDriverManager,
+      ITestOutputHelper outputHelper)
     {
       // Variables must be defined once at the top of the method for correct scope
       string scenarioRegionIndustry = null;
       string sessionId = Guid.NewGuid().ToString(); // Generate session ID for tracking
 
       // Determine execution type once
-      string executionType = ConfigurationHelper.GetExecutionType();
+      string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
 
       // 1. FINAL, SAFE RETRIEVAL: Retrieves the login ID stored by the Order=1 hook.
       if (executionType.Equals("remote"))
@@ -132,14 +121,16 @@ namespace liveCount_e2e.Hooks
         throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
       }
 
-      // 3. START DRIVER (Submits the job request to Sauce Labs)
+      // 3. START DRIVER (Submits the job request to Sauce Labs or starts local Chrome)
       if (executionType.Equals("remote"))
       {
-        webDriverManager.StartWebDriverSauceLabs(scenarioRegionIndustry);
+        var sauceLabsManager = new SauceLabsWebDriverManager(scenarioContext);
+        sauceLabsManager.StartSauceLabsSession(webDriverManager, scenarioRegionIndustry);
       }
       else if (executionType.Equals("local"))
       {
-        webDriverManager.StartLocalLiveCountWebDriver(scenarioRegionIndustry);
+        var liveCountManager = new LiveCountWebDriverManager(webDriverManager);
+        liveCountManager.StartLocalLiveCountSession(scenarioRegionIndustry);
       }
 
       // 4. Login Decision and Helper Instantiation (Must be done after the driver has started)
@@ -157,52 +148,85 @@ namespace liveCount_e2e.Hooks
         spinners = new Spinners(webDriverManager);
 
         // Execute the login sequence to pass credentials to the new browser session
-        Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
+        LoginOrchestratorHelper.PerformLogin(
+          featureContext,
+          scenarioContext,
+          webDriverManager,
+          outputHelper,
+          scenarioRegionIndustry,
+          projectsPage,
+          waitHelper,
+          spinners);
       }
       else // This runs for local execution only
       {
         // Local execution is sequential and should always start from a known login state.
         // Instantiate helpers once for the local block
-        projectsPage = new ProjectsPage(webDriverManager); 
-        waitHelper = new WaitHelper(webDriverManager);   
-        spinners = new Spinners(webDriverManager);       
+        projectsPage = new ProjectsPage(webDriverManager);
+        waitHelper = new WaitHelper(webDriverManager);
+        spinners = new Spinners(webDriverManager);
 
         // Execute the login sequence to pass credentials to the browser.
-        Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, projectsPage, waitHelper, spinners);
+        LoginOrchestratorHelper.PerformLogin(
+          featureContext,
+          scenarioContext,
+          webDriverManager,
+          outputHelper,
+          scenarioRegionIndustry,
+          projectsPage,
+          waitHelper,
+          spinners);
       }
     }
 
-      #endregion BeforeScenario
+    #endregion BeforeScenario
 
-      #region AfterScenario
+    #region AfterScenario
 
-      [AfterScenario(Order = 1)] 
+    [AfterScenario(Order = 1)]
     public void AfterScenarioActions(WebDriverManager webDriverManager)
     {
       CloseOtherTabs();
+
       // Reports final job status to Sauce Labs dashboard.
-      if (webDriverManager.WebDriver is RemoteWebDriver remoteDriver)
+      string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
+      if (executionType.Equals("remote"))
       {
         bool isTestPassed = _scenarioContext.TestError == null;
-
-        // Secure the JSE execution
-        var jsExecutor = (IJavaScriptExecutor)remoteDriver;
-
-        // This execution should be safe as the driver is guaranteed to be a RemoteWebDriver instance
-        jsExecutor.ExecuteScript($"sauce:job-result={(isTestPassed ? "passed" : "failed")}");
+        SauceLabsWebDriverManager.ReportResultToSauceLabs(webDriverManager.WebDriver, isTestPassed);
       }
 
       // DeleteAllJobs(); 
       // DeleteAllProjects();
 
       // Releases the thread-local driver. CRITICAL for making the thread available for reuse.
-      webDriverManager.ReleaseLiveCountWebDrivers();
+      if (executionType.Equals("remote"))
+      {
+        // For remote, just quit the driver normally
+        if (webDriverManager.WebDriver != null)
+        {
+          try
+          {
+            webDriverManager.WebDriver.Quit();
+          }
+          catch (Exception)
+          {
+            // Suppress exceptions during teardown
+          }
+        }
+      }
+      else
+      {
+        // For local, use the LiveCount manager
+        var liveCountManager = new LiveCountWebDriverManager(webDriverManager);
+        liveCountManager.ReleaseLiveCountSession();
+      }
     }
 
     [AfterScenario(Order = 2)] // Runs after AfterScenarioActions (Order 1) closes the WebDriver
     public void ReleaseLicenseManually()
     {
-      string executionType = ConfigurationHelper.GetExecutionType();
+      string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
 
       // Check if we are running remote and if the key *might* exist.
       if (executionType.Equals("remote"))
@@ -213,7 +237,6 @@ namespace liveCount_e2e.Hooks
         // Use a simple Try block around the unstable context access
         try
         {
-         
           // This is the safest way to pull data from a volatile ScenarioContext.
           if (this._scenarioContext.TryGetValue("UniqueSessionId", out sessionId))
           {
@@ -234,57 +257,7 @@ namespace liveCount_e2e.Hooks
       }
     }
 
-    #endregion AfterScenario
-
-    private static void Login
-   (
-   FeatureContext featureContext,
-   ScenarioContext scenarioContext,
-   WebDriverManager webDriverManager,
-   ITestOutputHelper outputHelper,
-   string scenarioRegionIndustry,
-   ProjectsPage _projectsPage,
-   WaitHelper _waitHelper,
-   Spinners _spinners
-   )
-    {
-      outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
-      var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-
-      // Perform the login
-      var loginHelper = new LoginHelper(webDriverManager);
-      loginHelper.LoginToSite(login.UserName, login.Password);
-
-      // Wait for the landing page to load
-      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper, _spinners);
-
-      // Set  the WebDriver as logged in
-      webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
-    }
-
-    private static void WaitForLandingPage
-     (
-    ScenarioContext _scenarioContext,
-    ProjectsPage _projectsPage,
-    WaitHelper _waitHelper,
-    Spinners _spinners
-     )
-    {
-      // Wait until the URL contains the 'all-jobs' path.
-      _waitHelper.WaitUntilUrlContains("all-jobs");
-      // Ensure that the spinners are not visible before continuing
-      _spinners.WaitForBigBlueSpinnerToBeInvisible();
-      _spinners.WaitForBackgroundSpinnerToBeInvisible();
-
-      // Only perform this if the 'LcProjects' tag is present
-
-      if (_scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
-      {
-        // This ensures that the system only goes to the Projects page if it's explicitly required by the scenario tag
-        _projectsPage.ClickProjectsLink();
-        _projectsPage.WaitUntilCreateButtonVisible();
-      }
-    }
+    #endregion AfterScenario
 
     private void CloseOtherTabs()
     {
