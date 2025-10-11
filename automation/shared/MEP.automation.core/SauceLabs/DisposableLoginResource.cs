@@ -41,7 +41,7 @@ namespace MEP.automation.core.SauceLabs
     private void AcquireLogin()
     {
       // Checks if running remotely (Sauce Labs parallel) or locally (sequential)
-      string executionType = ConfigurationHelper.GetExecutionType();
+      string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
 
       if (executionType.Equals("remote"))
       {
@@ -74,7 +74,7 @@ namespace MEP.automation.core.SauceLabs
     public void Dispose()
     {
       // Only attempt release if running parallel
-      string executionType = ConfigurationHelper.GetExecutionType();
+      string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
 
       if (executionType.Equals("remote"))
       {
