@@ -9,10 +9,7 @@ using TechTalk.SpecFlow.Infrastructure;
 
 namespace MEP.automation.core
 {
-  /// <summary>
-  /// WebDriverManager for managing Chrome WebDriver instances.
-  /// Supports local, CI/CD, and thread-safe parallel execution.
-  /// </summary>
+
   public class WebDriverManager
   {
     // Cache for WebDriver instances (used for local/sequential reuse)
@@ -60,7 +57,6 @@ namespace MEP.automation.core
       }
     }
 
-    // Internal alias used by some legacy methods (e.g., SetupNetworkLogging)
     private IWebDriver chromeDriver
     {
       get => _threadSafeDriver.Value;
@@ -76,14 +72,12 @@ namespace MEP.automation.core
       }
     }
 
-    // Checks login status
     public bool IsWebDriverLoggedin(string driverKey)
     {
       var isLoggedin = WebDriverLoginStatus.GetValueOrDefault(driverKey);
       return isLoggedin;
     }
 
-    // Updates the status after a successful login
     public void SetDriverLoggedIn(string driverKey)
     {
       var featureDriverKey = driverKey;
@@ -97,7 +91,6 @@ namespace MEP.automation.core
       }
     }
 
-    // Sets up API logging
     public void SetupNetworkLogging()
     {
       if (_specFlowOutputHelper == null || chromeDriver == null)
@@ -109,19 +102,17 @@ namespace MEP.automation.core
       manager.StartMonitoring();
     }
 
-    // Starts a standard local browser session (default behavior for other apps)
     public void StartWebDriver(string driverKey, int horizontalSize = 1920, int verticalSize = 1080)
     {
       var featureDriverKey = driverKey;
       var env = ConfigurationHelper.EnvironmentConfiguration;
 
-      // Checks cache for an existing driver session (for reuse)
       if (!WebDriversCache.ContainsKey(featureDriverKey))
       {
         bool cicd;
         bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
         ChromeDriver webDriver;
-
+        // if cicd variable is true set the chrome options for running inside a docker container
         if (cicd)
         {
           ChromeOptions options = new ChromeOptions();
@@ -160,12 +151,12 @@ namespace MEP.automation.core
           ChromeOptions co = new ChromeOptions();
 
           co.AddArguments(
-           "--lang=en-US" // sets locale for consistency
+           "--lang=en-US"  // to set the region to US region for dev/stg run
                );
           webDriver = new ChromeDriver(co);
         }
 
-        // Stores the driver instance locally (used primarily for network logging)
+        // setting this to a private gloabl variable to be used outside this method to log API calls
         chromeDriver = webDriver;
 
         webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
@@ -181,11 +172,9 @@ namespace MEP.automation.core
         WebDriverLoginStatus.TryAdd(featureDriverKey, false);
       }
 
-      // Assigns the cached or new driver instance to the current thread
       WebDriver = WebDriversCache.GetValueOrDefault(featureDriverKey);
     }
 
-    // Placeholder method to switch drivers
     public void SwitchWebDriver(string driverKey)
     {
       ActiveDriverKey = driverKey;
@@ -198,7 +187,6 @@ namespace MEP.automation.core
       }
     }
 
-    // Handler for network logging events
     private void ResponseHandler(object sender, NetworkResponseReceivedEventArgs e)
     {
       if (_specFlowOutputHelper != null && e.ResponseUrl.Contains("services.trimbleplatform.ninja"))
@@ -207,7 +195,6 @@ namespace MEP.automation.core
       }
     }
 
-    // Releases all drivers from the cache
     public void ReleaseWebDrivers()
     {
       foreach (var key in WebDriversCache.Keys)
