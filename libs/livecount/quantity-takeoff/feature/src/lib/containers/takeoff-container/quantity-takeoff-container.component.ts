@@ -17,6 +17,7 @@ import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -70,20 +71,20 @@ export class TakeoffContainerComponent implements OnInit {
       this.show3DView = show3DViewer;
     });
 
-    effect(() => {
-      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
-      if (
-        qty?.countedCount &&
-        this.activeQuantity &&
-        this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
-      ) {
-        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-          quantityTakeoffId: this.activeQuantityTakeoffId,
-          value: qty.countedCount,
-        });
-      }
-    });
-    this.isSpinnerVisible$ = this.quantityTakeoffManagerFacade.isModelDataLoading$;
+    // effect(() => {
+    //   const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+    //   if (
+    //     qty?.countedCount &&
+    //     this.activeQuantity &&
+    //     this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+    //   ) {
+    //     this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+    //       quantityTakeoffId: this.activeQuantityTakeoffId,
+    //       value: qty.countedCount,
+    //     });
+    //   }
+    // });
+    // this.isSpinnerVisible$ = this.quantityTakeoffManagerFacade.isModelDataLoading$;
   }
 
   ngOnInit(): void {
@@ -100,7 +101,6 @@ export class TakeoffContainerComponent implements OnInit {
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.onTakeoffStarted();
     this.resetOnTakeoffFinished();
-    this.resetOnQuantityCleared();
   }
 
   ngOnDestroy(): void {

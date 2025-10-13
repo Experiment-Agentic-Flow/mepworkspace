@@ -7,6 +7,7 @@ import {
   OnDestroy,
   TemplateRef,
   ChangeDetectorRef,
+  effect,
 } from '@angular/core';
 import {
   MEPColumnOptions,
@@ -175,6 +176,39 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   ) {
     this.initializeAnnotationPersistence();
     this.handleCancelRunSuccess();
+
+    effect(() => {
+      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+      if (
+        qty?.countedCount &&
+        this.activeQuantity &&
+        this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+      ) {
+        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+          // Directly update UI without going through state
+          this.updateCellValueInGrid(this.activeQuantity.name, {
+            quantityTakeoffId: this.activeQuantityTakeoffId,
+            value: qty.countedCount,
+          });
+        }
+      }
+    });
+
+    effect(() => {
+      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+      if (
+        qty?.countedLength &&
+        this.activeQuantity
+      ) {
+        if (this.activeQuantity.annotationType === 'length') {
+          // Directly update UI without going through state
+          this.updateCellValueInGrid(this.activeQuantity.name, {
+            quantityTakeoffId: this.activeQuantityTakeoffId,
+            value: qty.countedLength,
+          });
+        }
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -499,8 +533,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
         this.setTakeoffTool();
 
-        this.updateTakeoffLengthOnAnnotationDrawn();
-        this.updateTakeoffCountOnAnnotationDrawn();
+        // this.updateTakeoffLengthOnAnnotationDrawn();
+        // this.updateTakeoffCountOnAnnotationDrawn();
       });
   }
 
@@ -1703,6 +1737,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         annotationGroupType,
         isLinkToEstimatingStep: false,
         canDraw: true,
+        presentation: 'primary',
       });
     }
   }
@@ -1718,42 +1753,42 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) =>
-          Boolean(qty?.countedLength && this.activeQuantity && this.activeQuantity.annotationType === 'length')
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        // Skip state update if it's only needed for this component
-        // Directly update UI
-        this.updateCellValueInGrid(this.activeQuantity.name, {
-          quantityTakeoffId: this.activeQuantityTakeoffId,
-          value: qty.countedLength,
-        });
-      });
-  }
+  // updateTakeoffLengthOnAnnotationDrawn() {
+  //   this.stateService.currentAnnotationLinkedQty$
+  //     .pipe(
+  //       filter((qty) =>
+  //         Boolean(qty?.countedLength && this.activeQuantity && this.activeQuantity.annotationType === 'length')
+  //       ),
+  //       takeUntil(this.unsubscribe$)
+  //     )
+  //     .subscribe((qty) => {
+  //       // Skip state update if it's only needed for this component
+  //       // Directly update UI
+  //       this.updateCellValueInGrid(this.activeQuantity.name, {
+  //         quantityTakeoffId: this.activeQuantityTakeoffId,
+  //         value: qty.countedLength,
+  //       });
+  //     });
+  // }
 
-  updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) =>
-          Boolean(qty?.countedCount && this.activeQuantity && this.activeQuantity.annotationType === 'count')
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          // Directly update UI without going through state
-          this.updateCellValueInGrid(this.activeQuantity.name, {
-            quantityTakeoffId: this.activeQuantityTakeoffId,
-            value: qty.countedCount,
-          });
-        }
-      });
-  }
+  // updateTakeoffCountOnAnnotationDrawn() {
+  //   this.stateService.currentAnnotationLinkedQty$
+  //     .pipe(
+  //       filter((qty) =>
+  //         Boolean(qty?.countedCount && this.activeQuantity && this.activeQuantity.annotationType === 'count')
+  //       ),
+  //       takeUntil(this.unsubscribe$)
+  //     )
+  //     .subscribe((qty) => {
+  //       if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+  //         // Directly update UI without going through state
+  //         this.updateCellValueInGrid(this.activeQuantity.name, {
+  //           quantityTakeoffId: this.activeQuantityTakeoffId,
+  //           value: qty.countedCount,
+  //         });
+  //       }
+  //     });
+  // }
 
   private onTakeoffStarted() {
     this.quantityTakeoffFacade.quantityTakeoffStarted$
