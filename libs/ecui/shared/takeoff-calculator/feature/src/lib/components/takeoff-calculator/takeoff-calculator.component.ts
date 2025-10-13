@@ -374,7 +374,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   heightOfVariablesList = signal('300px');
 
   // Flag to track if we need to focus the first formula field
-  private focusFirstVariable = true;
+  public focusFirstVariable = true;
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
