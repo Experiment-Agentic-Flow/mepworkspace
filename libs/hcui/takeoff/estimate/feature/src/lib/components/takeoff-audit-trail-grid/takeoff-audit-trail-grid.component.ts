@@ -114,7 +114,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   unsubscribe$ = new Subject<void>();
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
