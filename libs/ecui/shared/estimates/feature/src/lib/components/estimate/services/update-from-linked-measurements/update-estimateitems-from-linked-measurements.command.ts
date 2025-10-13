@@ -141,19 +141,23 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
                   continue;
                 }
 
-                const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
-                  currentItem.estimateItem,
-                  currentPass.updatedPassResult.value,
-                  currentPass.updatedPassResult.unit,
-                  currentPass.updatedPassValues,
-                  currentPass.originalPass.remark,
-                  currentPass.originalPass.passNumber,
-                  unitRepository,
-                  this.viewState,
-                  this.uiContext,
-                );
-                if (!failureReason) {
-                  successfullyUpdatedPasesCount++;
+                try {
+                  const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
+                    currentItem.estimateItem,
+                    currentPass.updatedPassResult.value,
+                    currentPass.updatedPassResult.unit,
+                    currentPass.updatedPassValues,
+                    currentPass.originalPass.remark,
+                    currentPass.originalPass.passNumber,
+                    unitRepository,
+                    this.viewState,
+                    this.uiContext,
+                  );
+                  if (!failureReason) {
+                    successfullyUpdatedPasesCount++;
+                  }
+                } catch (e) {
+                  console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
                 }
               }
             }
