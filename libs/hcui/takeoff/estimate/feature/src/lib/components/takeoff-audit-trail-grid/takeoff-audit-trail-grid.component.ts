@@ -115,9 +115,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
-  isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_MultipleDeleteAuditTrail
-  );
   isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
   );
@@ -269,14 +266,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
     };
 
-    if (this.isTypicalsEnabled() || this.isMultipleDeleteEnabled()) {
-      this.gridOptions.selection = createSelectionOptions({
-        mode: 'multiple',
-        selectAllMode: 'page',
-        allowSelectAll: true,
-        showCheckBoxesMode: 'onClick',
-      });
-    }
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      selectAllMode: 'page',
+      allowSelectAll: true,
+      showCheckBoxesMode: 'onClick',
+    });
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
@@ -540,46 +535,34 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows
-          .asObservable()
-          .pipe(map((rows) => rows.length <= 0 || (rows.length > 1 && !this.isMultipleDeleteEnabled()))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (this.isMultipleDeleteEnabled()) {
-              return rows.length > 0
-                ? this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip');
-            } else {
-              return rows.length == 1
-                ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip');
-            }
+            return rows.length > 0
+              ? this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip')
+              : this.translocoService.translate('estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip');
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          if (this.isMultipleDeleteEnabled()) {
-            const dialogOptions = createDialogOptions({
-              title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
-              message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
-              primaryButtonText: this.translocoService.translate(
-                `estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`
-              ),
-              secondaryButtonText: this.translocoService.translate(
-                `estimateTakeoffFeature.deleteMultipleItemsCancelButton`
-              ),
-              dialogWidth: '380px',
-              useInnerHTML: true,
-              wrapperClass: 'delete-items-dialog',
-            });
-            const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
-            deleteDialog.afterClosed$.subscribe((dialogResult) => {
-              if (dialogResult) {
-                this.deleteSelectedRows();
-              }
-            });
-          } else {
-            this.deleteSelectedRows();
-          }
+          const dialogOptions = createDialogOptions({
+            title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
+            message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
+            primaryButtonText: this.translocoService.translate(
+              `estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`
+            ),
+            secondaryButtonText: this.translocoService.translate(
+              `estimateTakeoffFeature.deleteMultipleItemsCancelButton`
+            ),
+            dialogWidth: '380px',
+            useInnerHTML: true,
+            wrapperClass: 'delete-items-dialog',
+          });
+          const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
+          deleteDialog.afterClosed$.subscribe((dialogResult) => {
+            if (dialogResult) {
+              this.deleteSelectedRows();
+            }
+          });
         },
       },
     ];

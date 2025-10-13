@@ -46,8 +46,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.allCurrentDrawings = this.selectedDrawings ? [...this.selectedDrawings] : [];
 
-    this.sortDrawingsByFullName(this.allCurrentDrawings);
-
     this.availableCurrentDrawings = [...this.allCurrentDrawings];
     this.drawingsSelectedQuantity = '0';
     this.drawingsSelectedOfQuantity = this.allCurrentDrawings?.length.toString();
@@ -64,8 +62,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         .map((drawing) => {
           return { ...drawing, showLinkButton: false };
         });
-
-      this.sortDrawingsByFullName(updatedDrawingsList);
 
       this.availableNewDrawings = [...updatedDrawingsList];
     });
@@ -94,8 +90,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         availableCurrentDrawings.push(drawing);
     });
 
-    this.sortDrawingsByFullName(availableCurrentDrawings);
-
     return availableCurrentDrawings;
   }
 
@@ -105,8 +99,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     );
     this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
     this.availableNewDrawings = [...this.availableNewDrawings, e.newDrawing as ExtendedDrawing];
-
-    this.sortDrawingsByFullName(this.availableNewDrawings);
 
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();
   }
@@ -120,8 +112,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       drawingNamesTooltip: currentDrawing.name + '  ' + arrowRight + '  ' + newDrawing.name,
       showUnlinkButton: false,
     });
-
-    this.sortDrawingsByFullName(this.selectedLinkedDrawings);
 
     let indexCurrent = this.availableCurrentDrawings.indexOf(currentDrawing);
 
@@ -169,29 +159,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
     this.copyingAnnotations.emit(versionDrawingRequests.length);
-  }
-
-  private sortDrawingsByFullName(drawings: (LinkedDrawingItem | Drawing)[]): void {
-    if (!drawings || !drawings.length) return;
-
-    drawings.sort((a, b) => {
-      const fullNameA = this.getFullName('currentDrawing' in a ? a.currentDrawing : a);
-      const fullNameB = this.getFullName('currentDrawing' in b ? b.currentDrawing : b);
-
-      return fullNameA.localeCompare(fullNameB, undefined, { numeric: true, sensitivity: 'base' });
-    });
-  }
-
-  private getFullName(drawing: Drawing): string {
-    if (!drawing.numberText && !drawing.name) {
-      return '';
-    }
-
-    if (drawing.numberText && drawing.name) {
-      return `${drawing.numberText} - ${drawing.name}`;
-    } else {
-      return drawing.name || '';
-    }
   }
 
   ngOnDestroy() {
