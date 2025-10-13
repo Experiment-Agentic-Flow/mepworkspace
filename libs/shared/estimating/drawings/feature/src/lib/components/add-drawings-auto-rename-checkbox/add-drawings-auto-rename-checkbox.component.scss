@@ -1,0 +1,28 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.auto-rename-container {
+  display: flex;
+  align-items: center;
+  margin: $spacing-02 0;
+  justify-content: flex-start;
+
+  input[type='checkbox'] {
+    margin-right: $spacing-01;
+  }
+
+  .auto-rename-label {
+    font-size: $font-size-16;
+    margin-left: 6px;
+    margin-bottom: 2px;
+  }
+
+  .question-mark-container {
+    display: inline-block;
+
+    .svg-question-mark {
+      margin-left: 6px;
+      margin-bottom: 2px;
+      size: 30px;
+    }
+  }
+}
