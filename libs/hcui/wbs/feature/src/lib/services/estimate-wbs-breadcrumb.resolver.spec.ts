@@ -15,7 +15,7 @@ class TranslocoServiceMock {
   }
 }
 
-describe('EstimateWbsBreadcrumbResolver (refactored)', () => {
+describe('EstimateWbsBreadcrumbResolver', () => {
   let facade: WbsFacadeMock;
   let transloco: TranslocoServiceMock;
   let resolver: EstimateWbsBreadcrumbResolver;
@@ -56,9 +56,7 @@ describe('EstimateWbsBreadcrumbResolver (refactored)', () => {
       );
       expect(estimateCategoryCall).toBeDefined();
 
-      const treeNameCall = transloco.calls.find(
-        (c) => c.key.startsWith('treeNames.') && c.scope === 'wbs'
-      );
+      const treeNameCall = transloco.calls.find((c) => c.key.startsWith('treeNames.') && c.scope === 'wbs');
       expect(treeNameCall).toBeDefined();
       done();
     });

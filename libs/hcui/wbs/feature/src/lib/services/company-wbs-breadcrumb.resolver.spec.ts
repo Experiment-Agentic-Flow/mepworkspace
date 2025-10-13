@@ -1,4 +1,3 @@
-import { TestBed } from '@angular/core/testing';
 import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { of, Subject } from 'rxjs';
@@ -18,7 +17,7 @@ class TranslocoServiceMock {
   }
 }
 
-describe('CompanyWbsBreadcrumbResolver (refactored)', () => {
+describe('CompanyWbsBreadcrumbResolver', () => {
   let facade: WbsFacadeMock;
   let transloco: TranslocoServiceMock;
   let resolver: CompanyWbsBreadcrumbResolver;
@@ -52,12 +51,12 @@ describe('CompanyWbsBreadcrumbResolver (refactored)', () => {
       expect(crumbs.length).toBe(2);
       const keys = transloco.calls.map((c) => `${c.scope}.${c.key}`);
       expect(keys).toContain('wbs.companyCategoryBreadcrumb');
-  expect(keys.some((k) => k.startsWith('wbs.treeNames.'))).toBe(true);
+      expect(keys.some((k) => k.startsWith('wbs.treeNames.'))).toBe(true);
       done();
     });
     // Emit category after subscription to verify it actually awaited it
     setTimeout(() => {
-  expect(emitted).toBe(false);
+      expect(emitted).toBe(false);
       facade.selectedCategory$.next({ treeName: 'Work Breakdown' });
       facade.selectedCategory$.complete();
     }, 5);
@@ -68,12 +67,12 @@ describe('CompanyWbsBreadcrumbResolver (refactored)', () => {
     let emitted = false;
     resolver.resolve(route).subscribe(() => (emitted = true));
     setTimeout(() => {
-  expect(emitted).toBe(false);
+      expect(emitted).toBe(false);
       facade.selectedCategory$.next({ treeName: 'Phase' });
       facade.selectedCategory$.complete();
     }, 5);
     setTimeout(() => {
-  expect(emitted).toBe(true);
+      expect(emitted).toBe(true);
       done();
     }, 20);
   });

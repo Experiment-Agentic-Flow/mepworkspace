@@ -17,21 +17,21 @@ export class EstimateWbsBreadcrumbResolver {
   resolve(route: ActivatedRouteSnapshot) {
     const isCategoryRoute = route.routeConfig?.path === ':estimateWbsCategory';
 
-    const scoped$ = (key: string) => this.transloco.selectTranslate(key, {}, 'wbs').pipe(take(1));
+    const translate$ = (key: string) => this.transloco.selectTranslate(key, {}, 'wbs').pipe(take(1));
 
     if (!isCategoryRoute) {
-      return scoped$('estimateCategoryBreadcrumb').pipe(
+      return translate$('estimateCategoryBreadcrumb').pipe(
         map((label) => [<BreadcrumbData>{ path: '/estimatewbs', name: label }])
       );
     }
 
     return this.wbsFacade.selectedCategory$.pipe(
-      filter((c) => !!c),
+      filter((category) => !!category),
       take(1),
       switchMap((selectedCategory) =>
         combineLatest([
-          scoped$('estimateCategoryBreadcrumb'),
-          scoped$(`treeNames.${selectedCategory.treeName}`),
+          translate$('estimateCategoryBreadcrumb'),
+          translate$(`treeNames.${selectedCategory.treeName}`),
         ]).pipe(
           map(([categoryLabel, treeLabel]) => {
             const categoryBreadcrumb: BreadcrumbData = {

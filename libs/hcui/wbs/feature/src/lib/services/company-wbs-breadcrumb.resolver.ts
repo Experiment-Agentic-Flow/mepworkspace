@@ -12,22 +12,22 @@ export class CompanyWbsBreadcrumbResolver {
   resolve(route: ActivatedRouteSnapshot) {
     const isCategoryRoute = route.routeConfig?.path === ':companyWbsCategory';
 
-    const t$ = (key: string) => this.transloco.selectTranslate(key, {}, 'wbs').pipe(take(1));
+    const translate$ = (key: string) => this.transloco.selectTranslate(key, {}, 'wbs').pipe(take(1));
 
     if (!isCategoryRoute) {
       // Base path: only one breadcrumb, do NOT wait for category state
-      return t$('companyCategoryBreadcrumb').pipe(
+      return translate$('companyCategoryBreadcrumb').pipe(
         map((label) => [<BreadcrumbData>{ path: '/mycontent/companywbs', name: label }])
       );
     }
 
     return this.wbsFacade.selectedCategory$.pipe(
-      filter((c) => !!c),
+      filter((category) => !!category),
       take(1),
       switchMap((selectedCategory) =>
         combineLatest([
-          t$('companyCategoryBreadcrumb'),
-          t$(`treeNames.${selectedCategory.treeName}`),
+          translate$('companyCategoryBreadcrumb'),
+          translate$(`treeNames.${selectedCategory.treeName}`),
         ]).pipe(
           map(([rootLabel, treeLabel]) => {
             const categoryBreadcrumb: BreadcrumbData = {
