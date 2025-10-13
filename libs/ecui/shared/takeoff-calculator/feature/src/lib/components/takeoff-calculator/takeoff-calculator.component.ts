@@ -59,6 +59,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   variablesList: TakeoffVariable[] = [];
   hideVariables = false;
   calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
+  takeoffQuantityLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
   passRemarkLogic = new TextInputLogic();
   closeButtonId = "closeButton";
 
@@ -254,8 +255,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else
       this.passTable.passes = passes;
 
-    //console.log("passesLoaded: " + JSON.stringify(passes));
-    
     this.initializeTakeoffVariables(this.variablesList);
 
     this.numberOfPasses = passes.length;
@@ -272,6 +271,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.passTable.currentPassIndex = this.initialPassIndex;
 
     this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
+    
+    // Get total quantity for all passes, use the takeoff unit of the estimate item if any
+    const total = this.passTable.getTotal(this.takeoffCalculatorEstimateItem?.takeoffUnit ?? '',
+        (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+    this.takeoffQuantityLogic.setValueDirect(total);
 
     this.setupCalcControlsFromPass(this.passTable.currentPass);
     this.setupPassControls();
@@ -362,6 +366,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public showPassRemark = false; 
   public resultLabel: string;
   public calculationResultLabel: string;
+  public takeoffQuantityLabel: string;
   public enteredValueLabel: string;
   public quantityResultLabel: string;
 
@@ -572,6 +577,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.quantityResultLabel = this.translation.translate("takeoffCalculator.quantityResult");
     this.resultLabel = this.translation.translate("takeoffCalculator.result");
     this.calculationResultLabel = this.resultLabel;
+
+    this.takeoffQuantityLabel = this.translation.translate("takeoffCalculator.quantityTakeoffLabel");
 
     this.loadStatusLabels();
     this.calculationResultLogic.localeChanged();
@@ -1034,7 +1041,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     } else {
       const isAutoFormula = Formula.isAutoFormulaId(formula.id);
 
-      if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
+      if (this.takeoffCalculatorEstimateItem?.takeoffUnit !== undefined) {
         this.formulasForSelect = this.allFormulas.filter((formula) => this.canConvertUnits(formula.unit, this.takeoffCalculatorEstimateItem.takeoffUnit));
       } else {
         this.formulasForSelect = [...this.allFormulas];
