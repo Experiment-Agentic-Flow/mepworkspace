@@ -22,7 +22,6 @@ import { AddDrawingsComponent } from './add-drawings.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { signal } from '@angular/core';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
@@ -32,7 +31,6 @@ describe('AddDrawingsComponent', () => {
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
   let mockDrawings: Drawing[];
-  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
@@ -49,12 +47,9 @@ describe('AddDrawingsComponent', () => {
     drawingsFacade = MockService(DrawingsFacade, {
       allActiveAndInactiveDrawings$: of(mockDrawings),
       isAutoRenameEnabled: signal(true),
+      runTitleBlockExtraction: signal(false),
     });
     spyOnAllFunctions(drawingsFacade);
-
-    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      aiRename: signal(false),
-    });
 
     projectFilesFacade = MockService(ProjectFilesFacade, {});
     spyOnAllFunctions(projectFilesFacade);
@@ -112,7 +107,6 @@ describe('AddDrawingsComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: ProjectsApi, useValue: projectsApi },
         {
@@ -674,7 +668,7 @@ describe('AddDrawingsComponent', () => {
           tp: FILE_TYPE,
         },
       ];
-      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
 
       projectsApi.filesAndFolders$ = of(filesAndFolders);
 
@@ -804,7 +798,7 @@ describe('AddDrawingsComponent', () => {
         expect(connectFileId).toEqual('connectFileId');
       });
 
-      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
 
       createComponent();
 
@@ -861,7 +855,7 @@ describe('AddDrawingsComponent', () => {
         access: NO_ACCESS,
       } as ProjectResponse);
 
-      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
 
       createComponent();
 
@@ -894,7 +888,7 @@ describe('AddDrawingsComponent', () => {
         expect(connectFileId).toBeUndefined();
       });
 
-      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
 
       createComponent();
 

@@ -7,27 +7,22 @@ import { of } from 'rxjs';
 import { AddDrawingsWithoutConnectComponent } from './add-drawings-without-connect.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('AddDrawingsWithoutConnectComponent', () => {
   let component: AddDrawingsWithoutConnectComponent;
   let fixture: ComponentFixture<AddDrawingsWithoutConnectComponent>;
   let drawingsFacade: DrawingsFacade;
   let estimatesApi: EstimatesApi;
-  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
       uploadDrawings: jest.fn().mockResolvedValue(undefined),
       isAutoRenameEnabled: signal(true),
+      runTitleBlockExtraction: signal(false),
     });
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
-    });
-
-    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      aiRename: signal(false),
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -59,7 +54,6 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     }).compileComponents();
@@ -91,8 +85,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalled();
     });
 
-    it('should respect drawing extraction settings when AI rename is enabled', async () => {
-      (sharedGraphicalTakeoffFeatures.aiRename as any).set(true);
+    it('should respect drawing extraction settings when runTitleBlockExtraction is enabled', async () => {
+      (drawingsFacade.runTitleBlockExtraction as any).set(true);
 
       createComponent();
 
@@ -111,8 +105,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       [true, false],
       [false, false],
     ]) {
-      it(`should respect drawing extraction settings when AI rename is enable and isAutoRenameEnabled is ${expected}`, async () => {
-        (sharedGraphicalTakeoffFeatures.aiRename as any).set(aiRenameValue);
+      it(`should respect drawing extraction settings when runTitleBlockExtraction is enable and isAutoRenameEnabled is ${expected}`, async () => {
+        (drawingsFacade.runTitleBlockExtraction as any).set(aiRenameValue);
         (drawingsFacade.isAutoRenameEnabled as any).set(expected);
 
         createComponent();
@@ -129,8 +123,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       });
     }
 
-    it(`should sent false when AI rename is disable, async `, async () => {
-      (sharedGraphicalTakeoffFeatures.aiRename as any).set(false);
+    it(`should sent false when runTitleBlockExtraction is disable, async `, async () => {
+      (drawingsFacade.runTitleBlockExtraction as any).set(false);
 
       createComponent();
 
