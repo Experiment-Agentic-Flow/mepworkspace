@@ -423,3 +423,8 @@ export const scaleChangeSuccess = createAction(
   '[Drawings] Scale Change Success',
   props<{ drawingId: any; newScale: Scale }>()
 );
+
+export const setDrawingsAutoRenameCheckbox = createAction(
+  '[Drawings] Set Drawings Auto Rename Checkbox',
+  props<{ isAutoRenameEnabled: boolean }>()
+);
