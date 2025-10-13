@@ -1079,9 +1079,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.stateService.loadAnnotationsForDrawing(this.selectedDrawingId);
       // Clear the annotation groups array since we're canceling
       this.annotationGroups = [];
-      this.isNewTakeoffInProgress = false;
     }
-
+      this.isNewTakeoffInProgress = false;
       this.canvasManager.cancelRun(true);
   }
 
@@ -1862,7 +1861,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private initializeAnnotationPersistence() {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
         if (this.isNewTakeoffInProgress) {
           const groupToSave = data.groupsToSave[0];
