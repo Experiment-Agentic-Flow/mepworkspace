@@ -1569,6 +1569,55 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('runTitleBlockExtraction', () => {
+    [false, undefined, null].forEach((optoutFlag) => {
+      it('should return true when extract title block flag is true and opt-out flag is false or undefined', async () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(true));
+        const mockFeatureFlagsApi = {
+          getFlagStatus: jest.fn().mockImplementation((flag) => {
+            return signal(optoutFlag);
+          }),
+        };
+        TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+        const facade = TestBed.inject(DrawingsFacade);
+
+        expect(facade.runTitleBlockExtraction()).toBe(true);
+      });
+    });
+
+    it('should return false when extract title block flag is true and opt-out flag is also true', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(false));
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag) => {
+          return signal(true);
+        }),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      expect(facade.runTitleBlockExtraction()).toBe(false);
+    });
+
+    it('should return false when extract title block flag is false', async () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag) => {
+          if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
+            return signal(false);
+          } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
+            return signal(false);
+          }
+          return signal(false);
+        }),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+      expect(facade.runTitleBlockExtraction()).toBe(false);
+    });
+  });
+
   describe('setDrawingsAutoRenameCheckbox', () => {
     it('should dispatch setDrawingsAutoRenameCheckbox action with the provided boolean value', () => {
       const store = TestBed.inject(Store);
