@@ -139,6 +139,8 @@ const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.
 
 const getCurrentDrawingsSelection = createSelector(getDrawingsState, (state) => state.currentDrawingsSelection);
 
+const getIsAutoRenameEnabled = createSelector(getDrawingsState, (state) => state.isAutoRenameEnabled);
+
 const getDrawingsFilesAndFolders = (
   filesAndFolders: FSObject[],
   selectedProject: ProjectResponse,
@@ -275,4 +277,5 @@ export const drawingsQuery = {
   getUnmanagedActiveAndInactiveDrawings,
   getTotalDrawingsToConvert,
   getDrawingsConverted,
+  getIsAutoRenameEnabled,
 };
