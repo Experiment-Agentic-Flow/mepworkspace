@@ -369,7 +369,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-      if (flag === 'TruEst_DEV_Typicals') {
+      if (flag === 'TruEst_Typicals') {
         return signal(true);
       }
       return signal(false);
@@ -386,7 +386,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-      if (flag === 'TruEst_DEV_Typicals') {
+      if (flag === 'TruEst_Typicals') {
         return signal(false);
       }
       return signal(false);
@@ -1713,7 +1713,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should be visible while isTypicalsEnabled is enabled and hasGraphicalTakeoff is false', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_Typicals') {
+        if (flag === 'TruEst_Typicals') {
           return signal(true);
         }
         return signal(false);
@@ -1759,7 +1759,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should assign typicalDropDownComponent as html template ref', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_Typicals') {
+        if (flag === 'TruEst_Typicals') {
           return signal(true);
         }
         return signal(false);
@@ -3620,7 +3620,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       it('should show disabled tooltip text for different type of invalid edit of assembly, designation or typical', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          if (flag === FeatureFlags.TruEst_DEV_Typicals) {
+          if (flag === FeatureFlags.TruEst_Typicals) {
             return signal(testcase.nonGraphicalTypicalEnabled);
           }
           if (flag === FeatureFlags.TruEst_Designations) {
