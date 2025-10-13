@@ -1,21 +1,13 @@
 import { Injectable } from '@angular/core';
-import {
-  createColumnOptions,
-  MEPColumnOptions,
-  getDateFormatter,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
+import { createColumnOptions, getDateFormatter, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root',
 })
 export class VersionDrawingsColumnDefinition {
-
-  constructor(
-    private translocoService: TranslocoService,
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
@@ -37,11 +29,13 @@ export class VersionDrawingsColumnDefinition {
       allowEditing: false,
       allowSearch: true,
       width: '40%',
-      customCellTemplate: {
-        templateName: 'drawingFullNameCellTemplate',
-        component: DrawingFullNameCellTemplateComponent,
+      calculateCellValue: (rowData: Drawing) => {
+        let name = rowData?.name;
+        if (rowData?.numberText && name) {
+          name = `${rowData.numberText} - ${name}`;
+        }
+        return name?.length > 250 ? name.substr(0, 250) : name;
       },
-      calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
 
@@ -59,7 +53,7 @@ export class VersionDrawingsColumnDefinition {
       calculateCellValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
-        if ( ! versionText) {
+        if (!versionText) {
           versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
         }
 
@@ -89,6 +83,8 @@ export class VersionDrawingsColumnDefinition {
   }
 
   formatVersionText(versionNumber: number): string {
-    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
+    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', {
+      versionNumber: versionNumber,
+    });
   }
 }
