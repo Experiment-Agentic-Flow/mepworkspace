@@ -1597,12 +1597,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   beginCustomLoading() {
-    this.mepGrid.dxGrid?.instance?.instance().beginCustomLoading('');
+    this.mepGrid?.dxGrid?.instance?.instance().beginCustomLoading('');
     this.loaderEnabled = true;
   }
 
   endCustomLoading() {
-    this.mepGrid.dxGrid?.instance?.instance().endCustomLoading();
+    this.mepGrid?.dxGrid?.instance?.instance().endCustomLoading();
     this.loaderEnabled = false;
   }
 
@@ -1643,7 +1643,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private handleCancelRunSuccess() {
-    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntilDestroyed()).subscribe((data) => {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
       const runCancelledFromCanvas = data.isExternal === false || (data.isExternal === undefined && !!data.groupId);
 
       if (runCancelledFromCanvas && this.isNewTakeoffInProgress) {
