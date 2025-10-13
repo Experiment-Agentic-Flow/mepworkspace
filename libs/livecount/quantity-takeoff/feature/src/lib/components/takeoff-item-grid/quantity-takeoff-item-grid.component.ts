@@ -491,10 +491,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
       .pipe(
         filter((activeQuantity) => !!activeQuantity),
-        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([activeQuantity, takeoff]) => {
+      .subscribe((activeQuantity) => {
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
 
@@ -1769,10 +1768,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
       .pipe(
         filter((quantity) => !!quantity),
-        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([quantity, takeoff]) => {
+      .subscribe((quantity) => {
         if (this.activeQuantity.name === quantity.quantityName) {
           this.activeQuantityTakeoffId = Guid.create().toString();
           this.setTakeoffTool();
