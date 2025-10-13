@@ -1,3 +1,4 @@
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -8,5 +9,7 @@ export const environment: IEnvironment = {
   production: false,
   redirectUrl: '', //TODO
   tpaasUrl: '', //TODO
+  region: 'NA',
   type: 'dev',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' }
 };
