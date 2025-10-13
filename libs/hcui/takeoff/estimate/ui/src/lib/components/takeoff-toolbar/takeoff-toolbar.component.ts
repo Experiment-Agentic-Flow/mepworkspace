@@ -31,9 +31,8 @@ export class TakeoffToolbarComponent {
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
-  @Input() showExpandCollapseButton = false;
 
-  isChevronDown = model.required<boolean>();
+  isChevronDown = model<boolean>();
   chevronImageName = computed(() => {
     return this.isChevronDown() ? 'chevron_double_down' : 'chevron_double_up';
   });

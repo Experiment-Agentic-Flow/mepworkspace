@@ -1,13 +1,22 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
-import { DEFAULT_SEARCH_PLACEHOLDER, PopupState, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { 
+  DEFAULT_SEARCH_PLACEHOLDER,
+  PopupState,
+  SearchViewModes
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { 
+  Filters, 
+  FiltersState
+} from '@hcworkspace/vendorweb3d/search/model';
+import { SearchSuggestionService } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-homepage',
@@ -16,14 +25,14 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
   standalone: false,
 })
 export class HomePageComponent implements OnInit, OnDestroy {
+  private unsubscribe$ = new Subject<void>();
+  
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
   areManufacturersLoading$: Observable<boolean>;
   manufacturersRedirectLink = '/search';
   manufacturersPageNum = 1;
   manufacturersPageSize = 18;
-  private unsubscribe$ = new Subject<void>();
-
   categoriesItems$: Observable<Category[]>;
   areCategoriesLoading$: Observable<boolean>;
   isDownloadsPopupVisible$: Observable<boolean>;
@@ -37,19 +46,22 @@ export class HomePageComponent implements OnInit, OnDestroy {
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
   categoriesPageSize = 9;
+  productSuggestions: string[] = [];
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private router: Router,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
     private homePageFacade: Vendorweb3dHomePageFacade,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private searchSuggestionService: SearchSuggestionService,
   ) {}
 
   ngOnInit() {
     this.searchFacade.clearSearchResults();
     this.loadItems();
     this.subscribeToRouteFolderPopup();
+    this.subscribeToProductSuggestions();
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
@@ -80,6 +92,39 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.popupControlService.showRouteFolderPopup
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => (this.routePopupData = data));
+  }
+
+  subscribeToProductSuggestions(): void {
+    this.searchFacade.productSuggestions$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(suggestions => {
+      this.productSuggestions = suggestions.map(item => item.description);
+    });
+  }
+
+  findProductSuggestions(searchQuery: string): void {
+    this.searchFacade.loadProductSuggestions(searchQuery.trim());
+  }
+
+  handleSuggestions(event: { suggestion: string, filters: Filters, filtersState: FiltersState }) {
+    this.searchSuggestionService.handleSuggestionSelected(
+      event.suggestion,
+      event.filters,
+      event.filtersState,
+      (state) => this.searchFacade.setFiltersState(state),
+      (key, value) => {
+        this.router.navigate(['/search'], {
+          queryParams: { searchKey: this.getSuggestionPrefix(event.suggestion), [key]: value, mode: SearchViewModes.Filter },
+          queryParamsHandling: 'merge'
+        });
+      },
+      (query) => this.startSearchProcess(query),
+    );
+  }
+
+  private getSuggestionPrefix(suggestion: string): string {
+    const idx = suggestion.indexOf('(');
+    return idx > -1 ? suggestion.slice(0, idx).trim() : suggestion;
   }
 
   ngOnDestroy(): void {

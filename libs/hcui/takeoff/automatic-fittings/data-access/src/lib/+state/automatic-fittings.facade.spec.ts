@@ -1,23 +1,68 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import {
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { AutomaticFittingsFacade } from './automatic-fittings.facade';
-import * as AutomaticFittingsActions from './automatic-fittings.actions';
-import * as AutomaticFittingsSelectors from './automatic-fittings.selectors';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import * as AutomaticFittingsActions from './automatic-fittings.actions';
+import { AutomaticFittingsFacade } from './automatic-fittings.facade';
+import * as AutomaticFittingsSelectors from './automatic-fittings.selectors';
 
 describe('AutomaticFittingsFacade', () => {
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+
   beforeEach(() => {
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      takeoffInProgress: signal(undefined),
+    });
+
     TestBed.configureTestingModule({
-      providers: [AutomaticFittingsFacade, provideMockStore()],
+      providers: [
+        AutomaticFittingsFacade,
+        provideMockStore(),
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+      ],
     });
   });
 
-  it('should be created', () => {
-    const subject = TestBed.inject(AutomaticFittingsFacade);
-    expect(subject).toBeTruthy();
+  it('should dispatch setAutoFittingsSupported when takeoff in progress state changes', () => {
+    try {
+      jest.useFakeTimers();
+      const takeoffInProgress = signal<TakeoffInProgress>(undefined);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(takeoffInProgress);
+
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      TestBed.inject(AutomaticFittingsFacade);
+
+      jest.runAllTimers(); // run effect
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AutomaticFittingsActions.setAutoFittingsSupported({ isSupported: false })
+      );
+      dispatchSpy.mockClear();
+
+      takeoffInProgress.set({ isLinkToEstimatingStep: false } as TakeoffInProgress);
+      jest.runAllTimers(); // run effect
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AutomaticFittingsActions.setAutoFittingsSupported({ isSupported: true })
+      );
+      dispatchSpy.mockClear();
+
+      takeoffInProgress.set({ isLinkToEstimatingStep: true } as TakeoffInProgress);
+      jest.runAllTimers(); // run effect
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AutomaticFittingsActions.setAutoFittingsSupported({ isSupported: false })
+      );
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('lineSegments$ should return the line segments stored in state', () => {
@@ -41,7 +86,10 @@ describe('AutomaticFittingsFacade', () => {
 
   it('fittingsSolutions$ should return the fittings solutions stored in state', () => {
     const storeMock = TestBed.inject(Store);
-    const fittingsSolutions = <EstimateLineItem[]>[{ id: '1', itemDescription:'desc1' }, { id: '2',  itemDescription:'desc2' }];
+    const fittingsSolutions = <EstimateLineItem[]>[
+      { id: '1', itemDescription: 'desc1' },
+      { id: '2', itemDescription: 'desc2' },
+    ];
 
     jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === AutomaticFittingsSelectors.getFittingsSolutions) {

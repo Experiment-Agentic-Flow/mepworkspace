@@ -5,6 +5,8 @@
     "Origin",
     "Document Name",
     "Count",
-    "Product Name"
-  ]
+    "Product Name",
+    "RevitBasicSampleProject.ifc"
+  ],
+  "InActiveItems": "ProfileName"
 }

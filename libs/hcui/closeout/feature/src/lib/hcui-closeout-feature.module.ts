@@ -71,6 +71,7 @@ import { SubContractorsResolverService } from './services/sub-contractors-resolv
 import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
 import { LaborResolverService } from './services/labor-resolver.service';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
+import { FinalquotesComponent } from './components/finalquotes/finalquotes.component';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -286,6 +287,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     FinalrentalequipmentComponent,
     FinalgeneralexpenseComponent,
     FinalsubcontractorComponent,
+    FinalquotesComponent,
     FinallabordetailComponent,
     FinalmaterialdetailComponent,
     FinalmasterComponent,

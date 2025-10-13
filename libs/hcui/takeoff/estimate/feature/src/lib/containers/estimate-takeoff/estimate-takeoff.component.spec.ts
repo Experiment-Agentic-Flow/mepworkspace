@@ -1,5 +1,4 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationSkipped, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -9,7 +8,6 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -23,7 +21,6 @@ describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let splitWindowDrawingFacadeMock: Partial<SplitWindowDrawingFacade>;
-  let featureFlagsApiMock: Partial<FeatureFlagsApi>;
   let router;
   let routerEvents$: BehaviorSubject<any>;
 
@@ -37,10 +34,6 @@ describe('EstimateTakeoffComponent', () => {
     splitWindowDrawingFacadeMock = {
       isWindowDrawingDetached$: isWindowDrawingDetached$.asObservable(),
       selectAnnotationByEstimateLineItemId: jest.fn(),
-    };
-
-    featureFlagsApiMock = {
-      getFlagStatus: () => signal(true),
     };
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
@@ -66,7 +59,6 @@ describe('EstimateTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacadeMock },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
       ],
@@ -115,17 +107,6 @@ describe('EstimateTakeoffComponent', () => {
         coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
         initComponent();
         expect(component.disableTakeoff).toBe(testCase.isDisabled);
-      });
-    });
-  });
-
-  describe('toggleSeparateWindowsMode', () => {
-    it('should allow toggling of separate windows mode', (done) => {
-      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
-      component.toggleSeparateWindowsMode(true);
-      component.isSplitAuditTrailMode$.subscribe((mode) => {
-        expect(mode).toBe(true);
-        done();
       });
     });
   });
@@ -186,16 +167,4 @@ describe('EstimateTakeoffComponent', () => {
     });
   });
 
-  describe('Split window mode', () => {
-    it('should set isSplitAuditTrailMode$ to true', (done) => {
-      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
-      initComponent();
-      isWindowDrawingDetached$.next(true);
-      fixture.detectChanges();
-      component.isSplitAuditTrailMode$.subscribe((mode) => {
-        expect(mode).toBe(true);
-        done();
-      });
-    });
-  });
 });

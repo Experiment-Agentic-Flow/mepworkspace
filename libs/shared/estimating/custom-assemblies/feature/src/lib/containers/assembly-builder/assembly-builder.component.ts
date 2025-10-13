@@ -399,7 +399,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   handleTakeOffType(selectedAssembly: Assembly): void {
     // takeoff type is automatically updated for assemblies and designations that haven't been taken off
-    var currentTakeoffType = this.takeoffType;
+    var currentTakeoffType = this.assemblyType;
     if (this.assemblyCategory == AssemblyCategory.Assembly || !this.isDesignationInUse) {
       if (this.hasItems) {
         this.takeoffType = this.getTakeoffTypeFromAssemblyItems();
@@ -416,7 +416,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
     if (!this.isDesignationInUse) {
       // designation hasn't been taken off
-      if (currentTakeoffType !== this.takeoffType && this.hasItems) {
+      if (currentTakeoffType !== undefined && currentTakeoffType !== this.takeoffType && this.hasItems) {
         this.showTakeoffTypeChangedDialog();
       }
 

@@ -1,6 +1,12 @@
 import { AssembliesHelper } from './assemblies.helper';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { AssemblyItemUi, ContentListItem, MeasureType, OperationType, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  AssemblyItemUi,
+  ContentListItem,
+  MeasureType,
+  OperationType,
+  CalculationBaseType,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssembliesHelper', () => {
   describe('updateTopazAssemblyItems', () => {
@@ -99,7 +105,7 @@ describe('AssembliesHelper', () => {
             priceQuantity: 1,
             laborQuantity: 1,
           },
-          listId: ''
+          listId: '',
         },
         {
           id: '2',
@@ -112,7 +118,7 @@ describe('AssembliesHelper', () => {
             priceQuantity: 2,
             laborQuantity: 2,
           },
-          listId: ''
+          listId: '',
         },
       ];
 
@@ -165,7 +171,10 @@ describe('AssembliesHelper', () => {
         },
       ];
 
-      const result = AssembliesHelper.updateContentListAssemblyItems(updatedContentListItems, currentContentListAssemblyItems);
+      const result = AssembliesHelper.updateContentListAssemblyItems(
+        updatedContentListItems,
+        currentContentListAssemblyItems
+      );
 
       expect(result).toEqual([
         {
@@ -354,6 +363,5 @@ describe('AssembliesHelper', () => {
         },
       ]);
     });
-
   });
 });

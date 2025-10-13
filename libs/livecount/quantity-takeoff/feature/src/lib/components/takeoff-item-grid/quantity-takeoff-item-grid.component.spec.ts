@@ -43,6 +43,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { Guid } from 'guid-typescript';
+import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationGroup, AnnotationGroupType, CrudOperation, ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -180,6 +181,7 @@ describe(TakeoffItemGridComponent.name, () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
+          isModelConverted: false,
         },
       ]),
     };
@@ -2632,15 +2634,15 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
         });
 
-        // it('should begin loader on the property reset click', () => {
-        //   const beginLoadingSpy = jest.fn();
-        //   (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
-        //     beginCustomLoading: beginLoadingSpy,
-        //   } as any);
-        //   (quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<boolean>).next({
-        //     fieldname: 'count',
-        //     data: { count: '1' },
-        //   } as any);
+        it('should begin loader on the property reset click', () => {
+          const beginLoadingSpy = jest.fn();
+          (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+            beginCustomLoading: beginLoadingSpy,
+          } as any);
+          (quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<PropertyResetRequest>).next({
+            fieldname: 'count',
+            data: { count: '1' },
+          } as any);
 
         //   expect(beginLoadingSpy).toHaveBeenCalled();
         //   expect(component.loaderEnabled).toBeTruthy();

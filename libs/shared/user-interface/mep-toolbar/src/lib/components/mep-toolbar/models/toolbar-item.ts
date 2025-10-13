@@ -6,6 +6,8 @@ export interface DropDownButtonItem {
   itemClicked?: (e: any) => void;
   text: string;
   id: string;
+  imageSrc?: string;
+  iconClass?: string;
 }
 
 export interface MEPToolbarItem extends dxToolbarItem {

@@ -26,24 +26,27 @@ export class ContentListEffects {
         this.store.select(ContentListSelectors.getContentListTreeStatesByCategory),
         this.store.select(ContentListSelectors.getCategories),
         this.store.select(ContentListSelectors.getExpandedListIds),
-        this.store.select(ContextSelectors.getIsOrderedContentShown)
+        this.store.select(ContextSelectors.getIsOrderedContentShown),
+        this.store.select(ContentListSelectors.getEntityId)
       ),
-      switchMap(([action, contentListTreeStatesByCategory, categories, expandedListIds, isOrderedContentShown]) => {
-        const orderBy = isOrderedContentShown ? 'orderKey' : null;
-        const loadListsCalls: Observable<any>[] = [];
-        loadListsCalls.push(this.contentListManagementService.loadLists(categories, null, orderBy));
-        //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
-        const expandedLists =
-          expandedListIds?.length > 0
-            ? expandedListIds
-            : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
-        if (expandedLists) {
-          expandedLists.forEach((id) =>
-            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id, orderBy))
-          );
+      switchMap(
+        ([action, contentListTreeStatesByCategory, categories, expandedListIds, isOrderedContentShown, entityId]) => {
+          const orderBy = isOrderedContentShown ? 'orderKey' : null;
+          const loadListsCalls: Observable<any>[] = [];
+          loadListsCalls.push(this.contentListManagementService.loadLists(categories, entityId, null, orderBy));
+          //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
+          const expandedLists =
+            expandedListIds?.length > 0
+              ? expandedListIds
+              : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
+          if (expandedLists) {
+            expandedLists.forEach((id) =>
+              loadListsCalls.push(this.contentListManagementService.loadLists(categories, entityId, id, orderBy))
+            );
+          }
+          return forkJoin(loadListsCalls);
         }
-        return forkJoin(loadListsCalls);
-      }),
+      ),
       map((resultsArray) => {
         return ContentListActions.expandedListsLoadedSuccess({
           loadedLists: [].concat(...resultsArray),
@@ -67,13 +70,14 @@ export class ContentListEffects {
       ofType(ContentListActions.listExpanded),
       withLatestFrom(
         this.store.select(ContentListSelectors.getCategories),
-        this.store.select(ContextSelectors.getIsOrderedContentShown)
+        this.store.select(ContextSelectors.getIsOrderedContentShown),
+        this.store.select(ContentListSelectors.getEntityId)
       ),
-      switchMap(([action, categories, isOrderedContentShown]) =>
+      switchMap(([action, categories, isOrderedContentShown, entityId]) =>
         race(
           this.existingCategoryEffectsCancelled$,
           this.contentListManagementService
-            .loadLists(categories, action.listId, isOrderedContentShown ? 'orderKey' : null)
+            .loadLists(categories, entityId, action.listId, isOrderedContentShown ? 'orderKey' : null)
             .pipe(
               map((lists) => {
                 return ContentListActions.listExpandedSuccess({
@@ -197,9 +201,11 @@ export class ContentListEffects {
     this.actions$.pipe(
       ofType(ContentListActions.checkListExists),
       switchMap((action) =>
-        this.contentListManagementService.checkListExists(action.description, action.categories, action.parentId).pipe(
+        this.contentListManagementService.checkListExists(action.description, action.categories, action.parentId, action.entityId).pipe(
           map((exists) => {
-            return ContentListActions.checkListExistsComplete({ exists, description: action.description, categories: action.categories, parentId: action.parentId });
+            return ContentListActions.checkListExistsComplete(
+              { exists, description: action.description, categories: action.categories, parentId: action.parentId, entityId: action.entityId }
+            );
           }),
           catchError(() => of(ContentListActions.checkListExistsFailure({ description: action.description, categories: action.categories, parentId: action.parentId })))
         )

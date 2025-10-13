@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   GetSession,
@@ -30,10 +31,9 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import * as OrchestrationActions from '../orchestration.actions';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ROUTE_PATHS } from './../../app.constants';
+import * as OrchestrationActions from '../orchestration.actions';
 import { LoginEffects } from './login.effects';
 
 describe('LoginEffects', () => {

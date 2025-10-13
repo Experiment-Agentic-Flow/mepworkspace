@@ -5,7 +5,12 @@
 
 <div class="header-wrapper">
   <mep-general-page-header>
-    <mep-search-bar [placeHolder]="defaultSearchPlaceholder" (startSearch)="startSearchProcess($event)">
+    <mep-search-bar 
+    [placeHolder]="defaultSearchPlaceholder"
+    [productSuggestions]="productSuggestions"
+    (startSearch)="startSearchProcess($event)"
+    (findProductSuggestions)="findProductSuggestions($event)"
+    (suggestionSelected)="handleSuggestions($event)">
     </mep-search-bar>
   </mep-general-page-header>
 </div>
