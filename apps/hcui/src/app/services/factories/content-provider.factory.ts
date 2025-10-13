@@ -6,10 +6,8 @@ import {
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
-import { FeatureFlags } from '../../../hcui-flags';
 
 @Injectable({
   providedIn: 'root',
@@ -19,18 +17,14 @@ export class ContentProviderFactory {
 
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
-  hvacContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
-  readonly isHvacFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.hvacContentProviders$ = of([]);
 
     this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
