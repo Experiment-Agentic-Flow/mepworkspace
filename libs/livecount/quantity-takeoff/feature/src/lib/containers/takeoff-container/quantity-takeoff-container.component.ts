@@ -69,21 +69,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });
-
-    // effect(() => {
-    //   const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
-    //   if (
-    //     qty?.countedCount &&
-    //     this.activeQuantity &&
-    //     this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
-    //   ) {
-    //     this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-    //       quantityTakeoffId: this.activeQuantityTakeoffId,
-    //       value: qty.countedCount,
-    //     });
-    //   }
-    // });
-    // this.isSpinnerVisible$ = this.quantityTakeoffManagerFacade.isModelDataLoading$;
   }
 
   ngOnInit(): void {
@@ -118,57 +103,11 @@ export class TakeoffContainerComponent implements OnInit {
 
 
   private resetOnTakeoffFinished() {
-    this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      if (this.quantitiesResolvedWithAnnotation) {
-        // Reload annotations for drawing to remove the unsaved annotations
-        this.stateService.loadAnnotationsForDrawing(this.selectedDrawingId);
-      }
-      this.isNewTakeoffInProgress = false;
-      this.canvasManager.cancelRun(true);
-      this.quantitiesResolvedWithAnnotation = false;
-    });
-
-    this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.isNewTakeoffInProgress = false;
-      this.canvasManager.cancelRun(true);
-      this.quantitiesResolvedWithAnnotation = false;
-    });
-
     this.quantityTakeoffFacade.quantityTakeoffPanelOpened$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isPanelOpen: boolean) => {
         this.onPanelOpenStateChange(isPanelOpen);
       });
-  }
-
-
-  private setTakeoffTool() {
-    const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
-      this.activeQuantity.annotationType
-    );
-
-    this.sharedGraphicalTakeoffApi.startTakeoff({
-      takeoffId: this.activeQuantityTakeoffId,
-      itemDescription: undefined,
-      annotationGroupType,
-      isLinkToEstimatingStep: false,
-      canDraw: true,
-      presentation: 'primary',
-    });
-  }
-
-  private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
-    switch (annotationType) {
-      case 'count': {
-        return AnnotationGroupType.manualCountTakeoff;
-      }
-      case 'length': {
-        return AnnotationGroupType.lengthTakeoff;
-      }
-      case 'area': {
-        return AnnotationGroupType.areaTakeoff;
-      }
-    }
   }
 
   onDragStart() {
@@ -207,7 +146,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.isBottomPanelOpen = false;
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'pixel';
-      this.bottomPanelSplitSize = 70;
+      this.bottomPanelSplitSize = 46;
     }
   }
 

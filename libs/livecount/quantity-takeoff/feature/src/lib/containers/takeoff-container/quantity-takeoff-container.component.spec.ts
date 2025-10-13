@@ -174,6 +174,19 @@ describe('TakeoffContainerComponent', () => {
     expect(component.newGridHeight).toBe(65);
   });
 
+  it('should collapse bottom panel on side panel open', () => {
+    createComponent();
+    const event = { element: { nativeElement: { id: 'split area' } } };
+    component.splitArea = <any>[event];
+    component.splitComponent = { unit: 'percent' } as any;
+
+    component.onPanelOpenStateChange(true);
+    expect(component.isSplitDisabled).toBeTrue();
+    expect(component.isBottomPanelOpen).toBeFalse();
+    expect(component.splitComponent.unit).toEqual('pixel');
+    expect(component.bottomPanelSplitSize).toEqual(46);
+  });
+
   it('should expand bottom panel on side panel close', () => {
     createComponent();
     const event = { element: { nativeElement: { id: 'split area' } } };
@@ -204,35 +217,6 @@ describe('TakeoffContainerComponent', () => {
     });
   });
 
-  describe('getAnnotationGroupTypeFromQuantityAnnotationType', () => {
-    it('should return lengthTakeoff annotation group type when annotationType is length', () => {
-      createComponent();
-
-      // Using private method via type casting to access it directly for testing
-      const result = component[`getAnnotationGroupTypeFromQuantityAnnotationType`](QuantityAnnotationType.length);
-
-      expect(result).toBe(AnnotationGroupType.lengthTakeoff);
-    });
-
-    it('should return areaTakeoff annotation group type when annotationType is area', () => {
-      createComponent();
-
-      // Using private method via type casting to access it directly for testing
-      const result = (component as any).getAnnotationGroupTypeFromQuantityAnnotationType(QuantityAnnotationType.area);
-
-      expect(result).toBe(AnnotationGroupType.areaTakeoff);
-    });
-
-    it('should return manualCountTakeoff annotation group type when annotationType is count', () => {
-      createComponent();
-
-      // Using private method via type casting to access it directly for testing
-      const result = (component as any).getAnnotationGroupTypeFromQuantityAnnotationType(QuantityAnnotationType.count);
-
-      expect(result).toBe(AnnotationGroupType.manualCountTakeoff);
-    });
-  });
-
   it('should set selected estimate id', () => {
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('e-1');
@@ -260,85 +244,6 @@ describe('TakeoffContainerComponent', () => {
     fixture.detectChanges();
 
     expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-  });
-
-  it('should set takeoff tool when quantity has changed', fakeAsync(() => {
-    const quantityTakeoffItem = {
-      id: 'qti-id',
-      itemDescription: 'QTI Description',
-    } as QuantityTakeoffItem;
-    quantityTakeoffFacade.quantityTakeoffItem$ = of(quantityTakeoffItem);
-    quantityTakeoffFacade.quantityTakeoffStarted$ = of(quantityTakeoffItem);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-      name: 'count',
-      annotationType: QuantityAnnotationType.count,
-    });
-
-    createComponent();
-    fixture.detectChanges();
-    tick();
-
-    expect(component.activeQuantity).toEqual({ name: 'count', annotationType: QuantityAnnotationType.count });
-
-    expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
-      takeoffId: 'new-guid-1',
-      itemDescription: undefined,
-      annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-      isLinkToEstimatingStep: false,
-      canDraw: true,
-      presentation: 'primary',
-    } as TakeoffInProgress);
-  }));
-
-  it('should reset current takeoff when quantity takeoff has cancelled', () => {
-    quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.isNewTakeoffInProgress).toBeFalsy();
-    expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-    expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
-  });
-
-  it('should reset current takeoff when quantity takeoff has committed', () => {
-    quantityTakeoffFacade.quantityTakeoffCommitted$ = of(<any>{ id: '1' });
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(component.isNewTakeoffInProgress).toBeFalsy();
-    expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-    expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
-  });
-
-  it('should update takeoff count value with current annotation quantities value', () => {
-    const quantity = { countedCount: 1 } as Quantities;
-    jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockImplementation(signal(quantity));
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-      name: 'count',
-      annotationType: QuantityAnnotationType.count,
-    });
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalled();
-  });
-
-  it('should reload annotations for drawing to remove the unsaved annotations', () => {
-    const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-    quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
-    quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
-    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of(<any>{
-      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
-    });
-
-    createComponent();
-    component.quantitiesResolvedWithAnnotation = true;
-    fixture.detectChanges();
-
-    expect(stateService.loadAnnotationsForDrawing).toHaveBeenCalled();
   });
 
   it('should emit selected Takeoff Id From Grid', () => {

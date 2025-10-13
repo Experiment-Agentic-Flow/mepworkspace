@@ -102,21 +102,23 @@ describe('QuantityTakeoffFacade', () => {
   });
 
   describe('quantityTakeoffStarted$', () => {
-    it('should provide the quantity takeoff when panel is activated', () => {
-      const quantityTakeoff = <any>{ count: 1, length: 2 };
+  it('should emit the boolean value from the set3DView action', () => {
+    const subject = TestBed.inject(QuantityTakeoffFacade);
+    const emits = [];
 
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, quantityTakeoff);
-      const subject = TestBed.inject(QuantityTakeoffFacade);
-      const emits = [];
+    subject.quantityTakeoffStarted$.subscribe((is3DVisible) => emits.push(is3DVisible));
 
-      subject.quantityTakeoffStarted$.subscribe((success) => emits.push(success));
+    // Dispatch the set3DView action with value: false
+    actions$.next({ type: '[Quantity Takeoff Manager] Set 3D View', value: false });
 
-      actions$.next(QuantityTakeoffAction.activateQuantityTakeoffPanel());
+    expect(emits[0]).toBe(false);
 
-      expect(emits[0]).toEqual(quantityTakeoff);
-    });
+    // Dispatch another set3DView action with value: true
+    actions$.next({ type: '[Quantity Takeoff Manager] Set 3D View', value: true });
+
+    expect(emits[1]).toBe(true);
   });
+});
 
   describe('quantityResolved', () => {
     it('should dispatch the action that quantity has been resolved', () => {

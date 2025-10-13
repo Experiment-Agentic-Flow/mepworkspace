@@ -151,7 +151,7 @@ describe(TakeoffItemGridComponent.name, () => {
     } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
-      quantityTakeoffStarted$: new Subject<QuantityTakeoffItem>()
+      quantityTakeoffStarted$: new Subject<boolean>()
     };
     sharedGraphicalTakeoffApi = {
       cancelRunSuccess$: cancelRunSuccessSubject.asObservable(),
@@ -258,12 +258,7 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.isNewTakeoffInProgress).toBeFalsy();
       
       // Emit from the subject with a properly typed QuantityTakeoffItem
-      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<QuantityTakeoffItem>).next({ 
-        id: 'mockTakeoff',
-        itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
-        estimateId: 'test-estimate'
-      } as QuantityTakeoffItem);
+      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<boolean>).next(false);
       
       // Check that the flag is set
       expect(component.isNewTakeoffInProgress).toBeTruthy();
@@ -271,12 +266,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should call canvasManager.cancelRun(true) when quantityTakeoffStarted$ emits', () => {
       // Emit from the subject with a properly typed QuantityTakeoffItem
-      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<QuantityTakeoffItem>).next({ 
-        id: 'mockTakeoff',
-        itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
-        estimateId: 'test-estimate'
-      } as QuantityTakeoffItem);
+      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<boolean>).next(false);
       
       // Verify that cancelRun was called with true
       expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
@@ -285,22 +275,6 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should not call cancelRun if quantityTakeoffStarted$ does not emit', () => {
       // Verify that cancelRun was not called
       expect(component['canvasManager'].cancelRun).not.toHaveBeenCalled();
-    });
-
-    it('should handle undefined canvasManager gracefully', () => {
-      
-      // Emit from the subject - should not throw an error
-      expect(() => {
-        (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<QuantityTakeoffItem>).next({ 
-          id: 'mockTakeoff',
-          itemDescription: 'Test Item',
-          itemType: QuantityTakeoffItemType.other,
-          estimateId: 'test-estimate'
-        } as QuantityTakeoffItem);
-      }).not.toThrow();
-      
-      // The isNewTakeoffInProgress should still be set
-      expect(component.isNewTakeoffInProgress).toBeTruthy();
     });
   });
   

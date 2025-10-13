@@ -5,8 +5,9 @@ import { Component } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -29,11 +30,17 @@ class WrapperComponent {
 })
 class SvgIconComponentStub {}
 
+
 describe('CellValidationEditTemplateComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
+  let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
+  let cellValidationEditTemplateFixture: ComponentFixture<CellValidationEditTemplateComponent>;
+  let cellValidationEditTemplateComponent: CellValidationEditTemplateComponent;
 
   beforeEach(async () => {
+    quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade);
+    jest.spyOn(quantityTakeoffItemQuantitiesFacade, 'removeCommittedAnnotationGroup');
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -56,13 +63,19 @@ describe('CellValidationEditTemplateComponent', () => {
       ],
       providers: [
         provideTranslocoLocale(),
+        { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade }
       ],
     }).compileComponents();
-
     fixture = TestBed.createComponent(WrapperComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
+   function createComponent() {
+     cellValidationEditTemplateFixture = TestBed.createComponent(CellValidationEditTemplateComponent);
+     cellValidationEditTemplateComponent = cellValidationEditTemplateFixture.componentInstance;
+     cellValidationEditTemplateFixture.detectChanges();
+    }
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -125,4 +138,84 @@ describe('CellValidationEditTemplateComponent', () => {
 
     expect(setSpy).toHaveBeenCalled();
   });
+
+   describe('onCancelAnnotationClick', () => {
+     beforeEach(() => {
+       createComponent();
+     });
+
+     it('should call removeCommittedAnnotationGroup when annotation exists', () => {
+       // Arrange
+       const cellWithAnnotation = {
+         column: { name: 'count' },
+         data: {
+           count: {
+             hasAnnotation: true,
+             quantityTakeoffId: 'test-annotation-id-123',
+           },
+         },
+       };
+
+       // Act
+       cellValidationEditTemplateComponent.onCancelAnnotationClick(cellWithAnnotation);
+
+       // Assert
+       expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).toHaveBeenCalledWith(
+         'test-annotation-id-123'
+       );
+     });
+
+     it('should not call removeCommittedAnnotationGroup when cell has no annotation', () => {
+       // Arrange
+       const cellWithoutAnnotation = {
+         column: { name: 'count' },
+         data: {
+           count: {
+             hasAnnotation: false,
+             quantityTakeoffId: null,
+           },
+         },
+       };
+
+       // Act
+       cellValidationEditTemplateComponent.onCancelAnnotationClick(cellWithoutAnnotation);
+
+       // Assert
+       expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
+     });
+
+     it('should not call removeCommittedAnnotationGroup when hasAnnotation is true but quantityTakeoffId is missing', () => {
+       // Arrange
+       const cellWithMissingId = {
+         column: { name: 'count' },
+         data: {
+           count: {
+             hasAnnotation: true,
+             // quantityTakeoffId is undefined
+           },
+         },
+       };
+
+       // Act
+       cellValidationEditTemplateComponent.onCancelAnnotationClick(cellWithMissingId);
+
+       // Assert
+       expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
+     });
+
+     it('should not throw error when cell data structure is incomplete', () => {
+       // Arrange
+       const incompleteCell = {
+         column: { name: 'count' },
+         // data is missing
+       };
+
+       // Act & Assert
+       expect(() => {
+         cellValidationEditTemplateComponent.onCancelAnnotationClick(incompleteCell);
+       }).not.toThrow();
+
+       expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
+     });
+   });
 });
