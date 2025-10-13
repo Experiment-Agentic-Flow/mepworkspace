@@ -2452,7 +2452,10 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
   public combinedTotalItemCostItemFieldChangeAllowed(costType: CostType | undefined, costItem: CostItem | undefined, fieldName: string, changeMethod: ChangeMethod) {
     switch (fieldName) {    
       case CostItem.nameof("quantityAdjusted"):
-      case CostItem.nameof("quantity"):
+      case CostItem.nameof("quantity"): {
+        return costType ? !costType.hasHours : false;
+      }
+
       case CostItem.nameof("total"):
       case CostItem.nameof("totalAdjusted"): {
         return false;
