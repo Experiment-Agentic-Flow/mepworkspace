@@ -93,6 +93,7 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.ClickSelectExistingButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _debugToolsSidePanelPage.ClickLinkExistingAnnotationButton();
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       SetDebugDrawStateToDefault();
     }

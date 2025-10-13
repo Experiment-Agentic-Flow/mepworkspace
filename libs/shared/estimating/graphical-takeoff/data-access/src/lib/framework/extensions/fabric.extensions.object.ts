@@ -1,5 +1,5 @@
-import { fabric } from 'fabric';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { fabric } from 'fabric';
 export class FabricExtensionsObject {
   static initialize() {
     fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
@@ -23,6 +23,7 @@ export class FabricExtensionsObject {
           'detailScaleMultiplier',
           'drawingId',
           'elevation',
+          'endPoint',
           'groupId',
           'groupType',
           'hidden',
@@ -69,7 +70,7 @@ export class FabricExtensionsObject {
         case AnnotationType.linkedView:
         case AnnotationType.circle: {
           const obj = this as fabric.Circle;
-          obj.set('radius', obj.radius * obj.scaleX)
+          obj.set('radius', obj.radius * obj.scaleX);
           obj.scaleX = 1;
           obj.scaleY = 1;
           break;

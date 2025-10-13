@@ -10,14 +10,16 @@ export class ListManagementSearchAdapterFactory {
     listCategories: string[],
     sourceFilters: string[],
     searchFields: string[] = [],
-    orderBy?: string
+    orderBy?: string,
+    entityId?: string
   ): ListManagementSearchAdapter {
     const adapter = new ListManagementSearchAdapter(
       this.contentListManagementService,
       listCategories,
       sourceFilters,
       searchFields,
-      orderBy
+      orderBy,
+      entityId
     );
     return adapter;
   }

@@ -1,8 +1,13 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  AnnotationCommands,
+  AnnotationGroupPersistenceData,
+  AnnotationsApi,
+} from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
@@ -20,7 +25,8 @@ import { AnnotationsFacade } from '../+state/annotations.facade';
 export class AnnotationsApiService implements AnnotationsApi {
   constructor(
     private actions$: Actions,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private store: Store
   ) {}
 
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
@@ -42,6 +48,8 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
   readonly selectedAnnotationGroups = this.annotationsFacade.selectedAnnotationGroups;
 
+  readonly selectedAnnotationIds = this.annotationsFacade.selectedAnnotationIds;
+
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
   readonly isAnnotationGroupsUpdated$ = this.annotationsFacade.isAnnotationGroupsUpdated$;
@@ -62,6 +70,10 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  }
+
+  reloadAnnotationGroups(): void {
+    this.store.dispatch(AnnotationCommands.reloadAnnotationGroups());
   }
 
   handleGroupPersistence(data: AnnotationGroupPersistenceData) {

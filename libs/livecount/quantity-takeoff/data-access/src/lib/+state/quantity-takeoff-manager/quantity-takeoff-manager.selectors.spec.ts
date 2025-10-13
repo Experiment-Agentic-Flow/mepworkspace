@@ -17,6 +17,8 @@ import {
   QuantityTakeoffItemDetails,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -107,10 +109,19 @@ describe('Takeoff Labor Selectors', () => {
   });
   describe('getPropertyCellDataToReset', () => {
     it('should return reset property cell data from state', () => {
-      quantityTakeoffManagerState.propertyCellDataToReset = true;
+      const data = {
+        fieldName: 'count',
+        takeoffData: {
+          id: '1',
+          itemType: QuantityTakeoffItemType.other,
+          origin: 'test',
+          count: { value: 1, isManuallyEdited: false},
+        } as ConnectFileItem,
+      } as PropertyResetRequest;
+      quantityTakeoffManagerState.propertyCellDataToReset = data;
       const result = quantityTakeoffManagerQuery.getPropertyCellDataToReset(storeState);
 
-      expect(result).toEqual(true);
+      expect(result).toEqual(data);
     });
   });
 
@@ -168,9 +179,18 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getFieldsToProject', () => {
     it('should return FieldsToProject  from state', () => {
-      quantityTakeoffManagerState.fieldsToProject  = ['count', 'length'];
+      quantityTakeoffManagerState.fieldsToProject = ['count', 'length'];
       const result = quantityTakeoffManagerQuery.getFieldsToProject(storeState);
       expect(result).toEqual(['count', 'length']);
+    });
+  });
+
+  describe('getIsModelDataLoading', () => {
+    it('should return is model data loading from state based on connectModelsDataProcessed and connectModelsDataDownloaded flag from state', () => {
+      quantityTakeoffManagerState.connectModelsDataDownloaded = false;
+      quantityTakeoffManagerState.connectModelsDataProcessed = true;
+      const result = quantityTakeoffManagerQuery.getIsModelDataLoading(storeState);
+      expect(result).toBe(true);
     });
   });
 });

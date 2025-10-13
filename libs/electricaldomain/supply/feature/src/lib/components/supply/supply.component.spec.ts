@@ -1,17 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SupplyEntity, SupplyFacade, SupplyState, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply.actions';
 import { SupplyComponent } from './supply.component';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { Injector, signal } from '@angular/core';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { runInInjectionContext } from '@angular/core';
 
 
 interface TestSchema {
@@ -31,10 +32,11 @@ describe('SupplyComponent', () => {
   let supplyFacade: SupplyFacade;
   let store: Store<TestSchema>;
   let saveService: ProtectivedeviceSaveService;
+  let routeParamsSubject$ = new Subject();
+  let fetchedSupplySubject$ = new Subject();
 
   beforeEach(async () => {
     supplyFacade = MockService(SupplyFacade);
-    supplyFacade.fetchedFrequencyOptions$ = EMPTY;
     supplyFacade.fetchedFrequencyOptions$ = EMPTY;
     supplyFacade.fetchedNominalThreePhaseVoltageOptions$ = EMPTY;
     supplyFacade.fetchedNominalSinglePhaseVoltageOptions$ = EMPTY;
@@ -46,6 +48,10 @@ describe('SupplyComponent', () => {
     supplyFacade.earthFaultLevelsOptions$ = EMPTY;
     supplyFacade.isLoaded$ = EMPTY;
     supplyFacade.inputEnabledSignal = signal(true);
+    supplyFacade.fetchedSupply$ = fetchedSupplySubject$.asObservable();
+    supplyFacade.hasConnectionAndVoltageValidationErrorsSignal = signal(false);
+    supplyFacade.hasFaultConditionsValidationErrorsSignal = signal(false);
+    supplyFacade.isApplyEnabledSignal = signal(false);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -64,6 +70,7 @@ describe('SupplyComponent', () => {
         { provide: SupplyFacade, useValue: supplyFacade },
         provideMockStore<SupplyEntity>(),
         { provide: LocaleService, useValue: mockLocaleService },
+        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { paramMap: { get: () => '' }, queryParamMap: { get: () => '' } } } },
       ]
     }).compileComponents();
 
@@ -83,7 +90,7 @@ describe('SupplyComponent', () => {
     const projectId = 'projectId';
     const supplyId = 'supplyId';
     const supply = {} as ViewSupply;
-
+    
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     const emitSaveProtectionEventSpy = jest.spyOn(saveService, 'emitSaveProtectionEvent');
 
@@ -92,4 +99,48 @@ describe('SupplyComponent', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(SupplyActions.updateSupply({ projectId, supplyId, viewSupply: supply }));
     expect(emitSaveProtectionEventSpy).toHaveBeenCalled();
   });
+  
+  it('should dispatch initializeSupply only once per route change, but again for a new route', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      // First route change
+      routeParamsSubject$.next({ projectId: 'prjX', supplyId: 'supX' });
+      tick();
+      fetchedSupplySubject$.next(null);
+      tick();
+
+      // Second route change (different params)
+      routeParamsSubject$.next({ projectId: 'prjY', supplyId: 'supY' });
+      tick();
+      fetchedSupplySubject$.next(null);
+      tick();
+
+      // Should dispatch once per route change
+      expect(dispatchSpy).toHaveBeenCalledTimes(2);
+      expect(dispatchSpy).toHaveBeenNthCalledWith(1,SupplyActions.initializeSupply({ projectId: 'prjX', supplyId: 'supX' }));
+      expect(dispatchSpy).toHaveBeenNthCalledWith(2,SupplyActions.initializeSupply({ projectId: 'prjY', supplyId: 'supY' }));
+    });
+  }));
+
+  it('should set supply when fetchedSupply$ emits a value and route params change', fakeAsync(() => {
+    const injector = TestBed.inject(Injector);
+    runInInjectionContext(injector, () => {
+      const validSupply: ViewSupply = { id: 'supplyId' } as ViewSupply;
+
+      // Simulates the route change
+      routeParamsSubject$.next({ projectId: 'prjTest', supplyId: 'supTest' });
+      tick();    
+      
+      // Assert that supply is not set before emission
+      expect(component.supply).toEqual({});
+
+      // Emits the supply value after the route change
+      fetchedSupplySubject$.next(validSupply);
+      tick();
+
+      expect(component.supply).toEqual(validSupply);
+    });
+  }));
 });

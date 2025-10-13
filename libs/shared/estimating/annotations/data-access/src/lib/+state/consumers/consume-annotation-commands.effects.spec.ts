@@ -140,11 +140,17 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       const typicalHeaderId = 'typicalHeaderId';
 
       actions$ = hot('a', {
-        a: AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId),
+        a: AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(
+          deletedLineItemIdsWithLinkedAnnotations,
+          typicalHeaderId
+        ),
       });
 
       const expected = hot('a', {
-        a: AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations, typicalHeaderId),
+        a: AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(
+          deletedLineItemIdsWithLinkedAnnotations,
+          typicalHeaderId
+        ),
       });
 
       expect(effects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(expected);

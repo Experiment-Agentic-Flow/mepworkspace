@@ -7,11 +7,11 @@ import {
   RentalEquipmentPricingModel,
   GeneralExpensePricingModel,
   SubContractorsPricingModel,
+  QuotesPricingModel,
   FinalPricingPayloadModel,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { of, NEVER } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -22,6 +22,9 @@ import { FinalrentalequipmentComponent } from '../finalrentalequipment/finalrent
 import { FinalgeneralexpenseComponent } from '../finalgeneralexpense/finalgeneralexpense.component';
 import { FinalsubcontractorComponent } from '../finalsubcontractor/finalsubcontractor.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FinalquotesComponent } from '../finalquotes/finalquotes.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('FinalmasterComponent', () => {
   const dummyPayload: FinalPricingPayloadModel = {
@@ -32,6 +35,7 @@ describe('FinalmasterComponent', () => {
     rentalEquipmentPricing: new Object() as RentalEquipmentPricingModel,
     generalExpensePricing: new Object() as GeneralExpensePricingModel,
     subContractorsPricing: new Object() as SubContractorsPricingModel,
+    quotesPricing: new Object() as QuotesPricingModel,
     footerTax: -1,
     footerOverhead: -1,
     footerMarkup: -1,
@@ -43,6 +47,7 @@ describe('FinalmasterComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
   let aptrinsicStub: AptrinsicService;
   let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
@@ -55,11 +60,15 @@ describe('FinalmasterComponent', () => {
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = NEVER;
 
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.getFlagStatus = jest.fn();
+
     TestBed.configureTestingModule({
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
       declarations: [
         FinalmasterComponent,
@@ -68,11 +77,13 @@ describe('FinalmasterComponent', () => {
         MockComponent(FinalrentalequipmentComponent),
         MockComponent(FinalgeneralexpenseComponent),
         MockComponent(FinalsubcontractorComponent),
+        MockComponent(FinalquotesComponent),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalmasterComponent);
     component = fixture.componentInstance;
+    component.quotesEnabled = signal(true);
     fixture.detectChanges();
   });
 
@@ -87,12 +98,14 @@ describe('FinalmasterComponent', () => {
     expect(component.rentalEquipmentPricingModel).toEqual(dummyPayload.rentalEquipmentPricing);
     expect(component.generalExpensePricingModel).toEqual(dummyPayload.generalExpensePricing);
     expect(component.subContractorsPricingModel).toEqual(dummyPayload.subContractorsPricing);
+    expect(component.quotesPricingModel).toEqual(dummyPayload.quotesPricing);
 
     expect(component.geModelState).toEqual(dummyPayload.generalExpensePricing);
     expect(component.reModelState).toEqual(dummyPayload.rentalEquipmentPricing);
     expect(component.subModelState).toEqual(dummyPayload.subContractorsPricing);
     expect(component.laborPricingState).toEqual(dummyPayload.laborPricing);
     expect(component.materialPricingState).toEqual(dummyPayload.materialPricing);
+    expect(component.quoteState).toEqual(dummyPayload.quotesPricing);
   });
 
   it('closeoutFacade.finalPricing$ not set values when is value is null', () => {
@@ -106,12 +119,14 @@ describe('FinalmasterComponent', () => {
     expect(component.rentalEquipmentPricingModel).toEqual(undefined);
     expect(component.generalExpensePricingModel).toEqual(undefined);
     expect(component.subContractorsPricingModel).toEqual(undefined);
+    expect(component.quotesPricingModel).toEqual(undefined);
 
     expect(component.geModelState).toEqual(undefined);
     expect(component.reModelState).toEqual(undefined);
     expect(component.subModelState).toEqual(undefined);
     expect(component.laborPricingState).toEqual(undefined);
     expect(component.materialPricingState).toEqual(undefined);
+    expect(component.finalquoteState).toEqual(undefined);
   });
 
   [
@@ -132,6 +147,7 @@ describe('FinalmasterComponent', () => {
 
       const fixture = TestBed.createComponent(FinalmasterComponent);
       const component = fixture.componentInstance;
+      component.quotesEnabled = signal(true);
       fixture.detectChanges();
 
       expect(component.isV2Estimate).toEqual(testCase.expectedResponse);
@@ -284,6 +300,23 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateSubContractorsUsingLineItemData).toHaveBeenCalled();
   });
 
+  it('should call facade updateFinalQuotesUsingLineItemData with onFinalQuotesChanged call for v2 estimates', () => {
+    component.finalquoteState = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0,
+    };
+
+    const fq: QuotesPricingModel = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0,
+    };
+    component.isV2Estimate = true;
+    component.onFinalQuotesChanged(fq);
+    expect(closeoutFacadeStub.updateQuotesPricingModelUsingLineItemData).toHaveBeenCalled();
+  });
+
   describe('aptrinsic', () => {
     it('iterate should set key to this.index if key is a number', () => {
       const testObj = { 1: 'value' };
@@ -434,7 +467,18 @@ describe('FinalmasterComponent', () => {
       });
     });
 
-    it('should show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor when isInitFinalPricing is true', () => {
+    describe('aptrinsicHandleQuotePricingChange', () => {
+      it('should set changed to false if quoteState.adjustment === 0', () => {
+        component.quoteState = { adjustment: 0 } as QuotesPricingModel;
+        const testObj = { adjustment: 0 };
+        component.aptrinsicHandleQuotePricingChange(testObj);
+        const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
+        expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
+        expect(args[1]['Is Change']).toBe(false);
+      });
+    });
+
+    it('should show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor, mep-finalquotes when isInitFinalPricing is true', () => {
       component.isInitFinalPricing = true;
       fixture.detectChanges();
 
@@ -452,9 +496,12 @@ describe('FinalmasterComponent', () => {
 
       const finalsubcontractorElement = fixture.debugElement.query(By.css('mep-finalsubcontractor'));
       expect(finalsubcontractorElement).not.toBeNull();
+
+      const finalquotesElement = fixture.debugElement.query(By.css('mep-finalquotes'));
+      expect(finalquotesElement).not.toBeNull();
     });
 
-    it('should not show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor when isInitFinalPricing is false', () => {
+    it('should not show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor, mep-finalquotes when isInitFinalPricing is false', () => {
       component.isInitFinalPricing = false;
       fixture.detectChanges();
 
@@ -472,6 +519,31 @@ describe('FinalmasterComponent', () => {
 
       const finalSubcontractorElement = fixture.debugElement.query(By.css('mep-finalsubcontractor'));
       expect(finalSubcontractorElement).toBeNull();
+
+      const finalQuotesElement = fixture.debugElement.query(By.css('mep-finalquotes'));
+      expect(finalQuotesElement).toBeNull();
+    });
+  });
+
+  describe('mep-finalquotes visibility', () => {
+    it('should show mep-finalquotes when quotesEnabled returns true', () => {
+      const fixture = TestBed.createComponent(FinalmasterComponent);
+      const component = fixture.componentInstance;
+      component.quotesEnabled = signal(true);
+      fixture.detectChanges();
+
+      const finalQuotesElement = fixture.debugElement.query(By.css('mep-finalquotes'));
+      expect(finalQuotesElement).not.toBeNull();
+    });
+
+    it('should not show mep-finalquotes when quotesEnabled returns false', () => {
+      const fixture = TestBed.createComponent(FinalmasterComponent);
+      const component = fixture.componentInstance;
+      component.quotesEnabled = signal(false);
+      fixture.detectChanges();
+
+      const finalQuotesElement = fixture.debugElement.query(By.css('mep-finalquotes'));
+      expect(finalQuotesElement).toBeNull();
     });
   });
 });

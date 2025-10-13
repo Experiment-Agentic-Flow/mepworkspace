@@ -41,15 +41,14 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
           } as AnnotationGroup,
         ],
       };
-      const actionType = ActionType.addToRun;
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorCommands.updateTakeoff({ updateTakeoffInformation, actionType }),
+        a: TakeoffOrchestratorCommands.updateTakeoff({ updateTakeoffInformation }),
       });
 
       expect(effects.updateTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
+          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation }),
         })
       );
     });
@@ -89,11 +88,11 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
         typicalHeaderId: 'typical123',
         typicalHeaderName: 'Test Typical',
       };
-      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+      const annotationGroupIdsToDelete = ['item1', 'item2', 'item3'];
 
       const editTypicalRequest: EditTypicalRequest = {
         editTypicalData: typicalData,
-        deletedLineItemIdsWithLinkedAnnotations: deletedLineItemIdsWithLinkedAnnotations,
+        annotationGroupIdsToDelete: annotationGroupIdsToDelete,
       };
 
       actions$ = hot('a', {

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasAlertComponent } from './canvas-alert.component';
 
-describe('LinkTakeoffComponent', () => {
+describe('CanvasAlertComponent', () => {
   let component: CanvasAlertComponent;
   let fixture: ComponentFixture<CanvasAlertComponent>;
 

@@ -31,12 +31,14 @@ import { DxPopupComponent } from 'devextreme-angular';
       useExisting: forwardRef(() => DxPopupTestDoubleComponent),
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class DxPopupTestDoubleComponent {
   @Input() container: any;
   @Input() title: any;
   @Input() width;
+  @Input() minWidth;
+  @Input() maxWidth;
   @Input() height;
   @Input() maxHeight;
   @Input() minHeight;
@@ -61,8 +63,9 @@ export class DxPopupTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxo-position', template: '',
-    standalone: false
+  selector: 'dxo-position',
+  template: '',
+  standalone: false,
 })
 export class DxoPositionTestDoubleComponent {
   @Input() of;

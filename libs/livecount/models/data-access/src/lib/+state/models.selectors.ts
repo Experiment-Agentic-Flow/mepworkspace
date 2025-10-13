@@ -18,6 +18,10 @@ const getModel3DTakeoffItemsAdding = createSelector(
 const getModel3DProperties = createSelector(getModelsState, (state: ModelsState) => state.properties);
 const getTemplates = createSelector(getModelsState, (state: ModelsState) => state.templates);
 const getTemplatesLoaded = createSelector(getModelsState, (state: ModelsState) => state.templatesLoaded);
+export const getModelOrchestratorState = createSelector(
+  getModelsState,
+  (state) => state.modelsOrchestratorState
+);
 
 export const ModelsQuery = {
   getAllModels,
@@ -29,4 +33,5 @@ export const ModelsQuery = {
   getModel3DProperties,
   getTemplates,
   getTemplatesLoaded,
+  getModelOrchestratorState
 };

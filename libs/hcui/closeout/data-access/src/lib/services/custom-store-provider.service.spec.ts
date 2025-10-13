@@ -467,6 +467,50 @@ describe('CustomStoreProviderService', () => {
         });
       });
 
+      describe('Details', () => {
+        it('should update description for the given quote if description is provided and return promise with user updated values', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuotesDetails');
+
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+          subject.cachedItems = [<any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            description: 'old description',
+            supplier: 'old supplier'
+          }];
+
+          // Act
+          const result = customStore.update('quoteId', { description: 'new description' });
+
+          // Quotes loaded, promise should resolve
+          expect(closeoutQuotesFacade.updateQuotesDetails).toHaveBeenCalledWith('quoteId', 'new description', undefined);
+          expect(result).resolves.toEqual({ id: 'quoteId', description: 'new description' });
+        });
+
+        it('should update supplier for the given quote if supplier is provided and return promise with user updated values', () => {
+          const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+          jest.spyOn(closeoutQuotesFacade, 'updateQuotesDetails');
+
+          const subject = TestBed.inject(CustomStoreProviderService);
+          const customStore = subject.createCustomStore('estimateId');
+          subject.cachedItems = [<any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            description: 'old description',
+            supplier: 'old supplier'
+          }];
+
+          // Act
+          const result = customStore.update('quoteId', { supplier: 'new supplier' });
+
+          // Quotes loaded, promise should resolve
+          expect(closeoutQuotesFacade.updateQuotesDetails).toHaveBeenCalledWith('quoteId', undefined, 'new supplier');
+          expect(result).resolves.toEqual({ id: 'quoteId', supplier: 'new supplier' });
+        });
+      });
+
       it('should update costAdjPercent for the given quote if costAdjPercent is provided and return promise with user updated values', () => {
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
         jest.spyOn(closeoutQuotesFacade, 'updateQuoteCostAdjustment');

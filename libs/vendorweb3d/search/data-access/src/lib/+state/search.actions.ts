@@ -17,7 +17,6 @@ export const loadTreeDataSuccess = createAction(
 
 export const loadTreeDataFailure = createAction(
   '[TreeView] Load Tree Data Failure', 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   props<{ errorMessage: any }>()
 );
 
@@ -58,10 +57,23 @@ export const loadProductsSuccess = createAction(
   props<{ products: PaginatedProduct; mode: string; filters: Filters }>()
 );
 
-
 export const loadProductsFailure = createAction(
   '[Search] Load Products Failure',
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  props<{ errorMessage: any }>()
+);
+
+export const loadProductSuggestions = createAction(
+  '[Search] Load Product Suggestions',
+  props<{ searchWords: string, filters?: FilterParam[] }>()
+);
+
+export const loadProductSuggestionsSuccess = createAction(
+  '[Search] Load Product Suggestions Success',
+  props<{ suggestions: ProductDetails[] }>()
+);
+
+export const loadProductSuggestionsFailure = createAction(
+  '[Search] Load Product Suggestions Failure',
   props<{ errorMessage: any }>()
 );
 

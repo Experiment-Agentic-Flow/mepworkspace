@@ -3049,4 +3049,65 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.debug.isActive$)).toBeTrue();
     });
   });
+
+  describe('pathway', () => {
+    it('should have the correct tooltip', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.takeoff.pathway');
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/pathway.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(config.pathway.dataTestId).toBe('canvasToolPathway');
+    });
+
+    it('should disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.isDisabled$)).toBeTrue();
+    });
+
+    it('should disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.isDisabled$)).toBeTrue();
+    });
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.isDisabled$)).toBeTrue();
+    });
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.isDisabled$)).toBeFalse();
+    });
+  });
 });

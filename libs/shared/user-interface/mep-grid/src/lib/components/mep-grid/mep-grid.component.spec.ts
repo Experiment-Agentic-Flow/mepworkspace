@@ -513,6 +513,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -542,6 +543,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -569,6 +571,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -1036,6 +1039,7 @@ describe('MEPGridComponent', () => {
           element: { offsetHeight: 500 },
           component: {
             getTotalSummaryValue: jest.fn().mockReturnValue(10),
+            updateDimensions: jest.fn(),
           },
         };
         component.onGridContentReady(contentReadyEvent);
@@ -1847,6 +1851,7 @@ describe('MEPGridComponent', () => {
             totalCount() {
               return 10;
             },
+            updateDimensions: jest.fn(),
           },
         });
 
@@ -1877,6 +1882,7 @@ describe('MEPGridComponent', () => {
             totalCount() {
               return 10;
             },
+            updateDimensions: jest.fn(),
           },
         });
         component.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 };

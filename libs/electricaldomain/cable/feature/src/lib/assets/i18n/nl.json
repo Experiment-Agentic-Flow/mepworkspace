@@ -56,7 +56,7 @@
         "search": "Zoeken...",
         "errors": {
             "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
-            "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} m en {{max}} m zijn.",
+            "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} {{unit}} en {{max}} {{unit}} zijn.",
             "soilThermalRes": "Thermisch weerstandsvermogen bodem moet tussen {{min}} K.m/W en {{max}} K.m/W zijn.",
             "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
             "temperature": "Temperatuur moet een geheel getal tussen {{min}} °C en {{max}} °C zijn.",
