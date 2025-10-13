@@ -53,7 +53,7 @@ describe('TakeoffItemGridConfig', () => {
   show3DView$: new Subject<boolean>(),
   deleteQuantityTakeoffItem: jest.fn(),
   getFieldsToProject$: of([]),
-  isPropertyChangesetRemoved$: new Subject<{ fieldname: string; data: ConnectFileItem } | null>(),
+  isPropertyChangesetRemoved$: new Subject<boolean>(),
 });
 
   const storeMock = {
@@ -425,31 +425,30 @@ describe('TakeoffItemGridConfig', () => {
       // Test case 1: When 3D view is visible
       config.is3DViewerVisible = true;
       const cell1 = { column: { name: 'anyColumn' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(cell1)).toBeFalsy();
+      expect(config.shouldDisplayAnnotationLinkIcon(cell1)).toBeUndefined();
 
       // Test case 2: When column is count column
       config.is3DViewerVisible = false;
       const countCell = { column: { name: mockColumnDefinition.count.name } };
-      expect(config.shouldDisplayAnnotationLinkIcon(countCell)).toBeTruthy();
+      expect(config.shouldDisplayAnnotationLinkIcon(countCell)).toBe(PropertyType.Number);
 
-      // Test case 3: When property type is in [0, 1]
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 0 });
+      // Test case 3: For property columns, return the actual property type
+      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.LengthMeasure });
       const propertyCell1 = { column: { name: 'Property1,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell1)).toBeTruthy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell1)).toBe(PropertyType.LengthMeasure);
 
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 1 });
+      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.AreaMeasure });
       const propertyCell2 = { column: { name: 'Property2,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell2)).toBeTruthy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell2)).toBe(PropertyType.AreaMeasure);
 
-      // Test case 4: When property type is not in [0, 1]
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: 2 });
+      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.VolumeMeasure });
       const propertyCell3 = { column: { name: 'Property3,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell3)).toBeFalsy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell3)).toBe(PropertyType.VolumeMeasure);
 
-      // Test case 5: When property info is undefined
+      // Test case 4: When property info is undefined
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce(undefined);
       const propertyCell4 = { column: { name: 'UnknownProperty' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell4)).toBeFalsy();
+      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell4)).toBeUndefined();
     });
   });
 
