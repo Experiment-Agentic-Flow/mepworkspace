@@ -628,6 +628,16 @@ describe('Drawings Selectors', () => {
     });
   });
 
+  describe('getIsAutoRenameEnabled', () => {
+    it('should return isAutoRenameEnabled status from state', () => {
+      storeState.drawings.isAutoRenameEnabled = true;
+
+      const result = drawingsQuery.getIsAutoRenameEnabled(storeState);
+
+      expect(result).toBe(true);
+    });
+  });
+
   describe('getDrawingOverlayList', () => {
     it('should return the drawingOverlayList from state', () => {
       storeState.drawings.drawingOverlayList = [{ name: 'Test' } as DrawingOverlay];
