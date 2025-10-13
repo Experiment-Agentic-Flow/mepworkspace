@@ -17,7 +17,6 @@ import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
