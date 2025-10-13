@@ -463,6 +463,12 @@ describe('estimateViewRecManager', () => {
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, "unitCost"), DataType.Number, "", undefined)).toBe("10");
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, "unitCostAdjusted"), DataType.Number, "", undefined)).toBe("10");
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, "conversionByUnit"), DataType.Number, "", undefined)).toBe("10");
+
+      expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costTypeMaterial, "quantity"), DataType.Number, "", undefined)).toBe("10");
+      expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costTypeMaterial, "quantityAdjusted"), DataType.Number, "", undefined)).toBe("10");
+      expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costTypeMaterial, "quantityAdjustment"), DataType.Number, "", undefined)).toBe("10");
+
+
       expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, "notRealFieldName" as keyof CostItem), DataType.Number, "", undefined)).toBe("");
     });
   });

@@ -408,16 +408,21 @@ describe('EstimateItem', () => {
     describe('fieldChangeAllowed on combine total item fields', () => {
         let recs: EstimateItem[];
         let costTypeLabor: CostType;
+        let costTypeMaterial: CostType;
         let item: EstimateItemGroupRow;
         
         beforeEach(() => {
             recs = estimate.estimateItems.getAll();
             costTypeLabor = estimate.costTypes.firstOrDefault((ct) => ct.costCategory === CostCategory.Labor);
+            costTypeMaterial = estimate.costTypes.firstOrDefault((ct) => ct.costCategory === CostCategory.Material);
             item = new EstimateItemGroupRow(estimate, "@combined-total-id", ViewRecGroupType.CombinedTotal);
             item.childItems = [recs[0], recs[1], recs[2]];
             item.childItems[0].createCostItem(costTypeLabor); 
             item.childItems[1].createCostItem(costTypeLabor); 
             item.childItems[2].createCostItem(costTypeLabor); 
+            item.childItems[0].createCostItem(costTypeMaterial); 
+            item.childItems[1].createCostItem(costTypeMaterial); 
+            item.childItems[2].createCostItem(costTypeMaterial); 
         });
 
         it('should check for disallowed estimateItem fields', () => {
@@ -465,7 +470,7 @@ describe('EstimateItem', () => {
             });
         });
 
-        it('should check basic costItem fields', () => {
+        it('should check basic costItem fields labor', () => {
             const alwaysDisallowedCostItem = [
                 CostItem.nameof('grossTotal'), 
                 CostItem.nameof('grossUnitCost'), 
@@ -480,6 +485,23 @@ describe('EstimateItem', () => {
         
             alwaysDisallowedCostItem.forEach((fieldName) => {
                 const ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, fieldName);
+                expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+            });
+        });
+
+        it('should check basic costItem fields material', () => {
+            const alwaysDisallowedCostItem = [
+                CostItem.nameof('grossTotal'), 
+                CostItem.nameof('grossUnitCost'), 
+                CostItem.nameof('isCostItemPopulated'),
+                CostItem.nameof('total'),
+                CostItem.nameof('totalAdjusted'),
+                CostItem.nameof('code'),
+                CostItem.nameof('conversionUnit'),
+            ];
+        
+            alwaysDisallowedCostItem.forEach((fieldName) => {
+                const ciFieldName = EstimateItem.composeCostItemFieldName(costTypeMaterial, fieldName);
                 expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
             });
         });
