@@ -1,13 +1,14 @@
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import {
-  CommonAnnotationProps,
   CommonCircleAnnotationProps,
   CommonConnectedAnnotationProps,
+  CommonCountableAnnotationProps,
   CommonLineAnnotationProps,
 } from './common-annotation-props';
 
-type CommonPathwayAnnotationProps = CommonAnnotationProps & {
+type CommonPathwayAnnotationProps = CommonCountableAnnotationProps & {
   groupType: AnnotationGroupType.pathway;
+  ordinal: number;
 };
 
 export type PathwayCircleAnnotation = CommonPathwayAnnotationProps &
