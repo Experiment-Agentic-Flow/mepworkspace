@@ -18,6 +18,7 @@ import {
   LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
+  QuotesPricingModel,
   RentalEquipmentPricingModel,
   SubContractor,
   SubContractorGroup,
@@ -316,6 +317,10 @@ export class CloseoutFacade {
 
   updateSubContractorsUsingLineItemData(data: SubContractorsPricingModel) {
     this.store.dispatch(CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data }));
+  }
+
+  updateQuotesPricingModelUsingLineItemData(data: QuotesPricingModel) {
+    this.store.dispatch(CloseoutActions.updateQuotesPricingModelUsingLineItem({ data }));
   }
 
   updateTotalsUsingLineItemData(data: FinalPricingPayloadModel) {

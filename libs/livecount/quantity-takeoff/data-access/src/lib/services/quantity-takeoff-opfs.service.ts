@@ -36,6 +36,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -47,6 +48,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
+  
   /**
    * Getter to always retrieve the current selected estimate ID
    * This ensures we always work with the most up-to-date estimate
@@ -182,63 +184,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Load connect file data from OPFS
-   * @param connectFileId The ID of the connect file to load
-   */
-  loadConnectFile(connectFileId: string): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadConnectFileData(connectFileId));
-  }
-
-  /**
-   * Load multiple connect files from OPFS
-   * @param connectFileIds Array of connect file IDs to load
-   */
-  loadConnectFiles(connectFileIds: string[]): Observable<Record<string, ConnectFileItem[]>> {
-    // Create a map of promises to load each connect file
-    const loadPromises = connectFileIds.map(async (connectFileId) => {
-      try {
-        const data = await this.opfsService.loadConnectFileData(connectFileId);
-        return [connectFileId, data] as [string, ConnectFileItem[]];
-      } catch (error) {
-        console.error(`Error loading connect file ${connectFileId}:`, error);
-        return [connectFileId, []] as [string, ConnectFileItem[]];
-      }
-    });
-
-    return from(Promise.all(loadPromises)).pipe(
-      map((results) => {
-        // Convert array of entries to an object manually
-        const resultObject: Record<string, ConnectFileItem[]> = {};
-        results.forEach(([connectFileId, data]) => {
-          resultObject[connectFileId] = data;
-        });
-        return resultObject;
-      })
-    );
-  }
-
-  /**
    * Check if a connect file exists in OPFS
    * @param connectFileId The ID of the connect file to check
    * @returns Observable<boolean> indicating whether the connect file exists
    */
   checkConnectFileExists(connectFileId: string): Observable<boolean> {
     return from(this.opfsService.connectFileExists(connectFileId));
-  }
-
-  /**
-   * Get a list of available Connect File IDs
-   */
-  listConnectFileIds(): Observable<string[]> {
-    return from(this.opfsService.listConnectFiles());
-  }
-
-  /**
-   * Delete a connect file from OPFS
-   * @param connectFileId The ID of the connect file to delete
-   */
-  deleteConnectFile(connectFileId: string): Observable<boolean> {
-    return from(this.opfsService.deleteConnectFile(connectFileId));
   }
 
   deleteEstimateSubDirectory(): Observable<boolean> {
@@ -581,105 +532,122 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Process connect file data for an estimate
-   * - Loads connect files for each model metadata
-   * - Offloads data processing to the worker
-   * - Saves the processed data
+   * - Fetches required data from APIs
+   * - Saves data to OPFS in organized structure
+   * - Asks worker to process data directly from OPFS
+   * - Worker saves processed results directly to OPFS
    *
    * @param jobModelsList Array of model objects containing connectFileId and groupingDefinition
    * @returns Observable<boolean> that emits true if successful, false otherwise
    */
   processConnectFilesData(jobModelsList: Model3D[]): Observable<boolean> {
-    // Validate input
+    // Validate input and return early if no models provided
     if (!jobModelsList?.length) {
-      console.warn('No job models provided for processing');
+      console.info('No job models provided for processing, skipping');
       return of(true);
     }
 
     const connectFileIds = jobModelsList.map((model) => model.connectFileId);
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
 
-    // Call both services in parallel
+    // Step 1: Fetch all required data in parallel
     return forkJoin({
-      psetDefinitionsForConnectFileIds: this.quantityTakeoffService.getPsetDefinitions(connectFileIds),
-      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
-        catchError((error) => {
+      psetDefinitions: this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
+        catchError(error => {
+          console.error('Error loading PSet definitions:', error);
+          return of([]);
+        })
+      ),
+      changeSetDetails: this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
+        catchError(error => {
           console.error('Error loading change sets:', error);
-          return of([] as ChangeSetDetails[]); // Return empty array on error
+          return of([]);
         })
       ),
       manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
-        catchError((error) => {
+        catchError(error => {
           console.error('Error loading manual takeoff data:', error);
-          return of([] as ConnectFileItem[]); // Return empty array on error
+          return of([]);
         })
-      ),
-    }).pipe(
-      switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails, manualTakeoffData }) =>
-        this.loadConnectFilesForProcessing(connectFileIds).pipe(
-          switchMap((connectFilesData) =>
-            this.processDataInWorker({
-              connectFilesData,
-              modelsList: jobModelsList,
-              isMetricJob,
-              psetDefinitionsForConnectFileIds,
-              changeSetDetails: ChangeSetDetails, // pass change set details for processing
-              manualTakeoffData, // pass manual takeoff data for processing
-            })
-          ),
-          switchMap((processedData) => this.saveProcessedData(processedData))
-        )
       )
-    );
-  }
-
-  /**
-   * Load connect files required for processing
-   * @param connectFileIds Array of connect file IDs to load
-   * @returns Observable of loaded connect files data
-   */
-  private loadConnectFilesForProcessing(connectFileIds: string[]): Observable<Record<string, ConnectFileItem[]>> {
-    return this.loadConnectFiles(connectFileIds);
-  }
-
-  /**
-   * Process connect files data in the worker
-   * @param connectFilesData Map of connect file data by ID
-   * @param modelsList List of models with metadata
-   * @returns Observable of processed parent and child items
-   */
-  private processDataInWorker(request: ProcessConnectFileDataRequest): Observable<ProcessConnectFileDataResponse> {
-    return this.sendToDataProcessor<ProcessConnectFileDataResponse, ProcessConnectFileDataRequest>(
-      DataProcessorMessageType.ProcessConnectFileData,
-      request
-    ).pipe(
-      catchError((error) => {
-        console.error('Error processing data in worker:', error);
-        return of({ parentItems: [], childItems: [] });
+    }).pipe(
+      // Step 2: Save fetched data to OPFS
+      switchMap(data => this.saveDataToOPFS(data)),
+      
+      // Step 3: Process data with worker if data was saved successfully
+      switchMap(dataSaved => {
+        if (!dataSaved) {
+          console.error('Cannot process data: prerequisite data save failed');
+          return of(false);
+        }
+        return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob);
       })
     );
   }
 
   /**
-   * Save processed connect file data to OPFS
-   * @param estimateId ID of the estimate
-   * @param processedData The processed parent and child items
-   * @returns Observable indicating success or failure
+   * Save fetched data to OPFS for worker access
+   * @param data Object containing psetDefinitions, changeSetDetails, and manualTakeoffData
+   * @returns Observable<boolean> indicating success or failure
    */
-  private saveProcessedData(processedData: ProcessConnectFileDataResponse): Observable<boolean> {
-    const { parentItems, childItems } = processedData;
-    // Save data using the OPFS manager
-    return forkJoin({
-      itemsSaved: this.saveEstimateItems(this.estimateId, parentItems),
-      elementsSaved: this.saveEstimateElements(this.estimateId, childItems),
-    }).pipe(
-      map(({ itemsSaved, elementsSaved }) => {
-        const success = itemsSaved && elementsSaved;
-
+  private saveDataToOPFS(data: {
+    psetDefinitions: ConnectFilePsetDefinition[],
+    changeSetDetails: ChangeSetDetails[],
+    manualTakeoffData: ConnectFileItem[]
+  }): Observable<boolean> {
+    return from((async () => {
+      try {
+        // Execute saves in parallel for better performance
+        await Promise.all([
+          this.opfsService.savePSetDefinitions(data.psetDefinitions),
+          this.opfsService.saveChangesets(this.estimateId, data.changeSetDetails),
+          this.opfsService.saveManualTakeoffData(this.estimateId, data.manualTakeoffData)
+        ]);
+        return true;
+      } catch (error) {
+        console.error('Failed to save prerequisite data to OPFS:', error);
+        return false;
+      }
+    })());
+  }
+  
+  /**
+   * Process data with the worker using data stored in OPFS
+   * @param connectFileIds Array of connect file IDs to process
+   * @param jobModelsList Array of models with metadata
+   * @param isMetricJob Whether the job uses metric units
+   * @returns Observable<boolean> indicating success or failure
+   */
+  private processDataWithWorker(
+    connectFileIds: string[],
+    jobModelsList: Model3D[],
+    isMetricJob: boolean
+  ): Observable<boolean> {
+    // Create request with minimal required information
+    const request: ProcessConnectFileDataRequest = {
+      connectFileIds,
+      modelsList: jobModelsList,
+      estimateId: this.estimateId,
+      isMetricJob
+    };
+    
+    // Send to worker for processing
+    return this.sendToDataProcessor<ProcessConnectFileDataResponse>(
+      DataProcessorMessageType.ProcessConnectFileData,
+      request
+    ).pipe(
+      map(response => {
+        const success = !!response?.success;
+        
         if (!success) {
-          console.error(`Failed to save processed items or elements for estimate ${this.estimateId}`);
+          console.error('Worker processing failed:', response?.errorMessage || 'Unknown error');
         }
-
+        
         return success;
+      }),
+      catchError(error => {
+        console.error('Error during worker processing:', error);
+        return of(false);
       })
     );
   }

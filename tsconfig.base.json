@@ -238,7 +238,7 @@
       "@hcworkspace/hcui/takeoff/summary/api": ["libs/hcui/takeoff/summary/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],      
+      "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
       "@hcworkspace/hcui/takeoff/util": ["libs/hcui/takeoff/util/src/index.ts"],
       "@hcworkspace/hcui/typicals/api": ["libs/hcui/typicals/api/src/index.ts"],
@@ -260,6 +260,9 @@
       "@hcworkspace/livecount/mep-grid-views/data-access": ["libs/livecount/mep-grid-views/data-access/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/feature": ["libs/livecount/mep-grid-views/feature/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/model": ["libs/livecount/mep-grid-views/model/src/index.ts"],
+      "@hcworkspace/livecount/message/api": ["libs/livecount/message/api/src/index.ts"],
+      "@hcworkspace/livecount/message/data-access": ["libs/livecount/message/data-access/src/index.ts"],
+      "@hcworkspace/livecount/message/tokens": ["libs/livecount/message/tokens.ts"],
       "@hcworkspace/livecount/models/api": ["libs/livecount/models/api/src/index.ts"],
       "@hcworkspace/livecount/models/data-access": ["libs/livecount/models/data-access/src/index.ts"],
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
@@ -276,6 +279,7 @@
       "@hcworkspace/livecount/quantity-takeoff/tokens": ["libs/livecount/quantity-takeoff/tokens.ts"],
       "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
       "@hcworkspace/livecount/signalr/data-access": ["libs/livecount/signalr/data-access/src/index.ts"],
+      "@hcworkspace/livecount/utilities/routing": ["libs/livecount/utilities/routing/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/quic/homepage/data-access": ["libs/vendorweb3d/homepage/data-access/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/data-access": [
@@ -284,6 +288,12 @@
       "@hcworkspace/quick-adds-assistant/uploads/feature": ["libs/quick-adds-assistant/uploads/feature/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/model": ["libs/quick-adds-assistant/uploads/model/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/tokens": ["libs/quick-adds-assistant/uploads/tokens.ts"],
+      "@hcworkspace/materials-gpt/home-page/data-access": [
+        "libs/materials-gpt/home-page/data-access/src/index.ts"
+      ],
+      "@hcworkspace/materials-gpt/home-page/feature": ["libs/materials-gpt/home-page/feature/src/index.ts"],
+      "@hcworkspace/materials-gpt/home-page/model": ["libs/materials-gpt/home-page/model/src/index.ts"],
+      "@hcworkspace/materials-gpt/home- page/tokens": ["libs/materials-gpt/home-page/tokens.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -810,6 +820,9 @@
       "@hcworkspace/vendorweb3d/support/feature": ["libs/vendorweb3d/support/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/support/model": ["libs/vendorweb3d/support/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": ["apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
@@ -822,7 +835,7 @@
         "libs/electricaldomain/common/components/protection/src/index.ts"
       ],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
-      "flat": ["node_modules/flat/index.js"],      
+      "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]

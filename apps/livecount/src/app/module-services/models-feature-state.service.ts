@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { StateService } from '@hcworkspace/livecount/models/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ROUTE_PATHS } from '../app.constants';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +23,7 @@ export class ModelsFeatureStateService extends StateService {
   selectedEstimate$: Observable<Estimate> = this.estimatesFacade.selectedEstimate$;
   documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
   model3DProperties$: Observable<PropertyInfo[]> = this.modelsFacade.model3DProperties$;
-  
+
   constructor(
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,

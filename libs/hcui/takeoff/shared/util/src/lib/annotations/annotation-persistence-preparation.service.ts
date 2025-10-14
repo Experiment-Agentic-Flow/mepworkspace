@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 
 @Injectable({
@@ -68,7 +68,10 @@ export class AnnotationPersistencePreparationService {
       annotationGroups: [],
     };
     allData.groupsToSave.forEach((groupToSave) => {
-      updateTakeoffInformation.annotationGroups.push(groupToSave);
+      updateTakeoffInformation.annotationGroups.push({
+        annotationGroup: groupToSave,
+        crudOperation: CrudOperation.save,
+      });
       if (groupToSave.estimateLineItemId) {
         const qty = this.annotationQuantityProcessor.getGroupQuantities(groupToSave);
         updateTakeoffInformation.estimateLineItemQuantityUpdates.push({
@@ -86,7 +89,10 @@ export class AnnotationPersistencePreparationService {
         estimateId,
       } as AnnotationGroup;
 
-      updateTakeoffInformation.annotationGroups.push(groupForDeletion);
+      updateTakeoffInformation.annotationGroups.push({
+        annotationGroup: groupForDeletion,
+        crudOperation: CrudOperation.delete,
+      });
     });
 
     return updateTakeoffInformation;

@@ -478,25 +478,20 @@ describe('TakeoffOrchestratorEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
+      const annotationGroupSaveObject: AnnotationGroupSaveObject = {
+        annotationGroup: {
+          id: 'annotationGroupId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup,
+        crudOperation: CrudOperation.save,
+      } as AnnotationGroupSaveObject;
+
       const updateResultInformation = {
         success: true,
         estimateLineItemIds: ['lineItemId'],
-        annotationGroups: [
-          {
-            id: 'annotationGroupId',
-            estimateId: 'estimateId',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup,
-        ],
+        annotationGroups: [annotationGroupSaveObject],
       };
-
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = updateResultInformation.annotationGroups.map(
-        (group) =>
-          ({
-            annotationGroup: group,
-            crudOperation: CrudOperation.save,
-          }) as AnnotationGroupSaveObject
-      );
 
       const hub: any = {
         on: jest.fn(),
@@ -527,6 +522,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
+      const annotationGroupSaveObjects = [annotationGroupSaveObject];
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(abc|)', {
           a: TakeoffOrchestratorEvents.updateTakeoffSuccess({
@@ -1282,15 +1278,17 @@ describe('TakeoffOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation }),
       });
 
-  const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-  const error = { message: 'Server error' };
-  const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(throwError(error));
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const error = { message: 'Server error' };
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(throwError(error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.updateTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateTakeoffErrorInformation: { errorMessage: error.message } }),
+          a: TakeoffOrchestratorEvents.updateTakeoffFailed({
+            updateTakeoffErrorInformation: { errorMessage: error.message },
+          }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);

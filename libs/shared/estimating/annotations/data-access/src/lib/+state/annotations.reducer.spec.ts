@@ -176,6 +176,25 @@ describe('Annotations Reducer', () => {
         isUnlinkedChecked: false,
       } as AnnotationFilterState);
     });
+
+    it('should always reset annotation groups being saved', () => {
+      // The idea of resetting annotation groups being saved is generally that reloading annotations would be the
+      // resolution to failing to save annotations. There is however a possibility of that loading can begin after
+      // saving has begun but before it has completed. In that case we may miss the annotations being saved until the
+      // next load.
+
+      let result = annotationsReducer(
+        { ...initialState, drawingId: 'did1', annotationGroupsBeingSaved: [{ id: 'gid1' } as AnnotationGroup] },
+        annotationsActions.loadDrawingAnnotations('did1') // same drawing id
+      );
+      expect(result.annotationGroupsBeingSaved.length).toEqual(0);
+
+      result = annotationsReducer(
+        { ...initialState, drawingId: 'did1', annotationGroupsBeingSaved: [{ id: 'gid1' } as AnnotationGroup] },
+        annotationsActions.loadDrawingAnnotations('did2') // different drawing id
+      );
+      expect(result.annotationGroupsBeingSaved.length).toEqual(0);
+    });
   });
 
   describe('loadDrawingAnnotationsSuccess', () => {
