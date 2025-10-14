@@ -98,15 +98,9 @@ export class TakeoffAuditTrailGridToolbarHelperService {
    * @param rows - Currently selected rows in the grid
    * @param isTypicalsEnabled - Signal indicating if typicals feature is enabled
    * @param isDesignationsEnabled - Signal indicating if designations feature is enabled
-   * @param hasGraphicalTakeoff - Flag indicating if graphical takeoff is available
    * @returns Localized tooltip text appropriate for current selection and feature state
    */
-  getEditButtonTooltip(
-    rows: EstimateLineItem[],
-    isTypicalsEnabled: boolean,
-    isDesignationsEnabled: boolean,
-    hasGraphicalTakeoff: boolean
-  ): string {
+  getEditButtonTooltip(rows: EstimateLineItem[], isTypicalsEnabled: boolean, isDesignationsEnabled: boolean): string {
     // Single selection with enabled item type - show specific edit tooltip
     if (rows.length === 1) {
       const selectedRow = rows[0];
@@ -129,7 +123,8 @@ export class TakeoffAuditTrailGridToolbarHelperService {
 
     // Check for features availability to determine which item types can be edited
     // This affects the tooltip message for cases where selection requirements aren't met
-    const isTypicalsFeatureEnabled = (isTypicalsEnabled && !hasGraphicalTakeoff) || hasGraphicalTakeoff;
+
+    const isTypicalsFeatureEnabled = isTypicalsEnabled;
 
     // All other cases - return appropriate disabled message based on feature flags
     // The message adapts to show only the relevant editable item types based on enabled features

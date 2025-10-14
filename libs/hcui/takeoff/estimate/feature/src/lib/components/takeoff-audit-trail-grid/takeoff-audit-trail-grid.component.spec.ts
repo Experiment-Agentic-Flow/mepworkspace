@@ -3573,7 +3573,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: true,
         designationEnabled: true,
-        hasGraphicalTakeoff: false,
         translationText: `${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`,
       },
       {
@@ -3581,7 +3580,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: true,
         designationEnabled: false,
-        hasGraphicalTakeoff: false,
         translationText: `${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`,
       },
       {
@@ -3592,7 +3590,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: false,
         designationEnabled: true,
-        hasGraphicalTakeoff: true,
         translationText: `${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`,
       },
       {
@@ -3600,7 +3597,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: false,
         graphicalTypicalEnabled: false,
         designationEnabled: false,
-        hasGraphicalTakeoff: false,
         translationText: `${featureScopeName}.disabledEditAssemblyButtonTooltip`,
       },
     ].forEach((testcase) => {
@@ -3618,12 +3614,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
         jest
           .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'getEditButtonTooltip')
-          .mockImplementation((selectedRows, isTypicalsEnabled, isDesignationsEnabled, hasGraphicalTakeoff) => {
+          .mockImplementation((selectedRows, isTypicalsEnabled, isDesignationsEnabled) => {
             if (
               selectedRows === testcase.selectedRows &&
               isTypicalsEnabled === testcase.nonGraphicalTypicalEnabled &&
-              isDesignationsEnabled === testcase.designationEnabled &&
-              hasGraphicalTakeoff === testcase.hasGraphicalTakeoff
+              isDesignationsEnabled === testcase.designationEnabled
             ) {
               return testcase.translationText;
             }
@@ -3632,7 +3627,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
           });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
-        component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
 
         fixture.detectChanges();
 
