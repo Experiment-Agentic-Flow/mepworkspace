@@ -121,18 +121,11 @@ export class TakeoffAuditTrailGridToolbarHelperService {
       }
     }
 
-    // Check for features availability to determine which item types can be edited
-    // This affects the tooltip message for cases where selection requirements aren't met
-
-    const isTypicalsFeatureEnabled = isTypicalsEnabled;
-
-    // All other cases - return appropriate disabled message based on feature flags
-    // The message adapts to show only the relevant editable item types based on enabled features
     if (isTypicalsEnabled && isDesignationsEnabled) {
       return this.translocoService.translate(
         `${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`
       );
-    } else if (isTypicalsFeatureEnabled) {
+    } else if (isTypicalsEnabled) {
       return this.translocoService.translate(`${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`);
     } else if (isDesignationsEnabled) {
       return this.translocoService.translate(`${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`);
