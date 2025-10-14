@@ -62,6 +62,7 @@ describe('ModelsOrchestratorEffects', () => {
 
   const mockModelsFacade = {
     updateJobModelFileDownloadUrl: jest.fn(),
+    handleModelConversionFailure: jest.fn(),
   };
 
   beforeEach(() => {
@@ -262,7 +263,8 @@ describe('ModelsOrchestratorEffects', () => {
 
     it('should handle model conversion failed event', () => {
       // Create a mock hub with an on method that returns an observable
-      const mockErrorMessage = { error: 'Conversion failed', details: 'Invalid model format' };
+      const mockErrorMessage = { jobModelId: 'failed-model-123', error: 'Conversion failed', details: 'Invalid model format' };
+      const facadeSpy = jest.spyOn(mockModelsFacade, 'handleModelConversionFailure');
       const hub = {
         hubName: modelSagaHubURI.hubName,
         url: modelSagaHubURI.url,
@@ -287,6 +289,8 @@ describe('ModelsOrchestratorEffects', () => {
         expect(expectedActions.some((action) => action.type === resultAction.type)).toBeTruthy();
         if (resultAction.type === ModelsOrchestratorActions.modelConversionFailed.type) {
           expect(resultAction).toEqual(ModelsOrchestratorActions.modelConversionFailed({ message: mockErrorMessage }));
+          // Verify the facade method was called with the correct jobModelId
+          expect(facadeSpy).toHaveBeenCalledWith(mockErrorMessage.jobModelId);
         }
       });
     });
