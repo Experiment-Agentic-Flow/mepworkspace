@@ -30,6 +30,7 @@ export class TakeoffItemDataSourceConfig {
   private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
   private cellDataToRestore : PropertyResetRequest = null;
+  private selectedRowItem: ConnectFileItem | null = null;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
@@ -78,6 +79,15 @@ export class TakeoffItemDataSourceConfig {
         return;
       }
     });
+
+    this.quantityTakeoffManagerFacade.selectedRowItem$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(item => !!item)
+      )
+      .subscribe(item => {
+        this.selectedRowItem = item;
+      });
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -180,9 +190,14 @@ export class TakeoffItemDataSourceConfig {
    * @returns Promise that resolves when the deletion process is complete
    */
   private async handleGridDelete(key: string): Promise<void> {
-    try {
-      // Fetch the item or element to delete from OPFS
-      const item = (await this.getItemFromOPFS(key)) || (await this.getElementFromOPFS(key));
+    try {// Use selectedRowItem to determine if this is an element and get its parentId
+      const isSelectedItem = this.selectedRowItem?.id === key;
+      const parentId = isSelectedItem ? this.selectedRowItem?.parentId : undefined;
+      
+      // Try to get the item first - if parentId is provided, we can efficiently look up elements directly
+      let item = parentId 
+        ? await this.getElementFromOPFS(key, parentId)
+        : await this.getItemFromOPFS(key);
 
       if (!item) {
         console.warn(`Item with key ${key} not found for deletion`);
@@ -219,18 +234,21 @@ export class TakeoffItemDataSourceConfig {
     try {
       // Get the parent ID for potential parent updates
       const parentId = element.parentId;
+      
+      if (!parentId) {
+        console.error(`Cannot delete element with ID: ${element.id} - missing parentId`);
+        return false;
+      }
 
       // Delete the element first
-      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id);
+      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id, parentId);
       if (!success) {
         console.error(`Failed to delete element with ID: ${element.id}`);
         return false;
       }
 
       // Always update the parent item after element deletion if a parentId exists
-      if (parentId) {
-        await this.updateParentAfterElementDeletion(parentId);
-      }
+      await this.updateParentAfterElementDeletion(parentId);
 
       return true;
     } catch (error) {
@@ -295,8 +313,10 @@ export class TakeoffItemDataSourceConfig {
     }
 
     // Delete all child elements associated with this item
-    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElement(itemId, true);
+    // Use the deleteElementsByParentId method which will remove the entire elements file
+    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteElementsByParentId(itemId);
     if (!elementsDeleted) {
+      console.warn(`Failed to delete elements for parent ${itemId}, but parent was deleted successfully`);
       return false;
     }
 
@@ -344,7 +364,9 @@ export class TakeoffItemDataSourceConfig {
     values: Record<string, { value: any } | string>
   ): Promise<boolean> {
     // Find the item to update
-    const item = parentId ? await this.getElementFromOPFS(key) : await this.getItemFromOPFS(key);
+    const item = parentId 
+      ? await this.getElementFromOPFS(key, parentId) 
+      : await this.getItemFromOPFS(key);
     if (!item) {
       return false;
     }
@@ -398,10 +420,14 @@ export class TakeoffItemDataSourceConfig {
   /**
    * Retrieves an estimate element by its unique key from OPFS
    * @param key The ID of the item to find
+   * @param parentId Parent ID for element retrieval
    * @returns The found item or undefined if not found
    */
-  private async getElementFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
-    return await this.quantityTakeoffOPFSService.getEstimateElementById(key);
+  private async getElementFromOPFS(key: string, parentId: string): Promise<ConnectFileItem | undefined> {
+    if (!parentId) {
+      throw new Error(`ParentId is required when fetching element ${key}`);
+    }
+    return await this.quantityTakeoffOPFSService.getEstimateElementById(key, parentId);
   }
 
   /**
@@ -654,8 +680,14 @@ export class TakeoffItemDataSourceConfig {
   ): Promise<boolean> {
     // Persist the update
     if (isElementUpdate) {
+      // When updating an element, we need the parentId
+      if (!item.parentId) {
+        console.error(`Cannot update element with ID: ${item.id} - missing parentId`);
+        return false;
+      }
       return await this.quantityTakeoffOPFSService.updateEstimateElement(
         item.id,
+        item.parentId,
         propertyUpdated,
         item[propertyUpdated]
       );
