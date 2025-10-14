@@ -29,7 +29,6 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
     translocoService = TestBed.inject(TranslocoService);
     jest.spyOn(translocoService, 'translate');
   });
-
   describe('isReplaceButtonDisabled', () => {
     it('should return true when no rows are selected', () => {
       // Arrange
@@ -229,15 +228,13 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   describe('getEditButtonTooltip', () => {
     const isTypicalsEnabled = true;
     const isDesignationsEnabled = true;
-    const hasGraphicalTakeoff = false;
 
     it('should provide a translated tooltip for editing a typical', () => {
       // Arrange
-      const hasGraphicalTakeoff = true;
       const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Typical } as EstimateLineItem];
 
       // Act
-      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled, hasGraphicalTakeoff);
+      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled);
 
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.editTypicalButtonTooltip`);
@@ -251,7 +248,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       ];
 
       // Act
-      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled, hasGraphicalTakeoff);
+      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled);
 
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.editDesignationButtonTooltip`);
@@ -263,7 +260,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
 
       // Act
-      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled, hasGraphicalTakeoff);
+      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled);
 
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.editAssemblyButtonTooltip`);
@@ -275,7 +272,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const rows: EstimateLineItem[] = [];
 
       // Act
-      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled, hasGraphicalTakeoff);
+      const result = service.getEditButtonTooltip(rows, isTypicalsEnabled, isDesignationsEnabled);
 
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(
@@ -291,7 +288,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const designationsEnabled = false;
 
       // Act
-      const result = service.getEditButtonTooltip(rows, typicalsEnabled, designationsEnabled, hasGraphicalTakeoff);
+      const result = service.getEditButtonTooltip(rows, typicalsEnabled, designationsEnabled);
 
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(
@@ -307,7 +304,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const designationsEnabled = true;
 
       // Act
-      const result = service.getEditButtonTooltip(rows, typicalsEnabled, designationsEnabled, hasGraphicalTakeoff);
+      const result = service.getEditButtonTooltip(rows, typicalsEnabled, designationsEnabled);
 
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(
@@ -323,7 +320,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const designationsEnabled = false;
 
       // Act
-      const result = service.getEditButtonTooltip(rows, typicalsEnabled, designationsEnabled, hasGraphicalTakeoff);
+      const result = service.getEditButtonTooltip(rows, typicalsEnabled, designationsEnabled);
 
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledEditAssemblyButtonTooltip`);

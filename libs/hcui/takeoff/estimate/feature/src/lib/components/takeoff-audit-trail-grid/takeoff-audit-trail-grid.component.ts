@@ -353,12 +353,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .asObservable()
           .pipe(
             map((rows) =>
-              this.toolbarHelper.getEditButtonTooltip(
-                rows,
-                this.isTypicalsEnabled(),
-                this.isDesignationsEnabled(),
-                this.hasGraphicalTakeoff
-              )
+              this.toolbarHelper.getEditButtonTooltip(rows, this.isTypicalsEnabled(), this.isDesignationsEnabled())
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
