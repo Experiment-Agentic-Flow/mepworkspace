@@ -2158,7 +2158,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           // With combineLatest, we need both observables to emit
           (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          // Emit false for isElementResetCompleted$ to simulate a regular item reset
+          // Emit false for isElementResetting$ to simulate a regular item reset
           (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
 
           tick(100);
