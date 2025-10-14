@@ -3021,7 +3021,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       const view = this.viewState.getViewInfo();
       if (!this.isTakeoffView(view))
-        this.estimateCommands.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
+        this.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
     }
   }
 
@@ -3471,9 +3471,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "estimateItemExplorer");
 
     if (modalAdapter) {
-      let canExecute = this.estimateCommands.queryCommand(EstimateItemCommandNames.EstimateItemExplorer);
+      let canExecute = this.queryCommand(EstimateItemCommandNames.EstimateItemExplorer);
       if (canExecute) {
-        this.estimateCommands.executeCommand(EstimateItemCommandNames.EstimateItemExplorer);
+        this.executeCommand(EstimateItemCommandNames.EstimateItemExplorer);
       }
     }
   }
@@ -3498,7 +3498,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (modalAdapter) {
       let canExecute = this.queryCommand(EstimateItemCommandNames.ChooseBox);
       if (canExecute) {
-        this.estimateCommands.executeCommand(EstimateItemCommandNames.ChooseBox);
+        this.executeCommand(EstimateItemCommandNames.ChooseBox);
       }
     }
   }
@@ -3520,7 +3520,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (modalAdapter) {
       let canExecute = this.queryCommand(EstimateItemCommandNames.ChooseCrew);
       if (canExecute) {
-        this.estimateCommands.executeCommand(EstimateItemCommandNames.ChooseCrew);
+        this.executeCommand(EstimateItemCommandNames.ChooseCrew);
       }
     }
   }
@@ -3581,7 +3581,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   spreadSheetClipboardChanged() {
-      this.estimateCommands.spreadSheetClipboardChanged();
+    this.estimateCommands.spreadSheetClipboardChanged();
   }
 
   gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
@@ -3668,9 +3668,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case KeyboardEventKey.F3:
       case KeyboardEventKey.Enter:
         if (shift) {
-          this.estimateCommands.executeCommand(FindCommandNames.FindPrevious);
+          this.executeCommand(FindCommandNames.FindPrevious);
         } else {
-          this.estimateCommands.executeCommand(FindCommandNames.FindNext);
+          this.executeCommand(FindCommandNames.FindNext);
         }
         event.stopPropagation();
         event.preventDefault();

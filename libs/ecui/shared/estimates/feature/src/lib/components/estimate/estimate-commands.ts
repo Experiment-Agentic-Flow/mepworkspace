@@ -1,4 +1,3 @@
-
 import {
   CommandRouter,
   CommandState,
@@ -113,7 +112,7 @@ export class EstimateCommands {
     }
 
     if (command)
-      this.commandRouter.execute(command);
+      this.executeCommand(command);
     else
       console.log("gridCommandKeyPressed - id not handled: " + event.key);
   }
@@ -195,7 +194,7 @@ export class EstimateCommands {
       }
   
   if (command) {
-    this.commandRouter.execute(command);
+    this.executeCommand(command);
   } else
     console.log("onToolbarButton - id not handled: " + buttonId);
   } 
