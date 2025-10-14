@@ -85,7 +85,7 @@ For **Security Implementation**:
 
 For **Code Refactoring**:
 - Use `/review` commands to identify improvement areas
-- Reference patterns in `prompts/copilot-ts.prompt.md`
+- Reference patterns in `prompts/snippet-ts.prompt.md`
 - Maintain adherence to coding standards during refactoring
 
 ## Extending Configurations
