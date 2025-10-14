@@ -153,7 +153,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   private buildCircle({ x, y }) {
     this.options.ordinal++;
 
-    const circle = this.objectFactory.buildCircle(this.options, x, y) as any;
+    const circle = this.objectFactory.buildCircle(this.options, x, y) as FabricPathwayCircleAnnotation;
     circle.counted = true;
     circle.customDescription = this.getCustomDescription();
 
