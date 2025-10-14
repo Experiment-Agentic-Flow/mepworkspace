@@ -187,7 +187,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   private clearDataSource() {
-    this.isSpinnerVisible = false;
     this.hasAssemblies = false;
     if (this.gridOptions) {
       this.gridOptions.dataSource = null;
