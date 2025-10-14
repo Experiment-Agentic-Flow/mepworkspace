@@ -115,12 +115,18 @@ describe('AnnotationStyleComponent', () => {
         id: 'test-group-id5',
         annotations: [{ groupType: AnnotationGroupType.note }],
       } as AnnotationGroup;
+      const pathwayGroup = {
+        id: 'test-group-id6',
+        annotations: [{ groupType: AnnotationGroupType.pathway }],
+      } as AnnotationGroup;
+
       const selectedAnnotationGroups = signal<AnnotationGroup[]>([
         lineHighlighterGroup,
         lengthTakeoffGroup,
         freehandHighlighterGroup,
         circleGroup,
         noteGroup,
+        pathwayGroup,
       ]);
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedAnnotationGroups);
 
@@ -133,7 +139,7 @@ describe('AnnotationStyleComponent', () => {
       createComponent().onSelectedAnnotationStyleChanged('test-style-id1');
 
       // Assert
-      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledTimes(5);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledTimes(6);
 
       expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(lineHighlighterGroup, {
         styleId: 'test-style-id1',
@@ -173,6 +179,16 @@ describe('AnnotationStyleComponent', () => {
       expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(noteGroup, {
         styleId: 'test-style-id1',
         baseFill: 'fill-color',
+      } as AnnotationPropertiesToUpdate);
+
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(pathwayGroup, {
+        styleId: 'test-style-id1',
+        baseFill: jobStyles()[0].fillColor,
+        baseVertexStroke: jobStyles()[0].pointColor,
+        baseStroke: jobStyles()[0].lineColor,
+        radius: jobStyles()[0].pointSize,
+        strokeWidth: jobStyles()[0].strokeWidth,
+        customDescription: jobStyles()[0].annotationDescription,
       } as AnnotationPropertiesToUpdate);
     });
 
