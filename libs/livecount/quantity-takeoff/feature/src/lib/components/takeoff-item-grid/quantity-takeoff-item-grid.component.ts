@@ -218,7 +218,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private initializeAnnotationWorkflowSubscriptions() {
-    this.onTakeoffStarted();
     this.resetOnTakeoffFinished();
     this.resetOnQuantityCleared();
     this.stateService.activeDrawingId$
@@ -1031,6 +1030,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
     //on Add Item Click, deselect the annotation selected
+    if (!this.show3DView) {
+      this.isNewTakeoffInProgress = true;
+      this.canvasManager.cancelRun(true);
+    }
     this.selectedTakeoffId.emit(clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
       //this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
@@ -1752,16 +1755,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private onTakeoffStarted() {
-    this.quantityTakeoffFacade.quantityTakeoffStarted$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((is3DVisible) => {
-        if (!is3DVisible) {
-        this.isNewTakeoffInProgress = true;
-        this.canvasManager.cancelRun(true);
-      }
-      });
-  }
 
   private resetOnQuantityCleared() {
     this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
