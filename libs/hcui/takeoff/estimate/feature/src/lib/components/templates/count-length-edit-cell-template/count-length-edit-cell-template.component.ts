@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
+import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Component({
   selector: 'mep-count-length-edit-cell-template',
@@ -10,7 +10,7 @@ import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail
   standalone: false
 })
 export class CountLengthEditCellTemplateComponent extends BaseCellTemplateComponent {
-  @Input() extensionMethods: TakeoffAuditTrailGridExtensionMethods;
+  @Input() extensionMethods: CountLengthCellTemplateExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
   constructor() {
@@ -22,7 +22,7 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
   }
 
   showAnnotation(cellData) {
-    const { showAnnotationIcon } = this.extensionMethods.lengthAndCountCellLookupData(cellData);
+    const { showAnnotationIcon } = this.extensionMethods.loadCellLookupData(cellData);
     return showAnnotationIcon;
   }
 }

@@ -7,4 +7,5 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 export abstract class AnnotationStylesApi {
   abstract readonly activeStyle: Signal<Style>;
   abstract readonly companyStyles: Signal<Style[]>;
+  abstract readonly jobStyles: Signal<Style[]>;
 }

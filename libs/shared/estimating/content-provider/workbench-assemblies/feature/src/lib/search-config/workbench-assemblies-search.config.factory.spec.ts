@@ -212,5 +212,15 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       expect(assemblyLibrarySearchAdapterFactory.createAdapter).toHaveBeenCalledWith('orderKey');
     });
+
+    it('should create designations search adapter with order key when user defined order feature is enabled', () => {
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createDesignationsAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getDesignationsSearchConfig().subscribe();
+
+      expect(assemblyLibrarySearchAdapterFactory.createDesignationsAdapter).toHaveBeenCalledWith('orderKey');
+    });
   });
 });

@@ -2,32 +2,56 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   AiDesignationsOrchestrationRequest,
+  ListCategories,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { connect, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import * as AiDesignationsOrchestratorActions from './ai-designations.actions';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {  ngrxSignalr } from './ai-designations-orchestrator.effects';
-import { ISignalRHub, signalrConnected, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
 import { AiDesignationsOrchestratorEffects } from './ai-designations-orchestrator.effects';
-import { AiDesignationsFacade } from './ai-designations.facade';
 import { AiDesignationsService } from '../../services/ai-designations.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { signal } from '@angular/core';
+import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
+import { ContentListManagementCommands, ContentListManagementEvents } from '@hcworkspace/shared/content/list-management/api';
+import { MockStore } from '@ngrx/store/testing';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AiDesignationsFacade } from './ai-designations.facade';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('AiDesignationsOrchestratorEffects', () => {
+  const initialState = {
+    assemblyItems: [],
+    searchForItemsFailed: false,
+    selectedCategories: {} as ListCategories,
+    selectedList: null,
+    selectedAssembly: undefined,
+    error: null,
+    saveListStatus: null,
+    isSpinnerVisible: false,
+    assemblies: [],
+    assembliesLoaded: false,
+    splitterConfigurations: [],
+    trackingAssemblyItems: [],
+    showOrderedContent: false,
+    showAISchedulesPreviewPanel: false,
+    aiSchedules: [],
+    aiSelectedDrawing: null,
+  };
+
+  let store: MockStore<AssembliesPartialState>;
   let actions$;
-  let aiDesignationsFacade: AiDesignationsFacade;
-  let authenticateApi: AuthenticateApi;
   let aiDesignationsService: AiDesignationsService;
   let toastService: MepToastService;
   let estimatesApi: EstimatesApi;
+  let aiDesignationsFacade: AiDesignationsFacade;
 
   const aiDesignationsSagaHub = {
       hubName: 'updateAssemblyHub',
@@ -37,21 +61,18 @@ describe('AiDesignationsOrchestratorEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade, {    
-      aiDesignationsOrchestrationRequest$: EMPTY,
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal(null),
+    });
+
+    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+      aiSelectedDrawing: signal(null),
+      aiSchedulesInProgress: signal([]),
     });
 
     toastService = MockService(MepToastService);
 
     aiDesignationsService = MockService(AiDesignationsService);
-
-    authenticateApi = MockService(AuthenticateApi, {
-      userId$: EMPTY,
-    });
-
-    estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId$: EMPTY,
-    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -70,135 +91,120 @@ describe('AiDesignationsOrchestratorEffects', () => {
         provideMockStore(),
         { provide: AiDesignationsService, useValue: aiDesignationsService },
         { provide: MepToastService, useValue: toastService },
-        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
-        { provide: AuthenticateApi, useFactory: () => authenticateApi },
-        { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
       ],
-    });
-  });
-
-  describe('createAiDesignationsHub$', () => {
-    it('should create the ai designations hub if not already created', () => {
-      const userId = 'userId';
-      const estimateId = '1098765';     
-      authenticateApi.userId$ = of(userId);
-
-      jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
-        return {
-          type: 'fake-createSignalRHub',
-          hub: _hub,
-        };
-      }) as any);
-
-      const expectedHub = {
-        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
-        hubName: aiDesignationsSagaHub.hubName,
-        automaticReconnect: true,
-      };
-
-      actions$ = hot('a|', { a: AiDesignationsOrchestratorActions.startGetAiDesignations(
-        { 
-          aiDesignationsRequest: <any> {
-            estimateId: estimateId,
-          }
-        }) 
-      }) as any;
-
-      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
-
-      expect(subject.createAiDesignationsHub$).toBeObservable(
-        hot('a|', {
-          a: { type: 'fake-createSignalRHub', hub: expectedHub },
-        })
-      );
-    });
-  });
-
-   describe('onHubConnected$', () => {
-    it('should start the Get AI Designations orchestration once the hub is connected', () => {
-      const userId = 'userId';
-      const estimateId = '1098765';
-      const aiDesignationsRequest  = <any>{
-          snapshotImageUrl: 'testurl',
-          correlationId: '1234567',         
-          drawingId: "Test 1234",
-          estimateId: '1098765',
-        };
-
-      aiDesignationsFacade.aiDesignationsOrchestrationRequest$ = of(aiDesignationsRequest);
-      authenticateApi.userId$ = of(userId);
-      
-      actions$ = hot('a', { 
-        a: signalrConnected({ 
-          hubName: aiDesignationsSagaHub.hubName,
-          url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
-          connectionId: 'connectionId', 
-        }) }) as any;
-
-       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
-
-      expect(subject.onHubConnected$).toBeObservable(
-          cold('a', {
-            a: AiDesignationsOrchestratorActions.orchestrateGetAiDesignations({ aiDesignationsRequest})
-          })
-        );
     });
   });
 
   describe('orchestrateGetAiDesignations$', () => {
     const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
       snapshotImageUrl: 'testurl',
-      correlationId: '',         
+      correlationId: '',
       drawingId: "Test 1234",
       estimateId: '1098765',
     };
 
-    beforeEach(() => {
-      aiDesignationsFacade.aiDesignationsOrchestrationRequest$ = of(aiDesignationsRequest);
-    });
-
     it('should call the orchestrator service with the request information', async() => {
-      const serviceSpy = jest.spyOn(aiDesignationsService, 'orchestrateGetAiDesignations').mockReturnValue(of({}));
+      const serviceSpy = jest.spyOn(aiDesignationsService, 'getAiDesignations').mockReturnValue(of({}));
       const guid = Guid.create()
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
-      
+
       const action = AiDesignationsOrchestratorActions.orchestrateGetAiDesignations({ aiDesignationsRequest });
       actions$ = of(action);
-      
+
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
-      const emits = []; 
+      const emits = [];
       subject.orchestrateGetAiDesignations$.subscribe((result) => emits.push(result));
-      
+
       expect(emits).toEqual([AiDesignationsOrchestratorActions.getAiDesignationsStarted()]);
       expect(serviceSpy).toHaveBeenCalledWith({
         snapshotImageUrl: 'testurl',
-        correlationId: guid.toString(),         
+        correlationId: guid.toString(),
         drawingId: "Test 1234",
         estimateId: '1098765',
       });
     });
 
     it('should return a failed action if calling the service fails', async() => {
-       const serviceSpy = jest.spyOn(aiDesignationsService, 'orchestrateGetAiDesignations')
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+       const serviceSpy = jest.spyOn(aiDesignationsService, 'getAiDesignations')
         .mockImplementation(() => throwError({message:'Test Error'}));
       const guid = Guid.create()
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
-      
+
       const action = AiDesignationsOrchestratorActions.orchestrateGetAiDesignations({ aiDesignationsRequest });
       actions$ = of(action);
-      
+
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
-      const emits = []; 
+      const emits = [];
       subject.orchestrateGetAiDesignations$.subscribe((result) => emits.push(result));
-      
-      expect(emits).toEqual([AiDesignationsOrchestratorActions.getAiDesignationsFailed({errorMessage: 'Test Error'})]);
-        expect(serviceSpy).toHaveBeenCalledWith({
+
+      expect(emits).toEqual([AiDesignationsOrchestratorActions.getAiDesignationsFailed({aiSchedule: {
+        id: '',
+        drawingId: "Test 1234", 
+        name: '', 
+        designations: []
+      }})]);
+      expect(serviceSpy).toHaveBeenCalledWith({
         snapshotImageUrl: 'testurl',
-        correlationId: guid.toString(),         
+        correlationId: guid.toString(),
         drawingId: "Test 1234",
         estimateId: '1098765',
       });
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsFailed');
+    });
+  });
+
+   describe('createAiDesignations$', () => {
+    it('should successfully create designations and dispatch a success action', () => {
+        // --- Arrange ---
+        const contentList = <any>{ id: '123456', description: 'New List' };
+        const triggerAction = AiDesignationsOrchestratorActions.createAiDesignations({
+            estimateId: 'est-123',
+            designations: [{ id: 'd-1', description: "test designation" }, { id: 'd-2', description: "another designation" }],
+            listCategories: 'cat-a',
+            contentList: contentList,
+            drawingId: 'draw-456'
+        });
+
+        const listSuccessAction = ContentListManagementEvents.listAddedSuccess({
+            list: { id: 'list-789', ...contentList }
+        });
+
+        const finalSuccessAction = AiDesignationsOrchestratorActions.createAiDesignationsSuccess({ drawingId: 'draw-456' });
+
+        // Stream of actions simulating the flow
+        actions$ = hot('-a-b-', {
+            a: triggerAction,
+            b: listSuccessAction,
+        });
+
+        // Mock the service call to succeed
+        const serviceResponse = cold('--c|', { c: { status: 'created' } });
+        jest.spyOn(aiDesignationsService, 'createAiDesignations').mockReturnValue(serviceResponse);
+
+        // Expected output from the effect
+        const expected = cold('-----d', { d: finalSuccessAction });
+
+        const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+
+        // --- Act & Assert ---
+        expect(subject.createAiDesignations$).toBeObservable(expected);
+
+        // Flush observables to check side-effects
+        subject.createAiDesignations$.subscribe(() => {
+            expect(store.dispatch).toHaveBeenCalledWith(
+                ContentListManagementCommands.addList({ categories: [triggerAction.listCategories], list: triggerAction.contentList })
+            );
+            expect(aiDesignationsService.createAiDesignations).toHaveBeenCalledWith({
+                estimateId: triggerAction.estimateId,
+                designations: triggerAction.designations,
+                listId: listSuccessAction.list.id,
+            });
+        });
     });
   });
 
@@ -218,16 +224,26 @@ describe('AiDesignationsOrchestratorEffects', () => {
       expect(result[0]).toBeUndefined();
     });
 
-    it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsSuccess action`, () => {
+    it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsReturned action
+      if designations are returned
+      and set descriptions on designations to id - description if id is present and show the schedule name if present`, () => {
       const userId = 'userId';
       const estimateId = '1098765';
       const schedules = [
-        { id: '1', name: 'Schedule 1' },
+        { 
+          id: '1', 
+          name: 'Schedule 1',
+          drawingId: "Test_1234",
+          designations: [{ id: 'A1', description: 'Des 1' }]
+        },
       ]
+
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSchedulesInProgress = signal(['Test_1234']);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'success');
-      
+
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translocoService, 'translate')
         .mockReturnValue('AI Designations created successfully');
@@ -255,8 +271,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
           hub: _hub,
         };
       }) as any);
-      
-      const action = signalrHubUnstarted({ 
+
+      const action = signalrHubUnstarted({
         hubName: aiDesignationsSagaHub.hubName,
         url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
        });
@@ -264,74 +280,548 @@ describe('AiDesignationsOrchestratorEffects', () => {
       actions$ = of(action);
 
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
-      const emits = []; 
+      const emits = [];
 
       subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
 
        expect(emits).toEqual([
-        AiDesignationsOrchestratorActions.getAiDesignationsSuccess({
-          aiSchedules: <any>schedules
+        AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+          aiSchedule: <any>{ 
+            id: '1', 
+            drawingId: "Test_1234",
+            name: 'Schedule 1',
+            designations: [{ id: 'A1', description: 'A1 - Des 1' }]
+          }
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
       expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
       expect(toastSpy).toHaveBeenCalledWith('AI Designations created successfully');
     });
-  });
 
-  describe('getAiDesignationsSuccess$', () => {
-    it('should stop the signalR hub', () => {
+    it(`should start hub, handle "GetAIDesignationsSuccess" event, not show success toast, and dispatch no action
+      if designations are returned but the request has been cancelled`, () => {
       const userId = 'userId';
-      const estimateId = '1234567';
-     
-      authenticateApi.userId$ = of(userId);
-      estimatesApi.selectedEstimateId$ = of(estimateId);
+      const estimateId = '1098765';
+      const schedules = [
+        { 
+          id: '1', 
+          name: 'Schedule 1',
+          designations: [{ id: 'A1', description: 'Des 1' }],
+          drawingId: "Test_1234",
+        },
+      ]
 
-      const expectedHub = {
-        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
-        hubName: aiDesignationsSagaHub.hubName,
-        automaticReconnect: true,
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSchedulesInProgress = signal([]);
+
+      const toastService = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastService, 'success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate')
+        .mockReturnValue('AI Designations created successfully');
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'GetAIDesignationsSuccess') {
+            return of({
+              schedules
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
       };
 
-      actions$ = hot('a|', { 
-        a: AiDesignationsOrchestratorActions.getAiDesignationsSuccess({aiSchedules: []}), 
-      });
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+       });
+
+      actions$ = of(action);
 
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
 
-      expect(subject.getAiDesignationsSuccess$).toBeObservable(
-        hot('a|', {
-          a: ngrxSignalr.stopSignalRHub(expectedHub),
-        })
-      );
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        {type: "NO_ACTION"},
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+      expect(translateSpy).not.toHaveBeenCalled();
+      expect(toastSpy).not.toHaveBeenCalled();
+    });
+
+    it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsNoResultsFound action
+      if no designations are returned
+      and set descriptions on designations to id - description if id is present and show the schedule name if present`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+      const schedules = [
+        { 
+          id: '1', 
+          name: 'Schedule 1',
+          drawingId: "Test_1234",
+          designations: null
+        },
+      ]
+
+       const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSchedulesInProgress = signal(['Test_1234']);
+
+      const toastService = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((x) => x)
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'GetAIDesignationsSuccess') {
+            return of({
+              schedules
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+       });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.getAiDesignationsNoResultsFound({
+          aiSchedule: <any>{ 
+            id: '1', 
+            name: 'Schedule 1',
+            designations: null,
+            drawingId: "Test_1234",
+          }
+        }),
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound');
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsNoResultsFound');
+    });
+
+    it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, 
+      and dispatch getAiDesignationsReturned action and set designatons to an empty array if no designations are returned and show the drawing name, page number and schedule
+      if no schedule name`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+      const schedules = [
+        { 
+          id: '1', 
+          name: '',
+          designations: [{description: 'Des 1' }],
+          drawingId: "Test_1234",
+        },
+      ]
+      
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSchedulesInProgress = signal(['Test_1234']);
+      aiDesignationsFacade.aiSelectedDrawing = signal({
+        id: '1',
+        name: 'Test Drawing',
+        isDigitalDrawing: true,
+        pageNumber: 2
+      } as Drawing);
+      const toastService = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastService, 'success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key) => "key_" + key)
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'GetAIDesignationsSuccess') {
+            return of({
+              schedules
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+       });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+          aiSchedule: <any>{ 
+            id: '1', 
+            name: 'Test Drawing, key_assemblies.designationsAutoCreate.page 2: key_assemblies.designationsAutoCreate.schedule',
+            designations: [{ description: 'Des 1' }],
+            drawingId: "Test_1234",
+          }
+        }),
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(toastSpy).toHaveBeenCalledWith('key_assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+    });
+
+    it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, 
+      and dispatch getAiDesignationsReturned action and set description to description if key is null on designations`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+      const schedules = [
+        { 
+          id: '1', 
+          name: 'Schedule 1',
+          designations: [{ id: null, description: 'Des 1' }],
+          drawingId: "Test_1234",
+        },
+      ]
+
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSchedulesInProgress = signal(['Test_1234']);
+
+      const toastService = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastService, 'success');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate')
+        .mockReturnValue('AI Designations created successfully');
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'GetAIDesignationsSuccess') {
+            return of({
+              schedules
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+       });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+          aiSchedule: <any>{ 
+            id: '1', 
+            name: 'Schedule 1',
+            designations: [{ id: null, description: 'Des 1' }],
+            drawingId: "Test_1234",
+          }
+        }),
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(toastSpy).toHaveBeenCalledWith('AI Designations created successfully');
+    });
+
+    it(`should start hub, handle "GetAiDesignationsFailed" event and show error toast, and dispatch GetAiDesignationsFailed action`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+      
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSchedulesInProgress = signal(['Test_1234']);
+      aiDesignationsFacade.aiSelectedDrawing = signal({
+        id: '1',
+        name: 'Test Drawing',
+        isDigitalDrawing: true,
+        pageNumber: 2
+      } as Drawing);
+      const toastService = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key) => "key_" + key)
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'GetAiDesignationsFailed') {
+            return of({
+              drawingId: "Test_1234"
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+       });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.getAiDesignationsFailed({
+          aiSchedule: <any>{ 
+            id: '', 
+            name: '',
+            designations: [],
+            drawingId: "Test_1234"
+          }
+        }),
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsFailed');
+      expect(toastSpy).toHaveBeenCalledWith('key_assemblies.designationsAutoCreate.getAiDesignationsFailed');
+    });
+
+     it(`should start hub, handle "GetAiDesignationsFailed" event and not show an error toast, and dispatch no action if the request was cancelled`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+      
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      aiDesignationsFacade.aiSchedulesInProgress = signal([]);
+      aiDesignationsFacade.aiSelectedDrawing = signal({
+        id: '1',
+        name: 'Test Drawing',
+        isDigitalDrawing: true,
+        pageNumber: 2
+      } as Drawing);
+      const toastService = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key) => "key_" + key)
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'GetAiDesignationsFailed') {
+            return of({
+              drawingId: "Test_1234"
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+       });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        {type: "NO_ACTION"},
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+      expect(translateSpy).not.toHaveBeenCalled();
+      expect(toastSpy).not.toHaveBeenCalled();
     });
   });
 
-  describe('getAiDesignationsFailed$', () => {
-    it('should stop the signalR hub and display a toast error message', () => {
-      const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error');
-      const userId = 'userId';
-      const estimateId = '1234567';
-     
-      authenticateApi.userId$ = of(userId);
-      estimatesApi.selectedEstimateId$ = of(estimateId);
-      
-     const expectedHub = {
-        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
-        hubName: aiDesignationsSagaHub.hubName,
-        automaticReconnect: true,
-      };
+  describe('getAiDesignationsReturned$', () => {
+    it('should dispatch a command to check if the list already exists', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1' };
 
-      const action = AiDesignationsOrchestratorActions.getAiDesignationsFailed({ errorMessage: 'Image invalid'}); 
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({ aiSchedule });
       actions$ = of(action);
-      
-      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
-      const emits = []; 
-      subject.getAiDesignationsFailed$.subscribe((result) => emits.push(result));
 
-      expect(emits).toEqual([ngrxSignalr.stopSignalRHub(expectedHub)]);
-      expect(toastSpy).toHaveBeenCalledWith('Failed to get designations: Image invalid');
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([ContentListManagementCommands.checkListExists({
+        description: 'Schedule 1',
+        categories: ['Estimating:Designations'],
+        entityId: '1098765',
+        parentId: null,
+      })]);
+    });
+  });
+
+  describe('checkListExistsComplete$', () => {
+    beforeEach(() => {
+      const MOCK_DATE_STRING = '2025-12-01T09:30:00.000';
+      const MOCK_DATE = new Date(MOCK_DATE_STRING);
+      jest.useFakeTimers();
+    
+      jest.setSystemTime(MOCK_DATE);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should filter on only designation categories and the estimate id and then check if the list exists and if so append the date a time to the new list', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Designations'], description: 'Schedule 1', exists: true, parentId: null, entityId: '1098765' });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      const expectedListName = `Schedule 1_2025-12-01_09-30-00`;
+
+      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
+      expect(emits[0].listName).toEqual(expectedListName);
+    });
+
+    it('should filter on only designation categories and then check if the list exists and if not return the current list name', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Designations'], description: 'Schedule 1', exists: false, parentId: null, entityId: '1098765' });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      const expectedListName = `Schedule 1`;
+
+      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
+      expect(emits[0].listName).toEqual(expectedListName);
+    });
+
+    it('should not emit if not a designation category list', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Test_1098765'], description: 'Schedule 1', exists: false, parentId: null });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(0);
+    });
+
+    it('should not emit if for a different estimate', () => {
+     const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId = signal('1098765');
+
+      const action = ContentListManagementEvents.checkListExistsComplete({ 
+        categories: ['Estimating:Designations'], description: 'Schedule 1', exists: false, parentId: null, entityId: '4578641' });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(0);
     });
   });
 });

@@ -31,13 +31,14 @@
   },
   "linkTakeoff": {
     "cancel": "Cancel",
-    "linkExistingTakeoffAnnotation": "Link Existing Takeoff Annotation",
-    "linkToEstimating": "Link to Estimating",
     "drawNewAnnotationAndCommit": "Draw a new annotation and commit to link your item.",
     "linkToEstimatingToast": "Select an existing annotation to link to your item."
   },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
+    "setAsEndpoint": "Set as endpoint",
+    "endPointName": "Endpoint name",
+    "endPointNameRequired": "Endpoint name is required",
     "style": "Style",
     "layer": "Layer",
     "highlighter": "Freehand Highlighter",

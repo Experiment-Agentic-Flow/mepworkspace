@@ -7,7 +7,7 @@ import {
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
@@ -19,6 +19,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AssembliesListDeletionHandler } from '../../services/assemblies-list-deletion-handler';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -29,6 +30,7 @@ describe('AssembliesComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let aiDesignationsFacade: AiDesignationsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let assembliesListDeletionHandler: AssembliesListDeletionHandler;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -54,7 +56,9 @@ describe('AssembliesComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
 
-    aiDesignationsFacade = MockService(AiDesignationsFacade);
+    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+      createAiDesignationsSuccess$: EMPTY,
+    });
 
     const defaultAssembliesConfig: SplitterConfig = {
       name: 'Assemblies',
@@ -72,7 +76,7 @@ describe('AssembliesComponent', () => {
       ],
     };
 
-     const translocoServiceStub: TranslocoService = <any>{
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -87,18 +91,18 @@ describe('AssembliesComponent', () => {
       langChanges$: of(),
     };
 
-
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
     assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
+    assembliesListDeletionHandler = MockService(AssembliesListDeletionHandler, {
+      deletionRejected: signal(false),
+    });
+
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [
-        AssembliesComponent,
-        MockComponent(DesignationsAutoCreateComponent)
-      ],
+      imports: [AssembliesComponent, MockComponent(DesignationsAutoCreateComponent)],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
@@ -107,20 +111,7 @@ describe('AssembliesComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
+        { provide: AssembliesListDeletionHandler, useValue: assembliesListDeletionHandler },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -151,75 +142,60 @@ describe('AssembliesComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('createAiDesignationsSuccess$', () => {
+    it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
+      const aiDesignationsFacade: AiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const createAiDesignationsSubject = new Subject<any>();
+      aiDesignationsFacade.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
+      initComponent();
+      jest.spyOn(component, 'closePopUp');
+      component.showDesignationsAutoCreate = true;
+
+      expect(component.closePopUp).not.toHaveBeenCalled();
+      createAiDesignationsSubject.next({ drawingId: '123456' });
+
+      expect(component.closePopUp).toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnInit', () => {
     it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag === 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
 
-       component.ngOnInit();
+      component.ngOnInit();
 
       expect(component.customAddActions).toEqual([
         {
           id: 'addListFromSchedules',
           text: 'designationsAutoCreate.createDesignationsFromSchedules',
+          imageSrc: 'assets/shared/images/ai-outline.svg',
         },
       ]);
     });
 
     it('should not pass customAddActions to the content tree list if designations Auto Create is Enabled but not a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag === 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
       component.assemblyCategory = AssemblyCategory.Assembly;
 
-       component.ngOnInit();
+      component.ngOnInit();
 
       expect(component.customAddActions).toEqual([]);
     });
 
     it('should not pass customAddActions to the content tree list if designations Auto Create is not Enabled ', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag !== 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag !== 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
 
       expect(component.customAddActions).toEqual([]);
-    });
-
-    it('should set the categories tag to Estimating:Designations_the estimate id if the assembly category is designation', () => {
-      initComponent();
-
-      component.categories = [];
-      component.assemblyCategory = AssemblyCategory.Designation;
-
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      expect(component.categories).toEqual(['Estimating:Designations_123456']);
-    });
-
-    it('should set the categories tag to Estimating:Assemblies if the assembly category is not designation', () => {
-      initComponent();
-
-      component.categories = [];
-      component.assemblyCategory = 'test';
-
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      expect(component.categories).toEqual(['Estimating:Assemblies']);
     });
   });
 
@@ -308,7 +284,12 @@ describe('AssembliesComponent', () => {
       initComponent();
       component.onDropElementToList(e);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, undefined, undefined, e.destinationList.id);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(
+        e.event.itemData.id,
+        undefined,
+        undefined,
+        e.destinationList.id
+      );
     });
 
     it('should not call moveAssembly from assemblies facade', () => {
@@ -359,15 +340,37 @@ describe('AssembliesComponent', () => {
       jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
       initComponent();
       component.showDesignationsAutoCreate = true;
-      
+
       // Replace with a test double
       component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = jest.fn();
-      
+
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
       expect(component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle).toHaveBeenCalled();
+    });
+  });
+
+  describe('Assembly List Loading', () => {
+    it('should load designation lists that are scoped to the estimate when the assembly category is designations', () => {
+      fixture = TestBed.createComponent(AssembliesComponent);
+      component = fixture.componentInstance;
+      component.assemblyCategory = AssemblyCategory.Designation;
+      fixture.detectChanges();
+
+      expect(component.estimateId).toEqual('123456');
+      expect(component.categories).toEqual(['Estimating:Designations']);
+    });
+
+    it('should load assembly lists which are NOT scoped to the estimate when the assembly category is assemblies', () => {
+      fixture = TestBed.createComponent(AssembliesComponent);
+      component = fixture.componentInstance;
+      component.assemblyCategory = AssemblyCategory.Assembly;
+      fixture.detectChanges();
+
+      expect(component.estimateId).toBeNull();
+      expect(component.categories).toEqual(['Estimating:Assemblies']);
     });
   });
 });

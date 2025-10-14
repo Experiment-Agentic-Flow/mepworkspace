@@ -4,7 +4,6 @@
     "pointStyle": "Puntstijl",
     "pointSize": "Puntgrootte",
     "strokeWidth": "Lijndikte",
-    "lineColor": "Lijnkleur",
     "linePattern": "Lijnstijl",
     "highlighterColor": "Markeerkleur",
     "highlighterWidth": "Markeerbreedte",
@@ -89,6 +88,7 @@
   },
   "styleSelector": {
     "manageStyles": "Stijlen beheren",
-    "filterStyles": "Stijlen filteren"
+    "filterStyles": "Stijlen filteren",
+    "noItemsFound": "Geen items gevonden"
   }
 }

@@ -432,6 +432,52 @@ describe(EstimateDataAccess.name, () => {
         subject.batchAddEnd(() => {});
 
     });
+    
+    it('should apply estimateItems from trackableChanges in batchAddEnd', () => {
+        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+        let estimateItem = new EstimateItem(estimate, 'item1');
+        let estimateItem2 = new EstimateItem(estimate, 'item2');
+
+        // Clear any existing items to ensure clean state
+        const existingItems = subject.estimate.estimateItems.getAll();
+        existingItems.forEach(item => {
+            subject.estimate.estimateItems.removeById(item.id);
+        });
+
+        const trackableChangeAddRecordSpy = spyOn<any>(subject, 'trackableChangeAddRecord').and.callThrough();
+        
+        spyOn(subject, 'applyEstimateItemChanges').and.callFake((trackableChanges, _) => {
+            expect(trackableChanges.length).toBe(2);
+            expect(trackableChanges[0]).toBeInstanceOf(TrackableChangeAddRecord);
+            expect(trackableChanges[1]).toBeInstanceOf(TrackableChangeAddRecord);
+            
+            // Make sure the first track change is for estimateItem
+            const firstChange = trackableChanges[0] as TrackableChangeAddRecord;
+            expect(firstChange.baseItemId).toBe(subject.estimateId);
+            expect(firstChange.typeIdOfRecord).toBe(EstimateItem.typeId);
+            
+            // Make sure the second track change is for estimateItem2
+            const secondChange = trackableChanges[1] as TrackableChangeAddRecord;
+            expect(secondChange.baseItemId).toBe(subject.estimateId);
+            expect(secondChange.typeIdOfRecord).toBe(EstimateItem.typeId);
+        });
+
+        subject.batchAddBegin();
+        subject.addItem(TypeId.EstimateItem, estimateItem, ChangeMethod.RowAdd);
+        subject.addItem(TypeId.EstimateItem, estimateItem2, ChangeMethod.RowAdd);
+        subject.batchAddEnd();
+        
+        expect(trackableChangeAddRecordSpy).toHaveBeenCalledTimes(2);
+        expect(trackableChangeAddRecordSpy.calls.argsFor(0)[0]).toEqual(estimateItem.toDto());
+        expect(trackableChangeAddRecordSpy.calls.argsFor(1)[0]).toEqual(estimateItem2.toDto());
+        expect(subject.estimate.estimateItems.getAll().length).toBe(2);
+        
+        // Verify the estimate items were updated correctly
+        expect(estimateItem.createdBy).toBe(subject.userName);
+        expect(estimateItem.createdById).toBe(subject.userEmail);
+        expect(estimateItem2.createdBy).toBe(subject.userName);
+        expect(estimateItem2.createdById).toBe(subject.userEmail);
+    });
 
     it('should batch add - service errors', () => {
         let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
@@ -518,5 +564,89 @@ describe(EstimateDataAccess.name, () => {
         expect(trackableChangeUpdate.fromValues.applyToMarkupsAndTotals.length).toBeGreaterThan(0);
         expect(trackableChangeUpdate.toValues.restrictToCostTypes.length).toBeGreaterThan(0);
         expect(trackableChangeUpdate.toValues.applyToMarkupsAndTotals.length).toBeGreaterThan(0);
+    });
+
+    describe('processChunkedEstimateItems', () => {
+        it('should process items in chunks when there are many trackable changes', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            
+            subject.maxItemsPerBatch = 2;
+            subject.concurrencyLimit = 2;
+            
+            const estimateItem1 = new EstimateItem(subject.estimate, "item1");
+            const estimateItem2 = new EstimateItem(subject.estimate, "item2");
+            const estimateItem3 = new EstimateItem(subject.estimate, "item3");
+            const estimateItem4 = new EstimateItem(subject.estimate, "item4");
+            
+            const trackableChanges = [
+                new TrackableChangeAddRecord(estimateItem1, ChangeMethod.RowAdd),
+                new TrackableChangeAddRecord(estimateItem2, ChangeMethod.RowAdd),
+                new TrackableChangeAddRecord(estimateItem3, ChangeMethod.RowAdd),
+                new TrackableChangeAddRecord(estimateItem4, ChangeMethod.RowAdd)
+            ];
+            
+            const addEstimateItemsSpy = spyOn(eiSvc, 'addEstimateItems').and.returnValue(of([]));
+            
+            const result = (subject as any).processChunkedEstimateItems(trackableChanges);
+            
+            let completed = false;
+            result.subscribe({
+                next: (data) => {
+                    expect(data).toBeDefined();
+                },
+                complete: () => {
+                    completed = true;
+                }
+            });
+            
+            expect(addEstimateItemsSpy).toHaveBeenCalledTimes(2); // Should be called twice due to batch size of 2
+            expect(completed).toBeTruthy();
+            
+            const firstCallArgs = addEstimateItemsSpy.calls.argsFor(0)[0] as string[];
+            expect(firstCallArgs).toHaveSize(2);
+            expect(firstCallArgs[0]).toContain("item1");
+            expect(firstCallArgs[1]).toContain("item2");
+            
+            const secondCallArgs = addEstimateItemsSpy.calls.argsFor(1)[0] as string[];
+            expect(secondCallArgs).toHaveSize(2);
+            expect(secondCallArgs[0]).toContain("item3");
+            expect(secondCallArgs[1]).toContain("item4");
+        });
+        
+        it('should handle empty arrays correctly', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            const addEstimateItemsSpy = spyOn(eiSvc, 'addEstimateItems');
+            
+            const result = (subject as any).processChunkedEstimateItems([]);
+            
+            result.subscribe({
+                next: (data) => {
+                    expect(data).toBeNull();
+                }
+            });
+            expect(addEstimateItemsSpy).not.toHaveBeenCalled();
+        });
+        
+        it('should handle error cases appropriately', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            
+            const estimateItem = new EstimateItem(subject.estimate, "errorItem");
+            const trackableChanges = [new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowAdd)];
+            
+            const testError = new Error('Test error');
+            spyOn(eiSvc, 'addEstimateItems').and.returnValue(throwError(() => testError));
+            
+            const result = (subject as any).processChunkedEstimateItems(trackableChanges);
+            
+            let errorCaught = false;
+            result.subscribe({
+                error: (error) => {
+                    expect(error).toBe(testError);
+                    errorCaught = true;
+                }
+            });
+            
+            expect(errorCaught).toBeTruthy();
+        });
     });
 });

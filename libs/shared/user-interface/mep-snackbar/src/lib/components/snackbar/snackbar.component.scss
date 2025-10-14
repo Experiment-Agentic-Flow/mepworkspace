@@ -6,7 +6,7 @@
 }
 
 .snackbar-container {
-  position: absolute;
+  position: fixed;
   bottom: 48px;
 
   & .snackbar {

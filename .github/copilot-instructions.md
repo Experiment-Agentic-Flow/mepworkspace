@@ -4,11 +4,11 @@
 
 ## Angular Version & Modern Practices
 
-![Angular](https://img.shields.io/badge/Angular-18+-DD0031?style=flat&logo=angular&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-20+-DD0031?style=flat&logo=angular&logoColor=white)
 ![RxJS](https://img.shields.io/badge/RxJS-7.8+-B7178C?style=flat&logo=reactivex&logoColor=white)
-![NX](https://img.shields.io/badge/NX-20+-143055?style=flat&logo=nx&logoColor=white)
+![NX](https://img.shields.io/badge/NX-21+-143055?style=flat&logo=nx&logoColor=white)
 
-All code must follow **Angular 18+** practices:
+All code must follow **Angular 20+** practices:
 
 | Feature | Implementation Approach |
 |---------|-------------------------|
@@ -21,6 +21,7 @@ All code must follow **Angular 18+** practices:
 | Component Templates | Self-closing tags for components without content |
 | Optimization | Defer blocks for lazy loading |
 | Routing | Lazy loading with standalone component routes |
+| Control Flow | Always use the new built-in control flow syntax: `@if`, `@for`, `@switch`, `@defer`. Do not use legacy `*ngIf`, `*ngFor`, `*ngSwitch*` unless maintaining backwards compatibility in legacy-only code. Prefer `@for (...; track item.id)` with explicit tracking. |
 
 ## Configuration Structure
 
@@ -68,9 +69,9 @@ All code must follow **Angular 18+** practices:
 ## Using These Configurations
 
 For **New Components & Services**:
-- Reference templates in `prompts/copilot-ts.prompt.md`
+- Reference templates in `prompts/snippet-ts.prompt.md`
 - Use the appropriate snippet command for consistent structure
-- Ensure adherence to Angular 18+ practices
+- Ensure adherence to Angular 20+ practices
 
 For **Library Development**:
 - Follow NX library patterns (feature, UI, data-access, util)
@@ -78,13 +79,13 @@ For **Library Development**:
 - Use proper tagging for maintainable dependency graph
 
 For **Security Implementation**:
-- Reference patterns in `copilot-security.instructions.md`
+- Review `.github/instructions/security.instructions.md`
 - Use Angular's built-in security features
 - Follow CSRF protection and XSS prevention guidelines
 
 For **Code Refactoring**:
 - Use `/review` commands to identify improvement areas
-- Reference patterns in `prompts/copilot-ts.prompt.md`
+- Reference patterns in `prompts/snippet-ts.prompt.md`
 - Maintain adherence to coding standards during refactoring
 
 ## Extending Configurations
@@ -94,13 +95,6 @@ For **Code Refactoring**:
 3. Add domain terminology to enhance Copilot understanding
 4. Place in the root of the target app or library directory
 
-## Security Best Practices
+## Security Reference
 
-- No hardcoded secrets or tokens in source code
-- Implement proper token refresh mechanisms
-- Use Angular's `DomSanitizer` for XSS prevention
-- Configure Content Security Policy
-- Apply CSRF protection for API calls
-- Use `HttpInterceptors` for security headers
-- Validate input on both client and server
-- Run regular security scans with `/scan secrets`
+Consult `.github/instructions/security.instructions.md` for the authoritative checklist covering token handling, data access, XSS/CSRF mitigation, routing guards, and alert patterns.

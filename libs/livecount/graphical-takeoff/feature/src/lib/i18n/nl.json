@@ -1,7 +1,3 @@
 {
-  "linkTakeoff": {
-    "cancel": "Annuleren",
-    "linkExistingTakeoffAnnotation": "Link bestaande hoeveelheid-annotatie",
-    "linkToEstimating": "Link aan calculatie"
-  }
+  "livecountDisconnectedTakeoffNotCommitted": "LiveCount is losgekoppeld van de Calculatie-applicatie. De meting kon niet worden uitgevoerd. Probeer het opnieuw."
 }

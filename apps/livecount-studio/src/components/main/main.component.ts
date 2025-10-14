@@ -16,6 +16,7 @@ import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
 import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
+import { storedSignal } from '../../utils/stored-signal';
 import {
   lcInternalApiUrl,
   lcInternalApiUrls,
@@ -25,6 +26,8 @@ import {
   lcSignalrUrls,
   livecountUrl,
   livecountUrls,
+  loginEnvironment,
+  loginEnvironments,
 } from '../../utils/studio-env';
 import { JsonTableComponent } from '../json-table.component';
 import { PaginatedRequestComponent } from '../paginated-request.component';
@@ -38,6 +41,9 @@ import { PaginatedRequestComponent } from '../paginated-request.component';
 })
 export class MainComponent {
   title = 'livecount-studio';
+
+  readonly loginEnvironments = loginEnvironments;
+  readonly loginEnvironment = loginEnvironment;
 
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
@@ -56,7 +62,7 @@ export class MainComponent {
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${livecountUrl()}/login?accesstoken=${accessToken}`);
   });
 
-  readonly jobId = signal(localStorage.getItem('jobId') || '');
+  readonly jobId = storedSignal('jobId', '');
 
   readonly modelId = signal('');
 
@@ -83,9 +89,12 @@ export class MainComponent {
     });
   }
 
+  setLoginEnvironment() {
+    location.href = '/login';
+  }
+
   clearJob() {
     this.jobId.set('');
-    localStorage.removeItem('jobId');
     location.href = '/login';
   }
 
@@ -95,7 +104,6 @@ export class MainComponent {
       return;
     }
 
-    localStorage.setItem('jobId', this.jobId());
     this.signalrApi.sendSignalRMessage({
       action: 'setJobActive',
       actionParams: { id: this.jobId() },

@@ -3,10 +3,10 @@
   <mep-toggle-button
     id="automaticFittingsToggle"
     data-test-toggle="generateAutomatingFittings"
-    [value]="isFittingGenerationEnabled$ | async"
+    [value]="isFittingGenerationEnabled()"
     [labelValue]="t('automaticFittingsLabel')"
-    (valueChanged)="onGeAutoFittingsToggleChanged()"
-    [isDisabled]="isToggleDisabled$ | async"
+    (toggleClick)="onToggleClicked()"
+    [isDisabled]="isToggleDisabled()"
   >
   </mep-toggle-button>
 </ng-container>

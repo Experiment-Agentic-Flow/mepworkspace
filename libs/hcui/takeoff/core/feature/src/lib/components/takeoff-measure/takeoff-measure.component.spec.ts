@@ -45,11 +45,7 @@ describe('TakeoffMeasureComponent', () => {
         ReactiveFormsModule,
         NgSelectModule,
       ],
-      declarations: [
-        TakeoffMeasureComponent,
-        MockComponent(DxNumberBoxComponent),
-        MockDirective(ClearButtonDirective),
-      ],
+      declarations: [TakeoffMeasureComponent, MockComponent(DxNumberBoxComponent), MockDirective(ClearButtonDirective)],
       providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade }],
     })
       .overrideComponent(TakeoffMeasureComponent, {
@@ -175,7 +171,7 @@ describe('TakeoffMeasureComponent', () => {
           const measureTypeSelect = fixture.debugElement
             .query(By.css(`[data-test-select='measureType']`))
             .injector.get(NgSelectComponent);
-          expect(measureTypeSelect.readonly).toBe(testCase.updatedReadOnlyState);
+          expect(measureTypeSelect.readonly()).toBe(testCase.updatedReadOnlyState);
         });
       });
 
@@ -191,7 +187,7 @@ describe('TakeoffMeasureComponent', () => {
         const measureTypeSelect = fixture.debugElement
           .query(By.css(`[data-test-select='measureType']`))
           .injector.get(NgSelectComponent);
-        expect(measureTypeSelect.readonly).toBe(true);
+        expect(measureTypeSelect.readonly()).toBe(true);
       });
 
       it('should set the measure type control to writable if the isMeasureTypeReadOnly input is false and isTakeoffMeasureReadOnly$ is false', () => {
@@ -206,7 +202,7 @@ describe('TakeoffMeasureComponent', () => {
         const measureTypeSelect = fixture.debugElement
           .query(By.css(`[data-test-select='measureType']`))
           .injector.get(NgSelectComponent);
-        expect(measureTypeSelect.readonly).toBe(false);
+        expect(measureTypeSelect.readonly()).toBe(false);
       });
     });
 
@@ -385,7 +381,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture } = setupFixture();
         fixture.detectChanges();
 
-        takeoffMeasureSubject.next({ count: 3 } as any)
+        takeoffMeasureSubject.next({ count: 3 } as any);
         fixture.detectChanges();
 
         expect(countUpdateSpy).not.toHaveBeenCalled();
@@ -412,7 +408,7 @@ describe('TakeoffMeasureComponent', () => {
         fixture.detectChanges();
 
         expect(countEmitSpy).toHaveBeenCalledWith(3);
-      })
+      });
 
       it('should emit a changed event when the form value changes due to state change', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
@@ -423,11 +419,11 @@ describe('TakeoffMeasureComponent', () => {
         const countChangedEmitSpy = jest.spyOn(component.countChanged, 'emit');
         fixture.detectChanges();
 
-        takeoffMeasureSubject.next({ count: 3 } as any)
+        takeoffMeasureSubject.next({ count: 3 } as any);
         fixture.detectChanges();
 
         expect(countChangedEmitSpy).toHaveBeenCalledWith(3);
-      })
+      });
     });
 
     describe('Visibility', () => {
@@ -474,7 +470,7 @@ describe('TakeoffMeasureComponent', () => {
 
         component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
 
-        expect(countDisableSpy).toHaveBeenCalled()
+        expect(countDisableSpy).toHaveBeenCalled();
       });
 
       it('should enable the field when isCountDisabled is false', () => {
@@ -499,7 +495,7 @@ describe('TakeoffMeasureComponent', () => {
 
         const disableSpy = jest.spyOn(component.measureForm.controls.count, 'disable');
 
-        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Length  } as any);
+        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Length } as any);
 
         expect(disableSpy).toHaveBeenCalledWith({ emitEvent: false });
       });
@@ -514,11 +510,11 @@ describe('TakeoffMeasureComponent', () => {
 
         const enableSpy = jest.spyOn(component.measureForm.controls.count, 'enable');
 
-        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count  } as any);
+        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count } as any);
 
         expect(enableSpy).toHaveBeenCalledWith({ emitEvent: false });
       });
-    })
+    });
 
     describe('Placeholder Text', () => {
       it('should hide the placeholder text when disabled', () => {
@@ -707,7 +703,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture } = setupFixture();
         fixture.detectChanges();
 
-        takeoffMeasureSubject.next({ length: 5 } as any)
+        takeoffMeasureSubject.next({ length: 5 } as any);
         fixture.detectChanges();
 
         expect(lengthUpdateSpy).not.toHaveBeenCalled();
@@ -734,7 +730,7 @@ describe('TakeoffMeasureComponent', () => {
         fixture.detectChanges();
 
         expect(lengthChangedEmitSpy).toHaveBeenCalledWith(5);
-      })
+      });
 
       it('should emit a changed event when the form value changes due to state change', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
@@ -745,11 +741,11 @@ describe('TakeoffMeasureComponent', () => {
         const lengthChangedEmitSpy = jest.spyOn(component.lengthChanged, 'emit');
         fixture.detectChanges();
 
-        takeoffMeasureSubject.next({ length: 5 } as any)
+        takeoffMeasureSubject.next({ length: 5 } as any);
         fixture.detectChanges();
 
         expect(lengthChangedEmitSpy).toHaveBeenCalledWith(5);
-      })
+      });
     });
 
     describe('Visibility', () => {
@@ -810,7 +806,7 @@ describe('TakeoffMeasureComponent', () => {
 
         const lengthDisableSpy = jest.spyOn(component.measureForm.controls.length, 'disable');
 
-        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count  } as any);
+        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count } as any);
 
         expect(lengthDisableSpy).toHaveBeenCalledWith({ emitEvent: false });
       });
@@ -825,7 +821,7 @@ describe('TakeoffMeasureComponent', () => {
 
         const lengthEnableSpy = jest.spyOn(component.measureForm.controls.length, 'enable');
 
-        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Length  } as any);
+        takeoffMeasureSubject.next({ measureType: ItemMeasureType.Length } as any);
 
         expect(lengthEnableSpy).toHaveBeenCalledWith({ emitEvent: false });
       });

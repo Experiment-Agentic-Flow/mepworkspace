@@ -21,10 +21,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  notificationsSettings: {
-    notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
-    notificationsHubName: 'NotificationHub',
-  },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [

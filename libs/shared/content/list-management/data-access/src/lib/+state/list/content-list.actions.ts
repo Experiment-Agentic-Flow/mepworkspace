@@ -2,8 +2,8 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadLists = createAction(
-  '[Content List Management] Load Lists By Categories',
-  props<{ categories: string[] }>()
+  '[Content List Management] Load Lists By Categories and Entity Id',
+  props<{ categories: string[]; entityId: string | undefined }>()
 );
 
 export const cancelExistingCategoryEffects = createAction('[Content List Management] Cancel Existing Category Effects');
@@ -11,6 +11,21 @@ export const cancelExistingCategoryEffects = createAction('[Content List Managem
 export const listSelected = createAction(
   '[Content List Management] List Selected',
   props<{ selectedList: ContentList }>()
+);
+
+export const checkListExists = createAction(
+  '[Content List Management] Check List Exists',
+  props<{ description: string, categories: string[], parentId: string, entityId?: string }>()
+);
+
+export const checkListExistsComplete = createAction(
+    '[Content List Management] Check List Exists Complete',
+    props<{ exists: boolean, description: string, categories: string[], parentId: string, entityId?: string }>()
+);
+
+export const checkListExistsFailure = createAction(
+    '[Content List Management] Check List Exists Failure',
+    props<{ description: string, categories: string[], parentId: string }>()
 );
 
 export const listCollapsed = createAction('[Content List Management] List Collapsed', props<{ listId: string }>());
@@ -25,6 +40,11 @@ export const expandedListsLoadedSuccess = createAction(
 export const listExpandedSuccess = createAction(
   '[Content List Management] List Expanded Success',
   props<{ loadedLists: ContentList[] }>()
+);
+
+export const getListNameExists = createAction(
+  '[Content List Management] Get List Name Exists',
+    props<{ listName: string }>()
 );
 
 export const listExpandedFailure = createAction('[Content List Management] List Expanded Failure');
@@ -55,6 +75,8 @@ export const listDeletedSuccess = createAction(
 );
 
 export const listDeletedFailure = createAction('[Content List Management] List Deleted Failure');
+
+export const listDeletedRejected = createAction('[Content List Management] List Deleted Rejected');
 
 export const listMoved = createAction(
   '[Content List Management] List Moved',

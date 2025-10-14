@@ -2,7 +2,8 @@
   "layerSection": {
     "manageLayer": "Lagen beheren",
     "selectLayer": "Laag selecteren",
-    "noItemsFound": "Geen items gevonden"
+    "noItemsFound": "Geen items gevonden",
+    "filterLayers": "Lagen filteren"
   },
   "manageLayer": {
     "name": "Naam",

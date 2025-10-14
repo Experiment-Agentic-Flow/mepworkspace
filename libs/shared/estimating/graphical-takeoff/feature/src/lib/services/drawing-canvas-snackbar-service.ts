@@ -9,11 +9,8 @@ import { TranslocoService } from '@jsverse/transloco';
 export class DrawingCanvasSnackbarService {
   linkedViewFirstConfig: SnackbarConfig = null;
   linkedViewSecondConfig: SnackbarConfig = null;
-  annotationLinkConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
   annotationSplitConfig: SnackbarConfig = null;
-  drawNewAnnotationAndCommitConfig: SnackbarConfig = null;
-  linkToEstimatingConfig: SnackbarConfig = null;
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
   multiPageRunNoScaleConfig: SnackbarConfig = null;
@@ -58,22 +55,6 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
-  toggleAnnotationLink(isShown) {
-    if (isShown) {
-      this.annotationLinkConfig = {
-        id: SnackbarNames.AnnotationLink,
-        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.toastContent'),
-        type: 'snack-info',
-        okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.linkButton'),
-        cancelBtnText: this.translocoService.translate(
-          'sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton'
-        ),
-      };
-    } else {
-      this.annotationLinkConfig = null;
-    }
-  }
-
   toggleAnnotationMerge(isShown) {
     if (isShown) {
       this.annotationMergeConfig = {
@@ -98,28 +79,6 @@ export class DrawingCanvasSnackbarService {
     } else {
       this.annotationSplitConfig = null;
     }
-  }
-
-  setDrawNewAnnotationAndCommit(isShown: boolean) {
-    this.drawNewAnnotationAndCommitConfig = isShown
-      ? {
-          id: SnackbarNames.DrawNewAnnotationAndCommit,
-          content: this.translocoService.translate('sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit'),
-          type: 'snack-info',
-          cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
-        }
-      : null;
-  }
-
-  setLinkToEstimating(isShown: boolean) {
-    this.linkToEstimatingConfig = isShown
-      ? {
-          id: SnackbarNames.LinkToEstimating,
-          content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast'),
-          type: 'snack-info',
-          cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
-        }
-      : null;
   }
 
   toggleMultiPageRunSelect(isShown) {
@@ -164,11 +123,8 @@ export class DrawingCanvasSnackbarService {
   hideAllSnackbars() {
     this.toggleLinkedViewFirst(false);
     this.toggleLinkedViewSecond(false);
-    this.toggleAnnotationLink(false);
     this.toggleAnnotationMerge(false);
     this.toggleAnnotationSplit(false);
-    this.setDrawNewAnnotationAndCommit(false);
-    this.setLinkToEstimating(false);
     this.toggleMultiPageRunSelect(false);
     this.toggleMultiPageRunInProgress(false);
     this.toggleMultiPageRunNoScale(false);

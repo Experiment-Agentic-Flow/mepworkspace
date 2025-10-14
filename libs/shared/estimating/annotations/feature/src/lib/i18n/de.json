@@ -28,9 +28,7 @@
     "elevationTooltipText": "Geben Sie den Höhenwert dieses Punktes ein und klicken Sie auf die Schaltfläche „Verpflichten“"
   },
   "linkTakeoff": {
-    "cancel": "[Cancel]",
-    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
-    "linkToEstimating": "[Link to Estimating]",
+    "cancel": "Abbrechen",
     "drawNewAnnotationAndCommit": "[Draw a new annotation and commit to link your item.]",
     "linkToEstimatingToast": "[Select an existing annotation to link to your item.]"
   },

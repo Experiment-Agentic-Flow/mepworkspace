@@ -5,6 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
+import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import { AddModelDetails, Model3D, PropertyType, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
@@ -32,11 +33,12 @@ describe('ModelsFacade', () => {
           createdDate: '',
           status: '',
           groupingDefinition: [],
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
+          isModelConverted: false,
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -115,7 +117,54 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
-        itemTypes: ['other', 'beam', 'column'],
+        selectedItemTypes: ['other', 'beam', 'column'],
+        groupingDefinition: ['Class,Tekla Common'],
+        activeProperties: [],
+      };
+      subject.addModel(model);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.addModel({ model }));
+    });
+  });
+
+  describe('addModelsButtonClicked', () => {
+    it('should dispatch a createHubConnection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      subject.addModelsButtonClicked();
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsOrchestratorActions.createHubConnection());
+    });
+  });
+
+  describe('CancelAddModel', () => {
+    it('should dispatch a disconnectHubConnection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      subject.CancelAddModel();
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsOrchestratorActions.disconnectHubConnection());
+    });
+  });
+
+  describe('addModel', () => {
+    it('should dispatch a addModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: AddModelDetails = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+        selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
       };
@@ -142,11 +191,12 @@ describe('ModelsFacade', () => {
         createdDate: '',
         status: '',
         groupingDefinition: [],
-        itemTypes: [],
+        selectedItemTypes: [],
         activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
+        isModelConverted: false,
       };
       subject.selectedModel(model.connectFileId);
       const action = dispatchSpy.mock.calls[0][0];
@@ -168,11 +218,12 @@ describe('ModelsFacade', () => {
         createdDate: '',
         status: '',
         groupingDefinition: [],
-        itemTypes: [],
+        selectedItemTypes: [],
         activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
+        isModelConverted: false,
       };
       subject.deleteModel(model);
       const action = dispatchSpy.mock.calls[0][0];
@@ -399,6 +450,20 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.updateModels({ 
         update3DModelsRequest: [update3DModelRequest] 
       }));
+    });
+  });
+
+  describe('updateJobModelFileDownloadUrl', () => {
+    it('should dispatch a updateJobModelFileDownloadUrl action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const jobModelId = 'jobModelId';
+      const downloadUrl = 'https://download.url.com/file';
+
+      subject.updateJobModelFileDownloadUrl(jobModelId, downloadUrl);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
     });
   });
 });

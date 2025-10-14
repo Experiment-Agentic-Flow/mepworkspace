@@ -2,7 +2,8 @@
   "layerSection": {
     "manageLayer": "Gérer les calques",
     "selectLayer": "Sélectionner un calque",
-    "noItemsFound": "Aucun article trouvé"
+    "noItemsFound": "Aucun article trouvé",
+    "filterLayers": "Filtrer les calques"
   },
   "manageLayer": {
     "name": "Nom",

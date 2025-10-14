@@ -29,7 +29,6 @@ const manufacturerPriceUpdateReducer = createReducer(
   })),
   on(
     ManufacturerPriceUpdateActions.createManufacturerPriceUpdateConnection,
-    ManufacturerPriceUpdateActions.manufacturerPricingUpdate,
     (state) => ({
       ...state,
       pricingUpdateStatus: { progress: 0, progressText: '' },

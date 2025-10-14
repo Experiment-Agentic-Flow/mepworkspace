@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
 import {
   DxAccordionModule,
   DxListModule,
@@ -32,7 +32,6 @@ import { AutoCountSearchPopupComponent } from './components/autocount-search-pop
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
-import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @NgModule({
   imports: [
@@ -45,12 +44,11 @@ import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui'
     DxSliderModule,
     DxTooltipModule,
     FormsModule,
-    HcuiSharedLegacyUiModule,
     NgSelectModule,
     ReactiveFormsModule,
     SharedLayersFeatureModule,
     SharedLegacyUiModule,
-    SharedStylesFeatureModule,
+    StyleSelectorComponent,
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
@@ -59,7 +57,7 @@ import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui'
     TranslocoModule,
     AiSymbolRequestComponent,
     AutoCountEditableNameComponent,
-    DrawingFullNamePipe
+    DrawingFullNamePipe,
   ],
   declarations: [
     AutoCountContainerComponent,

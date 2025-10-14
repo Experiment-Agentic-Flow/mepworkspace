@@ -7,6 +7,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
     selector: 'mep-cable-grouped-cables',
@@ -27,7 +28,7 @@ export class CableGroupedCablesComponent implements OnInit {
   isGrpdCablesValid: boolean;
   isInputEnabledSignal: Signal<boolean>; 
 
-  constructor(private cableFacade: CableFacade) {
+  constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
     this.groupedNoInGroup$ = cableFacade.groupedNoInGroup$;
     this.groupedNoInGroupOpts$ = cableFacade.groupedNoInGroupOpts$;
     this.groupedIsSimulataneousOverload$ = cableFacade.groupedIsLiableToSimLoad$;
@@ -97,7 +98,11 @@ export class CableGroupedCablesComponent implements OnInit {
   onNoGrpdCablesEditComplete(noInGroup: number | null, opts: NumberOptions): void {
  
     const isNoGrpdCablesValid = this.checkNoInGroupValid(noInGroup, opts);
- 
+    
+    if(this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     if ((noInGroup !== null) && isNoGrpdCablesValid) {
       this.cableFacade.updateNoInGroup(noInGroup);
     }

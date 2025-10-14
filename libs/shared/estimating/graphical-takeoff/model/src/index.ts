@@ -1,3 +1,4 @@
+export * from './lib/annotation-to-delete-info.model';
 export * from './lib/canvas-panel-context';
 export * from './lib/canvas-style';
 export * from './lib/canvas-tool';
@@ -40,4 +41,5 @@ export * from './lib/multi-page-run-info';
 export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';
 export * from './lib/select-takeoffs-request';
+export * from './lib/selection-info';
 import './lib/fabric-objects/fabric-types';

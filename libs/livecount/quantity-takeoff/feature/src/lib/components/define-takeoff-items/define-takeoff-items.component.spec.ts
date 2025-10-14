@@ -82,7 +82,7 @@ describe('DefineTakeoffItemsComponent', () => {
         expect(model1.initialGroupingPropertyIds).toEqual(['A', 'B']);
         expect(model1.activeProperties).toBeDefined();
         expect(model1.activeProperties).toHaveLength(2);
-        expect(model1.activeProperties[0].id).toBe('Product Name,Product');
+        expect(model1.activeProperties[0].id).toBe('Product Name,Product_12345');
 
         // Check Model 2
         const model2 = modelMap.get('67890');
@@ -93,7 +93,7 @@ describe('DefineTakeoffItemsComponent', () => {
         expect(model2.initialGroupingPropertyIds).toEqual(['A']);
         expect(model2.activeProperties).toBeDefined();
         expect(model2.activeProperties).toHaveLength(2);
-        expect(model2.activeProperties[0].id).toBe('Product Name,Product');
+        expect(model2.activeProperties[0].id).toBe('Product Name,Product_67890');
 
         done();
       });
