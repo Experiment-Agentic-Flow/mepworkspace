@@ -369,28 +369,23 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
  combineLatest([
   this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$,
-  this.quantityTakeoffManagerFacade.isElementResetCompleted$
+  this.quantityTakeoffManagerFacade.isElementResetting$
 ])
 .pipe(
   takeUntil(this.unsubscribe$),
-  filter(([isPropertyChangesetRemoved, isElementResetCompleted]) => {
-    return isPropertyChangesetRemoved && (isElementResetCompleted || !isElementResetCompleted);
+  filter(([isPropertyChangesetRemoved, isElementResetting]) => {
+    return isPropertyChangesetRemoved && !isElementResetting;
   })
 )
-.subscribe(([isPropertyChangesetRemoved, isElementResetCompleted]) => {
-  setTimeout(() => {
+.subscribe(() => {
+  requestAnimationFrame(() => {
     this.endCustomLoading();
     if (this.takeoffItems) {
       this.takeoffItems.reload().then(() => {
         this.mepGrid.dxGrid?.instance.refresh();
       });
     }
-  }, 100);
-
-  // Reset the flag after reload so future resets don’t auto-trigger
-  if (isElementResetCompleted) {
-    this.quantityTakeoffManagerFacade.setIsElementResetted(false);
-  }
+  });
 });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });

@@ -84,7 +84,7 @@ describe('TakeoffReducer', () => {
       show3DView: true,
       connectModelsDataDownloaded: false,
       connectModelsDataProcessed: false,
-      isElementResetCompleted: false,
+      isElementResetting: false,
       fieldsToProject: undefined
     };
 

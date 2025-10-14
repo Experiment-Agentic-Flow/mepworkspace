@@ -196,7 +196,7 @@ describe('Takeoff Labor Selectors', () => {
   
   describe('getIsElementResetCompleted', () => {
     it('should return isElementResetCompleted from state', () => {
-      quantityTakeoffManagerState.isElementResetCompleted = true;
+      quantityTakeoffManagerState.isElementResetting = true;
       const result = quantityTakeoffManagerQuery.getIsElementResetCompleted(storeState);
       expect(result).toBe(true);
     });

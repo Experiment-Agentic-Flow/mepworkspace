@@ -125,16 +125,12 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   });
 
   describe('resetProperty', () => {
-    it('should set the reset property cell data', () => {
+    it('should set the reset property cell data for item reset (no parentId)', () => {
       const cellData = {
-        column: { name: 'count' },
-        data: {
+        fieldName: 'count',
+        takeoffData: {
           id: '1',
-          count: {
-            value: '10',
-            originalValue: '5',
-            isManuallyEdited: true,
-          },
+          parentId: null, // No parentId means it's an item reset
         },
       };
       const result = quantityTakeoffManagerReducer(
@@ -144,6 +140,25 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
       expect(result.propertyCellDataToReset).toEqual(cellData);
       expect(result.isPropertyChangesetRemoved).toBeUndefined();
+      expect(result.isElementResetting).toBe(false); // Should be false for item reset
+    });
+
+    it('should set the reset property cell data for element reset (with parentId)', () => {
+      const cellData = {
+        fieldName: 'count',
+        takeoffData: {
+          id: '2',
+          parentId: 'parent-item-id', // Has parentId means it's an element reset
+        },
+      };
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData })
+      );
+
+      expect(result.propertyCellDataToReset).toEqual(cellData);
+      expect(result.isPropertyChangesetRemoved).toBeUndefined();
+      expect(result.isElementResetting).toBe(true); 
     });
   });
 
@@ -262,14 +277,14 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('isElementResetCompleted', () => {
-    it('should set isElementResetCompleted to true', () => {
-      state.isElementResetCompleted = false;
+  describe('elementResetCompleted', () => {
+    it('should set isElementResetting to false', () => {
+      state.isElementResetting = true;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.isElementResetCompleted({ isElementResetCompleted: true })
+        quantityTakeoffManagerAction.elementResetCompleted()
       );
-      expect(result.isElementResetCompleted).toBe(true);
+      expect(result.isElementResetting).toBe(false);
     });
   });
 

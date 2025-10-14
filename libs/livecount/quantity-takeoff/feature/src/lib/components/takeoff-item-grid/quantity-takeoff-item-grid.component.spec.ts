@@ -99,9 +99,9 @@ describe(TakeoffItemGridComponent.name, () => {
         isSuccess: boolean;
       }>(),
       getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
-      isElementResetCompleted$: new Subject<boolean>(),
+      isElementResetting$: new Subject<boolean>(),
       setGridEdited: jest.fn(),
-      setIsElementResetted: jest.fn(),
+      elementResetCompleted: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
@@ -2159,7 +2159,7 @@ describe(TakeoffItemGridComponent.name, () => {
           // With combineLatest, we need both observables to emit
           (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
           // Emit false for isElementResetCompleted$ to simulate a regular item reset
-          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
 
           tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
@@ -2167,7 +2167,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
         }));
 
-        it('should reset element flag when an element reset is completed', fakeAsync(() => {
+        it('should reload grid when property changeset is removed and element is not currently resetting', fakeAsync(() => {
           const endLoadingSpy = jest.fn();
           component.mepGrid = {
             dxGrid: {
@@ -2184,28 +2184,36 @@ describe(TakeoffItemGridComponent.name, () => {
           } as any;
           component.takeoffItems = dataSource;
 
-          // Mock the setIsElementResetted method
-          const setIsElementResettedSpy = jest.spyOn(quantityTakeoffManagerFacade, 'setIsElementResetted');
-
-          // For element reset, both observables emit true
           (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
 
           tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
           expect(dataSource.reload).toHaveBeenCalledTimes(1);
           expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-          expect(setIsElementResettedSpy).toHaveBeenCalledWith(false);
         }));
 
-        it('should not reload the dataSource when the property is not resetted', fakeAsync(() => {
+        it('should not reload the dataSource when property changeset is not removed', fakeAsync(() => {
           const dataSource = {
             reload: jest.fn().mockReturnValue(Promise.resolve()),
           } as any;
           component.takeoffItems = dataSource;
 
           (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(false);
-          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
+          tick(100);
+
+          expect(dataSource.reload).not.toHaveBeenCalled();
+        }));
+
+        it('should not reload the dataSource when element is still resetting', fakeAsync(() => {
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(true);
           tick(100);
 
           expect(dataSource.reload).not.toHaveBeenCalled();
@@ -2238,7 +2246,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(dataSource.reload).not.toHaveBeenCalled();
 
           // Now emit the second observable
-          (quantityTakeoffManagerFacade.isElementResetCompleted$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
 
           tick(100);
 
