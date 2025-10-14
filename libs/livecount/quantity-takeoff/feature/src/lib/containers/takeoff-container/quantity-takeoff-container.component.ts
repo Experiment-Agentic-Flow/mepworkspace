@@ -1,4 +1,4 @@
-import { Component, effect, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, effect, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   QuantityTakeoffFacade,
@@ -54,7 +54,7 @@ export class TakeoffContainerComponent implements OnInit {
   );
   newGridHeight: number;
   show3DView: boolean;
-  isSpinnerVisible$: Observable<boolean> = of(false);
+  isQuantityTakeoffLoading: Signal<boolean>;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -107,7 +107,8 @@ export class TakeoffContainerComponent implements OnInit {
         });
       }
     });
-    this.isSpinnerVisible$ = this.quantityTakeoffManagerFacade.isModelDataLoading$;
+
+    this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
   }
 
   ngOnInit(): void {
