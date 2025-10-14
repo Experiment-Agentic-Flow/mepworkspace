@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 $pageHeaderHeight: 60px;
 
 .uploads-container {
@@ -11,20 +13,82 @@ $pageHeaderHeight: 60px;
     width: 100%;
   }
 
-  .uploads-view-container {
+  .grid-container {
     margin: 0 24px;
   }
 
   .uploads-toolbar {
-    margin: 34px 24px 0 24px;
+    margin: 24px 24px 9px 24px;
     display: flex;
     justify-content: space-between;
+    ::ng-deep {
+      .dx-tabs {
+        width: 142px;
+        height: 50px;
+        border: none;
+
+        .dx-item.dx-tab {
+          padding: 0;
+          background-color: white;
+          &:hover {
+            border: none;
+          }
+
+          &.dx-tab-selected {
+            border-bottom: 2px solid $col_trimble_gray;
+            .dx-tab-text {
+              color: $col_trimble_gray;
+            }
+            &::after {
+              border: none;
+            }
+          }
+
+          &.dx-state-hover {
+            &::after {
+              border: none;
+            }
+          }
+
+          &.dx-state-active {
+            &::after {
+              border: none;
+            }
+          }
+        }
+      }
+
+      .dx-tabs-wrapper {
+        gap: 32px;
+        border: none;
+        background-color: white;
+        &::after {
+          border: none;
+        }
+      }
+
+      .dx-item-content.dx-tab-content {
+        font-size: $font-size-14;
+        line-height: 24px;
+        font-weight: $font-weight-bold;
+        height: 50px;
+
+        .dx-tab-text {
+          color: $col_neutral_gray_6;
+        }
+      }
+
+      .dx-tabs:not(.dx-tabs-nav-buttons) .dx-tabs-scrollable::after {
+        border: none;
+      }
+    }
   }
 
   .uploads-actions {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 16px;
+    margin-top: 9px;
   }
 
   .toast-container {

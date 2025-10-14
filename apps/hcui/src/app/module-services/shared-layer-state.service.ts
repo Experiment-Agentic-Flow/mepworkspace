@@ -14,7 +14,6 @@ export class SharedLayerStateService extends StateService {
   jobStyles$ = this.stylesFacade.jobStyles$;
   userId$ = this.mepAuthenticateFacade.userId$;
   selectedEstimate$: Observable<Estimate> = this.estimatesFacade.selectedEstimate$;
-  selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

@@ -3,7 +3,7 @@ import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AiDesignationsFacade, AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -19,27 +19,28 @@ import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-    selector: 'mep-assemblies',
-    templateUrl: './assemblies.component.html',
-    styleUrls: ['./assemblies.component.scss'],
-    imports: [
-        SharedContentListManagementFeatureModule,
-        AssembliesGridComponent,
-        AngularSplitModule,
-        DesignationsAutoCreateComponent,
-        DxPopupModule,
-        TranslocoDirective,
-    ],
-    providers: [
-      { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-      {
-        provide: TRANSLOCO_SCOPE,
-        useFactory: featureScopeFactory,
-        multi: true,
-      },
-    ]
+  selector: 'mep-assemblies',
+  templateUrl: './assemblies.component.html',
+  styleUrls: ['./assemblies.component.scss'],
+  imports: [
+    SharedContentListManagementFeatureModule,
+    AssembliesGridComponent,
+    AngularSplitModule,
+    DesignationsAutoCreateComponent,
+    DxPopupModule,
+    TranslocoDirective,
+  ],
+  providers: [
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
@@ -49,13 +50,16 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
+  estimateId: string | null;
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
-  private translationScope: ProviderScope | undefined;
+  translationScope: ProviderScope | undefined;
 
   @Input() assemblyCategory: string;
 
-  readonly designationsAutoCreateEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations_AutoCreate);
+  readonly designationsAutoCreateEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Designations_AutoCreate
+  );
 
   constructor(
     private assembliesFacade: AssembliesFacade,
@@ -67,8 +71,8 @@ export class AssembliesComponent {
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-      this.contentListManagementApi.showOrderedContent();
-      this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
+    this.contentListManagementApi.showOrderedContent();
+    this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
 
       this.assembliesFacade.selectedAssembly$
@@ -85,10 +89,14 @@ export class AssembliesComponent {
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+
+    aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.closePopUp();
+    });
   }
 
   ngOnInit() {
-    if (this.assemblyCategory === AssemblyCategory.Designation && this.designationsAutoCreateEnabled()){
+    if (this.assemblyCategory === AssemblyCategory.Designation && this.designationsAutoCreateEnabled()) {
       this.translocoService
         .selectTranslate('designationsAutoCreate.createDesignationsFromSchedules', {}, this.translationScope)
         .pipe(take(1))
@@ -96,13 +104,17 @@ export class AssembliesComponent {
           this.customAddActions = [
             {
               id: 'addListFromSchedules',
-             text: translatedText,
+              text: translatedText,
+              imageSrc: 'assets/shared/images/ai-outline.svg',
             },
           ];
         });
       
     }
-    this.categories = this.assemblyCategory === AssemblyCategory.Designation ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()] : ['Estimating:Assemblies'];
+    this.estimateId = this.assemblyCategory === AssemblyCategory.Designation ? this.estimatesApi.selectedEstimateId() : null;
+
+    this.categories =
+      this.assemblyCategory === AssemblyCategory.Designation ? ['Estimating:Designations'] : ['Estimating:Assemblies'];
   }
 
   onDragEnd(e: { gutterNum: number; sizes: number[] }) {

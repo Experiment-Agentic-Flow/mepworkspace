@@ -543,6 +543,7 @@ export class AssembliesEffects {
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
               category: action.createAssemblyRequest.assemblyCategory,
+              assemblyType: action.createAssemblyRequest.assemblyType,
             };
             return AssembliesActions.duplicateAssemblySuccess({ assembly });
           }),
@@ -560,9 +561,9 @@ export class AssembliesEffects {
       ofType(AssembliesActions.selectAssembly),
       switchMap((action) => {
         if (action.assembly && action.assembly.category === AssemblyCategory.Designation) {
-          return this.assembliesService.getDesignationUsageCount(action.assembly.id).pipe(
-            map((usageCount: number) => {
-              return AssembliesActions.getDesignationUsageCountSuccess({ usageCount });
+          return this.assembliesService.isDesignationInUse(action.assembly.id).pipe(
+            map((inUse: boolean) => {
+              return AssembliesActions.isDesignationInUseSuccess({ inUse });
             })
           );
         }

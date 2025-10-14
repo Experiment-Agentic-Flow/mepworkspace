@@ -1,5 +1,10 @@
 <div id="designationsAutoCreateContainer" *transloco="let t; read: 'assemblies.designationsAutoCreate'">
-    <div id="mainContent">
+    <div
+      id="mainContent"
+      [mepSpinner]="createAiDesignationsInProgress"
+      mepSpinnerSize="large"
+      mepSpinnerPosition="centre"
+    >
       <div class="thumbnails">
         <mep-designations-drawing-thumbnails-list
         (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
@@ -7,22 +12,26 @@
         <mep-canvas-lasso-toolbar  *ngIf="!showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-closed"></mep-canvas-lasso-toolbar>
       </div>
 
-        
+
       <mep-canvas-layout
         [leftPanelTitle]="showPreviewPanel() ? t('listPreview') : ''"
         (leftPanelClose)="onCloseSchedulesPanel()"
         class="canvas-layout"
         >
-        <mep-ai-designations-preview-panel class="canvas-layout-left-panel" 
+        <mep-ai-designations-preview-panel class="canvas-layout-left-panel"
           *ngIf="showPreviewPanel()"
           leftCanvasPanel
+          [scheduleLoaded]="scheduleLoaded"
+          [currentSchedule]="currentSchedule"
         ></mep-ai-designations-preview-panel>
 
         <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
         <mep-selection-rectangle-buttons
           (onSubmit)="onSelectionRectangleSubmit($event)"
+          (onCancel)="onSelectionRectangleCancel()"
           [drawingPngPath]="selectedDrawing()?.pngPath"
           [getAiSchedulesSuccess]="getAiSchedulesSuccess"
+          [noResultsFound]="noResultsFound"
           [aiScheduleTitle]="aiScheduleTitle"
         ></mep-selection-rectangle-buttons>
         <mep-canvas
@@ -48,7 +57,7 @@
           </ng-container>
         </div>
       </mep-canvas-layout>
-       
+
     </div>
     <div id="footer">
         <div id="buttonsContainer">
@@ -64,10 +73,11 @@
               id="createDesignationsButton"
               data-test-button="commit"
               type="submit"
-              class="theme-button-primary submit-button"        
+              class="theme-button-primary submit-button"
               form="takeoffPanelForm"
               data-product-id="commitButton"
               [disabled]="createDesignationsButtonDisabled"
+              (click)="onCreateDesignationsButtonClicked($event)"
           >
               {{ t('createDesignationsButton') }}
           </button>

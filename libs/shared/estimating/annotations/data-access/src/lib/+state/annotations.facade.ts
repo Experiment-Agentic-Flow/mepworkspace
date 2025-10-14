@@ -7,18 +7,23 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
-  AnnotationPropertiesToUpdate,
   CrudOperation,
   DescriptionByTakeoffIds,
   OrderDirection,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
+  WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationUpdateHelper,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { cloneDeep } from 'lodash';
 import { Observable, of } from 'rxjs';
 import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
@@ -76,25 +81,20 @@ export class AnnotationsFacade {
     filter((result) => result.changedAnnotationGroupIds.length > 0)
   );
 
-  currentAnnotationLinkedQty$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup).pipe(
-    map((group) => {
-      if (!group?.estimateLineItemId || !group.annotations) {
-        return undefined;
-      }
-      return this.annotationQuantityProcessor.getGroupQuantities(group, true);
-    })
-  );
-
   currentAnnotation$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup);
   isAnnotationGroupsUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupError);
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
+
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   annotationGroupType$ = this.store.select(this.annotationsSelectors.getAnnotationGroupType);
+
   currentAdderOrElevationValue$ = this.store.select(this.annotationsSelectors.getCurrentAdderOrElevationValue);
   currentAdderOrElevationValue = toSignal(this.currentAdderOrElevationValue$);
   promptDeleteLinkedGroupId$ = this.store.select(this.annotationsSelectors.getPromptDeleteLinkedGroupId);
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   annotationLength$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
       const groupType = annotationGroup?.annotations[0].groupType;
@@ -106,7 +106,8 @@ export class AnnotationsFacade {
     })
   );
 
-  annotationCount$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  private annotationCount$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
       if (this.annotationObjectInfo.isCountable(annotationGroup?.annotations[0])) {
         const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
@@ -117,7 +118,10 @@ export class AnnotationsFacade {
       }
     })
   );
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  annotationCount = toSignal(this.annotationCount$);
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedGroupAdderInfo$ = this.store.select(this.annotationsSelectors.getSelectedGroupAdders).pipe(
     switchMap(
       (
@@ -144,15 +148,21 @@ export class AnnotationsFacade {
     )
   );
 
-  selectedAnnotationSegmentsCount$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
-    map((annotationGroup) => {
-      if (annotationGroup?.annotations[0].groupType === AnnotationGroupType.lengthTakeoff) {
-        const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
-        return { countedSegments, totalCount: totalSegments };
-      }
-      return { countedSegments: 0, totalCount: 0 };
-    })
-  );
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  private readonly selectedAnnotationSegmentsCount$ = this.store
+    .select(this.annotationsSelectors.getSelectedAnnotationGroup)
+    .pipe(
+      map((annotationGroup) => {
+        if (annotationGroup?.annotations[0].groupType === AnnotationGroupType.lengthTakeoff) {
+          const { countedSegments, totalSegments } =
+            this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+          return { countedSegments, totalCount: totalSegments };
+        }
+        return { countedSegments: 0, totalCount: 0 };
+      })
+    );
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  readonly selectedAnnotationSegmentsCount = toSignal(this.selectedAnnotationSegmentsCount$);
 
   /**
    * Emits:
@@ -164,24 +174,37 @@ export class AnnotationsFacade {
   selectionFromExternal$ = this.store.select(this.annotationsSelectors.getSelectionFromExternal);
 
   selectedAnnotationGroups$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroups);
+  selectedAnnotationGroups = toSignal(this.selectedAnnotationGroups$);
+
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedAnnotationStyleId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationStyleId);
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedAnnotationLayerId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationLayerId);
   /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   selectedAnnotationId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationId);
   /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   selectedAnnotation$ = this.store.select(this.annotationsSelectors.getSelectedAnnotation);
+
   selectedAnnotationIds$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationIds);
+  selectedAnnotationIds = toSignal(this.selectedAnnotationIds$);
+
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedCountAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCountAnnotations);
-  countedValueByAnnotationId$ = this.store.select(this.annotationsSelectors.getCountedValueByAnnotationId);
-  selectedAnnotationHasAdderOrElevation$ = this.store.select(
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  selectedAnnotationHasAdderOrElevation = this.store.selectSignal(
     this.annotationsSelectors.getSelectedAnnotationHasAdderOrElevation
   );
-  selectedAnnotationsAdderElevation$ = this.store.select(
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  selectedAnnotationsAdderElevation = this.store.selectSignal(
     this.annotationsSelectors.getSelectedAnnotationsAdderElevation
   );
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedCircleAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCircleAnnotations);
   drawingCompareMatrix$ = this.store.select(this.annotationsSelectors.getDrawingCompareMatrix);
-  selectedAnnotationSegmentDetails$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationSegmentDetails);
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  selectedAnnotationSegmentDetails = this.store.selectSignal(
+    this.annotationsSelectors.getSelectedAnnotationSegmentDetails
+  );
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
   isAutoAlignComplete$ = this.store.select(this.annotationsSelectors.getIsAutoAlignComplete);
   isDrawingAlignError$ = this.store.select(this.annotationsSelectors.getIsDrawingAlignError);
@@ -207,10 +230,12 @@ export class AnnotationsFacade {
 
   constructor(
     private readonly actions$: Actions,
-    private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationsSelectors: AnnotationsSelectors,
-    private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private store: Store<AnnotationsPartialState>
+    private readonly annotationObjectInfo: AnnotationObjectInfo,
+    private readonly annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private readonly annotationsSelectors: AnnotationsSelectors,
+    private readonly logger: Logger,
+    private readonly store: Store<AnnotationsPartialState>,
+    public readonly updateHelper: AnnotationUpdateHelper
   ) {}
 
   setCurrentAnnotationGroup(group: AnnotationGroup) {
@@ -227,10 +252,6 @@ export class AnnotationsFacade {
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
-  }
-
-  deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
-    this.store.dispatch(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId));
   }
 
   deleteAnnotationGroupById(id: string) {
@@ -253,7 +274,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.setPendingAnnotationGroups([group]));
   }
 
-  commitPendingAnnotationGroupById(groupId: string, patch: (group: AnnotationGroup) => void) {
+  commitPendingAnnotationGroupById(groupId: string, patch: (group: AnnotationGroup) => void = () => {}) {
     this.store.dispatch(AnnotationActions.commitPendingAnnotationGroupById(groupId, patch));
   }
 
@@ -291,40 +312,48 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
   }
 
-  selectedAnnotationJobStyleChanged(styleId: string) {
-    this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
-  }
-
-  includeInCount(counted: boolean) {
-    this.store.dispatch(AnnotationActions.includeInCount(counted));
-  }
-
-  includeInLength(counted: boolean) {
-    this.store.dispatch(AnnotationActions.includeInLength(counted));
-  }
-
-  selectedAnnotationNoteTextChanged(text: string) {
-    this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
-  }
-
-  selectedAnnotationWorkspaceLabelChanged(label: string) {
-    this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
-  }
-
-  selectedAnnotationWorkspaceDetailScaleChanged(detailScale: Scale) {
+  selectedAnnotationWorkspaceDetailScaleChanged(detailScale: WorkspaceDetailScale) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
   }
 
-  selectedAnnotationLayerChanged(layerId: string) {
-    this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
+  private commitScheduledAnnotationGroupUpdateTimeoutsByGroupId: Record<string, ReturnType<typeof setTimeout>> = {};
+
+  /**
+   * Optimistically updates the state and schedules the annotation group to be saved to the server after a fixed
+   * 1 second debounce period. Calling this function multiple times for the same annotation group will reset the
+   * debounce timer.
+   */
+  scheduleAnnotationGroupUpdate(groupId: string, update: (group: AnnotationGroup) => void) {
+    const existingGroup = this.annotationGroups().find((group) => group.id === groupId);
+    if (!existingGroup) {
+      this.logger.error(`Failed to find annotation group by id ${groupId} for updating properties.`);
+      return;
+    }
+
+    clearTimeout(this.commitScheduledAnnotationGroupUpdateTimeoutsByGroupId[groupId]);
+
+    const updatedGroup = cloneDeep(existingGroup);
+    update(updatedGroup);
+    // update callback can update properties like elevation, we must re-calculate quantities after and set the updated
+    // value in multiDrawingLink counts
+    this.updateHelper.afterUpdateGroup_updateMultiDrawingLink(updatedGroup);
+
+    this.setPendingAnnotationGroup(updatedGroup);
+
+    this.commitScheduledAnnotationGroupUpdateTimeoutsByGroupId[groupId] = setTimeout(() => {
+      this.commitPendingAnnotationGroupById(groupId);
+    }, 1000);
   }
 
-  selectedAnnotationAdderElevationChanged(value: number, adderOrElevation: string) {
-    this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
-  }
-
-  updateAnnotationProperties(annotationPropertiesToUpdate: AnnotationPropertiesToUpdate) {
-    this.store.dispatch(AnnotationActions.updateAnnotationProperties(annotationPropertiesToUpdate));
+  /**
+   * Optimistically updates the state and schedules the annotation groups to be saved to the server after a fixed
+   * 1 second debounce period. Calling this function multiple times for the same annotation groups will reset the
+   * debounce timer.
+   */
+  scheduleAnnotationGroupsUpdate(groups: AnnotationGroup[], update: (group: AnnotationGroup) => void) {
+    groups.forEach((group) => {
+      this.scheduleAnnotationGroupUpdate(group.id, update);
+    });
   }
 
   setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean) {
@@ -440,10 +469,7 @@ export class AnnotationsFacade {
   }
 
   handleGroupPersistence(data: AnnotationGroupPersistenceData) {
-    if (
-      data.groupsToCreate.some((group) => group.estimateLineItemId) ||
-      data.groupsToUpdate.some((group) => group.estimateLineItemId)
-    ) {
+    if (data.groupsToSave.some((group) => group.estimateLineItemId)) {
       this.store.dispatch(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(data));
     } else {
       this.persistGroups(data);
@@ -452,14 +478,7 @@ export class AnnotationsFacade {
 
   persistGroups(data: AnnotationGroupPersistenceData) {
     const payload: AnnotationGroupSaveObject[] = [];
-    data.groupsToCreate.forEach((group) => {
-      payload.push({
-        annotationGroup: group,
-        actionType: data.actionType,
-        crudOperation: CrudOperation.save,
-      });
-    });
-    data.groupsToUpdate.forEach((group) => {
+    data.groupsToSave.forEach((group) => {
       payload.push({
         annotationGroup: group,
         actionType: data.actionType,

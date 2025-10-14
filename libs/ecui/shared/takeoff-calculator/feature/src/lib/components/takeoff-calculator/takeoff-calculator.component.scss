@@ -59,6 +59,11 @@ textarea[disabled] {
   padding: 5px;
 }
 
+.icon-button-wrapper {
+  height:30px; 
+  overflow: hidden;
+}
+
 .item-details {
   padding-top: 20px;
   font-family: 'Open Sans', sans-serif;
@@ -89,7 +94,7 @@ textarea[disabled] {
 }  
 
 .takeoff-calculator-container {
-  padding: 0px 1em 1em 1em;
+  padding: 0px 0px 1em 0px;
   overflow-y: auto;
 }
 
@@ -104,4 +109,18 @@ textarea[disabled] {
 
 .toggle-button-off {
   color: #bfbfc6;
+}
+
+.total-quantity-row {
+  padding: 10px 0px;
+}
+
+.addSubtractButton-spreadsheet {
+  margin-top: 25px;
+  padding-bottom: 25px;
+}
+
+.addSubtractButton-canvas {
+  margin-top: 25px;
+  padding-bottom: 0px;
 }

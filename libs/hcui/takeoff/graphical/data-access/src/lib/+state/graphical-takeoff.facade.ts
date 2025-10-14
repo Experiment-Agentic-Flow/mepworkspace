@@ -30,7 +30,6 @@ export class GraphicalTakeoffFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
     }[]
   ) {
@@ -41,17 +40,11 @@ export class GraphicalTakeoffFacade {
     );
   }
 
-  deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: itemIds, fittingId: fittingId })
-    );
-  }
-
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType) {
-    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation, actionType }));
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
+    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation }));
   }
 }

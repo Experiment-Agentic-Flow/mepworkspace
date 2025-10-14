@@ -48,38 +48,34 @@ describe('MepGridViewsFacade', () => {
 
   it('should dispatch saveMepGridView action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
-    const groupKey = 'testGroupKey';
     const view: View = { id: 'testId', name: 'testName', gridConfig: [] };
-    facade.saveMepGridView(groupKey, view);
-    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.saveMepGridView({ groupKey, view }));
+    facade.saveMepGridView(view);
+    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.saveMepGridView({ view }));
   });
 
   it('should dispatch getMepGridViewById action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
-    const groupKey = 'testGroupKey';
     const id = 'testId';
-    facade.getMepGridViewById(groupKey, id);
-    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.getMepGridViewById({ groupKey, id }));
+    facade.getMepGridViewById(id);
+    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.getMepGridViewById({ id }));
   });
 
   it('should dispatch updateMepGridView action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
-    const groupKey = 'testGroupKey';
     const id = 'testId';
     const propertyPath = 'testPropertyPath';
     const value = 'testValue';
-    facade.updateMepGridView(groupKey, id, propertyPath, value);
+    facade.updateMepGridView(id, propertyPath, value);
     expect(store.dispatch).toHaveBeenCalledWith(
-      MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value })
+      MepGridViewsActions.updateMepGridView({ id, propertyPath, value })
     );
   });
 
   it('should dispatch deleteMepGridView action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
-    const groupKey = 'testGroupKey';
     const id = 'testId';
-    facade.deleteMepGridView(groupKey, id);
-    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.deleteMepGridView({ groupKey, id }));
+    facade.deleteMepGridView(id);
+    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.deleteMepGridView({ id }));
   });
 
   it('should dispatch setSelectedView action', () => {
@@ -89,12 +85,11 @@ describe('MepGridViewsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.setSelectedView({ view }));
   });
 
-  it('should dispatch checkIsApplicationSettingsGroupExists action', () => {
+  it('should dispatch checkAppSettingsGroupExists action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
-    const groupKey = 'testGroupKey';
-    facade.checkApplicationSettingsGroupExists(groupKey);
+    facade.checkApplicationSettingsGroupExists();
     expect(store.dispatch).toHaveBeenCalledWith(
-      MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey })
+      MepGridViewsActions.checkAppSettingsGroupExists()
     );
   });
 

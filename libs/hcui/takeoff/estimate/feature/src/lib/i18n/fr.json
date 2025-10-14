@@ -31,6 +31,10 @@
   "disabledDeleteButtonTooltip": "Pour supprimer un article, sélectionnez une ligne",
   "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
   "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
+  "deleteMultipleItemsConfirmationTitle": "Supprimer saisies",
+  "deleteMultipleItemsConfirmationMessage": "Cette action ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?",
+  "deleteMultipleItemsConfirmationButton": "Supprimer saisies",
+  "deleteMultipleItemsCancelButton": "Annuler",
   "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Prélèvement",
   "search": "Recherche",
@@ -123,6 +127,9 @@
   "linkAnnotation": {
     "successLink": "L'article a bien été associé à l'annotation",
     "failedLink": "Erreur lors de l'association de l'article à l'annotation"
+  },
+  "editTypical": {
+    "failedEditTypical": "[Failed to save typical]"
   },
   "takeoffItemBasicDetail": {
     "description": "Description de l'article",

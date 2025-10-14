@@ -19,7 +19,7 @@ import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/mo
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -60,6 +60,7 @@ describe('AssembliesGridComponent', () => {
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
       selectedList$: EMPTY,
       lists$: of([]),
+      listsLoaded: signal(false),
     });
 
     const gridConfigStub = MockService(AssembliesGridConfig, {
@@ -72,7 +73,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.assembliesLoaded$ = of(false);
     assembliesFacade.isSpinnerVisible$ = of(false);
     assembliesFacade.assemblyMovedSuccess$ = EMPTY;
-    assembliesFacade.selectedDesignationUsageCount$ = of(0);
+    assembliesFacade.selectedDesignationInUse$ = of(false);
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -363,7 +364,6 @@ describe('AssembliesGridComponent', () => {
           (contentListManagementApiMock.selectedList$ as BehaviorSubject<ContentList>).next(testCase);
 
           expect(component.hasAssemblies).toBe(false);
-          expect(component.isSpinnerVisible).toBe(false);
           expect(component.gridOptions.dataSource).toBeNull();
         });
       });
@@ -451,6 +451,58 @@ describe('AssembliesGridComponent', () => {
 
         expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
       });
+    });
+
+    it('should set listsLoaded on true if list loading is complete', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      initializeComponent();
+
+      expect(component.listsLoaded()).toEqual(true);
+    });
+
+    it('should show noListsContainer when lists loading is completed and there are no lists', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      initializeComponent();
+
+      const noListsContainer = fixture.debugElement.nativeElement.querySelector('#noListsContainer');
+      expect(noListsContainer).toBeDefined();
+    });
+
+    it('should not show noListsContainer when lists loading is not completed and there are no lists', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(false);
+      initializeComponent();
+
+      const noListsContainer = fixture.debugElement.nativeElement.querySelector('#noListsContainer');
+      expect(noListsContainer).toBeNull();
+    });
+
+    it('should show assembliesGrid when lists loading is completed and selected list is defined', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      contentListManagementApi.selectedList$ = of({} as ContentList);
+      assembliesFacade.assemblies$ = of([{} as Assembly]);
+
+      initializeComponent();
+
+      const assembliesGrid = fixture.debugElement.nativeElement.querySelector('#assembliesGrid');
+      expect(assembliesGrid).toBeDefined();
+    });
+
+    it('should not show assembliesGrid when lists loading is not completed', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(false);
+      initializeComponent();
+
+      const assembliesGrid = fixture.debugElement.nativeElement.querySelector('#assembliesGrid');
+      expect(assembliesGrid).toBeNull();
     });
   });
 
@@ -555,26 +607,26 @@ describe('AssembliesGridComponent', () => {
         {
           tooltip: 'assemblies.assembliesGrid.deleteButtonTooltip',
           assemblyCategory: AssemblyCategory.Assembly,
-          usageCount: -1,
+          designationInUse: false,
         },
         {
           tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonTooltip',
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: -1,
+          designationInUse: false,
         },
         {
           tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip',
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: 1,
+          designationInUse: true,
         },
       ].forEach((testCase) => {
-        it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, () => {
+        it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and designationInUse is ${testCase.designationInUse}`, () => {
           const translateService = TestBed.inject(TranslocoService);
           const translateSpy = jest.spyOn(translateService, 'translate');
 
           const assembly = { id: '1' } as Assembly;
           assembliesFacade.selectedAssembly$ = of(assembly);
-          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+          assembliesFacade.selectedDesignationInUse$ = of(testCase.designationInUse);
 
           initializeComponent();
           component.assemblyCategory = testCase.assemblyCategory;
@@ -606,7 +658,7 @@ describe('AssembliesGridComponent', () => {
           const translateSpy = jest.spyOn(translateService, 'translate');
 
           assembliesFacade.selectedAssembly$ = of(null);
-          assembliesFacade.selectedDesignationUsageCount$ = of(-1);
+          assembliesFacade.selectedDesignationInUse$ = of(false);
 
           initializeComponent();
           component.assemblyCategory = testCase.assemblyCategory;
@@ -624,24 +676,24 @@ describe('AssembliesGridComponent', () => {
       [
         {
           assemblyCategory: AssemblyCategory.Assembly,
-          usageCount: -1,
+          designationInUse: false,
           disabled: false,
         },
         {
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: -1,
+          designationInUse: false,
           disabled: false,
         },
         {
           assemblyCategory: AssemblyCategory.Designation,
-          usageCount: 1,
+          designationInUse: true,
           disabled: true,
         },
       ].forEach((testCase) => {
-        it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, (done) => {
+        it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and designationInUse is ${testCase.designationInUse}`, (done) => {
           const assembly = { id: '1' } as Assembly;
           assembliesFacade.selectedAssembly$ = of(assembly);
-          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+          assembliesFacade.selectedDesignationInUse$ = of(testCase.designationInUse);
 
           initializeComponent();
           component.assemblyCategory = testCase.assemblyCategory;
@@ -952,6 +1004,24 @@ describe('AssembliesGridComponent', () => {
 
       expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly);
     });
+
+    it('should enable delete button when an assembly is selected', fakeAsync(() => {
+      const selectedAssemblySubject = new BehaviorSubject<Assembly | null>(null);
+      assembliesFacade.selectedAssembly$ = selectedAssemblySubject.asObservable();
+
+      initializeComponent();
+
+      let disableState: boolean;
+      component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((state) => {
+        disableState = state;
+      });
+      expect(disableState).toBe(true);
+
+      selectedAssemblySubject.next({ id: '1' } as Assembly);
+      tick();
+
+      expect(disableState).toBe(false);
+    }));
   });
 
   describe('createAssembly', () => {
@@ -1090,6 +1160,7 @@ describe('AssembliesGridComponent', () => {
       const selectedAssembly = {
         id: '1',
         description: 'Dummy Description',
+        assemblyType: AssemblyType.Count,
       } as Assembly;
 
       assembliesFacade.selectedAssembly$ = of(selectedAssembly as Assembly);
@@ -1106,6 +1177,7 @@ describe('AssembliesGridComponent', () => {
         description: 'Dummy Description',
         listId: 'listId',
         assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.Count,
       };
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });

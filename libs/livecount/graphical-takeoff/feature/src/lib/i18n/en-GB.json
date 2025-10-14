@@ -1,7 +1,3 @@
 ﻿{
-  "linkTakeoff": {
-    "cancel": "Cancel",
-    "linkExistingTakeoffAnnotation": "Link Existing Takeoff Annotation",
-    "linkToEstimating": "Link to Estimating"
-  }
+  "livecountDisconnectedTakeoffNotCommitted": "LiveCount is disconnected from the Estimating application. The takeoff could not be committed. Please try again."
 }

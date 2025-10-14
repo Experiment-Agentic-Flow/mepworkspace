@@ -5,9 +5,9 @@ import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
-import { LaborHelperService } from '../../utils/labor-helper.service';
 import { MockService } from 'ng-mocks';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
+import { LaborCustomDataField } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
 
 describe('ColumnFactory', () => {
   let laborHelperService: LaborHelperService;

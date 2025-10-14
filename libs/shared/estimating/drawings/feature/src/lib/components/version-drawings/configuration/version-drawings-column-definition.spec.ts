@@ -8,28 +8,17 @@ import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estima
 describe('VersionDrawingsColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule),
+      imports: [
+        MockModule(NgSelectModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        VersionDrawingsColumnDefinition,
-      ],
-    });
-  });
-
-  describe('customCellTemplate for name column', () => {
-    it('should have a customCellTemplate with correct templateName and component', () => {
-      const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
-      const nameCol = definitions.name;
-      expect(nameCol.customCellTemplate).toBeDefined();
-      expect(nameCol.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
-      expect(nameCol.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
+      providers: [VersionDrawingsColumnDefinition],
     });
   });
 
@@ -68,7 +57,7 @@ describe('VersionDrawingsColumnDefinition', () => {
           dataType: 'date',
           width: '30%',
         },
-      }
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -105,18 +94,28 @@ describe('VersionDrawingsColumnDefinition', () => {
 
       expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
     });
+
+    it(`should show numberText with name if numberText exists`, () => {
+      const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
+
+      expect(definitions.name.calculateCellValue({ name: 'Test', numberText: 'A123' })).toEqual('A123 - Test');
+    });
   });
 
   describe('versionText calculateCellValue', () => {
     it(`should show V1 if no version properties`, () => {
       const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
-      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
-      expect(definitions.versionText.calculateCellValue({ })).toEqual('V1');
+      definitions.formatVersionText = (versionNumber: number) => {
+        return 'V' + versionNumber;
+      };
+      expect(definitions.versionText.calculateCellValue({})).toEqual('V1');
     });
 
     it(`should use versionNumber if no versionText`, () => {
       const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
-      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
+      definitions.formatVersionText = (versionNumber: number) => {
+        return 'V' + versionNumber;
+      };
 
       expect(definitions.versionText.calculateCellValue({ versionNumber: 3 })).toEqual('V3');
     });
@@ -125,7 +124,9 @@ describe('VersionDrawingsColumnDefinition', () => {
       const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
 
       definitions.formatVersionText(3);
-      expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual('Version 3');
+      expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual(
+        'Version 3'
+      );
     });
   });
 

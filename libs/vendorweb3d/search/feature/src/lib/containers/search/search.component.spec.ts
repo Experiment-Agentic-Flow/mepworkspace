@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { SearchSuggestionService, Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
 import {
   SearchControlService,
@@ -8,8 +8,8 @@ import {
   PopupControlService,
   DownloadFilesService,
 } from '@hcworkspace/vendorweb3d/shared/feature';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BehaviorSubject, firstValueFrom, of, skip, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
   ProductsViewTypes,
@@ -25,6 +25,7 @@ import {
   MAX_SELECTION_LIMIT,
   PopupType,
   PRODUCT_DETAILS_MOCK,
+  ProductDetails,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -56,6 +57,9 @@ describe('SearchComponent', () => {
   let selectionService: ProductSelectionService;
   let productDetailsSubject: Subject<any>;
   let isBasicTreeStructure$: BehaviorSubject<boolean>;
+  let router: Router;
+  let searchFacadeStub: any;
+  let searchSuggestionService: any;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -73,7 +77,7 @@ describe('SearchComponent', () => {
       downloadsList$: downloadsListSubject.asObservable(),
     };
     const selectSchedule$ = new Subject<Schedule>();
-    const searchFacadeStub = {
+    searchFacadeStub = {
       toggleTreeView$: of(true),
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
@@ -85,7 +89,6 @@ describe('SearchComponent', () => {
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
       clearSelectedSchedule: jest.fn(),
-      setFiltersState: jest.fn(),
       removeSelectedProductsWithFiles: jest.fn(),
       clearSelectedProductsWithFiles: jest.fn(),
       loadTreeData: jest.fn(),
@@ -93,6 +96,17 @@ describe('SearchComponent', () => {
       filtersData$: of(FILTERS_TEST_DATA_MOCK),
       productViewType$: new BehaviorSubject<ProductsViewTypes>(null),
       setProductViewType: jest.fn(),
+      loadProductSuggestions: jest.fn(),
+      setFiltersState: jest.fn(),
+    };
+
+    searchSuggestionService = {
+      handleSuggestionSelected: jest.fn(),
+    } as any;
+
+    const routerStub = { 
+      navigateByUrl: jest.fn(),
+      navigate: jest.fn(),
     };
 
     const searchServiceStub = {
@@ -119,6 +133,7 @@ describe('SearchComponent', () => {
       switchPopup: jest.fn(),
       setData: jest.fn(),
       showRouteFolderPopup: of(null),
+      visible: of(false),
     };
 
     const storeStub = {
@@ -168,14 +183,11 @@ describe('SearchComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SearchComponent],
       providers: [
-        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
+        { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: SearchService, useValue: searchServiceStub },
         { provide: SearchControlService, useValue: searchControlServiceMock },
         { provide: QueryParamsService, useValue: queryParamsServiceMock },
-        {
-          provide: ActivatedRoute,
-          useValue: mockActivatedRoute,
-        },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute},
         { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Store, useFactory: () => storeStub },
@@ -185,10 +197,16 @@ describe('SearchComponent', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: DownloadNotificationsService, useValue: downloadNotificationsServiceMock },
         { provide: ProductSelectionService, useValue: selectionServiceMock },
+        { provide: SearchSuggestionService, useValue: searchSuggestionService },
+        { provide: Router, useValue: routerStub },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
+    Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
+      get: () => of([]),
+      configurable: true,
+    });
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade) as jest.Mocked<Vendorweb3dSearchFacade>;
@@ -201,6 +219,7 @@ describe('SearchComponent', () => {
     popupService = TestBed.inject(PopupControlService);
     downloadNotificationsService = TestBed.inject(DownloadNotificationsService);
     selectionService = TestBed.inject(ProductSelectionService);
+    router = TestBed.inject(Router);
   });
 
   it('should create', () => {
@@ -363,10 +382,9 @@ describe('SearchComponent', () => {
         path: '',
         downloadPath: { advanced: '', basic: '' },
         isFergusonApproved: false,
-        fileTypes: [],
         files: [],
         material: '',
-      };
+      } as ProductDetails
 
       (component as any).productFacade.loadProductDetails = jest.fn();
 
@@ -398,10 +416,9 @@ describe('SearchComponent', () => {
           basic: '',
         },
         isFergusonApproved: false,
-        fileTypes: [],
         files: [],
         material: '',
-      };
+      } as ProductDetails;
       const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
       const setDataSpy = jest.spyOn(popupService, 'setData');
 
@@ -416,13 +433,13 @@ describe('SearchComponent', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
     (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.GridView);
     searchFacade.productViewType$.subscribe((viewType) => {
-    expect(viewType).toEqual(ProductsViewTypes.GridView);
+      expect(viewType).toEqual(ProductsViewTypes.GridView);
     });
 
     component.toggleProductsView(ProductsViewTypes.ListView);
     (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.ListView);
     searchFacade.productViewType$.subscribe((viewType) => {
-    expect(viewType).toEqual(ProductsViewTypes.ListView);
+      expect(viewType).toEqual(ProductsViewTypes.ListView);
     });
   });
 
@@ -1021,13 +1038,13 @@ describe('SearchComponent', () => {
       selectionService.selectedProductsPerPage = {
         1: new Set([1, 2]),
       };
-      
+
       jest.spyOn(selectionService, 'getProductsPageSelectionState').mockImplementation((products, pageNumber) => {
         const size = selectionService.selectedProductsPerPage[pageNumber]?.size;
 
         return !size ? false : size < products.length ? null : true;
       });
-      
+
       component.subscribeToProductSelection();
 
       expect(component.productsGlobalSelectionState).toBe(true);
@@ -1036,11 +1053,11 @@ describe('SearchComponent', () => {
     it('should set productsGlobalSelectionState to null if there are items still selected on pages', () => {
       jest.spyOn(selectionService, 'getProductsPageSelectionState').mockReturnValue(null);
       jest.spyOn(component, 'areTherePagesWithItems');
-      
+
       component.previousSelectedIndex = {
         1: 2,
-      }
-      
+      };
+
       component.subscribeToProductSelection();
       expect(component.areTherePagesWithItems).toHaveBeenCalled();
       expect(component.productsGlobalSelectionState);
@@ -1049,14 +1066,14 @@ describe('SearchComponent', () => {
     it('should set productsGlobalSelectionState to false if there are no items selected on any page', () => {
       jest.spyOn(selectionService, 'getProductsPageSelectionState').mockReturnValue(false);
       jest.spyOn(component, 'areTherePagesWithItems');
-      
+
       component.previousSelectedIndex = {};
 
       component.subscribeToProductSelection();
-      
-      expect(component.areTherePagesWithItems).toHaveBeenCalled()
+
+      expect(component.areTherePagesWithItems).toHaveBeenCalled();
       expect(component.productsGlobalSelectionState).toBe(false);
-    }); 
+    });
 
     // it('should call showWarningSelectionTost when max selection reached', () => {
     //   const selectedProducts = Array.from({ length: 50000 }, (_, i) => ({
@@ -1088,6 +1105,39 @@ describe('SearchComponent', () => {
     // });
   });
 
+ describe('subscribeToProductSuggestions', () => {
+    it('should set productSuggestions from productSuggestions$ observable', () => {
+      const mockSuggestions = [
+        { description: 'Product 1' },
+        { description: 'Product 2' }
+      ];
+      Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
+        get: () => of(mockSuggestions),
+        configurable: true,
+      });
+
+      component.subscribeToProductSuggestions();
+
+      expect(component.productSuggestions).toEqual(['Product 1', 'Product 2']);
+    });
+
+    it('should set productSuggestions to empty array if observable emits empty', () => {
+      Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
+        get: () => of([]),
+        configurable: true,
+      });
+      component.subscribeToProductSuggestions();
+      expect(component.productSuggestions).toEqual([]);
+    });
+  });
+
+  describe('findProductSuggestions', () => {
+    it('should call searchFacade.loadProductSuggestions with trimmed query', () => {
+      component.findProductSuggestions('  testQuery  ');
+      expect(searchFacadeStub.loadProductSuggestions).toHaveBeenCalledWith('testQuery', []);
+    });
+  });
+
   it('should call loadTreeData on searchFacade when onTreeViewChanged is called', () => {
     component.onTreeViewChanged();
     expect(searchFacade.loadTreeData).toHaveBeenCalled();
@@ -1116,6 +1166,127 @@ describe('SearchComponent', () => {
       component.selectedProducts = [{ id: 1 } as any, { id: 2 } as any];
       component.totalResultCount = 2;
       expect(component.itemsCountText).toBe('2 of 2 selected');
+    });
+  });
+
+  describe('isPopupVisible', () => {
+    it('isPopupVisible emits true when at a productPopup is visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      productPopup$.next(true);
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(true);
+    });
+
+    it('isPopupVisible emits true when at a downloadsPopup is visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      downloadsPopup$.next(true);
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(true);
+    });
+
+    it('isPopupVisible emits true when at a requestStatusPopup is visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      requestStatusPopup$.next(true);
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(true);
+    });
+
+    it('isPopupVisible emits false when no popups are visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(false);
+    });
+  });
+
+  describe('handleSuggestions', () => {
+    let setFilterQuerySpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      setFilterQuerySpy = jest.spyOn(queryParamsService, 'setFilterQuery');
+    });
+
+    it('should call handleSuggestionSelected on SearchSuggestionService with correct arguments', () => {
+      const event = {
+        suggestion: 'Pipe (categories)',
+        filters: {
+          categories: [{ name: 'Pipe', value: 'pipe', count: 1 }],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+          materialSchedule: [],
+          pressureClass: []
+        },
+        filtersState: {
+          categories: '',
+          manufacturers: '',
+          materials: '',
+          installTypes: '',
+          productTypes: '',
+          path: '',
+          manufProductLine: 0,
+          materialSchedule: '',
+          pressureClass: '',
+          touched: false
+        }
+      };
+
+      component.handleSuggestions(event);
+      expect(searchSuggestionService.handleSuggestionSelected).toHaveBeenCalled();
+      const args = searchSuggestionService.handleSuggestionSelected.mock.calls[0];
+      expect(args[0]).toBe(event.suggestion);
+      expect(args[1]).toBe(event.filters);
+      expect(args[2]).toBe(event.filtersState);
+
+      const state = { ...event.filtersState, categories: 'pipe', touched: true };
+      args[3](state);
+      expect(searchFacadeStub.setFiltersState).toHaveBeenCalledWith(state);
+
+      args[4]('categories', 'pipe');
+      expect(setFilterQuerySpy).toHaveBeenCalledWith('categories', 'pipe');
+
+      component.startSearchProcess = jest.fn();
+      args[5]('searchTerm');
+      expect(component.startSearchProcess).toHaveBeenCalledWith('searchTerm');
     });
   });
 });

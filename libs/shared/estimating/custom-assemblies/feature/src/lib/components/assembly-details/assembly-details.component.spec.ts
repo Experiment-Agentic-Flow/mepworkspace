@@ -5,11 +5,10 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 
 import { AssemblyDetailsComponent } from './assembly-details.component';
-import { of, take } from 'rxjs';
-import { MockService } from 'ng-mocks'
+import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
-
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
@@ -43,11 +42,9 @@ describe('AssemblyDetailsComponent', () => {
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsComponent, {
       set: {
-        imports: [
-          TranslocoTestingModule
-        ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        imports: [TranslocoTestingModule],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   }));
 
@@ -91,49 +88,57 @@ describe('AssemblyDetailsComponent', () => {
       expect(spy).toHaveBeenCalledWith(AssemblyType.Count);
     });
 
-     it('should set the take off input values if the assembly is a designation and the has items has changed', () => {
+    it('should set the take off input values if the assembly is a designation and the has items has changed', () => {
       const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
       component.assemblyCategory = AssemblyCategory.Designation;
       component.hasItems = true;
 
-      component.ngOnChanges({ 
+      component.ngOnChanges({
         hasItems: { currentValue: false, previousValue: true },
-        takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count }
+        takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count },
       });
 
       expect(spy).toHaveBeenCalledWith(AssemblyType.Count);
     });
 
-     it('should not set the take off input values if the assembly is not a designation', () => {
+    it('should not set the take off input values if the assembly is not a designation', () => {
       const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
       component.assemblyCategory = 'assembly';
 
       component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count } });
 
       expect(spy).not.toHaveBeenCalled();
-     });
+    });
 
-      it('should not set the take off input values if the assembly is a designation and the takeoff Type has not changed', () => {
-        const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-        component.assemblyCategory = AssemblyCategory.Designation;
+    it('should not set the take off input values if the assembly is a designation and the takeoff Type has not changed', () => {
+      const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
+      component.assemblyCategory = AssemblyCategory.Designation;
 
-        component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count } });
+      component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count } });
 
-        expect(spy).not.toHaveBeenCalled();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should not set the take off input values if the assembly is a designation and there are no changes', () => {
+      const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      component.ngOnChanges({
+        hasItems: { currentValue: true, previousValue: true },
+        takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count },
       });
 
-       it('should not set the take off input values if the assembly is a designation and there are no changes', () => {
-        const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-        component.assemblyCategory = AssemblyCategory.Designation;
+      expect(spy).not.toHaveBeenCalled();
+    });
 
-        component.ngOnChanges({ 
-          hasItems: { currentValue: true, previousValue: true },
-          takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count }
-        });
+    it('should update the form validity if the takeOffTypeValidationError has changed', () => {
+      const spy = jest.spyOn(component.assemblyDetailsForm, 'updateValueAndValidity');
+      component.assemblyCategory = AssemblyCategory.Designation;
 
-        expect(spy).not.toHaveBeenCalled();
-      });
+      component.ngOnChanges({ takeOffTypeValidationError: { currentValue: true, previousValue: false } });
 
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   describe('assemblyDetailsForm', () => {
@@ -141,7 +146,7 @@ describe('AssemblyDetailsComponent', () => {
       component.assemblyName = 'Test Assembly';
 
       component.ngOnInit();
-      
+
       expect(component.assemblyDetailsForm.controls['assemblyName'].value).toEqual('Test Assembly');
       expect(component.assemblyDetailsForm.controls['takeoffTypeCount']).toBeUndefined();
       expect(component.assemblyDetailsForm.controls['takeoffTypeLength']).toBeUndefined();
@@ -150,7 +155,7 @@ describe('AssemblyDetailsComponent', () => {
     it('should also set the takeoffTypeCount to true and takeoffTypeLength to false when the assembly is a Designation and has no assembly type', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
-      
+
       component.ngOnInit();
 
       expect(component.assemblyDetailsForm.controls['assemblyName'].value).toEqual('Test Assembly');
@@ -162,7 +167,7 @@ describe('AssemblyDetailsComponent', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
       component.takeoffType = AssemblyType.Count;
-      
+
       component.ngOnInit();
 
       expect(component.assemblyDetailsForm.controls['assemblyName'].value).toEqual('Test Assembly');
@@ -174,7 +179,7 @@ describe('AssemblyDetailsComponent', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
       component.takeoffType = AssemblyType.Length;
-      
+
       component.ngOnInit();
 
       expect(component.assemblyDetailsForm.controls['assemblyName'].value).toEqual('Test Assembly');
@@ -186,12 +191,25 @@ describe('AssemblyDetailsComponent', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
       component.takeoffType = AssemblyType.LengthAndCount;
-      
+
       component.ngOnInit();
 
       expect(component.assemblyDetailsForm.controls['assemblyName'].value).toEqual('Test Assembly');
       expect(component.assemblyDetailsForm.controls['takeoffTypeCount'].value).toEqual(true);
       expect(component.assemblyDetailsForm.controls['takeoffTypeLength'].value).toEqual(true);
+    });
+
+    it('should show only takeoffType text when the assembly is a Designation and has items or is in use', () => {
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.hasItems = true;
+      component.isDesignationInUse = true;
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('[id="takeoffTypeText"]'))).toBeDefined();
+      expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeCount"]'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('[formControlName="takeoffTypeLength"]'))).toBeNull();
     });
   });
 
@@ -199,7 +217,7 @@ describe('AssemblyDetailsComponent', () => {
     it('should return null if takeoffTypeCount is true', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
-      component.ngOnInit();   
+      component.ngOnInit();
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
       component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(false);
@@ -212,7 +230,7 @@ describe('AssemblyDetailsComponent', () => {
     it('should return null if takeoffTypeLength is true', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
-      component.ngOnInit();   
+      component.ngOnInit();
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
       component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(true);
@@ -225,7 +243,7 @@ describe('AssemblyDetailsComponent', () => {
     it('should return null if takeoffTypeLength and takeoffCount are true', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
-      component.ngOnInit();   
+      component.ngOnInit();
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
       component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(true);
@@ -238,22 +256,29 @@ describe('AssemblyDetailsComponent', () => {
     it('should return invalid if neither takeoffTypeLength and takeoffCount are true', () => {
       component.assemblyName = 'Test Assembly';
       component.assemblyCategory = AssemblyCategory.Designation;
-      component.ngOnInit();   
+      component.ngOnInit();
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
       component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(false);
 
       const result = component.takeoffTypeValidator();
 
-      expect(result).toEqual({ takeoffTypeInvalid: true });
+      expect(result).toEqual({ takeoffTypeInvalid: { value: true, message: 'takeoffTypeIsRequiredMessage' } });
     });
 
-    });
+    it('should return invalid if there is a takeOffTypeValidationError', () => {
+      component.takeOffTypeValidationError = 'test error';
+      component.ngOnInit();
+      const result = component.takeoffTypeValidator();
 
-    it('should emit changeAssemblyDetails when the assembly name is changed', () => {
-      const spy = jest.spyOn(component.changeAssemblyDetails, 'emit');
-      component.assemblyDetailsForm.controls['assemblyName'].setValue('test value');
-
-      expect(spy).toHaveBeenCalledWith({assemblyName: 'test value'});
+      expect(result).toEqual({ takeoffTypeInvalid: { value: true, message: 'test error' } });
     });
+  });
+
+  it('should emit changeAssemblyDetails when the assembly name is changed', () => {
+    const spy = jest.spyOn(component.changeAssemblyDetails, 'emit');
+    component.assemblyDetailsForm.controls['assemblyName'].setValue('test value');
+
+    expect(spy).toHaveBeenCalledWith({ assemblyName: 'test value' });
+  });
 });

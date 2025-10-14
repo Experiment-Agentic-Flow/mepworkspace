@@ -20,6 +20,7 @@ export class DownloadInProgressPopupComponent implements OnDestroy {
       at: 'center',
       offset: '0',
     },
+    enableBodyScroll: false,
   };
   description: string;
 
