@@ -7,6 +7,7 @@ import {
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
   ConfirmModalData,
+  ViewTableRowsChangedReason,
 } from '@hcworkspace/ecui/ui-common';
 import {
   UndoRedoStack,
@@ -68,8 +69,8 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     }
 
     const selectedRows = this.viewState.getSelectedRows();
-    
-    const allSelectedItems = UpdateEstimateItemsFromLinkedMeasurementsCommand.getAllIndividualEstimateItems(selectedRows);
+
+    const { items: allSelectedItems, hasGroupedRowsWithChildren } = UpdateEstimateItemsFromLinkedMeasurementsCommand.getAllIndividualEstimateItems(selectedRows);
     const itemsWithMeasurements = this.filterOutItemsWithoutMeasurements(allSelectedItems);
     if (itemsWithMeasurements.size === 0) {
       this.snackbarService.show(
@@ -82,16 +83,16 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     }
 
     if (itemsWithMeasurements.size > UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS) {
-      this.showConfirmLongRunningOperation(itemsWithMeasurements);
+      this.showConfirmLongRunningOperation(itemsWithMeasurements, hasGroupedRowsWithChildren);
       return true;
     } else {
-      this.processUpdateOperation(itemsWithMeasurements);
+      this.processUpdateOperation(itemsWithMeasurements, hasGroupedRowsWithChildren);
     }
 
     return true;
   }
 
-  private showConfirmLongRunningOperation(selectedItems: Map<string,EstimateItem>): void {
+  private showConfirmLongRunningOperation(selectedItems: Map<string,EstimateItem>, hasGroupedRowsWithChildren: boolean): void {
     const data = new ConfirmModalData();
     data.width = '460px';
 
@@ -104,7 +105,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     data.confirmText = '';
 
     this.confirmLongOperationModal.confirmClicked = (result: any) => {
-      this.processUpdateOperation(selectedItems);
+      this.processUpdateOperation(selectedItems, hasGroupedRowsWithChildren);
       this.confirmLongOperationModal.hide();
     };
 
@@ -116,7 +117,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     this.confirmLongOperationModal.show();
   }
 
-  private processUpdateOperation(allItems: Map<string,EstimateItem>): void {
+  private processUpdateOperation(allItems: Map<string,EstimateItem>, hasGroupedRowsWithChildren: boolean): void {
     runInInjectionContext(this.injector, () => {
       const linkedMeasurementsService = inject(LinkedMeasurementsService);
       const unitRepository = inject(UnitRepository);
@@ -177,6 +178,10 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
               );
             });
           }
+          if (successfullyUpdatedPasesCount > 0 && hasGroupedRowsWithChildren) {
+            // This covers updates to combined like items rows
+            this.viewState.refreshGrid(ViewTableRowsChangedReason.combinedLikeItems, null);
+          }
         },
         error: (err) => {
           this.snackbarService.show(
@@ -190,8 +195,9 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     });
   }
 
-  private static getAllIndividualEstimateItems(selectedRows:  ViewRow[]) : Map<string, EstimateItem> {
+  private static getAllIndividualEstimateItems(selectedRows:  ViewRow[]) : { items: Map<string, EstimateItem>, hasGroupedRowsWithChildren: boolean } {
     let selectedEstimateItems: EstimateItem[] = [];
+    let hasGroupedRowsWithChildren = false;
     for (let ix = 0; ix < selectedRows.length; ix++) {
       const currentDataItem = selectedRows[ix].dataItem;
       const selectedGroupRow = currentDataItem instanceof EstimateItemGroupRow;
@@ -199,6 +205,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
         for (const child of currentDataItem.childItems) {
           if (child instanceof EstimateItem) {
             selectedEstimateItems.push(child);
+            hasGroupedRowsWithChildren = true;
           }
         }
       } else {
@@ -221,7 +228,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     for (const item of selectedEstimateItems) {
       collectItemsRecursively(item);
     }
-    return allItems;
+    return { items: allItems, hasGroupedRowsWithChildren };
   }
 
   private filterOutItemsWithoutMeasurements(estimateItems: Map<string, EstimateItem>): Map<string, EstimateItem> {

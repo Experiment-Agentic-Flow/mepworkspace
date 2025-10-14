@@ -6,16 +6,17 @@ import { Injector } from '@angular/core';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { ModalAdapter, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
+import { ModalAdapter, SnackbarEntryMessageType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/EstimateItem';
 import { ModalAdapterIds } from '../../modal-adapter-ids';
 import { Estimate } from '../../../../data/Estimate';
 
 class ViewStateMock {
-  private selection = { isRowSelection: true, isSingleRowSelection: true } as any;
+  private selection = { isRowSelection: true, isSingleRowSelection: true };
   private rows: any[] = [];
   private viewKey: string = 'SomeOtherPage';
   viewRecManager: any = {};
+  refreshGrid = jasmine.createSpy('refreshGrid');
   getSelection() { return this.selection; }
   getSelectedRows() { return this.rows; }
   setSelectedRows(r: any[]) { this.rows = r; }
@@ -107,7 +108,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         { components: [] } as any,
@@ -181,7 +182,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -210,7 +211,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -229,8 +230,8 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       // create items without annotationId in pass values
       const itemNoAnnot = createEstimateItem('noAnnot');
       // remove annotation ids
-      for (const p of (Object.values((itemNoAnnot as any).passesByNumber) as any[])) {
-        for (const v of (p as any).values) {
+      for (const p of (Object.values(itemNoAnnot.passesByNumber))) {
+        for (const v of p.values) {
           delete v.annotationId;
         }
       }
@@ -241,7 +242,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -262,20 +263,20 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const childA = createEstimateItem('childA');
       const childB = createEstimateItem('childB');
       const groupRow = new EstimateItemGroupRow('est1', 'grp1');
-      (groupRow as any).childItems = [childA, childB];
+      groupRow.childItems = [childA, childB];
 
       viewState.setSelectedRows([{ dataItem: groupRow }]);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      (estimateDataAccess.batchUpdateEnd as any) = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
 
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -291,14 +292,32 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       expect(mapArg.has('childA')).toBeTrue();
       expect(mapArg.has('childB')).toBeTrue();
 
-      // finish processing - emit and flush async work synchronously
-      const resultPayload = { itemsWithOutOfSyncMeasurements: [ { estimateItem: childA, passes: new Map<string, any>() } ] };
+      const resultPayload = {
+        itemsWithOutOfSyncMeasurements: [
+          {
+            estimateItem: childA,
+            passes: new Map<string, any>([
+              ['1', {
+                failureReason: null,
+                updatedPassResult: { value: 10, unit: 'ft' },
+                updatedPassValues: [{ name: 'L1', value: 10 }],
+                originalPass: { remark: 'r1', passNumber: 1 }
+              }]
+            ])
+          }
+        ]
+      };
+
       itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
       itemsWithOutOfSyncMeasurementsSubject.complete();
 
       expect(undoRedo.startBlock).toHaveBeenCalled();
       expect(undoRedo.endBlock).toHaveBeenCalled();
       expect(snackbar.show).toHaveBeenCalled();
+      expect(viewState.refreshGrid).toHaveBeenCalledWith(
+        ViewTableRowsChangedReason.combinedLikeItems,
+        null
+      );
     });
 
     it('should not proceed when long-running confirm modal is cancelled', () => {
@@ -324,7 +343,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -354,7 +373,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
 
-      (estimateDataAccess.batchUpdateEnd as any) = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
 
@@ -366,7 +385,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -400,14 +419,14 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      (estimateDataAccess.batchUpdateEnd as any) = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
 
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -479,7 +498,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      (estimateDataAccess.batchUpdateEnd as any) = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
 
       const erroringSpy = jasmine.createSpy('replaceItemTakeoffQty').and.callFake(() => { throw new Error('Replace item takeoff quantity failed'); });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: erroringSpy } as any;
@@ -487,7 +506,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -539,7 +558,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
@@ -564,21 +583,21 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       const child1 = createEstimateItem('child1');
       const child2 = createEstimateItem('child2');
       const grandChild = createEstimateItem('grandChild');
-      (child2 as any).childItems = [grandChild];
-      (parent as any).childItems = [child1, child2];
+      child2.childItems = [grandChild];
+      parent.childItems = [child1, child2];
 
       viewState.setSelectedRows([{ dataItem: parent }]);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      (estimateDataAccess.batchUpdateEnd as any) = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
       const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy } as any;
 
       const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
         viewState as any,
         undoRedo as any,
-        translation as any,
+        translation,
         snackbar as any,
         estimateDataAccess as any,
         defaultUiContext,
