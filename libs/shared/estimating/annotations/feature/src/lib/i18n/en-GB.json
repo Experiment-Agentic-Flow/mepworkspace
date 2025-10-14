@@ -94,8 +94,8 @@
     "highlighter-label": "Highlighter",
     "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties.",
     "selectSingleAnnotationGroup": "Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.",
-    "pathwayDescription": "Pathway Description",
-    "pathwayDescriptionRequired": "Pathway description is required"
+    "pathwayDescription": "Description",
+    "pathwayDescriptionRequired": "Description is required"
   },
   "canvas": {
     "flyout": {
