@@ -185,6 +185,11 @@ export class CloseoutService {
     return this.httpClient.post<FinalPricingAdjustmentResponse>(this.closeoutBaseUri + '/v2/finalpricing/subcontractor', payload, { headers });
   }
 
+   adjustQuotesPricingUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingAdjustmentResponse> {
+    const headers = new HttpHeaders().set("skipLicense", "");
+    return this.httpClient.post<FinalPricingAdjustmentResponse>(this.closeoutBaseUri + '/v2/finalpricing/quotes', payload, { headers });
+  }
+
   updateFinalPricingTotalsUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingTOMmodel> {
     const headers = new HttpHeaders().set("skipLicense", "");
     return this.httpClient.post<FinalPricingTOMmodel>(this.closeoutBaseUri + '/v2/finalpricing/totals', payload, { headers });

@@ -6,12 +6,12 @@ import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/repor
 
 @Injectable()
 export class ReportsService {
-  private requestOptions = { headers: {} };
+  private readonly requestOptions = { headers: {} };
   readonly defaultApplicationId = 'mep';
 
   constructor(
-    @Inject(REPORTS_MANAGER_SERVICE_BASE_URI) private reportsManagerServiceURI,
-    private httpClient: HttpClient
+    @Inject(REPORTS_MANAGER_SERVICE_BASE_URI) private readonly reportsManagerServiceURI,
+    private readonly httpClient: HttpClient
   ) {
     this.requestOptions = { headers: { 'X-Application': this.defaultApplicationId } };
   }
@@ -19,22 +19,6 @@ export class ReportsService {
   getQuotationEmbedConfig(): Observable<ReportConfiguration> {
     return this.httpClient.get<ReportConfiguration>(
       this.reportsManagerServiceURI + `/quotation/quotationEmbedConfig`,
-      this.requestOptions
-    );
-  }
-
-  createReport(estimateId: string, userEstimateId: string, estimateName: string, projectTotal: number, currency: string): Observable<string> {
-    const requestData = {
-      estimateId: estimateId,
-      userEstimateId: userEstimateId,
-      estimateName: estimateName,
-      totalPrice: projectTotal,
-      currency: currency,
-    };
-
-    return this.httpClient.post<string>(
-      this.reportsManagerServiceURI + `/quotation/create-quotation`,
-      requestData,
       this.requestOptions
     );
   }

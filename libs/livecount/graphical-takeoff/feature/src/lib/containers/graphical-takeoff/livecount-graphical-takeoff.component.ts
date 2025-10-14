@@ -1,4 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -21,13 +22,24 @@ export class LiveCountGraphicalTakeoffComponent implements OnDestroy {
   constructor(
     private annotationsApi: AnnotationsApi,
     private drawingCompareApi: DrawingCompareApi,
+    private livecountMessageApi: LiveCountMessageApi,
     private navigationFacade: NavigationFacade,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((data) => {
+        if (this.livecountMessageApi.disconnected()) {
+          this.toastService.error(
+            this.translocoService.translate('livecountGraphical.livecountDisconnectedTakeoffNotCommitted'),
+            'toastError',
+            4000
+          );
+          this.annotationsApi.reloadAnnotationGroups();
+          return;
+        }
+
         this.annotationsApi.persistGroups(data);
       });
 

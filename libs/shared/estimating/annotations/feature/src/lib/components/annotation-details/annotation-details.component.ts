@@ -146,7 +146,7 @@ export class AnnotationDetailsComponent {
 
   readonly canEnableAutoBranching = computed(
     () =>
-      [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].includes(this.groupType()) &&
+      this.annotationObjectInfo.supportSetEndpoint(this.firstAnnotation()) &&
       this.sharedGraphicalTakeoffFeatures.autoBranching() &&
       this.annotationsFacade.selectedAnnotationIds()?.length === 1
   );

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LivecountJobsActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
   clearApplicationSettings,
   loadApplicationSettings,
@@ -24,7 +25,6 @@ import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import { ROUTE_PATHS } from '../app.constants';
 import * as OrchestrationActions from './orchestration.actions';
 
 @Injectable()
