@@ -23,7 +23,7 @@ import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -54,7 +54,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     private calculate: Calculate,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private utilities: Utilities,
@@ -241,7 +241,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
     this.canvas.requestRenderAll();
@@ -306,7 +306,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.lineInProgress.elevation = args.elevation;
     }
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
@@ -430,13 +430,15 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       }
 
       this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
-      this.dataSerializer.saveObjects([...this.objectsToSave], {
+
+      this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+
+      this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
         isNew: !tool.addToGroupId,
         isAddition: Boolean(tool.addToGroupId),
-        unCount: false,
         notify: args.notify,
         context: null,
-        runEnded: !args.continueRun, // Set runEnded=true only when we're not continuing on another drawing
+        runEnded: !args.continueRun,
         actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
       });
 
@@ -504,7 +506,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (this.lineInProgress) {
       this.options.ordinal = this.options.ordinal - 2;
 
-      const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+      const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
       this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
       const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];

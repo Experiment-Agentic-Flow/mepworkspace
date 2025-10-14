@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricCircleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Constants from '../config/constants';
 import Calculate from '../core/calculate';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -26,6 +26,7 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private calculate: Calculate,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private objectFactory: ObjectFactory,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -84,7 +85,15 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
         this.canvas.remove(this.circle);
       } else {
         this.circle.setCoords();
-        this.canvas.fire(Constants.EVENTS.newObjectAdded, this.circle);
+        this.utilities.moveToMainCanvas(this.circle);
+
+        this.annotationSaveProcessor.saveAnnotationObjects([this.circle], {
+          isNew: true,
+          notify: true,
+          context: null,
+          actionType: ActionType.createGroup,
+        });
+
         this.canvas.remove(ActiveCanvas.circleAreaText);
         this.canvas.remove(ActiveCanvas.circleLengthText);
         this.resetToolState();

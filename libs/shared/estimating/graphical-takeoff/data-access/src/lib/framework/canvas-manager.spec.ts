@@ -64,7 +64,7 @@ import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer from './core/data-serializer';
+import AnnotationSaveProcessor from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { ObjectFactory } from './core/object-factory';
@@ -97,7 +97,7 @@ describe('CanvasManager', () => {
   let canvasToolsHandler: CanvasToolsHandler;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
   let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
@@ -152,8 +152,8 @@ describe('CanvasManager', () => {
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -336,7 +336,7 @@ describe('CanvasManager', () => {
         { provide: CanvasToolHandlersProvider, useValue: canvasToolHandlersProvider },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -1295,7 +1295,7 @@ describe('CanvasManager', () => {
       expect(supportedGroup2[0].locked).toEqual(true);
       expect(supportedGroup2[1].locked).toEqual(true);
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
         [
           { group: supportedGroup1, crudOperation: CrudOperation.save },
           { group: supportedGroup2, crudOperation: CrudOperation.save },
@@ -1325,7 +1325,7 @@ describe('CanvasManager', () => {
       expect(supportedGroup2[0].locked).toEqual(false);
       expect(supportedGroup2[1].locked).toEqual(false);
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
         [
           { group: supportedGroup1, crudOperation: CrudOperation.save },
           { group: supportedGroup2, crudOperation: CrudOperation.save },
@@ -1765,7 +1765,7 @@ describe('CanvasManager', () => {
 
         expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric } } });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
         expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       })
     );
@@ -1777,7 +1777,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj1.set).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -1788,7 +1788,7 @@ describe('CanvasManager', () => {
       canvasManager.updateObjectDetailScale(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -1806,7 +1806,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric: true } } });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
@@ -2044,7 +2044,7 @@ describe('CanvasManager', () => {
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
+        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
       });
 
       it('should set the sourceName on the shape from the results to draw', () => {

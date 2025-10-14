@@ -17,7 +17,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LinkedViewService } from '../../services/linked-view.service';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -25,7 +25,7 @@ import { ObjectUtils } from '../core/utilities.object';
 import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-handler';
 
 describe('LinkedViewAnnotationToolHandler', () => {
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -39,8 +39,8 @@ describe('LinkedViewAnnotationToolHandler', () => {
   let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer);
-    jest.spyOn(dataSerializer, 'serializeObject').mockReturnValue(<any>{ id: '12345' });
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    jest.spyOn(annotationSaveProcessor, 'serializeObject').mockReturnValue(<any>{ id: '12345' });
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -96,7 +96,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -194,7 +194,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
     it('should load play2 SVG Icon and render the canvas', () => {
       const event = { e: { id: 'call_test' } };
       ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
-      dataSerializer.serializeObject = jest.fn().mockReturnValue({ id: '12345' });
+      annotationSaveProcessor.serializeObject = jest.fn().mockReturnValue({ id: '12345' });
       jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('group_test_id');
       jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockImplementation(() => {
         return { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 };
@@ -218,7 +218,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
       tool.addLink(event);
 
-      expect(dataSerializer.serializeObject).toHaveBeenCalledWith(<any>{ id: 'test' });
+      expect(annotationSaveProcessor.serializeObject).toHaveBeenCalledWith(<any>{ id: 'test' });
       expect(objectFactory.buildLinkedView).toHaveBeenCalledWith(
         expect.objectContaining({
           ordinal: 1,

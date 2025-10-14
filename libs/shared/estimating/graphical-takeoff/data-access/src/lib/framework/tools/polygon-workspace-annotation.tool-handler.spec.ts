@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CanvasTool, MiscFabricType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -11,7 +11,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -32,7 +32,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
   let event: any;
   let localizationUtilities: LocalizationUtilities;
   let cursorEventsProcessor: CursorEventsProcessor;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
 
   let points: { x: number; y: number }[];
 
@@ -43,7 +43,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       { x: 5, y: 20 },
       { x: 15, y: 20 },
     ];
-    dataSerializer = MockService(DataSerializer, {
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
       saveObjects: jest
         .fn()
         .mockName('saveObjects')
@@ -135,7 +135,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
       ],
     }).inject(PolygonWorkspaceAnnotationToolHandler);
@@ -494,7 +494,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       const expectedRemainingObjects = [addedCalls[0][0], addedCalls[1][0]];
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedRemainingObjects);
     });
 

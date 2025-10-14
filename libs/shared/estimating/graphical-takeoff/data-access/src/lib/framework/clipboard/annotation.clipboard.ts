@@ -8,7 +8,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import { PasteManager } from '../core/paste-manager';
@@ -32,7 +32,7 @@ export class AnnotationClipboard {
     private connection: Connection,
     private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private pasteManager: PasteManager,
@@ -198,7 +198,7 @@ export class AnnotationClipboard {
       this._groupIdCache.clear();
       this._idsCache.clear();
 
-      this.dataSerializer.saveObjects(clonedObjects, { isNew: true, actionType: ActionType.paste });
+      this.annotationSaveProcessor.saveAnnotationObjects(clonedObjects, { isNew: true, actionType: ActionType.paste });
     });
   }
 

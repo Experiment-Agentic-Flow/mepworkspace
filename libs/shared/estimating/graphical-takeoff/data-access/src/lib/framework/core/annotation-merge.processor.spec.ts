@@ -13,7 +13,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationMergeProcessor } from './annotation-merge.processor';
-import DataSerializer from './data-serializer';
+import AnnotationSaveProcessor from './data-serializer';
 import { ObjectFactory } from './object-factory';
 import { PendingSelectionManager } from './pending-selection.manager';
 import Selector from './selector';
@@ -21,7 +21,7 @@ import Utilities from './utilities';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let utilities: Utilities;
   let annotationObjectInfo: AnnotationObjectInfo;
   let objectFactory: ObjectFactory;
@@ -31,8 +31,8 @@ describe('AnnotationMergeProcessor', () => {
   let boolSignal = signal(undefined);
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -79,7 +79,7 @@ describe('AnnotationMergeProcessor', () => {
       ],
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: ToastService, useValue: toastService },
@@ -409,7 +409,7 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('mergeGroups()', () => {
-    it(`should call dataSerializer.saveAnnotationGroups passing in 2 save objects for the annotation group to be saved and the annotation group to be deleted
+    it(`should call annotationSaveProcessor.saveAnnotationGroups passing in 2 save objects for the annotation group to be saved and the annotation group to be deleted
       and save the merged group id so it can be selected after the merged group has been saved`, () => {
       const firstGroupSelected = [
         { id: 'item1', groupId: 'group1', ordinal: 1, set() {} },
@@ -424,7 +424,7 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups(firstGroupSelected, secondGroupSelected);
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
         [
           {
             group: [
@@ -560,7 +560,7 @@ describe('AnnotationMergeProcessor', () => {
         expect.objectContaining({ id: 'item4', ordinal: 5 })
       );
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
         [
           {
             group: [
@@ -617,7 +617,7 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
         [
           {
             group: [
@@ -739,8 +739,10 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
 
-      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(dataSerializer, 'saveAnnotationGroups')
-        .mock.lastCall[0];
+      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(
+        annotationSaveProcessor,
+        'saveAnnotationGroups'
+      ).mock.lastCall[0];
       const saved = saveObjects.find((x) => x.crudOperation === 'save');
       expect(saved.group[0].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
       expect(saved.group[1].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
@@ -783,8 +785,10 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
 
-      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(dataSerializer, 'saveAnnotationGroups')
-        .mock.lastCall[0];
+      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(
+        annotationSaveProcessor,
+        'saveAnnotationGroups'
+      ).mock.lastCall[0];
       const saved = saveObjects.find((x) => x.crudOperation === 'save');
       [saved.group[0], saved.group[1]].forEach((obj) => {
         expect(obj.description).toBe('description 1');

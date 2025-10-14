@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CanvasTool, MiscFabricType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -12,7 +12,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -25,7 +25,7 @@ import { PolygonAnnotationToolHandler } from './polygon-annotation.tool-handler'
 
 describe('PolygonAnnotationToolHandler', () => {
   let tool: PolygonAnnotationToolHandler;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -45,7 +45,7 @@ describe('PolygonAnnotationToolHandler', () => {
   ];
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer, {
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
       saveObjects: jest
         .fn()
         .mockName('saveObjects')
@@ -156,7 +156,7 @@ describe('PolygonAnnotationToolHandler', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: Calculate, useValue: calculate },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -285,7 +285,7 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(jest.spyOn(calculate, 'setAndRenderPolygonPerimeter')).toHaveBeenCalledWith(polygon, false);
       expect(jest.spyOn(calculate, 'setAndRenderPolygonArea')).toHaveBeenCalledWith(polygon, false);
 
-      const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;
+      const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
 
       const options = saveObjectsArgs[1];
       expect(options).toEqual({
@@ -347,7 +347,7 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(vertex);
 
       const objects = addCanvasCalls.map((call) => call[0]);
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledExactlyOnceWith(objects);
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledExactlyOnceWith(objects);
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objects);
     });
 
@@ -490,7 +490,7 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalled();
       const expectedRemainingObjects = [addedCalls[0][0], addedCalls[1][0]];
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedRemainingObjects);
     });
 

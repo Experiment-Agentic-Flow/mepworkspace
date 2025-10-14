@@ -28,14 +28,14 @@ import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationSplitProcessor } from './annotation-split.processor';
 import Connection from './connection';
-import DataSerializer from './data-serializer';
+import AnnotationSaveProcessor from './data-serializer';
 import { PendingSelectionManager } from './pending-selection.manager';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 
 describe('AnnotationSplitProcessor', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let utilities: Utilities;
   let annotationObject: AnnotationObjectInfo;
   let connection: Connection;
@@ -47,8 +47,8 @@ describe('AnnotationSplitProcessor', () => {
   let boolSignal = signal(undefined);
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -86,7 +86,7 @@ describe('AnnotationSplitProcessor', () => {
         }),
       ],
       providers: [
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Utilities, useValue: utilities },
         { provide: AnnotationObjectInfo, useValue: annotationObject },
         { provide: Connection, useValue: connection },
@@ -105,7 +105,7 @@ describe('AnnotationSplitProcessor', () => {
     it('should not save the objects if event is null', () => {
       annotationSplitProcessor.splitAnnotationGroup(null);
 
-      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if selectedObject is null ', () => {
@@ -115,7 +115,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if objects to split is null', () => {
@@ -126,7 +126,7 @@ describe('AnnotationSplitProcessor', () => {
       } as ContextInfo;
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if the annotation group is empty', () => {
@@ -138,7 +138,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if objects to split is empty', () => {
@@ -149,7 +149,7 @@ describe('AnnotationSplitProcessor', () => {
       } as ContextInfo;
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if no NEW annotations were denoted as part of the split', () => {
@@ -162,7 +162,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
     describe('activateSplitMode()', () => {
@@ -311,7 +311,7 @@ describe('AnnotationSplitProcessor', () => {
             selectedGroup
           );
 
-          expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
+          expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
             isNew: false,
             unCount: false,
             notify: true,
@@ -369,7 +369,7 @@ describe('AnnotationSplitProcessor', () => {
             selectedGroup
           );
 
-          expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
+          expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
             isNew: false,
             unCount: false,
             notify: true,
@@ -395,7 +395,7 @@ describe('AnnotationSplitProcessor', () => {
 
         annotationSplitProcessor.splitAnnotationGroup(event);
 
-        expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
           [
             { group: [annotation as any], crudOperation: CrudOperation.save },
             { group: [{ id: '1234', groupId: 'NEW_GUID' } as any], crudOperation: CrudOperation.save },
@@ -413,7 +413,7 @@ describe('AnnotationSplitProcessor', () => {
 
         annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
 
-        expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
       });
 
       it('should not save the objects if selectedAnnotation group is empty', () => {
@@ -425,7 +425,7 @@ describe('AnnotationSplitProcessor', () => {
 
         annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
 
-        expect(dataSerializer.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
       });
     });
 
@@ -627,7 +627,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle2, selectedGroup);
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
         [
           {
             group: [expect.objectContaining(annotationCircle2), annotationLine2, annotationCircle3],

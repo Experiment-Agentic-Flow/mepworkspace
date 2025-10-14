@@ -26,7 +26,7 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -39,7 +39,7 @@ import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-
 describe('ManualCountTakeoffAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -93,14 +93,14 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    dataSerializer = MockService(DataSerializer, {
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
       saveObjects: jest
         .fn()
-        .mockName('dataSerializer.saveObjects')
+        .mockName('annotationSaveProcessor.saveObjects')
         .mockImplementation((objects) => objects),
       serializeAllObjects: jest
         .fn()
-        .mockName('dataSerializer.serializeAllObjects')
+        .mockName('annotationSaveProcessor.serializeAllObjects')
         .mockImplementation((objects) => objects),
     });
 
@@ -124,7 +124,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       providers: [
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -144,7 +144,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 2, y: 3 });
 
-    dataSerializer.serializeAllObjects = jest.fn().mockImplementation(() => [{ id: 'serialized_object_Id' }]);
+    annotationSaveProcessor.serializeAllObjects = jest.fn().mockImplementation(() => [{ id: 'serialized_object_Id' }]);
     annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({});
 
     let i = 0;
@@ -338,7 +338,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-        expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith([addedPoint]);
+        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith([addedPoint]);
         expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
           { id: 'serialized_object_Id' },
         ]);
@@ -517,7 +517,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: event });
 
-        const points = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+        const points = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
 
         expect(points.length).toEqual(2);
         expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
@@ -731,7 +731,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     it('should not call saveObjects if these are not set', () => {
       tool.endRun();
 
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid run', () => {
@@ -741,7 +741,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
       tool.endRun({});
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
         unCount: false,
         notify: true,
@@ -857,8 +857,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
         });
 
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;
+        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
         const saveObjects = saveObjectsArgs[0];
         const lastCircle: any = saveObjects[1];
 
@@ -996,8 +996,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           },
         ]);
 
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;
+        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
         const saveObjects = saveObjectsArgs[0];
 
         const firstCircle = saveObjects[0] as any;
@@ -1107,8 +1107,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
 
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;
+        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
         const saveObjects = saveObjectsArgs[0];
 
         const lastCircle = saveObjects[0] as any;
@@ -1330,7 +1330,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
         const addedObjects = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
-        const points = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+        const points = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
         expect(points[0]).toEqual(addedObjects[0]);
         expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
           { id: 'serialized_object_Id' },

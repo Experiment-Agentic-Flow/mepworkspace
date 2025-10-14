@@ -10,7 +10,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -18,20 +18,20 @@ import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool-handl
 
 describe('ManualDrawingAlignToolHandler', () => {
   let tool: ManualDrawingAlignToolHandler;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer, {
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
       saveObjects: jest
         .fn()
-        .mockName('dataSerializer.saveObjects')
+        .mockName('annotationSaveProcessor.saveObjects')
         .mockImplementation((objects) => objects),
       serializeAllObjects: jest
         .fn()
-        .mockName('dataSerializer.serializeAllObjects')
+        .mockName('annotationSaveProcessor.serializeAllObjects')
         .mockImplementation((objects) => objects),
     });
 
@@ -55,7 +55,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -160,7 +160,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
         tool.onMouseUp({ e: event });
 
-        expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(expectedResult);
+        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(expectedResult);
         expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedResult);
 
         expect(getObjectsSpy).toHaveBeenCalled();
@@ -207,7 +207,9 @@ describe('ManualDrawingAlignToolHandler', () => {
 
       tool.undoInRun();
 
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith([{ id: '1', name: ManualAlignStep.step1 }]);
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith([
+        { id: '1', name: ManualAlignStep.step1 },
+      ]);
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
         { id: '1', name: ManualAlignStep.step1 },
       ]);
@@ -230,7 +232,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
       tool.undoInRun();
 
-      expect(dataSerializer.serializeAllObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.serializeAllObjects).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).not.toHaveBeenCalled();
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();

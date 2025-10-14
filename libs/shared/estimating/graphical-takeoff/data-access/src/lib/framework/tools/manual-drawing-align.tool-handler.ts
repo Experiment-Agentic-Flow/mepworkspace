@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
@@ -16,7 +16,7 @@ import { CanvasToolHandler } from './tool.handler';
 })
 export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
   constructor(
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -53,7 +53,7 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
         pointsForThisStep.push(point);
 
         // setting active run to the current points on the current manual align step, so active run can be used on undo
-        const serializesObjects = this.dataSerializer.serializeAllObjects(pointsForThisStep);
+        const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(pointsForThisStep);
         this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
         this.canvas.requestRenderAll();
       });
@@ -90,7 +90,7 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
       ObjectUtils.destroy(lastPoint);
       this.canvas.requestRenderAll();
 
-      const serializesObjects = this.dataSerializer.serializeAllObjects(pointsForThisStep);
+      const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(pointsForThisStep);
       this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
     }
   }
