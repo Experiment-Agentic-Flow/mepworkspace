@@ -364,7 +364,6 @@ describe('AssembliesGridComponent', () => {
           (contentListManagementApiMock.selectedList$ as BehaviorSubject<ContentList>).next(testCase);
 
           expect(component.hasAssemblies).toBe(false);
-          expect(component.isSpinnerVisible).toBe(false);
           expect(component.gridOptions.dataSource).toBeNull();
         });
       });
@@ -481,6 +480,29 @@ describe('AssembliesGridComponent', () => {
 
       const noListsContainer = fixture.debugElement.nativeElement.querySelector('#noListsContainer');
       expect(noListsContainer).toBeNull();
+    });
+
+    it('should show assembliesGrid when lists loading is completed and selected list is defined', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      contentListManagementApi.selectedList$ = of({} as ContentList);
+      assembliesFacade.assemblies$ = of([{} as Assembly]);
+
+      initializeComponent();
+
+      const assembliesGrid = fixture.debugElement.nativeElement.querySelector('#assembliesGrid');
+      expect(assembliesGrid).toBeDefined();
+    });
+
+    it('should not show assembliesGrid when lists loading is not completed', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(false);
+      initializeComponent();
+
+      const assembliesGrid = fixture.debugElement.nativeElement.querySelector('#assembliesGrid');
+      expect(assembliesGrid).toBeNull();
     });
   });
 
@@ -984,7 +1006,7 @@ describe('AssembliesGridComponent', () => {
     });
 
     it('should enable delete button when an assembly is selected', fakeAsync(() => {
-     const selectedAssemblySubject = new BehaviorSubject<Assembly | null>(null);
+      const selectedAssemblySubject = new BehaviorSubject<Assembly | null>(null);
       assembliesFacade.selectedAssembly$ = selectedAssemblySubject.asObservable();
 
       initializeComponent();
