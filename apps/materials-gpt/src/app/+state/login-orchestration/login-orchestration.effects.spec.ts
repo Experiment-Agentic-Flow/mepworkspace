@@ -49,7 +49,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('-a-', { a: MepAuthenticateActionTypes.SetToken });
 
     effects.setToken$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['homepage']);
+      expect(routerSpy).toHaveBeenCalledWith(['home']);
     });
   });
 
