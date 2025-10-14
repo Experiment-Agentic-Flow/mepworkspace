@@ -51,6 +51,9 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { provideMockStore } from '@ngrx/store/testing';
 import { AnnotationsApi, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
+import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -79,6 +82,7 @@ let sharedGraphicalTakeoffApi: jest.Mocked<SharedGraphicalTakeoffApi>;
 let cancelRunSuccessSubject = new Subject<any>();
 let annotationsApi: jest.Mocked<Partial<AnnotationsApi>>;
 let canvasManager: jest.Mocked<Partial<CanvasManager>>;
+let quantitiesUnitTypeMappingMock: jest.Mocked<QuantitiesUnitTypeMapping>
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -210,6 +214,11 @@ describe(TakeoffItemGridComponent.name, () => {
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
     changeDetectorRef = { detectChanges: jest.fn() };
 
+    // Create a mock for QuantitiesUnitTypeMapping
+    quantitiesUnitTypeMappingMock = {
+      countTypeQuantities: [QuantityNames.count],
+    };
+
     await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockDirective(MEPTemplateDirective)],
@@ -233,6 +242,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi},
         { provide: AnnotationsApi, useFactory: () => annotationsApi},
         { provide: CanvasManager, useFactory: () => canvasManager},
+        { provide: QuantitiesUnitTypeMapping, useValue: quantitiesUnitTypeMappingMock },
         provideMockStore({ initialState: {} }),
       ],
     }).compileComponents();
@@ -242,6 +252,75 @@ describe(TakeoffItemGridComponent.name, () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+
+  describe('takeoffInProgressQty effect for count values', () => {
+    // Remove nested describe to fix the structure
+    // Assuming necessary imports and declarations like TestBed, etc., are present
+
+    it('should update cell value in grid when count quantity is available and matches active quantity type', () => {
+      // Setup
+      const mockQuantity = { countedCount: 5 } as Quantities;
+      const activeQuantityName = QuantityNames.count;
+      const mockActiveQuantityTakeoffId = 'test-id-123';
+      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      const componentInstance = fixture.componentInstance;
+
+      // Set up the component instance with all necessary properties
+      componentInstance.activeQuantity = {
+        name: activeQuantityName,
+        annotationType: 'count' as QuantityAnnotationType,
+      };
+      componentInstance.activeQuantityTakeoffId = mockActiveQuantityTakeoffId;
+
+      const quantitiesUnitTypeMappingInstance = TestBed.inject(QuantitiesUnitTypeMapping);
+      (quantitiesUnitTypeMappingInstance as any).countTypeQuantities = [
+        QuantityNames[activeQuantityName as any] ?? activeQuantityName,
+      ];
+
+      // Create spy on the actual component instance we're testing
+      const updateCellValueInGridSpy = jest.spyOn(componentInstance as any, 'updateCellValueInGrid');
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockReturnValue(mockQuantity);
+
+      fixture.detectChanges();
+
+      expect(updateCellValueInGridSpy).toHaveBeenCalledWith(activeQuantityName, {
+        quantityTakeoffId: mockActiveQuantityTakeoffId,
+        value: mockQuantity.countedCount,
+      });
+    });
+
+    it('should update cell value in grid when length quantity is available and active quantity annotationType is length', () => {
+      // Setup
+      const mockQuantity = { countedLength: 12 } as Quantities;
+      const activeQuantityName = 'length';
+      const mockActiveQuantityTakeoffId = 'length-takeoff-456';
+      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      const componentInstance = fixture.componentInstance;
+
+      // Set up the component instance with all necessary properties
+      componentInstance.activeQuantity = {
+        name: activeQuantityName,
+        annotationType: 'length' as QuantityAnnotationType,
+      };
+      componentInstance.activeQuantityTakeoffId = mockActiveQuantityTakeoffId;
+
+      // Create spy on the actual component instance we're testing
+      const updateCellValueInGridSpy = jest.spyOn(componentInstance as any, 'updateCellValueInGrid');
+
+      // Make the takeoffInProgressQty return the length quantity
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockReturnValue(mockQuantity);
+
+      // Trigger Angular lifecycle/effects
+      fixture.detectChanges();
+
+      expect(updateCellValueInGridSpy).toHaveBeenCalledWith(activeQuantityName, {
+        quantityTakeoffId: mockActiveQuantityTakeoffId,
+        value: mockQuantity.countedLength,
+      });
+    });
   });
 
   describe('onTakeoffStarted', () => {
