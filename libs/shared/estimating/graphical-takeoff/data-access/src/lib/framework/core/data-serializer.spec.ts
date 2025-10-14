@@ -34,12 +34,12 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LegendProcessor } from '../legend/legend.processor';
 import { FabricAction } from '../models/fabric-action.enum';
 import { AnnotationObjectStyler } from './annotation.object.styler';
-import DataSerializer from './data-serializer';
+import AnnotationSaveProcessor from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
-describe('DataSerializer', () => {
+describe('AnnotationSaveProcessor', () => {
   let annotationsApi: AnnotationsApi;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
@@ -48,7 +48,7 @@ describe('DataSerializer', () => {
   let estimatesApi: EstimatesApi;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
@@ -105,7 +105,7 @@ describe('DataSerializer', () => {
 
     jest.spyOn(ObjectUtils, 'generateGuid');
 
-    dataSerializer = TestBed.configureTestingModule({
+    annotationSaveProcessor = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
@@ -118,7 +118,7 @@ describe('DataSerializer', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
-    }).inject(DataSerializer);
+    }).inject(AnnotationSaveProcessor);
   });
 
   describe('serializeObject', () => {
@@ -129,13 +129,13 @@ describe('DataSerializer', () => {
 
     it('should return serialized object with new id if not already set', () => {
       const obj = { type: 'circle', foo: 'bar' };
-      const result = dataSerializer.serializeObject(obj);
+      const result = annotationSaveProcessor.serializeObject(obj);
       expect(result).toEqual({ id: 'test-new-id', type: 'circle' } as any);
     });
 
     it('should return serialized object with existing id if already set', () => {
       const obj = { id: 'test-existing-id', type: 'circle', foo: 'bar' };
-      const result = dataSerializer.serializeObject(obj);
+      const result = annotationSaveProcessor.serializeObject(obj);
       expect(result).toEqual({ id: 'test-existing-id', type: 'circle' } as any);
     });
   });
@@ -146,7 +146,7 @@ describe('DataSerializer', () => {
       const loadedDrawing = signal({ id: 'drawingId' } as Drawing);
       jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
 
-      dataSerializer.saveObjects(
+      annotationSaveProcessor.saveObjects(
         [
           {
             top: -180,
@@ -196,7 +196,7 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: 'obj1' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { actionType: ActionType.addPoint };
 
-      dataSerializer.getSaveAnnotationsCommandData(
+      annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -209,7 +209,7 @@ describe('DataSerializer', () => {
 
     it('should call setObjectSpecialStyle passing in the annotation and setting counted to false and reducing countedCount by one if uncount is true', () => {
       annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{ countedCount: 5 });
-      jest.spyOn(dataSerializer, 'serializeObject').mockReturnValue(<any>[]);
+      jest.spyOn(annotationSaveProcessor, 'serializeObject').mockReturnValue(<any>[]);
 
       const mockGroupedAnnotations = [
         {
@@ -240,14 +240,14 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { unCount: true, actionType: ActionType.includeLength };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
         mockOptions
       );
 
-      expect(dataSerializer.serializeObject).toHaveBeenCalledWith({
+      expect(annotationSaveProcessor.serializeObject).toHaveBeenCalledWith({
         id: '1234',
         counted: false,
         groupId: '1234',
@@ -259,7 +259,7 @@ describe('DataSerializer', () => {
 
     it('should set shadow to null, if annotation has a shadow', () => {
       annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{ countedCount: 5 });
-      jest.spyOn(dataSerializer, 'serializeObject').mockReturnValue(<any>[]);
+      jest.spyOn(annotationSaveProcessor, 'serializeObject').mockReturnValue(<any>[]);
 
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set(param1, param2) {} };
       jest.spyOn(annotation1, 'set');
@@ -271,7 +271,7 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { unCount: true, actionType: ActionType.includeLength };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -283,7 +283,9 @@ describe('DataSerializer', () => {
 
     it('should set ordinal if recalcOrdinal is true', () => {
       annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{ countedCount: 5 });
-      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+      jest
+        .spyOn(annotationSaveProcessor, 'serializeObject')
+        .mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {}, ordinal: 0 };
       jest.spyOn(annotation1, 'set');
@@ -295,7 +297,7 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { actionType: ActionType.includeLength, unCount: true, recalcOrdinal: true };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -312,7 +314,9 @@ describe('DataSerializer', () => {
         countedLength: 10.1,
         countedSegments: 8,
       });
-      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+      jest
+        .spyOn(annotationSaveProcessor, 'serializeObject')
+        .mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = {
         id: '1234',
@@ -343,7 +347,7 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: '5678' }, { id: '1234', groupId: '1234' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -370,7 +374,9 @@ describe('DataSerializer', () => {
         countedLength: 10.1,
         countedSegments: 8,
       });
-      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+      jest
+        .spyOn(annotationSaveProcessor, 'serializeObject')
+        .mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = {
         id: '1234',
@@ -400,7 +406,7 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -426,7 +432,7 @@ describe('DataSerializer', () => {
         countedLength: 10.1,
         countedSegments: 8,
       });
-      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => obj);
+      jest.spyOn(annotationSaveProcessor, 'serializeObject').mockImplementation((obj) => obj);
 
       ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
       jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom');
@@ -461,7 +467,7 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: '5678' }, { id: '1234' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -505,7 +511,7 @@ describe('DataSerializer', () => {
         absolutePanY: -256.78,
       });
 
-      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => obj);
+      jest.spyOn(annotationSaveProcessor, 'serializeObject').mockImplementation((obj) => obj);
 
       const annotation1 = {
         id: '1234',
@@ -526,7 +532,7 @@ describe('DataSerializer', () => {
       const mockObjectsToSave = [{ id: '5678' }, { id: '1234', groupId: '1234' }] as FabricObjectWith<'groupId'>[];
       const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -554,7 +560,9 @@ describe('DataSerializer', () => {
           countedLength: 20,
           countedSegments: 16,
         });
-      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
+      jest
+        .spyOn(annotationSaveProcessor, 'serializeObject')
+        .mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = {
         id: '1234',
@@ -623,7 +631,7 @@ describe('DataSerializer', () => {
       ] as FabricObjectWith<'groupId'>[];
       const mockOptions = { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength };
 
-      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+      const returnedCommand = annotationSaveProcessor.getSaveAnnotationsCommandData(
         mockGroupedAnnotations,
         mockOtherGroups,
         mockObjectsToSave,
@@ -672,7 +680,7 @@ describe('DataSerializer', () => {
 
   describe('saveAnnotationGroups', () => {
     it('should call annotationsApi handleGroupPersistence', () => {
-      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+      jest.spyOn(annotationSaveProcessor, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
       });
@@ -694,7 +702,7 @@ describe('DataSerializer', () => {
       ];
       const saveOptions = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         actionType: ActionType.split,
@@ -711,7 +719,7 @@ describe('DataSerializer', () => {
     });
 
     it('should call annotationsApi updateLinkedViewAnnotation when moving a linked view annotation', () => {
-      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+      jest.spyOn(annotationSaveProcessor, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
       });
@@ -736,14 +744,14 @@ describe('DataSerializer', () => {
       const viewport = { a: 1.2, b: 0, c: 0, d: 1.2, tx: 159.36, ty: -256.78 } as TransformMatrix;
       const groupToUpdate = [{ annotations: [{ id: 'testAnnotationsId' }] }];
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
 
       expect(annotationsApi.updateLinkedViewAnnotation).toHaveBeenCalledWith(groupToUpdate[0], viewport);
       expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
     });
 
     it('should NOT call annotationsApi updateLinkedViewAnnotation when annotation is a resized linked view', () => {
-      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+      jest.spyOn(annotationSaveProcessor, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
       });
@@ -759,7 +767,7 @@ describe('DataSerializer', () => {
       ];
       const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.scale };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
 
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
@@ -770,7 +778,7 @@ describe('DataSerializer', () => {
     });
 
     it('should NOT call annotationsApi updateLinkedViewAnnotation when there are multiple annotation groups', () => {
-      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+      jest.spyOn(annotationSaveProcessor, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
       });
@@ -793,7 +801,7 @@ describe('DataSerializer', () => {
       ];
       const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.drag };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
 
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
@@ -808,7 +816,7 @@ describe('DataSerializer', () => {
     });
 
     it('should call request Iso Input if isometric', () => {
-      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+      jest.spyOn(annotationSaveProcessor, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
       });
@@ -833,7 +841,7 @@ describe('DataSerializer', () => {
         actionType: ActionType.includeLength,
       };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
       expect(sharedGraphicalTakeoffFacade.requestIsoInput).toHaveBeenCalledWith({
         annotations: [{ id: 'testAnnotationsId' }],
@@ -849,7 +857,7 @@ describe('DataSerializer', () => {
         annotation.resizeToTextWidth = jest.fn().mockName('resizeToTextWidth');
         const saveSpy = jest.spyOn(annotationsApi, 'handleGroupPersistence');
 
-        dataSerializer.saveAnnotationGroups(
+        annotationSaveProcessor.saveAnnotationGroups(
           [
             {
               group: [annotation],
@@ -878,7 +886,7 @@ describe('DataSerializer', () => {
         { id: 'group2', annotations: [] } as AnnotationGroup,
       ];
 
-      jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
+      jest.spyOn(annotationSaveProcessor as any, 'parseAnnotationGroupSaveData').mockReturnValue({
         groupsToSave,
         groupIdsToDelete: [],
       });
@@ -896,7 +904,7 @@ describe('DataSerializer', () => {
         actionType: ActionType.addToRun,
       };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
       expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToSave);
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
@@ -913,7 +921,7 @@ describe('DataSerializer', () => {
         { id: 'group2', annotations: [] } as AnnotationGroup,
       ];
 
-      jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
+      jest.spyOn(annotationSaveProcessor as any, 'parseAnnotationGroupSaveData').mockReturnValue({
         groupsToSave,
         groupIdsToDelete: [],
       });
@@ -931,7 +939,7 @@ describe('DataSerializer', () => {
         actionType: ActionType.addToRun,
       };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
       expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToSave);
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
@@ -948,7 +956,7 @@ describe('DataSerializer', () => {
         { id: 'group2', annotations: [] } as AnnotationGroup,
       ];
 
-      jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
+      jest.spyOn(annotationSaveProcessor as any, 'parseAnnotationGroupSaveData').mockReturnValue({
         groupsToSave,
         groupsToUpdate: [],
         groupIdsToDelete: [],
@@ -967,7 +975,7 @@ describe('DataSerializer', () => {
         actionType: ActionType.addToRun,
       };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
       expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToSave);
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledWith('test-multipage-id');
@@ -983,7 +991,7 @@ describe('DataSerializer', () => {
         { id: 'group2', annotations: [] } as AnnotationGroup,
       ];
 
-      jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
+      jest.spyOn(annotationSaveProcessor as any, 'parseAnnotationGroupSaveData').mockReturnValue({
         groupsToSave,
         groupIdsToDelete: [],
       });
@@ -1001,7 +1009,7 @@ describe('DataSerializer', () => {
         actionType: ActionType.addToRun,
       };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
+      annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
       expect(annotationsApi.setPendingAnnotationGroups).not.toHaveBeenCalled();
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
@@ -1016,7 +1024,7 @@ describe('DataSerializer', () => {
   });
 
   it('should invoke separate callback for legend', () => {
-    jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+    jest.spyOn(annotationSaveProcessor, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
       objects: [{ id: '12345' }],
       options: { test: 'test123' },
     });
@@ -1042,7 +1050,7 @@ describe('DataSerializer', () => {
       },
     ];
 
-    dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, { actionType: ActionType.addPoint });
+    annotationSaveProcessor.saveAnnotationGroups(annotationGroupSaveObjects, { actionType: ActionType.addPoint });
 
     expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
       { top: 10, left: 20, angle: 30, scaleX: 4, scaleY: 5 },
@@ -1065,13 +1073,13 @@ describe('DataSerializer', () => {
       ] as FabricObjectWith<'groupId'>[];
       workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
       workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
-      jest.spyOn(dataSerializer, 'saveObjects');
+      jest.spyOn(annotationSaveProcessor, 'saveObjects');
 
-      dataSerializer.updateAndSaveCollidingObjects(workspace, ActionType.addToRun);
+      annotationSaveProcessor.updateAndSaveCollidingObjects(workspace, ActionType.addToRun);
 
       expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
       expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(objectsToSave, {
         isNew: false,
         unCount: false,
         notify: true,
@@ -1094,13 +1102,13 @@ describe('DataSerializer', () => {
       ] as FabricObjectWith<'groupId'>[];
       workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
       workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
-      jest.spyOn(dataSerializer, 'saveObjects');
+      jest.spyOn(annotationSaveProcessor, 'saveObjects');
 
-      dataSerializer.updateAndSaveCollidingObjects(workspace, ActionType.addToRun);
+      annotationSaveProcessor.updateAndSaveCollidingObjects(workspace, ActionType.addToRun);
 
       expect(workspaceUtil.getCollidingObjects).not.toHaveBeenCalled();
       expect(workspaceUtil.updateWorkspaceOnObjects).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
         isNew: false,
         unCount: false,
         notify: true,
@@ -1115,13 +1123,13 @@ describe('DataSerializer', () => {
       const objectsToSave = null;
       workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
       workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
-      jest.spyOn(dataSerializer, 'saveObjects');
+      jest.spyOn(annotationSaveProcessor, 'saveObjects');
 
-      dataSerializer.updateAndSaveCollidingObjects(workspace, null);
+      annotationSaveProcessor.updateAndSaveCollidingObjects(workspace, null);
 
       expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
       expect(workspaceUtil.updateWorkspaceOnObjects).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalledWith(objectsToSave, {
         isNew: false,
         unCount: false,
         notify: true,
@@ -1140,13 +1148,13 @@ describe('DataSerializer', () => {
       const objectsToSave = null;
       workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
       workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
-      jest.spyOn(dataSerializer, 'saveObjects');
+      jest.spyOn(annotationSaveProcessor, 'saveObjects');
 
-      dataSerializer.updateAndSaveCollidingObjects(workspace, null);
+      annotationSaveProcessor.updateAndSaveCollidingObjects(workspace, null);
 
       expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
       expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
     });
 
     it('should return if no objects to save', () => {
@@ -1159,13 +1167,13 @@ describe('DataSerializer', () => {
       const objectsToSave = new Set();
       workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
       workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
-      jest.spyOn(dataSerializer, 'saveObjects');
+      jest.spyOn(annotationSaveProcessor, 'saveObjects');
 
-      dataSerializer.updateAndSaveCollidingObjects(workspace, null);
+      annotationSaveProcessor.updateAndSaveCollidingObjects(workspace, null);
 
       expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
       expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
     });
   });
 });

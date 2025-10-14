@@ -5,7 +5,6 @@ import { CommonPolygonAnnotationProps } from './common-annotation-props';
 export type PolygonAnnotation = CommonPolygonAnnotationProps & {
   type: AnnotationType.polygon;
   groupType: AnnotationGroupType.polygon;
-  points: { x: number; y: number }[];
   /** scaled area */
   area: number;
   /** scaled perimeter */

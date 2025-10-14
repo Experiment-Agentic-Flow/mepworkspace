@@ -7,6 +7,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -29,10 +30,11 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
     private annotationStylesApi: AnnotationStylesApi,
     private calculate: Calculate,
     private objectFactory: ObjectFactory,
+    annotationSaveProcessor: AnnotationSaveProcessor,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities, sharedGraphicalTakeoffFacade);
+    super(annotationSaveProcessor, utilities, sharedGraphicalTakeoffFacade);
   }
 
   onMouseDown(event) {

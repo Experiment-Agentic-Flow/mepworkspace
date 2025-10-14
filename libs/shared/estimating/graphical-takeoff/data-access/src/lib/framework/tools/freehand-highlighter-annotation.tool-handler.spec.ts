@@ -14,7 +14,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -23,7 +23,7 @@ import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter
 describe('FreehandHighlighterAnnotationToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationStylesApi: AnnotationStylesApi;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -40,9 +40,9 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       },
     });
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
-    jest.spyOn(dataSerializer, 'serializeAllObjects').mockImplementation((objects) => objects);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
+    jest.spyOn(annotationSaveProcessor, 'serializeAllObjects').mockImplementation((objects) => objects);
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -70,7 +70,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -144,7 +144,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToRemove = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      const objectsToRemove = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
         objectsToRemove
       );
@@ -169,21 +169,21 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToSave = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      const objectsToSave = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objectsToSave);
 
       tool.endRun();
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(objectsToSave, {
         isNew: true,
         unCount: false,
         notify: false,
         context: null,
         actionType: ActionType.createGroup,
       });
-      expect(dataSerializer.saveObjects).toHaveBeenCalledBefore(
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledBefore(
         ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
       );
     });
@@ -258,7 +258,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path: pathObject });
 
-      const path = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0][0];
+      const path = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0][0];
       expect(path).toEqual(Object.assign(pathObject, { dirty: true, groupId: 'newTestGuid' }));
 
       expect(objectFactory.buildHighlighterPath).toHaveBeenCalledWith(pathObject, {

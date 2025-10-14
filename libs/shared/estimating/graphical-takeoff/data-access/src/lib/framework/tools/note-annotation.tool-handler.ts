@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricNoteAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -18,7 +19,9 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
+    private utilities: Utilities
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
@@ -53,8 +56,15 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
     this.note.setCoords();
+    this.note.resizeToTextWidth();
 
-    this.canvas.fire(Constants.EVENTS.newObjectAdded, this.note);
+    this.utilities.moveToMainCanvas(this.note);
+    this.annotationSaveProcessor.saveAnnotationObjects([this.note], {
+      isNew: true,
+      notify: true,
+      context: null,
+      actionType: ActionType.createGroup,
+    });
     this.resetToolState();
     this.note.canvas?.setActiveObject(this.note);
     this.note.enterEditing();

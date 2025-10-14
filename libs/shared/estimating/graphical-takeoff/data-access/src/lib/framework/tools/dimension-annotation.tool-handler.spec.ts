@@ -10,7 +10,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -25,7 +25,7 @@ describe('DimensionAnnotationToolHandler', () => {
   let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -36,8 +36,8 @@ describe('DimensionAnnotationToolHandler', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -131,7 +131,7 @@ describe('DimensionAnnotationToolHandler', () => {
     subject = TestBed.configureTestingModule({
       providers: [
         { provide: Connection, useValue: connection },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: WorkspaceUtil, useValue: workspaceUtil },

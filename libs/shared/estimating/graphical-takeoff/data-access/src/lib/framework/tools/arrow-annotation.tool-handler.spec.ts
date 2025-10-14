@@ -11,14 +11,14 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ArrowAnnotationToolHandler } from './arrow-annotation.tool-handler';
 
 describe('ArrowLineTool', () => {
   let tool: ArrowAnnotationToolHandler;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let connection: Connection;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -26,8 +26,8 @@ describe('ArrowLineTool', () => {
   let canvas: fabric.Canvas;
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
@@ -108,7 +108,7 @@ describe('ArrowLineTool', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: Connection, useValue: connection },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -191,7 +191,7 @@ describe('ArrowLineTool', () => {
     });
 
     it('should save objects on the second mouse up', (done) => {
-      dataSerializer.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
+      annotationSaveProcessor.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
         const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
         const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
         const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
@@ -204,7 +204,7 @@ describe('ArrowLineTool', () => {
           unCount: false,
           notify: false,
           context: null,
-          actionType: ActionType.createGroup
+          actionType: ActionType.createGroup,
         });
         done();
       });
@@ -217,7 +217,7 @@ describe('ArrowLineTool', () => {
     });
 
     it('should save objects even we move', (done) => {
-      dataSerializer.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
+      annotationSaveProcessor.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
         const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
         const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
         const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
@@ -230,7 +230,7 @@ describe('ArrowLineTool', () => {
           unCount: false,
           notify: false,
           context: null,
-          actionType: ActionType.createGroup
+          actionType: ActionType.createGroup,
         });
         done();
       });

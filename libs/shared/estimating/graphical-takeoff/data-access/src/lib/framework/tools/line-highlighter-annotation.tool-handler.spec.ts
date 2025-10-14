@@ -12,7 +12,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -26,7 +26,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;
   let connection: Connection;
   let canvas: Canvas;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -41,14 +41,14 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    dataSerializer = MockService(DataSerializer, {
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
       saveObjects: jest
         .fn()
-        .mockName('dataSerializer.saveObjects')
+        .mockName('annotationSaveProcessor.saveObjects')
         .mockImplementation((objects) => objects),
       serializeAllObjects: jest
         .fn()
-        .mockName('dataSerializer.serializeAllObjects')
+        .mockName('annotationSaveProcessor.serializeAllObjects')
         .mockImplementation((objects) => objects),
     });
 
@@ -122,7 +122,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       providers: [
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -195,7 +195,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
           })
         );
         expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line }]);
-        expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(addedObjects);
+        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(addedObjects);
         expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(addedObjects);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
@@ -357,21 +357,21 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
       tool.endRun();
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
         isNew: true,
         unCount: false,
         notify: false,
-        actionType: ActionType.createGroup
+        actionType: ActionType.createGroup,
       });
     });
 
     it('should not save if less than 2 points were placed', () => {
       tool.endRun();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
 
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.endRun();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
     });
   });
 

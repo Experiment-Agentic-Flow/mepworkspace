@@ -20,7 +20,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../../data-access/test/mocks/fabric-canvas-mock';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import { PasteManager } from '../core/paste-manager';
@@ -39,7 +39,7 @@ describe('AnnotationClipboard', () => {
   let clipboardRulesService: ClipboardRulesService;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
   let fabricCanvasMock: fabric.MepCanvas;
   let objectFactory: ObjectFactory;
@@ -63,8 +63,8 @@ describe('AnnotationClipboard', () => {
 
     cursorEventsProcessor = MockService(CursorEventsProcessor);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -114,7 +114,7 @@ describe('AnnotationClipboard', () => {
         { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PasteManager, useValue: pasteManager },
@@ -646,7 +646,7 @@ describe('AnnotationClipboard', () => {
       expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
     });
 
     it('should fire the "object:moving" and "object:modified" events on canvas on copy annotation', () => {
@@ -686,7 +686,7 @@ describe('AnnotationClipboard', () => {
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), {
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(expect.anything(), {
         isNew: true,
         actionType: ActionType.paste,
       });
@@ -775,7 +775,7 @@ describe('AnnotationClipboard', () => {
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
     });
 
     describe('permissions', () => {
@@ -929,9 +929,9 @@ describe('AnnotationClipboard', () => {
         const clipboardObjects = clipboard.getObjects();
         expect(clipboardObjects.length).toEqual(3);
 
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
-        const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
-          (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
+        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+        const savedObjects = (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls[
+          (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls.length - 1
         ][0];
         expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
         expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
@@ -1016,7 +1016,10 @@ describe('AnnotationClipboard', () => {
           expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
           expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true, actionType: ActionType.paste });
+          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([workspace, line], {
+            isNew: true,
+            actionType: ActionType.paste,
+          });
         });
       });
     });
@@ -1121,9 +1124,9 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
-      const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
-        (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+      const savedObjects = (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls[
+        (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls.length - 1
       ][0];
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
@@ -1237,9 +1240,9 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
-      const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
-        (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+      const savedObjects = (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls[
+        (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls.length - 1
       ][0];
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
@@ -1332,9 +1335,9 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
-      const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
-        (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
+      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+      const savedObjects = (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls[
+        (annotationSaveProcessor.saveObjects as jest.Mock).mock.calls.length - 1
       ][0];
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);

@@ -17,17 +17,18 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepCanvas } from 'fabric/fabric-impl';
-import { Mock, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -36,7 +37,6 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
 import { FabricAction } from '../models/fabric-action.enum';
 import { ObjectEventsProcessor } from './object-events.processor';
-import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -44,7 +44,7 @@ describe('ObjectEventsProcessor', () => {
   let annotationOutlineManager: AnnotationOutlineManager;
   let autocountApi: AutocountApi;
   let calculate: Calculate;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let legendProcessor: LegendProcessor;
   let objectEventsProcessor: ObjectEventsProcessor;
   let pendingSelectionManager: PendingSelectionManager;
@@ -82,8 +82,8 @@ describe('ObjectEventsProcessor', () => {
       updateSelectedMatches: jest.fn().mockName('updateSelectedMatches').mockImplementation(),
     });
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
@@ -144,7 +144,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: Calculate, useValue: calculate },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -231,7 +231,7 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget, action: FabricAction.drag };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], {
+            expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], {
               actionType: ActionType.modifyAnnotations,
               notify: false,
               action: FabricAction.drag,
@@ -251,7 +251,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], {
+          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([eventTarget], {
             actionType: ActionType.modifyAnnotations,
             notify: true,
             action: FabricAction.drag,
@@ -276,7 +276,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], {
+          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], {
             actionType: ActionType.modifyAnnotations,
             notify: false,
             action: FabricAction.drag,
@@ -311,7 +311,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: circle };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
       });
 
       it('should not save scale calibration line', () => {
@@ -322,7 +322,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: line };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
       });
     });
 

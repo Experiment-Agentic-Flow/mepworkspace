@@ -12,8 +12,9 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
@@ -30,8 +31,9 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
   constructor(
     private annotationStylesApi: AnnotationStylesApi,
     private connection: Connection,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private objectFactory: ObjectFactory,
+    private utilities: Utilities,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     super(sharedGraphicalTakeoffFacade);
@@ -68,7 +70,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.push(line);
     this.canvas.add(line);
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
     this.canvas.requestRenderAll();
@@ -115,13 +117,12 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     lastCircle.removeConnection(line.id);
     this.canvas.remove(line);
 
-    this.dataSerializer.saveObjects([...this.objectsToSave], {
+    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
       isNew: true,
-      unCount: false,
       notify: false,
       actionType: ActionType.createGroup,
     });
-
     this.resetToolState();
     this.canvas.requestRenderAll();
   }
