@@ -115,7 +115,7 @@ describe('Takeoff Labor Selectors', () => {
           id: '1',
           itemType: QuantityTakeoffItemType.other,
           origin: 'test',
-          count: { value: 1, isManuallyEdited: false},
+          count: { value: 1, isManuallyEdited: false },
         } as ConnectFileItem,
       } as PropertyResetRequest;
       quantityTakeoffManagerState.propertyCellDataToReset = data;
@@ -193,12 +193,12 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toBe(true);
     });
   });
-  
-  describe('getIsElementResetCompleted', () => {
-    it('should return isElementResetCompleted from state', () => {
+
+  describe('getIsElementResetting', () => {
+    it('should return isElementResetting from state', () => {
       quantityTakeoffManagerState.isElementResetting = true;
-      const result = quantityTakeoffManagerQuery.getIsElementResetCompleted(storeState);
+      const result = quantityTakeoffManagerQuery.getIsElementResetting(storeState);
       expect(result).toBe(true);
     });
-});
+  });
 });

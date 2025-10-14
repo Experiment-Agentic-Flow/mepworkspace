@@ -30,7 +30,7 @@ export class QuantityTakeoffManagerFacade {
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
   isModelDataLoading$ = this.store.select(quantityTakeoffManagerQuery.getIsModelDataLoading);
-  isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetCompleted);
+  isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetting);
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
