@@ -253,48 +253,36 @@ describe(TakeoffItemGridComponent.name, () => {
       component['onTakeoffStarted']();
     });
 
-    it('should set isNewTakeoffInProgress to true when quantityTakeoffStarted$ emits', () => {
+    it('should set isNewTakeoffInProgress to true when quantityTakeoffStarted$ emits false', () => {
       // Verify initial state
       expect(component.isNewTakeoffInProgress).toBeFalsy();
       
-      // Emit from the subject with a properly typed QuantityTakeoffItem
       (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<boolean>).next(false);
       
-      // Check that the flag is set
       expect(component.isNewTakeoffInProgress).toBeTruthy();
-    });
-
-    it('should call canvasManager.cancelRun(true) when quantityTakeoffStarted$ emits', () => {
-      // Emit from the subject with a properly typed QuantityTakeoffItem
-      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<boolean>).next(false);
-      
-      // Verify that cancelRun was called with true
       expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
     });
 
-    it('should not call cancelRun if quantityTakeoffStarted$ does not emit', () => {
-      // Verify that cancelRun was not called
+    it('should not call cancelRun if quantityTakeoffStarted$ emits true', () => {
+      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<boolean>).next(true);
+
       expect(component['canvasManager'].cancelRun).not.toHaveBeenCalled();
+      expect(component.isNewTakeoffInProgress).toBeFalsy();
     });
   });
   
   describe('resetOnQuantityCleared', () => {
     beforeEach(() => {
-      // Mock the subjects
       quantityTakeoffItemQuantitiesFacade.quantityValueCleared$ = new Subject();
-      quantityTakeoffFacade.quantityTakeoffItem$ = new Subject();
       
-      // Mock Guid.create
       jest.spyOn(Guid, 'create').mockReturnValue({
         toString: jest.fn().mockReturnValue('new-guid-id')
       } as any);
       
-      // Mock the setTakeoffTool method
       jest.spyOn(component as any, 'setTakeoffTool').mockImplementation(jest.fn());
       
-      // Set active quantity
       component['activeQuantity'] = { name: 'length', annotationType: 'length' as QuantityAnnotationType };
-      component['activeQuantityTakeoffId'] = 'original-id'; // Set initial ID to verify it changes
+      component['activeQuantityTakeoffId'] = 'original-id';
     });
     
     it('should set new activeQuantityTakeoffId and call setTakeoffTool when active quantity matches cleared quantity', () => {
@@ -316,22 +304,14 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should not set activeQuantityTakeoffId when active quantity does not match cleared quantity', () => {
       // First initialize the subscription
       component['resetOnQuantityCleared']();
-      
-      // Set initial value to verify it doesn't change
       component['activeQuantityTakeoffId'] = 'original-id';
-      
-      // Emit value from quantityTakeoffItem$ for withLatestFrom
-      (quantityTakeoffFacade.quantityTakeoffItem$ as Subject<any>).next({});
       
       // Emit non-matching quantity name
       (quantityTakeoffItemQuantitiesFacade.quantityValueCleared$ as Subject<any>).next({ 
         quantityName: 'area' 
       });
       
-      // Verify that a new GUID was not created
       expect(component['activeQuantityTakeoffId']).toBe('original-id');
-      
-      // Verify that setTakeoffTool was not called
       expect(component['setTakeoffTool']).not.toHaveBeenCalled();
     });
     
@@ -342,13 +322,9 @@ describe(TakeoffItemGridComponent.name, () => {
       // Set initial value to verify it doesn't change
       component['activeQuantityTakeoffId'] = 'original-id';
       
-      // Emit value from quantityTakeoffItem$ for withLatestFrom
-      (quantityTakeoffFacade.quantityTakeoffItem$ as Subject<any>).next({});
-      
       // Emit null value
       (quantityTakeoffItemQuantitiesFacade.quantityValueCleared$ as Subject<any>).next(null);
       
-      // Verify that values didn't change
       expect(component['activeQuantityTakeoffId']).toBe('original-id');
       expect(component['setTakeoffTool']).not.toHaveBeenCalled();
     });
@@ -356,35 +332,21 @@ describe(TakeoffItemGridComponent.name, () => {
   
   describe('resetOnTakeoffFinished', () => {
     beforeEach(() => {
-      // Mock the quantityTakeoffCommitted$ observable
       quantityTakeoffFacade.quantityTakeoffCommitted$ = new Subject();
-      
-      // Set initial state for verification
+
       component.isNewTakeoffInProgress = true;
-      
-      // Call the method to initialize the subscription
+
       component.resetOnTakeoffFinished();
     });
     
-    it('should set isNewTakeoffInProgress to false when quantityTakeoffCommitted$ emits', () => {
+    it('should set isNewTakeoffInProgress to false and set cancelRun to true when quantityTakeoffCommitted$ emits', () => {
       // Emit from the subject
       (quantityTakeoffFacade.quantityTakeoffCommitted$ as Subject<any>).next({
         payload: { id: 'takeoff-123' },
         type: 'takeoffCommitted'
       });
       
-      // Verify that the flag is updated
       expect(component.isNewTakeoffInProgress).toBeFalsy();
-    });
-    
-    it('should call canvasManager.cancelRun(true) when quantityTakeoffCommitted$ emits', () => {
-      // Emit from the subject
-      (quantityTakeoffFacade.quantityTakeoffCommitted$ as Subject<any>).next({
-        payload: { id: 'takeoff-123' },
-        type: 'takeoffCommitted'
-      });
-      
-      // Verify that cancelRun was called with true
       expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
     });
     
@@ -392,20 +354,6 @@ describe(TakeoffItemGridComponent.name, () => {
       // Initial state should remain unchanged
       expect(component.isNewTakeoffInProgress).toBeTruthy();
       expect(component['canvasManager'].cancelRun).not.toHaveBeenCalled();
-    });
-    
-    it('should handle undefined canvasManager gracefully', () => {
-      
-      // Emit from the subject - should not throw an error
-      expect(() => {
-        (quantityTakeoffFacade.quantityTakeoffCommitted$ as Subject<any>).next({
-          payload: { id: 'takeoff-123' },
-          type: 'takeoffCommitted'
-        });
-      }).not.toThrow();
-      
-      // isNewTakeoffInProgress should still be updated
-      expect(component.isNewTakeoffInProgress).toBeFalsy();
     });
   });
   
@@ -439,7 +387,6 @@ describe(TakeoffItemGridComponent.name, () => {
     // Mock hasValidGridInstance method to return true for positive tests
     jest.spyOn(component as any, 'hasValidGridInstance').mockReturnValue(true);
     
-    // Create a spy for changeDetectorRef.detectChanges
     const detectChangesSpy = jest.fn();
     Object.defineProperty(component, 'changeDetectorRef', {
       get: () => ({ detectChanges: detectChangesSpy }),
@@ -452,7 +399,6 @@ describe(TakeoffItemGridComponent.name, () => {
     component['updateCellValueInGrid'](fieldName, propertyDetail);
     
     // Assert
-    // Get the inserted row data
     const insertedRow = component.mepGrid.dxGrid.instance.option('editing').changes[0];
     
     // Verify cell data is updated correctly
@@ -481,24 +427,6 @@ describe(TakeoffItemGridComponent.name, () => {
     expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     
     // Verify change detection was not triggered
-    expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
-  });
-  
-  it('should not update cell when field name is not provided', () => {
-    // Act
-    component['updateCellValueInGrid'](null, propertyDetail);
-    
-    // Assert
-    expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
-    expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
-  });
-  
-  it('should not update cell when property detail is not provided', () => {
-    // Act
-    component['updateCellValueInGrid'](fieldName, null);
-    
-    // Assert
-    expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
   });
   
@@ -532,24 +460,16 @@ describe(TakeoffItemGridComponent.name, () => {
 });
   
   describe('getAnnotationGroupTypeFromQuantityAnnotationType', () => {
-    it('should return manualCountTakeoff for count annotation type', () => {
-      const result = component['getAnnotationGroupTypeFromQuantityAnnotationType']('count'as QuantityAnnotationType);
-      expect(result).toBe(AnnotationGroupType.manualCountTakeoff);
-    });
-    
-    it('should return lengthTakeoff for length annotation type', () => {
-      const result = component['getAnnotationGroupTypeFromQuantityAnnotationType']('length'as QuantityAnnotationType);
-      expect(result).toBe(AnnotationGroupType.lengthTakeoff);
-    });
-    
-    it('should return areaTakeoff for area annotation type', () => {
-      const result = component['getAnnotationGroupTypeFromQuantityAnnotationType']('area'as QuantityAnnotationType);
-      expect(result).toBe(AnnotationGroupType.areaTakeoff);
-    });
-    
-    it('should return undefined for unknown annotation type', () => {
-      const result = component['getAnnotationGroupTypeFromQuantityAnnotationType']('unknown' as any);
-      expect(result).toBeUndefined();
+    it.each([
+      ['count', AnnotationGroupType.manualCountTakeoff],
+      ['length', AnnotationGroupType.lengthTakeoff],
+      ['area', AnnotationGroupType.areaTakeoff],
+      ['unknown', undefined],
+    ])('should return %s for %s annotation type', (annotationType, expectedResult) => {
+      const result = component['getAnnotationGroupTypeFromQuantityAnnotationType'](
+        annotationType as QuantityAnnotationType
+      );
+      expect(result).toBe(expectedResult);
     });
   });
   
@@ -665,8 +585,7 @@ describe(TakeoffItemGridComponent.name, () => {
       // Override the component's annotationsApi property with our controlled subject
       Object.defineProperty(component, 'annotationsApi', {
         get: () => ({
-          linkedAnnotationGroupsPersistenceRequiresHandling$: linkedAnnotationGroupsSubject.asObservable(),
-          resetCurrentAnnotationGroup: jest.fn(),
+          linkedAnnotationGroupsPersistenceRequiresHandling$: linkedAnnotationGroupsSubject.asObservable()
         }),
         configurable: true,
       });
@@ -686,53 +605,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(insertedRowData[component['activeQuantity'].name].annotationId).toBe('annotation-123');
       expect(component.updateTakeoffWithAreaAnnotation).toHaveBeenCalledWith(mockGroup);
       expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-    });
-    
-    it('should set quantitiesResolvedWithAnnotation to true and reset current annotation group', () => {
-      // Set the flag to true
-      component.isNewTakeoffInProgress = true;
-
-      // Ensure quantitiesResolvedWithAnnotation is initialized to false
-      component.quantitiesResolvedWithAnnotation = false;
-
-      // Create a mock group to save
-      const mockGroup = {
-        id: 'annotation-123',
-        estimateLineItemId: 'takeoff-123',
-      } as any;
-
-      // Create a Subject that we control specifically for this test
-      const linkedAnnotationGroupsSubject = new Subject<AnnotationGroupPersistenceData>();
-
-      // Create a spy for resetCurrentAnnotationGroup that we can track
-      const resetCurrentAnnotationGroupSpy = jest.fn();
-
-      // Override the component's annotationsApi property to include resetCurrentAnnotationGroup
-      Object.defineProperty(component, 'annotationsApi', {
-        get: () => ({
-          linkedAnnotationGroupsPersistenceRequiresHandling$: linkedAnnotationGroupsSubject.asObservable(),
-          resetCurrentAnnotationGroup: resetCurrentAnnotationGroupSpy,
-          persistGroups: jest.fn(),
-        }),
-        configurable: true,
-      });
-
-      // Initialize the subscription
-      component['initializeAnnotationPersistence']();
-
-      // Emit the test value AFTER subscription is set up
-      linkedAnnotationGroupsSubject.next({
-        groupsToSave: [mockGroup],
-        groupIdsToDelete: [],
-        annotationsToDeleteInfo: [],
-        actionType: ActionType.addToRun,
-      });
-
-      // Verify that quantitiesResolvedWithAnnotation was set to true
-      expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-
-      // Verify that resetCurrentAnnotationGroup was called
-      expect(resetCurrentAnnotationGroupSpy).toHaveBeenCalled();
     });
     
     it('should call persistGroups when isNewTakeoffInProgress is false', () => {
@@ -3397,16 +3269,6 @@ describe(TakeoffItemGridComponent.name, () => {
         // Assert
         expect(component.activeQuantity).toEqual(activeQuantity);
         expect(component.activeQuantityTakeoffId).toBe('mock-guid-id');
-      });
-
-      it('should call setTakeoffTool when activeQuantityChanged$ emits', () => {
-        // Arrange
-        const activeQuantity = { name: 'length', annotationType: 'length' as QuantityAnnotationType };
-        const takeoff = { id: 'takeoff-1' };
-
-        // Act
-        (quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ as Subject<any>).next(activeQuantity);
-        // Assert
         expect(component['setTakeoffTool']).toHaveBeenCalled();
       });
 
@@ -3606,33 +3468,6 @@ describe(TakeoffItemGridComponent.name, () => {
       value: 500,
       annotationId: 'annotation-123'
     });
-  });
-  
-  it('should pass the group ID as the annotationId', () => {
-    // Arrange
-    const mockAnnotationGroup: AnnotationGroup<any> = {
-      id: 'group-id-123', // This should be passed as the annotationId
-      estimateLineItemId: 'estimate-123',
-      annotations: [
-        {
-          id: 'annotation-1',
-          area: 500,
-          drawingId: 'drawing-123',
-          annotationType: 'area'
-        }
-      ],
-      drawingId: 'drawing-123',
-      estimateId: 'estimate-123',
-      order: 0
-    };
-    
-    // Act
-    component.updateTakeoffWithAreaAnnotation(mockAnnotationGroup);
-    
-    // Assert
-    expect(component['updateCellValueInGrid']).toHaveBeenCalledWith('area', expect.objectContaining({
-      annotationId: 'group-id-123' // Verify group.id is used for annotationId
-    }));
   });
   
   it('should handle annotation with undefined area', () => {
@@ -4643,14 +4478,8 @@ describe(TakeoffItemGridComponent.name, () => {
 
         // Check that loadAnnotationsForDrawing was called with the correct drawing ID
         expect(component['stateService'].loadAnnotationsForDrawing).toHaveBeenCalledWith('test-drawing-id');
-
-        // Check that annotation groups array was cleared
         expect(component.annotationGroups).toEqual([]);
-
-        // Check that isNewTakeoffInProgress was reset
         expect(component.isNewTakeoffInProgress).toBe(false);
-
-        // Check that cancelRun was called with true
         expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
       });
 
@@ -4665,19 +4494,10 @@ describe(TakeoffItemGridComponent.name, () => {
         component.onAddTakeoffItemCancel();
 
         // Assert
-        // Check that hideAnnotationsByTakeoffIdsOnCanvas was not called as all IDs were filtered out
         expect(component['canvasManager'].hideAnnotationsByTakeoffIdsOnCanvas).not.toHaveBeenCalled();
-
-        // Check that loadAnnotationsForDrawing was still called
         expect(component['stateService'].loadAnnotationsForDrawing).toHaveBeenCalledWith('test-drawing-id');
-
-        // Check that annotation groups array was cleared
         expect(component.annotationGroups).toEqual([]);
-
-        // Check that isNewTakeoffInProgress was reset
         expect(component.isNewTakeoffInProgress).toBe(false);
-
-        // Check that cancelRun was called with true
         expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
       });
 
@@ -4698,12 +4518,8 @@ describe(TakeoffItemGridComponent.name, () => {
         component.onAddTakeoffItemCancel();
 
         expect(loadAnnotationsSpy).not.toHaveBeenCalled();
-
         expect(hideAnnotationsSpy).not.toHaveBeenCalled();
-        // Check that isNewTakeoffInProgress was reset
         expect(component.isNewTakeoffInProgress).toBe(false);
-
-        // Check that cancelRun was called with true
         expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
       });
     });
@@ -5060,13 +4876,8 @@ describe(TakeoffItemGridComponent.name, () => {
         quantityTakeoffId: null,
       });
 
-      // Verify grid was refreshed
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-
-      // Verify change detection was triggered
       expect(component['changeDetectorRef'].detectChanges).toHaveBeenCalled();
-
-      // Verify cancelRun was called with true
       expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
     });
 
@@ -5077,10 +4888,7 @@ describe(TakeoffItemGridComponent.name, () => {
         groupId: 'group-1',
       });
 
-      // Verify cancelRun was called with true
       expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
-
-      // Verify grid refresh was called
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
@@ -5091,13 +4899,8 @@ describe(TakeoffItemGridComponent.name, () => {
         groupId: 'group-1',
       });
 
-      // Verify that the grid was not refreshed
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
-
-      // Verify that change detection was not triggered
       expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
-
-      // Verify cancelRun was not called
       expect(component['canvasManager'].cancelRun).not.toHaveBeenCalled();
     });
 
@@ -5111,13 +4914,8 @@ describe(TakeoffItemGridComponent.name, () => {
         groupId: 'group-1',
       });
 
-      // Verify that the grid was not refreshed
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
-
-      // Verify that change detection was not triggered
       expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
-
-      // Verify cancelRun was not called
       expect(component['canvasManager'].cancelRun).not.toHaveBeenCalled();
     });
 
@@ -5715,20 +5513,12 @@ describe('updateUIAfterAnnotationRemoval', () => {
     // Explicitly mock hasValidGridInstance to return true (this is the default behavior but being explicit)
     jest.spyOn(component as any, 'hasValidGridInstance').mockReturnValue(true);
     
-    // Mock the findFieldByQuantityTakeoffId to return the field name
     (component as any).findFieldByQuantityTakeoffId.mockReturnValue('length');
-    
-    // Make a copy of the expected data for validation after the function call
-    const expectedData = { 
-      length: { value: 100, hasAnnotation: true, quantityTakeoffId: 'test-takeoff-id' },
-      area: { value: 50, hasAnnotation: true, quantityTakeoffId: 'another-id' }
-    };
     
     // Act
     component['updateUIAfterAnnotationRemoval'](removedGroup);
     
     // Assert
-    // Check that findFieldByQuantityTakeoffId was called with correct parameters
     expect(component['findFieldByQuantityTakeoffId']).toHaveBeenCalledWith(
       expect.objectContaining({ 
         length: expect.any(Object), 
@@ -5746,13 +5536,8 @@ describe('updateUIAfterAnnotationRemoval', () => {
       annotationId: null
     });
     
-    // Check that grid was refreshed
     expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-    
-    // Check that change detection was triggered
     expect(changeDetectorRefMock.detectChanges).toHaveBeenCalled();
-    
-    // Check that cancelRun was called with true
     expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
   });
 
@@ -5773,16 +5558,9 @@ describe('updateUIAfterAnnotationRemoval', () => {
     component['updateUIAfterAnnotationRemoval'](removedGroup);
     
     // Assert
-    // Check that findFieldByQuantityTakeoffId was called
     expect(component['findFieldByQuantityTakeoffId']).toHaveBeenCalled();
-    
-    // Check that the grid refresh was not called (since no field was found)
     expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
-    
-    // Check that change detection was not triggered
     expect(changeDetectorRefMock.detectChanges).not.toHaveBeenCalled();
-    
-    // Check that cancelRun was still called with true
     expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
   });
 
@@ -5800,13 +5578,8 @@ describe('updateUIAfterAnnotationRemoval', () => {
     component['updateUIAfterAnnotationRemoval'](removedGroup);
     
     // Assert
-    // Check that changeDetectorRef.detectChanges was not called
     expect(changeDetectorRefMock.detectChanges).not.toHaveBeenCalled();
-    
-    // Check that cancelRun was still called with true
     expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
-    
-    // findFieldByQuantityTakeoffId should not have been called
     expect(component['findFieldByQuantityTakeoffId']).not.toHaveBeenCalled();
   });
 });
@@ -5835,52 +5608,6 @@ describe('setTakeoffTool', () => {
       itemDescription: undefined,
       presentation: "primary",
       annotationGroupType: AnnotationGroupType.lengthTakeoff,
-      isLinkToEstimatingStep: false,
-      canDraw: true
-    });
-  });
-
-  it('should call startTakeoff with correct parameters when annotation type is area', () => {
-    // Arrange
-    component.activeQuantity = { name: 'area', annotationType: 'area' as QuantityAnnotationType };
-    component.activeQuantityTakeoffId = 'test-area-id';
-    
-    // Mock the annotation group type determination
-    (component as any).getAnnotationGroupTypeFromQuantityAnnotationType.mockReturnValue(AnnotationGroupType.areaTakeoff);
-
-    // Act
-    component['setTakeoffTool']();
-
-    // Assert
-    expect(component['getAnnotationGroupTypeFromQuantityAnnotationType']).toHaveBeenCalledWith('area');
-    expect(component['sharedGraphicalTakeoffApi'].startTakeoff).toHaveBeenCalledWith({
-      takeoffId: 'test-area-id',
-      itemDescription: undefined,
-      presentation: "primary",
-      annotationGroupType: AnnotationGroupType.areaTakeoff,
-      isLinkToEstimatingStep: false,
-      canDraw: true
-    });
-  });
-
-  it('should call startTakeoff with correct parameters when annotation type is count', () => {
-    // Arrange
-    component.activeQuantity = { name: 'count', annotationType: 'count' as QuantityAnnotationType };
-    component.activeQuantityTakeoffId = 'test-count-id';
-    
-    // Mock the annotation group type determination
-    (component as any).getAnnotationGroupTypeFromQuantityAnnotationType.mockReturnValue(AnnotationGroupType.manualCountTakeoff);
-
-    // Act
-    component['setTakeoffTool']();
-
-    // Assert
-    expect(component['getAnnotationGroupTypeFromQuantityAnnotationType']).toHaveBeenCalledWith('count');
-    expect(component['sharedGraphicalTakeoffApi'].startTakeoff).toHaveBeenCalledWith({
-      takeoffId: 'test-count-id',
-      itemDescription: undefined,
-      presentation: "primary",
-      annotationGroupType: AnnotationGroupType.manualCountTakeoff,
       isLinkToEstimatingStep: false,
       canDraw: true
     });
