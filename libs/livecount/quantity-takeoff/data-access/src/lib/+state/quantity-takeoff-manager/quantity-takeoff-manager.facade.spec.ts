@@ -374,11 +374,11 @@ describe('QuantityTakeoffManagerFacade', () => {
         const subject = TestBed.inject(QuantityTakeoffManagerFacade);
 
         // Act - Test with true value
-        subject.setIsElementResetted(true);
+        subject.elementResetCompleted();
 
         // Assert
         expect(dispatchSpy).toHaveBeenCalledWith(
-          QuantityTakeoffManagerAction.isElementResetCompleted({ isElementResetCompleted: true })
+          QuantityTakeoffManagerAction.elementResetCompleted()
         );
     });
 

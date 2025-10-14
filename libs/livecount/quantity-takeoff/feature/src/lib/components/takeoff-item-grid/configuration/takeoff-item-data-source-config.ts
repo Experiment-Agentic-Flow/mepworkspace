@@ -20,7 +20,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { PropertyResetRequest } from '../../../../../../model/src/lib/property-reset-request';
+import { PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -798,7 +798,7 @@ export class TakeoffItemDataSourceConfig {
         false
       );
     } finally {
-      this.quantityTakeoffManagerFacade.setIsElementResetted(true);
+      this.quantityTakeoffManagerFacade.elementResetCompleted();
     }
   }
 

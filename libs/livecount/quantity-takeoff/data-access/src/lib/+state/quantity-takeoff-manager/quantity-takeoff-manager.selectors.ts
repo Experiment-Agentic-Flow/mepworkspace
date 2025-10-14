@@ -85,7 +85,7 @@ export const getFieldsToProject = createSelector(
 );
 export const getIsElementResetCompleted = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isElementResetCompleted
+  (state: QuantityTakeoffManagerState) => state.isElementResetting
 );
 
 export const getIsModelDataLoading = createSelector(

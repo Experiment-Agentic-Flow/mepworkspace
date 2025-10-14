@@ -30,7 +30,7 @@ export class QuantityTakeoffManagerFacade {
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
   isModelDataLoading$ = this.store.select(quantityTakeoffManagerQuery.getIsModelDataLoading);
-  isElementResetCompleted$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetCompleted);
+  isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetCompleted);
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
@@ -125,8 +125,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
   }
 
-  setIsElementResetted(isElementResetCompleted: boolean) {
-    this.store.dispatch(quantityTakeoffManagerAction.isElementResetCompleted({ isElementResetCompleted }));
+  elementResetCompleted() {
+    this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
   }
 
   ngOnDestroy() {
