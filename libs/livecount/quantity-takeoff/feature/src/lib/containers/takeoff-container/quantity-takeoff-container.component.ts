@@ -83,7 +83,6 @@ export class TakeoffContainerComponent implements OnInit {
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
     this.set3DViewerStatus();
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
-    this.onTakeoffStarted();
     this.resetOnTakeoffFinished();
   }
 
@@ -91,16 +90,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.quantityTakeoffManagerFacade.clearDrawingSelection();
     this.unsubscribe$.next();
   }
-
-  private onTakeoffStarted() {
-    this.quantityTakeoffFacade.quantityTakeoffStarted$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((quantityTakeoff) => {
-        this.isNewTakeoffInProgress = true;
-        this.canvasManager.cancelRun(true);
-      });
-  }
-
 
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffPanelOpened$

@@ -15,7 +15,6 @@ import { map, shareReplay, withLatestFrom } from 'rxjs/operators';
  */
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
-  quantityTakeoffStarted$: Observable<boolean>;
   quantityTakeoffCancelled$: Observable<void>;
   quantityTakeoffCommitted$: Observable<{ payload: QuantityTakeoffItem; type: string }>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
@@ -26,11 +25,6 @@ export class QuantityTakeoffFacade {
   ) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
     this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
-
-    this.quantityTakeoffStarted$ = this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.set3DView),
-      map(action => action.value)
-    );
 
     this.quantityTakeoffCancelled$ = this.actions$.pipe(
       ofType(

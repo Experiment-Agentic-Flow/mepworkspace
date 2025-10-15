@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { QuantityTakeoffManagerFacade, ConnectFileItem, QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {PropertyResetRequest} from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
-import { filter, take } from 'rxjs';
 @Component({
   selector: 'mep-cell-validation',
   templateUrl: './cell-validation.component.html',
@@ -16,7 +15,6 @@ import { filter, take } from 'rxjs';
 export class CellValidationComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  cdr: ChangeDetectorRef;
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,

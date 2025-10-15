@@ -57,7 +57,6 @@ describe('TakeoffContainerComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     quantityTakeoffFacade = MockService(QuantityTakeoffFacade, {
-      quantityTakeoffStarted$: EMPTY,
       quantityTakeoffCommitted$: EMPTY,
       quantityTakeoffCancelled$: EMPTY,
       quantityTakeoffItem$: of(newItem),
@@ -235,15 +234,6 @@ describe('TakeoffContainerComponent', () => {
     fixture.detectChanges();
 
     expect(component.selectedDrawingId).toBe('d-1');
-  });
-
-  it('should reset current takeoff when quantity takeoff has started', () => {
-    quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
   });
 
   it('should emit selected Takeoff Id From Grid', () => {
