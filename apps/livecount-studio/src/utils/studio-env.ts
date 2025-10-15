@@ -1,19 +1,18 @@
 import { computed, signal } from '@angular/core';
-
-// URLs for STG and PROD are currently disabled because CORS or PROD authorization are not set up yet.
+import { storedSignalOption } from './stored-signal';
 
 export const loginEnvironments = ['pre-prod', 'prod'];
 
-export const loginEnvironment = signal(localStorage.getItem('loginEnvironment') || loginEnvironments[0]);
+export const loginEnvironment = storedSignalOption('loginEnvironment', loginEnvironments);
 const isProdEnv = computed(() => loginEnvironment() === 'prod');
 
-export const livecountUrls = isProdEnv() ? [] : ['http://localhost:4300', 'https://dev-portal.mepdevelopment.com'];
+export const livecountUrls = isProdEnv() ? [] : ['https://dev-portal.mepdevelopment.com', 'http://localhost:4300'];
 
-export const livecountUrl = signal(livecountUrls[1]);
+export const livecountUrl = storedSignalOption('livecountUrl', livecountUrls);
 
 export const lcSignalrUrls = isProdEnv() ? [] : ['https://dev-portal.mepdevelopment.com/notifications'];
 
-export const lcSignalrUrl = signal(lcSignalrUrls[0]);
+export const lcSignalrUrl = storedSignalOption('lcSignalrUrl', lcSignalrUrls);
 
 export const lcLegacyApiUrls = isProdEnv()
   ? []
@@ -24,7 +23,7 @@ export const lcLegacyApiUrls = isProdEnv()
       'https://dev-services.mepdevelopment.com/lcproxy',
     ];
 
-export const lcLegacyApiUrl = signal(lcLegacyApiUrls[0]);
+export const lcLegacyApiUrl = storedSignalOption('lcLegacyApiUrl', lcLegacyApiUrls);
 
 export const lcInternalApiUrls = isProdEnv()
   ? ['https://cloud.api.trimble.com/livecount-internal']
@@ -37,7 +36,7 @@ export const lcInternalApiUrls = isProdEnv()
       'https://stg-services.mepdevelopment.com/lcproxy/internal',
     ];
 
-export const lcInternalApiUrl = signal(lcInternalApiUrls[0]);
+export const lcInternalApiUrl = storedSignalOption('lcInternalApiUrl', lcInternalApiUrls);
 
 export const mepAuthenticationUrl = computed(() =>
   isProdEnv()

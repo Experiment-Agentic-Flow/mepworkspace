@@ -14,6 +14,26 @@ mep-link-estimate-without-project {
   flex: 1;
 }
 
+/* Add footer styles to align with buttons */
+.drawing-upload-modal-sections {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.modal-footer {
+  margin-top: auto;
+  padding: 16px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+mep-auto-rename-drawings {
+  display: flex;
+  align-items: center;
+}
+
 .upload-area-description {
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
@@ -50,4 +70,42 @@ mep-link-estimate-without-project {
 
 .drawing-uploade-area-without-connect ::ng-deep .drawing-upload-area {
   height: 250px;
+}
+
+.auto-rename-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 36px; /* Match button height */
+  padding: 0 0 0 2px;
+  margin: 0;
+
+  input[type='checkbox'] {
+    margin-right: 0;
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+  }
+
+  .auto-rename-label {
+    font-size: $font-size-14;
+    margin-left: 8px;
+    margin-right: 0px;
+    margin-bottom: 0px;
+    line-height: 36px; /* Match button height */
+  }
+
+  .question-mark-container {
+    display: flex;
+    align-items: center;
+    margin-left: 2px;
+  }
+
+  .svg-question-mark {
+    margin-left: 0px;
+    margin-bottom: 0px;
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+  }
 }

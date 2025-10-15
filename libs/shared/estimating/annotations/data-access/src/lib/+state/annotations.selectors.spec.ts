@@ -2005,9 +2005,9 @@ describe('AnnotationsSelectors', () => {
               userId3: { checked: true, isVisible: true },
             } as Record<string, { checked: boolean; isVisible: boolean }>,
             layers: {
-              layerId1: { checked: true, isVisible: true },
-              layerId2: { checked: false, isVisible: true },
-            } as Record<string, { checked: boolean; isVisible: boolean }>,
+              layerId1: { checked: true, isVisible: true, name: 'Layer 1' },
+              layerId2: { checked: false, isVisible: true, name: 'Layer 2' },
+            } as Record<string, { checked: boolean; isVisible: boolean; name: string }>,
             workspaces: {
               workspace1: { checked: true, isVisible: true },
               workspace2: { checked: false, isVisible: true },

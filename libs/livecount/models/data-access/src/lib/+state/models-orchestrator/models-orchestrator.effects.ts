@@ -72,6 +72,9 @@ export class ModelsOrchestratorEffects {
           );
         const onModelConversionFailure$ = hub.on<any>('ModelConversionFailed').pipe(
           map((message) => {
+            // Extract the jobModelId from the message and handle the failure
+            const jobModelId = message.jobModelId;
+            this.modelsFacade.handleModelConversionFailure(jobModelId);
             return ModelsOrchestratorActions.modelConversionFailed({ message });
           })
         );

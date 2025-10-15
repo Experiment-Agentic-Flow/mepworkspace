@@ -3,7 +3,7 @@
     "itemDescription": "Itembeschrijving",
     "itemType": "Item Type",
     "origin": "Oorsprong",
-    "documentName": "Documentnaam",
+    "sourceFile": "Bronbestand",
     "count": "Aantal"
   },
   "itemTypes": {

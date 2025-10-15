@@ -46,6 +46,7 @@ export class StyleConstants {
     circleOpacity: 10 / 100,
     fillOpacity: 10 / 100,
     penOpacity: 100 / 100,
+    pathwayOpacity: 40 / 100,
   };
 
   /**

@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricObjectWith, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -25,7 +26,8 @@ export class ContextProcessor {
     private clipboardRulesService: ClipboardRulesService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsApi: AnnotationsApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {}
 
   buildContextInfo(pointer: { x: number; y: number }) {
@@ -88,6 +90,7 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.pathway:
         return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
@@ -312,15 +315,29 @@ export class ContextProcessor {
   }
 
   canConnectToEndpoint(contextInfo: ContextInfo) {
-    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
+    const { activeRun, selectedObject, groups } = contextInfo;
 
     return (
+      this.sharedGraphicalTakeoffFeatures.autoBranching() &&
       !activeRun &&
       groups.length === 1 &&
       Boolean(selectedObject) &&
       this.annotationObjectInfo.supportConnectToEndpoint(selectedObject)
     );
   }
+
+  canSetAsEndpoint(contextInfo: ContextInfo) {
+    const { activeRun, selectedObject } = contextInfo;
+
+    return (
+      this.sharedGraphicalTakeoffFeatures.autoBranching() &&
+      !activeRun &&
+      this.annotationsApi.selectedAnnotationIds().length === 1 &&
+      !selectedObject.endPoint?.name &&
+      this.annotationObjectInfo.supportSetEndpoint(selectedObject)
+    );
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
     let object: any;
 
