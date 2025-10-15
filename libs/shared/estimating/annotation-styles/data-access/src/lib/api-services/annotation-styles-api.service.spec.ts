@@ -23,4 +23,12 @@ describe('AnnotationStylesApiService', () => {
       expect(subject.activeStyle).toBe(stylesFacade.activeStyle);
     });
   });
+
+  describe('loadJobStyles', () => {
+    it('should call loadJobStyles on facade', () => {
+      const subject = TestBed.inject(AnnotationStylesApiService);
+      subject.loadJobStyles('jobId', 'industry' as any);
+      expect(stylesFacade.loadJobStyles).toHaveBeenCalledWith('jobId', 'industry' as any);
+    });
+  });
 });
