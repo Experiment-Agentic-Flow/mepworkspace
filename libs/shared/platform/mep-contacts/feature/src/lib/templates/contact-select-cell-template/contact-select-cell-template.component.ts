@@ -190,7 +190,18 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     setTimeout(() => {
       const dropdown = this.getDropdownForActiveCell();
       
-      if (dropdown && !dropdown.isOpen) {
+      var isOpen = false;
+
+      // Reliably check if dropdown is open across versions and code optimizations
+      
+      if(typeof((dropdown as any)?.isOpen) === 'function') {
+        isOpen = (dropdown as any).isOpen();
+      }
+      else if(typeof(dropdown?.isOpen) === 'boolean') {
+        isOpen = dropdown.isOpen;
+      }
+
+      if (dropdown && !isOpen) {
         dropdown.open();
       }
     }, 50);
