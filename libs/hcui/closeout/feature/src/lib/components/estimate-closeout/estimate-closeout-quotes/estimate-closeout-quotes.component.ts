@@ -303,20 +303,6 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
   // immediately validate and save the row when a cell edit is completed
   onEditorPreparing(event) {
-    // open supplier dropdown when cell is focused and fix tabbing
-    if(event.dataField === 'supplier' && event.parentType === 'dataRow') {
-      var selectBoxOptions = event.editorOptions;
-      var originalOnInitialized = selectBoxOptions.onInitialized; // save default initialization
-
-      selectBoxOptions.onInitialized = function(args) {
-          if (originalOnInitialized) { // If there was an original handler, call it first
-              originalOnInitialized(args);
-          }
-          
-          args.component.open();
-      };
-    }
-
     if(event.row.isNewRow) {
       this.focusedCell = { rowKey: event.row.data?.id, dataField: event.dataField };
     }

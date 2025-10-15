@@ -90,6 +90,7 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.pathway:
         return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
