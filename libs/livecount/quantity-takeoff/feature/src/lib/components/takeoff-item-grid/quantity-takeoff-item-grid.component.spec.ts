@@ -50,8 +50,6 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { provideMockStore } from '@ngrx/store/testing';
 import { AnnotationsApi, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
-import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 jest.mock('jquery', () => {
@@ -82,7 +80,6 @@ let sharedGraphicalTakeoffApi: jest.Mocked<SharedGraphicalTakeoffApi>;
 let cancelRunSuccessSubject = new Subject<any>();
 let annotationsApi: jest.Mocked<Partial<AnnotationsApi>>;
 let canvasManager: jest.Mocked<Partial<CanvasManager>>;
-let quantitiesUnitTypeMappingMock: jest.Mocked<QuantitiesUnitTypeMapping>
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -154,8 +151,7 @@ describe(TakeoffItemGridComponent.name, () => {
       getActiveProperties: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
-      quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
-      quantityTakeoffStarted$: new Subject<boolean>()
+      quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>()
     };
     sharedGraphicalTakeoffApi = {
       cancelRunSuccess$: cancelRunSuccessSubject.asObservable(),
@@ -214,11 +210,6 @@ describe(TakeoffItemGridComponent.name, () => {
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
     changeDetectorRef = { detectChanges: jest.fn() };
 
-    // Create a mock for QuantitiesUnitTypeMapping
-    quantitiesUnitTypeMappingMock = {
-      countTypeQuantities: [QuantityNames.count],
-    };
-
     await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockDirective(MEPTemplateDirective)],
@@ -242,7 +233,6 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi},
         { provide: AnnotationsApi, useFactory: () => annotationsApi},
         { provide: CanvasManager, useFactory: () => canvasManager},
-        { provide: QuantitiesUnitTypeMapping, useValue: quantitiesUnitTypeMappingMock },
         provideMockStore({ initialState: {} }),
       ],
     }).compileComponents();
@@ -254,7 +244,6 @@ describe(TakeoffItemGridComponent.name, () => {
     jest.clearAllMocks();
   });
 
-
   describe('takeoffInProgressQty effect for count values', () => {
     // Remove nested describe to fix the structure
     // Assuming necessary imports and declarations like TestBed, etc., are present
@@ -262,7 +251,7 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should update cell value in grid when count quantity is available and matches active quantity type', () => {
       // Setup
       const mockQuantity = { countedCount: 5 } as Quantities;
-      const activeQuantityName = QuantityNames.count;
+      const activeQuantityName = QuantityAnnotationType.count;
       const mockActiveQuantityTakeoffId = 'test-id-123';
       const fixture = TestBed.createComponent(TakeoffItemGridComponent);
       const componentInstance = fixture.componentInstance;
@@ -273,11 +262,6 @@ describe(TakeoffItemGridComponent.name, () => {
         annotationType: 'count' as QuantityAnnotationType,
       };
       componentInstance.activeQuantityTakeoffId = mockActiveQuantityTakeoffId;
-
-      const quantitiesUnitTypeMappingInstance = TestBed.inject(QuantitiesUnitTypeMapping);
-      (quantitiesUnitTypeMappingInstance as any).countTypeQuantities = [
-        QuantityNames[activeQuantityName as any] ?? activeQuantityName,
-      ];
 
       // Create spy on the actual component instance we're testing
       const updateCellValueInGridSpy = jest.spyOn(componentInstance as any, 'updateCellValueInGrid');
@@ -323,31 +307,115 @@ describe(TakeoffItemGridComponent.name, () => {
     });
   });
 
-  describe('onTakeoffStarted', () => {
+  describe('getQuantityUpdateFromProgress', () => {
+  it('should return null when qty is null', () => {
+    // Arrange
+    component['activeQuantity'] = { name: 'count', annotationType: 'count' as QuantityAnnotationType};
+
+    // Act
+    const result = component['getQuantityUpdateFromProgress'](null);
+
+    // Assert
+    expect(result).toBeNull();
+  });
+
+  describe('count annotation type', () => {
     beforeEach(() => {
-      // Mock the quantityTakeoffStarted$ observable and create a subject we can control
-      quantityTakeoffFacade.quantityTakeoffStarted$ = new Subject();
-
-      // Call the method to initialize the subscription
-      component['onTakeoffStarted']();
+      component['activeQuantity'] = { name: 'count', annotationType: 'count' as QuantityAnnotationType};
     });
 
-    it('should set isNewTakeoffInProgress to true when quantityTakeoffStarted$ emits false', () => {
-      // Verify initial state
-      expect(component.isNewTakeoffInProgress).toBeFalsy();
-      
-      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<boolean>).next(false);
-      
-      expect(component.isNewTakeoffInProgress).toBeTruthy();
-      expect(component['canvasManager'].cancelRun).toHaveBeenCalledWith(true);
+    it('should return countedCount when annotationType is count and quantity name is in countTypeQuantities', () => {
+      // Arrange
+      const qty = { countedCount: 5, countedLength: 10, countedSegments: 3 };
+
+      // Act
+      const result = component['getQuantityUpdateFromProgress'](qty);
+
+      // Assert
+      expect(result).toBe(5);
     });
 
-    it('should not call cancelRun if quantityTakeoffStarted$ emits true', () => {
-      (quantityTakeoffFacade.quantityTakeoffStarted$ as Subject<boolean>).next(true);
+    it('should return null when countedCount is not present', () => {
+      // Arrange
+      const qty = { countedLength: 10, countedSegments: 3 };
 
-      expect(component['canvasManager'].cancelRun).not.toHaveBeenCalled();
-      expect(component.isNewTakeoffInProgress).toBeFalsy();
+      // Act
+      const result = component['getQuantityUpdateFromProgress'](qty);
+
+      // Assert
+      expect(result).toBeNull();
     });
+  });
+
+  describe('length annotation type', () => {
+    beforeEach(() => {
+      component['activeQuantity'] = { name: 'length', annotationType: 'length' as QuantityAnnotationType};
+    });
+
+    it('should return countedLength when annotationType is length', () => {
+      // Arrange
+      const qty = { countedCount: 5, countedLength: 10.5, countedSegments: 3 };
+
+      // Act
+      const result = component['getQuantityUpdateFromProgress'](qty);
+
+      // Assert
+      expect(result).toBe(10.5);
+    });
+
+    it('should return null when countedLength is null', () => {
+      // Arrange
+      const qty = { countedCount: 5, countedLength: null, countedSegments: 3 };
+
+      // Act
+      const result = component['getQuantityUpdateFromProgress'](qty);
+
+      // Assert
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('area annotation type', () => {
+    beforeEach(() => {
+      component['activeQuantity'] = { name: 'area', annotationType: 'area' as QuantityAnnotationType};
+    });
+
+    it('should return countedSegments when annotationType is area', () => {
+      // Arrange
+      const qty = { countedCount: 5, countedLength: 10, countedSegments: 7 };
+
+      // Act
+      const result = component['getQuantityUpdateFromProgress'](qty);
+
+      // Assert
+      expect(result).toBe(7);
+    });
+
+    it('should return null when countedSegments is null', () => {
+      // Arrange
+      const qty = { countedCount: 5, countedLength: 10, countedSegments: null };
+
+      // Act
+      const result = component['getQuantityUpdateFromProgress'](qty);
+
+      // Assert
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('default/unknown annotation type', () => {
+    it('should return null when annotationType is not recognized', () => {
+      // Arrange
+      component['activeQuantity'] = { name: 'unknown', annotationType: 'unknown' as any };
+      const qty = { countedCount: 5, countedLength: 10, countedSegments: 3 };
+
+      // Act
+      const result = component['getQuantityUpdateFromProgress'](qty);
+
+      // Assert
+      expect(result).toBeNull();
+    });
+  });
   });
   
   describe('resetOnQuantityCleared', () => {
@@ -437,106 +505,154 @@ describe(TakeoffItemGridComponent.name, () => {
   });
   
   describe('updateCellValueInGrid', () => {
-  const fieldName = 'length';
-  const propertyDetail: PropertyDetail = {
-    quantityTakeoffId: 'takeoff-123',
-    value: 100,
-    annotationId: 'annotation-456'
-  };
-  
-  beforeEach(() => {
-    // Clear any previous mocks
-    jest.clearAllMocks();
-    
-    // Create a complete mock for mepGrid
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          option: jest.fn().mockReturnValue({
-            changes: [{ 
-              type: 'insert', 
-              data: {} 
-            }]
-          }),
-          refresh: jest.fn()
-        }
-      }
-    } as any;
-    
-    // Mock hasValidGridInstance method to return true for positive tests
-    jest.spyOn(component as any, 'hasValidGridInstance').mockReturnValue(true);
-    
-    const detectChangesSpy = jest.fn();
-    Object.defineProperty(component, 'changeDetectorRef', {
-      get: () => ({ detectChanges: detectChangesSpy }),
-      configurable: true
+    const fieldName = 'length';
+    const propertyDetail: PropertyDetail = {
+      quantityTakeoffId: 'takeoff-123',
+      value: 100,
+      annotationId: 'annotation-456',
+    };
+
+    beforeEach(() => {
+      // Clear any previous mocks
+      jest.clearAllMocks();
+
+      // Create a complete mock for mepGrid
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn().mockReturnValue({
+              changes: [
+                {
+                  type: 'insert',
+                  data: {},
+                },
+              ],
+            }),
+            refresh: jest.fn(),
+          },
+        },
+      } as any;
+
+      // Mock hasValidGridInstance method to return true for positive tests
+      jest.spyOn(component as any, 'hasValidGridInstance').mockReturnValue(true);
+
+      const detectChangesSpy = jest.fn();
+      Object.defineProperty(component, 'changeDetectorRef', {
+        get: () => ({ detectChanges: detectChangesSpy }),
+        configurable: true,
+      });
     });
-  });
-  
-  it('should update cell data with the provided property details', () => {
+    it('should only set hasAnnotation when annotationType is area and quantitiesResolvedWithAnnotation is false', () => {
+    // Arrange
+    component['activeQuantity'] = {
+      name: 'area',
+      annotationType: 'area' as QuantityAnnotationType,
+    };
+    component['quantitiesResolvedWithAnnotation'] = false;
+
+    const areaPropertyDetail: PropertyDetail = {
+      quantityTakeoffId: 'area-takeoff-123',
+      value: 50,
+      annotationId: 'area-annotation-456',
+    };
+
+    // Set up existing cell data to preserve
+    const existingCellData = {
+      value: 30,
+      quantityTakeoffId: 'old-takeoff-id',
+    };
+
+    component.mepGrid.dxGrid.instance.option = jest.fn().mockReturnValue({
+      changes: [
+        {
+          type: 'insert',
+          data: {
+            area: existingCellData,
+          },
+        },
+      ],
+    });
+
     // Act
-    component['updateCellValueInGrid'](fieldName, propertyDetail);
-    
+    component['updateCellValueInGrid']('area', areaPropertyDetail);
+
     // Assert
     const insertedRow = component.mepGrid.dxGrid.instance.option('editing').changes[0];
-    
-    // Verify cell data is updated correctly
-    expect(insertedRow.data[fieldName]).toEqual({
-      value: propertyDetail.value,
-      hasAnnotation: true,
-      quantityTakeoffId: propertyDetail.quantityTakeoffId
+
+    // Verify that only hasAnnotation was set, value and quantityTakeoffId were preserved
+    expect(insertedRow.data.area).toEqual({
+      value: 30, // Preserved from existingCellData
+      quantityTakeoffId: 'old-takeoff-id', // Preserved from existingCellData
+      hasAnnotation: true, // Only this should be updated
     });
-    
-    // Verify grid refresh was called
+
     expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-    
-    // Verify change detection was triggered
     expect(component['changeDetectorRef'].detectChanges).toHaveBeenCalled();
   });
-  
-  it('should not update cell when grid instance is not valid', () => {
-    // Arrange
-    jest.spyOn(component as any, 'hasValidGridInstance').mockReturnValue(false);
-    
-    // Act
-    component['updateCellValueInGrid'](fieldName, propertyDetail);
-    
-    // Assert
-    // Verify grid refresh was not called
-    expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
-    
-    // Verify change detection was not triggered
-    expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
-  });
-  
-  it('should not update cell when no inserted rows exist', () => {
-    // Arrange - mock no editing changes
-    component.mepGrid.dxGrid.instance.option = jest.fn().mockReturnValue({
-      changes: []
+    it('should update cell data with the provided property details', () => {
+      // Act
+      component['updateCellValueInGrid'](fieldName, propertyDetail);
+
+      // Assert
+      const insertedRow = component.mepGrid.dxGrid.instance.option('editing').changes[0];
+
+      // Verify cell data is updated correctly
+      expect(insertedRow.data[fieldName]).toEqual({
+        value: propertyDetail.value,
+        hasAnnotation: true,
+        quantityTakeoffId: propertyDetail.quantityTakeoffId,
+      });
+
+      // Verify grid refresh was called
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+
+      // Verify change detection was triggered
+      expect(component['changeDetectorRef'].detectChanges).toHaveBeenCalled();
     });
-    
-    // Act
-    component['updateCellValueInGrid'](fieldName, propertyDetail);
-    
-    // Assert
-    expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
-    expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
-  });
-  
-  it('should not update cell when inserted row has no data', () => {
-    // Arrange - mock inserted row with no data
-    component.mepGrid.dxGrid.instance.option = jest.fn().mockReturnValue({
-      changes: [{ type: 'insert' }]
+
+    it('should not update cell when grid instance is not valid', () => {
+      // Arrange
+      jest.spyOn(component as any, 'hasValidGridInstance').mockReturnValue(false);
+
+      // Act
+      component['updateCellValueInGrid'](fieldName, propertyDetail);
+
+      // Assert
+      // Verify grid refresh was not called
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+
+      // Verify change detection was not triggered
+      expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
     });
-    
-    // Act
-    component['updateCellValueInGrid'](fieldName, propertyDetail);
-    
-    // Assert
-    expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
-    expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
+
+    it('should not update cell when no inserted rows exist', () => {
+      // Arrange - mock no editing changes
+      component.mepGrid.dxGrid.instance.option = jest.fn().mockReturnValue({
+        changes: [],
+      });
+
+      // Act
+      component['updateCellValueInGrid'](fieldName, propertyDetail);
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+      expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
+    });
+
+    it('should not update cell when inserted row has no data', () => {
+      // Arrange - mock inserted row with no data
+      component.mepGrid.dxGrid.instance.option = jest.fn().mockReturnValue({
+        changes: [{ type: 'insert' }],
+      });
+
+      // Act
+      component['updateCellValueInGrid'](fieldName, propertyDetail);
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+      expect(component['changeDetectorRef'].detectChanges).not.toHaveBeenCalled();
+    });
   });
-});
   
   describe('getAnnotationGroupTypeFromQuantityAnnotationType', () => {
     it.each([
@@ -5422,6 +5538,34 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
       expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
     });
+
+    it('should set isNewTakeoffInProgress to true and call cancelRun when clicking Add Takeoff Button', () => {
+    // Arrange
+    component.show3DView = false; // Starting in 3D view
+    component.isNewTakeoffInProgress = false;
+    const cancelRunSpy = jest.spyOn(component['canvasManager'], 'cancelRun');
+
+    // Act
+    component.onAddTakeoffItemOrElementClick();
+
+    // Assert
+    expect(component.isNewTakeoffInProgress).toBe(true);
+    expect(cancelRunSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should not set isNewTakeoffInProgress when when clicking Add Takeoff Button', () => {
+    // Arrange
+    component.show3DView = true;
+    component.isNewTakeoffInProgress = false;
+    const cancelRunSpy = jest.spyOn(component['canvasManager'], 'cancelRun');
+
+    // Act
+    component.onAddTakeoffItemOrElementClick();
+
+    // Assert
+    expect(component.isNewTakeoffInProgress).toBe(false);
+    expect(cancelRunSpy).not.toHaveBeenCalled();
+  });
 
     it('should not call grid methods when isTakeoffElementButtonClick is true', () => {
       const repaintSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'repaint');

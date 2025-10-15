@@ -1,9 +1,15 @@
 import { Injectable } from '@angular/core';
-import { QuantityNames } from './quantity-names';
+import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantitiesUnitTypeMapping {
   countTypeQuantities = [
-    QuantityNames.count
+    QuantityAnnotationType.count
+  ];
+  lengthTypeQuantities = [
+    QuantityAnnotationType.length
+  ];
+  areaTypeQuantities = [
+    QuantityAnnotationType.length
   ];
 }
