@@ -238,7 +238,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheUnlinkedRunOnTheSameDrawing()
     {
       PointCoords[] deselectLengthCoords = { new(500, 500) };
-      PointCoords[] selectPastedLengthCoords = { new(540, 515) };
+      PointCoords[] selectPastedLengthCoords = { new(465, 435) };
       PointCoords[] selectSourceLengthCoords = { new(85, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceLengthCoords);
