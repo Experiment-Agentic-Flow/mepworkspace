@@ -6,7 +6,7 @@ import { DesignationsDrawingThumbnailsListComponent } from '../../components/des
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { of } from 'rxjs';
+import { distinctUntilChanged, firstValueFrom, of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
@@ -15,6 +15,7 @@ import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/mod
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 
 
 @Component({
@@ -60,6 +61,7 @@ export class DesignationsAutoCreateComponent {
     private authenticateApi: AuthenticateApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private estimatesApi: EstimatesApi,
+    private annotationStylesApi: AnnotationStylesApi,
   ) {
 
     effect(() => {
@@ -79,7 +81,7 @@ export class DesignationsAutoCreateComponent {
           this.currentSchedule = {...schedule};
           this.scheduleLoaded = true;
           this.aiScheduleTitle = this.currentSchedule.name;
-          this.createDesignationsButtonDisabled = false;          
+          this.createDesignationsButtonDisabled = false;
           this.noResultsFound = false;
           this.getAiSchedulesSuccess = true;
         }else{
@@ -95,6 +97,19 @@ export class DesignationsAutoCreateComponent {
     aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.createAiDesignationsInProgress = false;
+    });
+
+    this.estimatesApi.selectedEstimateId$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe(async (estimateId) => {
+        const jobStyles: any = await firstValueFrom(this.annotationStylesApi.jobStyles$);
+
+        if (jobStyles.length > 0 && jobStyles[0].jobId === estimateId) {
+          return;
+        }
+
+        const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+        this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
     });
 
   }

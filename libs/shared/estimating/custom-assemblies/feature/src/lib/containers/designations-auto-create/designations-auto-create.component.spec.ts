@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -28,6 +28,7 @@ describe('DesignationsAutoCreateComponent ', () => {
   let authenticateApi: AuthenticateApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let estimatesApi: EstimatesApi;
+  let annotationStylesApi
 
   // Mock translations for testing
   const translations = {
@@ -135,6 +136,64 @@ describe('DesignationsAutoCreateComponent ', () => {
 
         expect(component.createAiDesignationsInProgress).toBe(false);
       });
+    });
+
+     describe('load job styles ', () => {
+      it('should load job styles when they are not loaded', fakeAsync(() => {
+        stylesFacade.jobStyles$ = of([]);
+
+        const estimate: Estimate = {
+          id: 'id',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+        estimatesApi.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimateId$ = of(estimate.id);
+
+        const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+
+        createComponent();
+
+        flush();
+
+        expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
+      }));
+
+      it('should load job styles when they are loaded for another job', fakeAsync(() => {
+        stylesFacade.jobStyles$ = of([
+          { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
+          { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+        ]);
+        const estimate: Estimate = {
+          id: 'id',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        estimatesApi.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimateId$ = of(estimate.id);
+
+        const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+
+        createComponent();
+
+        flush();
+
+        expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
+      }));
+
+      it('should not load job styles when they are already loaded for the same job', fakeAsync(() => {
+        stylesFacade.jobStyles$ = of([{ id: '1', jobId: 'job-id', name: 'style-name' } as Style]);
+        estimatesApi.selectedEstimateId$ = of('job-id');
+
+        const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+
+        createComponent();
+
+        flush();
+
+        expect(loadJobStylesSpy).not.toHaveBeenCalled();
+      }));
     });
 
 
