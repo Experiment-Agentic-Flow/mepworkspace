@@ -1,0 +1,24 @@
+{
+  "name": "shared-estimating-custom-assemblies-model",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/content/assembly-library/model/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:model"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content/assembly-library/model/**/*.ts",
+          "libs/shared/estimating/content/assembly-library/model/**/*.html"
+        ]
+      }
+    }
+  }
+}

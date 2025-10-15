@@ -1,0 +1,35 @@
+{
+  "name": "shared-estimating-custom-assemblies-feature",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/content/assembly-library/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content/assembly-library/feature/**/*.ts",
+          "libs/shared/estimating/content/assembly-library/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/content/assembly-library/feature/jest.config.ts",
+        "codeCoverageExclude": ["**/debug-tools-panel/**"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-feature"]
+    }
+  }
+}
