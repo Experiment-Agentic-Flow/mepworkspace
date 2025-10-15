@@ -27,8 +27,6 @@ describe('ContentProviderFactory ', () => {
 
   beforeEach(() => {
     const itemLibraryContentProvider = {};
-    const hvacRectangularProvider = {};
-    const hvacRoundProvider = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };

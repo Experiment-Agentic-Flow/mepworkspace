@@ -1707,7 +1707,8 @@ describe('DrawingGridComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
         [{ blob: file, fileName: file.name, connectFileId: null }],
-        'estimate-id'
+        'estimate-id',
+        false
       );
     });
   });

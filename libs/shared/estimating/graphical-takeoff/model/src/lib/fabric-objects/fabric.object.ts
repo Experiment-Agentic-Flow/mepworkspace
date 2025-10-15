@@ -1,4 +1,5 @@
 import { FabricAnnotation } from './annotation/fabric.annotation';
+import { FabricPathwayAnnotation } from './annotation/fabric.pathway-annotation';
 import { FabricManualDrawingAlignPoint } from './misc/fabric.drawing-compare-point';
 import { FabricLegend } from './misc/fabric.legend';
 import { FabricPolygonCircle, FabricPolygonWorkspaceCircle } from './misc/fabric.polygon-circle';
@@ -19,7 +20,8 @@ export type FabricObject =
   | fabric.Image
   | fabric.LengthDecoration
   | fabric.PolyVertex
-  | fabric.Text;
+  | fabric.Text
+  | FabricPathwayAnnotation;
 
 type FilteredUnion<T, K extends string, V> = T extends { [Key in K]?: V } ? T : never;
 /**
@@ -28,5 +30,5 @@ type FilteredUnion<T, K extends string, V> = T extends { [Key in K]?: V } ? T : 
 export type FabricObjectWith<
   TKey extends string,
   TValue = any,
-  TFabricObject extends FabricObject = FabricObject
+  TFabricObject extends FabricObject = FabricObject,
 > = FilteredUnion<TFabricObject, TKey, TValue>;

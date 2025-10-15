@@ -4,7 +4,10 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffFeatures,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricAnnotation, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -24,9 +27,10 @@ describe('ContextProcessor', () => {
 
   let annotationClipboard: AnnotationClipboard;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationsApi: AnnotationsApi;
   let clipboardRulesService: ClipboardRulesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let annotationsApi: AnnotationsApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   let currentAnnotationSubject: BehaviorSubject<AnnotationGroup | null>;
 
@@ -36,6 +40,9 @@ describe('ContextProcessor', () => {
     currentAnnotationSubject = new BehaviorSubject(null);
     annotationsApi = MockService(AnnotationsApi, {
       currentAnnotation$: currentAnnotationSubject.asObservable(),
+      get selectedAnnotationIds() {
+        return signal([]);
+      },
     });
 
     annotationClipboard = MockService(AnnotationClipboard);
@@ -63,6 +70,12 @@ describe('ContextProcessor', () => {
       },
     });
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      get autoBranching() {
+        return signal(true);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -71,6 +84,7 @@ describe('ContextProcessor', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
       ],
     });
     contextProcessor = TestBed.inject(ContextProcessor);
@@ -232,8 +246,10 @@ describe('ContextProcessor', () => {
     [
       { groupType: AnnotationGroupType.lengthTakeoff, runLength: 3, expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, runLength: 3, expected: true },
+      { groupType: AnnotationGroupType.pathway, runLength: 3, expected: true },
       { groupType: AnnotationGroupType.lengthTakeoff, runLength: 2, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, runLength: 2, expected: false },
+      { groupType: AnnotationGroupType.pathway, runLength: 2, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 0, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.pen, runLength: 1, expected: true },
@@ -1273,6 +1289,14 @@ describe('ContextProcessor', () => {
   });
 
   describe('canConnectToEndpoint', () => {
+    it('should return false if autoBranching is not enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: true, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
     it('should return false if active run is in progress', () => {
       const selectedObject = {} as FabricAnnotation;
       const contextInfo = { activeRun: true, groups: [[selectedObject]], selectedObject } as ContextInfo;
@@ -1309,6 +1333,107 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canConnectToEndpoint(contextInfo);
       expect(result).toBe(false);
       expect(annotationObjectInfo.supportConnectToEndpoint).toHaveBeenCalledWith(selectedObject);
+    });
+  });
+
+  describe('canSetAsEndpoint', () => {
+    it('happy', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if autoBranching is not enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if activeRun is in progress', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: true,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if multiple annotations are selected', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if endPoint property is no defined', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: undefined } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if endPoint name is defined', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: 'endpoint-name' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object does not support being an endpoint', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(false);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
     });
   });
 });

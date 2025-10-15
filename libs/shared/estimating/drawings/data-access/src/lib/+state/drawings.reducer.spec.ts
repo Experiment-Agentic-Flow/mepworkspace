@@ -67,6 +67,7 @@ import {
   setCurrentDrawingsSelection,
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
@@ -1768,6 +1769,15 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
       expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
+    });
+  });
+
+  describe('setDrawingsAutoRenameCheckbox', () => {
+    it('should set the autoRenameDrawingsCheckbox value in state', () => {
+      const state: DrawingsState = <DrawingsState>{ isAutoRenameEnabled: false };
+      const result = drawingsReducer(state, setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled: true }));
+
+      expect(result.isAutoRenameEnabled).toBe(true);
     });
   });
 

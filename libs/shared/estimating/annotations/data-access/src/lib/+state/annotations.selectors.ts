@@ -353,7 +353,9 @@ export class AnnotationsSelectors {
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationId,
     (selectedAnnotation, selectedAnnotationId) => {
-      if (selectedAnnotationId && selectedAnnotation?.annotations[0].groupType === AnnotationGroupType.lengthTakeoff) {
+      const groupTypes = [AnnotationGroupType.lengthTakeoff];
+
+      if (selectedAnnotationId && groupTypes.includes(selectedAnnotation?.annotations[0].groupType)) {
         for (let annotation of selectedAnnotation.annotations as LengthTakeoffAnnotation[]) {
           if (annotation.id === selectedAnnotationId && annotation.type === AnnotationType.line) {
             const includeInLength = !('counted' in annotation) || annotation.counted === null;

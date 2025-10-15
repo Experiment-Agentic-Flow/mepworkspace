@@ -7,13 +7,14 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-add-drawings-without-connect',
   templateUrl: './add-drawings-without-connect.component.html',
   styleUrls: ['./add-drawings-without-connect.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddDrawingsWithoutConnectComponent {
   @Output() close = new EventEmitter();
   @Output() isCreateNewProjectPopupVisible = new EventEmitter<boolean>();
   @Output() isSelectExistingProjectPopupVisible = new EventEmitter<boolean>();
-
+  readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
+  readonly isDrawingExtractionEnabled = this.drawingsFacade.runTitleBlockExtraction;
   isDropZoneActive = false;
   uploadInProgress = false;
   filesToUpload: {
@@ -44,7 +45,8 @@ export class AddDrawingsWithoutConnectComponent {
     try {
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
-        this.selectedEstimateId
+        this.selectedEstimateId,
+        this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
       );
 
       fileToUpload.uploadInProgress = false;
