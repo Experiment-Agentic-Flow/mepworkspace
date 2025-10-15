@@ -1,12 +1,13 @@
 import { createAction, props } from '@ngrx/store';
 import {
+  PropertyResetRequest,
   QuantityTakeoffItem
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
-import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
+
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
   ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted',
