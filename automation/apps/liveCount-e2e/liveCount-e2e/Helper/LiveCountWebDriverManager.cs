@@ -19,6 +19,39 @@ namespace liveCount_e2e.Helper
       _webDriverManager = webDriverManager;
     }
 
+    // Expose WebDriver property to match WebDriverManager interface
+    public IWebDriver WebDriver
+    {
+      get => _webDriverManager.WebDriver;
+      set => _webDriverManager.WebDriver = value;
+    }
+
+    // Expose ActiveDriverKey
+    public string ActiveDriverKey
+    {
+      get => _webDriverManager.ActiveDriverKey;
+      set => _webDriverManager.ActiveDriverKey = value;
+    }
+
+    /// <summary>
+    /// Prevents SwitchWebDriver from creating duplicate Chrome instances.
+    /// The base implementation always calls StartWebDriver, which creates a new browser.
+    /// This override checks if a driver already exists before creating a new one.
+    /// </summary>
+    public new void SwitchWebDriver(string driverKey)
+    {
+      // If WebDriver is already set and active, don't create a new one
+      if (this.WebDriver != null)
+      {
+        // Just update the ActiveDriverKey without creating a new driver
+        this.ActiveDriverKey = driverKey;
+        return;
+      }
+
+      // Only call base.StartWebDriver if no driver exists
+      _webDriverManager.StartWebDriver(driverKey);
+    }
+
     /// <summary>
     /// Starts a local Chrome browser session for LiveCount testing.
     /// Configures for both local development and CI/CD environments.
@@ -79,8 +112,8 @@ namespace liveCount_e2e.Helper
         WebDriverManager.WebDriverLoginStatus.TryAdd(driverKey, false);
       }
 
-      // Set the WebDriver property on the manager
-      _webDriverManager.WebDriver = webDriver;
+      // Set the WebDriver property
+      this.WebDriver = webDriver;
     }
 
     /// <summary>
@@ -89,12 +122,12 @@ namespace liveCount_e2e.Helper
     /// </summary>
     public void ReleaseLiveCountSession()
     {
-      if (_webDriverManager.WebDriver != null)
+      if (this.WebDriver != null)
       {
         try
         {
           // Close the browser
-          _webDriverManager.WebDriver.Quit();
+          this.WebDriver.Quit();
         }
         catch (Exception)
         {
@@ -103,7 +136,7 @@ namespace liveCount_e2e.Helper
         finally
         {
           // Clear the WebDriver reference
-          _webDriverManager.WebDriver = null;
+          this.WebDriver = null;
         }
       }
     }
