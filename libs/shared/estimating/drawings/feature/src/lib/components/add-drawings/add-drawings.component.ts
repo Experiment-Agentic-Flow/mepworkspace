@@ -19,7 +19,6 @@ import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -98,9 +97,8 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly projectFilesFacade: ProjectFilesFacade,
     private readonly projectsApi: ProjectsApi,
     private estimatesApi: EstimatesApi,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private readonly translocoService: TranslocoService,
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private readonly config
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
