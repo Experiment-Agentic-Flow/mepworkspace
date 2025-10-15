@@ -414,4 +414,18 @@ describe('QuantityTakeoffManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.elementResetCompleted());
     });
   });
+
+  describe('isQuantityTakeoffLoading', () => {
+    [true, false].forEach((expectedResult) => {
+      it(`should return ${expectedResult} when quantity takeoff is ${expectedResult ? 'loading' : 'not loading'}`, () => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(QuantityTakeoffManagerSelector.getIsQuantityTakeoffLoading, expectedResult);
+
+        const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+        const actualResult = subject.isQuantityTakeoffLoading();
+
+        expect(actualResult).toEqual(expectedResult);
+      });
+    });
+  });
 });

@@ -3,7 +3,7 @@
     "itemDescription": "Description de l'article",
     "itemType": "Type d'élément",
     "origin": "Origine",
-    "documentName": "Nom du document",
+    "sourceFile": "Fichier source",
     "count": "Nombre"
   },
   "itemTypes": {

@@ -16,10 +16,11 @@ import {
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-add-endpoint',
-  imports: [CommonModule, ReactiveFormsModule, TranslocoDirective],
+  imports: [CommonModule, DxPopupModule, ReactiveFormsModule, TranslocoDirective],
   templateUrl: './add-endpoint.component.html',
   styleUrls: ['./add-endpoint.component.scss'],
 })
@@ -37,6 +38,8 @@ export class AddEndpointComponent {
     return groups.length === 1 ? groups[0] : undefined;
   });
 
+  readonly showAddEndpointPopup = this.sharedGraphicalTakeoffFacade.showAddEndpointPopup;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private logger: Logger,
@@ -49,6 +52,17 @@ export class AddEndpointComponent {
       return { whitespace: true };
     }
     return null;
+  }
+
+  setShowAddEndpointPopup(show: boolean) {
+    this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
+  }
+
+  onAddEndpointContentReady(e) {
+    const contentElement = e.component.content();
+
+    // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
+    contentElement.parentElement.classList.remove('dx-popup-normal');
   }
 
   onSubmit() {

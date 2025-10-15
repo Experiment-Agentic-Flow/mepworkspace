@@ -82,7 +82,7 @@ describe('TakeoffReducer', () => {
       quantityTakeoffIdsForDeletion: undefined,
       isTakeoffItemDeleted: undefined,
       show3DView: true,
-      connectModelsDataDownloaded: false,
+      isQuantityTakeoffLoading: false,
       connectModelsDataProcessed: false,
       isElementResetting: false,
       fieldsToProject: undefined
