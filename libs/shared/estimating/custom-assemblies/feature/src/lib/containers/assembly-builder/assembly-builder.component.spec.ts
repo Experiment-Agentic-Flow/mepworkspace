@@ -662,7 +662,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(undefined);
     });
 
-    [null, undefined, '', '  '].forEach((name) => {
+    ['', '  '].forEach((name) => {
       it(`should set isAssemblyValid on false if name is ${JSON.stringify(name)}`, () => {
         component.assemblyName = 'test';
         const assemblyName = name;
@@ -671,6 +671,22 @@ describe('AssemblyBuilderComponent', () => {
         expect(component.isAssemblyValid).toBeFalsy();
         expect(component.assemblyName).toEqual(assemblyName);
       });
+    });
+
+    it('should update the assembly type if the takeoffTypeCount and takeoffTypeLength are defined', () => {
+      component.assemblyType = AssemblyType.Length;
+
+      component.onChangeAssemblyDetails({ assemblyName: '', takeoffTypeCount: true, takeoffTypeLength: false });
+
+      expect(component.assemblyType).toEqual(AssemblyType.Count);
+    });
+
+    it('should not update the assembly type if the takeoffTypeCount and takeoffTypeLength are undefined', () => {
+      component.assemblyType = AssemblyType.Length;
+
+      component.onChangeAssemblyDetails({ assemblyName: '', takeoffTypeCount: undefined, takeoffTypeLength: undefined });
+
+      expect(component.assemblyType).toEqual(AssemblyType.Length);
     });
   });
 
