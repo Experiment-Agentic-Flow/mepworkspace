@@ -246,8 +246,10 @@ describe('ContextProcessor', () => {
     [
       { groupType: AnnotationGroupType.lengthTakeoff, runLength: 3, expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, runLength: 3, expected: true },
+      { groupType: AnnotationGroupType.pathway, runLength: 3, expected: true },
       { groupType: AnnotationGroupType.lengthTakeoff, runLength: 2, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, runLength: 2, expected: false },
+      { groupType: AnnotationGroupType.pathway, runLength: 2, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 0, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.pen, runLength: 1, expected: true },

@@ -28,7 +28,7 @@ export abstract class CanvasToolHandler {
   onPathCreated?(args: { path: fabric.Path }): void;
   calculateCalibration?(): void;
 
-  isActive(methodName?: string): boolean {
+  isActive(): boolean {
     return !ActiveMode.isPanning && this.sharedGraphicalTakeoffFacade.canvasMode() !== MODES.pan;
   }
 
