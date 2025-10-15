@@ -62,7 +62,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.setToken$).toSatisfyOnFlush(() => {
       expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);
-      expect(routerSpy).toHaveBeenCalledWith(['homepage']);
+      expect(routerSpy).toHaveBeenCalledWith(['home']);
     });
   });
 
