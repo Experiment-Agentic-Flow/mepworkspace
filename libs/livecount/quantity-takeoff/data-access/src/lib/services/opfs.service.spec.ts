@@ -1,9 +1,7 @@
-import { TestBed } from '@angular/core/testing';
 import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface'; // Ensure this path is correct
 import { OriginType, QuantityTakeoffItemType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
-import { throwError } from 'rxjs';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 // Mock web streams API
 // These mocks need to be added before the test runs
@@ -234,67 +232,6 @@ describe('OPFSService', () => {
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to initialize OPFS:', 'some string error');
       consoleErrorSpy.mockRestore();
-    });
-
-    it('should request persistent storage when navigator.storage.persist is available', async () => {
-      // Setup mock for navigator.storage.persist
-      const persistMock = jest.fn().mockResolvedValue(true);
-      const originalPersist = navigator.storage.persist;
-      navigator.storage.persist = persistMock;
-      
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-      
-      const result = await service.initialize();
-      
-      expect(persistMock).toHaveBeenCalled();
-      expect(consoleLogSpy).toHaveBeenCalledWith('Persistent storage granted');
-      expect(navigator.storage.getDirectory).toHaveBeenCalled();
-      expect(result).toBe(true);
-      
-      // Restore the original implementation
-      navigator.storage.persist = originalPersist;
-      consoleLogSpy.mockRestore();
-    });
-  });
-
-  describe('checkStorageSpace', () => {
-    it('should return available space and quota when storage.estimate is available', async () => {
-      // Mock the storage estimate
-      const mockEstimate = {
-        quota: 100000000, // 100MB
-        usage: 25000000,  // 25MB used
-      };
-      
-      const estimateMock = jest.fn().mockResolvedValue(mockEstimate);
-      const originalEstimate = navigator.storage.estimate;
-      navigator.storage.estimate = estimateMock;
-      
-      const result = await service.checkStorageSpace();
-      
-      expect(estimateMock).toHaveBeenCalled();
-      expect(result).toEqual({
-        available: 75000000, // 75MB available (100MB - 25MB)
-        quota: 100000000,    // 100MB total
-      });
-      
-      // Restore the original implementation
-      navigator.storage.estimate = originalEstimate;
-    });
-    
-    it('should return zero values when storage.estimate is not available', async () => {
-      // Temporarily remove the estimate method
-      const originalEstimate = navigator.storage.estimate;
-      delete navigator.storage.estimate;
-      
-      const result = await service.checkStorageSpace();
-      
-      expect(result).toEqual({
-        available: 0,
-        quota: 0,
-      });
-      
-      // Restore the original implementation
-      navigator.storage.estimate = originalEstimate;
     });
   });
 
@@ -651,34 +588,6 @@ describe('OPFSService', () => {
       expect(result).toBe(true);
     });
 
-    it('should save estimate elements successfully', async () => {
-      const estimateId = 'test-estimate-id';
-      const elements: ConnectFileItem[] = [
-        {
-          id: '1',
-          parentId: 'parent-id',
-          itemDescription: 'M_RPC Beetle (1)',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'test-reference-id',
-          origin: OriginType.model3D,
-          'Element Name': 'Test Element',
-        },
-      ];
-
-      const result = await service.saveEstimateElements(estimateId, elements);
-
-      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(estimateId, { create: true });
-      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('elements.json', { create: true });
-      expect(fileHandle.createWritable).toHaveBeenCalled();
-
-      // Updated assertions for compressed data format
-      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-      expect(writableStream.write).toHaveBeenCalledTimes(2);
-
-      expect(writableStream.close).toHaveBeenCalled();
-      expect(result).toBe(true);
-    });
-
     it('should return false and log error when saving estimate data fails', async () => {
       const estimateId = 'test-estimate-id';
       const items: ConnectFileItem[] = [
@@ -705,10 +614,7 @@ describe('OPFSService', () => {
       expect(fileHandle.createWritable).toHaveBeenCalled();
       expect(writableStream.write).toHaveBeenCalled();
       expect(result).toBe(false);
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `Error saving estimate data for ${estimateId} to items.json:`,
-        expect.any(Error)
-      );
+      expect(consoleErrorSpy).toHaveBeenCalledWith(`Error saving items for estimate ${estimateId}:`, expect.any(Error));
       consoleErrorSpy.mockRestore();
     });
 
@@ -733,7 +639,7 @@ describe('OPFSService', () => {
 
       expect(result).toBe(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `Failed to write estimate data for ${estimateId} to items.json:`,
+        `Failed to write items for estimate ${estimateId}:`,
         expect.any(Error)
       );
       consoleErrorSpy.mockRestore();
@@ -781,32 +687,6 @@ describe('OPFSService', () => {
       expect(result).toEqual(mockItems);
     });
 
-    it('should load estimate elements successfully', async () => {
-      const estimateId = 'test-estimate-id';
-      const mockElements = [
-        {
-          id: '1',
-          parentId: 'parent-id',
-          itemDescription: 'M_RPC Beetle (1)',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'test-reference-id',
-          origin: OriginType.model3D,
-          'Element Name': 'Test Element',
-        },
-      ];
-
-      // Set up the file to return mock JSON data
-      file.text.mockResolvedValueOnce(JSON.stringify(mockElements));
-
-      const result = await service.loadEstimateElements(estimateId);
-
-      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(estimateId);
-      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('elements.json');
-      expect(fileHandle.getFile).toHaveBeenCalled();
-      expect(file.text).toHaveBeenCalled();
-      expect(result).toEqual(mockElements);
-    });
-
     it('should return empty array when file is empty', async () => {
       const estimateId = 'test-estimate-id';
 
@@ -833,7 +713,7 @@ describe('OPFSService', () => {
 
       expect(result).toEqual([]);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `Failed to read file items.json for estimate ${estimateId}:`,
+        `Failed to read items for estimate ${estimateId}:`,
         expect.any(Error)
       );
       consoleErrorSpy.mockRestore();
@@ -849,9 +729,7 @@ describe('OPFSService', () => {
       const result = await service.loadEstimateItems(estimateId);
 
       expect(result).toEqual([]);
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        `File items.json for estimate ${estimateId} not found: Directory not found`
-      );
+      expect(consoleWarnSpy).toHaveBeenCalledWith(`Items for estimate ${estimateId} not found: Directory not found`);
       consoleWarnSpy.mockRestore();
     });
 
@@ -863,51 +741,11 @@ describe('OPFSService', () => {
       const result = await service.loadEstimateItems(estimateId);
 
       expect(result).toEqual([]);
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        `File items.json for estimate ${estimateId} not found: File not found`
-      );
+      expect(consoleWarnSpy).toHaveBeenCalledWith(`Items for estimate ${estimateId} not found: File not found`);
       consoleWarnSpy.mockRestore();
     });
   });
 
-  describe('listEstimates', () => {
-    it('should list estimates', async () => {
-      jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValue({
-        entries: jest.fn().mockImplementation(async function* () {
-          yield ['estimate1', { kind: 'directory', name: 'estimate1' } as FileSystemDirectoryHandle];
-          yield ['estimate2', { kind: 'directory', name: 'estimate2' } as FileSystemDirectoryHandle];
-          yield ['not-a-directory.json', { kind: 'file', name: 'not-a-directory.json' } as FileSystemFileHandle];
-        }),
-        name: 'estimates',
-        kind: 'directory',
-      });
-
-      const result = await service.listEstimates();
-
-      expect(result).toEqual(['estimate1', 'estimate2']);
-    });
-
-    it('should handle errors when listing estimates', async () => {
-      // Set up the mock to throw a synchronous error during iteration
-      jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
-        entries: jest.fn().mockImplementation(() => {
-          throw new Error('Directory access error');
-        }),
-        name: 'estimates',
-        kind: 'directory',
-      });
-
-      // We expect the error to be caught internally, so wrap in try/catch to continue test
-      try {
-        const result = await service.listEstimates();
-        expect(result).toEqual([]); // Ideally the method would handle this error and return empty array
-      } catch (error) {
-        // If the method doesn't handle errors internally, we'd get here
-        // In that case, we should consider updating the implementation to handle errors
-        expect(error).toBeDefined();
-      }
-    });
-  });
   describe('getEstimatesDirectory', () => {
     it('should throw and log error if getDirectoryHandle fails', async () => {
       jest.spyOn(service as any, 'ensureRootInitialized').mockResolvedValue(rootDirectoryHandle);
@@ -1044,7 +882,7 @@ describe('OPFSService', () => {
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Failed to delete record with ID item-1 from items.json for estimate test-estimate:'),
+          expect.stringContaining(`Failed to delete item with ID item-1 from estimate ${estimateId}:`),
           expect.any(Error)
         );
         consoleErrorSpy.mockRestore();
@@ -1059,101 +897,6 @@ describe('OPFSService', () => {
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalled();
         consoleErrorSpy.mockRestore();
-      });
-    });
-
-    describe('deleteEstimateElement by Parent Id', () => {
-      const estimateId = 'test-estimate';
-      const mockElements: ConnectFileItem[] = [
-        {
-          id: 'element-1',
-          parentId: 'parent-1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-        },
-        {
-          id: 'element-2',
-          parentId: 'parent-1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-        },
-        {
-          id: 'element-3',
-          parentId: 'parent-2',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-        },
-      ];
-
-      const mockEstimateSubDirHandle = {
-        getFileHandle: jest.fn(),
-        entries: jest.fn(), // Added entries for completeness if sub-directories are ever iterated
-        removeEntry: jest.fn(), // Added removeEntry for completeness
-      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-      beforeEach(() => {
-        // Reset mocks for each test
-        fileHandle.createWritable.mockResolvedValue(writableStream);
-        file.text.mockResolvedValue(JSON.stringify(mockElements));
-        estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
-        mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
-      });
-
-      it('should successfully delete all elements with matching parentId', async () => {
-        const result = await service.deleteEstimateElement(estimateId, 'parent-1', true);
-
-        expect(result).toBe(true);
-        expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-        expect(writableStream.write).toHaveBeenCalledTimes(2);
-        expect(writableStream.close).toHaveBeenCalled();
-      });
-
-      it('should handle empty elements array', async () => {
-        file.text.mockResolvedValue(JSON.stringify([]));
-
-        const result = await service.deleteEstimateElement(estimateId, 'parent-1', true);
-
-        expect(result).toBe(false);
-        expect(writableStream.write).not.toHaveBeenCalled();
-      });
-
-      it('should handle directory not found error', async () => {
-        estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValue(new Error('Directory not found'));
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.deleteEstimateElement(estimateId, 'parent-1', true);
-
-        expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          expect.stringContaining(
-            'Failed to delete record with ID parent-1 from elements.json for estimate test-estimate:'
-          ),
-          expect.any(Error)
-        );
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should handle multiple elements with same parentId', async () => {
-        const multipleElements = [
-          ...mockElements,
-          {
-            id: 'element-4',
-            parentId: 'parent-1',
-            itemType: QuantityTakeoffItemType.objectType,
-            referenceId: 'ref1',
-            origin: OriginType.model3D,
-          },
-        ];
-        file.text.mockResolvedValue(JSON.stringify(multipleElements));
-
-        const result = await service.deleteEstimateElement(estimateId, 'parent-1', true);
-
-        expect(result).toBe(true);
-        expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-        expect(writableStream.write).toHaveBeenCalledTimes(2);
       });
     });
   });
@@ -1237,72 +980,6 @@ describe('OPFSService', () => {
   });
 
   describe('OPFS Record Retrieval Operations', () => {
-    describe('getEstimateElementById', () => {
-      const estimateId = 'test-estimate';
-      const mockElements: ConnectFileItem[] = [
-        {
-          id: 'element-1',
-          parentId: 'parent-1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-        },
-        {
-          id: 'element-2',
-          parentId: 'parent-1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-        },
-      ];
-
-      const mockEstimateSubDirHandle = {
-        getFileHandle: jest.fn(),
-        entries: jest.fn(),
-        removeEntry: jest.fn(),
-      } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-      beforeEach(() => {
-        // Reset mocks
-        fileHandle.createWritable.mockResolvedValue(writableStream);
-        file.text.mockResolvedValue(JSON.stringify(mockElements));
-        estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
-        mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
-      });
-
-      it('should successfully retrieve an element by ID', async () => {
-        const result = await service.getEstimateElementById(estimateId, 'element-1');
-
-        expect(result).toEqual(mockElements[0]);
-        expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('elements.json');
-      });
-
-      it('should return null when element is not found', async () => {
-        const result = await service.getEstimateElementById(estimateId, 'non-existent');
-
-        expect(result).toBeNull();
-      });
-
-      it('should handle empty elements file', async () => {
-        file.text.mockResolvedValue('[]');
-
-        const result = await service.getEstimateElementById(estimateId, 'element-1');
-
-        expect(result).toBeNull();
-      });
-
-      it('should handle directory not found error', async () => {
-        estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory not found'));
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const result = await service.getEstimateElementById(estimateId, 'element-1');
-
-        expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalled();
-        consoleWarnSpy.mockRestore();
-      });
-    });
-
     describe('getEstimateItemById', () => {
       const estimateId = 'test-estimate';
       const mockItems: ConnectFileItem[] = [
@@ -1368,7 +1045,7 @@ describe('OPFSService', () => {
       });
 
       it('should handle general errors in getEstimateRecordById and return null', async () => {
-        jest.spyOn(service as any, 'loadEstimateFile').mockRejectedValueOnce(new Error('General error'));
+        jest.spyOn(service as any, 'loadEstimateItems').mockRejectedValueOnce(new Error('General error'));
 
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -1377,7 +1054,7 @@ describe('OPFSService', () => {
         expect(result).toBeNull();
 
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Failed to get items.json record with ID item-1 for estimate ${estimateId}:`,
+          `Failed to find item with ID item-1 for estimate ${estimateId}:`,
           expect.any(Error)
         );
 
@@ -1403,236 +1080,6 @@ describe('OPFSService', () => {
       count: { value: 3 },
       estimateId,
       ...(parentId && { parentId }),
-    });
-
-    describe('addTakeoffItem', () => {
-      let saveEstimateItemsSpy: jest.SpyInstance;
-
-      beforeEach(() => {
-        saveEstimateItemsSpy = jest.spyOn(service, 'saveEstimateItems');
-      });
-
-      it('should add the new item to the beginning of the existing items and save them', async () => {
-        // Arrange
-        const newItem = createMockConnectFileItem('new-item-123', testEstimateId);
-        const existingItem = createMockConnectFileItem('existing-item-456', testEstimateId);
-        const existingItems = [existingItem];
-
-        jest.spyOn(service, 'loadEstimateItems').mockResolvedValue(existingItems);
-        saveEstimateItemsSpy.mockResolvedValue(true);
-
-        // Act
-        const result = await service.addTakeoffItem(testEstimateId, newItem);
-
-        // Assert
-        expect(result).toBe(true);
-        expect(service.loadEstimateItems).toHaveBeenCalledWith(testEstimateId);
-        expect(saveEstimateItemsSpy).toHaveBeenCalledWith(testEstimateId, [newItem, existingItem]);
-      });
-
-      it('should handle case when no existing items are found', async () => {
-        // Arrange
-        const newItem = createMockConnectFileItem('new-item-123', emptyEstimateId);
-
-        jest.spyOn(service, 'loadEstimateItems').mockResolvedValue([]);
-        saveEstimateItemsSpy.mockResolvedValue(true);
-
-        // Act
-        const result = await service.addTakeoffItem(emptyEstimateId, newItem);
-
-        // Assert
-        expect(result).toBe(true);
-        expect(saveEstimateItemsSpy).toHaveBeenCalledWith(emptyEstimateId, [newItem]);
-      });
-
-      it('should return false when saving fails', async () => {
-        // Arrange
-        const newItem = createMockConnectFileItem('new-item-123', errorEstimateId);
-
-        jest.spyOn(service, 'loadEstimateItems').mockResolvedValue([]);
-        saveEstimateItemsSpy.mockResolvedValue(false);
-
-        // Act
-        const result = await service.addTakeoffItem(errorEstimateId, newItem);
-
-        // Assert
-        expect(result).toBe(false);
-      });
-
-      it('should return false and log error when an exception occurs', async () => {
-        // Arrange
-        const newItem = createMockConnectFileItem('new-item-123', exceptionEstimateId);
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        jest.spyOn(service, 'loadEstimateItems').mockRejectedValue(new Error('Test error'));
-
-        // Act
-        const result = await service.addTakeoffItem(exceptionEstimateId, newItem);
-
-        // Assert
-        expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Failed to add takeoff item for estimate ${exceptionEstimateId}:`,
-          'Test error'
-        );
-
-        // Clean up
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should return false and log error when new item does not contain id', async () => {
-        // Arrange
-        const newItem = createMockConnectFileItem('new-item-123', exceptionEstimateId);
-        newItem.id = undefined; // Invalidate the id
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        // Act
-        const result = await service.addTakeoffItem(exceptionEstimateId, newItem);
-
-        // Assert
-        expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(`Cannot add takeoff item: missing required fields`);
-
-        // Clean up
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should preserve the order of existing items after adding the new item', async () => {
-        // Arrange
-        const newItem = createMockConnectFileItem('new-item-123', multipleItemsEstimateId);
-        const existingItems = [
-          createMockConnectFileItem('item-1', multipleItemsEstimateId),
-          createMockConnectFileItem('item-2', multipleItemsEstimateId),
-          createMockConnectFileItem('item-3', multipleItemsEstimateId),
-        ];
-
-        jest.spyOn(service, 'loadEstimateItems').mockResolvedValue(existingItems);
-        saveEstimateItemsSpy.mockResolvedValue(true);
-
-        // Act
-        const result = await service.addTakeoffItem(multipleItemsEstimateId, newItem);
-
-        // Assert
-        expect(result).toBe(true);
-        existingItems.unshift(newItem);
-        expect(saveEstimateItemsSpy).toHaveBeenCalledWith(multipleItemsEstimateId, existingItems);
-        expect(saveEstimateItemsSpy.mock.calls[0][1]).toHaveLength(existingItems.length);
-        expect(saveEstimateItemsSpy.mock.calls[0][1][0]).toEqual(newItem);
-      });
-    });
-
-    describe('addTakeoffElement', () => {
-      let saveEstimateElementsSpy: jest.SpyInstance;
-
-      beforeEach(() => {
-        saveEstimateElementsSpy = jest.spyOn(service, 'saveEstimateElements');
-      });
-
-      it('should add the new element to the beginning of existing elements and save them', async () => {
-        // Arrange
-        const newElement = createMockConnectFileItem('new-element-123', testEstimateId, 'parent-item-456');
-        const existingElements = [createMockConnectFileItem('existing-element-456', testEstimateId, 'parent-item-789')];
-
-        jest.spyOn(service, 'loadEstimateElements').mockResolvedValue(existingElements);
-        saveEstimateElementsSpy.mockResolvedValue(true);
-
-        // Act
-        const result = await service.addTakeoffElement(testEstimateId, newElement);
-
-        // Assert
-        expect(result).toBe(true);
-        expect(service.loadEstimateElements).toHaveBeenCalledWith(testEstimateId);
-        existingElements.unshift(newElement);
-        expect(saveEstimateElementsSpy).toHaveBeenCalledWith(testEstimateId, existingElements);
-      });
-
-      it('should handle case when no existing elements are found', async () => {
-        // Arrange
-        const newElement = createMockConnectFileItem('new-element-123', emptyEstimateId, 'parent-item-456');
-
-        jest.spyOn(service, 'loadEstimateElements').mockResolvedValue([]);
-        saveEstimateElementsSpy.mockResolvedValue(true);
-
-        // Act
-        const result = await service.addTakeoffElement(emptyEstimateId, newElement);
-
-        // Assert
-        expect(result).toBe(true);
-        expect(saveEstimateElementsSpy).toHaveBeenCalledWith(emptyEstimateId, [newElement]);
-      });
-
-      it('should return false when saving fails', async () => {
-        // Arrange
-        const newElement = createMockConnectFileItem('new-element-123', errorEstimateId, 'parent-item-456');
-
-        jest.spyOn(service, 'loadEstimateElements').mockResolvedValue([]);
-        saveEstimateElementsSpy.mockResolvedValue(false);
-
-        // Act
-        const result = await service.addTakeoffElement(errorEstimateId, newElement);
-
-        // Assert
-        expect(result).toBe(false);
-      });
-
-      it('should return false and log error when an exception occurs', async () => {
-        // Arrange
-        const newElement = createMockConnectFileItem('new-element-123', exceptionEstimateId, 'parent-item-456');
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        jest.spyOn(service, 'loadEstimateElements').mockRejectedValue(new Error('Test error'));
-
-        // Act
-        const result = await service.addTakeoffElement(exceptionEstimateId, newElement);
-
-        // Assert
-        expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Failed to add takeoff element for estimate ${exceptionEstimateId}:`,
-          'Test error'
-        );
-
-        // Clean up
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should maintain element structure when adding a new element to existing elements', async () => {
-        // Arrange
-        const structureEstimateId = 'structure-test-estimate-id';
-        const newElement = createMockConnectFileItem('element-123', structureEstimateId, 'parent-item-456');
-        const existingElements = [
-          createMockConnectFileItem('element-456', structureEstimateId, 'parent-item-789'),
-          createMockConnectFileItem('element-789', structureEstimateId, 'parent-item-789'),
-        ];
-
-        jest.spyOn(service, 'loadEstimateElements').mockResolvedValue(existingElements);
-        saveEstimateElementsSpy.mockResolvedValue(true);
-
-        // Act
-        const result = await service.addTakeoffElement(structureEstimateId, newElement);
-
-        // Assert
-        expect(result).toBe(true);
-        existingElements.unshift(newElement);
-        expect(saveEstimateElementsSpy).toHaveBeenCalledWith(structureEstimateId, existingElements);
-      });
-
-      it('should return false and log error when new element does not contain id', async () => {
-        // Arrange
-        const newItem = createMockConnectFileItem('new-item-123', exceptionEstimateId);
-        newItem.id = undefined; // Invalidate the id
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        // Act
-        const result = await service.addTakeoffElement(exceptionEstimateId, newItem);
-
-        // Assert
-        expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(`Cannot add takeoff element: missing required fields`);
-
-        // Clean up
-        consoleErrorSpy.mockRestore();
-      });
     });
   });
 
@@ -2201,6 +1648,1007 @@ describe('OPFSService', () => {
       // Restore mocks
       global.Response = originalResponse;
       consoleSpy.mockRestore();
+    });
+  });
+
+  describe('saveEstimateElementsForParent', () => {
+    const mockEstimateId = 'test-estimate-id';
+    const mockParentId = 'test-parent-id';
+    const mockElements: ConnectFileItem[] = [
+      {
+        id: 'element-1',
+        parentId: mockParentId,
+        itemDescription: 'Test Element 1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: 5 },
+      },
+      {
+        id: 'element-2',
+        parentId: mockParentId,
+        itemDescription: 'Test Element 2',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: 3 },
+      },
+    ];
+
+    const mockEstimateSubDirHandle = {
+      getDirectoryHandle: jest.fn(),
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    const mockElementsSubDirHandle = {
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    beforeEach(() => {
+      // Set up the estimates directory to return our mock estimate subfolder
+      estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+
+      // Set up the estimate subfolder to return our mock elements subfolder
+      mockEstimateSubDirHandle.getDirectoryHandle.mockResolvedValue(mockElementsSubDirHandle);
+
+      // Set up the elements subfolder to return our mock file handle
+      mockElementsSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+    });
+
+    it('should save elements for a parent successfully', async () => {
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
+      expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
+      expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(`${mockParentId}.json`, { create: true });
+      expect(fileHandle.createWritable).toHaveBeenCalled();
+      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+      expect(writableStream.write).toHaveBeenCalledTimes(2);
+      expect(writableStream.close).toHaveBeenCalled();
+      expect(result).toBe(true);
+    });
+
+    it('should sanitize parent ID with invalid characters', async () => {
+      const unsafeParentId = 'parent/with\\invalid:chars*?"|<>';
+      const sanitizedParentId = 'parent_with_invalid_chars______';
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, unsafeParentId, mockElements);
+
+      expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(`${sanitizedParentId}.json`, {
+        create: true,
+      });
+      expect(result).toBe(true);
+    });
+
+    it('should save empty elements array successfully', async () => {
+      const emptyElements: ConnectFileItem[] = [];
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, emptyElements);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
+      expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
+      expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(`${mockParentId}.json`, { create: true });
+      expect(result).toBe(true);
+    });
+
+    it('should return false when estimate directory creation fails', async () => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory creation failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to write elements data for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when elements subdirectory creation fails', async () => {
+      mockEstimateSubDirHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Elements dir creation failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to write elements data for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when file handle creation fails', async () => {
+      mockElementsSubDirHandle.getFileHandle.mockRejectedValueOnce(new Error('File creation failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to write elements data for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when write operation fails', async () => {
+      writableStream.write.mockRejectedValueOnce(new Error('Write error'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when stream close fails', async () => {
+      writableStream.close.mockRejectedValueOnce(new Error('Close error'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle large element arrays with compression', async () => {
+      // Create a large array of elements
+      const largeElements: ConnectFileItem[] = Array.from({ length: 15000 }, (_, i) => ({
+        id: `element-${i}`,
+        parentId: mockParentId,
+        itemDescription: `Test Element ${i}`,
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: i },
+      }));
+
+      const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, largeElements);
+
+      expect(result).toBe(true);
+      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
+      expect(writableStream.write).toHaveBeenCalledTimes(2);
+    });
+
+    it('should handle special characters in estimate ID', async () => {
+      const specialEstimateId = 'estimate-2024/01/01';
+
+      const result = await service.saveEstimateElementsForParent(specialEstimateId, mockParentId, mockElements);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(specialEstimateId, { create: true });
+      expect(result).toBe(true);
+    });
+
+    it('should create nested directory structure if not exists', async () => {
+      const newEstimateId = 'new-estimate';
+      const newParentId = 'new-parent';
+
+      const result = await service.saveEstimateElementsForParent(newEstimateId, newParentId, mockElements);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(newEstimateId, { create: true });
+      expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('loadEstimateElementsForParent', () => {
+    const mockEstimateId = 'test-estimate-id';
+    const mockParentId = 'test-parent-id';
+    const mockElements: ConnectFileItem[] = [
+      {
+        id: 'element-1',
+        parentId: mockParentId,
+        itemDescription: 'Test Element 1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: 5 },
+      },
+      {
+        id: 'element-2',
+        parentId: mockParentId,
+        itemDescription: 'Test Element 2',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: 3 },
+      },
+    ];
+
+    const mockEstimateSubDirHandle = {
+      getDirectoryHandle: jest.fn(),
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    const mockElementsSubDirHandle = {
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    beforeEach(() => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+      mockEstimateSubDirHandle.getDirectoryHandle.mockResolvedValue(mockElementsSubDirHandle);
+      mockElementsSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+      file.text.mockResolvedValue(JSON.stringify(mockElements));
+    });
+
+    it('should load elements for a parent successfully', async () => {
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId);
+      expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements');
+      expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(`${mockParentId}.json`);
+      expect(fileHandle.getFile).toHaveBeenCalled();
+      expect(file.text).toHaveBeenCalled();
+      expect(result).toEqual(mockElements);
+    });
+
+    it('should sanitize parent ID with invalid characters when loading', async () => {
+      const unsafeParentId = 'parent/with\\invalid:chars*?"|<>';
+      const sanitizedParentId = 'parent_with_invalid_chars______';
+
+      await service.loadEstimateElementsForParent(mockEstimateId, unsafeParentId);
+
+      expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(`${sanitizedParentId}.json`);
+    });
+
+    it('should return empty array when elements directory does not exist', async () => {
+      mockEstimateSubDirHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory not found'));
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual([]);
+      expect(consoleDebugSpy).toHaveBeenCalledWith(
+        `No elements found for parent ${mockParentId} in estimate ${mockEstimateId}, returning empty array`
+      );
+      consoleDebugSpy.mockRestore();
+    });
+
+    it('should return empty array when elements file does not exist', async () => {
+      mockElementsSubDirHandle.getFileHandle.mockRejectedValueOnce(new Error('File not found'));
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual([]);
+      expect(consoleDebugSpy).toHaveBeenCalledWith(
+        `No elements found for parent ${mockParentId} in estimate ${mockEstimateId}, returning empty array`
+      );
+      consoleDebugSpy.mockRestore();
+    });
+
+    it('should return empty array when estimate directory does not exist', async () => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Estimate not found'));
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual([]);
+      expect(consoleDebugSpy).toHaveBeenCalled();
+      consoleDebugSpy.mockRestore();
+    });
+
+    it('should return empty array when file content is corrupted', async () => {
+      file.text.mockResolvedValueOnce('invalid json');
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual([]);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleDebugSpy.mockRestore();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return empty array when file is empty', async () => {
+      file.text.mockResolvedValueOnce('[]');
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should handle compressed data format', async () => {
+      // Mock the file slice to indicate compressed data
+      file.slice = jest.fn().mockReturnValue({
+        arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(10)),
+        text: jest.fn().mockResolvedValue('COMPRESSED'),
+      } as any);
+
+      // Mock decompressed data
+      const decompressedData = new Uint8Array(new TextEncoder().encode(JSON.stringify(mockElements)));
+      jest.spyOn(service as any, 'decompressData').mockResolvedValueOnce(decompressedData);
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual(mockElements);
+    });
+
+    it('should handle file read errors gracefully', async () => {
+      fileHandle.getFile.mockRejectedValueOnce(new Error('File read error'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual([]);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleDebugSpy.mockRestore();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle special characters in estimate ID', async () => {
+      const specialEstimateId = 'estimate-2024/01/01';
+
+      await service.loadEstimateElementsForParent(specialEstimateId, mockParentId);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(specialEstimateId);
+    });
+
+    it('should return null from readJsonFromFile and handle it as empty array', async () => {
+      jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValueOnce(null);
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should handle large element arrays', async () => {
+      const largeElements: ConnectFileItem[] = Array.from({ length: 15000 }, (_, i) => ({
+        id: `element-${i}`,
+        parentId: mockParentId,
+        itemDescription: `Test Element ${i}`,
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: i },
+      }));
+
+      file.text.mockResolvedValueOnce(JSON.stringify(largeElements));
+
+      const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      expect(result).toEqual(largeElements);
+      expect(result.length).toBe(15000);
+    });
+
+    it('should return empty array for different parent IDs independently', async () => {
+      const parentId1 = 'parent-1';
+      const parentId2 = 'parent-2';
+
+      // First parent exists
+      mockElementsSubDirHandle.getFileHandle.mockResolvedValueOnce(fileHandle);
+      file.text.mockResolvedValueOnce(JSON.stringify(mockElements));
+
+      const result1 = await service.loadEstimateElementsForParent(mockEstimateId, parentId1);
+
+      // Second parent doesn't exist
+      mockElementsSubDirHandle.getFileHandle.mockRejectedValueOnce(new Error('File not found'));
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+      const result2 = await service.loadEstimateElementsForParent(mockEstimateId, parentId2);
+
+      expect(result1).toEqual(mockElements);
+      expect(result2).toEqual([]);
+      consoleDebugSpy.mockRestore();
+    });
+  });
+
+  describe('addTakeoffEntry', () => {
+    const mockEstimateId = 'test-estimate-id';
+    const mockParentId = 'test-parent-id';
+
+    const mockItem: ConnectFileItem = {
+      id: 'item-1',
+      itemDescription: 'Test Item',
+      itemType: QuantityTakeoffItemType.objectType,
+      referenceId: 'test-reference-id',
+      origin: OriginType.manual,
+      count: { value: 5 },
+    };
+
+    const mockElement: ConnectFileItem = {
+      id: 'element-1',
+      parentId: mockParentId,
+      itemDescription: 'Test Element',
+      itemType: QuantityTakeoffItemType.objectType,
+      referenceId: 'test-reference-id',
+      origin: OriginType.manual,
+      count: { value: 3 },
+    };
+
+    const mockExistingItems: ConnectFileItem[] = [
+      {
+        id: 'existing-item-1',
+        itemDescription: 'Existing Item 1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref-1',
+        origin: OriginType.model3D,
+        count: { value: 2 },
+      },
+      {
+        id: 'existing-item-2',
+        itemDescription: 'Existing Item 2',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref-2',
+        origin: OriginType.model3D,
+        count: { value: 4 },
+      },
+    ];
+
+    const mockExistingElements: ConnectFileItem[] = [
+      {
+        id: 'existing-element-1',
+        parentId: mockParentId,
+        itemDescription: 'Existing Element 1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref-1',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+    ];
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    describe('when adding an item (no parentId)', () => {
+      it('should add a new item to existing items successfully', async () => {
+        const loadItemsSpy = jest.spyOn(service, 'loadEstimateItems').mockResolvedValueOnce(mockExistingItems);
+        const saveItemsSpy = jest.spyOn(service, 'saveEstimateItems').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
+
+        expect(result).toBe(true);
+        expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
+        expect(saveItemsSpy).toHaveBeenCalledWith(
+          mockEstimateId,
+          expect.arrayContaining([mockItem, ...mockExistingItems])
+        );
+      });
+
+      it('should add item to empty items list successfully', async () => {
+        const loadItemsSpy = jest.spyOn(service, 'loadEstimateItems').mockResolvedValueOnce([]);
+        const saveItemsSpy = jest.spyOn(service, 'saveEstimateItems').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
+
+        expect(result).toBe(true);
+        expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
+        expect(saveItemsSpy).toHaveBeenCalledWith(mockEstimateId, [mockItem]);
+      });
+
+      it('should return false when loadEstimateItems fails', async () => {
+        const loadItemsSpy = jest.spyOn(service, 'loadEstimateItems').mockRejectedValueOnce(new Error('Load failed'));
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
+
+        expect(result).toBe(false);
+        expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Failed to add takeoff item for estimate ${mockEstimateId}:`,
+          'Load failed'
+        );
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should return false when saveEstimateItems fails', async () => {
+        const loadItemsSpy = jest.spyOn(service, 'loadEstimateItems').mockResolvedValueOnce(mockExistingItems);
+        const saveItemsSpy = jest.spyOn(service, 'saveEstimateItems').mockResolvedValueOnce(false);
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
+
+        expect(result).toBe(false);
+        expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
+        expect(saveItemsSpy).toHaveBeenCalledWith(
+          mockEstimateId,
+          expect.arrayContaining([mockItem, ...mockExistingItems])
+        );
+        consoleErrorSpy.mockRestore();
+      });
+    });
+
+    describe('when adding an element (with parentId)', () => {
+      it('should add a new element to existing elements successfully', async () => {
+        const loadElementsSpy = jest
+          .spyOn(service, 'loadEstimateElementsForParent')
+          .mockResolvedValueOnce(mockExistingElements);
+        const saveElementsSpy = jest.spyOn(service, 'saveEstimateElementsForParent').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
+
+        expect(result).toBe(true);
+        expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+        expect(saveElementsSpy).toHaveBeenCalledWith(
+          mockEstimateId,
+          mockParentId,
+          expect.arrayContaining([mockElement, ...mockExistingElements])
+        );
+      });
+
+      it('should add element to empty elements list successfully', async () => {
+        const loadElementsSpy = jest.spyOn(service, 'loadEstimateElementsForParent').mockResolvedValueOnce([]);
+        const saveElementsSpy = jest.spyOn(service, 'saveEstimateElementsForParent').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
+
+        expect(result).toBe(true);
+        expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+        expect(saveElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId, [mockElement]);
+      });
+
+      it('should return false when loadEstimateElementsForParent fails', async () => {
+        const loadElementsSpy = jest
+          .spyOn(service, 'loadEstimateElementsForParent')
+          .mockRejectedValueOnce(new Error('Load elements failed'));
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
+
+        expect(result).toBe(false);
+        expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Failed to add takeoff element for estimate ${mockEstimateId}:`,
+          'Load elements failed'
+        );
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should return false when saveEstimateElementsForParent fails', async () => {
+        const loadElementsSpy = jest
+          .spyOn(service, 'loadEstimateElementsForParent')
+          .mockResolvedValueOnce(mockExistingElements);
+        const saveElementsSpy = jest.spyOn(service, 'saveEstimateElementsForParent').mockResolvedValueOnce(false);
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
+
+        expect(result).toBe(false);
+        expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+        expect(saveElementsSpy).toHaveBeenCalledWith(
+          mockEstimateId,
+          mockParentId,
+          expect.arrayContaining([mockElement, ...mockExistingElements])
+        );
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should sanitize parent ID when adding element', async () => {
+        const unsafeParentId = 'parent/with\\invalid:chars*?"|<>';
+        const elementWithUnsafeParentId: ConnectFileItem = {
+          ...mockElement,
+          parentId: unsafeParentId,
+        };
+
+        const loadElementsSpy = jest.spyOn(service, 'loadEstimateElementsForParent').mockResolvedValueOnce([]);
+        const saveElementsSpy = jest.spyOn(service, 'saveEstimateElementsForParent').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(mockEstimateId, elementWithUnsafeParentId);
+
+        expect(result).toBe(true);
+        expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, unsafeParentId);
+        expect(saveElementsSpy).toHaveBeenCalledWith(mockEstimateId, unsafeParentId, [elementWithUnsafeParentId]);
+      });
+    });
+
+    describe('entry validation and error handling', () => {
+      it('should add entry with minimal required fields', async () => {
+        const minimalItem: ConnectFileItem = {
+          id: 'minimal-item',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref-1',
+          origin: OriginType.manual,
+        };
+
+        jest.spyOn(service, 'loadEstimateItems').mockResolvedValueOnce([]);
+        const saveItemsSpy = jest.spyOn(service, 'saveEstimateItems').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(mockEstimateId, minimalItem);
+
+        expect(result).toBe(true);
+        expect(saveItemsSpy).toHaveBeenCalledWith(mockEstimateId, [minimalItem]);
+      });
+
+      it('should handle Error instance in catch block', async () => {
+        const error = new Error('Test error');
+        jest.spyOn(service, 'loadEstimateItems').mockRejectedValueOnce(error);
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
+
+        expect(result).toBe(false);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Failed to add takeoff item for estimate ${mockEstimateId}:`,
+          'Test error'
+        );
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should handle non-Error instance in catch block', async () => {
+        const errorString = 'String error message';
+        jest.spyOn(service, 'loadEstimateItems').mockRejectedValueOnce(errorString);
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
+
+        expect(result).toBe(false);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Failed to add takeoff item for estimate ${mockEstimateId}:`,
+          'String error message'
+        );
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should prepend entry to beginning of array', async () => {
+        jest.spyOn(service, 'loadEstimateItems').mockResolvedValueOnce([...mockExistingItems]);
+        const saveItemsSpy = jest.spyOn(service, 'saveEstimateItems').mockResolvedValueOnce(true);
+
+        await service.addTakeoffEntry(mockEstimateId, mockItem);
+
+        const savedArray = saveItemsSpy.mock.calls[0][1];
+        expect(savedArray[0]).toEqual(mockItem);
+        expect(savedArray.length).toBe(mockExistingItems.length + 1);
+      });
+    });
+
+    describe('special estimate ID handling', () => {
+      it('should handle estimate IDs with special characters', async () => {
+        const specialEstimateId = 'estimate-2024/01/01';
+        const loadItemsSpy = jest.spyOn(service, 'loadEstimateItems').mockResolvedValueOnce([]);
+        const saveItemsSpy = jest.spyOn(service, 'saveEstimateItems').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(specialEstimateId, mockItem);
+
+        expect(result).toBe(true);
+        expect(loadItemsSpy).toHaveBeenCalledWith(specialEstimateId);
+        expect(saveItemsSpy).toHaveBeenCalledWith(specialEstimateId, [mockItem]);
+      });
+
+      it('should handle very long estimate IDs', async () => {
+        const longEstimateId = 'a'.repeat(500);
+        const loadItemsSpy = jest.spyOn(service, 'loadEstimateItems').mockResolvedValueOnce([]);
+        jest.spyOn(service, 'saveEstimateItems').mockResolvedValueOnce(true);
+
+        const result = await service.addTakeoffEntry(longEstimateId, mockItem);
+
+        expect(result).toBe(true);
+        expect(loadItemsSpy).toHaveBeenCalledWith(longEstimateId);
+      });
+    });
+  });
+
+  describe('deleteElementsFileForParent', () => {
+    const mockEstimateId = 'test-estimate-id';
+    const mockParentId = 'test-parent-id';
+
+    const mockEstimateSubDirHandle = {
+      getDirectoryHandle: jest.fn(),
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    const mockElementsSubDirHandle = {
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    beforeEach(() => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+      mockEstimateSubDirHandle.getDirectoryHandle.mockResolvedValue(mockElementsSubDirHandle);
+    });
+
+    it('should delete elements file for a parent successfully', async () => {
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId);
+      expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements');
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(`${mockParentId}.json`);
+      expect(result).toBe(true);
+    });
+
+    it('should sanitize parent ID with invalid characters when deleting', async () => {
+      const unsafeParentId = 'parent/with\\invalid:chars*?"|<>';
+      const sanitizedParentId = 'parent_with_invalid_chars______';
+
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, unsafeParentId);
+
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(`${sanitizedParentId}.json`);
+      expect(result).toBe(true);
+    });
+
+    it('should return false when estimate directory does not exist', async () => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Estimate not found'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Error deleting elements file for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when elements directory does not exist', async () => {
+      mockEstimateSubDirHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Elements directory not found'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Error deleting elements file for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when elements file does not exist', async () => {
+      mockElementsSubDirHandle.removeEntry.mockRejectedValueOnce(new Error('File not found'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Error deleting elements file for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false when removeEntry fails', async () => {
+      mockElementsSubDirHandle.removeEntry.mockRejectedValueOnce(new Error('Delete operation failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Error deleting elements file for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle special characters in estimate ID', async () => {
+      const specialEstimateId = 'estimate-2024/01/01';
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      const result = await service.deleteElementsFileForParent(specialEstimateId, mockParentId);
+
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(specialEstimateId);
+      expect(result).toBe(true);
+    });
+
+    it('should handle empty parent ID', async () => {
+      const emptyParentId = '';
+      const sanitizedParentId = '';
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, emptyParentId);
+
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(`${sanitizedParentId}.json`);
+      expect(result).toBe(true);
+    });
+
+    it('should handle concurrent deletion requests', async () => {
+      const parentIds = ['parent-1', 'parent-2', 'parent-3'];
+      mockElementsSubDirHandle.removeEntry.mockResolvedValue(undefined);
+
+      const results = await Promise.all(
+        parentIds.map((parentId) => service.deleteElementsFileForParent(mockEstimateId, parentId))
+      );
+
+      expect(results.every((r) => r === true)).toBe(true);
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledTimes(3);
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith('parent-1.json');
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith('parent-2.json');
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith('parent-3.json');
+    });
+
+    it('should handle permission denied errors', async () => {
+      mockElementsSubDirHandle.removeEntry.mockRejectedValueOnce(new Error('Permission denied'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Error deleting elements file for parent ${mockParentId} in estimate ${mockEstimateId}:`,
+        expect.objectContaining({ message: 'Permission denied' })
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should verify correct file extension is used', async () => {
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(expect.stringMatching(/\.json$/));
+    });
+
+    it('should handle parent IDs with only special characters', async () => {
+      const specialCharsParentId = '/\\:*?"|<>';
+      const sanitizedParentId = '_________';
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, specialCharsParentId);
+
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(`${sanitizedParentId}.json`);
+      expect(result).toBe(true);
+    });
+
+    it('should handle whitespace in parent IDs', async () => {
+      const parentIdWithSpaces = 'parent with spaces';
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, parentIdWithSpaces);
+
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(`${parentIdWithSpaces}.json`);
+      expect(result).toBe(true);
+    });
+
+    it('should handle unicode characters in parent IDs', async () => {
+      const unicodeParentId = 'parent-日本語-émojis-🎉';
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, unicodeParentId);
+
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(`${unicodeParentId}.json`);
+      expect(result).toBe(true);
+    });
+
+    it('should call removeEntry with correct parameters for sanitized filenames', async () => {
+      const complexParentId = 'complex/parent\\with:multiple*invalid?chars"|here<>';
+      const expectedSanitized = 'complex_parent_with_multiple_invalid_chars__here__';
+      mockElementsSubDirHandle.removeEntry.mockResolvedValueOnce(undefined);
+
+      await service.deleteElementsFileForParent(mockEstimateId, complexParentId);
+
+      expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledWith(`${expectedSanitized}.json`);
+    });
+
+    it('should handle NotFoundError at elements subdirectory level', async () => {
+      const notFoundError = new DOMException('Elements dir not found', 'NotFoundError');
+      mockEstimateSubDirHandle.getDirectoryHandle.mockRejectedValueOnce(notFoundError);
+      const consoleInfoSpy = jest.spyOn(console, 'info').mockImplementation(() => {});
+
+      const result = await service.deleteElementsFileForParent(mockEstimateId, mockParentId);
+
+      expect(result).toBe(true);
+      expect(consoleInfoSpy).toHaveBeenCalledWith(
+        `No elements file found for parent ${mockParentId} in estimate ${mockEstimateId}, nothing to delete`
+      );
+      consoleInfoSpy.mockRestore();
+    });
+  });
+
+  describe('getEstimateElement', () => {
+    const mockEstimateId = 'test-estimate-id';
+    const mockParentId = 'test-parent-id';
+    const mockElementId = 'element-1';
+
+    const mockElements: ConnectFileItem[] = [
+      {
+        id: 'element-1',
+        parentId: mockParentId,
+        itemDescription: 'Test Element 1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: 5 },
+      },
+      {
+        id: 'element-2',
+        parentId: mockParentId,
+        itemDescription: 'Test Element 2',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'test-reference-id',
+        origin: OriginType.model3D,
+        count: { value: 3 },
+      },
+    ];
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('should successfully retrieve an element by ID', async () => {
+      const loadElementsSpy = jest.spyOn(service, 'loadEstimateElementsForParent').mockResolvedValueOnce(mockElements);
+
+      const result = await service.getEstimateElement(mockEstimateId, mockElementId, mockParentId);
+
+      expect(result).toEqual(mockElements[0]);
+      expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+    });
+
+    it('should return null when element is not found', async () => {
+      const loadElementsSpy = jest.spyOn(service, 'loadEstimateElementsForParent').mockResolvedValueOnce(mockElements);
+
+      const result = await service.getEstimateElement(mockEstimateId, 'non-existent-id', mockParentId);
+
+      expect(result).toBeNull();
+      expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+    });
+
+    it('should return null when elements array is empty', async () => {
+      const loadElementsSpy = jest.spyOn(service, 'loadEstimateElementsForParent').mockResolvedValueOnce([]);
+
+      const result = await service.getEstimateElement(mockEstimateId, mockElementId, mockParentId);
+
+      expect(result).toBeNull();
+      expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+    });
+
+    it('should handle errors from loadEstimateElementsForParent', async () => {
+      const loadElementsSpy = jest
+        .spyOn(service, 'loadEstimateElementsForParent')
+        .mockRejectedValueOnce(new Error('Load failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.getEstimateElement(mockEstimateId, mockElementId, mockParentId);
+
+      expect(result).toBeNull();
+      expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to find element with ID ${mockElementId} for estimate ${mockEstimateId} and parent ${mockParentId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return the first matching element when multiple elements have the same ID', async () => {
+      const duplicateElements: ConnectFileItem[] = [
+        {
+          id: 'element-1',
+          parentId: mockParentId,
+          itemDescription: 'First Element',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref-1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+        },
+        {
+          id: 'element-1',
+          parentId: mockParentId,
+          itemDescription: 'Second Element',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref-2',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+        },
+      ];
+
+      jest.spyOn(service, 'loadEstimateElementsForParent').mockResolvedValueOnce(duplicateElements);
+
+      const result = await service.getEstimateElement(mockEstimateId, 'element-1', mockParentId);
+
+      expect(result).toEqual(duplicateElements[0]);
+      expect(result?.itemDescription).toBe('First Element');
     });
   });
 });

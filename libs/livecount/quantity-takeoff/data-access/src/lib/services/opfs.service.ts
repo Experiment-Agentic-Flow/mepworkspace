@@ -627,12 +627,6 @@ export class OPFSService {
     try {
       const isElement = !!entry.parentId;
       
-      // For elements, ensure parentId exists
-      if (isElement && !entry.parentId) {
-        console.error(`Cannot add element: parentId is required`);
-        return false;
-      }
-      
       // Load existing entries (either elements for specific parent, or items)
       const existingEntries = isElement 
         ? await this.loadEstimateElementsForParent(estimateId, entry.parentId)
