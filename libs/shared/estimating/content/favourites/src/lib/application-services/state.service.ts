@@ -9,5 +9,5 @@ export abstract class StateService {
   abstract applicationSettings$: Observable<ApplicationSettings>;
   abstract isUkLicense$: Observable<boolean>;
 
-  abstract getSearchConfigs() : Observable<ContentSearchProviderConfig[]>;
+  abstract getSearchConfigs(): Observable<ContentSearchProviderConfig[]>;
 }

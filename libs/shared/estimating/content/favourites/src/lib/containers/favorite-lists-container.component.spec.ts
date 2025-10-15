@@ -17,7 +17,7 @@ describe('FavoriteListsContainerComponent', () => {
   let fixture: ComponentFixture<FavoriteListsContainerComponent>;
   let featureFlagsApi: FeatureFlagsApi;
   let authenticateApi: AuthenticateApi;
-  
+
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
 
@@ -109,7 +109,7 @@ describe('FavoriteListsContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions.isAddItemEnabled()).toBeTrue()
+      expect(contentListContainer.options.listItemOptions.isAddItemEnabled()).toBeTrue();
       expect(contentListContainer.options.listItemOptions.searchConfigs).toEqual(expectedContentSearchConfigs);
     });
 
@@ -124,7 +124,7 @@ describe('FavoriteListsContainerComponent', () => {
     it('should provide column options with the columns from the grid column definition', () => {
       initComponent();
 
-      const contentListContainer = contentListContainerQuery()
+      const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
         { caption: 'caption', dataField: 'dataField' },
