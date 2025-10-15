@@ -549,6 +549,12 @@ export class EstimateItem extends EstimateItemBase {
       });
     }
 
+    json[EstimateItem.nameof("isCombinedTotalItem")] = this.isCombinedTotalItem;
+    json[EstimateItem.nameof("isAssemblyHeader")] = this.isAssemblyHeader;
+    json[EstimateItem.nameof("isAssemblyFooter")] = this.isAssemblyFooter;
+    json[EstimateItem.nameof("isAssemblyMember")] = this.isAssemblyMember;
+    json[EstimateItem.nameof("isAssemblyHeaderOrFooter")] = this.isAssemblyHeaderOrFooter;
+
     return json;
   }
 

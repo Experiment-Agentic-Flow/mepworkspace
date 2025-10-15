@@ -39,6 +39,15 @@
     justify-content: space-between;
     align-items: center;
     position: relative;
+  
+    &.align-right {
+      justify-content: flex-end;
+    }
+    
+    &.align-left {
+      justify-content: flex-start;
+    }
+    
     .undo-icon-container {
       display: flex;
       align-items: center;
@@ -94,6 +103,16 @@
       position: relative;
       display: flex;
       align-items: center;
+      
+      &.align-right {
+        justify-content: flex-end;
+        text-align: right;
+      }
+      
+      &.align-left {
+        justify-content: flex-start;
+        text-align: left;
+      }
   
       .annotation-icon-container {
         opacity: 0;
