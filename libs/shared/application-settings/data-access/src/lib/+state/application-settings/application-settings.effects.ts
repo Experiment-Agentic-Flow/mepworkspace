@@ -78,6 +78,39 @@ export class ApplicationSettingsEffects {
     )
   );
 
+  loadCompanyDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationSettingsActions.loadCompanyDetails),
+      switchMap((action) =>
+        this.applicationSettingsService.getCompanyDetails(action.customerId).pipe(
+          map((companyDetails) => {
+            return ApplicationActions.loadCompanyDetailsSuccess({ companyDetails });
+          }),
+          catchError((error) => {
+            return of(ApplicationActions.loadCompanyDetailsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  saveCompanyDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationSettingsActions.saveCompanyDetails),
+      switchMap((action) => {
+        return this.applicationSettingsService.saveCompanyDetails(action.companyDetails).pipe(
+          map((companyDetails) => {
+            return ApplicationActions.saveCompanyDetailsSuccess({ companyDetails });
+          }),
+          catchError((error) => {
+            this.mepToastService.error(this.translocoService.translate('failedSaveCompanyDetails'));
+            return of(ApplicationActions.saveCompanyDetailsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     protected actions$: Actions,
     protected applicationSettingsService: ApplicationSettingsService,

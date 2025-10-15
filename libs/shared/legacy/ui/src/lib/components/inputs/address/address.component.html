@@ -3,65 +3,65 @@
     <h4 class="address-form-group-name">{{ t('address') }}</h4>
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('addressLine1') }}</label>
-      <input
-        class="theme-input input-with-clear"
-        name="addressLine1"
-        formControlName="addressLine1"
-        [placeholder]="t('addressLine1Placeholder')"
-        mepClearButton
-      />
+      <input class="theme-input input-with-clear" name="addressLine1" formControlName="addressLine1"  [maxLength]="128"
+        [placeholder]="t('addressLine1Placeholder')" mepClearButton />
+      @if (showWarningForInvalidField('addressLine1')) {
+      <label class="theme-input-error-message">
+        {{ t('addressLine1Invalid') }}
+      </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('addressLine2') }}</label>
-      <input
-        class="theme-input input-with-clear"
-        name="addressLine2"
-        formControlName="addressLine2"
-        [placeholder]="t('addressLine2Placeholder')"
-        mepClearButton
-      />
+      <input class="theme-input input-with-clear" name="addressLine2" formControlName="addressLine2"  [maxLength]="128"
+        [placeholder]="t('addressLine2Placeholder')" mepClearButton />
+      @if (showWarningForInvalidField('addressLine2')) {
+      <label class="theme-input-error-message">
+        {{ t('addressLine2Invalid') }}
+      </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('city') }}</label>
-      <input
-        class="theme-input input-with-clear"
-        name="city"
-        formControlName="city"
-        [placeholder]="t('cityPlaceholder')"
-        mepClearButton
-      />
+      <input class="theme-input input-with-clear" name="city" formControlName="city"  [maxLength]="128"
+        [placeholder]="t('cityPlaceholder')" mepClearButton />
+      @if( showWarningForInvalidField('city')) {
+      <label class="theme-input-error-message">
+        {{ t('cityInvalid') }}
+      </label>
+      }
+
     </div>
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('stateProvince') }}</label>
-      <input
-        class="theme-input input-with-clear"
-        name="stateProvince"
-        formControlName="stateProvince"
-        [placeholder]="t('stateProvincePlaceholder')"
-        mepClearButton
-      />
+      <input class="theme-input input-with-clear" name="stateProvince" formControlName="stateProvince" [maxLength]="128"
+        [placeholder]="t('stateProvincePlaceholder')" mepClearButton />
+
+      @if( showWarningForInvalidField('stateProvince')) {
+      <label class="theme-input-error-message">
+        {{ t('stateProvinceInvalid') }}
+      </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('postalCode') }}</label>
-      <input
-        class="theme-input input-with-clear"
-        name="postalCode"
-        formControlName="postalCode"
-        [placeholder]="t('postalCodePlaceholder')"
-        mepClearButton
-      />
+      <input class="theme-input input-with-clear" name="postalCode" formControlName="postalCode"  [maxLength]="128"
+        [placeholder]="t('postalCodePlaceholder')" mepClearButton />
+      @if( showWarningForInvalidField('postalCode')) {
+      <label class="theme-input-error-message">
+        {{ t('postalCodeInvalid') }}
+      </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('country') }}</label>
-      <mep-country-select
-        [currentCountry]="selectedCountry"
-        (selectedCountryChange)="onSelectedCountryChanged($event)"
-      ></mep-country-select>
+      <mep-country-select [currentCountry]="selectedCountry"
+        (selectedCountryChange)="onSelectedCountryChanged($event)"></mep-country-select>
     </div>
   </div>
 </div>
