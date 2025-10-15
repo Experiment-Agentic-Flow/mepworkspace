@@ -195,7 +195,7 @@ namespace hcui_e2e.Hooks
     [AfterFeature]
     public static void AfterFeatureRun(WebDriverManager webDriverManager)
     {
-      webDriverManager.ReleaseWebDrivers(); ;
+      webDriverManager.ReleaseWebDrivers();
     }
   }
 }
