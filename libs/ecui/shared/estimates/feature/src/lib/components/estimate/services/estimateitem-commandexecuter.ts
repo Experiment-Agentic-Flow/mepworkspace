@@ -47,7 +47,7 @@ import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases
 import { UserAppSettingsReprice } from '@hcworkspace/ecui/ui-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
-import { UpdateEstimateItemsFromLinkedMeasurementsCommand } from './update-from-linked-measurements/update-estimateitems-from-linked-measurements.command';
+import { UpdateEstimateItemsFromLinkedMeasurementsCommand } from './update-from-linked-measurements/update-estimateitems-from-linked-measurements-command';
 import { EnvironmentInjector, inject } from '@angular/core';
 import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';

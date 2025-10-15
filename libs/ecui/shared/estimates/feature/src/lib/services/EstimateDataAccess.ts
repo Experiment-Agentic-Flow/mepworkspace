@@ -27,7 +27,7 @@ import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-stru
 import { WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TotalsPageItemDto } from '../data/totalspageitemdto';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 
 class PendingAdd {
@@ -63,9 +63,9 @@ export class EstimateDataAccess {
   private _batchUpdateCount = 0; // so we catch nested batch calls
   private _batchDeleteCount = 0; // so we catch nested batch calls
   private _batchAddCount = 0; // so we catch nested batch calls
+  private readonly isBusyAddingSignal = signal(false);
   public userName: string;
   public userEmail: string;
-  public isBusyAdding: boolean;
   public estimateId: string;
   public noUpdatesOnAdd = false;
 
@@ -96,6 +96,10 @@ export class EstimateDataAccess {
           this.wbsLoadSave.clearDeletedWbsItemIntersects();
       });      
     }
+  }
+
+  public isBusyAdding(): boolean {
+    return this.isBusyAddingSignal();
   }
 
   checkEntity(entity: EstimatingEntity, changeType: ChangeType) {
@@ -640,7 +644,7 @@ export class EstimateDataAccess {
       );
       const pendingAddWbsItems = pendingAdds.filter((pa) => pa.entity instanceof WbsItem);
 
-      this.isBusyAdding = true;
+      this.isBusyAddingSignal.set(true);
 
       if (pendingAddEstimateItems.length) {
         const typeId = EstimateItem.typeId;
@@ -1030,7 +1034,7 @@ export class EstimateDataAccess {
     typeId: string
   ) {
     if (changeType == ChangeType.Add) 
-      this.isBusyAdding = false;
+    this.isBusyAddingSignal.set(false);
 
     const count = entities ? entities.length : -1;
     if (completed)
