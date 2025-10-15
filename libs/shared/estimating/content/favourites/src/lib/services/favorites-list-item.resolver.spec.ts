@@ -80,7 +80,7 @@ describe('FavoritesListItemResolver', () => {
           material: 'material',
           color: 'color',
           finish: 'finish',
-          installationType: 'installation-type'
+          installationType: 'installation-type',
         },
       };
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));

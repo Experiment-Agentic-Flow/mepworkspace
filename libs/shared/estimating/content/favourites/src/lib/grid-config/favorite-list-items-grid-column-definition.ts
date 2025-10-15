@@ -68,7 +68,10 @@ export class FavoriteItemsGridColumnDefinition {
     }),
   ];
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {
     this.stateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => {
       this.isUkLicense = isUkLicense;
     });

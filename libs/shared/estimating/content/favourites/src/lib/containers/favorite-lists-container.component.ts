@@ -12,7 +12,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-favorite-lists-container',
   templateUrl: './favorite-lists-container.component.html',
   styleUrls: ['./favorite-lists-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FavoriteListsContainerComponent {
   contentListOptions$: Observable<ContentListOptions>;
@@ -20,7 +20,7 @@ export class FavoriteListsContainerComponent {
   constructor(
     private stateService: StateService,
     private favoriteItemsGridColumnDefinition: FavoriteItemsGridColumnDefinition,
-    private authenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.contentListOptions$ = this.stateService.applicationSettings$.pipe(
       takeUntilDestroyed(),

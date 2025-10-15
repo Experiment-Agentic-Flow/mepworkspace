@@ -9,12 +9,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
 import { FavoritesListItemResolver } from './services/favorites-list-item.resolver';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-    SharedContentListManagementFeatureModule,
-  ],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, SharedContentListManagementFeatureModule],
   declarations: [FavoriteListsContainerComponent],
   exports: [FavoriteListsContainerComponent],
   providers: [

@@ -554,7 +554,7 @@
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/tokens": ["libs/shared/estimating/estimates/tokens.ts"],
       "@hcworkspace/shared/estimating/favorite-lists/feature": [
-        "libs/shared/estimating/favorite-lists/feature/src/index.ts"
+        "libs/shared/estimating/content/favourites/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": [
         "libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"
