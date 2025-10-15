@@ -25,6 +25,8 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemPassModifier } from '../../estimate-item-pass-modifier';
+import { EstimateCommandSpinnerController } from '../../estimate-command-spinner-controller';
+import { UpdateEstimateItemsFromLinkedMeasurementsCommandArguments } from './update-estimateitems-from-linked-measurements-command-arguments';
 
 const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
 const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
@@ -63,7 +65,11 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     return canUpdate;
   }
 
-  public executeCommand(arg?: any): boolean {
+  public executeCommand(arg?: UpdateEstimateItemsFromLinkedMeasurementsCommandArguments): boolean {
+    if (!arg || !arg.spinnerController) {
+      throw new Error('The command requires a spinnerController argument.');
+    }
+
     if (!this.queryCommand(undefined, arg)) {
       return false;
     }
@@ -83,16 +89,20 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     }
 
     if (itemsWithMeasurements.size > UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS) {
-      this.showConfirmLongRunningOperation(itemsWithMeasurements, hasGroupedRowsWithChildren);
+      this.showConfirmLongRunningOperation(itemsWithMeasurements, hasGroupedRowsWithChildren, arg.spinnerController);
       return true;
     } else {
-      this.processUpdateOperation(itemsWithMeasurements, hasGroupedRowsWithChildren);
+      this.processUpdateOperation(itemsWithMeasurements, hasGroupedRowsWithChildren, arg.spinnerController);
     }
 
     return true;
   }
 
-  private showConfirmLongRunningOperation(selectedItems: Map<string,EstimateItem>, hasGroupedRowsWithChildren: boolean): void {
+  private showConfirmLongRunningOperation(
+    selectedItems: Map<string, EstimateItem>, 
+    hasGroupedRowsWithChildren: boolean, 
+    spinnerController: EstimateCommandSpinnerController | undefined
+  ): void {
     const data = new ConfirmModalData();
     data.width = '460px';
 
@@ -105,7 +115,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     data.confirmText = '';
 
     this.confirmLongOperationModal.confirmClicked = (result: any) => {
-      this.processUpdateOperation(selectedItems, hasGroupedRowsWithChildren);
+      this.processUpdateOperation(selectedItems, hasGroupedRowsWithChildren, spinnerController);
       this.confirmLongOperationModal.hide();
     };
 
@@ -117,70 +127,80 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     this.confirmLongOperationModal.show();
   }
 
-  private processUpdateOperation(allItems: Map<string,EstimateItem>, hasGroupedRowsWithChildren: boolean): void {
+  private processUpdateOperation(
+    allItems: Map<string, EstimateItem>, 
+    hasGroupedRowsWithChildren: boolean,
+    spinnerController: EstimateCommandSpinnerController | undefined
+  ): void {
     runInInjectionContext(this.injector, () => {
+      spinnerController.showSpinner();
+
       const linkedMeasurementsService = inject(LinkedMeasurementsService);
       const unitRepository = inject(UnitRepository);
   
       linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(allItems).subscribe({
         next: (result) => {
-          let estimateItemsWithOutOfSyncMeasurementsCount = 0;
-          let passesWithOutOfSyncMeasurementsCount = 0;
-          let successfullyUpdatedPasesCount = 0;
           try {
-            this.estimateDataAccess.batchUpdateBegin();
-            this.undoRedoStack.startBlock(
-              this.uiContext,
-              ChangeType.Update,
-              ChangeMethod.ReplacePass
-            );
-            for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
-              estimateItemsWithOutOfSyncMeasurementsCount++;
-              for (const currentPass of currentItem.passes.values()) {
-                passesWithOutOfSyncMeasurementsCount++;
-                if (currentPass.failureReason) {
-                  continue;
-                }
-
-                try {
-                  const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
-                    currentItem.estimateItem,
-                    currentPass.updatedPassResult.value,
-                    currentPass.updatedPassResult.unit,
-                    currentPass.updatedPassValues,
-                    currentPass.originalPass.remark,
-                    currentPass.originalPass.passNumber,
-                    unitRepository,
-                    this.viewState,
-                    this.uiContext,
-                  );
-                  if (!failureReason) {
-                    successfullyUpdatedPasesCount++;
+            let estimateItemsWithOutOfSyncMeasurementsCount = 0;
+            let passesWithOutOfSyncMeasurementsCount = 0;
+            let successfullyUpdatedPasesCount = 0;
+            try {
+              this.estimateDataAccess.batchUpdateBegin();
+              this.undoRedoStack.startBlock(
+                this.uiContext,
+                ChangeType.Update,
+                ChangeMethod.ReplacePass
+              );
+              for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
+                estimateItemsWithOutOfSyncMeasurementsCount++;
+                for (const currentPass of currentItem.passes.values()) {
+                  passesWithOutOfSyncMeasurementsCount++;
+                  if (currentPass.failureReason) {
+                    continue;
                   }
-                } catch (e) {
-                  console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
+
+                  try {
+                    const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
+                      currentItem.estimateItem,
+                      currentPass.updatedPassResult.value,
+                      currentPass.updatedPassResult.unit,
+                      currentPass.updatedPassValues,
+                      currentPass.originalPass.remark,
+                      currentPass.originalPass.passNumber,
+                      unitRepository,
+                      this.viewState,
+                      this.uiContext,
+                    );
+                    if (!failureReason) {
+                      successfullyUpdatedPasesCount++;
+                    }
+                  } catch (e) {
+                    console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
+                  }
                 }
               }
+            } finally {
+              this.undoRedoStack.endBlock();
+              this.estimateDataAccess.batchUpdateEnd((count: number, typeId?: string) => {
+                const message = this.translation.translate("updateFromLinkedMeasurements.operationSuccessful", {
+                  successfullyUpdatedPasesCount,
+                  passesWithOutOfSyncMeasurementsCount,
+                  estimateItemsWithOutOfSyncMeasurementsCount
+                });
+                this.snackbarService.show(
+                  SNACKBAR_CALLER,
+                  SnackbarEntryMessageType.Success,
+                  message,
+                  SnackbarEntryActionType.None
+                );
+              });
+            }
+            if (successfullyUpdatedPasesCount > 0 && hasGroupedRowsWithChildren) {
+              // This covers updates to combined like items rows
+              this.viewState.refreshGrid(ViewTableRowsChangedReason.combinedLikeItems, null);
             }
           } finally {
-            this.undoRedoStack.endBlock();
-            this.estimateDataAccess.batchUpdateEnd((count: number, typeId?: string) => {
-              const message = this.translation.translate("updateFromLinkedMeasurements.operationSuccessful", {
-                successfullyUpdatedPasesCount,
-                passesWithOutOfSyncMeasurementsCount,
-                estimateItemsWithOutOfSyncMeasurementsCount
-              });
-              this.snackbarService.show(
-                SNACKBAR_CALLER,
-                SnackbarEntryMessageType.Success,
-                message,
-                SnackbarEntryActionType.None
-              );
-            });
-          }
-          if (successfullyUpdatedPasesCount > 0 && hasGroupedRowsWithChildren) {
-            // This covers updates to combined like items rows
-            this.viewState.refreshGrid(ViewTableRowsChangedReason.combinedLikeItems, null);
+            spinnerController.hideSpinner();
           }
         },
         error: (err) => {
@@ -190,6 +210,8 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
             this.translation.translate('updateFromLinkedMeasurements.exceptionEncounteredWhileRetrievingMeasurements') + ` ${err.message || err.toString()}`,
             SnackbarEntryActionType.None
           );
+
+          spinnerController.hideSpinner();
         }
       });
     });

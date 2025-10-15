@@ -457,7 +457,7 @@
     </div>
   </div>
 </div>
-<twineworkspace-spinner [loading]="estimateIsLoading || estimateIsBatchAdding || isCanvasTabOpening"></twineworkspace-spinner>
+<twineworkspace-spinner [loading]="spinnerLoading()"></twineworkspace-spinner>
 <bs-confirm-modal
   #confirmModal
   [id]="'bs-confirm'"

@@ -447,7 +447,6 @@ describe('EstimateComponent', () => {
     expect(component).toBeTruthy();
     expect(component.editEstimateDialogStyle).toBeTruthy();
     expect(component.chooseModalStyle).toBeTruthy();
-    expect(component.estimateIsBatchAdding).toBeFalsy();
     component.onFocus(undefined);
   });
 
@@ -753,7 +752,7 @@ describe('EstimateComponent', () => {
     expect(spy4).toHaveBeenCalled();
     expect(spy5).toHaveBeenCalled();
 
-    expect(component.estimateIsLoading).toBeFalsy();
+    expect(component.spinnerLoading()).toBeFalsy();
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe(mepEstimateDto.id);
     expect(component.estimate.name).toBe('test');
@@ -2001,7 +2000,7 @@ describe('EstimateComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.isCanvasTabOpening).toBeTruthy();
+    expect(component.spinnerLoading()).toBeTrue();
   });
 
   it('should hideItemExplorer', () => {

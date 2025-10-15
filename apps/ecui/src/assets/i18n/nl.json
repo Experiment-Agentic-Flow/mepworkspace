@@ -1911,6 +1911,7 @@
       "estimateItem.EstimateItemExplorer": "nl - Edit Estimate Item...",
       "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library...",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate...",
+      "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "nl - Update from Linked Annotations",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
       "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",
