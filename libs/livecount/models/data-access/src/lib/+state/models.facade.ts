@@ -106,4 +106,8 @@ export class ModelsFacade {
   updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
     this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
   }
+  
+  handleModelConversionFailure(jobModelId: string) {
+    this.store.dispatch(ModelsActions.handleModelConversionFailure({ jobModelId }));
+  }
 }

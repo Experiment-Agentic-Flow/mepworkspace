@@ -36,6 +36,13 @@ export class AnnotationObjectInfo {
     }
   }
 
+  supportSetEndpoint(selectedObject: { groupType: AnnotationGroupType }) {
+    return (
+      Boolean(selectedObject) &&
+      [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].includes(selectedObject.groupType)
+    );
+  }
+
   isTakeoffType(annotation: Annotation): annotation is TakeoffAnnotation;
   isTakeoffType(annotation: FabricObject): annotation is FabricTakeoffAnnotation;
   isTakeoffType(annotation: Annotation | FabricObject): annotation is TakeoffAnnotation | FabricTakeoffAnnotation {
