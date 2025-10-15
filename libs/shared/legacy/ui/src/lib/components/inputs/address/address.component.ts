@@ -5,7 +5,7 @@ import { FormGroup } from '@angular/forms';
   selector: 'mep-address-inputs',
   templateUrl: './address.component.html',
   styleUrls: ['./address.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddressComponent {
   @Input() form: FormGroup;
@@ -45,5 +45,9 @@ export class AddressComponent {
     this.form.get('country').markAsDirty();
     this.form.get('country').markAsTouched();
     this.selectedCountryChange.emit(event);
+  }
+
+  showWarningForInvalidField( fieldName:string){
+    return this.form.get(fieldName).invalid && this.form.get(fieldName).dirty;
   }
 }
