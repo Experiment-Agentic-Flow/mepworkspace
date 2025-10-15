@@ -1,8 +1,8 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
-import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
+
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
   isTakeoffManagerLoaded: boolean;
@@ -15,10 +15,10 @@ export interface QuantityTakeoffManagerState {
   isTakeoffItemDeleted: boolean;
   isDrawingSelected: boolean;
   show3DView: boolean;
-  connectModelsDataDownloaded: boolean;
   connectModelsDataProcessed: boolean;
   isElementResetting: boolean; 
   fieldsToProject?: (keyof ConnectFileItem)[];
+  isQuantityTakeoffLoading: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -33,10 +33,10 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffItemDeleted: undefined,
   isDrawingSelected: false,
   show3DView: true,
-  connectModelsDataDownloaded: false,
   connectModelsDataProcessed: false,
   isElementResetting: false,
   fieldsToProject: undefined,
+  isQuantityTakeoffLoading: false,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -117,24 +117,22 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   })),
   on(quantityTakeoffManagerAction.downloadConnectModels, (state) => ({
     ...state,
-    connectModelsDataDownloaded: false,
     connectModelsDataProcessed: false,
-  })),
-  on(quantityTakeoffManagerAction.downloadConnectModelsSuccess, (state, action) => ({
-    ...state,
-    connectModelsDataDownloaded: action.result,
+    isQuantityTakeoffLoading: true,
   })),
   on(quantityTakeoffManagerAction.downloadConnectModelsFailure, (state) => ({
     ...state,
-    connectModelsDataDownloaded: false,
+    isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.processConnectModelsDataSuccess, (state, action) => ({
     ...state,
     connectModelsDataProcessed: action.result,
+    isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.processConnectModelsDataFailure, (state) => ({
     ...state,
     connectModelsDataProcessed: false,
+    isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.processModelUpdates, (state) => ({
     ...state,

@@ -228,24 +228,5 @@
 
   <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
 
-  <div *transloco="let t; prefix: 'sharedGraphicalTakeoffFeature.endPoint'">
-    <dx-popup
-      [visible]="showAddEndpointPopup()"
-      [height]="'auto'"
-      [width]="'auto'"
-      [minWidth]="'448px'"
-      [showTitle]="true"
-      [title]="t('endPointName')"
-      [wrapperAttr]="{ class: 'mep-add-endpoint-popup' }"
-      [dragEnabled]="false"
-      [closeOnOutsideClick]="false"
-      [shading]="true"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="true"
-      (onHiding)="setShowAddEndpointPopup(false)"
-      (onContentReady)="onAddEndpointContentReady($event)"
-    >
-      <mep-add-endpoint></mep-add-endpoint>
-    </dx-popup>
-  </div>
+  <mep-add-endpoint />
 </ng-container>

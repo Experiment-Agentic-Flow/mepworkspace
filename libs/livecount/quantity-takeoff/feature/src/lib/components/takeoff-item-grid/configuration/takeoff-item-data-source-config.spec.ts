@@ -5,6 +5,7 @@ import {
   OriginType,
   OriginTypeTranslated,
   PropertyDetail,
+  PropertyResetRequest,
   QuantityTakeoffItemType,
   PropertyResetRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -16,7 +17,6 @@ import {
   QuantityTakeoffService,
   QuantityTakeoffOPFSService,
   ConnectFileItem,
-  loadTakeoffManager,
   takeoffManagerLoadedSuccess,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
@@ -26,7 +26,7 @@ import { Store } from '@ngrx/store';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
+
 describe('TakeoffItemDataSourceConfig', () => {
   let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
   let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;

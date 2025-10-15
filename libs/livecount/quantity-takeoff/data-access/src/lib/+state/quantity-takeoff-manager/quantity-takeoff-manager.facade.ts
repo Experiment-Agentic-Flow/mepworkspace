@@ -26,11 +26,12 @@ export class QuantityTakeoffManagerFacade {
   isPropertyChangesetRemoved$ = this.store.select(quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
-  connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
-  isModelDataLoading$ = this.store.select(quantityTakeoffManagerQuery.getIsModelDataLoading);
   isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetting);
+
+  isQuantityTakeoffLoading = this.store.selectSignal(quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading);
+
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),

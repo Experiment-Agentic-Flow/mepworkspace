@@ -56,7 +56,7 @@
         }
 
         <modus-checkbox class="grouping-checkbox" label="{{t('cable.grouping.spacedMoreThan')}}" #isSpacedMoreThanTwo
-            checked="parallelCables.setting.isSpacedMoreThanTwo" *ngIf="parallelCables.opts.isSpacedMoreThanTwo.available"
+            [checked]="parallelCables.setting.isSpacedMoreThanTwo" *ngIf="parallelCables.opts.isSpacedMoreThanTwo.available"
             (checkboxClick)="onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo.checked)"
             [disabled]="!isInputEnabledSignal()"></modus-checkbox>
     </div>

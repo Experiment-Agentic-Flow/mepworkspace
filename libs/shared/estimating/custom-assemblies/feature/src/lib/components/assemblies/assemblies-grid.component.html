@@ -18,7 +18,7 @@
   </ng-container>
 
   <ng-template #selectedList>
-    <ng-container *ngIf="selectedListId; else noSelectedList">
+    <ng-container *ngIf="listsLoaded() && selectedListId; else noSelectedList">
       <mep-grid
         *ngIf="hasAssemblies; else noAssemblies"
         id="assembliesGrid"
