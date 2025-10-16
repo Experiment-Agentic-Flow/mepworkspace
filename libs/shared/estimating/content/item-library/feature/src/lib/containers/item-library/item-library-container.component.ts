@@ -1,7 +1,7 @@
 import { Component, computed, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';

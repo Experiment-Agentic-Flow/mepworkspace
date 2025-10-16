@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as TrimbleContentExplorerActions from '../+state/trimble-content-explorer/trimble-content-explorer.actions';

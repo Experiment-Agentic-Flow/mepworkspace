@@ -6,7 +6,7 @@ import { EMPTY, ReplaySubject, Subject, of, throwError } from 'rxjs';
 import * as ImportItemsActions from './import-items.actions';
 import { signalrConnected, signalrError, signalrReconnecting } from 'ngrx-signalr-core';
 import { ImportItemsService } from '../service/import-items.service';
-import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { ImportItemsEffects, ngrxSignalr } from './import-items.effects';
 import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsStatus } from '../models/import-items-status.enum';

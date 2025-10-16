@@ -21,7 +21,7 @@ import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/mode
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';

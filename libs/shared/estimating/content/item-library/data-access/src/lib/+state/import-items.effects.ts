@@ -26,7 +26,7 @@ import {
   signalrReconnecting,
 } from 'ngrx-signalr-core';
 
-import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 
 import * as ImportItemsActions from './import-items.actions';
 import * as ImportItemsSelectors from './import-items.selectors';

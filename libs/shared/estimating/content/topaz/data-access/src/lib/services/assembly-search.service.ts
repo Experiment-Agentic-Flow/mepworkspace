@@ -11,7 +11,7 @@ import {
 import {
   AssemblyPropertyFilter,
   AssemblySearchFilter,
-} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';

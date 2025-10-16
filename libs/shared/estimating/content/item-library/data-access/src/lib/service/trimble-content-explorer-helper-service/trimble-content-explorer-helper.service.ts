@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';

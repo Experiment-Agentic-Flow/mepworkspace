@@ -19,7 +19,7 @@ import {
 import { AssemblyCategory, CalculationBaseType, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 import { AssembliesHelper } from '../+state/assemblies.helper';

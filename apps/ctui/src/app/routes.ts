@@ -13,7 +13,7 @@ import {
   AssemblyBuilderComponent,
   canActivateAssemblyBuilder,
 } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { canDeactivate, RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 

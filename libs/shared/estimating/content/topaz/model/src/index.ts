@@ -6,3 +6,5 @@ export * from './lib/discovery-result-filter.model';
 export * from './lib/discovery-search-filter.model';
 export * from './lib/product-classification.enum';
 export * from './lib/trade-discipline.enum';
+export * from './lib/assembly-classification.enum';
+export * from './lib/assembly-search-filter.model';

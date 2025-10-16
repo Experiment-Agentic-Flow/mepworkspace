@@ -13,8 +13,8 @@ import {
   ImportItemsFacade,
   UploadFile,
   ImportItemsStatus,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
-import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
+} from '@hcworkspace/shared/estimating/content/item-library/data-access';
+import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 

@@ -4,7 +4,7 @@ import {
   AssemblyClassification,
   AssemblyPropertyFilter,
   AssemblySearchFilter,
-} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
@@ -16,9 +16,9 @@ import { Guid } from 'guid-typescript';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { AssemblySearchService } from '../services/assembly-search.service';
-import { SharedContentProviderTopazAssembliesDataAccessModule } from '../shared-content-provider-topaz-assemblies-data-access.module';
+import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 
-@Injectable({ providedIn: SharedContentProviderTopazAssembliesDataAccessModule })
+@Injectable({ providedIn: SharedEstimatingContentTopazDataAccessModule })
 export class AssemblySearchAdapter implements ContentSearchAdapter {
   cachedSearchResults: AssemblyDetail[] = [];
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];

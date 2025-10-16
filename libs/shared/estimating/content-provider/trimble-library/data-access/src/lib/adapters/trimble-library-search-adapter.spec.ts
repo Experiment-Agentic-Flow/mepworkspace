@@ -6,7 +6,7 @@ import {
   SearchFilterCategory,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 
 import {
   ExtendedDiscoveryItem,

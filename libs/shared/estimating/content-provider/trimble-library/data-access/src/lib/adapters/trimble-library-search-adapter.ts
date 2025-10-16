@@ -7,7 +7,7 @@ import {
   ResultFilterCategory,
   SearchFilterCategory,
 } from '@hcworkspace/shared/content/unified-search/data-access';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { map, Observable, switchMap } from 'rxjs';
 
 export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {

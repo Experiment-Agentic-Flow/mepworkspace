@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
+import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SignalREffects } from 'ngrx-signalr-core';
@@ -10,7 +10,7 @@ import * as fromImportItems from './+state/import-items.reducer';
 import { TrimbleContentExplorerEffects } from './+state/trimble-content-explorer/trimble-content-explorer.effects';
 import * as fromContentExplorer from './+state/trimble-content-explorer/trimble-content-explorer.reducer';
 import { TrimbleContentExplorerApiService } from './api-services/trimble-content-explorer-api.service';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 
 @NgModule({
   imports: [

@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
-import { IMPORT_ITEMS_BASE_URI } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { IMPORT_ITEMS_BASE_URI } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { ImportItemsService } from './import-items.service';
 
 describe('ImportItemsService', () => {

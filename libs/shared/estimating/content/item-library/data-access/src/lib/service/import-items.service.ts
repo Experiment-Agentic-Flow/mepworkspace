@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { IMPORT_ITEMS_BASE_URI } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { IMPORT_ITEMS_BASE_URI } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { Observable } from 'rxjs';
 
 @Injectable({

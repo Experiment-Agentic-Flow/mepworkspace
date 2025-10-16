@@ -3,8 +3,8 @@ import { ActivatedRouteSnapshot, ResolveFn, RouterStateSnapshot } from '@angular
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
+} from '@hcworkspace/shared/estimating/content/item-library/data-access';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/content/item-library/feature';
 
 import { signal } from '@angular/core';
 import { provideMockActions } from '@ngrx/effects/testing';
