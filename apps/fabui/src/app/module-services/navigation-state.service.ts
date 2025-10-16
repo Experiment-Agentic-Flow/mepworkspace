@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, of } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 
@@ -25,7 +26,7 @@ export class NavigationStateService implements StateService {
         items: [],
         dataProductId: 'home',
       },
-      this.mikeTest1(),
+      this.mikeTest1(), //!MW!
       this.mikeTest2(),
       // {
       //   id: 'projects',
@@ -41,7 +42,8 @@ export class NavigationStateService implements StateService {
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -61,14 +63,23 @@ export class NavigationStateService implements StateService {
   }
 
   private mikeTest1(): Menu {
-    return {
-      id: 'mikeTest1',
-      text: 'Mike Test 1',
-      link: '/mike-test1',
-      icon: 'icon-project.svg',
-      items: [],
-      dataProductId: 'mikeTest1',
-    };
+    const test1: Signal<Boolean> = this.featureFlagsApi.getFlagStatus('C2F_Repair');
+    const trueTest = test1(); //!MW!
+    console.log('FF True test =', trueTest); //!MW!
+    const test2: Signal<Boolean> = this.featureFlagsApi.getFlagStatus('Invalid_Flag');
+    const falseTest = test2(); //!MW!
+    console.log('FF False test =', falseTest); //!MW!
+    const menu = trueTest
+      ? {
+          id: 'mikeTest1',
+          text: 'Mike Test 1',
+          link: '/mike-test1',
+          icon: 'icon-project.svg',
+          items: [],
+          dataProductId: 'mikeTest1',
+        }
+      : ({ id: 'mikeTest1', text: 'Hidden by Feature Flag', items: [] } as Menu);
+    return menu;
   }
 
   private mikeTest2(): Menu {
