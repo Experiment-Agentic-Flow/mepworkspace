@@ -1,0 +1,31 @@
+{
+  "name": "shared-content-provider-topaz-discovery-data-access",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/content/topaz/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content/topaz/data-access/**/*.ts",
+          "libs/shared/estimating/content/topaz/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/content/topaz/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-content-provider-topaz-discovery-data-access"]
+    }
+  }
+}

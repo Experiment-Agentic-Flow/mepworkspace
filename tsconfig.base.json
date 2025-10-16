@@ -379,13 +379,13 @@
         "libs/shared/content/provider/topaz/assemblies/model/src/index.ts"
       ],
       "@hcworkspace/shared/content/provider/topaz/discovery/data-access": [
-        "libs/shared/content/provider/topaz/discovery/data-access/src/index.ts"
+        "libs/shared/estimating/content/topaz/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/content/provider/topaz/discovery/model": [
-        "libs/shared/content/provider/topaz/discovery/model/src/index.ts"
+        "libs/shared/estimating/content/topaz/model/src/index.ts"
       ],
       "@hcworkspace/shared/content/provider/topaz/discovery/util": [
-        "libs/shared/content/provider/topaz/discovery/util/src/index.ts"
+        "libs/shared/estimating/content/topaz/util/src/index.ts"
       ],
       "@hcworkspace/shared/content/provider/topaz/tokens": ["libs/shared/content/provider/topaz/tokens.ts"],
       "@hcworkspace/shared/content/unified-search/data-access": [
