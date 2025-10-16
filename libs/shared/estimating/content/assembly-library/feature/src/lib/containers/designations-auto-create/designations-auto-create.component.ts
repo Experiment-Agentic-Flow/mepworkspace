@@ -6,7 +6,7 @@ import { DesignationsDrawingThumbnailsListComponent } from '../../components/des
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { of } from 'rxjs';
+import { distinctUntilChanged, filter, of, withLatestFrom } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
@@ -15,6 +15,7 @@ import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-libr
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 
 @Component({
   selector: 'mep-designations-auto-create',
@@ -58,7 +59,8 @@ export class DesignationsAutoCreateComponent {
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private annotationStylesApi: AnnotationStylesApi,
   ) {
     effect(() => {
       const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
@@ -92,6 +94,24 @@ export class DesignationsAutoCreateComponent {
     aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.createAiDesignationsInProgress = false;
     });
+
+     this.estimatesApi.selectedEstimateId$
+      .pipe(
+        distinctUntilChanged(),
+        withLatestFrom(
+          this.annotationStylesApi.jobStyles$,
+          this.estimatesApi.selectedEstimate$
+        ),
+        filter(([estimateId, jobStyles, selectedEstimate]) => {
+          return !(jobStyles.length > 0 && jobStyles[0].jobId === estimateId);
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe(([estimateId, jobStyles, selectedEstimate]) => {
+        this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
+      });
+
+
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {

@@ -1,0 +1,84 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.sidebar {
+  height: 100vh;
+  background: #fff;
+  transition: width 0.3s;
+  width: 280px;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+  padding: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sidebar-menu-container {
+  padding: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-mini {
+  width: 64px !important;
+  align-items: center;
+}
+
+.sidebar-toggle {
+  width: 18px;
+  height: 12px;
+  cursor: pointer;
+}
+
+.logo {
+  margin-left: 6px;
+}
+
+.sidebar-home-link,
+.sidebar-feedme-link {
+  margin-top: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  border-radius: 8px;
+  padding: 8px;
+
+  a {
+    display: flex;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
+    margin: 0;
+  }
+}
+
+.sidebar-home-link,
+.sidebar-feedme-link {
+  &:has(a.active) {
+    background: $col_blue_pale;
+  }
+}
+
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar-link-text {
+  color: black;
+  margin-left: 12px;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semi_bold;
+}
+
+.sidebar-link-text {
+  white-space: nowrap;
+}
+
+.mini {
+  width: 35px;
+  overflow: hidden;
+}
