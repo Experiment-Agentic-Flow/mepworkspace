@@ -18,7 +18,7 @@ export class LoginOrchestrationEffects {
       this.actions$.pipe(
         ofType(MepAuthenticateActionTypes.SetToken),
         tap(() => {
-          this.router.navigate(['homepage']);
+          this.router.navigate(['home']);
         })
       ),
     { dispatch: false }
