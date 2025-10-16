@@ -188,7 +188,6 @@ describe('AnnotationStyleComponent', () => {
         baseStroke: jobStyles()[0].lineColor,
         radius: jobStyles()[0].pointSize,
         strokeWidth: jobStyles()[0].strokeWidth,
-        customDescription: jobStyles()[0].annotationDescription,
       } as AnnotationPropertiesToUpdate);
     });
 
