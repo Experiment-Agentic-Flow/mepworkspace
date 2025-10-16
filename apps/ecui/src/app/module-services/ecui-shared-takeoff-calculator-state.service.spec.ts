@@ -5,6 +5,8 @@ import { of } from 'rxjs';
 
 import { EcuiSharedTakeoffCalculatorStateService } from './ecui-shared-takeoff-calculator-state.service';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EcuiSharedTakeoffCalculatorStateService', () => {
   let service: EcuiSharedTakeoffCalculatorStateService;
@@ -30,9 +32,14 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     },
   };    
 
+  const estimatesFacadeStub = {
+    selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AnnotationQuantityProcessor, useFactory: () => annotationQuantityProcessor },
       ],
