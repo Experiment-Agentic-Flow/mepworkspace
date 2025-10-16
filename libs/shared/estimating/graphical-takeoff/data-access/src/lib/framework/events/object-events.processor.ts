@@ -11,10 +11,10 @@ import {
   FabricPolygonWorkspaceAnnotation,
   FabricPolygonWorkspaceCircle,
   FabricReviewCircle,
-  SelectionInfo,
   MiscFabricGroupType,
   MiscFabricType,
   MODES,
+  SelectionInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -118,7 +118,8 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
-      case AnnotationGroupType.arrow: {
+      case AnnotationGroupType.arrow:
+      case AnnotationGroupType.pathway: {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
           objectsToSave.add(objToSave);
         });

@@ -1,4 +1,4 @@
-<div class="h-100">
+<div class="h-100" [mepSpinner]="isQuantityTakeoffLoading()" mepSpinnerSize="small" mepSpinnerPosition="centre">
   <as-split
     direction="vertical"
     [useTransition]="true"
@@ -7,11 +7,7 @@
     (dragEnd)="onDragEnd($event)"
   >
     <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
-      <mep-main-graphical-takeoff
-        *ngIf="!show3DView"
-        [hasBottomPanel]="true"
-        [takeoffIdToSelect]="selectedTakeoffId$"
-      >
+      <mep-main-graphical-takeoff *ngIf="!show3DView" [hasBottomPanel]="true" [takeoffIdToSelect]="selectedTakeoffId$">
       </mep-main-graphical-takeoff>
       <div id="connectViewer" *ngIf="show3DView">
         <connect-viewer></connect-viewer>
@@ -29,7 +25,7 @@
         <div class="bottom-panel-container">
           <mep-quantity-takeoff-manager-overview
             (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"
-            [resizedGridHeight] = "newGridHeight"
+            [resizedGridHeight]="newGridHeight"
           ></mep-quantity-takeoff-manager-overview>
         </div>
       </div>

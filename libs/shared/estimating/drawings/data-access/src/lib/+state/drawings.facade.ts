@@ -1,4 +1,4 @@
-import { Injectable, computed } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -17,7 +17,6 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, merge, Observable } from 'rxjs';
@@ -68,8 +67,10 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
+  setDrawingsAutoRenameCheckbox,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -102,11 +103,13 @@ export class DrawingsFacade {
       )
     );
   }
-  
-  private readonly extractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo');
-  private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut');
-  
-  private readonly runTitleBlockExtraction = computed(() => {
+
+  private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
+  private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut'
+  );
+
+  readonly runTitleBlockExtraction = computed(() => {
     return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
 
@@ -125,6 +128,8 @@ export class DrawingsFacade {
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
+
+  readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.estimatesApi.selectedEstimateId$),
@@ -189,10 +194,15 @@ export class DrawingsFacade {
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
-    estimateId: string
+    estimateId: string,
+    autoRenameDrawings: boolean
   ) {
     this.store.dispatch(resetDrawingsConverted());
-    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
+    this.store.dispatch(
+      convertDrawings({
+        totalDrawingsToConvert: files.length,
+      })
+    );
 
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
@@ -217,7 +227,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
-        runTitleBlockExtraction: this.runTitleBlockExtraction(),
+        runTitleBlockExtraction: autoRenameDrawings,
       });
     });
   }
@@ -412,5 +422,9 @@ export class DrawingsFacade {
 
   drawingsPageDestroyed(estimateId: string) {
     this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId }));
+  }
+
+  setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
+    this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
   }
 }

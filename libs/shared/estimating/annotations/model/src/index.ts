@@ -1,3 +1,4 @@
+export * from './lib/client/annotation-endpoint';
 export * from './lib/client/annotation-filter-state.model';
 export * from './lib/client/calibration-known-length.model';
 export * from './lib/client/detached-message.model';
@@ -10,8 +11,8 @@ export * from './lib/client/ungrouped-annotation';
 export * from './lib/client/utils';
 export * from './lib/legacy/annotation-group-save-object';
 export * from './lib/legacy/legacy-annotation.model';
-export * from './lib/server/annotation-domain/annotation-group';
 export * from './lib/server/annotation-domain/annotation';
+export * from './lib/server/annotation-domain/annotation-group';
 export * from './lib/server/annotation-domain/annotations/area-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/arrow-annotation';
 export * from './lib/server/annotation-domain/annotations/auto-count-takeoff-annotation';
@@ -25,6 +26,7 @@ export * from './lib/server/annotation-domain/annotations/line-highlighter-annot
 export * from './lib/server/annotation-domain/annotations/linked-view-annotation';
 export * from './lib/server/annotation-domain/annotations/manual-count-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/note-annotation';
+export * from './lib/server/annotation-domain/annotations/pathway-annotation';
 export * from './lib/server/annotation-domain/annotations/pen-annotation';
 export * from './lib/server/annotation-domain/annotations/polygon-annotation';
 export * from './lib/server/annotation-domain/annotations/polygon-workspace-annotation';

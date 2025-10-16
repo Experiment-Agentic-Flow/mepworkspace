@@ -11,3 +11,4 @@ export * from './lib/restore-takeoff-quantity';
 export * from './lib/standard-columns';
 export * from './lib/connect-file-pset-definition-type';
 export * from './lib/model-properties-filter-type';
+export * from './lib/property-reset-request';

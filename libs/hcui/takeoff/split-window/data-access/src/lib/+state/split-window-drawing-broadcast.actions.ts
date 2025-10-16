@@ -94,14 +94,13 @@ export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
   (payload: {
     batchToSend: {
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[];
-    actionType: ActionType;
+    }[],
   }) => ({ payload })
 );
 
 export const broadcastUpdateTakeoffWithSaga = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff With Saga',
-  (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }) => ({ payload })
+  (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest; }) => ({ payload })
 );
 
 export const broadcastUpdateAnnotationGroupsSuccess = createAction(

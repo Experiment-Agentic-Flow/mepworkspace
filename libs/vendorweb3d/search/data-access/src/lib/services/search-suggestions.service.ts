@@ -17,14 +17,16 @@ export class SearchSuggestionService {
     let foundKey: keyof Filters | undefined;
     let foundValue: string | undefined;
 
+    // extract filter name and type if present in the format "name (type)"
+    const match = selectedSuggestion.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+    const filterName = match ? match[1].trim() : selectedSuggestion.trim();
+    const filterType = match ? match[2].trim() as keyof Filters : undefined;
+
     Object.entries(filtersData).forEach(([key, subFilters]) => {
       if (Array.isArray(subFilters)) {
-        const match = selectedSuggestion.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
-        const filterName = match ? match[1].trim() : selectedSuggestion.trim();
-        const filterType = match ? match[2].trim() as keyof Filters : undefined;
         const foundItem = subFilters.find(item => item.name === filterName);
 
-        if (foundItem && key.toLowerCase() === filterType.toLowerCase()) {
+        if (foundItem && (filterType ? key.toLowerCase() === filterType.toLowerCase() : true)) {
           foundKey = key as keyof Filters;
           foundValue = foundItem.value;
         }
