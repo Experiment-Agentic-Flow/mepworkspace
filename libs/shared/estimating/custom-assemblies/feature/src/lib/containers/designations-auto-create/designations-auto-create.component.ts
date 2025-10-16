@@ -6,7 +6,7 @@ import { DesignationsDrawingThumbnailsListComponent } from '../../components/des
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { distinctUntilChanged, firstValueFrom, of } from 'rxjs';
+import { distinctUntilChanged, filter, of, withLatestFrom } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
@@ -99,18 +99,22 @@ export class DesignationsAutoCreateComponent {
         this.createAiDesignationsInProgress = false;
     });
 
-    this.estimatesApi.selectedEstimateId$
-      .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(async (estimateId) => {
-        const jobStyles: any = await firstValueFrom(this.annotationStylesApi.jobStyles$);
-
-        if (jobStyles.length > 0 && jobStyles[0].jobId === estimateId) {
-          return;
-        }
-
-        const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+     this.estimatesApi.selectedEstimateId$
+      .pipe(
+        distinctUntilChanged(),
+        withLatestFrom(
+          this.annotationStylesApi.jobStyles$,
+          this.estimatesApi.selectedEstimate$
+        ),
+        filter(([estimateId, jobStyles, selectedEstimate]) => {
+          return !(jobStyles.length > 0 && jobStyles[0].jobId === estimateId);
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe(([estimateId, jobStyles, selectedEstimate]) => {
         this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
-    });
+      });
+
 
   }
 
