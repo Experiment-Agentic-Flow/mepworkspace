@@ -2,12 +2,43 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CompanyDetailsComponent } from './company-details.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MockService } from 'ng-mocks';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Signal, signal } from '@angular/core';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('CompanyDetailsComponent', () => {
   let component: CompanyDetailsComponent;
   let fixture: ComponentFixture<CompanyDetailsComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+  let applicationSettingsApi: ApplicationSettingsApi;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   beforeEach(async () => {
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      saveCompanyDetails: jest.fn(),
+      loadCompanyDetails: jest.fn(),
+      companyDetails: signal({
+        id: '1',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      }),
+      get applicationSettings(): Signal<ApplicationSettings> {
+        return signal({ tenant: 'test-tenant' } as ApplicationSettings);
+      },
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         CompanyDetailsComponent,
@@ -21,7 +52,10 @@ describe('CompanyDetailsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }, { provide: TranslocoService }],
+      providers: [
+        { provide: TranslocoService },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CompanyDetailsComponent);
@@ -33,23 +67,74 @@ describe('CompanyDetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('constructor', () => {
+    it('should save company details when form changes with valid data', () => {
+      const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
+      component.companyDetailsForm.patchValue({
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        city: 'Test City',
+        country: 'US',
+      });
+
+      component.companyDetailsForm.markAsDirty();
+
+      jest.runAllTimers();
+
+      expect(saveSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          companyName: 'Test Company',
+          addressLine1: '123 Test St',
+          city: 'Test City',
+          country: 'US',
+        })
+      );
+    });
+
+    it('should not save company details when form is invalid', () => {
+      const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
+      component.companyDetailsForm.patchValue({
+        companyName: '   ',
+      });
+
+      component.companyDetailsForm.markAsDirty();
+      jest.runAllTimers();
+
+      expect(saveSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not save company details when form is pristine', () => {
+      const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
+
+      component.companyDetailsForm.patchValue({
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+      });
+
+      component.companyDetailsForm.markAsPristine();
+
+      jest.runAllTimers();
+
+      expect(saveSpy).not.toHaveBeenCalled();
+    });
+  });
+
   it('should have the companyNameInput defined after component initialization', () => {
     expect(component.companyNameInput).toBeDefined();
   });
 
-  it('should focus companyNameInput after component initialization', (done) => {
+  it('should focus companyNameInput after component initialization', () => {
     const focusSpy = jest.spyOn(component.companyNameInput.nativeElement, 'focus');
     (component as any).focusCompanyInput();
-    
-    setTimeout(() => {
-      expect(focusSpy).toHaveBeenCalled();
-      done();
-    }, 100);
+
+    jest.runAllTimers();
+
+    expect(focusSpy).toHaveBeenCalled();
   });
 
   it('should initialize the form with correct controls', () => {
     expect(component.companyDetailsForm.contains('id')).toBeTruthy();
-    expect(component.companyDetailsForm.contains('company')).toBeTruthy();
+    expect(component.companyDetailsForm.contains('companyName')).toBeTruthy();
     expect(component.companyDetailsForm.contains('addressLine1')).toBeTruthy();
     expect(component.companyDetailsForm.contains('addressLine2')).toBeTruthy();
     expect(component.companyDetailsForm.contains('city')).toBeTruthy();
@@ -75,5 +160,123 @@ describe('CompanyDetailsComponent', () => {
     component.onCountryChange('INVALID_CODE');
 
     expect(component.selectedCountry).toBeNull();
+  });
+
+  describe('showWarningForInvalidCompanyName', () => {
+    it('should return false if companyName control is valid and dirty', () => {
+      const control = component.companyDetailsForm.get('companyName');
+      control.setValue('Valid Name');
+      control.markAsDirty();
+      control.updateValueAndValidity();
+      expect(component.showWarningForInvalidCompanyName).toBe(false);
+    });
+
+    it('should return false if companyName control is invalid but not dirty', () => {
+      const control = component.companyDetailsForm.get('companyName');
+      control.setValue('   ');
+      control.markAsPristine();
+      control.updateValueAndValidity();
+      expect(component.showWarningForInvalidCompanyName).toBe(false);
+    });
+
+    it('should return true if companyName control is invalid and dirty', () => {
+      const control = component.companyDetailsForm.get('companyName');
+      control.setValue('   ');
+      control.markAsDirty();
+      control.updateValueAndValidity();
+      expect(component.showWarningForInvalidCompanyName).toBe(true);
+    });
+
+    it('should return false if companyName control is valid and not dirty', () => {
+      const control = component.companyDetailsForm.get('companyName');
+      control.setValue('Valid Name');
+      control.markAsPristine();
+      control.updateValueAndValidity();
+      expect(component.showWarningForInvalidCompanyName).toBe(false);
+    });
+  });
+  describe('ngOnDestroy', () => {
+    it('should reset the form and selectCountry when component is destroyed', () => {
+      const resetSpy = jest.spyOn(component.companyDetailsForm, 'reset');
+
+      component.ngOnDestroy();
+
+      expect(resetSpy).toHaveBeenCalled();
+      expect(component.selectedCountry).toBeNull();
+
+    });
+  });
+  describe('patchForm', () => {
+    it('should patch form values from companyDetailsModel', () => {
+      const mockCompanyDetails = {
+        id: '123',
+        companyName: 'Test Company',
+        addressLine1: '123 Main St',
+        addressLine2: 'Suite 456',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'US',
+      };
+      const patchValueSpy = jest.spyOn(component.companyDetailsForm, 'patchValue');
+      component.companyDetailsModel = mockCompanyDetails;
+
+      component.patchForm();
+      expect(patchValueSpy).toHaveBeenCalledWith({
+        id: '123',
+        companyName: 'Test Company',
+        addressLine1: '123 Main St',
+        addressLine2: 'Suite 456',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'US',
+      });
+    });
+
+    it('should set selectedCountry when country code exists in translated countries', () => {
+      const mockTranslateService = TestBed.inject(TranslocoService);
+      jest.spyOn(mockTranslateService, 'translateObject').mockReturnValue({ US: 'United States' });
+      jest.spyOn(mockTranslateService, 'translate').mockReturnValue('United States');
+      (component as any).companyDetailsModel = {
+        id: '123',
+        country: 'US',
+      };
+
+      component.patchForm();
+      expect(component.selectedCountry).toEqual({
+        code: 'US',
+        name: 'United States'
+      });
+    });
+
+    it('should set selectedCountry to null when country code does not exist in translated countries', () => {
+      const mockTranslateService = TestBed.inject(TranslocoService);
+      jest.spyOn(mockTranslateService, 'translateObject').mockReturnValue({ CA: 'Canada', UK: 'United Kingdom' });
+
+      (component as any).companyDetailsModel = {
+        id: '123',
+        country: 'XYZ',
+      };
+
+      component.patchForm();
+      expect(component.selectedCountry).toBeNull();
+    });
+  });
+
+  describe('whitespaceValidator', () => {
+    it.each([
+      { description: 'valid input with non-whitespace characters', value: 'Valid Text', expected: null },
+      { description: 'input with only whitespace', value: '   ', expected: { whitespace: true } },
+      { description: 'empty string', value: '', expected: null },
+      { description: 'null value', value: null, expected: null },
+      { description: 'numeric value', value: 123, expected: null },
+    ])('should handle $description correctly', ({ value, expected }) => {
+      const control = component.companyDetailsForm.get('companyName');
+      control.setValue(value);
+      const result = component.whitespaceValidator(control);
+      expect(result).toEqual(expected);
+
+    });
   });
 });

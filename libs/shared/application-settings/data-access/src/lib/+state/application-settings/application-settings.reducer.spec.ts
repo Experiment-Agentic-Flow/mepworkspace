@@ -1,5 +1,5 @@
 import { RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsState, reducer } from './application-settings.reducer';
 
@@ -215,5 +215,76 @@ describe('ApplicationSettings Reducer', () => {
       const newState: ApplicationSettingsState = reducer(state, action);
       expect(newState.isApplicationSettingsPending).toEqual(false);
     });
+  });
+  it('should set error to null on loadCompanyDetails', () => {
+    const action = ApplicationSettingsActions.loadCompanyDetails({ customerId: 'customerId123' });
+    const state = Object.freeze({ ...initialState });
+
+    const newState: ApplicationSettingsState = reducer(state, action);
+
+    expect(newState.error).toEqual(null);
+  });
+
+  it('should set companyDetails on loadCompanyDetailsSuccess', () => {
+    const companyDetails: CompanyDetails = {
+      name: 'Test Company',
+      address: '123 Test Street',
+    } as CompanyDetails;
+    const action = ApplicationSettingsActions.loadCompanyDetailsSuccess({ companyDetails });
+    initialState.isApplicationSettingsPending = true;
+    const state = Object.freeze({ ...initialState });
+
+    const newState: ApplicationSettingsState = reducer(state, action);
+
+    expect(newState.companyDetails).toEqual(companyDetails);
+  });
+
+  it('should set error on loadCompanyDetailsFailure', () => {
+    const error = { message: 'Failed to load company details' };
+    const action = ApplicationSettingsActions.loadCompanyDetailsFailure({ error });
+    initialState.isApplicationSettingsPending = true;
+    const state = Object.freeze({ ...initialState });
+
+    const newState: ApplicationSettingsState = reducer(state, action);
+
+    expect(newState.error).toEqual(error);
+  });
+
+  it('should set error to null on saveCompanyDetails', () => {
+    const companyDetails: CompanyDetails = {
+      name: 'Test Company',
+      address: '123 Test Street',
+    } as CompanyDetails;
+    const action = ApplicationSettingsActions.saveCompanyDetails({ companyDetails });
+    const state = Object.freeze({ ...initialState });
+
+    const newState: ApplicationSettingsState = reducer(state, action);
+    expect(newState.error).toBeNull();
+  });
+
+  it('should set companyDetails on saveCompanyDetailsSuccess', () => {
+    const companyDetails: CompanyDetails = {
+      name: 'Test Company',
+      address: '123 Test Street',
+    } as CompanyDetails;
+    const action = ApplicationSettingsActions.saveCompanyDetailsSuccess({ companyDetails });
+    initialState.isApplicationSettingsPending = true;
+    const state = Object.freeze({ ...initialState });
+
+    const newState: ApplicationSettingsState = reducer(state, action);
+
+    expect(newState.companyDetails).toEqual(companyDetails);
+
+  });
+
+  it('should set error on saveCompanyDetailsFailure', () => {
+    const error = { message: 'Failed to save company details' };
+    const action = ApplicationSettingsActions.saveCompanyDetailsFailure({ error });
+    initialState.isApplicationSettingsPending = true;
+    const state = Object.freeze({ ...initialState });
+
+    const newState: ApplicationSettingsState = reducer(state, action);
+
+    expect(newState.error).toEqual(error);
   });
 });
