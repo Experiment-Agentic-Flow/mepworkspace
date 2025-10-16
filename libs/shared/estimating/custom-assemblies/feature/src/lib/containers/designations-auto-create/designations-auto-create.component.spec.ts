@@ -1,11 +1,11 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input }    from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { Mock, MockComponent, MockDirective, MockService } from 'ng-mocks';
 import {
   CanvasComponent,
   CanvasLassoToolbarComponent,
@@ -18,8 +18,13 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, of, BehaviorSubject, Subject } from 'rxjs';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { fi } from 'date-fns/locale';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -28,7 +33,8 @@ describe('DesignationsAutoCreateComponent ', () => {
   let authenticateApi: AuthenticateApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let estimatesApi: EstimatesApi;
-  let annotationStylesApi
+  let annotationStylesApi: AnnotationStylesApi;
+  let jobStylesSubject: BehaviorSubject<any>;
 
   // Mock translations for testing
   const translations = {
@@ -50,6 +56,9 @@ describe('DesignationsAutoCreateComponent ', () => {
   }
 
   beforeEach(() => {
+    // Reinitialize subjects for each test to avoid pollution
+    jobStylesSubject = new BehaviorSubject<any>([]);
+
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
@@ -57,9 +66,15 @@ describe('DesignationsAutoCreateComponent ', () => {
       createAiDesignationsSuccess$: EMPTY
     });
 
-    estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId: signal(null),
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      jobStyles$: jobStylesSubject.asObservable(),
+      loadJobStyles: jest.fn(),
     });
+
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimateId = signal(null);
+    estimatesApi.selectedEstimateId$ = EMPTY;
+    estimatesApi.selectedEstimate$ = EMPTY; // Default value to prevent undefined errors
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
@@ -94,6 +109,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
       ],
     }).compileComponents();
     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
@@ -139,61 +155,76 @@ describe('DesignationsAutoCreateComponent ', () => {
     });
 
      describe('load job styles ', () => {
-      it('should load job styles when they are not loaded', fakeAsync(() => {
-        stylesFacade.jobStyles$ = of([]);
+      it('should load job styles when they are not loaded', () => {
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
+
+        jobStylesSubject.next([]); // No job styles loaded
 
         const estimate: Estimate = {
           id: 'id',
           name: 'estimateName',
           industry: Industry.Electrical,
         } as Estimate;
+
+        const estimatesApi = TestBed.inject(EstimatesApi);
         estimatesApi.selectedEstimate$ = of(estimate);
-        estimatesApi.selectedEstimateId$ = of(estimate.id);
+        estimatesApi.selectedEstimateId$ = of('id');
 
-        const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+        initComponent();
 
-        createComponent();
+        fixture.detectChanges();
 
-        flush();
+        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('id', Industry.Electrical);
+      });
 
-        expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
-      }));
+      it('should load job styles when they are loaded for another job', () => {
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
 
-      it('should load job styles when they are loaded for another job', fakeAsync(() => {
-        stylesFacade.jobStyles$ = of([
+        jobStylesSubject.next([
           { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
           { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
         ]);
+
         const estimate: Estimate = {
           id: 'id',
           name: 'estimateName',
           industry: Industry.Electrical,
         } as Estimate;
+
         const estimatesApi = TestBed.inject(EstimatesApi);
         estimatesApi.selectedEstimate$ = of(estimate);
-        estimatesApi.selectedEstimateId$ = of(estimate.id);
+        estimatesApi.selectedEstimateId$ = of('id');
 
-        const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+        initComponent();
 
-        createComponent();
+        fixture.detectChanges();
 
-        flush();
+        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('id', Industry.Electrical);
+      });
 
-        expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
-      }));
+      it('should not load job styles when they are already loaded for the same job', () => {
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
 
-      it('should not load job styles when they are already loaded for the same job', fakeAsync(() => {
-        stylesFacade.jobStyles$ = of([{ id: '1', jobId: 'job-id', name: 'style-name' } as Style]);
+        jobStylesSubject.next([
+          { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
+          { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+        ]);
+
+        const estimate: Estimate = {
+          id: 'id',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        estimatesApi.selectedEstimate$ = of(estimate);
         estimatesApi.selectedEstimateId$ = of('job-id');
+        initComponent();
 
-        const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+        fixture.detectChanges();
 
-        createComponent();
-
-        flush();
-
-        expect(loadJobStylesSpy).not.toHaveBeenCalled();
-      }));
+        expect(annotationStylesApi.loadJobStyles).not.toHaveBeenCalled();
+      });
     });
 
 
