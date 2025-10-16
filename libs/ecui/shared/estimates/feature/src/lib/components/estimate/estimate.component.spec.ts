@@ -50,10 +50,10 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -760,6 +760,12 @@ describe('EstimateComponent', () => {
 
     expect(component.estimate.estimateInfo).toBeDefined();
     expect(component.estimate.estimateInfo.sections.jobEstimate.jobUnit).toBe('m2');
+    
+    component.estimate.estimateItems.forEach((ei) => {
+      ei.getCostItemsAsArray().forEach((ci) => {
+        expect(ci.estimateItem).toBe(ei);
+      });
+    });
   }));
 
   it('doProcessAddedEstimateItems', () => {
@@ -1291,6 +1297,27 @@ describe('EstimateComponent', () => {
     });
   });
 
+  describe('isChoosable ', () => {
+    const wbsType = new WbsType("1", "2", "Uniformat 3", "Uniformat#3");
+    
+    it('should return true for normal item wbs fields ', () => {
+      const estimateItem = new EstimateItem("1", "2");
+      
+      const result = component.isChoosable(estimateItem, EstimateItem.composeWbsItemFieldName(wbsType, "name"));
+      expect(result.isChoosableColumn).toBeTrue();
+      expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
+    });
+
+    it('should return true for combineLikeItem wbs fields ', () => {
+      const estimateItemCombineLikeItems  = new EstimateItemGroupRow("1", "2", ViewRecGroupType.CombinedTotal);
+      const result = component.isChoosable(estimateItemCombineLikeItems, EstimateItem.composeWbsItemFieldName(wbsType, "name"));
+      expect(result.isChoosableColumn).toBeTrue();
+      expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
+    });
+  });
+
   it('should refresh combineLikeItems toolbar button on changeView', () => {
     const spy = spyOn(component.estimateCommands, "queryCommand");
     component.changeView(ViewInfoKeys.TotalsPage);
@@ -1459,7 +1486,7 @@ describe('EstimateComponent', () => {
 
   it('should query combined like items on combinedLikeItemsInfoChanged via viewTableCriteriaChanged', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
-    component.viewState.combinedLikeItemsInfoChanged();
+    component.viewState.combineLikeItemsInfoChanged();
     expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 
