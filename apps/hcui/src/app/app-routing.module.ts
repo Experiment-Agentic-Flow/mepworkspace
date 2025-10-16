@@ -41,6 +41,7 @@ import {
   TakeoffOptionsComponent,
   drawingRoutes,
   drawingsResolver,
+  EstimateLandingPageComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
@@ -592,6 +593,15 @@ const appRoutes: Routes = [
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
     ],
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
+      menuType: menuType.estimates,
+    },
+  },
+  {
+    path: 'estimate-landing-page',
+    component: EstimateLandingPageComponent,
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
