@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://stg-trimble-materials-purchasing-agent.mepdevelopment.net/login',
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_materialsgpt_stg&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_materialsgpt_stg%20Materials-Purchasing-Assistant&response_type=code&redirect_uri=',
   type: 'stg',
   features: {
     showBreadcrumbs: false,
