@@ -53,7 +53,8 @@ describe('TakeoffItemGridConfig', () => {
   show3DView$: new Subject<boolean>(),
   deleteQuantityTakeoffItem: jest.fn(),
   getFieldsToProject$: of([]),
-  isPropertyChangesetRemoved$: new Subject<boolean>(),
+  isPropertyChangesetRemoved$: new Subject<{ fieldname: string; data: ConnectFileItem } | null>(),
+  selectedRowItem$: new Subject<ConnectFileItem>(),
 });
 
   const storeMock = {
