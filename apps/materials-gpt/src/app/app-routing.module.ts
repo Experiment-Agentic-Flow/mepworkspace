@@ -13,7 +13,7 @@ const routes: Routes = [
   { path: 'externalRedirect', component: RedirectComponent },
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
-  { path: '', redirectTo: 'homepage', pathMatch: 'full' },
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
