@@ -938,6 +938,7 @@
     "formulaSelectLabel": "Formula",
     "assemblyFormulaSelectLabel": "Assembly Formula",
     "quantityResult": "Quantity Result",
+    "quantityTakeoffLabel": "Takeoff Quantity",
     "result": "Result",
     "passRemark": "Remark",
     "addButton": "Add",

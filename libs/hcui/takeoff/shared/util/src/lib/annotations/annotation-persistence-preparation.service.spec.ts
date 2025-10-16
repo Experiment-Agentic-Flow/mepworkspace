@@ -72,8 +72,11 @@ describe('AnnotationPersistencePreparationService', () => {
 
       const result: UpdateTakeoffSagaRequest = service.prepareAnnotationGroupsForPersistence(data, estimateId);
 
-      // Should include all saved and deletion placeholder groups
-      expect(result.annotationGroups.map((g) => g.id)).toEqual(['c1', 'c2', 'u1', 'u2', 'd1', 'd2']);
+      // Should include all saved and deletion placeholder groups with correct structure
+      expect(result.annotationGroups.map((g) => g.annotationGroup.id)).toEqual(['c1', 'c2', 'u1', 'u2', 'd1', 'd2']);
+      // Should have correct crudOperation for save and delete
+      expect(result.annotationGroups.slice(0, 4).every((g) => g.crudOperation === 'save')).toBeTrue();
+      expect(result.annotationGroups.slice(4).every((g) => g.crudOperation === 'delete')).toBeTrue();
 
       // Quantity updates only for linked groups (c1, u1)
       expect(result.estimateLineItemQuantityUpdates).toEqual([
@@ -84,8 +87,8 @@ describe('AnnotationPersistencePreparationService', () => {
       expect(result.annotationIdentifierList).toEqual(data.annotationsToDeleteInfo);
 
       // Deletion placeholder groups should have estimateId set
-      const deletionGroups = result.annotationGroups.filter((g) => ['d1', 'd2'].includes(g.id));
-      deletionGroups.forEach((g) => expect((g as AnnotationGroup).estimateId).toBe(estimateId));
+      const deletionGroups = result.annotationGroups.filter((g) => ['d1', 'd2'].includes(g.annotationGroup.id));
+      deletionGroups.forEach((g) => expect(g.annotationGroup.estimateId).toBe(estimateId));
     });
   });
 });

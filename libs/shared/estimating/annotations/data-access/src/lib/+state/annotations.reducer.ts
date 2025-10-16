@@ -190,10 +190,16 @@ export function annotationsReducer(
 
         state = {
           ...state,
+          annotationGroupsBeingSaved: [],
           drawingId: action.drawingId,
           loaded: false,
           annotationGroups: [],
           baseFilters,
+        };
+      } else {
+        state = {
+          ...state,
+          annotationGroupsBeingSaved: [],
         };
       }
       break;

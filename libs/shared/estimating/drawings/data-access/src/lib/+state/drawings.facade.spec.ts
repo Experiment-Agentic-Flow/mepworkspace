@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { OperatorFunction } from 'rxjs';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
@@ -67,6 +68,7 @@ import {
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
+  setDrawingsAutoRenameCheckbox,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
@@ -78,11 +80,11 @@ describe('DrawingsFacade', () => {
   let trimbleConversionService: TrimbleConversionService;
   let estimatesApi: EstimatesApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
-  let actions$: Subject<any>;
+  let actions$: Subject<{ type: string; payload?: unknown }>;
   let drawingsConfigService: Partial<DrawingsConfigService>;
 
   beforeEach(() => {
-    actions$ = new Subject<any>();
+    actions$ = new Subject<{ type: string; payload?: unknown }>();
     const actionsObservable = new Observable((subscriber) => {
       actions$.subscribe({
         next: (action) => subscriber.next(action),
@@ -91,7 +93,7 @@ describe('DrawingsFacade', () => {
       });
     });
     Object.defineProperty(actionsObservable, 'pipe', {
-      value: (...operators: any[]) => {
+      value: <T>(...operators: OperatorFunction<unknown, T>[]) => {
         return actions$.pipe(...operators);
       },
     });
@@ -112,6 +114,7 @@ describe('DrawingsFacade', () => {
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiScales: signal(false),
+      aiRename: signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -435,7 +438,7 @@ describe('DrawingsFacade', () => {
 
       const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
 
-      const result = subject.uploadDrawings(files, 'estimate-id');
+      const result = subject.uploadDrawings(files, 'estimate-id', true);
 
       expect(result).toBe(promise);
       expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
@@ -459,7 +462,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id');
+      await subject.uploadDrawings([], 'estimate-id', true);
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -467,7 +470,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
-        runTitleBlockExtraction: false,
+        runTitleBlockExtraction: true,
       });
     });
 
@@ -487,7 +490,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id');
+      await subject.uploadDrawings([], 'estimate-id', true);
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -495,7 +498,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
-        runTitleBlockExtraction: false,
+        runTitleBlockExtraction: true,
       });
     });
 
@@ -515,7 +518,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id');
+      await subject.uploadDrawings([], 'estimate-id', true);
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -523,7 +526,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
-        runTitleBlockExtraction: false,
+        runTitleBlockExtraction: true,
       });
     });
   });
@@ -1569,80 +1572,32 @@ describe('DrawingsFacade', () => {
   describe('runTitleBlockExtraction', () => {
     [false, undefined, null].forEach((optoutFlag) => {
       it('should return true when extract title block flag is true and opt-out flag is false or undefined', async () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(true));
         const mockFeatureFlagsApi = {
           getFlagStatus: jest.fn().mockImplementation((flag) => {
-            if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
-              return signal(true);
-            } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
-              return signal(optoutFlag);
-            }
-            return signal(false);
+            return signal(optoutFlag);
           }),
         };
-
         TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
 
         const facade = TestBed.inject(DrawingsFacade);
 
-        jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
-        jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
-          await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-          return;
-        });
-
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
-        estimatesApi.selectedEstimate$ = of({
-          id: '1111',
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate);
-
-        await facade.uploadDrawings([], 'estimate-id');
-
-        expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
-          'file-name',
-          expect.objectContaining({
-            runTitleBlockExtraction: true,
-          })
-        );
+        expect(facade.runTitleBlockExtraction()).toBe(true);
       });
     });
 
     it('should return false when extract title block flag is true and opt-out flag is also true', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiRename').mockImplementation(signal(false));
       const mockFeatureFlagsApi = {
         getFlagStatus: jest.fn().mockImplementation((flag) => {
-          if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo') {
-            return signal(true);
-          } else if (flag === 'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut') {
-            return signal(true);
-          }
-          return signal(false);
+          return signal(true);
         }),
       };
-
       TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
 
       const facade = TestBed.inject(DrawingsFacade);
 
-      jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
-      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
-        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-        return;
-      });
-
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
-      estimatesApi.selectedEstimate$ = of({
-        id: '1111',
-        measurementSystem: MeasurementSystem.MetricScale,
-      } as Estimate);
-
-      await facade.uploadDrawings([], 'estimate-id');
-
-      expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
-        'file-name',
-        expect.objectContaining({
-          runTitleBlockExtraction: false,
-        })
-      );
+      expect(facade.runTitleBlockExtraction()).toBe(false);
     });
 
     it('should return false when extract title block flag is false', async () => {
@@ -1656,31 +1611,42 @@ describe('DrawingsFacade', () => {
           return signal(false);
         }),
       };
-
       TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
 
       const facade = TestBed.inject(DrawingsFacade);
+      expect(facade.runTitleBlockExtraction()).toBe(false);
+    });
+  });
 
-      jest.spyOn(facade, 'saveDocumentToConvert').mockImplementation();
-      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
-        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
-        return;
-      });
+  describe('setDrawingsAutoRenameCheckbox', () => {
+    it('should dispatch setDrawingsAutoRenameCheckbox action with the provided boolean value', () => {
+      const store = TestBed.inject(Store);
+      store.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
-      estimatesApi.selectedEstimate$ = of({
-        id: '1111',
-        measurementSystem: MeasurementSystem.MetricScale,
-      } as Estimate);
+      subject.setDrawingsAutoRenameCheckbox(true);
 
-      await facade.uploadDrawings([], 'estimate-id');
+      expect(store.dispatch).toHaveBeenCalledWith(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled: true }));
 
-      expect(facade.saveDocumentToConvert).toHaveBeenCalledWith(
-        'file-name',
-        expect.objectContaining({
-          runTitleBlockExtraction: false,
-        })
-      );
+      subject.setDrawingsAutoRenameCheckbox(false);
+
+      expect(store.dispatch).toHaveBeenCalledWith(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled: false }));
+    });
+  });
+
+  describe('isAutoRenameEnabled', () => {
+    it('should provide the auto-rename enabled status from state as a signal', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getIsAutoRenameEnabled, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.isAutoRenameEnabled()).toBe(true);
+
+      store.overrideSelector(drawingsQuery.getIsAutoRenameEnabled, false);
+      store.refreshState();
+
+      expect(subject.isAutoRenameEnabled()).toBe(false);
     });
   });
 });

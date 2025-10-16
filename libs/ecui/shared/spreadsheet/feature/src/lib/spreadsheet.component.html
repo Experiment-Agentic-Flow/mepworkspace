@@ -310,7 +310,7 @@
         [style.margin-right]="'4px'"
         [style.margin-top]="'6px'">
         <div
-          [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
+          class="col cellText useEllipses text-display"
           [ngStyle]="{
             'justify-content': column?.align === 'right' ? 'flex-end' : column?.align,
             'text-align': column?.align

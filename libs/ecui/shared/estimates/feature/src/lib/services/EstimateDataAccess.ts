@@ -28,7 +28,7 @@ import { WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown
 import { TotalsPageItemDto } from '../data/totalspageitemdto';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Subject } from 'rxjs';
+import { catchError, from, mergeMap, Observable, of, Subject, throwError, toArray } from 'rxjs';
 
 class PendingAdd {
   constructor(
@@ -68,6 +68,8 @@ export class EstimateDataAccess {
   public isBusyAdding: boolean;
   public estimateId: string;
   public noUpdatesOnAdd = false;
+  public maxItemsPerBatch = 500; // Maximum number of items to send in a single request
+  public concurrencyLimit = 5; // Maximum number of concurrent HTTP requests
 
   constructor(
     public estimate: Estimate,
@@ -106,7 +108,6 @@ export class EstimateDataAccess {
   writeToHistory(trackableChanges: TrackableChange[], completed?: (error?: HttpErrorResponse) => void) {
     if (trackableChanges.length) {
       const tcPayloads = trackableChanges.map((tc) => JSON.stringify(tc));
-      
       // this method "addEstimateItems" is terribly named.  It is used to submit trackablechanges
       // to the estimateItem service which will handle updating history for multiple types of records,
       // but it also parses the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them
@@ -156,9 +157,8 @@ export class EstimateDataAccess {
       const updates = trackableChanges.filter((tc) => tc.changeType === ChangeType.Update) as TrackableChangeUpdate[];
       const deletes = trackableChanges.filter((tc) => tc.changeType === ChangeType.Delete) as TrackableChangeDeleteRecord[];
 
-      const tcPayloads = trackableChanges.map((tc) => JSON.stringify(tc));
       if (this.estimateItemService) {
-        this.estimateItemService.addEstimateItems(tcPayloads).subscribe({
+        this.processChunkedEstimateItems(trackableChanges).subscribe({
           next: () => {
             if (adds.length)
               this.estimateChangeNotifyAdded(adds);
@@ -194,6 +194,43 @@ export class EstimateDataAccess {
     this.estimate.mepEstimate.lastModifiedOn = this.estimate.lastModifiedOn;
     this.estimate.mepEstimate.lastModifiedBy = this.estimate.lastModifiedBy;
     this.estimate.mepEstimate.lastModifiedById = this.estimate.lastModifiedById;
+  }
+
+  /**
+   * Processes trackable changes in chunks to avoid overwhelming the API.
+   * Divides the changes into smaller batches and processes them with a limited concurrency.
+   * This method splits large sets of trackable changes into smaller chunks (maximum maxItemsPerBatch),
+   * converts each chunk into a separate HTTP request, and then processes these requests with
+   * limited concurrency to prevent timeout.
+   */
+  private processChunkedEstimateItems(trackableChanges: TrackableChange[]): Observable<any> {
+    if (!trackableChanges || trackableChanges.length === 0) {
+      return of(null);
+    }
+
+    // Create chunks of trackable changes
+    const chunks: TrackableChange[][] = [];
+    for (let i = 0; i < trackableChanges.length; i += this.maxItemsPerBatch) {
+      chunks.push(trackableChanges.slice(i, i + this.maxItemsPerBatch));
+    }
+
+    // Create an Observable for each chunk
+    const chunkObservables = chunks.map(chunk => {
+      const tcPayloads = chunk.map(tc => JSON.stringify(tc));
+      
+      return this.estimateItemService.addEstimateItems(tcPayloads).pipe(
+        catchError(error => {
+          console.error(`Chunk processing failed with error:`, error);
+          return throwError(() => error);
+        })
+      );
+    });
+    
+    // Process chunks with limited concurrency
+    return from(chunkObservables).pipe(
+      mergeMap(chunkObservable => chunkObservable, this.concurrencyLimit),
+      toArray()
+    );
   }
 
   // NOTE: we initialize the class with an estimate, if you need to write to two different estimates at once you should
@@ -1067,7 +1104,6 @@ export class EstimateDataAccess {
     return trackableChangeDelete;
   }
 }
-
 
 @Injectable({ providedIn: "root" })
 export class EstimateChangeNotifier {

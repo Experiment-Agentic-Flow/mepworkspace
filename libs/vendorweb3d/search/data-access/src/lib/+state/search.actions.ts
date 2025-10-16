@@ -64,7 +64,7 @@ export const loadProductsFailure = createAction(
 
 export const loadProductSuggestions = createAction(
   '[Search] Load Product Suggestions',
-  props<{ searchWords: string }>()
+  props<{ searchWords: string, filters?: FilterParam[] }>()
 );
 
 export const loadProductSuggestionsSuccess = createAction(

@@ -111,10 +111,6 @@ namespace hcui_e2e.Helpers.Summary
 
     public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<EstimateLineItemData> summaryGridDataList)
     {
-      if (_summaryPage.IsScrollBarDisplayed())
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
       switch (contenttype)
       {
         case "count based Custom Item":
@@ -237,10 +233,9 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
+        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index, true);
       }
       _projectHelper.DeleteAllProjects();
     }
