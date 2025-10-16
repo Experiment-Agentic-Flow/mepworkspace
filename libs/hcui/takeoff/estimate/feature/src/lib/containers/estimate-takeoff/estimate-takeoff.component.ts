@@ -1,14 +1,12 @@
-import { Component, Signal, ViewChild, computed, inject } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationSkipped, Router } from '@angular/router';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { distinctUntilChanged, filter } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../takeoff-flags';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -25,16 +23,7 @@ export class EstimateTakeoffComponent {
   private readonly router = inject(Router);
   private readonly customItemTakeoffFacade = inject(CustomItemsTakeoffFacade);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-
   private separateWindowsModeSubject = new BehaviorSubject<boolean>(false);
-  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
-  );
-
-  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
-  private readonly shouldUseSplitAuditTrailLayout: Signal<boolean> = computed(() => this.isSplitAuditTrailEnabled());
-  isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 
   constructor() {
     this.router.events

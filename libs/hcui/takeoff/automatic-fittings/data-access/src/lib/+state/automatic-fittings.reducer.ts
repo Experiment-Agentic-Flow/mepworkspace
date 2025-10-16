@@ -12,7 +12,8 @@ import * as AutomaticFittingsAction from './automatic-fittings.actions';
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
 export interface AutomaticFittingsState {
-  isFittingGenerationEnabled: boolean | undefined;
+  isFittingGenerationEnabled: boolean;
+  isFittingGenerationSupported: boolean;
   connectors: LengthTakeoffCircleAnnotation[];
   lineSegments: LengthTakeoffLineAnnotation[];
   connectorToSolve: LengthTakeoffCircleAnnotation;
@@ -24,7 +25,8 @@ export interface AutomaticFittingsPartialState {
 }
 
 export const initialState: AutomaticFittingsState = {
-  isFittingGenerationEnabled: undefined,
+  isFittingGenerationEnabled: true,
+  isFittingGenerationSupported: false,
   connectors: [],
   lineSegments: [],
   connectorToSolve: undefined,
@@ -34,20 +36,20 @@ export const initialState: AutomaticFittingsState = {
 const automaticFittingsReducer = createReducer(
   initialState,
   on(
-    AutomaticFittingToggleAction.generateFittingsToggleInit,
-    AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit,
-    (state) => ({
-      ...state,
-      isFittingGenerationEnabled:
-        state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled,
-    })
-  ),
-  on(
     AutomaticFittingToggleAction.generateFittingsToggled,
     AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled,
     (state) => ({
       ...state,
       isFittingGenerationEnabled: !state.isFittingGenerationEnabled,
+    })
+  ),
+  on(
+    AutomaticFittingsAction.setAutoFittingsSupported,
+    AutomaticFittingsToggleBroadcastActions.broadcastSetAutoFittingsSupported,
+    (state, action) => ({
+      ...state,
+      isFittingGenerationSupported: action.isSupported,
+      isFittingGenerationEnabled: action.isSupported ? state.isFittingGenerationEnabled : false,
     })
   ),
   on(AutomaticFittingsAction.addConnector, AutomaticFittingsBroadcastAction.broadcastAddConnector, (state, action) => ({

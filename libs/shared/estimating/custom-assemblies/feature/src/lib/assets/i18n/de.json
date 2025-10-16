@@ -83,13 +83,17 @@
     "finish" :"[Finish]",
     "totalPrice": "[Total Price]",
     "totalLabor": "[Total Labor (Hrs)]",
-    "source": "Quelle"
+    "source": "Quelle",
+    "baseCountDesignationValidationMessage": "A count-based designation that has already been taken off cannot include a length component",
+    "baseLengthDesignationValidationMessage": "A length-based designation that has already been taken off cannot include a count component"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Verlassen?",
     "closeDialogMessage": "Ihre Arbeit wird nicht gespeichert",
     "closeDialogLeaveButton": "Ja, verlassen",
-    "closeDialogStayButton": "Bleiben"
+    "closeDialogStayButton": "Bleiben",
+    "takeoffTypeChangesDialogMessage": "The Takeoff Type of the designation has been automatically updated to reflect a change to the component within",
+    "takeoffTypeChangesDialogButton": "OK"
   },
   "assembliesContentSearch": {
     "library": "Bibliothek",
@@ -109,7 +113,10 @@
     "namePlaceholder": "Name eingeben",
     "priceLaborLabel": "Preise und Arbeitskosten",
     "assemblyUnitPrice": "Preis pro Baugruppe Einheit",
-    "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)"
+    "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)",
+    "takeoffTypeCountValidationMessage": "This designation has been taken off as Count. Count based items are missing from it.",
+    "takeoffTypeLengthValidationMessage": "This designation has been taken off as Length. Length based items are missing from it.",
+    "takeoffTypeCountLengthValidationMessage": "This designation has been taken off as Length & Count. Length or Count based items are missing from it."
   },
   "assembliesListsTree": {
     "deleteButtonTooltip": "Einen Ordner löschen",

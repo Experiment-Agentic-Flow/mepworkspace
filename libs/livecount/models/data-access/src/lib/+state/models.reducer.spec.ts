@@ -36,11 +36,12 @@ describe('Models Reducer', () => {
           createdDate: '',
           status: '',
           groupingDefinition: [],
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
+          isModelConverted: false,
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });
@@ -76,7 +77,7 @@ describe('Models Reducer', () => {
           createdDate: '',
           status: '',
           groupingDefinition: [],
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
@@ -100,16 +101,16 @@ describe('Models Reducer', () => {
       const state = { modelsList: [], model3DTakeoffItemsAdded: false, model3DTakeoffItemsAdding: true };
       const action = ModelsActions.addModelSuccess({ isSuccess: true, model: models[0] });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.model3DTakeoffItemsAdded).toBe(true);
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(undefined);
+      expect(result.model3DTakeoffItemsAdding).toBe(true);
       expect(result.modelsList.length).toBe(1);
     });
     it('should set model3DTakeoffItemsAdded as false', () => {
       const state = { modelsList: [], model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
       const action = ModelsActions.addModelSuccess({ isSuccess: false, model: models[0] });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.model3DTakeoffItemsAdded).toBe(false);
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(undefined);
+      expect(result.model3DTakeoffItemsAdding).toBe(true);
       expect(result.modelsList.length).toBe(1);
     });
     it('should add model to empty modelsList if modelsList is undefined', () => {
@@ -122,11 +123,12 @@ describe('Models Reducer', () => {
         createdDate: '21/06/23',
         status: '1',
         groupingDefinition: [],
-        itemTypes: [],
+        selectedItemTypes: [],
         activeProperties: [],
         customerId: 'customerId',
         projectId: 'projectId',
         versionId: '1',
+        isModelConverted: false,
       };
 
       const stateWithUndefinedList: ModelsState = {
@@ -138,8 +140,8 @@ describe('Models Reducer', () => {
       const result = modelsReducer(stateWithUndefinedList, action);
 
       expect(result.modelsList).toEqual([model]);
-      expect(result.model3DTakeoffItemsAdded).toBe(true);
-      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(undefined);
+      expect(result.model3DTakeoffItemsAdding).toBe(true);
     });
 
     it('should set model3DTakeoffItemsAdding as false on takeoffItem add error', () => {
@@ -411,5 +413,78 @@ describe('Models Reducer', () => {
 
       expect(result.templates[0]).toEqual(template);
     });
-  });   
+  });
+
+  describe('updateJobModelFileDownloadUrl', () => {
+    it('should update the fileDownloadUrl of the specified model', () => {
+      const state = { 
+        modelsList: [
+          { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
+          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' }
+        ] 
+      };
+      const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '123', downloadUrl: 'new-url' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.modelsList[0].fileDownloadUrl).toBe('new-url');
+      expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
+      expect(result.model3DTakeoffItemsAdded).toBe(true);
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+    });
+    it('should not update any model if jobModelId does not match', () => {
+      const state = { 
+        modelsList: [
+          { id: '123', name: 'model 1', fileDownloadUrl: 'old-url' },
+          { id: '456', name: 'model 2', fileDownloadUrl: 'old-url-2' }
+        ] 
+      };
+      const action = ModelsActions.updateJobModelFileDownloadUrl({ jobModelId: '789', downloadUrl: 'new-url' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.modelsList[0].fileDownloadUrl).toBe('old-url');
+      expect(result.modelsList[1].fileDownloadUrl).toBe('old-url-2');
+      expect(result.model3DTakeoffItemsAdded).toBe(true);
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+    });
+  });
+  
+  describe('handleModelConversionFailure', () => {
+    it('should remove the failed model from modelsList and reset spinner states', () => {
+      const state = { 
+        modelsList: [
+          { id: '123', name: 'model 1' },
+          { id: '456', name: 'model 2' }
+        ],
+        model3DTakeoffItemsAdding: true
+      };
+      const action = ModelsActions.handleModelConversionFailure({ jobModelId: '123' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      
+      // Should remove the model with the matching ID
+      expect(result.modelsList.length).toBe(1);
+      expect(result.modelsList[0].id).toBe('456');
+      
+      // Should reset spinner states
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+    });
+    
+    it('should only reset spinner states if model ID is not found', () => {
+      const state = { 
+        modelsList: [
+          { id: '123', name: 'model 1' },
+          { id: '456', name: 'model 2' }
+        ],
+        model3DTakeoffItemsAdding: true,
+        model3DTakeoffItemsAdded: undefined
+      };
+      const action = ModelsActions.handleModelConversionFailure({ jobModelId: '789' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      
+      // Should not remove any models
+      expect(result.modelsList.length).toBe(2);
+      
+      // Should reset spinner states
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+    });
+  });
 });

@@ -83,13 +83,17 @@
     "finish" :"Finish",
     "totalPrice": "Total Price",
     "totalLabor": "Total Labour (Hrs)",
-    "source": "Source"
+    "source": "Source",
+    "baseCountDesignationValidationMessage": "A count-based designation that has already been taken off cannot include a length component",
+    "baseLengthDesignationValidationMessage": "A length-based designation that has already been taken off cannot include a count component"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Leave?",
     "closeDialogMessage": "Your work will not be saved",
     "closeDialogLeaveButton": "Yes, Leave",
-    "closeDialogStayButton": "Stay"
+    "closeDialogStayButton": "Stay",
+    "takeoffTypeChangesDialogMessage": "The Takeoff Type of the designation has been automatically updated to reflect a change to the component within",
+    "takeoffTypeChangesDialogButton": "OK"
   },
   "assembliesContentSearch": {
     "library": "Library",
@@ -116,7 +120,10 @@
     "takeoffType_C": "Count",
     "takeoffType_L": "Length",
     "takeoffType_LnC": "Count & Length",
-    "takeoffTypeIsRequiredMessage": "At least one takeoff type is required"
+    "takeoffTypeIsRequiredMessage": "At least one takeoff type is required",
+    "takeoffTypeCountValidationMessage": "This designation has been taken off as Count. Count based items are missing from it.",
+    "takeoffTypeLengthValidationMessage": "This designation has been taken off as Length. Length based items are missing from it.",
+    "takeoffTypeCountLengthValidationMessage": "This designation has been taken off as Length & Count. Length or Count based items are missing from it."
   },
   "designationsAutoCreate": {
     "createDesignationsFromSchedules": "Create designation list from schedules",
@@ -128,7 +135,11 @@
     "selectDrawingDescription": "Select a drawing with schedules to automatically create designations from",
     "listPreview": "List Preview",
     "description": "Description",
-    "getAiDesignationsSuccess": "Designation entries successfully recognised."
+    "getAiDesignationsSuccess": "Designation entries successfully recognised.",
+    "getAiDesignationsNoResultsFound": "No results were returned, please try defining a different area",
+    "getAiDesignationsFailed": "There was a problem attempting to read the designations, please try again",
+    "page": "page",
+    "schedule": "Schedule"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",

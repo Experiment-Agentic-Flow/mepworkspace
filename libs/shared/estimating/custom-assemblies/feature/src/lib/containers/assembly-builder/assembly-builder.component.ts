@@ -11,6 +11,7 @@ import { take, takeUntil } from 'rxjs/operators';
 
 import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
+  Assembly,
   AssemblyItemUi,
   CalculationBaseType,
   SplitterConfig,
@@ -81,8 +82,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   config: SplitterConfig;
   hasItems = false;
   takeoffType: AssemblyType;
+  takeOffTypeValidationError: string;
   assemblyType: AssemblyType;
   selectedAssemblyId: string;
+  isDesignationInUse: boolean;
 
   private readonly isTruEst_Designations: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations
@@ -101,13 +104,18 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
     private contentListManagementApi: ContentListManagementApi,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private dialogService: MepDialogService
   ) {
     this.currentCustomerId = this.customerApi.selectedCustomerId();
   }
 
   ngOnInit() {
     this.setupBreadCrumbs();
+
+    this.assembliesFacade.selectedDesignationInUse$.pipe(takeUntil(this.unsubscribe$)).subscribe((inUse) => {
+      this.isDesignationInUse = inUse;
+    });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -119,12 +127,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         this.assemblyItems = items || [];
         this.hasItems = items?.length > 0;
 
-        if (this.hasItems) {
-          this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
-          this.assemblyType = this.takeoffType;
-        } else {
-          this.takeoffType = assembly?.assemblyType;
-        }
+        this.handleTakeOffType(assembly);
 
         this.trackingAssemblyName = assembly?.description;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
@@ -146,11 +149,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     });
   }
 
-  getTakeoffTypeFromAssemblyItems(items: AssemblyItemUi[]): AssemblyType {
-    if (!items || items?.length === 0) {
+  getTakeoffTypeFromAssemblyItems(): AssemblyType {
+    if (!this.assemblyItems || this.assemblyItems?.length === 0) {
       return undefined;
     }
-    const takeoffTypes = items.map((item) => item.calculationBase);
+    const takeoffTypes = this.assemblyItems.map((item) => item.calculationBase);
     const hasCount = takeoffTypes.includes(CalculationBaseType.Count);
     const hasLength = takeoffTypes.includes(CalculationBaseType.Length);
     return this.getTakeoffType(hasCount, hasLength);
@@ -189,15 +192,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   onChangeAssemblyDetails(e) {
-    //To stop expression changed errors changing from null to undefined
-    if (!this.assemblyName && !e.assemblyName) {
-      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
-      this.isAssemblyValid = this.isValidAssembly();
-    } else {
+    if (e.assemblyName !== undefined && e.assemblyName !== null) {
       this.assemblyName = e.assemblyName;
-      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
-      this.isAssemblyValid = this.isValidAssembly();
     }
+    if (e.takeoffTypeCount !== undefined && e.takeoffTypeLength !== undefined) {
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+    }
+    this.isAssemblyValid = this.isValidAssembly();
   }
 
   getTakeoffType(takeoffTypeCount: boolean, takeoffTypeLength: boolean): AssemblyType {
@@ -220,7 +221,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       return false;
     }
 
-    if (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) {
+    if (
+      (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) ||
+      this.takeOffTypeValidationError
+    ) {
       this.saveButtonTooltipEntries.push({ key: 'disabledDesignationSaveButtonTooltip', value: undefined });
       return false;
     }
@@ -342,25 +346,33 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           name: this.assemblyName,
           assemblyItems: this.assemblyItems,
           assemblyCategory: this.assemblyCategory,
-          assemblyType: this.assemblyType,      
+          assemblyType: this.assemblyType,
         });
-      }
-      else{
+      } else {
         this.assembliesFacade.updateAssembly({
           transactionId: Guid.create().toString(),
           assemblyId: this.selectedAssemblyId,
           name: this.assemblyName,
           assemblyItems: this.assemblyItems,
           assemblyCategory: this.assemblyCategory,
-          assemblyType: this.assemblyType,          
+          assemblyType: this.assemblyType,
         });
       }
-    }
-    else{
+    } else {
       if (this.isNewAssembly) {
-        this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
-      } else {    
-        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+        this.assembliesFacade.saveNewAssembly(
+          this.assemblyName,
+          this.assemblyCategory,
+          this.assemblyItems,
+          this.assemblyType
+        );
+      } else {
+        this.assembliesFacade.saveAssembly(
+          this.assemblyName,
+          this.assemblyItems,
+          this.assemblyCategory,
+          this.assemblyType
+        );
       }
     }
   }
@@ -381,5 +393,72 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
     this.config.columns.forEach((column) => (column.size = column.sizeBeforeCollapse));
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
+  }
+
+  handleTakeOffType(selectedAssembly: Assembly): void {
+    // takeoff type is automatically updated for assemblies and designations that haven't been taken off
+    var currentTakeoffType = this.assemblyType;
+    if (this.assemblyCategory == AssemblyCategory.Assembly || !this.isDesignationInUse) {
+      if (this.hasItems) {
+        this.takeoffType = this.getTakeoffTypeFromAssemblyItems();
+      } else {
+        this.takeoffType = selectedAssembly?.assemblyType;
+      }
+      this.assemblyType = this.takeoffType;
+    }
+
+    // no extra actions for assemblies
+    if (this.assemblyCategory == AssemblyCategory.Assembly) {
+      return;
+    }
+
+    if (!this.isDesignationInUse) {
+      // designation hasn't been taken off
+      if (currentTakeoffType !== undefined && currentTakeoffType !== this.takeoffType && this.hasItems) {
+        this.showTakeoffTypeChangedDialog();
+      }
+
+      return;
+    }
+
+    // designation has been taken off
+    if (this.hasItems) {
+      this.handleTakeoffTypeValidationError();
+    } else {
+      this.takeoffType = selectedAssembly?.assemblyType;
+    }
+  }
+
+  private handleTakeoffTypeValidationError(): void {
+    const nonAbsoluteItems = this.assemblyItems.filter((item) => item.calculationBase !== CalculationBaseType.Absolute);
+    const countItems = nonAbsoluteItems.filter((item) => item.calculationBase === CalculationBaseType.Count);
+    const lengthItems = nonAbsoluteItems.filter((item) => item.calculationBase === CalculationBaseType.Length);
+    switch (this.takeoffType) {
+      case AssemblyType.Count:
+        this.takeOffTypeValidationError =
+          countItems.length === nonAbsoluteItems.length ? null : 'takeoffTypeCountValidationMessage';
+        break;
+      case AssemblyType.Length:
+        this.takeOffTypeValidationError =
+          lengthItems.length === nonAbsoluteItems.length ? null : 'takeoffTypeLengthValidationMessage';
+        break;
+      case AssemblyType.LengthAndCount:
+        this.takeOffTypeValidationError = countItems.length > 0 && lengthItems.length > 0 ? null : 'takeoffTypeCountLengthValidationMessage';
+        break;
+      default:
+        this.takeOffTypeValidationError = null;
+    }
+
+    this.isAssemblyValid = this.isValidAssembly();
+  }
+
+  private showTakeoffTypeChangedDialog(): void {
+    const dialogOptions = createDialogOptions({
+      message: this.translocoService.translate('assemblies.assembliesBuilder.takeoffTypeChangesDialogMessage'),
+      primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.takeoffTypeChangesDialogButton'),
+      dialogWidth: '400px',
+    });
+
+    this.dialogService.customDialog(dialogOptions);
   }
 }

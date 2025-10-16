@@ -1,40 +1,59 @@
 import { computed, signal } from '@angular/core';
+import { storedSignalOption } from './stored-signal';
 
-// URLs for STG and PROD are currently disabled because CORS or PROD authorization are not set up yet.
+export const loginEnvironments = ['pre-prod', 'prod'];
 
-export const livecountUrls = ['http://localhost:4300', 'https://dev-portal.mepdevelopment.com'];
+export const loginEnvironment = storedSignalOption('loginEnvironment', loginEnvironments);
+const isProdEnv = computed(() => loginEnvironment() === 'prod');
 
-export const livecountUrl = signal(livecountUrls[1]);
+export const livecountUrls = isProdEnv() ? [] : ['https://dev-portal.mepdevelopment.com', 'http://localhost:4300'];
 
-export const lcSignalrUrls = ['https://dev-portal.mepdevelopment.com/notifications'];
+export const livecountUrl = storedSignalOption('livecountUrl', livecountUrls);
 
-export const lcSignalrUrl = signal(lcSignalrUrls[0]);
+export const lcSignalrUrls = isProdEnv() ? [] : ['https://dev-portal.mepdevelopment.com/notifications'];
 
-export const lcLegacyApiUrls = [
-  'https://dev-portal.mepdevelopment.com',
+export const lcSignalrUrl = storedSignalOption('lcSignalrUrl', lcSignalrUrls);
 
-  'http://localhost:11412',
-  'https://dev-services.mepdevelopment.com/lcproxy',
-];
+export const lcLegacyApiUrls = isProdEnv()
+  ? []
+  : [
+      'https://dev-portal.mepdevelopment.com',
 
-export const lcLegacyApiUrl = signal(lcLegacyApiUrls[0]);
+      'http://localhost:11412',
+      'https://dev-services.mepdevelopment.com/lcproxy',
+    ];
 
-export const lcInternalApiUrls = [
-  'https://cloud.stage.api.trimblecloud.com/livecount-internal-dev',
-  'https://cloud.stage.api.trimblecloud.com/livecount-internal-stg',
+export const lcLegacyApiUrl = storedSignalOption('lcLegacyApiUrl', lcLegacyApiUrls);
 
-  'http://localhost:11412/lcproxy/internal',
-  'https://dev-services.mepdevelopment.com/lcproxy/internal',
-  'https://stg-services.mepdevelopment.com/lcproxy/internal',
-];
+export const lcInternalApiUrls = isProdEnv()
+  ? ['https://cloud.api.trimble.com/livecount-internal']
+  : [
+      'https://cloud.stage.api.trimblecloud.com/livecount-internal-dev',
+      'https://cloud.stage.api.trimblecloud.com/livecount-internal-stg',
 
-export const lcInternalApiUrl = signal(lcInternalApiUrls[0]);
+      'http://localhost:11412/lcproxy/internal',
+      'https://dev-services.mepdevelopment.com/lcproxy/internal',
+      'https://stg-services.mepdevelopment.com/lcproxy/internal',
+    ];
 
-export const mepAuthenticationUrl = signal('https://dev-services.trimbleplatform.ninja/authentications');
+export const lcInternalApiUrl = storedSignalOption('lcInternalApiUrl', lcInternalApiUrls);
 
-export const tidUrl = signal('https://stage.id.trimblecloud.com');
+export const mepAuthenticationUrl = computed(() =>
+  isProdEnv()
+    ? 'https://services.trimbleplatform.com/authentications'
+    : 'https://dev-services.trimbleplatform.ninja/authentications'
+);
 
-export const studioTidClientId = signal('fb11e674-3481-4b84-b32d-bceb867744f6');
+export const tidUrl = computed(() => (isProdEnv() ? 'https://id.trimble.com' : 'https://stage.id.trimblecloud.com'));
+
+export const studioTidClientId = computed(() =>
+  isProdEnv() ? 'ea7caa8d-6f47-4119-b863-fb87c0f8a735' : 'fb11e674-3481-4b84-b32d-bceb867744f6'
+);
 export const studioTidClientName = signal('mep-workspace-livecount-studio-localhost');
-export const livecountInternalDevScopeName = signal('livecount-internal-dev livecount-internal-stg');
-export const studioMepAuthProductId = signal('7b0a25ec-f470-475b-8139-50f5e4861269');
+
+export const livecountInternalScopeName = computed(() =>
+  isProdEnv() ? 'livecount-internal' : 'livecount-internal-dev livecount-internal-stg'
+);
+export const studioMepAuthProductId = computed(() =>
+  isProdEnv() ? 'e68a5185-adb6-489e-9942-1210fc59780f' : '7b0a25ec-f470-475b-8139-50f5e4861269'
+);

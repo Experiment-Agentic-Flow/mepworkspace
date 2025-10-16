@@ -7,6 +7,7 @@ import {
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationToDeleteInfo,
   FabricObject,
   FabricObjectWith,
   FabricPolygonCircle,
@@ -20,13 +21,13 @@ import { TranslocoService } from '@jsverse/transloco';
 import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import { AnnotationReverter } from './annotation.reverter';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 @Injectable({
   providedIn: 'root',
@@ -142,8 +143,13 @@ export class AnnotationDeleteProcessor {
     }
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
-    let takeoffIdsToDelete = [];
-    objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
+    let annotationsToDeleteInfo: AnnotationToDeleteInfo[] = [];
+    objects.forEach((object) =>
+      annotationsToDeleteInfo.push({
+        measurementId: object.multiPageId ?? object.groupId,
+        annotationId: object.id,
+      } as AnnotationToDeleteInfo)
+    );
 
     if (updatedGroup.length > 0) {
       this.dataSerializer.saveObjects(updatedGroup, {
@@ -152,7 +158,7 @@ export class AnnotationDeleteProcessor {
         notify: true,
         context: null,
         recalcOrdinal: true,
-        takeoffIdsToDelete,
+        annotationsToDeleteInfo: annotationsToDeleteInfo,
         actionType: ActionType.deleteAnnotations,
       });
     } else {
@@ -272,10 +278,9 @@ export class AnnotationDeleteProcessor {
     ObjectUtils.destroy(selectedGroup);
 
     this.annotationsApi.persistGroups({
-      groupsToCreate: [],
-      groupsToUpdate: [],
+      groupsToSave: [],
       groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
-      takeoffIdsToDelete: [],
+      annotationsToDeleteInfo: [],
       actionType: ActionType.deleteLinkedView,
     });
 

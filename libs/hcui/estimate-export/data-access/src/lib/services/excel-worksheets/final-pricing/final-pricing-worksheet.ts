@@ -1,4 +1,4 @@
-import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutQuoteResponse, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Row, Workbook, Worksheet } from 'exceljs';
 import { RowTemplate } from '../../../models/row-template.model';
@@ -12,6 +12,7 @@ import { FinalMarkupSection} from './sections/final-markup-section';
 import { EquipmentSection} from './sections/equipment-section';
 import { ExpensesSection} from './sections/expenses-section';
 import { SubContractorsSection} from './sections/sub-contractors-section';
+import { QuotesSection } from './sections/quotes-section';
 import { Injectable } from '@angular/core';
 
 @Injectable()
@@ -22,11 +23,16 @@ export class FinalPricingWorksheet {
     private translocoLocaleService: TranslocoLocaleService,
   ) { }
   
-  export(workbook: Workbook, closeoutState: CloseoutState, estimate: Estimate): Worksheet {
+  export(
+    workbook: Workbook,
+    closeoutState: CloseoutState,
+    estimate: Estimate,
+    quotes: CloseoutQuoteResponse[]
+  ): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('Final Pricing');
     
     //get estimate and final pricing information for estimate export
-    const finalPricingData = this.getFinalPricingData(closeoutState, estimate);
+    const finalPricingData = this.getFinalPricingData(closeoutState, estimate, quotes);
 
     const rowsToDelete = [];
     let columnHeaderWidth = 10;
@@ -118,11 +124,11 @@ export class FinalPricingWorksheet {
     worksheet.getRow('1').height = 41;
    
     worksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
-    
+
     return worksheet;
   }
 
-  getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate): FinalPricingSheetTemplate {
+  getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate, quotes: CloseoutQuoteResponse[]): FinalPricingSheetTemplate {
 
     const estimateDetailsAndTotalsData = new EstimateDetailsAndTotalsSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const finalMarkupData = new FinalMarkupSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
@@ -131,8 +137,8 @@ export class FinalPricingWorksheet {
     const equipmentData = new EquipmentSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const expensesData = new ExpensesSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const subContractorsData = new SubContractorsSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    
-    return {...estimateDetailsAndTotalsData,...finalMarkupData, ...materialData, ...labourData,...equipmentData,...expensesData,...subContractorsData};
+    const quotesData = new QuotesSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate, quotes);
+    return {...estimateDetailsAndTotalsData,...finalMarkupData, ...materialData, ...labourData,...equipmentData,...expensesData,...subContractorsData,...quotesData};
   }
 
   private getRowNumberByHeaderName(worksheet, headerName) {

@@ -5,8 +5,8 @@ import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
-import { LaborHelperService } from '../../utils/labor-helper.service';
+import { LaborCustomDataField } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -100,14 +100,14 @@ export class ColumnFactory {
     }),
     createColumnOptions({
       dataField: 'itemProps.laborQuantity',
-      caption: 'laborQuantity'
+      caption: 'laborQuantity',
     }),
   ];
 
   constructor(
     private translocoService: TranslocoService,
-    private laborHelperService:LaborHelperService,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
+    private laborHelperService: LaborHelperService,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -117,14 +117,14 @@ export class ColumnFactory {
     let providerColumns = [];
 
     if (laborDataField) {
-      providerColumns = ColumnFactory.columns.map(column => {
+      providerColumns = ColumnFactory.columns.map((column) => {
         if (column.dataField === `itemProps.${laborDataField}`) {
           return { ...column, visible: true };
         }
         return column;
       });
     } else {
-      providerColumns = ColumnFactory.columns.map(column => {
+      providerColumns = ColumnFactory.columns.map((column) => {
         if (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}`) {
           return { ...column, visible: true, dataField: '' };
         }
@@ -134,7 +134,7 @@ export class ColumnFactory {
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
+        map((translatedCaption) => ({ ...column, caption: translatedCaption }) as MEPColumnOptions),
         take(1)
       );
     });

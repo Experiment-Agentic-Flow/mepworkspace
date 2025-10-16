@@ -77,10 +77,16 @@
         cellTemplate="manufacturerTemplate"
       >
         <div *dxTemplate="let mkc of 'manufacturerTemplate'">
-          <div class="manufacturer-cell truncate" id="manufacturer-{{ mkc.data.id }}">
+          <div
+            mepCheckTruncation
+            (isTruncated)="addToTooltipMaps($event, mkc.data.id, 'manufacturer')"
+            class="manufacturer-cell truncate"
+            id="manufacturer-{{ mkc.data.id }}"
+          >
             {{ mkc.data.manufacturer }}
           </div>
           <dx-tooltip
+            *ngIf="isTooltipVisible(mkc.data.id, 'manufacturer')"
             target="#manufacturer-{{ mkc.data.id }}"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -108,10 +114,16 @@
         cellTemplate="userEmailTemplate"
       >
         <div *dxTemplate="let mkc of 'userEmailTemplate'">
-          <div class="user-email-cell truncate" id="user-email-{{ mkc.data.id }}">
+          <div
+            mepCheckTruncation
+            (isTruncated)="addToTooltipMaps($event, mkc.data.id, 'userEmail')"
+            class="user-email-cell truncate"
+            id="user-email-{{ mkc.data.id }}"
+          >
             {{ mkc.data.userEmail }}
           </div>
           <dx-tooltip
+            *ngIf="isTooltipVisible(mkc.data.id, 'userEmail')"
             target="#user-email-{{ mkc.data.id }}"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -176,10 +188,16 @@
         cellTemplate="descriptionTemplate"
       >
         <div *dxTemplate="let mkc of 'descriptionTemplate'">
-          <div class="description-cell truncate" id="description-{{ mkc.data.id }}">
+          <div
+            mepCheckTruncation
+            (isTruncated)="addToTooltipMaps($event, mkc.data.id, 'description')"
+            class="description-cell truncate"
+            id="description-{{ mkc.data.id }}"
+          >
             {{ mkc.data.description }}
           </div>
           <dx-tooltip
+            *ngIf="isTooltipVisible(mkc.data.id, 'description')"
             target="#description-{{ mkc.data.id }}"
             showEvent="mouseenter"
             hideEvent="mouseleave"

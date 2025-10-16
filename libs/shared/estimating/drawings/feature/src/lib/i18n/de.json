@@ -55,7 +55,9 @@
       "removeDrawing": "Zeichnung entfernen",
       "removeInUseDrawing": "Sie können diese Zeichnung nicht entfernen, da ihr bereits Abnahmen zugeordnet sind.",
       "removeSavedDrawingFirstPart": "Sie können die Zeichnung nicht entfernen,",
-      "removeSavedDrawingSecondPart": "da ihr bereits Abnahmen zugeordnet sind."
+      "removeSavedDrawingSecondPart": "da ihr bereits Abnahmen zugeordnet sind.",
+      "autoRenameDrawings": "[Automatically rename drawing(s)]",
+      "autoRenameDrawingsTooltip": "[Sets the drawing name based on data from the drawing's title block.]"
     },
     "drawingScale": {
       "chooseAScale": "Ein Masstab wählen",
@@ -216,7 +218,7 @@
       "switchesAndSensors": "Switches and Sensors",
       "communications": "Communications",
       "fireAlarm": "Fire Alarm",
-      "lightingFixtures": "Lighting Fixtures",
+      "lightingFixtures": "Emergency and Exit Sign Fixtures",
       "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
       "motorsAndControls": "Motors and Controls",
       "powerDistributionEquipment": "Power Distribution Equipment"

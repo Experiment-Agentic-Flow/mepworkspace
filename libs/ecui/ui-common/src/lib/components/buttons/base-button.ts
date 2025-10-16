@@ -8,15 +8,15 @@ export class BaseButton {
     // Optional
     @Input() id: string;
 
-    @Output() onButton = new EventEmitter();
+    @Output() onButton = new EventEmitter<Event>();
 
-    buttonClicked() {
-        this.onButton.emit();
+    buttonClicked(event: Event) {
+        this.onButton.emit(event);
     }
 
     onKeyUp(event: KeyboardEvent) {
         if (event.key ===  KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-            this.buttonClicked();
+            this.buttonClicked(event);
         }
     }
 

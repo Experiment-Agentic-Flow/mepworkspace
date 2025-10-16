@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
@@ -113,14 +113,6 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
-  it('deleteLineItem() should dispatch a deleteLineItem() action to update the EstimateLineItem', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    subject.deleteLineItem('123456');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItem({ itemId: '123456' }));
-  });
-
   it('auditTrailRowUpdated() should dispatch an auditTrailRowUpdated() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 
@@ -137,41 +129,6 @@ describe('EstimateTakeoffFacade', () => {
     subject.clearAuditTrailExpandedRowDetails();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.clearAuditTrailExpandedRowDetails());
-  });
-
-  it('deleteLineItemsByAnnotationGroup() should dispatch a deleteLineItemsByAnnotationGroup() action to update the EstimateLineItems and annotations', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id' })
-    );
-  });
-
-  it('deleteLineItemsByAnnotations() should dispatch a deleteLineItemsByAnnotations() action to update the EstimateLineItems', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    const annotationGroup = {
-      id: 'test-group-id',
-      estimateLineItemId: 'test-takeoff-id',
-      annotations: [],
-    } as AnnotationGroup;
-
-    const annotationDetails = {
-      annotationGroup: annotationGroup,
-      countedCount: 5,
-      countedLength: 2,
-    };
-
-    subject.deleteLineItemsByAnnotations(['id1', 'id2'], [annotationDetails]);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.deleteLineItemsByAnnotations({
-        itemIds: ['id1', 'id2'],
-        annotationDetails: [annotationDetails],
-      })
-    );
   });
 
   it('isLineItemCreated$ should return true if estimateLineItem has been created', () => {

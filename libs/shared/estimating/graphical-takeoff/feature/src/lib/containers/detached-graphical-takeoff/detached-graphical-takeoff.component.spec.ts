@@ -16,6 +16,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { AddEndpointComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CanvasTool,
   LeftCanvasPanelContext,
@@ -135,6 +136,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       ],
       declarations: [
         DetachedGraphicalTakeoffComponent,
+        MockComponent(AddEndpointComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),

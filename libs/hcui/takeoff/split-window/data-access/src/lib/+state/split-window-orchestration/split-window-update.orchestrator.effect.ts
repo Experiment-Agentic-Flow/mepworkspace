@@ -48,21 +48,6 @@ export class SplitWindowUpdateOrchestratorEffects {
     { dispatch: false }
   );
 
-  deleteLineItemsByAnnotationsSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
-        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
-        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
-        map(() => {
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess()
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
   updateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(
     () =>
       this.actions$.pipe(
