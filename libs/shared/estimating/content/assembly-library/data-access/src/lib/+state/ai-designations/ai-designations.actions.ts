@@ -1,8 +1,7 @@
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { AISchedule, Designation } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI Schedules Preview Panel');
