@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   ViewChild,
 } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -41,7 +42,8 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { FeatureFlags } from 'C:/mepworkspace/libs/hcui/takeoff/estimate/takeoff-flags';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -93,6 +95,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   lastCreatedEstimateId: string;
   userId: string;
   customerId: string;
+  isEstimateLandingPageEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_EstimateLandingPage
+  );
 
   constructor(
     private formBuilder: FormBuilder,
@@ -104,18 +109,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private applicationSettingsApi: ApplicationSettingsApi,
     private projectsApi: ProjectsApi,
     private hcuiWbsApi: HcuiWbsApi,
+    private router: Router,
 
     private industriesApi: IndustriesApi,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.isAlive = true;
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
-   
-    this.hcuiWbsApi.getRegionalWbsReferenceData(this.applicationSettingsApi.region()).pipe(take(1))
-    .subscribe((estimateWbsTrees) => {
-    this.referenceWbsTreeListForRegion = estimateWbsTrees;
-    });
-    
+
+    this.hcuiWbsApi
+      .getRegionalWbsReferenceData(this.applicationSettingsApi.region())
+      .pipe(take(1))
+      .subscribe((estimateWbsTrees) => {
+        this.referenceWbsTreeListForRegion = estimateWbsTrees;
+      });
+
     this.estimateFacade.isActionResultSuccessfull$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isActionResultSuccessfull) => {
@@ -406,39 +414,42 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    this.isOnSubmit = true;
-
-    //checking if the form is invalid or the "Enter" key was already pressed to not create multiple estimates
-    if (this.isEstimateDataFormInvalid() || this.isEnterPressed) {
-      return;
-    }
-
-    this.isEnterPressed = true;
-
-    this.mapFormFieldsToViewModel();
-
-    if (this.isNewEstimate) {
-      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
-        projectId: this.selectedProjectId,
-      } as any;
-      let generateNewProject = false;
-      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-        generateNewProject = true;
-        projectInfo.projectName = this.estimateViewModel.name;
-        projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
+    if (this.isEstimateLandingPageEnabled()) {
+      this.router.navigate(['estimate-landing-page'], { state: { waitForResolver: false } });
+    } else {
+      //checking if the form is invalid or the "Enter" key was already pressed to not create multiple estimates
+      this.isOnSubmit = true;
+      if (this.isEstimateDataFormInvalid() || this.isEnterPressed) {
+        return;
       }
 
-      this.estimateFacade.startCreateEstimate({
-        transactionId: Guid.create().toString(),
-        estimateViewModel: { ...this.estimateViewModel },
-        generateNewProject: generateNewProject,
-        projectInfo: projectInfo,
-        templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-        customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
-      });
-      this.storeSelectedIndustry();
-    } else {
-      this.estimateFacade.updateSelectedEstimate(this.estimateViewModel);
+      this.isEnterPressed = true;
+
+      this.mapFormFieldsToViewModel();
+
+      if (this.isNewEstimate) {
+        let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
+          projectId: this.selectedProjectId,
+        } as any;
+        let generateNewProject = false;
+        if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
+          generateNewProject = true;
+          projectInfo.projectName = this.estimateViewModel.name;
+          projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
+        }
+
+        this.estimateFacade.startCreateEstimate({
+          transactionId: Guid.create().toString(),
+          estimateViewModel: { ...this.estimateViewModel },
+          generateNewProject: generateNewProject,
+          projectInfo: projectInfo,
+          templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+          customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
+        });
+        this.storeSelectedIndustry();
+      } else {
+        this.estimateFacade.updateSelectedEstimate(this.estimateViewModel);
+      }
     }
   }
 

@@ -8,6 +8,7 @@ export * from './lib/components/drawing-tab/drawing-tab.component';
 export * from './lib/components/found-ai-scale/found-scale-ai-notification.component';
 export * from './lib/components/rename-drawing-popup/rename-drawing-popup.component';
 export * from './lib/components/takeoff-options/takeoff-options.component';
+export * from './lib/components/estimate-landing-page/estimate-landing-page.component';
 export * from './lib/components/version-drawings/version-drawings.component';
 export * from './lib/resolvers/drawings.resolver';
 export * from './lib/services/scales.service';
