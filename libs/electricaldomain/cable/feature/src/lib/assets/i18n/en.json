@@ -56,7 +56,7 @@
         "search": "Search...",
         "errors": {
             "cableLength": "Cable length should be between {{min}} m and {{max}} m",
-            "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} m and {{max}} m.",
+            "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} {{unit}} and {{max}} {{unit}}.",
             "soilThermalRes": "Soil thermal resistivity should be between {{min}} K.m/W and {{max}} K.m/W.",
             "overriddenDeratingFactor": "Overridden {{deratingFactor}} should be between {{min}} and {{max}}.",
             "temperature": "Temperature should be an integer between {{min}} °C and {{max}} °C.",

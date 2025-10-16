@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
-import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
@@ -53,8 +53,8 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadProducts({ mode, searchWords, pageSize, pageNumber, filters }));
   }
 
-  loadProductSuggestions(searchWords: string) {
-    this.store.dispatch(SearchActions.loadProductSuggestions({ searchWords }));
+  loadProductSuggestions(searchWords: string, filters?: FilterParam[]): void {
+    this.store.dispatch(SearchActions.loadProductSuggestions({ searchWords, filters }));
   }
   
   clearSearchResults(): void {

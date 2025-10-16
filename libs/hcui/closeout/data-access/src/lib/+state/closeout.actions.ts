@@ -18,6 +18,7 @@ import {
   LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
+  QuotesPricingModel,
   RentalEquipmentPricingModel,
   SubContractor,
   SubContractorGroup,
@@ -608,6 +609,16 @@ export const updateSubContractorsPricingModelUsingLineItem = createAction(
 
 export const updateSubContractorsPricingModelUsingLineItemSuccess = createAction(
   '[Closeout] Update SubContractors Pricing Using Line Item Success',
+  props<{ data: FinalPricingAdjustmentResponse }>()
+);
+
+export const updateQuotesPricingModelUsingLineItem = createAction(
+  '[Closeout] Update Quotes Pricing Using Line Item',
+  props<{ data: QuotesPricingModel }>()
+);
+
+export const updateQuotesPricingModelUsingLineItemSuccess = createAction(
+  '[Closeout] Update Quotes Pricing Using Line Item Success',
   props<{ data: FinalPricingAdjustmentResponse }>()
 );
 

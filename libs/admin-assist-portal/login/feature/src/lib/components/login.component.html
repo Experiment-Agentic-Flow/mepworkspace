@@ -1,0 +1,22 @@
+<div class="page-container" *transloco="let t; read: 'login'">
+    <div class="container-left">
+        <img class="trimble-logo" src="/assets/images/trimble-logo-white.png" alt="Trimble Logo">
+    </div>
+
+    <div class="container-right">
+        <div class="flex-column">
+            <modus-wc-card layout="vertical" padding="normal">
+              <span slot="title" class="title">{{ t('welcome') }} <span class="medium-bold">{{ t('applicationName') }}</span></span>
+              <span slot="subtitle">{{ t('subtitle') }}</span>
+              
+              <div slot="actions" class="modus-wc-justify-end">
+                <modus-wc-button aria-label="Sign In" (click)="signInClick()">{{ t('signInBtn') }}</modus-wc-button>
+              </div>
+            </modus-wc-card>
+    
+            <a class="copyright" href="https://www.trimble.com/en/about" target="blank">
+                <span>© Copyright {{copyrightStartYear}} - {{copyrightCurrentYear}}, Trimble Inc.</span>
+            </a>
+        </div>
+    </div>
+</div>

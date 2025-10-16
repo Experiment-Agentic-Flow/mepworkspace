@@ -8,7 +8,6 @@ import { Store } from '@ngrx/store';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyConnectionTypeComponent } from '../supply-connection-type/supply-connection-type.component';
 import { SupplyParallelSuppliesComponent } from '../supply-parallel-supplies/supply-parallel-supplies.component';
-import { SupplyPhaseConductorSizingComponent } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplySpecificPhaseComponent } from '../supply-specific-phase/supply-specific-phase.component';
 import { SupplyVoltageComponent } from '../supply-voltage/supply-voltage.component';
 import { SupplyVoltagedropSettingComponent } from '../supply-voltagedrop-setting/supply-voltagedrop-setting.component';
@@ -23,7 +22,6 @@ import { SupplyVoltagedropSettingComponent } from '../supply-voltagedrop-setting
         SupplyConnectionTypeComponent,
         SupplySpecificPhaseComponent,
         SupplyVoltageComponent,
-        SupplyPhaseConductorSizingComponent,
         SupplyVoltagedropSettingComponent,
         SupplyParallelSuppliesComponent,
         TranslocoDirective

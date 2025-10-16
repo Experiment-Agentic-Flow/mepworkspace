@@ -90,12 +90,17 @@ export class SupportComponent implements OnInit {
       (state) => this.searchFacade.setFiltersState(state),
       (key, value) => {
         this.router.navigate(['/search'], {
-          queryParams: { [key]: value },
+          queryParams: { searchKey: this.getSuggestionPrefix(event.suggestion), [key]: value, mode: SearchViewModes.Filter },
           queryParamsHandling: 'merge'
         });
       },
       (query) => this.startSearchProcess(query),
     );
+  }
+
+  private getSuggestionPrefix(suggestion: string): string {
+    const idx = suggestion.indexOf('(');
+    return idx > -1 ? suggestion.slice(0, idx).trim() : suggestion;
   }
 
   ngOnDestroy(): void {

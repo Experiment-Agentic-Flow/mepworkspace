@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID, OnDestroy } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, LOCALE_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -12,7 +12,7 @@ import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { Observable, of, Subscription } from 'rxjs';
+import { Observable, of, switchMap } from 'rxjs';
 import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
@@ -104,7 +104,24 @@ export class SupplyComponent {
     } 
 
     this.supplyFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe(isloaded => this.loaded = isloaded);
-    route.params.pipe(takeUntilDestroyed()).subscribe(routeParams => this.routeChangedHandler(routeParams));
+    route.params
+      .pipe(
+        takeUntilDestroyed(),
+        switchMap((params) => {
+          this.isLoaded$ = this.supplyFacade.isLoaded$;
+          this.projectId = params['projectId'];
+          this.supplyId = params['supplyId'];
+          console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
+          return this.supplyFacade.fetchedSupply$;
+        })
+      )
+      .subscribe((supply) => {
+        if (!supply) {
+          this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
+        } else {
+          this.supply = supply;
+        }
+      });
   }
 
   supplies: SupplyEntity[];
@@ -135,24 +152,6 @@ export class SupplyComponent {
 
   isApplyEnabledSignal: Signal<boolean>;
   isApplying$: Observable<boolean>;
-
-  private routeChangedHandler(params: Params): void {
-    this.isLoaded$ = this.supplyFacade.isLoaded$;
-      this.projectId = params['projectId'];
-      this.supplyId = params['supplyId'];
-      console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
-      this.initializeSupply(this.projectId, this.supplyId);
-  }
-
-  initializeSupply(prjId: string, supId: string): void {
-    this.store.dispatch(initializeSupply({ projectId: prjId, supplyId: supId }));
-    this.supplyFacade.fetchedSupply$.pipe().subscribe((supply => {
-      console.log('%cIn onFetchedSupply$.pipe()', 'background: black; color: LightGreen');
-      if (supply !== null && supply !== undefined) {
-        this.supply = supply;
-      }
-    }));
-  }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
     console.log("Saving supply..")

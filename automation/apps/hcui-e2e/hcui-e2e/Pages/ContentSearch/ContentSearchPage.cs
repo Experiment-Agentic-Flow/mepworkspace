@@ -67,6 +67,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bySize = By.CssSelector("div[data-test-readonly-info-text='itemSize']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("buttonAddItem");
+    private By _byAutomaticFittingsGenerateButton = By.CssSelector("#sectionContentsTemplate #toggle");
 
     #endregion By locators
 
@@ -244,6 +245,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField);
 
     public bool IsItemsTabDisplayed() => ActionsHelper.IsElementDisplayed(_byItemsTab);
+
+    public void ClickAutomaticFittingsGenerateButton() => ActionsHelper.Click(_byAutomaticFittingsGenerateButton);
 
     #endregion methods
   }

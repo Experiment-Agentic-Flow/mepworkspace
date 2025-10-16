@@ -50,10 +50,10 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -782,6 +782,12 @@ describe('EstimateComponent', () => {
 
     expect(component.estimate.estimateInfo).toBeDefined();
     expect(component.estimate.estimateInfo.sections.jobEstimate.jobUnit).toBe('m2');
+    
+    component.estimate.estimateItems.forEach((ei) => {
+      ei.getCostItemsAsArray().forEach((ci) => {
+        expect(ci.estimateItem).toBe(ei);
+      });
+    });
   }));
 
   it('doProcessAddedEstimateItems', () => {
@@ -1140,6 +1146,11 @@ describe('EstimateComponent', () => {
     setupGrid(component);
     setupRows(20, component);
   
+    const viewInfo = component.viewState.getViewInfo();
+    const ViewInfoKey = viewInfo.key;
+    
+    viewInfo.key = '' as ViewInfoKeys;
+
     const rowCount = component.viewState.viewTable.getRowCount();
     expect(rowCount).toBe(20);
 
@@ -1150,7 +1161,52 @@ describe('EstimateComponent', () => {
     component.moveToQuantifyNextPrevEstimateItem(1, true);
     cellIndexes = component.viewState.getSelectedCellIndexes();
     expect(cellIndexes[0].rowIndex).toBe(0);
+
+    let row4 = component.viewState.getRowAtIndex(4);
+    let estimateItem4 = row4.dataItem as EstimateItem;
+    estimateItem4.isNormalItem = false;
+    component.moveToQuantifyNextPrevEstimateItem(3, false);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(5);
+
+    component.moveToQuantifyNextPrevEstimateItem(5, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(3);
+
+    viewInfo.key = ViewInfoKey;
   });
+
+  it('should go to next and previous item on a takeoff view', () => {
+    setupGrid(component);
+    setupRows(20, component);
+  
+    const viewInfo = component.viewState.getViewInfo();
+    const ViewInfoKey = viewInfo.key;
+    
+    viewInfo.key = ViewInfoKeys.Takeoff;
+
+    const rowCount = component.viewState.viewTable.getRowCount();
+    expect(rowCount).toBe(20);
+
+    let row4 = component.viewState.getRowAtIndex(4);
+    let estimateItem4 = row4.dataItem as EstimateItem;
+    estimateItem4.isAssemblyHeader = true;
+
+    let row5 = component.viewState.getRowAtIndex(5);
+    let estimateItem5 = row5.dataItem as EstimateItem;
+    estimateItem5.isAssemblyMember = true;
+
+    component.moveToQuantifyNextPrevEstimateItem(4, false);
+    let cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(6);
+
+    component.moveToQuantifyNextPrevEstimateItem(6, true);
+    cellIndexes = component.viewState.getSelectedCellIndexes();
+    expect(cellIndexes[0].rowIndex).toBe(4);
+
+    viewInfo.key = ViewInfoKey;    
+  });
+
 
   it('should Find items', () => {
     setupGrid(component);
@@ -1260,6 +1316,27 @@ describe('EstimateComponent', () => {
       component.onToolbarButton('undo');
       fixture.detectChanges();
       component.onToolbarButton('redo');
+    });
+  });
+
+  describe('isChoosable ', () => {
+    const wbsType = new WbsType("1", "2", "Uniformat 3", "Uniformat#3");
+    
+    it('should return true for normal item wbs fields ', () => {
+      const estimateItem = new EstimateItem("1", "2");
+      
+      const result = component.isChoosable(estimateItem, EstimateItem.composeWbsItemFieldName(wbsType, "name"));
+      expect(result.isChoosableColumn).toBeTrue();
+      expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
+    });
+
+    it('should return true for combineLikeItem wbs fields ', () => {
+      const estimateItemCombineLikeItems  = new EstimateItemGroupRow("1", "2", ViewRecGroupType.CombinedTotal);
+      const result = component.isChoosable(estimateItemCombineLikeItems, EstimateItem.composeWbsItemFieldName(wbsType, "name"));
+      expect(result.isChoosableColumn).toBeTrue();
+      expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
     });
   });
 
@@ -1431,7 +1508,7 @@ describe('EstimateComponent', () => {
 
   it('should query combined like items on combinedLikeItemsInfoChanged via viewTableCriteriaChanged', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
-    component.viewState.combinedLikeItemsInfoChanged();
+    component.viewState.combineLikeItemsInfoChanged();
     expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 

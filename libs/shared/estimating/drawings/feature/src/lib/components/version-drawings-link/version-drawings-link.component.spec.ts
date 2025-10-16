@@ -321,7 +321,6 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.drawingsSelectedQuantity).toBe('0');
     });
   });
-
   describe('ngOnDestroy', () => {
     it('should unsubscribe from all subscriptions', () => {
       createComponent();

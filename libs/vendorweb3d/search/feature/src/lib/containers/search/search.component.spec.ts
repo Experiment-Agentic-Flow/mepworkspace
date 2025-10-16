@@ -1134,7 +1134,7 @@ describe('SearchComponent', () => {
   describe('findProductSuggestions', () => {
     it('should call searchFacade.loadProductSuggestions with trimmed query', () => {
       component.findProductSuggestions('  testQuery  ');
-      expect(searchFacadeStub.loadProductSuggestions).toHaveBeenCalledWith('testQuery');
+      expect(searchFacadeStub.loadProductSuggestions).toHaveBeenCalledWith('testQuery', []);
     });
   });
 

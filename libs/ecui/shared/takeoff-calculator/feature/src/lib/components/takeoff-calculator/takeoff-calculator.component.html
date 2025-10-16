@@ -309,7 +309,7 @@
               class="row"
               #addSubtractButton
               id="addSubtractButton"
-              style="margin-top: 25px; padding-bottom: 25px"
+              [ngClass]="canLinkVariables ? 'addSubtractButton-canvas' : 'addSubtractButton-spreadsheet'"
               >
               <div class="col-auto">
                 <primary-button
@@ -415,6 +415,35 @@
         </div>
       </div>
     }
+
+      @if (!isAnEmptyRow && canLinkVariables) 
+      {
+      <div class="row total-quantity-row">
+          <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
+            <div class="row">
+              <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
+                <text-input
+                  [textInput]="takeoffQuantityLogic"
+                  [includeMagicLabel]="true"
+                  [label]="takeoffQuantityLabel"
+                  [alwaysShowLabel]="true"
+                  [placeHolder]="resultPlaceholder"
+                  [rightLabel]="true"
+                  [rightPlaceholder]="takeoffCalculatorEstimateItem.takeoffUnit ? takeoffCalculatorEstimateItem.takeoffUnit : missingUnitPlaceholderText"
+                  [rightTextTitle]="resultUnit"
+                  [isRightLabelReadOnly]="true"
+                  rightTextSize="12px"
+                  [isCssMedium]="true"
+                  [restoreFocusOnError]="false"
+                  [isReadOnly]="true"
+                  [backgroundColor]="'grey'"
+                >
+                </text-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
 
       @if (showPassControls && ! noCalculatorFormulaLoaded)
       {
