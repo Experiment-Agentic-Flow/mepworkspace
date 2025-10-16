@@ -16,7 +16,6 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -58,14 +57,13 @@ export class TakeoffContainerComponent implements OnInit {
     private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService
   ) {
-
+    this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });

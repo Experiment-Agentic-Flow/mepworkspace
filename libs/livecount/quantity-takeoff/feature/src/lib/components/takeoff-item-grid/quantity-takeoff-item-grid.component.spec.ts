@@ -44,7 +44,6 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { Guid } from 'guid-typescript';
-import { PropertyResetRequest } from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationGroup, AnnotationGroupType, CrudOperation, ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
