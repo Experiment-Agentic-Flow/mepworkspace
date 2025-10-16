@@ -96,7 +96,7 @@ export interface ViewRecManager {
     orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
     batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;    
     batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number) => void) => void;  
-    viewGroupRecTotalsComplete: (record: object, row: ViewRow) => void;
+    viewGroupRecTotalsComplete: (record: object, row: ViewRow, rowData: object) => void;
     viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;
     viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
     getViewRecs(): ViewRec[];

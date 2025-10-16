@@ -18,6 +18,7 @@
     "undoInRun": "Annuler",
     "deleteAnnotation": "Supprimer",
     "copy": "Copier",
+    "setAsEndpoint": "Définir comme point de terminaison",
     "paste": "Coller",
     "multiPageRun": "Multipage exécution",
     "adder": {
@@ -28,13 +29,23 @@
       "enable": "Activer l'élévation",
       "disable": "Désactiver l'élévation"
     },
-    "findInMeasurementSummary": "Trouver dans le résumé des mesures"
+    "findInMeasurementSummary": "Trouver dans le résumé des mesures",
+    "connectToEndpoint": "Se connecter au point de terminaison",
+    "submenu": {
+      "endpoints": "Points de terminaison",
+      "selectOnDrawing": "Sélectionner sur le dessin",
+      "newEndpoint": "Nouveau point de terminaison"
+    }
   },
   "annotationGroupsSelected": "groupes d'annotations sélectionnés.",
   "annotationLinkToast": {
     "toastContent": "Sélectionner une annotation à associer à votre article de la liste",
     "linkButton": "Associer",
     "cancelButton": "Annuler"
+  },
+  "linkTakeoff": {
+    "drawNewAnnotation": "Dessiner un nouveau",
+    "selectExistingAnnotation": "Sélectionner existant"
   },
   "drawings": {
     "manualRenameDrawing": "Renommer manuellement",
@@ -97,6 +108,7 @@
     "linkedView": "Vue liée",
     "count": "Compter",
     "length": "Longueur",
+    "pathway": "Chemin",
     "autoCount": "Comptage automatique",
     "activatePolarMode": "Activer le mode polaire",
     "deactivatePolarMode": "Désactiver le mode polaire",
@@ -179,7 +191,14 @@
       }
     }
   },
-   "selectionRectangleButtons": {
-    "removeSelectionTootlip": "Supprimer la zone de sélection et effacer les résultats associés"
+  "selectionRectangleButtons": {
+    "cancel": "Annuler"
+  },
+  "endPoint": {
+    "endPointName": "Nom du point de terminaison",
+    "namePlaceholder": "Entrez le nom du point de terminaison",
+    "nameRequired": "Le nom du point de terminaison est requis",
+    "cancelButton": "Annuler",
+    "confirmButton": "Confirmer"
   }
 }

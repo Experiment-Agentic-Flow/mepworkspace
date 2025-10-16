@@ -1,4 +1,4 @@
-import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, effect, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   QuantityTakeoffFacade,
@@ -14,7 +14,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
@@ -54,6 +54,7 @@ export class TakeoffContainerComponent implements OnInit {
   );
   newGridHeight: number;
   show3DView: boolean;
+  isQuantityTakeoffLoading: Signal<boolean>;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -92,6 +93,22 @@ export class TakeoffContainerComponent implements OnInit {
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });
+
+    effect(() => {
+      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+      if (
+        qty?.countedCount &&
+        this.activeQuantity &&
+        this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+      ) {
+        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+          quantityTakeoffId: this.activeQuantityTakeoffId,
+          value: qty.countedCount,
+        });
+      }
+    });
+
+    this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
   }
 
   ngOnInit(): void {
@@ -110,7 +127,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
     this.resetOnQuantityCleared();
-    this.updateTakeoffCountOnAnnotationDrawn();
   }
 
   ngOnDestroy(): void {
@@ -181,36 +197,19 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-            quantityTakeoffId: this.activeQuantityTakeoffId,
-            value: qty.countedCount,
-          });
-        }
-      });
-  }
-
   private setTakeoffTool() {
     const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
       this.activeQuantity.annotationType
     );
 
-    if (annotationGroupType) {
-      this.sharedGraphicalTakeoffApi.startTakeoff({
-        takeoffId: this.activeQuantityTakeoffId,
-        itemDescription: undefined,
-        annotationGroupType,
-        isLinkToEstimatingStep: false,
-        canDraw: true,
-      });
-    }
+    this.sharedGraphicalTakeoffApi.startTakeoff({
+      takeoffId: this.activeQuantityTakeoffId,
+      itemDescription: undefined,
+      annotationGroupType,
+      isLinkToEstimatingStep: false,
+      canDraw: true,
+      presentation: 'primary',
+    });
   }
 
   private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {

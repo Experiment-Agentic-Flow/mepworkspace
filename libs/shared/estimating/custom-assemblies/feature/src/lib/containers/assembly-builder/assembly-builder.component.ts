@@ -192,15 +192,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   onChangeAssemblyDetails(e) {
-    //To stop expression changed errors changing from null to undefined
-    if (!this.assemblyName && !e.assemblyName) {
-      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
-      this.isAssemblyValid = this.isValidAssembly();
-    } else {
+    if (e.assemblyName !== undefined && e.assemblyName !== null) {
       this.assemblyName = e.assemblyName;
-      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
-      this.isAssemblyValid = this.isValidAssembly();
     }
+    if (e.takeoffTypeCount !== undefined && e.takeoffTypeLength !== undefined) {
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+    }
+    this.isAssemblyValid = this.isValidAssembly();
   }
 
   getTakeoffType(takeoffTypeCount: boolean, takeoffTypeLength: boolean): AssemblyType {
@@ -399,7 +397,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   handleTakeOffType(selectedAssembly: Assembly): void {
     // takeoff type is automatically updated for assemblies and designations that haven't been taken off
-    var currentTakeoffType = this.takeoffType;
+    var currentTakeoffType = this.assemblyType;
     if (this.assemblyCategory == AssemblyCategory.Assembly || !this.isDesignationInUse) {
       if (this.hasItems) {
         this.takeoffType = this.getTakeoffTypeFromAssemblyItems();
@@ -416,7 +414,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
     if (!this.isDesignationInUse) {
       // designation hasn't been taken off
-      if (currentTakeoffType !== this.takeoffType && this.hasItems) {
+      if (currentTakeoffType !== undefined && currentTakeoffType !== this.takeoffType && this.hasItems) {
         this.showTakeoffTypeChangedDialog();
       }
 

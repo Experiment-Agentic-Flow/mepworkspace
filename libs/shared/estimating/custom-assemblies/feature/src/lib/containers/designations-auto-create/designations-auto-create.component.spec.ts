@@ -1,11 +1,11 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input }    from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { Mock, MockComponent, MockDirective, MockService } from 'ng-mocks';
 import {
   CanvasComponent,
   CanvasLassoToolbarComponent,
@@ -18,7 +18,13 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, of, BehaviorSubject, Subject } from 'rxjs';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { fi } from 'date-fns/locale';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -27,6 +33,8 @@ describe('DesignationsAutoCreateComponent ', () => {
   let authenticateApi: AuthenticateApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let estimatesApi: EstimatesApi;
+  let annotationStylesApi: AnnotationStylesApi;
+  let jobStylesSubject: BehaviorSubject<any>;
 
   // Mock translations for testing
   const translations = {
@@ -38,7 +46,19 @@ describe('DesignationsAutoCreateComponent ', () => {
     },
   };
 
+  @Directive({
+    selector: '[mepSpinner]',
+    standalone: true
+  })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+  }
+
   beforeEach(() => {
+    // Reinitialize subjects for each test to avoid pollution
+    jobStylesSubject = new BehaviorSubject<any>([]);
+
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
@@ -46,9 +66,15 @@ describe('DesignationsAutoCreateComponent ', () => {
       createAiDesignationsSuccess$: EMPTY
     });
 
-    estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId: signal(null),
+    annotationStylesApi = MockService(AnnotationStylesApi, {
+      jobStyles$: jobStylesSubject.asObservable(),
+      loadJobStyles: jest.fn(),
     });
+
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimateId = signal(null);
+    estimatesApi.selectedEstimateId$ = EMPTY;
+    estimatesApi.selectedEstimate$ = EMPTY; // Default value to prevent undefined errors
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
@@ -67,6 +93,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasLassoToolbarComponent),
         MockComponent(AiDesignationsPreviewPanelComponent),
+        MepSpinnerDirectiveStub,
         TranslocoTestingModule.forRoot({
           langs: { en: translations },
           translocoConfig: {
@@ -82,11 +109,12 @@ describe('DesignationsAutoCreateComponent ', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
       ],
     }).compileComponents();
     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
       set: {
-        imports: [TranslocoTestingModule, CommonModule],
+        imports: [TranslocoTestingModule, CommonModule, MepSpinnerDirectiveStub],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -126,13 +154,86 @@ describe('DesignationsAutoCreateComponent ', () => {
       });
     });
 
+     describe('load job styles ', () => {
+      it('should load job styles when they are not loaded', () => {
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
+
+        jobStylesSubject.next([]); // No job styles loaded
+
+        const estimate: Estimate = {
+          id: 'id',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        estimatesApi.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimateId$ = of('id');
+
+        initComponent();
+
+        fixture.detectChanges();
+
+        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('id', Industry.Electrical);
+      });
+
+      it('should load job styles when they are loaded for another job', () => {
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
+
+        jobStylesSubject.next([
+          { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
+          { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+        ]);
+
+        const estimate: Estimate = {
+          id: 'id',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        estimatesApi.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimateId$ = of('id');
+
+        initComponent();
+
+        fixture.detectChanges();
+
+        expect(annotationStylesApi.loadJobStyles).toHaveBeenCalledWith('id', Industry.Electrical);
+      });
+
+      it('should not load job styles when they are already loaded for the same job', () => {
+        const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
+
+        jobStylesSubject.next([
+          { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
+          { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+        ]);
+
+        const estimate: Estimate = {
+          id: 'id',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        estimatesApi.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimateId$ = of('job-id');
+        initComponent();
+
+        fixture.detectChanges();
+
+        expect(annotationStylesApi.loadJobStyles).not.toHaveBeenCalled();
+      });
+    });
+
 
     it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes and is for the current drawing', () => {
       const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
       const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
       const component = fixture.componentInstance;
 
-      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [<any>{id: "12345"}], name: 'Schedule 1' }];
 
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.createDesignationsButtonDisabled).toBe(true);
@@ -146,6 +247,24 @@ describe('DesignationsAutoCreateComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.createDesignationsButtonDisabled).toBe(false);
       expect(component.currentSchedule).toEqual(aiSchedules[0]);
+    });
+
+    it('should set noResultsFound to true when aiSchedules changes and is for the current drawing and there are no designations', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+      component.noResultsFound = false;
+      component.scheduleLoaded = true;
+
+      const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(aiDesignationsFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
+
+      fixture.detectChanges();
+
+      expect(component.noResultsFound).toBe(true);
+      expect(component.scheduleLoaded).toBe(false);
     });
 
      it('should set current schedule to null if there are no schedules for the current drawing', () => {
@@ -307,8 +426,8 @@ describe('DesignationsAutoCreateComponent ', () => {
       .toHaveBeenCalledWith(
         'estimate-1',
         [<any>{id: "12345"}],
-        {description: 'Schedule 1', parentId: null },
-        'Estimating:Designations_estimate-1',
+        {description: 'Schedule 1', parentId: null, entityId: 'estimate-1'} as any,
+        'Estimating:Designations',
         'drawing-1'
       );
     });
@@ -403,6 +522,8 @@ describe('DesignationsAutoCreateComponent ', () => {
 
       // Spy on the facade method
       jest.spyOn(aiDesignationsFacade, 'getAiDesignations');
+      component.getAiSchedulesSuccess = true;
+      component.noResultsFound = true;
 
       // Call the method with a mock event
       component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
@@ -414,6 +535,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         estimateId: '456',
       });
       expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.noResultsFound).toBe(false);
     });
   });
 

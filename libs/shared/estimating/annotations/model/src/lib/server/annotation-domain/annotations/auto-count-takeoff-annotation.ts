@@ -4,7 +4,8 @@ import {
   CommonCircleAnnotationProps,
   CommonCountableAnnotationProps,
   CommonPointTextProps,
-  CommonTakeoffAnnotationProps
+  CommonTakeoffAnnotationProps,
+  EndPoint,
 } from './common-annotation-props';
 
 export type AutoCountTakeoffAnnotation = CommonCircleAnnotationProps &
@@ -19,4 +20,5 @@ export type AutoCountTakeoffAnnotation = CommonCircleAnnotationProps &
     /** NOT USED for count takeoff, but it exists because every circle defines the area. */
     area: number;
     ordinal: number;
+    endPoint?: EndPoint;
   };

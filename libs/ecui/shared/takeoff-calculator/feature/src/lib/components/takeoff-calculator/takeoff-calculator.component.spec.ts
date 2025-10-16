@@ -235,6 +235,30 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should onNextItemClicked', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: false});
+  });
+
+  it('should onPreviousItemClicked', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click'));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: false});
+  });
+
+  it('should onNextItemClicked with shift key', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onNextItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: true});
+  });
+
+  it('should onPreviousItemClicked with shift key', () => {
+    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+    component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
+    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
+  });
+
   it('should emit onAddResult and onSubtractResult', () => {
     component.calculationResultLogic.setValueDirect(12);
     const onAddSpy = spyOn(component.addToQuantity, 'emit');
@@ -1199,6 +1223,42 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.showBusyCalculatingSnackBar();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set takeoffQuantityLogic when passesLoaded is called', () => {
+    // Setup
+    component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+    const mockTotal = 10.5;
+    let passesArray: Pass[] = [
+      new Pass(PassType.Add, 1),
+    ];
+    
+    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
+    
+    // Act
+    component.passesLoaded(passesArray);
+    
+    // Assert
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
+  });
+
+  it('should set takeoffQuantityLogic when passesLoaded is called and empty takeoffUnit', () => {
+    // Setup
+    component.takeoffCalculatorEstimateItem.takeoffUnit = '';
+    const mockTotal = 10.5;
+    let passesArray: Pass[] = [
+      new Pass(PassType.Add, 1),
+    ];
+    
+    spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
+    
+    // Act
+    component.passesLoaded(passesArray);
+    
+    // Assert
+    expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
+    expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('', jasmine.any(Function));
   });
 
   it('should set_formula', () => {

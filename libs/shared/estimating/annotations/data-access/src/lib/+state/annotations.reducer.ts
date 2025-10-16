@@ -25,9 +25,6 @@ import {
   clearSelectedAnnotations,
   commitPendingAnnotationGroups,
   commitPendingAnnotationGroupsSuccess,
-  deleteAnnotationGroupByEstimateLineItemId,
-  deleteAnnotationGroupByEstimateLineItemIdError,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess,
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
@@ -173,7 +170,6 @@ export function annotationsReducer(
   action: AnnotationActionsUnion | AnnotationCommandsUnion | MeasurementEventsUnion
 ): AnnotationsState {
   switch (action.type) {
-    case AnnotationCommands.setCurrentAnnotationGroup.type:
     case setCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: action.group };
       break;
@@ -194,10 +190,16 @@ export function annotationsReducer(
 
         state = {
           ...state,
+          annotationGroupsBeingSaved: [],
           drawingId: action.drawingId,
           loaded: false,
           annotationGroups: [],
           baseFilters,
+        };
+      } else {
+        state = {
+          ...state,
+          annotationGroupsBeingSaved: [],
         };
       }
       break;
@@ -356,7 +358,6 @@ export function annotationsReducer(
       break;
     }
 
-    case deleteAnnotationGroupByEstimateLineItemId.type:
     case deleteAnnotationGroupsByItemIdsFromTypical.type:
     case deleteAnnotationGroupsByItemIds.type: {
       state = {
@@ -387,7 +388,7 @@ export function annotationsReducer(
         if (baseFilters.layers[layerId]) {
           baseFilters.layers[layerId].isVisible = true;
         } else {
-          baseFilters.layers[layerId] = { checked: true, isVisible: true };
+          baseFilters.layers[layerId] = { checked: true, isVisible: true, name: undefined };
         }
 
         const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
@@ -424,36 +425,12 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupByEstimateLineItemIdError.type:
     case deleteAnnotationGroupsByItemIdsFromTypicalError.type:
     case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
         isAnnotationGroupError: true,
         isAnnotationGroupDeleted: false,
-      };
-      break;
-    }
-    case deleteAnnotationGroupByEstimateLineItemIdSuccess.type: {
-      let drawingId: string;
-
-      const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {
-        if (group.estimateLineItemId === action.payload) {
-          drawingId = group.multiPageId
-            ? undefined // if multi-page, it saved groups on other drawings
-            : group.drawingId;
-          return false;
-        }
-        return true;
-      });
-
-      const annotationsDeleted = buildAnnotationsDeleted(drawingId, listWithDeletedGroupRemoved);
-
-      state = {
-        ...state,
-        annotationGroups: [...listWithDeletedGroupRemoved],
-        isAnnotationGroupDeleted: true,
-        annotationsDeleted,
       };
       break;
     }
@@ -769,8 +746,8 @@ export function annotationsReducer(
     case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
-        (annotationGroup) => annotationGroup.id === action.measurementId
-                            || annotationGroup.multiPageId === action.measurementId
+        (annotationGroup) =>
+          annotationGroup.id === action.measurementId || annotationGroup.multiPageId === action.measurementId
       );
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;

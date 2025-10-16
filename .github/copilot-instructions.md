@@ -10,29 +10,29 @@
 
 All code must follow **Angular 20+** practices:
 
-| Feature | Implementation Approach |
-|---------|-------------------------|
-| Components | Standalone components by default |
-| State Management | Signal-based for local state, NgRx for global state |
-| Forms | Fully typed reactive forms with typesafe controls |
-| Reactive Programming | RxJS 7.8+ with takeUntilDestroyed pattern |
-| Dependency Injection | `inject()` function over constructor injection where appropriate |
-| Component Inputs | Required inputs for mandatory data |
-| Component Templates | Self-closing tags for components without content |
-| Optimization | Defer blocks for lazy loading |
-| Routing | Lazy loading with standalone component routes |
-| Control Flow | Always use the new built-in control flow syntax: `@if`, `@for`, `@switch`, `@defer`. Do not use legacy `*ngIf`, `*ngFor`, `*ngSwitch*` unless maintaining backwards compatibility in legacy-only code. Prefer `@for (...; track item.id)` with explicit tracking. |
+| Feature              | Implementation Approach                                                                                                                                                                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Components           | Standalone components by default                                                                                                                                                                                                                                  |
+| State Management     | Signal-based for local state, NgRx for global state                                                                                                                                                                                                               |
+| Forms                | Fully typed reactive forms with typesafe controls                                                                                                                                                                                                                 |
+| Reactive Programming | RxJS 7.8+ with takeUntilDestroyed pattern                                                                                                                                                                                                                         |
+| Dependency Injection | `inject()` function over constructor injection where appropriate                                                                                                                                                                                                  |
+| Component Inputs     | Required inputs for mandatory data                                                                                                                                                                                                                                |
+| Component Templates  | Self-closing tags for components without content                                                                                                                                                                                                                  |
+| Optimization         | Defer blocks for lazy loading                                                                                                                                                                                                                                     |
+| Routing              | Lazy loading with standalone component routes                                                                                                                                                                                                                     |
+| Control Flow         | Always use the new built-in control flow syntax: `@if`, `@for`, `@switch`, `@defer`. Do not use legacy `*ngIf`, `*ngFor`, `*ngSwitch*` unless maintaining backwards compatibility in legacy-only code. Prefer `@for (...; track item.id)` with explicit tracking. |
 
 ## Configuration Structure
 
 ### Core Configuration Files
 
-| File | Purpose |
-|------|---------|
+| File                                                                                               | Purpose                                |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | [`instructions/workspace-context.instructions.md`](instructions/workspace-context.instructions.md) | Monorepo structure, naming conventions |
-| [`instructions/security.instructions.md`](instructions/security.instructions.md) | Security practices, XSS prevention |
-| [`instructions/nx.instructions.md`](instructions/nx.instructions.md) | NX patterns, library structures |
-| [`prompts/snippet-ts.prompt.md`](prompts/snippet-ts.prompt.md) | Code templates and patterns |
+| [`instructions/security.instructions.md`](instructions/security.instructions.md)                   | Security practices, XSS prevention     |
+| [`instructions/nx.instructions.md`](instructions/nx.instructions.md)                               | NX patterns, library structures        |
+| [`prompts/snippet-ts.prompt.md`](prompts/snippet-ts.prompt.md)                                     | Code templates and patterns            |
 
 ### App & Library-Specific Configurations
 
@@ -43,13 +43,12 @@ All code must follow **Angular 20+** practices:
 
 ### Code Generation
 
-| Command | Purpose |
-|---------|---------|
-| `/snippet component` | Generate an Angular component |
-| `/snippet service` | Create a service with proper DI patterns |
-| `/snippet test` | Generate component test boilerplate |
-| `/npx nx generate` | Access NX code generation commands |
-
+| Command              | Purpose                                  |
+| -------------------- | ---------------------------------------- |
+| `/snippet component` | Generate an Angular component            |
+| `/snippet service`   | Create a service with proper DI patterns |
+| `/snippet test`      | Generate component test boilerplate      |
+| `/npx nx generate`   | Access NX code generation commands       |
 
 ### Code Quality & Reviews
 
@@ -69,13 +68,14 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 | `/review best-practices` | Suggest Angular best practices | Emphasizes modern control flow, signals, DI patterns |
 | `/review accessibility` | Review for a11y issues | Checks semantics, focus handling, discernible names |
 | `/review complexity` | Identify code for refactoring | Highlights cyclomatic hotspots & architectural smells |
+| `/review branch` | Comprehensive review of current branch changes vs develop |
 | `/refactor` | Get refactoring suggestions | Provides minimal safe patch or stepwise plan |
 | `/doc generate` | Create component/service documentation | Summarizes public API & usage notes |
 | `/commit` | Generate commit messages following conventions | Scans staged changes, produces structured message |
 | `/scan secrets` | Check for committed credentials | Pattern + heuristic scan for tokens/passwords |
 
 #### Pull Request Reviews (Bitbucket)
-When a user requests a PR review (e.g. `/review pr 1234` or "review PR #1234"):
+When a user requests a PR review (e.g. `/review pr 1234`):
 1. Use `bitbucket-mcp` to fetch the pull request metadata (title, author, branches).
 2. Call the `get_diff` method to retrieve all file changes for the PR.
 3. Classify each changed file by Nx layer (apps / libs/{domain}/{feature}/{type}).
@@ -90,7 +90,7 @@ If the PR includes new services/components/effects without corresponding spec up
 ##### Minimal Example Interaction
 User: `/review pr 4821`
 Assistant internal steps:
- - bitbucket-mcp: fetch PR #4821 metadata
+ - bitbucket-mcp: fetch PR with ID 4821 metadata
  - bitbucket-mcp: get_diff (collect added/removed line counts)
  - Analyze imports & patterns, compile findings
  - Respond with structured Angular Reviewer output
@@ -101,24 +101,35 @@ If a specific file subset is requested (e.g. "review PR 4821 focusing on libs/hc
 ## Using These Configurations
 
 For **New Components & Services**:
-- Reference templates in `prompts/copilot-ts.prompt.md`
+- Reference templates in `prompts/snippet-ts.prompt.md`
 - Use the appropriate snippet command for consistent structure
-- Ensure adherence to Angular 18+ practices
+- Ensure adherence to Angular 20+ practices
 
 For **Library Development**:
+
 - Follow NX library patterns (feature, UI, data-access, util)
 - Check app/library-specific configurations in `.copilotrc` files
 - Use proper tagging for maintainable dependency graph
 
 For **Security Implementation**:
-- Reference patterns in `copilot-security.instructions.md`
+- Review `.github/instructions/security.instructions.md`
 - Use Angular's built-in security features
 - Follow CSRF protection and XSS prevention guidelines
 
 For **Code Refactoring**:
+
 - Use `/review` commands to identify improvement areas
-- Reference patterns in `prompts/copilot-ts.prompt.md`
+- Reference patterns in `prompts/snippet-ts.prompt.md`
 - Maintain adherence to coding standards during refactoring
+
+### Branch Review Workflow
+
+- Trigger `/review branch` from Copilot Chat to load `.github/prompts/review-branch-changes.prompt.md`
+- Run `git fetch origin develop:refs/remotes/origin/develop` before diffing
+- Inspect local commits with `git diff origin/develop...HEAD`
+- Compare remote state using `git diff origin/develop...@{u}` once an upstream is set
+- List affected projects: `npx nx show projects --affected --base=origin/develop --head=HEAD`
+- Visualize affected graph (optional): `npx nx graph --affected --base=origin/develop --head=HEAD`
 
 ## Extending Configurations
 
@@ -127,13 +138,6 @@ For **Code Refactoring**:
 3. Add domain terminology to enhance Copilot understanding
 4. Place in the root of the target app or library directory
 
-## Security Best Practices
+## Security Reference
 
-- No hardcoded secrets or tokens in source code
-- Implement proper token refresh mechanisms
-- Use Angular's `DomSanitizer` for XSS prevention
-- Configure Content Security Policy
-- Apply CSRF protection for API calls
-- Use `HttpInterceptors` for security headers
-- Validate input on both client and server
-- Run regular security scans with `/scan secrets`
+Consult `.github/instructions/security.instructions.md` for the authoritative checklist covering token handling, data access, XSS/CSRF mitigation, routing guards, and alert patterns.

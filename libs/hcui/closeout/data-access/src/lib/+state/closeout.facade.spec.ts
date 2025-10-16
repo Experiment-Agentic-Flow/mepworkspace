@@ -545,6 +545,15 @@ describe('CloseoutFacade', () => {
     );
   });
 
+  it('updateQuotesPricingModelUsingLineItemData() should dispatch updateQuotesPricingModelUsingLineItem', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    const quotesPayload = <any>{};
+    facade.updateQuotesPricingModelUsingLineItemData(quotesPayload);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateQuotesPricingModelUsingLineItem({ data: quotesPayload })
+    );
+  });
+
   it('updateTotalsUsingLineItemData() should dispatch updateTotalsUsingLineItem', () => {
     const spy = jest.spyOn(store, 'dispatch');
     const finalPricingPayload = <any>{};

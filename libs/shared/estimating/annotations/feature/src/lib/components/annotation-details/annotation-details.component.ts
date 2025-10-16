@@ -1,17 +1,23 @@
 import { Component, computed, effect } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { FormBuilder, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroupType,
   AnnotationType,
+  AutoCountTakeoffAnnotation,
+  EndPoint,
+  ManualCountTakeoffAnnotation,
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { combineLatest } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -45,6 +51,7 @@ export class AnnotationDetailsComponent {
   private readonly groupId = computed(() => this.selectedAnnotationGroup()?.id);
   readonly groupType = computed(() => this.firstAnnotation()?.groupType);
 
+  readonly selectedCountAnnotations = this.annotationsFacade.selectedCountAnnotations;
   readonly annotationCount = this.annotationsFacade.annotationCount;
   readonly annotationLength$ = this.annotationsFacade.annotationLength$;
   readonly adderInfo$ = this.annotationsFacade.selectedGroupAdderInfo$;
@@ -94,12 +101,6 @@ export class AnnotationDetailsComponent {
     label: ['', [Validators.required]],
     detailScale: [null as WorkspaceDetailScale['name'], [Validators.required]],
   });
-  private get detailScale() {
-    return this.workspaceForm.get('detailScale');
-  }
-  get label() {
-    return this.workspaceForm.get('label');
-  }
 
   readonly noteForm = this.formBuilder.group({
     text: [''],
@@ -119,6 +120,15 @@ export class AnnotationDetailsComponent {
       return annotationGroup?.description;
     })
   );
+
+  readonly canApplyPathwayDescription = computed(() => this.groupType() === AnnotationGroupType.pathway);
+
+  readonly pathwayForm = new FormGroup({
+    customDescription: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, this.noWhitespaceValidator],
+    }),
+  });
 
   readonly canApplySourceName$ = combineLatest([
     this.selectedAnnotationGroup$,
@@ -140,9 +150,35 @@ export class AnnotationDetailsComponent {
 
   readonly canEnableAutoBranching = computed(
     () =>
-      [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].includes(this.groupType()) &&
-      this.sharedGraphicalTakeoffFeatures.autoBranching()
+      this.annotationObjectInfo.supportSetEndpoint(this.firstAnnotation()) &&
+      this.sharedGraphicalTakeoffFeatures.autoBranching() &&
+      this.annotationsFacade.selectedAnnotationIds()?.length === 1
   );
+
+  readonly endPointForm: FormGroup<{ name: FormControl<string> }> = new FormGroup({
+    name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, this.noWhitespaceValidator],
+    }),
+  });
+
+  private noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
+    const raw = (control.value ?? '') as string;
+    if (raw.length > 0 && raw.trim().length === 0) {
+      return { whitespace: true };
+    }
+    return null;
+  }
+
+  readonly endPointName = computed(() => {
+    const firstAnnotation = this.firstAnnotation();
+
+    if (!firstAnnotation || !('endPoint' in firstAnnotation)) {
+      return null;
+    }
+
+    return firstAnnotation.endPoint?.name;
+  });
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -151,6 +187,7 @@ export class AnnotationDetailsComponent {
     private formBuilder: FormBuilder,
     private scalesService: ScalesService,
     private stateService: StateService,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
     effect(() => {
@@ -159,17 +196,25 @@ export class AnnotationDetailsComponent {
         return;
       }
 
-      this.detailScale.setValue('detailScale' in firstAnnotation ? firstAnnotation.detailScale?.name : undefined);
-      this.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
+      this.workspaceForm.controls.detailScale.setValue(
+        'detailScale' in firstAnnotation ? firstAnnotation.detailScale?.name : undefined
+      );
+      this.workspaceForm.controls.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
       this.text.setValue('text' in firstAnnotation ? firstAnnotation.text : undefined);
+
+      this.endPointForm.controls.name.setValue('endPoint' in firstAnnotation ? firstAnnotation.endPoint?.name : '', {
+        emitEvent: false,
+      });
+      this.pathwayForm.controls.customDescription.setValue(this.customDescription(), { emitEvent: false });
     });
   }
 
   onWorkspaceLabelChanged() {
-    this.label.setValue((this.label.value || '').trim());
-    if (this.label.invalid) {
+    if (this.workspaceForm.controls.label.invalid) {
       return;
     }
+
+    const label = this.workspaceForm.controls.label.value?.trim() || '';
 
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
       group.annotations.forEach((annotation) => {
@@ -177,7 +222,7 @@ export class AnnotationDetailsComponent {
           annotation.groupType === AnnotationGroupType.rectangularWorkspace ||
           annotation.groupType === AnnotationGroupType.polygonWorkspace
         ) {
-          annotation.label = this.label.value;
+          annotation.label = label;
         }
       });
     });
@@ -235,5 +280,51 @@ export class AnnotationDetailsComponent {
 
   onCalibrate() {
     this.onWorkspaceDetailScaleChanged({ id: SCALE_TO_BE_CALIBRATED_ID } as WorkspaceDetailScale);
+  }
+
+  setShowAddEndpointPopup(show: boolean) {
+    this.sharedGraphicalTakeoffApi.setShowAddEndpointPopup(show);
+  }
+
+  onDeleteEndpointName() {
+    this.saveAnnotationEndpoint(null);
+  }
+
+  onChangeEndpointName(name: string) {
+    if (this.endPointForm.invalid) {
+      return;
+    }
+
+    const trimmedName = name?.trim();
+    if (!trimmedName) {
+      return;
+    }
+
+    this.saveAnnotationEndpoint({ name: trimmedName });
+  }
+
+  onChangePathwayCustomDescriptionText(customDescription: string) {
+    if (this.pathwayForm.invalid) {
+      return;
+    }
+    const trimmedDescription = customDescription.trim();
+
+    if (trimmedDescription === this.customDescription()) {
+      return;
+    }
+
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      group.customDescription = trimmedDescription;
+    });
+  }
+
+  private saveAnnotationEndpoint(endpoint?: EndPoint) {
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      group.annotations.forEach((a) => {
+        if (a.id === this.firstAnnotation().id) {
+          (a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation).endPoint = endpoint;
+        }
+      });
+    });
   }
 }

@@ -191,14 +191,14 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
 
   onKeyUpItem(event: KeyboardEvent, name: string) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-        this.buttonClicked();
+        this.buttonClicked(event);
     }
   }
 
-  buttonClicked() {
+  buttonClicked(event: Event) {
     if (!this.disabled) {
         ++this.clickCount;
-        super.buttonClicked();
+        super.buttonClicked(event);
     }
   }
 

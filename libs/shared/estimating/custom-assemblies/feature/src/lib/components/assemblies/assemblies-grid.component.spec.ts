@@ -19,7 +19,7 @@ import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/mo
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -60,6 +60,7 @@ describe('AssembliesGridComponent', () => {
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
       selectedList$: EMPTY,
       lists$: of([]),
+      listsLoaded: signal(false),
     });
 
     const gridConfigStub = MockService(AssembliesGridConfig, {
@@ -363,7 +364,6 @@ describe('AssembliesGridComponent', () => {
           (contentListManagementApiMock.selectedList$ as BehaviorSubject<ContentList>).next(testCase);
 
           expect(component.hasAssemblies).toBe(false);
-          expect(component.isSpinnerVisible).toBe(false);
           expect(component.gridOptions.dataSource).toBeNull();
         });
       });
@@ -451,6 +451,58 @@ describe('AssembliesGridComponent', () => {
 
         expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
       });
+    });
+
+    it('should set listsLoaded on true if list loading is complete', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      initializeComponent();
+
+      expect(component.listsLoaded()).toEqual(true);
+    });
+
+    it('should show noListsContainer when lists loading is completed and there are no lists', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      initializeComponent();
+
+      const noListsContainer = fixture.debugElement.nativeElement.querySelector('#noListsContainer');
+      expect(noListsContainer).toBeDefined();
+    });
+
+    it('should not show noListsContainer when lists loading is not completed and there are no lists', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(false);
+      initializeComponent();
+
+      const noListsContainer = fixture.debugElement.nativeElement.querySelector('#noListsContainer');
+      expect(noListsContainer).toBeNull();
+    });
+
+    it('should show assembliesGrid when lists loading is completed and selected list is defined', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(true);
+      contentListManagementApi.selectedList$ = of({} as ContentList);
+      assembliesFacade.assemblies$ = of([{} as Assembly]);
+
+      initializeComponent();
+
+      const assembliesGrid = fixture.debugElement.nativeElement.querySelector('#assembliesGrid');
+      expect(assembliesGrid).toBeDefined();
+    });
+
+    it('should not show assembliesGrid when lists loading is not completed', () => {
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
+
+      contentListManagementApi.listsLoaded = signal(false);
+      initializeComponent();
+
+      const assembliesGrid = fixture.debugElement.nativeElement.querySelector('#assembliesGrid');
+      expect(assembliesGrid).toBeNull();
     });
   });
 
@@ -954,7 +1006,7 @@ describe('AssembliesGridComponent', () => {
     });
 
     it('should enable delete button when an assembly is selected', fakeAsync(() => {
-     const selectedAssemblySubject = new BehaviorSubject<Assembly | null>(null);
+      const selectedAssemblySubject = new BehaviorSubject<Assembly | null>(null);
       assembliesFacade.selectedAssembly$ = selectedAssemblySubject.asObservable();
 
       initializeComponent();
@@ -1108,6 +1160,7 @@ describe('AssembliesGridComponent', () => {
       const selectedAssembly = {
         id: '1',
         description: 'Dummy Description',
+        assemblyType: AssemblyType.Count,
       } as Assembly;
 
       assembliesFacade.selectedAssembly$ = of(selectedAssembly as Assembly);
@@ -1124,6 +1177,7 @@ describe('AssembliesGridComponent', () => {
         description: 'Dummy Description',
         listId: 'listId',
         assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.Count,
       };
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });
