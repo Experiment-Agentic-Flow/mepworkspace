@@ -19,6 +19,15 @@ import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-ca
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
+import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
+
+// not sure why annotationSaved$ does not have its own interface
+export interface AnnotationSaved {
+  annotationGroupIds: string[];
+  drawingId: string;
+  replacedAnnotationGroups: AnnotationGroup[];
+  correlationId: string;
+}
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let component: EcuiGraphicalTakeoffComponent;
@@ -61,9 +70,18 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimateItem$: EMPTY,
       selectedEstimate$: EMPTY,
-      annotationGroups$: EMPTY,
-      currentAnnotation$: EMPTY,
-      annotationsSaved$: EMPTY,
+      get annotationGroups$() {
+        return EMPTY;
+      },  
+      get currentAnnotation$() {
+        return EMPTY;
+      },      
+      get annotationsSaved$() {
+        return EMPTY;
+      },
+      getAnnotationGroupQuantities: (annotationGroup: AnnotationGroup) => { 
+        return {count: new ValueAndUnit(1, 'each'), length: new ValueAndUnit(1, 'ft'), area: new ValueAndUnit(1, 'sqft')}
+      },
       selectEstimateItem: (estimateItem: EstimateItem) => {},
       clearEstimateItem: () => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
@@ -260,6 +278,82 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         isExternal: true,
       });
     });
+  });
+
+  it('should call annotationQuantitiesChanged when currentAnnotation$ called with an annotation group that matches on of the one loaded here at the start', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;      
+    const stateService = TestBed.inject(StateService);
+    const currentAnnotation$ = new Subject<AnnotationGroup>();
+    spyOnProperty(stateService, 'currentAnnotation$', 'get').and.returnValue(currentAnnotation$);
+
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const spy = spyOn(component, 'annotationQuantitiesChanged');
+    component.annotationGroups = [];
+    currentAnnotation$.next(mockAnnotationGroup);
+
+    expect(spy).toHaveBeenCalledTimes(0);
+
+    component.annotationGroups = [mockAnnotationGroup];
+    currentAnnotation$.next(mockAnnotationGroup);
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call annotationQuantitiesChanged when annotationsSaved$ called with an annotation group that matches on of the one loaded here at the start', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;            
+    let mockAnnotationSaved = {
+      drawingId: 'd-123',
+      annotationGroupIds: ['ag-123'],
+      replacedAnnotationGroups: [],
+      correlationId: ''
+    } as AnnotationSaved;      
+    const stateService = TestBed.inject(StateService);
+    const annotationsSaved$ = new Subject<AnnotationSaved>();
+    spyOnProperty(stateService, 'annotationsSaved$', 'get').and.returnValue(annotationsSaved$);
+
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const spy = spyOn(component, 'annotationQuantitiesChanged');
+    component.annotationGroups = [];
+    annotationsSaved$.next(mockAnnotationSaved);
+
+    expect(spy).toHaveBeenCalledTimes(0);
+
+    component.annotationGroups = [mockAnnotationGroup];
+    annotationsSaved$.next(mockAnnotationSaved);
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call getAnnotationGroupQuantities and multiWindowManager.sendMessageToParent when annotationQuantitiesChanged is called', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;            
+    const stateService = TestBed.inject(StateService);
+    const multiWindowManager = TestBed.inject(MultiWindowManager);
+
+    const spy = spyOn(stateService, 'getAnnotationGroupQuantities').and.callThrough();
+
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.annotationQuantitiesChanged(mockAnnotationGroup)
+
+    expect(spy).toHaveBeenCalled();
+    expect(multiWindowManager.sendMessageToParent).toHaveBeenCalled();
   });
 
   it('should show modal if link is invalid and modal defined', () => {
