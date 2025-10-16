@@ -27,6 +27,8 @@ import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -98,6 +100,7 @@ describe('TakeoffContainerComponent', () => {
       isDrawingSelected$: of(true),
       show3DView$: of(true),
       set3DView: jest.fn(),
+      isQuantityTakeoffLoading: signal(false)
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
@@ -117,6 +120,7 @@ describe('TakeoffContainerComponent', () => {
         MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
+        MockDirective(SpinnerDirective)
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
@@ -147,6 +151,19 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should show spinner initially when quantity takeoff is loading', () => {
+    const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade.isQuantityTakeoffLoading = signal(true);
+
+    createComponent();
+    fixture.detectChanges();
+
+    const spinnerDirective = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(spinnerDirective.mepSpinner).toBeTruthy();
+    expect(spinnerDirective.mepSpinnerPosition).toEqual('centre');
+    expect(spinnerDirective.mepSpinnerSize).toEqual('small');
   });
 
   it('should be configured to load the component with the newly calculated canvas and bottom panel sizes based on the locally stored split size', () => {

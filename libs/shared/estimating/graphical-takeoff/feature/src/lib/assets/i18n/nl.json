@@ -18,6 +18,7 @@
     "undoInRun": "Ongedaan maken",
     "deleteAnnotation": "Verwijderen",
     "copy": "Kopiëren",
+    "setAsEndpoint": "Instellen als eindpunt",
     "paste": "Plakken",
     "multiPageRun": "Multi-pagina run",
     "adder": {

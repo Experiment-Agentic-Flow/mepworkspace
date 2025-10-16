@@ -48,7 +48,14 @@
         </ng-container>
 
         <!-- Manually edited cell with undo button -->
-        <div class="model-based-edited-quantity-cell" *ngIf="cell.data[cell.column.name]?.isManuallyEdited">
+        <div 
+          class="model-based-edited-quantity-cell" 
+          *ngIf="cell.data[cell.column.name]?.isManuallyEdited"
+          [ngClass]="{
+            'align-right': cell.column.alignment === 'right',
+            'align-left': cell.column.alignment === 'left'
+          }"
+        >
           <div
             #undoIconContainer
             id="undoIconContainer"
@@ -115,7 +122,14 @@
       </div>
   </ng-container>
   <ng-template #unlinkedCellContent>
-    <div *ngIf="cell.column.dataType === 'number'" class="number-cell-container">
+    <div 
+      *ngIf="cell.column.dataType === 'number'" 
+      class="number-cell-container"
+      [ngClass]="{
+        'align-right': cell.column.alignment === 'right',
+        'align-left': cell.column.alignment === 'left'
+      }"
+    >
        <div class="annotation-icon-container" *ngIf="!cell.data?.id && (extensionMethods.shouldDisplayAnnotationLinkIcon?.(cell) === 0 || extensionMethods.shouldDisplayAnnotationLinkIcon?.(cell) === 1 || extensionMethods.shouldDisplayAnnotationLinkIcon?.(cell) === 11)">
         <svg-icon [id]="'annotation-link-' + cell.rowIndex + '-' + cell.columnIndex" class="annotation-link-icon"
           src="/assets/images/annotation-link.svg" [svgStyle]="{'height': '18px', 'width': '18px'}" (click)="onAnnotationLinkIconClick(cell)">

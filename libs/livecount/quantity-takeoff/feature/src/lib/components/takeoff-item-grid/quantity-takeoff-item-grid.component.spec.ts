@@ -18,6 +18,7 @@ import { BehaviorSubject, Observable, of, Subject, take } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
+  PropertyResetRequest,
   PropertyDetail,
   QuantityAnnotationType,
   QuantityTakeoffItem,

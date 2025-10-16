@@ -466,4 +466,17 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
     });
   });
+  
+  describe('handleModelConversionFailure', () => {
+    it('should dispatch a handleModelConversionFailure action with the jobModelId', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const jobModelId = 'failedModelId';
+
+      subject.handleModelConversionFailure(jobModelId);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.handleModelConversionFailure({ jobModelId }));
+    });
+  });
 });
