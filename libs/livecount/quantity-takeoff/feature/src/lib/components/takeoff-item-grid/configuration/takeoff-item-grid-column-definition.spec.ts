@@ -73,6 +73,20 @@ describe('TakeoffItemGridColumnDefinition', () => {
           allowFiltering: true,
         },
       },
+      {
+        propertyName: 'count',
+        expected: {
+          width: 85,
+          alignment: 'right',
+          dataField: 'count.value',
+          name: 'count',
+          dataType: 'number',
+          allowEditing: true,
+          allowSearch: true,
+          allowFiltering: true,
+          visible: true,
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -144,6 +158,23 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.customEditCellTemplate.component).toEqual(CellValidationEditTemplateComponent);
     });
 
+    it('should set right alignment for quantitative properties (with unit suffix)', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      
+      // Test quantitative property with unit suffix
+      const quantitativeColumn = definitions.getPropertiesColumnConfigurations('NetSurfaceArea', ' (ft²)');
+      expect(quantitativeColumn.alignment).toBe('right');
+      expect(quantitativeColumn.dataType).toBe('number');
+    });
+
+    it('should set left alignment for descriptive properties (without unit suffix)', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      
+      // Test descriptive property without unit suffix
+      const descriptiveColumn = definitions.getPropertiesColumnConfigurations('Level', '');
+      expect(descriptiveColumn.alignment).toBe('left');
+      expect(descriptiveColumn.dataType).toBe('string');
+    });
   });
 
   describe(TakeoffItemGridColumnDefinition.descriptionCustomValidation.name, () => {
