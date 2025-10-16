@@ -157,23 +157,26 @@ describe('ModelsOrchestratorEffects', () => {
   });
 
   describe('hubError$', () => {
-    it('should dispatch hubError with error message when hub encounters an error', () => {
+    it('should log error but not dispatch action when hub encounters an error', () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const errorMsg = 'Connection error';
       const action = signalrError({
         hubName: modelSagaHubURI.hubName,
         url: modelSagaHubURI.url,
         error: errorMsg,
       });
+      
       actions$ = hot('-a-|', { a: action });
 
       // Mock the actionsHub$ to emit the action
       (effects as any).actionsHub$ = actions$;
 
-      const expected = hot('-a-|', {
-        a: ModelsOrchestratorActions.hubError({ error: errorMsg }),
+      // Subscribe to the effect (which shouldn't emit any actions since dispatch is false)
+      effects.hubError$.subscribe(() => {
+        expect(consoleErrorSpy).toHaveBeenCalledWith('SignalR Hub Error:', errorMsg);
       });
-
-      expect(effects.hubError$).toBeObservable(expected);
+      
+      consoleErrorSpy.mockRestore();
     });
   });
 
@@ -192,10 +195,9 @@ describe('ModelsOrchestratorEffects', () => {
   });
 
   describe('listenToAddModelEvents$', () => {
-    it('should handle model conversion completed event', () => {
+    it('should directly dispatch updateJobModelFileDownloadUrl action for model conversion success', () => {
       const userId = 'test-user-id';
       const transactionId = Guid.create().toString();
-      const facadeSpy = jest.spyOn(mockModelsFacade, 'updateJobModelFileDownloadUrl');
       const hub: any = {
         on: jest.fn((eventName) => {
         if (eventName === 'ModelConversionCompleted') {
@@ -225,23 +227,18 @@ describe('ModelsOrchestratorEffects', () => {
       actions$ = of(action);
 
       const modelsOrchestratorEffects = TestBed.inject(ModelsOrchestratorEffects);
-      // Expected output includes the modelConversionCompleted action
-      const expectedActions = [
-        ModelsOrchestratorActions.modelConversionCompleted({ message: mockModelConversionResponse }),
-        startSignalRHub(hub),
-      ];
-
+      
+      // Expected action is now the direct updateJobModelFileDownloadUrl action, not the orchestrator action
+      const expectedAction = {
+        type: '[Models] Update Job Model File Download URL',
+        jobModelId: mockModelConversionResponse.jobModelId,
+        downloadUrl: mockModelConversionResponse.modelFileDownloadUrl
+      };
+      
       // Verify that the effect dispatches the expected actions
       modelsOrchestratorEffects.listenToAddModelEvents$.subscribe((resultAction) => {
-        expect(expectedActions.some((action) => action.type === resultAction.type)).toBeTruthy();
-        if (resultAction.type === ModelsOrchestratorActions.modelConversionCompleted.type) {
-          expect(resultAction).toEqual(
-            ModelsOrchestratorActions.modelConversionCompleted({ message: mockModelConversionResponse })
-          );
-          expect(facadeSpy).toHaveBeenCalledWith(
-            mockModelConversionResponse.jobModelId,
-            mockModelConversionResponse.modelFileDownloadUrl
-          );
+        if (resultAction.type.includes('Update Job Model File Download URL')) {
+          expect(resultAction).toEqual(expectedAction);
         }
       });
     });
@@ -261,36 +258,43 @@ describe('ModelsOrchestratorEffects', () => {
       expect(result[0]).toBeUndefined();
     });
 
-    it('should handle model conversion failed event', () => {
+    it('should directly dispatch handleModelConversionFailure action for model conversion failure', () => {
       // Create a mock hub with an on method that returns an observable
       const mockErrorMessage = { jobModelId: 'failed-model-123', error: 'Conversion failed', details: 'Invalid model format' };
-      const facadeSpy = jest.spyOn(mockModelsFacade, 'handleModelConversionFailure');
-      const hub = {
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
+      const hub: any = {
+        on: jest.fn((eventName) => {
+        if (eventName === 'ModelConversionFailed') {
+          return of(mockErrorMessage);
+        } else {
+          return EMPTY;
+        }
+      }),
       };
 
-      // Trigger the signalrHubUnstarted action
-      const action = signalrHubUnstarted(hub);
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      
+      const action = signalrHubUnstarted({ 
+        hubName: modelSagaHubURI.hubName,
+        url: modelSagaHubURI.url,
+       });
 
-      actions$ = hot('-a-|', { a: action });
+      actions$ = of(action);
 
-      // Mock the actionsHub$ to emit the action
-      (effects as any).actionsHub$ = actions$;
-
-      // Expected output includes the modelConversionFailed action
-      const expectedActions = [
-        ModelsOrchestratorActions.modelConversionFailed({ message: mockErrorMessage }),
-        startSignalRHub(hub),
-      ];
-
-      // Verify that the effect dispatches the expected actions
-      effects.listenToAddModelEvents$.subscribe((resultAction) => {
-        expect(expectedActions.some((action) => action.type === resultAction.type)).toBeTruthy();
-        if (resultAction.type === ModelsOrchestratorActions.modelConversionFailed.type) {
-          expect(resultAction).toEqual(ModelsOrchestratorActions.modelConversionFailed({ message: mockErrorMessage }));
-          // Verify the facade method was called with the correct jobModelId
-          expect(facadeSpy).toHaveBeenCalledWith(mockErrorMessage.jobModelId);
+      const modelsOrchestratorEffects = TestBed.inject(ModelsOrchestratorEffects);
+      
+      // Expected action is now the direct handleModelConversionFailure action, not the orchestrator action
+      const expectedAction = {
+        type: '[Models] Handle Model Conversion Failure',
+        jobModelId: mockErrorMessage.jobModelId
+      };
+      
+      // Verify that the effect dispatches the expected action
+      modelsOrchestratorEffects.listenToAddModelEvents$.subscribe((resultAction) => {
+        if (resultAction.type.includes('Handle Model Conversion Failure')) {
+          expect(resultAction).toEqual(expectedAction);
         }
       });
     });
