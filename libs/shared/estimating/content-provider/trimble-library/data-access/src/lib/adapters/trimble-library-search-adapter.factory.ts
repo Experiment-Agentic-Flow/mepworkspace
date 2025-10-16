@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchAdapter } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { TrimbleLibrarySearchAdapter } from './trimble-library-search-adapter';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 

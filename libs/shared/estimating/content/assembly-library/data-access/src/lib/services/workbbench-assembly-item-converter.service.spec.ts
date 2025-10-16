@@ -3,7 +3,7 @@ import {
   CalculationBaseType,
   ItemSourceType,
   MeasureType,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { WorkbenchAssemblyItemConverterService } from './workbbench-assembly-item-converter.service';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 

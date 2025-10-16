@@ -99,7 +99,7 @@ import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
-import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';

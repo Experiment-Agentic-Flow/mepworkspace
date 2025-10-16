@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import {
   ISearchResultsPanelComponent,
   PageChangeParams,

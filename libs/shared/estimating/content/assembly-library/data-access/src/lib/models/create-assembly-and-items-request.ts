@@ -1,4 +1,4 @@
-import { ItemRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ItemRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 export interface CreateAssemblyAndItemsRequest {
   description: string;

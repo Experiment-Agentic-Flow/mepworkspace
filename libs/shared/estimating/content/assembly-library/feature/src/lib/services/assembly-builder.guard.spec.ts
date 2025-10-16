@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { canActivateAssemblyBuilder } from './assembly-builder.guard';

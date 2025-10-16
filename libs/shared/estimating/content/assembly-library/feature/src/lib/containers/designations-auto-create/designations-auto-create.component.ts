@@ -3,7 +3,7 @@ import { DxListModule } from 'devextreme-angular';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { of } from 'rxjs';
@@ -11,7 +11,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

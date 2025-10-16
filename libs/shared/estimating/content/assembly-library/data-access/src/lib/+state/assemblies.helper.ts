@@ -1,11 +1,11 @@
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import {
   AssemblyItemUi,
   ContentListItem,
   ItemRequest,
   MeasureType,
   OperationType,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 export class AssembliesHelper {
   static updateTopazAssemblyItems(

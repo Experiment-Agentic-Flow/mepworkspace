@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ItemSourceType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';

@@ -6,7 +6,7 @@ import { SourceCellTemplateComponent } from './source-cell-template.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ItemSourceType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 describe('SourceCellTemplateComponent', () => {
   beforeEach(async () => {

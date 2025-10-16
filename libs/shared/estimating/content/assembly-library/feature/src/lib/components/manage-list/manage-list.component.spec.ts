@@ -1,8 +1,8 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { ContentList, ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { ContentList, ListStatusMode } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { DxPopupComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockDirective } from 'ng-mocks';

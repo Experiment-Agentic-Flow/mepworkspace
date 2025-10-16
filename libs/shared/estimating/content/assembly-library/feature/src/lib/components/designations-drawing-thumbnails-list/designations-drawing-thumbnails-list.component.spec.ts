@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { DxListModule } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { WritableSignal } from '@angular/core/chrome_dev_tools_performance.d-DvzAxqBc';
 

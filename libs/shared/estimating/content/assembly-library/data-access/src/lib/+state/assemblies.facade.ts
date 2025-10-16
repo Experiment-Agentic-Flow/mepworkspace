@@ -8,7 +8,7 @@ import {
   CreateAssemblyRequest,
   ListCategories,
   SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';

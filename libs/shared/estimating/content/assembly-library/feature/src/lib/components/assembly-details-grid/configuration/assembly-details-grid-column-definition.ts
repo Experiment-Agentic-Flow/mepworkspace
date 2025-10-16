@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import {
   createColumnOptions,
   createCustomRule,

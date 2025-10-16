@@ -3,7 +3,7 @@ import {
   CalculationBaseType,
   ItemSourceType,
   MeasureType,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { TopazLibraryConverterService } from './topaz-library-converter.service';
 import { is } from 'date-fns/locale';
 

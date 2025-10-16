@@ -6,7 +6,7 @@ import { trimbleContentExplorerQuery } from '../+state/trimble-content-explorer/
 import { MockService } from 'ng-mocks';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { TrimbleContentExplorerHelperService } from '../..';
 
 describe('TrimbleContentExplorerApiService', () => {

@@ -3,7 +3,7 @@ import {
   Contributor,
   DiscoveryItem,
   DiscoveryItemResponse,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 

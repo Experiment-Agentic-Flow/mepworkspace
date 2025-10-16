@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { Store } from '@ngrx/store';

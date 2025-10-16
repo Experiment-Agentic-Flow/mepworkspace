@@ -6,10 +6,10 @@ import {
   ItemSourceType,
   ItemsRequest,
   ReplaceAssemblyRequest,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesService } from './assemblies.service';
 import { AssembliesHelper } from './assemblies-helper.spec';
-import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 
 describe('AssembliesService', () => {
   beforeEach(() => {

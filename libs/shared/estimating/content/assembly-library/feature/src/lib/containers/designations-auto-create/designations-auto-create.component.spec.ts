@@ -11,13 +11,13 @@ import {
   CanvasLassoToolbarComponent,
   CanvasLayoutComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { CommonModule } from '@angular/common';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EMPTY, Subject } from 'rxjs';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 

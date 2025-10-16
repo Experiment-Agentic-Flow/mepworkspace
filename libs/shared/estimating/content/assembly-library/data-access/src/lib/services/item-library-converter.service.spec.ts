@@ -4,7 +4,7 @@ import {
   CalculationBaseType,
   ItemSourceType,
   MeasureType,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 describe('ItemLibraryConverterService ', () => {
   let itemLibraryItem;

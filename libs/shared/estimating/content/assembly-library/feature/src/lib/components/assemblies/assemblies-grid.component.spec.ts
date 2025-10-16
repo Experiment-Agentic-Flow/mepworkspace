@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -15,7 +15,7 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';

@@ -9,14 +9,14 @@ import {
   ContentList,
   CalculationBaseType,
   DesignationComponent,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssemblyCategory, AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { AssemblyItemSourceType, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('UpdateAssemblyHelperService', () => {

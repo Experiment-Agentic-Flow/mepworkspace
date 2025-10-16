@@ -1,4 +1,4 @@
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   createScrollOptions,
@@ -13,7 +13,7 @@ import { Subject } from 'rxjs';
 import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations-preview-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
-import { AISchedule, Assembly, ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AISchedule, Assembly, ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';

@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { ClassificationsResponse, LengthCountAssemblyDetail, SearchResponse } from '@hcworkspace/shared/content/provider/model';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { of } from 'rxjs';
 import { TOPAZ_ASSEMBLIES_URI, TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
 import {

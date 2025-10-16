@@ -4,7 +4,7 @@ import { ItemLibraryConverterService } from './item-library-converter.service';
 import { TopazLibraryConverterService } from './topaz-library-converter.service';
 import { TopazAssemblyItemConverterService } from './topaz-assembly-item-converter.service';
 import { WorkbenchAssemblyItemConverterService } from './workbbench-assembly-item-converter.service';
-import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemUi } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Injectable()
 export class ItemConverterFactoryService {

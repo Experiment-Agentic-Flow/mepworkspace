@@ -378,13 +378,13 @@
       "@hcworkspace/shared/content/provider/topaz/assemblies/model": [
         "libs/shared/content/provider/topaz/assemblies/model/src/index.ts"
       ],
-      "@hcworkspace/shared/content/provider/topaz/discovery/data-access": [
+      "@hcworkspace/shared/estimating/content/topaz/data-access": [
         "libs/shared/estimating/content/topaz/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/content/provider/topaz/discovery/model": [
+      "@hcworkspace/shared/estimating/content/topaz/model": [
         "libs/shared/estimating/content/topaz/model/src/index.ts"
       ],
-      "@hcworkspace/shared/content/provider/topaz/discovery/util": [
+      "@hcworkspace/shared/estimating/content/topaz/util": [
         "libs/shared/estimating/content/topaz/util/src/index.ts"
       ],
       "@hcworkspace/shared/content/provider/topaz/tokens": ["libs/shared/content/provider/topaz/tokens.ts"],
@@ -497,19 +497,19 @@
       "@hcworkspace/shared/estimating/custom-assemblies-new/api": [
         "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/api": [
+      "@hcworkspace/shared/estimating/content/assembly-library/api": [
         "libs/shared/estimating/content/assembly-library/api/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
+      "@hcworkspace/shared/estimating/content/assembly-library/data-access": [
         "libs/shared/estimating/content/assembly-library/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
+      "@hcworkspace/shared/estimating/content/assembly-library/feature": [
         "libs/shared/estimating/content/assembly-library/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/model": [
+      "@hcworkspace/shared/estimating/content/assembly-library/model": [
         "libs/shared/estimating/content/assembly-library/model/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/tokens": ["libs/shared/estimating/custom-assemblies/tokens.ts"],
+      "@hcworkspace/shared/estimating/content/assembly-library/tokens": ["libs/shared/estimating/content/assembly-library/tokens.ts"],
       "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawing-compare/data-access": [
         "libs/shared/estimating/drawing-compare/data-access/src/index.ts"

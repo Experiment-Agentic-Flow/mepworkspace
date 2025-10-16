@@ -16,8 +16,8 @@ import {
   DiscoveryResultFilterResponse,
   DiscoverySearchFilter,
   ProductClassification,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DiscoverySearchService } from '../services/discovery-search.service';
 import { DiscoverySearchAdapter } from './discovery-search.adapter';

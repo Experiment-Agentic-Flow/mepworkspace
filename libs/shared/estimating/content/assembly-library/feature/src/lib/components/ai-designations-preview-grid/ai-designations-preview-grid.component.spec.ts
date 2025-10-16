@@ -5,7 +5,7 @@ import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { AiDesignationsPreviewGridComponent } from './ai-designations-preview-grid.component';
 import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 @Directive({
   selector: '[mepSpinner]',

@@ -1,13 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Assembly, AssemblyItemUi, ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyItemUi, ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AssembliesService } from '../services/assemblies.service';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
@@ -18,7 +18,7 @@ import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimat
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AssembliesOrchestratorEffects, ngrxSignalr } from './assemblies-orchestrator.effects';
 import { ISignalRHub, signalrConnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { UpdateAssemblyHelperService } from '../services/update-assembly-helper.service';

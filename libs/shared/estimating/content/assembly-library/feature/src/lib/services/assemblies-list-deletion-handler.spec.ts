@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesListDeletionHandler } from './assemblies-list-deletion-handler';
 import { take, of } from 'rxjs';
-import { AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesService } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { MockService } from 'ng-mocks';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';

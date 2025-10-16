@@ -7,7 +7,7 @@ import {
   DiscoveryItem,
   DiscoveryItemResponse,
   DiscoveryReference,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import {
   Assembly,
   AssemblyItemUi,
@@ -22,7 +22,7 @@ import {
   OperationType,
   ReplaceAssemblyRequest,
   ReplaceAssemblyResponse,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -31,8 +31,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';

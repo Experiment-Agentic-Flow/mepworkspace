@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 
 @Injectable()
 export class ContentListManagerService {
