@@ -259,7 +259,6 @@ This runs:
 2. `npm ci --legacy-peer-deps` (or `npm install --legacy-peer-deps` if no lock file)
 3. `npm run build` inside the submodule directory
 
-
 You can also invoke the underlying Node script directly if needed:
 
 ```bash
