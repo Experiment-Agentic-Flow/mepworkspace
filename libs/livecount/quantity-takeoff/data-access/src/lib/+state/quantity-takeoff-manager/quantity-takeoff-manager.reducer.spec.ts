@@ -144,7 +144,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
       expect(result.propertyCellDataToReset).toEqual(cellData);
       expect(result.isPropertyChangesetRemoved).toBeUndefined();
-      expect(result.isElementResetting).toBe(true);
+      expect(result.isElementResetting).toBe(false);
     });
   });
 
