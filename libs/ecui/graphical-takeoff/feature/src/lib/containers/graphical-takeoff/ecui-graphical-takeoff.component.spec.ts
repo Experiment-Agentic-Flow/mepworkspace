@@ -305,7 +305,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should call annotationQuantitiesChanged when annotationsSaved$ called with an annotation group that matches on of the one loaded here at the start', () => {
+  it('should call annotationQuantitiesChanged when annotationsSaved$ called with an annotation group that matches on of the ones loaded here at the start', () => {
     let mockAnnotationGroup = {
       id: 'ag-123',
       annotations: [{ id: 'an-123' }],
@@ -354,6 +354,26 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     expect(spy).toHaveBeenCalled();
     expect(multiWindowManager.sendMessageToParent).toHaveBeenCalled();
+  });
+
+  it('should set the annotationGroups when annotationGroups$ is called', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;            
+
+    const stateService = TestBed.inject(StateService);
+    const annotationGroups$ = new Subject<AnnotationGroup[]>();
+    spyOnProperty(stateService, 'annotationGroups$', 'get').and.returnValue(annotationGroups$);
+
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.annotationGroups = [];
+    expect(component.annotationGroups.length).toBe(0);
+    annotationGroups$.next([mockAnnotationGroup]);
+    expect(component.annotationGroups.length).toBe(1);
   });
 
   it('should show modal if link is invalid and modal defined', () => {
