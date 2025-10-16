@@ -7,7 +7,7 @@ import {
   DiscoverySearchFilter,
   TopazMultipleItemResponse,
 } from '@hcworkspace/shared/estimating/content/topaz/model';
-import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
+import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/estimating/content/topaz/tokens';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 

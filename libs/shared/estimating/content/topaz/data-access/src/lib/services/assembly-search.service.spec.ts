@@ -6,7 +6,7 @@ import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/t
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { of } from 'rxjs';
-import { TOPAZ_ASSEMBLIES_URI, TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
+import { TOPAZ_ASSEMBLIES_URI, TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/estimating/content/topaz/tokens';
 import {
   AssemblySearchFilter,
 } from '@hcworkspace/shared/estimating/content/topaz/model';

@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/content/topaz/model';
 
 import { DiscoverySearchService } from './discovery-search.service';
-import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
+import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/estimating/content/topaz/tokens';
 
 describe('DiscoverySearchService', () => {
   let mockDiscoveryItemResponse: DiscoveryItemResponse;

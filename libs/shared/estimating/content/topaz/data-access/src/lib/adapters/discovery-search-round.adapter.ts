@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { DiscoverySearchService } from '../services/discovery-search.service';
-import { SharedEstimatingContentTopazDataAccessModule } from '../shared-content-provider-topaz-discovery-data-access.module';
+import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
   ContentSearchAdapter,
   PagedSearchParams,

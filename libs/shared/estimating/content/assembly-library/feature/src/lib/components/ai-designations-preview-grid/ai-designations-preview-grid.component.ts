@@ -16,7 +16,6 @@ import { CommonModule } from '@angular/common';
 import { AISchedule, Assembly, ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
 import { cloneDeep } from 'lodash';
 
 @Component({

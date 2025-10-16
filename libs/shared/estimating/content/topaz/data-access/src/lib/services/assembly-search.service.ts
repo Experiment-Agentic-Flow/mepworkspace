@@ -15,7 +15,7 @@ import {
 import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
-import { TOPAZ_ASSEMBLIES_URI } from '@hcworkspace/shared/content/provider/topaz/tokens'
+import { TOPAZ_ASSEMBLIES_URI } from '@hcworkspace/shared/estimating/content/topaz/tokens';
 
 @Injectable({
   providedIn: 'root',

@@ -23,6 +23,8 @@ import {
 import {
   TrimbleContentExplorerFacade,
   TrimbleContentExplorerHelperService,
+  ExtendedDiscoveryItem,
+  TrimbleContentProps,
 } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import {
   MEPColumnOptions,
@@ -37,10 +39,6 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import {
-  ExtendedDiscoveryItem,
-  TrimbleContentProps,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { cloneDeep } from 'lodash';
 import isEqual from 'lodash/isEqual';
 import { BehaviorSubject, Observable, Subject, filter, first, map, raceWith, takeUntil, withLatestFrom } from 'rxjs';

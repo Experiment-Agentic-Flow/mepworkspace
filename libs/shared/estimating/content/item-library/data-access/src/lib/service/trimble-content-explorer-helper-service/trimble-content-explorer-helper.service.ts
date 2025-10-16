@@ -1,13 +1,13 @@
 import { inject, Injectable } from '@angular/core';
-import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/content/item-library/data-access';
+import {
+  TrimbleContentExplorerFacade,
+  ExtendedDiscoveryItem,
+  TrimbleContentListItem,
+} from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import {
-  ExtendedDiscoveryItem,
-  TrimbleContentListItem,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { filter, map, take, withLatestFrom } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 

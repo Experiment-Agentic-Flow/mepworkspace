@@ -381,7 +381,7 @@
       "@hcworkspace/shared/estimating/content/topaz/util": [
         "libs/shared/estimating/content/topaz/util/src/index.ts"
       ],
-      "@hcworkspace/shared/content/provider/topaz/tokens": ["libs/shared/content/provider/topaz/tokens.ts"],
+      "@hcworkspace/shared/estimating/content/topaz/tokens": ["libs/shared/estimating/content/topaz/tokens.ts"],
       "@hcworkspace/shared/content/unified-search/data-access": [
         "libs/shared/content/unified-search/data-access/src/index.ts"
       ],
@@ -594,7 +594,7 @@
       "@hcworkspace/shared/estimating/content/item-library/feature": [
         "libs/shared/estimating/content/item-library/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/content/item-library/tokens": ["libs/shared/estimating/item-library/tokens.ts"],
+      "@hcworkspace/shared/estimating/content/item-library/tokens": ["libs/shared/estimating/content/item-library/tokens.ts"],
       "@hcworkspace/shared/estimating/content/item-library/util": [
         "libs/shared/estimating/content/item-library/util/src/index.ts"
       ],
