@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
@@ -14,6 +13,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
@@ -28,9 +28,17 @@ import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
 import { mepAuthenticateDataAccessConfig } from './mep-authenticate-data-access.config';
+import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { CommonModule } from '@angular/common';
+// import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+// import {
+//   SharedLegacyUtilsCommonModule,
+//   StateService as UtilsCommonStateServiceInterface,
+// } from '@hcworkspace/shared/legacy/utils-common';
 
 @NgModule({
   declarations: [AppComponent],
@@ -38,11 +46,14 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     BrowserModule,
     CommonModule,
     HttpClientModule,
-    RouterModule.forRoot(appRoutes),
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedUserInterfaceMepToastModule,
+    // SharedLegacyUiModule,
+    // SharedLegacyUtilsCommonModule, //!MW! Causes compiler error when import is uncommented
+    RouterModule.forRoot(appRoutes),
     StoreModule.forRoot(reducers, { metaReducers }),
     FabuiDataAccessModule,
     EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects]),
@@ -55,6 +66,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useValue: 'NA' },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
+    // { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService }, //!MW! Causes compiler error when import is uncommented
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
