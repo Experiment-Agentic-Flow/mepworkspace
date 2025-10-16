@@ -10,6 +10,7 @@ describe('AnnotationStylesApiService', () => {
   beforeEach(() => {
     stylesFacade = MockService(StylesFacade, {
       activeStyle: signal(undefined),
+      loadJobStyles: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -28,6 +29,7 @@ describe('AnnotationStylesApiService', () => {
     it('should call loadJobStyles on facade', () => {
       const subject = TestBed.inject(AnnotationStylesApiService);
       subject.loadJobStyles('jobId', 'industry' as any);
+
       expect(stylesFacade.loadJobStyles).toHaveBeenCalledWith('jobId', 'industry' as any);
     });
   });
