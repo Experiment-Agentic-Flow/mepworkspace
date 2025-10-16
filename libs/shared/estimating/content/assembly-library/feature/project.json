@@ -1,5 +1,5 @@
 {
-  "name": "shared-estimating-custom-assemblies-feature",
+  "name": "shared-estimating-content-assembly-library-feature",
   "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/content/assembly-library/feature/src",
@@ -29,7 +29,7 @@
           "includePaths": ["trimbleThemes"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-assembly-library-feature"]
     }
   }
 }

@@ -15,6 +15,11 @@
     "baseUrl": "./",
     "module": "esnext",
     "paths": {
+      "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": [
+        "apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"
+      ],
       "@hcworkspace/analytics-portal/data-sharing": ["libs/analytics-portal/data-sharing/src/index.ts"],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
@@ -280,6 +285,10 @@
       "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
       "@hcworkspace/livecount/signalr/data-access": ["libs/livecount/signalr/data-access/src/index.ts"],
       "@hcworkspace/livecount/utilities/routing": ["libs/livecount/utilities/routing/src/index.ts"],
+      "@hcworkspace/materials-gpt/home- page/tokens": ["libs/materials-gpt/home-page/tokens.ts"],
+      "@hcworkspace/materials-gpt/home-page/data-access": ["libs/materials-gpt/home-page/data-access/src/index.ts"],
+      "@hcworkspace/materials-gpt/home-page/feature": ["libs/materials-gpt/home-page/feature/src/index.ts"],
+      "@hcworkspace/materials-gpt/home-page/model": ["libs/materials-gpt/home-page/model/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/quic/homepage/data-access": ["libs/vendorweb3d/homepage/data-access/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/data-access": [
@@ -288,12 +297,6 @@
       "@hcworkspace/quick-adds-assistant/uploads/feature": ["libs/quick-adds-assistant/uploads/feature/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/model": ["libs/quick-adds-assistant/uploads/model/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/tokens": ["libs/quick-adds-assistant/uploads/tokens.ts"],
-      "@hcworkspace/materials-gpt/home-page/data-access": [
-        "libs/materials-gpt/home-page/data-access/src/index.ts"
-      ],
-      "@hcworkspace/materials-gpt/home-page/feature": ["libs/materials-gpt/home-page/feature/src/index.ts"],
-      "@hcworkspace/materials-gpt/home-page/model": ["libs/materials-gpt/home-page/model/src/index.ts"],
-      "@hcworkspace/materials-gpt/home- page/tokens": ["libs/materials-gpt/home-page/tokens.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -551,7 +554,7 @@
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/tokens": ["libs/shared/estimating/estimates/tokens.ts"],
       "@hcworkspace/shared/estimating/favorite-lists/feature": [
-        "libs/shared/estimating/content/favourites/src/index.ts"
+        "libs/shared/estimating/content/favorites/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": [
         "libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"
@@ -824,9 +827,6 @@
       "@hcworkspace/vendorweb3d/support/feature": ["libs/vendorweb3d/support/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/support/model": ["libs/vendorweb3d/support/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": ["apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],

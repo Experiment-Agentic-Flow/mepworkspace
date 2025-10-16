@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/estimating/item-library/data-access');
+export default jestConfigBuilder('shared/estimating/content/item-library/data-access');

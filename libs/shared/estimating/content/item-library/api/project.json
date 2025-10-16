@@ -1,5 +1,5 @@
 {
-  "name": "shared-estimating-item-library-api",
+  "name": "shared-estimating-content-item-library-api",
   "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/estimating/content/item-library/api/src",
   "prefix": "mep",

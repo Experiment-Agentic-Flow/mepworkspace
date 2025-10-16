@@ -1,10 +1,10 @@
 {
-  "name": "shared-content-provider-topaz-discovery-model",
+  "name": "shared-estimating-content-topaz-model",
   "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/content/topaz/model/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:model"],
+  "tags": ["scope:estimating", "type:model"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"

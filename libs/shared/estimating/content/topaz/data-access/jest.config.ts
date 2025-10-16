@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/content/provider/topaz/discovery/data-access');
+export default jestConfigBuilder('shared/estimating/content/topaz/data-access');

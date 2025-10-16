@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/estimating/custom-assemblies/feature');
+export default jestConfigBuilder('shared/estimating/content/assembly-library/feature');
