@@ -245,7 +245,6 @@ export class OPFSService {
 
       // Sanitize the parentId for use as a filename
       const parentIdHash = await this.createHash(parentId);
-      //console.info(`Saving elements for parentId ${parentId} as file ${parentIdHash}.json`);
 
       // Create or get the elements file for this parent within the elements subfolder
       const fileHandle = await elementsSubDirHandle.getFileHandle(`${parentIdHash}.json`, { create: true });
@@ -584,7 +583,6 @@ export class OPFSService {
 
       // Use createHash instead of base64 encoding for more secure and consistent filenames
       const parentIdHash = await this.createHash(parentId);
-      //console.info(`Loading elements for parentId ${parentId} as file ${parentIdHash}.json`);
 
       // Get the elements file for this parent
       const fileHandle = await elementsSubDirHandle.getFileHandle(`${parentIdHash}.json`);
