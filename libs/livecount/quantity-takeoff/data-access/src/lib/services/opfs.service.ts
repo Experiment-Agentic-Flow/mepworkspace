@@ -16,6 +16,7 @@ export class OPFSService {
   private root: FileSystemDirectoryHandle | null = null;
   private readonly connectFilesDir = 'connect-files';
   private readonly estimatesDir = 'estimates';
+  private readonly elementsDir = 'elements';
 
   /**
    * Initialize the OPFS file system
@@ -170,14 +171,14 @@ export class OPFSService {
 
       // Load the current records
       const items: ConnectFileItem[] = await this.readJsonFromFile<ConnectFileItem[]>(
-        fileHandle, 
-        `items for estimate ${estimateId}`, 
+        fileHandle,
+        `items for estimate ${estimateId}`,
         []
       );
 
       // Perform deletion
       const initialLength = items.length;
-      const updatedItems = items.filter(item => item.id !== itemId);
+      const updatedItems = items.filter((item) => item.id !== itemId);
 
       // Only save if we actually removed something
       if (updatedItems.length !== initialLength) {
@@ -219,17 +220,6 @@ export class OPFSService {
   }
 
   /**
-   * Sanitizes an ID for use as a filename by replacing invalid characters
-   * @param id The ID to sanitize
-   * @returns A sanitized version of the ID safe for use in filenames
-   */
-  private sanitizeIdForFilename(id: string): string {
-    // Replace characters that are invalid in filenames with safe alternatives
-    // Common invalid characters include: /, \, :, *, ?, ", <, >, |
-    return id.replace(/[\/\\:*?"<>|]/g, '_');
-  }
-
-  /**
    * Save elements data for a specific parent item
    * This stores elements associated with a specific parentId in a separate file
    * The data is saved to elements/{parentId}.json in the estimate's subfolder
@@ -251,13 +241,14 @@ export class OPFSService {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
 
       // Get or create the elements subfolder
-      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle('elements', { create: true });
+      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
 
       // Sanitize the parentId for use as a filename
-      const safeParentId = this.sanitizeIdForFilename(parentId);
+      const parentIdHash = await this.createHash(parentId);
+      //console.info(`Saving elements for parentId ${parentId} as file ${parentIdHash}.json`);
 
       // Create or get the elements file for this parent within the elements subfolder
-      const fileHandle = await elementsSubDirHandle.getFileHandle(`${safeParentId}.json`, { create: true });
+      const fileHandle = await elementsSubDirHandle.getFileHandle(`${parentIdHash}.json`, { create: true });
 
       // Use the common file writing helper
       return await this.writeJsonToFile(
@@ -270,7 +261,7 @@ export class OPFSService {
       return false; // Operation failed
     }
   }
-  
+
   /**
    * Helper method to write JSON data to a file using a FileSystemFileHandle
    * Uses compression for large datasets to reduce storage requirements
@@ -291,7 +282,6 @@ export class OPFSService {
         let jsonBytes: Uint8Array;
 
         if (Array.isArray(data) && data.length > 10000) {
-
           // Start with opening bracket
           const openBracket = textEncoder.encode('[');
 
@@ -486,17 +476,16 @@ export class OPFSService {
    * @param parentId The parent ID to directly access the specific elements file
    * @returns Promise resolving to the found element or null if not found
    */
-  async getEstimateElement(
-    estimateId: string, 
-    elementId: string, 
-    parentId: string
-  ): Promise<ConnectFileItem | null> {
+  async getEstimateElement(estimateId: string, elementId: string, parentId: string): Promise<ConnectFileItem | null> {
     try {
       // The loadEstimateElementsForParent method internally uses sanitizeIdForFilename
       const elements = await this.loadEstimateElementsForParent(estimateId, parentId);
-      return elements.find(element => element.id === elementId) || null;
+      return elements.find((element) => element.id === elementId) || null;
     } catch (err) {
-      console.error(`Failed to find element with ID ${elementId} for estimate ${estimateId} and parent ${parentId}:`, err);
+      console.error(
+        `Failed to find element with ID ${elementId} for estimate ${estimateId} and parent ${parentId}:`,
+        err
+      );
       return null;
     }
   }
@@ -511,9 +500,9 @@ export class OPFSService {
     try {
       // Load items from the items.json file
       const items = await this.loadEstimateItems(estimateId);
-      
+
       // Find the item with the matching ID
-      return items.find(item => item.id === itemId) || null;
+      return items.find((item) => item.id === itemId) || null;
     } catch (err) {
       console.error(`Failed to find item with ID ${itemId} for estimate ${estimateId}:`, err);
       return null;
@@ -534,8 +523,8 @@ export class OPFSService {
 
       // Load the current records
       const records: ConnectFileItem[] = await this.readJsonFromFile<ConnectFileItem[]>(
-        fileHandle, 
-        `items for estimate ${estimateId}`, 
+        fileHandle,
+        `items for estimate ${estimateId}`,
         []
       );
 
@@ -567,12 +556,8 @@ export class OPFSService {
       const estimatesDirHandle = await this.getEstimatesDirectory();
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
       const fileHandle = await estimateSubDirHandle.getFileHandle('items.json');
-      
-      return await this.readJsonFromFile<ConnectFileItem[]>(
-        fileHandle, 
-        `items for estimate ${estimateId}`, 
-        []
-      );
+
+      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `items for estimate ${estimateId}`, []);
     } catch (err) {
       console.warn(`Items for estimate ${estimateId} not found: ${err.message}`);
       return [];
@@ -595,13 +580,14 @@ export class OPFSService {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
 
       // Get the elements subfolder
-      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle('elements');
+      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
 
-      // Sanitize the parentId for use as a filename (same as in saveEstimateElementsForParent)
-      const safeParentId = this.sanitizeIdForFilename(parentId);
+      // Use createHash instead of base64 encoding for more secure and consistent filenames
+      const parentIdHash = await this.createHash(parentId);
+      //console.info(`Loading elements for parentId ${parentId} as file ${parentIdHash}.json`);
 
       // Get the elements file for this parent
-      const fileHandle = await elementsSubDirHandle.getFileHandle(`${safeParentId}.json`);
+      const fileHandle = await elementsSubDirHandle.getFileHandle(`${parentIdHash}.json`);
 
       // Use the common file reading helper
       const elements = await this.readJsonFromFile<ConnectFileItem[]>(
@@ -617,6 +603,18 @@ export class OPFSService {
   }
 
   /**
+   * Create a SHA-256 hash of a given text
+   * Used for generating safe filenames from potentially unsafe IDs
+   */
+  private async createHash(text: string): Promise<string> {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /**
    * Adds a takeoff entry (item or element) to the estimate's storage
    * Automatically determines if entry is an item or element based on presence of parentId
    * @param estimateId The ID of the estimate
@@ -626,15 +624,15 @@ export class OPFSService {
   async addTakeoffEntry(estimateId: string, entry: ConnectFileItem): Promise<boolean> {
     try {
       const isElement = !!entry.parentId;
-      
+
       // Load existing entries (either elements for specific parent, or items)
-      const existingEntries = isElement 
+      const existingEntries = isElement
         ? await this.loadEstimateElementsForParent(estimateId, entry.parentId)
         : await this.loadEstimateItems(estimateId);
-      
+
       // Add the new entry at the beginning of the array
       existingEntries.unshift(entry);
-      
+
       // Save back to the appropriate file based on type
       return isElement
         ? await this.saveEstimateElementsForParent(estimateId, entry.parentId, existingEntries)
@@ -873,13 +871,13 @@ export class OPFSService {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
 
       // Get the elements subfolder
-      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle('elements');
+      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
 
       // Sanitize the parentId for use as a filename
-      const safeParentId = this.sanitizeIdForFilename(parentId);
+      const parentIdHash = await this.createHash(parentId);
 
       // Remove the elements file for this parent
-      await elementsSubDirHandle.removeEntry(`${safeParentId}.json`);
+      await elementsSubDirHandle.removeEntry(`${parentIdHash}.json`);
 
       return true;
     } catch (err) {
