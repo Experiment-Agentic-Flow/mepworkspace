@@ -122,7 +122,7 @@ export class ViewTable {
     private _objectComparer: (record1: object, record2: object, sortInfos: SortCompare[]) => number;
     private _cloner: (copyTo: object, copyFrom: object) => void;
     private _rowCreatedNotify: (record: object, row: ViewRow, index?: number, records?: object[], rows?: ViewRow[]) => void;
-    private _objectTotalsCompleteNotify: (record: object, row: ViewRow) => void;
+    private _objectTotalsCompleteNotify: (record: object, row: ViewRow, rowData: object) => void;
     private _objectTotalsAddSubtractZero: (toRec: object, fromRec: object, operation: number) => void;
     private _orderOverride: (toRec: object, fieldName: string, dataType: DataType, value: any) => number;
     private _viewRowCreate: (toRec: object, index: number, allRecs: object[]) => ViewRow;
@@ -190,7 +190,7 @@ export class ViewTable {
     }
 
     // when a grouping row is done being totaled, user may want to do some final recalc on the object
-    public set objectTotalsCompleteNotify(callback: (record: object, row: ViewRow) => void) {
+    public set objectTotalsCompleteNotify(callback: (record: object, row: ViewRow, rowData: object) => void) {
         this._objectTotalsCompleteNotify = callback;
     }
 
@@ -820,7 +820,7 @@ export class ViewTable {
         if (noSorts && grandTotalRowInfo === undefined && noConditions && ! addOrderField) {
             let createdRows = this.createRows();
 
-            if (combineLikeItemsInfo?.fieldInfos.length && createdRows.length) {
+            if (combineLikeItemsInfo?.criteriaFieldInfos.length && createdRows.length) {
                 createdRows = this.combineLikeItems(createdRows, totalingFieldNames, combineLikeItemsInfo);
             }
 
@@ -996,7 +996,7 @@ export class ViewTable {
             TwineException.logException(error);
         }
 
-        if (combineLikeItemsInfo?.fieldInfos?.length && newRows?.length) {
+        if (combineLikeItemsInfo?.criteriaFieldInfos?.length && newRows?.length) {
             newRows = this.combineLikeItems(newRows, totalingFieldNames, combineLikeItemsInfo);
         }
 
@@ -1008,7 +1008,7 @@ export class ViewTable {
 
     // copy the input sortedRows element one by one into a new array and combine like items as we go
     combineLikeItems(sortedRows: ViewRow[], totalingFieldNames: string[], combineLikeItemsInfo: CombineLikeItemsInfo): ViewRow[] {
-        const fieldInfos = combineLikeItemsInfo.fieldInfos;
+        const fieldInfos = combineLikeItemsInfo.criteriaFieldInfos;
         const newRows: ViewRow[] = [];
         
         if (sortedRows.length === 0)
@@ -1079,18 +1079,18 @@ export class ViewTable {
         // contain all their children
         newRows.forEach((row) => {
             if (row.dataItem?.groupType === ViewRecGroupType.CombinedTotal) {
-                if (combineLikeItemsInfo.prefixFixedFieldName) {
+                if (combineLikeItemsInfo.prefixedFieldName) {
                     const countText = row.combinedLikeItems.length.toString();
                     const prefix = combineLikeItemsInfo.prefixTemplate.replace("2", countText);
                     const firstChildItem = row.combinedLikeItems[0].dataItem;
-                    // grab the value of the first child item's prefixFixedFieldName (normally this would the description field)
-                    const descripOrName = firstChildItem[combineLikeItemsInfo.prefixFixedFieldName] ?? "";
+                    // grab the value of the first child item's prefixedFieldName (normally this would the description field)
+                    const descripOrName = firstChildItem[combineLikeItemsInfo.prefixedFieldName] ?? "";
                     // make the same field on the combine row be the childs value but prefixed with the count
-                    row.dataItem[combineLikeItemsInfo.prefixFixedFieldName] = prefix + " " + descripOrName;
+                    row.dataItem[combineLikeItemsInfo.prefixedFieldName] = prefix + " " + descripOrName;
                 }
 
                 // inform the row that any totaling action is done, so the row can do any internal recalculations
-                this.totalsComplete(row.dataItem, row);
+                this.totalsComplete(row.dataItem, row, combineLikeItemsInfo);
             }
         });
 
@@ -1171,9 +1171,9 @@ export class ViewTable {
         this.addToTotals(toRec, fromRec, totalingFieldNames);
     }
 
-    private totalsComplete(rec: object, viewRow?: ViewRow): void {
+    private totalsComplete(rec: object, viewRow?: ViewRow, rowData?: object): void {
         if (this._objectTotalsCompleteNotify)
-            this._objectTotalsCompleteNotify(rec, viewRow);
+            this._objectTotalsCompleteNotify(rec, viewRow, rowData);
     }
 
     private addSubtractZeroTotals(totalingFieldNames: string[], toRec: object, fromRec: object, mode: AddSubtractZero): void {
