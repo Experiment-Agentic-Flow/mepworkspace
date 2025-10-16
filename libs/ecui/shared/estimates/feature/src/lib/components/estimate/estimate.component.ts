@@ -3334,17 +3334,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
 
-          if (moveToNextZeroTakeoffQty && estimateItem.takeoffQuantity !== 0 && (estimateItem.isNormalItem || estimateItem.isAssemblyHeader)) {
-            continue;
-          }
-
           if (isTakeoffView) {
+            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+              continue;
+            }
+
+            if (moveToNextZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
+              continue;
+            }
+
             if (estimateItem.isAssemblyHeader) {
               newRowIndex = ix;
               break;
             }
+          } else {
+            if ( ! estimateItem.isNormalItem) {
+              continue;
+            }
 
-            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+            if (moveToNextZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
               continue;
             }
           }
@@ -3369,23 +3377,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
 
-          if (moveToPrevZeroTakeoffQty && estimateItem.takeoffQuantity !== 0 && (estimateItem.isNormalItem || estimateItem.isAssemblyHeader)) {
-            continue;
-          }
-
           if (isTakeoffView) {
+            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+              continue;    
+            }
+
+            if (moveToPrevZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
+              continue;
+            }
+
             if (estimateItem.isAssemblyHeader) {
               newRowIndex = ix-1;
               break;
             }
-
-            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
-              continue;    
+          } else {
+            if ( ! estimateItem.isNormalItem) {
+              continue;
             }
-          }
 
-          if (estimateItem instanceof EstimateItemGroupRow) {
-            continue;    
+            if (moveToPrevZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
+              continue;
+            }
           }
 
           newRowIndex = ix-1;
