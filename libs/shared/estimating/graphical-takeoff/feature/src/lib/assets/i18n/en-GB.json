@@ -17,6 +17,7 @@
     "next": "Next",
     "undoInRun": "Undo",
     "deleteAnnotation": "Delete",
+    "setAsEndpoint": "Set as Endpoint",
     "copy": "Copy",
     "paste": "Paste",
     "multiPageRun": "Multi-Page Run",
@@ -28,13 +29,23 @@
       "enable": "Enable Elevation",
       "disable": "Disable Elevation"
     },
-    "findInMeasurementSummary": "Find in Measurement Summary"
+    "findInMeasurementSummary": "Find in Measurement Summary",
+    "connectToEndpoint": "Connect to Endpoint",
+    "submenu": {
+      "endpoints": "Endpoints",
+      "selectOnDrawing": "Select on Drawing",
+      "newEndpoint": "New Endpoint"
+    }
   },
   "annotationGroupsSelected": "annotation groups selected.",
   "annotationLinkToast": {
     "toastContent": "Select an annotation to link to your Audit Trail item",
     "linkButton": "Link",
     "cancelButton": "Cancel"
+  },
+  "linkTakeoff": {
+    "drawNewAnnotation": "Draw new",
+    "selectExistingAnnotation": "Select existing"
   },
   "drawings": {
     "manualRenameDrawing": "Manual Rename",
@@ -97,6 +108,7 @@
     "linkedView": "Linked View",
     "count": "Count",
     "length": "Length",
+    "pathway": "Pathway",
     "autoCount": "Auto Count",
     "activatePolarMode": "Activate Polar Mode",
     "deactivatePolarMode": "Deactivate Polar Mode",
@@ -180,6 +192,13 @@
     }
   },
   "selectionRectangleButtons": {
-    "removeSelectionTootlip": "Remove selection area and clear associated results"
+    "cancel": "Cancel"
+  },
+  "endPoint": {
+    "endPointName": "Endpoint name",
+    "namePlaceholder": "Enter endpoint name",
+    "nameRequired": "Endpoint name is required",
+    "cancelButton": "Cancel",
+    "confirmButton": "Confirm"
   }
 }

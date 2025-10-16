@@ -83,4 +83,27 @@ describe('ListManagementSearchAdapterFactory', () => {
       )
     );
   });
+
+  it('should provide a search adapter with the entity id', () => {
+    const subject = TestBed.inject(ListManagementSearchAdapterFactory);
+    const contentListManagementService = TestBed.inject(ContentListManagementService);
+
+    const listCategories = ['listA', 'listB'];
+    const sourceFilters = ['source-1', 'source-2'];
+    const searchFields = ['fieldA', 'fieldB'];
+    const orderKey = 'orderKey';
+    const entityId = 'entity123';
+    const adapter = subject.createAdapter(listCategories, sourceFilters, searchFields, orderKey, entityId);
+
+    expect(adapter).toEqual(
+      new ListManagementSearchAdapter(
+        contentListManagementService,
+        listCategories,
+        sourceFilters,
+        searchFields,
+        orderKey,
+        entityId
+      )
+    );
+  });
 });

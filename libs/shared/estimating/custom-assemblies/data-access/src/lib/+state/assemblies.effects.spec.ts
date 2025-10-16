@@ -45,8 +45,6 @@ import { ItemConverterFactoryService } from '../services/item-converter-factory.
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { Action } from 'rxjs/internal/scheduler/Action';
-import { Actions } from '@ngrx/effects';
 
 describe('AssembliesEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -1087,30 +1085,49 @@ describe('AssembliesEffects', () => {
   });
 
   describe('duplicateAssembly$', () => {
-    it('should dispatch an action to duplicateAssemblySuccess after assembly was duplicated', () => {
+    it('should dispatch an action to duplicateAssemblySuccess after assembly was duplicated with correct mapped properties', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const subject = TestBed.inject(AssembliesEffects);
-      const assembly = {
-        id: '1',
-      } as Assembly;
 
-      const serviceResponse = cold('a', { a: assembly });
-      const serviceSpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(serviceResponse);
-      const createAssemblyRequest = {
-        description: 'description',
-        listId: 'listId',
-        assemblyId: 'assemblyId',
-        assemblyCategory: '',
+      const createAssemblyResponse = {
+        assemblyId: 'new-assembly-id',
+        created: '2020-01-01T00:00:00Z',
+        modified: '2020-01-01T00:00:00Z',
+        assemblyCategory: AssemblyCategory.Assembly
       };
+
+      const createAssemblyRequest = {
+        description: 'Duplicated Assembly',
+        listId: 'list-123',
+        assemblyId: 'original-assembly-id',
+        assemblyCategory: AssemblyCategory.Assembly,
+        assemblyType: AssemblyType.Count,
+      };
+
+      const serviceResponse = cold('a', { a: createAssemblyResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(serviceResponse);
+
       actions$ = hot('-a', {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
       }) as any;
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
         expect(subject.duplicateAssembly$).toBeObservable(
-          hot('-a', { a: AssembliesActions.duplicateAssemblySuccess({ assembly: assembly }) })
+          hot('-a', {
+            a: expect.objectContaining({
+              type: AssembliesActions.duplicateAssemblySuccess.type,
+              assembly: expect.objectContaining({
+                id: createAssemblyResponse.assemblyId,
+                description: createAssemblyRequest.description,
+                created: expect.any(Date),
+                modified: expect.any(Date),
+                category: createAssemblyRequest.assemblyCategory,
+                assemblyType: createAssemblyRequest.assemblyType,
+              })
+            })
+          })
         );
-        expect(serviceSpy).toHaveBeenCalled();
+        expect(serviceSpy).toHaveBeenCalledWith(createAssemblyRequest);
       });
     });
 

@@ -31,13 +31,14 @@
   },
   "linkTakeoff": {
     "cancel": "Cancel",
-    "linkToEstimating": "Link to Estimating",
     "drawNewAnnotationAndCommit": "Draw a new annotation and commit to link your item.",
     "linkToEstimatingToast": "Select an existing annotation to link to your item."
   },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
-    "autoBranchLink": "Set as endpoint",
+    "setAsEndpoint": "Set as endpoint",
+    "endPointName": "Endpoint name",
+    "endPointNameRequired": "Endpoint name is required",
     "style": "Style",
     "layer": "Layer",
     "highlighter": "Freehand Highlighter",
@@ -51,6 +52,7 @@
     "pointGroup": "Count",
     "searchResults": "Count",
     "connectedLine": "Length",
+    "pathway": "Pathway",
     "connectedPolygon": "Polygon",
     "areaAnnotation": "Area",
     "rectangle": "Rectangle",
@@ -91,7 +93,9 @@
     "line-label": "Line",
     "highlighter-label": "Highlighter",
     "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties.",
-    "selectSingleAnnotationGroup": "Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties."
+    "selectSingleAnnotationGroup": "Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.",
+    "pathwayDescription": "Description",
+    "pathwayDescriptionRequired": "Description is required"
   },
   "canvas": {
     "flyout": {

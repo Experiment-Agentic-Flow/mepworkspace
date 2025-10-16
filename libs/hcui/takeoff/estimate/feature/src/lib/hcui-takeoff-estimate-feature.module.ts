@@ -46,7 +46,6 @@ import { TakeoffContainerComponent } from './components/takeoff-container/takeof
 import { AdaptiveLayoutTakeoffContainerComponent } from './components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
-import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
@@ -63,6 +62,7 @@ import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interfac
 import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffContainerSwitcherComponent } from './components/takeoff-container-switcher/takeoff-container-switcher.component';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @NgModule({
   imports: [
@@ -113,7 +113,8 @@ import { TakeoffContainerSwitcherComponent } from './components/takeoff-containe
     TakeoffChangeWorkBreakdownsComponent,
     WbsTagSelectCellTemplateComponent,
     MepNoDataPlaceholderComponent,
-    AngularSplitModule
+    AngularSplitModule,
+    CountLengthCellTemplateComponent
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -124,7 +125,6 @@ import { TakeoffContainerSwitcherComponent } from './components/takeoff-containe
     TakeoffSelectedReplacementItemGridComponent,
     ReplaceSizeEditCellTemplateComponent,
     ReplaceSizeCellTemplateComponent,
-    CountLengthCellTemplateComponent,
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,

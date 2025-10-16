@@ -1,5 +1,5 @@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Component, Inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
@@ -65,6 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   assembliesLoaded$: Observable<boolean>;
   translationScope: ProviderScope;
   private mepGridApi: MepGridApi;
+  listsLoaded: Signal<boolean>;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -154,6 +155,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         });
 
         this.assembliesFacade.showOrderedContent();
+
+        this.listsLoaded = this.contentListManagementApi.listsLoaded;
       });
   }
 
@@ -184,7 +187,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   private clearDataSource() {
-    this.isSpinnerVisible = false;
     this.hasAssemblies = false;
     if (this.gridOptions) {
       this.gridOptions.dataSource = null;
@@ -231,6 +233,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
             assemblyId: this.selectedAssembly.id,
             description: this.selectedAssembly.description,
             assemblyCategory: this.assemblyCategory,
+            assemblyType: this.selectedAssembly.assemblyType,
           };
           this.assembliesFacade.duplicateAssembly(createAssemblyRequest);
           this.mepGridApi.deactivateReordering();
@@ -240,12 +243,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
-       disableItem$: combineLatest([this.assembliesFacade.selectedDesignationInUse$, this.assembliesFacade.selectedAssembly$]).pipe(
-          map(([inUse, assembly]) => inUse || !Boolean(assembly))
-        ),
-        tooltipText$: combineLatest([this.assembliesFacade.selectedDesignationInUse$, this.assembliesFacade.selectedAssembly$]).pipe(
-          map(([inUse, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), inUse))
-        ),
+        disableItem$: combineLatest([
+          this.assembliesFacade.selectedDesignationInUse$,
+          this.assembliesFacade.selectedAssembly$,
+        ]).pipe(map(([inUse, assembly]) => inUse || !Boolean(assembly))),
+        tooltipText$: combineLatest([
+          this.assembliesFacade.selectedDesignationInUse$,
+          this.assembliesFacade.selectedAssembly$,
+        ]).pipe(map(([inUse, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), inUse))),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssembly.id);
         },

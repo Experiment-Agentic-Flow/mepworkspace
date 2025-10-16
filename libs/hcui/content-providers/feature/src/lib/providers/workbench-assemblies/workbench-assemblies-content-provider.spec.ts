@@ -18,7 +18,7 @@ import {
   LaborValues,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
-import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';

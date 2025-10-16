@@ -75,39 +75,39 @@ describe('KeyboardShortcutsManagementComponent', () => {
   }
 
   const keyboardShortcutsPreferences = {
-    [KEY_BINDING_ACTION.pan]: 'pressKeys',
-    [KEY_BINDING_ACTION.select]: 'pressKeys',
-    [KEY_BINDING_ACTION.count]: 'pressKeys',
-    [KEY_BINDING_ACTION.length]: 'pressKeys',
-    [KEY_BINDING_ACTION.polygon]: 'pressKeys',
-    [KEY_BINDING_ACTION.search]: 'pressKeys',
-    [KEY_BINDING_ACTION.disconnect]: 'holdKeys',
-    [KEY_BINDING_ACTION.uncount]: 'holdKeys',
-    [KEY_BINDING_ACTION.polar]: 'holdKeys',
-    [KEY_BINDING_ACTION.undo]: 'pressKeys',
-    [KEY_BINDING_ACTION.cancelRun]: 'pressKeys',
-    [KEY_BINDING_ACTION.copy]: 'pressKeys',
-    [KEY_BINDING_ACTION.paste]: 'pressKeys',
-    [KEY_BINDING_ACTION.fitToWindow]: 'pressKeys',
-    [KEY_BINDING_ACTION.crosshairs]: 'pressKeys',
-    [KEY_BINDING_ACTION.addToRun]: 'pressKeys',
-    [KEY_BINDING_ACTION.nextDrawing]: 'pressKeys',
-    [KEY_BINDING_ACTION.previousDrawing]: 'pressKeys',
-    [KEY_BINDING_ACTION.previouslySelectedDrawing]: 'pressKeys',
-    [KEY_BINDING_ACTION.nextSelectedDrawing]: 'pressKeys',
-    [KEY_BINDING_ACTION.setActiveStyle]: 'pressKeys',
-    [KEY_BINDING_ACTION.setActiveLayer]: 'pressKeys',
-    [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'pressKeys',
-    [KEY_BINDING_ACTION.renameDrawing]: 'pressKeys',
-    [KEY_BINDING_ACTION.lineHighlighter]: 'pressKeys',
-    [KEY_BINDING_ACTION.freehandHighlighter]: 'pressKeys',
-    [KEY_BINDING_ACTION.note]: 'pressKeys',
-    [KEY_BINDING_ACTION.arrow]: 'pressKeys',
-    [KEY_BINDING_ACTION.rectangle]: 'pressKeys',
-    [KEY_BINDING_ACTION.circle]: 'pressKeys',
-    [KEY_BINDING_ACTION.rectangularWorkspace]: 'pressKeys',
-    [KEY_BINDING_ACTION.polygonWorkspace]: 'pressKeys',
-    [KEY_BINDING_ACTION.actualSize]: 'pressKeys',
+    [KEY_BINDING_ACTION.pan]: '',
+    [KEY_BINDING_ACTION.select]: '',
+    [KEY_BINDING_ACTION.count]: '',
+    [KEY_BINDING_ACTION.length]: '',
+    [KEY_BINDING_ACTION.polygon]: '',
+    [KEY_BINDING_ACTION.search]: '',
+    [KEY_BINDING_ACTION.disconnect]: '',
+    [KEY_BINDING_ACTION.uncount]: '',
+    [KEY_BINDING_ACTION.polar]: '',
+    [KEY_BINDING_ACTION.undo]: '',
+    [KEY_BINDING_ACTION.cancelRun]: '',
+    [KEY_BINDING_ACTION.copy]: '',
+    [KEY_BINDING_ACTION.paste]: '',
+    [KEY_BINDING_ACTION.fitToWindow]: '',
+    [KEY_BINDING_ACTION.crosshairs]: '',
+    [KEY_BINDING_ACTION.addToRun]: '',
+    [KEY_BINDING_ACTION.nextDrawing]: '',
+    [KEY_BINDING_ACTION.previousDrawing]: '',
+    [KEY_BINDING_ACTION.previouslySelectedDrawing]: '',
+    [KEY_BINDING_ACTION.nextSelectedDrawing]: '',
+    [KEY_BINDING_ACTION.setActiveStyle]: '',
+    [KEY_BINDING_ACTION.setActiveLayer]: '',
+    [KEY_BINDING_ACTION.toggleAddersAndElevations]: '',
+    [KEY_BINDING_ACTION.renameDrawing]: '',
+    [KEY_BINDING_ACTION.lineHighlighter]: '',
+    [KEY_BINDING_ACTION.freehandHighlighter]: '',
+    [KEY_BINDING_ACTION.note]: '',
+    [KEY_BINDING_ACTION.arrow]: '',
+    [KEY_BINDING_ACTION.rectangle]: '',
+    [KEY_BINDING_ACTION.circle]: '',
+    [KEY_BINDING_ACTION.rectangularWorkspace]: '',
+    [KEY_BINDING_ACTION.polygonWorkspace]: '',
+    [KEY_BINDING_ACTION.actualSize]: '',
   } as KeyboardShortcuts;
 
   describe('constructor', () => {
@@ -120,7 +120,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       });
 
       const serverKeyboardShortcuts = {
-        ['length']: { key: 'l', triggerOption: 'pressKeys' },
+        ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -132,7 +132,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         newAnnotations: {
           rectangularWorkspace: { key: '', triggerOption: '' },
           polygonWorkspace: { key: '', triggerOption: '' },
-          length: { key: 'L', triggerOption: 'PressKeys' },
+          length: { key: 'L', triggerOption: KeyboardShortcutTriggerOption.press },
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
@@ -181,7 +181,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         }
       });
       const serverKeyboardShortcuts = {
-        ['length']: { key: 'l', triggerOption: 'pressKeys' },
+        ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -193,7 +193,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         newAnnotations: {
           rectangularWorkspace: { key: '', triggerOption: '' },
           polygonWorkspace: { key: '', triggerOption: '' },
-          length: { key: 'L', triggerOption: 'PressKeys' },
+          length: { key: 'L', triggerOption: KeyboardShortcutTriggerOption.press },
           count: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
           lineHighlighter: { key: '', triggerOption: '' },
@@ -240,7 +240,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         }
       });
       const serverKeyboardShortcuts = {
-        ['length']: { key: 'l', triggerOption: 'pressKeys' },
+        ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -252,7 +252,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         newAnnotations: {
           rectangularWorkspace: { key: '', triggerOption: '' },
           polygonWorkspace: { key: '', triggerOption: '' },
-          length: { key: 'L', triggerOption: 'PressKeys' },
+          length: { key: 'L', triggerOption: KeyboardShortcutTriggerOption.press },
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
@@ -299,7 +299,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         }
       });
       const serverKeyboardShortcuts = {
-        ['length']: { key: 'l', triggerOption: 'pressKeys' },
+        ['length']: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -311,7 +311,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         newAnnotations: {
           rectangularWorkspace: { key: '', triggerOption: '' },
           polygonWorkspace: { key: '', triggerOption: '' },
-          length: { key: 'L', triggerOption: 'PressKeys' },
+          length: { key: 'L', triggerOption: KeyboardShortcutTriggerOption.press },
           count: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
           lineHighlighter: { key: '', triggerOption: '' },

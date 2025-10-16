@@ -50,6 +50,7 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
+  estimateId: string | null;
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
@@ -89,8 +90,7 @@ export class AssembliesComponent {
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-   aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed())
-    .subscribe(() => {
+    aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.closePopUp();
     });
   }
@@ -105,14 +105,16 @@ export class AssembliesComponent {
             {
               id: 'addListFromSchedules',
               text: translatedText,
+              imageSrc: 'assets/shared/images/ai-outline.svg',
             },
           ];
         });
+      
     }
+    this.estimateId = this.assemblyCategory === AssemblyCategory.Designation ? this.estimatesApi.selectedEstimateId() : null;
+
     this.categories =
-      this.assemblyCategory === AssemblyCategory.Designation
-        ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()]
-        : ['Estimating:Assemblies'];
+      this.assemblyCategory === AssemblyCategory.Designation ? ['Estimating:Designations'] : ['Estimating:Assemblies'];
   }
 
   onDragEnd(e: { gutterNum: number; sizes: number[] }) {

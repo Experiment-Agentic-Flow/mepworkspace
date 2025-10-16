@@ -8,14 +8,17 @@
   (onShowing)="onShowing($event)"
 >
   <div *dxTemplate="let item of 'item'">
-    <div
-      class="menu-item"
-      [style]="item.cssStyle"
-      [attr.data-product-id]="item.id"
-    >
-      <span id="{{ item.id }}">
-      {{ item.text }}
-      </span>
+    <div class="menu-item" [class.menu-item-header]="item.isHeader" [attr.data-product-id]="item.id">
+      @if (item.iconClass) {
+        <span [ngClass]="item.iconClass" class="dx-icon"></span>
+      }
+      <span id="{{ item.id }}" class="menu-item-text">{{ item.text }}</span>
+      @if (item.items) {
+        <span class="dx-icon-spinright dx-icon"></span>
+      }
     </div>
+    @if (item.bottomDivider) {
+      <hr class="menu-item-divider" />
+    }
   </div>
 </dx-context-menu>

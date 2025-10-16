@@ -17,6 +17,7 @@
     "next": "Weiter",
     "undoInRun": "Rückgängig machen",
     "deleteAnnotation": "Löschen",
+    "setAsEndpoint": "[Set as Endpoint]",
     "copy": "Kopieren",
     "paste": "Einfügen",
     "multiPageRun": "Mehrseitige Lauf",
@@ -28,13 +29,23 @@
       "enable": "Höhe aktivieren",
       "disable": "Höhe deaktivieren"
     },
-    "findInMeasurementSummary": "Find in Measurement Summary"
+    "findInMeasurementSummary": "Find in Measurement Summary",
+    "connectToEndpoint": "Connect to Endpoint",
+    "submenu": {
+      "endpoints": "Endpoints",
+      "selectOnDrawing": "Select on Drawing",
+      "newEndpoint": "New Endpoint"
+    }
   },
   "annotationGroupsSelected": "[annotation groups selected.]",
   "annotationLinkToast": {
     "toastContent": "Wählen Sie eine Anmerkung zur Verknüpfung mit Ihrem Stücklistenartikel aus",
     "linkButton": "Verknüpfen",
     "cancelButton": "Abbrechen"
+  },
+  "linkTakeoff": {
+    "drawNewAnnotation": "[Draw new]",
+    "selectExistingAnnotation": "[Select existing]"
   },
   "drawings": {
     "manualRenameDrawing": "Manuelles Umbenennen",
@@ -95,6 +106,7 @@
     "linkedView": "Linked View",
     "count": "Count",
     "length": "Length",
+    "pathway": "Pathway",
     "autoCount": "Auto Count",
     "activatePolarMode": "Activate Polar Mode",
     "deactivatePolarMode": "Deactivate Polar Mode",
