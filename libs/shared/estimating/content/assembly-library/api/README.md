@@ -1,3 +1,3 @@
-# shared\estimating\custom-assemblies\api
+# shared\estimating\content\assembly-library\api
 
 This library was generated with [Nx](https://nx.dev).

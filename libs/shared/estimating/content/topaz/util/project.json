@@ -1,10 +1,10 @@
 {
-  "name": "shared-content-provider-topaz-discovery-util",
+  "name": "shared-estimating-content-topaz-util",
   "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/content/topaz/util/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:util"],
+  "tags": ["scope:estimating", "type:util"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -25,7 +25,7 @@
       "options": {
         "jestConfig": "libs/shared/estimating/content/topaz/util/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-content-provider-topaz-discovery-util"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-topaz-util"]
     }
   }
 }

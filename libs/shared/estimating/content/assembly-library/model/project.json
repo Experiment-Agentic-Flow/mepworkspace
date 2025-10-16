@@ -1,5 +1,5 @@
 {
-  "name": "shared-estimating-custom-assemblies-model",
+  "name": "shared-estimating-content-assembly-library-model",
   "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/content/assembly-library/model/src",

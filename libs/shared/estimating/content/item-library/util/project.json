@@ -1,5 +1,5 @@
 {
-  "name": "shared-estimating-item-library-util",
+  "name": "shared-estimating-content-item-library-util",
   "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/estimating/content/item-library/util/src",
   "prefix": "mep",
@@ -8,7 +8,7 @@
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-item-library-util"],
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-item-library-util"],
       "options": {
         "jestConfig": "libs/shared/estimating/content/item-library/util/jest.config.ts"
       }
