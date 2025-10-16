@@ -3,7 +3,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as ImportItemsActions from './import-items.actions';
 import { UploadFile } from '../models/upload-file.model';
 import { Guid } from 'guid-typescript';
-import { calculateTimeRemaining } from '@hcworkspace/shared/estimating/item-library/util';
+import { calculateTimeRemaining } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 export const IMPORT_ITEMS_FEATURE_KEY = 'importItemLibrary';

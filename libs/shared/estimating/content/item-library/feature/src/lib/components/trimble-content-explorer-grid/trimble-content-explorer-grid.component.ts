@@ -23,7 +23,7 @@ import {
 import {
   TrimbleContentExplorerFacade,
   TrimbleContentExplorerHelperService,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
+} from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import {
   MEPColumnOptions,
   MEPGridComponent,

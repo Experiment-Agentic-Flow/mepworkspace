@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';

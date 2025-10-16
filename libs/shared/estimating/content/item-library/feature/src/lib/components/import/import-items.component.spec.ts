@@ -1,8 +1,8 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
+import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';

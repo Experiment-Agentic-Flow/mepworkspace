@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { TOPAZ_ASSEMBLIES_URI, TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
 import {
   AssemblySearchFilter,
-} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 
 describe('AssemblySearchService', () => {
   beforeEach(() => {

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { DiscoverySearchService } from '../services/discovery-search.service';
-import { SharedContentProviderTopazDiscoveryDataAccessModule } from '../shared-content-provider-topaz-discovery-data-access.module';
+import { SharedEstimatingContentTopazDataAccessModule } from '../shared-content-provider-topaz-discovery-data-access.module';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
@@ -13,7 +13,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topa
 import { DiscoverySearchFilter } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
-@Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })
+@Injectable({ providedIn: SharedEstimatingContentTopazDataAccessModule })
 export class DiscoverySearchRectangularAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;

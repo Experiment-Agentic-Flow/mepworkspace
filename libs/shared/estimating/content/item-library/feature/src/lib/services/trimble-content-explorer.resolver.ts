@@ -3,7 +3,7 @@ import { ResolveFn } from '@angular/router';
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
+} from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { map, merge, of, switchMap, take, tap } from 'rxjs';
 

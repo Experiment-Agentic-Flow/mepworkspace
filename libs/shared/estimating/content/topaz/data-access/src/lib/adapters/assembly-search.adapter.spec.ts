@@ -4,7 +4,7 @@ import {
   AssemblyClassification,
   AssemblyPropertyFilter,
   AssemblySearchFilter,
-} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';

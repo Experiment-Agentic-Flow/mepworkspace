@@ -9,7 +9,7 @@ jest.mock('@azure/storage-blob', () => {
   };
 });
 
-jest.mock('@hcworkspace/shared/estimating/item-library/util', () => {
+jest.mock('@hcworkspace/shared/estimating/content/item-library/util', () => {
   return {
     __esModule: true,
     calculateTimeRemaining: jest.fn().mockImplementation(() => {

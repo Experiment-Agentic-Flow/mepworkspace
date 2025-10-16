@@ -43,8 +43,8 @@ import {
   drawingsResolver,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
-import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
+import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/content/favorites/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
@@ -315,7 +315,7 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/item-library',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/item-library/feature').then(
+      import('@hcworkspace/shared/estimating/content/item-library/feature').then(
         (m) => m.SharedEstimatingItemLibraryFeatureModule
       ),
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
