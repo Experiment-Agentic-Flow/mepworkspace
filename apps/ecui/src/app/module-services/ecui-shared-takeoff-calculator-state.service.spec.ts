@@ -91,7 +91,7 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     count = service.getAnnotationGroupCount(ag);
     length = service.getAnnotationGroupLength(ag);
     area = service.getAnnotationGroupArea(ag);
-    expect(count).toBeUndefined();
+    expect(count).toBe(0);
     expect(length).toBe(2);
     expect(area).toBe(3);
   });    
