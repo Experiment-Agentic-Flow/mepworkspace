@@ -5,11 +5,7 @@ import {
 } from './quantity-takeoff-manager.reducer';
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import {
-  QuantityTakeoffItem,
-  QuantityTakeoffItemType,
-  RestoreTakeoffQuantity,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyResetRequest, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
@@ -124,26 +120,37 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('restoreQuantity', () => {
-    it('should restore quantity', () => {
-      const restoreRequest: RestoreTakeoffQuantity = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+  describe('resetProperty', () => {
+    it('should set the reset property cell data', () => {
+      const cellData = {
+        fieldName: 'field-name-1',
+        takeoffData: {
+          id: '1',
+          count: {
+            value: '10',
+            originalValue: '5',
+            isManuallyEdited: true,
+          },
+        },
+      } as PropertyResetRequest;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.restoreQuantity({ restoreRequest })
+        quantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData })
       );
 
-      expect(result.isQuantityRestored).toBeUndefined();
+      expect(result.propertyCellDataToReset).toEqual(cellData);
+      expect(result.isPropertyChangesetRemoved).toBeUndefined();
     });
   });
 
-  describe('restoreQuantitySuccess', () => {
-    it('should restore quantity success', () => {
+  describe('setPropertyChangesetRemovalResult', () => {
+    it('should update property reset status', () => {
       const restoreStatus = true;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus })
+        quantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: restoreStatus })
       );
-      expect(result.isQuantityRestored).toBe(restoreStatus);
+      expect(result.isPropertyChangesetRemoved).toBe(restoreStatus);
     });
   });
 
@@ -185,49 +192,60 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   });
 
   describe('downloadConnectModels', () => {
-    it('should set connectModelsDataDownloaded and connectModelsDataProcessed to false on downloadConnectModels', () => {
-      state.connectModelsDataDownloaded = true;
+    it('should set connectModelsDataProcessed to false on downloadConnectModels', () => {
       state.connectModelsDataProcessed = true;
       const jobModelsList = [{ id: 'model1', connectFileId: 'connect1' }] as Model3D[];
       const result = quantityTakeoffManagerReducer(
         state,
         quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
       );
-      expect(result.connectModelsDataDownloaded).toBe(false);
       expect(result.connectModelsDataProcessed).toBe(false);
     });
 
-    it('should set connectModelsDataDownloaded to true on downloadConnectModelsSuccess', () => {
-      state.connectModelsDataDownloaded = false;
+    it('should set isQuantityTakeoffLoading to true on downloadConnectModels', () => {
+      state.isQuantityTakeoffLoading = false;
       const jobModelsList = [{ id: 'model1', connectFileId: 'connect1' }] as Model3D[];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.downloadConnectModelsSuccess({ result: true, jobModelsList })
+        quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
       );
-      expect(result.connectModelsDataDownloaded).toBe(true);
+      expect(result.isQuantityTakeoffLoading).toBeTruthy();
     });
+  });
 
-    it('should set connectModelsDataDownloaded to false on downloadConnectModelsFailure', () => {
-      state.connectModelsDataDownloaded = true;
+  describe('downloadConnectModelsFailure', () => {
+    it('should set isQuantityTakeoffLoading to false on downloadConnectModelsFailure', () => {
+      state.isQuantityTakeoffLoading = true;
       const error = new Error('Download failed');
       const result = quantityTakeoffManagerReducer(
         state,
         quantityTakeoffManagerAction.downloadConnectModelsFailure({ error })
       );
-      expect(result.connectModelsDataDownloaded).toBe(false);
+      expect(result.isQuantityTakeoffLoading).toBe(false);
     });
   });
 
-  describe('processConnectModelsData', () => {
+  describe('processConnectModelsDataSuccess', () => {
     it('should set connectModelsDataProcessed to true on processConnectModelsDataSuccess', () => {
       state.connectModelsDataProcessed = false;
       const result = quantityTakeoffManagerReducer(
         state,
         quantityTakeoffManagerAction.processConnectModelsDataSuccess({ result: true })
       );
-      expect(result.connectModelsDataProcessed).toBe(true);
+      expect(result.connectModelsDataProcessed).toBeTruthy();
     });
 
+    it('should set isQuantityTakeoffLoading to false on processConnectModelsDataSuccess', () => {
+      state.isQuantityTakeoffLoading = true;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.processConnectModelsDataSuccess({ result: true })
+      );
+      expect(result.isQuantityTakeoffLoading).toBeFalsy();
+    });
+  });
+
+  describe('processConnectModelsDataFailure', () => {
     it('should set connectModelsDataProcessed to false on processConnectModelsDataFailure', () => {
       state.connectModelsDataProcessed = true;
       const error = new Error('Processing failed');
@@ -236,6 +254,16 @@ describe('QunatityTakeoffItemDetailReducer', () => {
         quantityTakeoffManagerAction.processConnectModelsDataFailure({ error })
       );
       expect(result.connectModelsDataProcessed).toBe(false);
+    });
+
+    it('should set isQuantityTakeoffLoading to false on processConnectModelsDataFailure', () => {
+      state.isQuantityTakeoffLoading = true;
+      const error = new Error('Processing failed');
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.processConnectModelsDataFailure({ error })
+      );
+      expect(result.isQuantityTakeoffLoading).toBe(false);
     });
   });
 

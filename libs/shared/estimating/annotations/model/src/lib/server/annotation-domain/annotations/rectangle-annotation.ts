@@ -7,4 +7,7 @@ export type RectangleAnnotation = CommonAnnotationProps & {
   groupType: AnnotationGroupType.rectangle;
   width: number;
   height: number;
+  baseVertexStroke: string;
+  baseFill: string;
+  baseStrokeDashArray: number[];
 };

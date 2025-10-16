@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -7,7 +8,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
@@ -44,13 +44,14 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   describe('broadcastLinkLineItemAnnotation$', () => {
     it('should return linkLineItemAnnotation', () => {
       const linkItem = {
-        annotationGroupId: 'annotationGroupId1',
+        measurementId: 'measurementId1',
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawingId',
       };
 
       actions$ = hot('a', {
@@ -154,7 +155,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       const linkInformation = {
         success: true,
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: 'annotationGroupId',
+        measurementId: 'measurementId',
         itemDescription: 'itemDescription',
       };
 
@@ -167,7 +168,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
             estimateLineItemId: linkInformation.estimateLineItemId,
-            annotationGroupId: linkInformation.annotationGroupId,
+            measurementId: linkInformation.measurementId,
             itemDescription: linkInformation.itemDescription,
           })
         );
@@ -180,7 +181,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       const linkInformation = {
         success: true,
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: 'annotationGroupId',
+        measurementId: 'measurementId',
         itemDescription: 'itemDescription',
       };
 

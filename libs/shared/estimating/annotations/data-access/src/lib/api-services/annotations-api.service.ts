@@ -1,11 +1,17 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  AnnotationCommands,
+  AnnotationGroupPersistenceData,
+  AnnotationsApi,
+} from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -19,7 +25,8 @@ import { AnnotationsFacade } from '../+state/annotations.facade';
 export class AnnotationsApiService implements AnnotationsApi {
   constructor(
     private actions$: Actions,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private store: Store
   ) {}
 
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
@@ -39,6 +46,9 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly currentAdderOrElevationValue = this.annotationsFacade.currentAdderOrElevationValue;
 
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
+  readonly selectedAnnotationGroups = this.annotationsFacade.selectedAnnotationGroups;
+
+  readonly selectedAnnotationIds = this.annotationsFacade.selectedAnnotationIds;
 
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
@@ -56,8 +66,14 @@ export class AnnotationsApiService implements AnnotationsApi {
     map((action) => action.data)
   );
 
+  readonly updateHelper = this.annotationsFacade.updateHelper;
+
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  }
+
+  reloadAnnotationGroups(): void {
+    this.store.dispatch(AnnotationCommands.reloadAnnotationGroups());
   }
 
   handleGroupPersistence(data: AnnotationGroupPersistenceData) {
@@ -112,6 +128,14 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 
+  scheduleAnnotationGroupUpdate(groupId: string, update: (group: AnnotationGroup) => void): void {
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(groupId, update);
+  }
+
+  scheduleAnnotationGroupsUpdate(groups: AnnotationGroup[], update: (group: AnnotationGroup) => void): void {
+    this.annotationsFacade.scheduleAnnotationGroupsUpdate(groups, update);
+  }
+
   setPendingAnnotationGroups(groups: AnnotationGroup[]): void {
     groups.forEach((group) => {
       this.annotationsFacade.setPendingAnnotationGroup(group);
@@ -128,5 +152,9 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void {
     this.annotationsFacade.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
+  }
+
+  linkAnnotationGroup(groupId: string, takeoffId: string): void {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
   }
 }

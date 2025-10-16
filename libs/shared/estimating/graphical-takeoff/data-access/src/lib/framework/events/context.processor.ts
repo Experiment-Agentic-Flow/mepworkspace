@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricObjectWith, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -25,7 +26,8 @@ export class ContextProcessor {
     private clipboardRulesService: ClipboardRulesService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsApi: AnnotationsApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {}
 
   buildContextInfo(pointer: { x: number; y: number }) {
@@ -33,16 +35,21 @@ export class ContextProcessor {
       return null;
     }
 
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
+
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
     const activeRun = Boolean(
-      this.currentAnnotationGroup() || canvasTool || this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
+      this.currentAnnotationGroup() ||
+        canvasTool ||
+        takeoffInProgress ||
+        this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
 
     const objects = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];
     let selectedObject;
 
-    if (!activeRun) {
+    if (!canvasTool) {
       selectedObject = this.findSelectionObj(pointer, ActiveCanvas.canvas);
       if (selectedObject) {
         if (!this.objectAllowsContextMenu(selectedObject)) {
@@ -59,22 +66,23 @@ export class ContextProcessor {
       }
     }
 
-    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
     return {
       objects,
       groups,
       selectedObject,
       activeRun,
+      takeoffInProgress,
       runLength: this.currentAnnotationGroup()?.annotations.length || 0,
       runType: canvasTool?.name,
-      estimatingGroupType: takeoffInProgress?.annotationGroupType,
-      isLinkToEstimatingStep: Boolean(takeoffInProgress?.isLinkToEstimatingStep),
       canvasClickPoint: null,
-      canDrawTakeoffInProgress: Boolean(takeoffInProgress?.canDraw),
     };
   }
 
-  canEndRun(contextInfo: ContextInfo) {
+  canCommit(contextInfo: ContextInfo) {
+    return this.canEndRun(contextInfo) || this.canCommitLinkToEstimating(contextInfo);
+  }
+
+  private canEndRun(contextInfo: ContextInfo) {
     if (!contextInfo.activeRun) {
       return false;
     }
@@ -82,6 +90,7 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.pathway:
         return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
@@ -96,6 +105,11 @@ export class ContextProcessor {
       default:
         return false;
     }
+  }
+
+  private canCommitLinkToEstimating(contextInfo: ContextInfo) {
+    const { takeoffInProgress } = contextInfo;
+    return takeoffInProgress?.presentation === 'secondary' && takeoffInProgress.isLinkToEstimatingStep;
   }
 
   canToggleAddersAndElevations(contextInfo: ContextInfo) {
@@ -150,26 +164,8 @@ export class ContextProcessor {
     return true;
   }
 
-  canCancelRun(contextInfo: ContextInfo) {
-    if (!contextInfo.activeRun) {
-      return false;
-    }
-
-    switch (contextInfo.runType) {
-      case AnnotationGroupType.lengthTakeoff:
-      case AnnotationGroupType.manualCountTakeoff:
-      case AnnotationGroupType.polygonWorkspace:
-      case AnnotationGroupType.polygon:
-      case AnnotationGroupType.areaTakeoff:
-      case AnnotationGroupType.lineHighlighter:
-      case AnnotationGroupType.freehandHighlighter:
-      case AnnotationGroupType.pen:
-      case AnnotationGroupType.autoCountTakeoff:
-      case MiscFabricGroupType.manualDrawingAlign:
-        return true;
-      default:
-        return false;
-    }
+  canCancel(contextInfo: ContextInfo) {
+    return contextInfo.activeRun;
   }
 
   canUndoInRun(contextInfo: ContextInfo) {
@@ -199,9 +195,9 @@ export class ContextProcessor {
   }
 
   canChangeZOrder(contextInfo: ContextInfo) {
-    const { selectedObject, groups, isLinkToEstimatingStep } = contextInfo;
+    const { selectedObject, groups, takeoffInProgress } = contextInfo;
 
-    if (!selectedObject || groups.length !== 1 || isLinkToEstimatingStep) {
+    if (!selectedObject || groups.length !== 1 || takeoffInProgress) {
       return false;
     }
 
@@ -215,8 +211,8 @@ export class ContextProcessor {
   }
 
   canToggleLock(contextInfo: ContextInfo) {
-    const { selectedObject, isLinkToEstimatingStep } = contextInfo;
-    return !isLinkToEstimatingStep && this.annotationObjectInfo.supportsLock(selectedObject);
+    const { selectedObject, takeoffInProgress } = contextInfo;
+    return !takeoffInProgress && this.annotationObjectInfo.supportsLock(selectedObject);
   }
 
   canAddToRun(contextInfo: ContextInfo) {
@@ -224,40 +220,40 @@ export class ContextProcessor {
 
     return (
       !contextInfo.activeRun &&
-      !contextInfo.isLinkToEstimatingStep &&
+      !contextInfo.takeoffInProgress &&
       groups.length === 1 &&
       AnnotationObjectInfo.supportAddToRun(selectedObject)
     );
   }
 
   canAddPointToLine(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
 
     return (
       !activeRun &&
-      !isLinkToEstimatingStep &&
+      !takeoffInProgress &&
       groups.length === 1 &&
       AnnotationObjectInfo.supportAddPointToLine(selectedObject)
     );
   }
 
   canSplit(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, objects, groups } = contextInfo;
+    const { activeRun, takeoffInProgress, selectedObject, objects, groups } = contextInfo;
 
     return (
       !activeRun &&
-      !isLinkToEstimatingStep &&
+      !takeoffInProgress &&
       groups.length === 1 &&
       this.annotationObjectInfo.supportSplit(selectedObject, groups[0], objects)
     );
   }
 
   canMerge(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
 
     return (
       !activeRun &&
-      !isLinkToEstimatingStep &&
+      !takeoffInProgress &&
       Boolean(selectedObject) &&
       groups.length === 1 &&
       this.annotationObjectInfo.supportMerge(groups[0])
@@ -265,17 +261,17 @@ export class ContextProcessor {
   }
 
   canDelete(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
 
-    return !activeRun && !isLinkToEstimatingStep && groups.length === 1 && Boolean(selectedObject);
+    return !activeRun && !takeoffInProgress && groups.length === 1 && Boolean(selectedObject);
   }
 
   canCopy(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject } = contextInfo;
+    const { activeRun, takeoffInProgress, selectedObject } = contextInfo;
 
     const visible =
       !activeRun &&
-      !isLinkToEstimatingStep &&
+      !takeoffInProgress &&
       Boolean(selectedObject) &&
       this.clipboardRulesService.groupTypeAllowsCopy(selectedObject).passed;
 
@@ -289,52 +285,56 @@ export class ContextProcessor {
 
     return (
       !contextInfo.activeRun &&
-      !contextInfo.isLinkToEstimatingStep &&
+      !contextInfo.takeoffInProgress &&
       !Boolean(selectedObject) &&
       this.annotationClipboard.canPaste()
     );
   }
 
-  canLinkToEstimating(contextInfo: ContextInfo) {
-    const { isLinkToEstimatingStep, canDrawTakeoffInProgress, groups } = contextInfo;
-    if (!isLinkToEstimatingStep || !canDrawTakeoffInProgress || groups.length !== 1) {
-      return false;
-    }
-
-    const { estimatingGroupType, selectedObject } = contextInfo;
-    return this.annotationObjectInfo.canBeLinkedWithEstimating(
-      selectedObject,
-      estimatingGroupType as AnnotationGroupType
-    );
-  }
-
-  canCancelLinkToEstimating(contextInfo: ContextInfo) {
-    if (contextInfo.canDrawTakeoffInProgress) {
-      return contextInfo.isLinkToEstimatingStep;
-    }
-    return false;
-  }
-
   canToggleIncludeInCount(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
 
     return (
       !activeRun &&
-      !isLinkToEstimatingStep &&
+      !takeoffInProgress &&
       groups.length === 1 &&
       this.annotationObjectInfo.supportIncludeInCount(selectedObject)
     );
   }
 
   canFindInMeasurementSummary(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
 
     return (
       !activeRun &&
-      !isLinkToEstimatingStep &&
+      !takeoffInProgress &&
       groups.length === 1 &&
       Boolean(selectedObject) &&
       this.annotationObjectInfo.isTakeoffType(selectedObject)
+    );
+  }
+
+  canConnectToEndpoint(contextInfo: ContextInfo) {
+    const { activeRun, selectedObject, groups } = contextInfo;
+
+    return (
+      this.sharedGraphicalTakeoffFeatures.autoBranching() &&
+      !activeRun &&
+      groups.length === 1 &&
+      Boolean(selectedObject) &&
+      this.annotationObjectInfo.supportConnectToEndpoint(selectedObject)
+    );
+  }
+
+  canSetAsEndpoint(contextInfo: ContextInfo) {
+    const { activeRun, selectedObject } = contextInfo;
+
+    return (
+      this.sharedGraphicalTakeoffFeatures.autoBranching() &&
+      !activeRun &&
+      this.annotationsApi.selectedAnnotationIds().length === 1 &&
+      !selectedObject.endPoint?.name &&
+      this.annotationObjectInfo.supportSetEndpoint(selectedObject)
     );
   }
 

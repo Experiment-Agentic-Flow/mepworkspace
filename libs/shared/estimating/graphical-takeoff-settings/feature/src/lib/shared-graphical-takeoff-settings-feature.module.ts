@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedScalesFeatureModule } from '@hcworkspace/shared/estimating/drawing-scales/feature';
@@ -10,9 +9,9 @@ import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/e
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import {
   DxButtonModule,
   DxCheckBoxModule,
@@ -35,6 +34,7 @@ import { SettingsManagementComponent } from './containers/settings-management/se
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
 import { KeyValueOriginalOrderPipe } from './pipes/key-value-original-order.pipe';
 import { featureScopeFactory } from './transloco.scope';
+import { CompanyDetailsComponent } from './components/company-details/company-details.component';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
   {
@@ -67,11 +67,11 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     SharedLayersFeatureModule,
     SharedLegacyUiModule,
     ColorPickerModule,
-    SharedCanvasFrameworkFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceToggleButtonModule,
     SharedEstimatingSymbolPointsFeatureModule,
+    CompanyDetailsComponent
   ],
   declarations: [
     SettingsManagementComponent,

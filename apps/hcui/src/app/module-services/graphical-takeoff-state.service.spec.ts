@@ -32,7 +32,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
-      deleteLineItem(itemId: string) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(),
       isLineItemError$: of(),
@@ -49,9 +48,8 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     annotationsFacade = MockService(AnnotationsFacade, {
-      currentAnnotation$: of() as any,
       get annotationGroups$() {
-        return of({ objects: [{ id: '1234' }] } as any);
+        return of({ objects: [{ id: '1234' }] });
       },
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
@@ -60,9 +58,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
-      deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
       reloadItems() {},
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
@@ -174,7 +170,7 @@ describe('GraphicalTakeoffStateService', () => {
         ],
       } as AnnotationGroup,
     ];
-    jest.spyOn(annotationFacade, 'annotationGroups$','get').mockReturnValue(of(expectedAnnotationGroups));
+    jest.spyOn(annotationFacade, 'annotationGroups$', 'get').mockReturnValue(of(expectedAnnotationGroups));
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     const result = [];
@@ -244,7 +240,7 @@ describe('GraphicalTakeoffStateService', () => {
     const linkSuccessResult = {
       success: true,
       estimateLineItemId: '',
-      annotationGroupId: 'annotationGroupId',
+      measurementId: 'measurementId1',
       itemDescription: '',
     };
 
@@ -264,11 +260,12 @@ describe('GraphicalTakeoffStateService', () => {
     const linkInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
+      measurementId: 'measurementId1',
       count: 3,
       length: 0,
       itemDescription: 'itemDescription',
       annotationSourceName: 'recepticle',
+      drawingId: 'drawingId1',
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
@@ -280,7 +277,7 @@ describe('GraphicalTakeoffStateService', () => {
   it('should set linkErrorInformation$', () => {
     const linkErrorInformation = { errorMessage: 'Error message' };
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    jest.spyOn(takeoffOrchestratorFacade, 'linkErrorInformation$','get').mockReturnValue(of(linkErrorInformation));
+    jest.spyOn(takeoffOrchestratorFacade, 'linkErrorInformation$', 'get').mockReturnValue(of(linkErrorInformation));
     const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
     const emit = [];
@@ -292,7 +289,7 @@ describe('GraphicalTakeoffStateService', () => {
   [true, false].forEach((testcase) => {
     it('should set isDeleteTakeoffSuccessfully$', () => {
       const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      jest.spyOn(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$','get').mockReturnValue(of(testcase));
+      jest.spyOn(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(testcase));
       const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
       const emit = [];
@@ -305,7 +302,7 @@ describe('GraphicalTakeoffStateService', () => {
   it('should set deleteErrorInformation$', () => {
     const deleteErrorInformation = { errorMessage: 'error on delete' };
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    jest.spyOn(takeoffOrchestratorFacade, 'deleteErrorInformation$','get').mockReturnValue(of(deleteErrorInformation));
+    jest.spyOn(takeoffOrchestratorFacade, 'deleteErrorInformation$', 'get').mockReturnValue(of(deleteErrorInformation));
     const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
     const emit = [];
@@ -366,7 +363,7 @@ describe('GraphicalTakeoffStateService', () => {
         lineItemType: AnnotationGroupType.lengthTakeoff,
       };
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      jest.spyOn(estimateTakeoffFacade, 'linkAnnotation$','get').mockReturnValue(of(linkAnnotation));
+      jest.spyOn(estimateTakeoffFacade, 'linkAnnotation$', 'get').mockReturnValue(of(linkAnnotation));
       const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
       const emit = [];

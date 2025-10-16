@@ -9,6 +9,7 @@ import { Store } from '@ngrx/store';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { FaultLevelOptions, FaultLevels, NumberOptions, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from "../../../../../../common/data-access/src/lib/common.functions";
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
     selector: 'mep-supply-fault-levels',
@@ -71,7 +72,7 @@ export class SupplyFaultLevelsComponent {
   formatEarthFaultLevelRe!: boolean;
   formatEarthFaultLevelXe!: boolean;
 
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService, private applyService: ApplyStateService) {
     this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
 
     this.isValidPhaseFaultLevelFaultCurrent = true;
@@ -324,6 +325,10 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelFaultCurrent\" action");
 
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Phase, faultLevelFaultCurrent: faultCurrent!}));
     this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelFaultCurrentInputName);
   }
@@ -350,6 +355,10 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelPowerFactor\" action");
 
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Phase, faultLevelPowerFactor: powerFactor!}));
     this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelPowerFactorInputName);
   }
@@ -375,6 +384,10 @@ export class SupplyFaultLevelsComponent {
     if(!this.isValidPhaseFaultLevelZe){ return; }
 
     console.log("Called the \"setFaultLevelZe\" action");
+
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
     
     this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Phase, faultLevelZe: ze!}));
     this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelZeInputName);
@@ -402,6 +415,10 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelRe\" action");
 
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Phase, faultLevelRe: re!}));
     this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelReInputName);
   }
@@ -427,6 +444,10 @@ export class SupplyFaultLevelsComponent {
     if (!this.isValidPhaseFaultLevelXe) { return; }
 
     console.log("Called the \"setFaultLevelXe\" action");
+
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
 
     this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Phase, faultLevelXe: xe!}));
     this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelXeInputName);
@@ -458,6 +479,10 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelFaultCurrent\" action");
 
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Earth, faultLevelFaultCurrent: faultCurrent!}));
     this.updateFormating(CommonConstants.Earth, this.earthFaultLevelFaultCurrentInputName);
   }
@@ -483,6 +508,10 @@ export class SupplyFaultLevelsComponent {
     if (!this.isValidEarthFaultLevelPowerFactor) { return; }
 
     console.log("Called the \"setFaultLevelPowerFactor\" action");
+
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
 
     this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Earth, faultLevelPowerFactor: powerFactor!}));
     this.updateFormating(CommonConstants.Earth, this.earthFaultLevelPowerFactorInputName);
@@ -510,6 +539,10 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelZe\" action");
 
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Earth, faultLevelZe: ze!}));
     this.updateFormating(CommonConstants.Earth, this.earthFaultLevelZeInputName);
   }
@@ -536,6 +569,10 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelRe\" action");
 
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
+
     this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Earth, faultLevelRe: re!}));
     this.updateFormating(CommonConstants.Earth, this.earthFaultLevelReInputName);
   }
@@ -561,6 +598,10 @@ export class SupplyFaultLevelsComponent {
     if (!this.isValidEarthFaultLevelXe) { return; }
 
     console.log("Called the \"setFaultLevelXe\" action");
+
+    if (this.applyService.mouseOverApplyState) {
+      this.applyService.applyAfterChangeState = true;
+    }
 
     this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Earth, faultLevelXe: xe!}));
     this.updateFormating(CommonConstants.Earth, this.earthFaultLevelXeInputName);

@@ -335,6 +335,117 @@ describe('ManageTypicalsComponent', () => {
 
       expect(submitEditTypicalSpy).toHaveBeenCalled();
     });
+
+    describe('name comparison with different sensitivity levels', () => {
+      beforeEach(() => {
+        component.isEditTypicals = true;
+        component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+        jest.spyOn(component, 'submitEditTypical');
+      });
+
+      it('should update typicalHeaderName when names differ only by case', () => {
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'EXISTING TYPICAL',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('existing typical');
+
+        component.onSubmit();
+
+        expect(component.editTypicalRequest.typicalHeaderName).toBe('existing typical');
+        expect(component.submitEditTypical).toHaveBeenCalled();
+      });
+
+      it('should update typicalHeaderName when names differ by diacritics', () => {
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'Résumé Típicál',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('Resume Tipical');
+
+        component.onSubmit();
+
+        expect(component.editTypicalRequest.typicalHeaderName).toBe('Resume Tipical');
+        expect(component.submitEditTypical).toHaveBeenCalled();
+      });
+
+      it('should NOT update typicalHeaderName when names are identical including case and diacritics', () => {
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'Existing Typical',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('Existing Typical');
+
+        component.onSubmit();
+
+        expect(component.editTypicalRequest.typicalHeaderName).toBeUndefined();
+        expect(component.submitEditTypical).toHaveBeenCalled();
+      });
+
+      it('should check for existing typical when names are completely different', () => {
+        const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+        const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
+
+        component.typicalDefinition = <TypicalDefinition>{
+          typicalHeaderName: 'Original Name',
+          tags: [],
+          items: [],
+        };
+
+        component.typicalName.setValue('Different Name');
+
+        component.onSubmit();
+
+        expect(isExistingTypicalSpy).toHaveBeenCalledWith({
+          estimateId: component.estimateId,
+          name: 'Different Name',
+        });
+        expect(component.submitEditTypical).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should call isExistingTypical from typicals facade when form is valid, is edit typical and the name is changed', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
+      component.isEditTypicals = true;
+      component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+
+      component.typicalDefinition = <TypicalDefinition>{
+        typicalHeaderName: 'existingTypicalName',
+        tags: [],
+        items: [],
+      };
+      component.typicalName.setValue('newTypicalName');
+      component.onSubmit();
+
+      expect(isExistingTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(isExistingTypicalSpy).toHaveBeenCalledWith({
+        estimateId: component.estimateId,
+        name: component.typicalName.value,
+      });
+    });
+
+    it('should call submitEditTypical when form is valid, isEditTypicals is true, and the name is unchanged', () => {
+      const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
+      component.typicalName.setValue('existingTypicalName');
+      component.isEditTypicals = true;
+      component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+      component.typicalDefinition = <TypicalDefinition>{
+        typicalHeaderName: 'existingTypicalName',
+        tags: [],
+        items: [],
+      };
+
+      component.onSubmit();
+
+      expect(submitEditTypicalSpy).toHaveBeenCalled();
+    });
   });
 
   describe('submitCreateTypical', () => {

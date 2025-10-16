@@ -1,7 +1,6 @@
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Workbook, Worksheet } from 'exceljs';
-import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { TranslocoService } from '@jsverse/transloco';
 import { BomSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { Bom } from '../../../models/bom.model';
@@ -11,10 +10,7 @@ import { CellFormat } from '../../../models/cell-format.enum';
 
 @Injectable()
 export class BomWorksheet {
-  constructor(
-    private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   export(workbook: Workbook, bomList: Bom[], closeoutState: CloseoutState, estimate: Estimate): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('BOM');
@@ -22,63 +18,22 @@ export class BomWorksheet {
     //get BOM information for estimate export
     const bomData = this.getBomData(bomList, closeoutState, estimate);
 
-    const columnsToDelete = [];
-    let columnWidth = 10;
-    const additionalWidth = 5;
+    this.setupColumn(worksheet, 'A', bomData.catalogNumber, bomData.catalogNumber.values);
+    this.setupColumn(worksheet, 'B', bomData.itemDescription, bomData.itemDescription.values);
+    this.setupColumn(worksheet, 'C', bomData.size, bomData.size.values);
+    this.setupColumn(worksheet, 'D', bomData.installType, bomData.installType.values);
+    this.setupColumn(worksheet, 'E', bomData.material, bomData.material.values);
+    this.setupColumn(worksheet, 'F', bomData.color, bomData.color.values);
+    this.setupColumn(worksheet, 'G', bomData.finish, bomData.finish.values);
 
-    const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
-    worksheet.getColumn('A').values = catalogNumberValues;
-    catalogNumberValues.forEach((entry) => {
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-    });
-    worksheet.getColumn('A').width = columnWidth + additionalWidth;
+    worksheet.mergeCells('H1:I1');
+    const quantityHeaderCell = worksheet.getCell('H1');
+    this.initializeHeaderCell(quantityHeaderCell, bomData.quantity)
+    this.setupBandedColumn(worksheet, 'H', 2, bomData.quantityCount, bomData.quantityCount.values);
+    this.setupBandedColumn(worksheet, 'I', 2, bomData.quantityLength, bomData.quantityLength.values);
 
-    const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
-    worksheet.getColumn('B').values = itemDescriptionValues;
-    itemDescriptionValues.forEach((entry) => {
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-    });
-    worksheet.getColumn('B').width = columnWidth + additionalWidth;
-
-    const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
-    worksheet.getColumn('C').values = sizeValues;
-    worksheet.getColumn('C').width = bomData.size.translatedHeader.length + additionalWidth;
-
-    const installTypeValues = [bomData.installType.translatedHeader, ...bomData.installType.values];
-    worksheet.getColumn('D').values = installTypeValues;
-
-    const materialValues = [bomData.material.translatedHeader, ...bomData.material.values];
-    worksheet.getColumn('E').values = materialValues;
-
-    const colorValues = [bomData.color.translatedHeader, ...bomData.color.values];
-    worksheet.getColumn('F').values = colorValues;
-
-    const finishValues = [bomData.finish.translatedHeader, ...bomData.finish.values];
-    worksheet.getColumn('G').values = finishValues;
-
-    const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
-    worksheet.getColumn('H').values = quantityValues;
-    worksheet.getColumn('H').width = bomData.quantity.translatedHeader.length + additionalWidth;
-    worksheet.getColumn('H').eachCell((cell) => {
-      cell.style = { ...cell.style, numFmt: bomData.quantity.cellFormat };
-    });
-    const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
-    const totalPriceColumnIndex = 'I';
-    worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
-    worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
-    worksheet.getColumn(totalPriceColumnIndex).eachCell((cell) => {
-      cell.style = { ...cell.style, numFmt: bomData.totalPrice.cellFormat };
-    });
-    const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalFactoredLabor.values];
-    const totalLaborColumnIndex = 'J';
-    worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
-    worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
-    worksheet.getColumn(totalLaborColumnIndex).eachCell((cell) => {
-      cell.style = { ...cell.style, numFmt: bomData.totalLabor.cellFormat };
-    });
-    columnsToDelete.forEach((columnNumber, index) => {
-      worksheet.spliceColumns(columnNumber - index, 1);
-    });
+    this.setupColumn(worksheet, 'J', bomData.totalPrice, bomData.totalPrice.values);
+    this.setupColumn(worksheet, 'K', bomData.totalLabor, bomData.totalFactoredLabor.values);
 
     worksheet.name = this.translocoService.translate('estimateExport.bom.bomSheet');
     return worksheet;
@@ -132,9 +87,18 @@ export class BomWorksheet {
         translatedHeader: this.translocoService.translate('estimateExport.bom.vendor'),
       },
       quantity: {
-        values: bomList.map((bomElement) => bomElement.quantity),
         cellFormat: CellFormat.TwoDecimals,
         translatedHeader: this.translocoService.translate('estimateExport.bom.quantity'),
+      },
+      quantityCount: {
+        values: bomList.map((bomElement) => bomElement.quantityCount),
+        cellFormat: CellFormat.TwoDecimals,
+        translatedHeader: this.translocoService.translate('estimateExport.bom.quantityCount'),
+      },
+      quantityLength: {
+        values: bomList.map((bomElement) => bomElement.quantityLength),
+        cellFormat: CellFormat.TwoDecimals,
+        translatedHeader: this.translocoService.translate('estimateExport.bom.quantityLength'),
       },
       price: {
         values: bomList.map((bomElement) => bomElement.price),
@@ -193,5 +157,67 @@ export class BomWorksheet {
       },
     };
     return data;
+  }
+
+  private populateColumn(worksheet, columnLetter, values, headerData) {
+    for (let i = 0; i < values.length; i++) {
+      var cell = worksheet.getCell(`${columnLetter}${i + 3}`);
+      cell.value = values[i] === 0 ? null : values[i];
+      if (headerData.cellFormat) {
+        cell.style = { ...cell.style, numFmt: headerData.cellFormat };
+      }
+    }
+  }
+
+  private initializeHeaderCell(headerCell: any, headerData: any) {
+    headerCell.value = headerData.translatedHeader;
+
+    // Replacing style property over applying to specfic properties as exceljs is leaking styling information
+    // For example setting headerCell.alignment will also randomly change some cell alignments. This appears to be some bug in exceljs implementation.
+    headerCell.style = {
+      ...headerCell.style,
+      font: { ...headerCell.font, bold: true },
+      alignment: { horizontal: 'center', vertical: 'middle' },
+    };
+  }
+
+  private calculateMaxColumnWidth(values, headerData) {
+    let maxWidth = headerData.translatedHeader.length;
+    values.forEach((entry) => {
+      maxWidth = typeof entry === 'string' && entry.length > maxWidth ? entry.length : maxWidth;
+    });
+    return maxWidth;
+  }
+
+  private setupColumn(worksheet: Worksheet, columnLetter: string, headerData: any, values: any[], additionalWidth: number = 5) {
+    // Merge header cells for rows 1-2
+    worksheet.mergeCells(`${columnLetter}1:${columnLetter}2`);
+
+    // Set header value and formatting
+    const headerCell = worksheet.getCell(`${columnLetter}1`);
+    this.initializeHeaderCell(headerCell, headerData);
+
+    this.populateColumn(worksheet, columnLetter, values, headerData);
+
+    // Set column width
+    var maxWidth = this.calculateMaxColumnWidth(values, headerData);
+    worksheet.getColumn(columnLetter).width = maxWidth + additionalWidth;
+  }
+
+  private setupBandedColumn(
+    worksheet: Worksheet,
+    columnLetter: string,
+    columnNumber: number,
+    headerData: any,
+    values: any[],
+    additionalWidth: number = 5
+  ) {
+    const headerCell = worksheet.getCell(`${columnLetter}${columnNumber}`);
+    this.initializeHeaderCell(headerCell, headerData);
+
+    this.populateColumn(worksheet, columnLetter, values, headerData);
+
+    var maxWidth = this.calculateMaxColumnWidth(values, headerData);
+    worksheet.getColumn(columnLetter).width = maxWidth + additionalWidth;
   }
 }

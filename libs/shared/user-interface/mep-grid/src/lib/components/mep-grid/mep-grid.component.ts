@@ -329,6 +329,13 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
+
+    // Using requestAnimationFrame to ensure grid dimensions are updated after the DOM is fully rendered
+    // This avoids race conditions between UI rendering and dimension updates, eliminating the need for setTimeout
+    // RequestAnimationFrame is the preferred approach for DOM-dependent operations as it naturally aligns with the browser's rendering cycle
+    requestAnimationFrame(() => {
+      event.component.updateDimensions();
+    });
   };
 
   private prepareToolbar() {

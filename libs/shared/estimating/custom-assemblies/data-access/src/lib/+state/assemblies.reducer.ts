@@ -37,6 +37,8 @@ export interface AssembliesState {
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   selectedDesignationInUse: boolean;
+  currentSchedule: AISchedule;
+  aiSchedulesInProgress: string[]; //list of drawing ids that are in progress for AI Schedule generation
 }
 
 export interface AssembliesPartialState {
@@ -62,6 +64,8 @@ export const initialState: AssembliesState = {
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   selectedDesignationInUse: undefined,
+  currentSchedule: null,
+  aiSchedulesInProgress: [],
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -161,15 +165,81 @@ const assembliesReducer = createReducer(
       aiSelectedDrawing: action.drawing,
     };
   }),
+  on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
+    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.aiSchedule.drawingId
+    );
+    
+    return {
+      ...state,
+      currentSchedule: {...action.aiSchedule},
+      aiSchedulesInProgress: [...schedulesInProgressFiltered],
+    };
+  }),
+  on(AiDesignationsActions.orchestrateGetAiDesignations, (state, action) => {
+    return {
+      ...state,
+      aiSchedulesInProgress: [...state.aiSchedulesInProgress, action.aiDesignationsRequest.drawingId],
+    };
+  }),
   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+    const currentSchedule = {...state.currentSchedule, name: action.listName};
+
     const aiSchedulesFiltered = state.aiSchedules.filter(
-      (schedule) => schedule.drawingId !== action.aiSchedules[0]?.drawingId
+      (schedule) => schedule.drawingId !== currentSchedule.drawingId
     );
 
     return {
       ...state,
-      aiSchedules: [...aiSchedulesFiltered, ...action.aiSchedules],
+      aiSchedules: [...aiSchedulesFiltered, currentSchedule],
       showAISchedulesPreviewPanel: true,
+      currentSchedule: null,
+      
+    };
+  }),
+  on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.drawingId
+    );
+
+     const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
+      currentSchedule: null,
+       aiSchedulesInProgress: [...schedulesInProgressFiltered],
+    };
+  }),
+   on(AiDesignationsActions.getAiDesignationsNoResultsFound, 
+      AiDesignationsActions.getAiDesignationsFailed, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
+    );
+
+    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
+      (drawingId) => drawingId !== action.aiSchedule.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered, {...action.aiSchedule}],
+      currentSchedule: null,
+      showAISchedulesPreviewPanel: false,
+      aiSchedulesInProgress: [...schedulesInProgressFiltered],
+    };
+  }),
+  on(AiDesignationsActions.createAiDesignationsSuccess, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(
+      (schedule) => schedule.drawingId !== action.drawingId
+    );
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered],
+      showAISchedulesPreviewPanel: false,
     };
   }),
   on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
@@ -348,7 +418,7 @@ const assembliesReducer = createReducer(
       currentAssemblies = [action.assembly, ...currentAssemblies];
 
       let currentAssemblyItems = [...state.assemblyItems];
-      if (action.itemsResponse.createdItems) {
+      if (action.itemsResponse?.createdItems) {
         action.itemsResponse.createdItems.forEach((responseItem) => {
           currentAssemblyItems[responseItem.index] = {
             ...currentAssemblyItems[responseItem.index],

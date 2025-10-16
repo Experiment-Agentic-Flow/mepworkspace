@@ -35,7 +35,7 @@ export class SplitWindowDrawingLinkUnlinkOrchestratorEffects {
       map((action) => {
         return AnnotationCommands.syncLinkedAnnotationGroup(
           action.estimateLineItemId,
-          action.annotationGroupId,
+          action.measurementId,
           action.itemDescription
         );
       })

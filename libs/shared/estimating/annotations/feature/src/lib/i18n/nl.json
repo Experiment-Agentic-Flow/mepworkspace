@@ -31,12 +31,14 @@
   },
   "linkTakeoff": {
     "cancel": "Annuleren",
-    "linkToEstimating": "Link aan calculatie",
     "drawNewAnnotationAndCommit": "Plaats een nieuwe annotatie en koppel deze met uw item.",
     "linkToEstimatingToast": "Selecteer een bestaande annotatie om aan uw item te koppelen."
   },
   "annotationDetails": {
     "annotationProperties": "Annotatie eigenschappen",
+    "setAsEndpoint": "Instellen als eindpunt",
+    "endPointName": "Eindpuntnaam",
+    "endPointNameRequired": "Eindpuntnaam is vereist",
     "style": "Stijl",
     "layer": "Laag",
     "highlighter": "Vrije hand markeerstift",
@@ -50,6 +52,7 @@
     "pointGroup": "Aantal",
     "searchResults": "Aantal",
     "connectedLine": "Lengte",
+    "pathway": "Pad",
     "connectedPolygon": "Veelhoek",
     "areaAnnotation": "Gebied",
     "rectangle": "Rechthoek",
@@ -90,7 +93,9 @@
     "line-label": "Lijn",
     "highlighter-label": "Markeerstift",
     "selectAnyAnnotation": "Selecteer een annotatie op de tekening om zijn stijl, laag en eigenschappen te zien.",
-    "selectSingleAnnotationGroup": "Meerdere annotatiegroepen zijn geselecteerd. Selecteer een enkele annotatiegroep om de stijl, laag en eigenschappen te zien."
+    "selectSingleAnnotationGroup": "Meerdere annotatiegroepen zijn geselecteerd. Selecteer een enkele annotatiegroep om de stijl, laag en eigenschappen te zien.",
+    "pathwayDescription": "Beschrijving",
+    "pathwayDescriptionRequired": "Beschrijving is vereist"
   },
   "canvas": {
     "flyout": {

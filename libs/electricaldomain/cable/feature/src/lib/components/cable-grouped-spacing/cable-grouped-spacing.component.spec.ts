@@ -5,7 +5,7 @@ import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { NumberWithOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { signal } from '@angular/core';
-import { defNumberOptions } from '../../../test';
+import { defNumberOptions } from '../../../test-setup';
 
 describe('CableGroupedSpacingComponent', () => {
   let component: CableGroupedSpacingComponent;

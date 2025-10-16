@@ -1,18 +1,17 @@
 import {
   Component,
-  ContentChild,
   EventEmitter,
   Input,
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
   computed,
   effect,
-  untracked,
   input,
-  Signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -84,8 +83,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
 
-  @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
-
   readonly customAnnotationPropertiesPanel = input<
     { template: TemplateRef<unknown>; title: Signal<string> } | undefined
   >(undefined);
@@ -93,7 +90,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
-  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
 
   readonly unsubscribe = new Subject<void>();
 
@@ -209,8 +205,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultUserSettings;
 
   readonly enableAddersElevation = this.sharedGraphicalTakeoffFeatures.addersElevation;
-  readonly selectedAddersElevation$ =
-    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
+  readonly selectedAddersElevation = this.annotationsFacade.selectedAnnotationsAdderElevation;
 
   adderElevationMode: '' | 'Elevation' | 'Adder' = '';
 

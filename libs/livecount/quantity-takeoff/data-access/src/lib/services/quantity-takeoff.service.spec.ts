@@ -118,25 +118,6 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('GET');
   });
 
-  it('should make a service call to restore takeoff quantity', () => {
-    const restoreRequest = {
-      id: '1',
-      fieldName: 'count',
-      updatedQtyValue: '3',
-    } as RestoreTakeoffQuantity;
-
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.restoreTakeoffQuantity(restoreRequest).subscribe();
-
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
-    expect(request.request.method).toEqual('PUT');
-    expect(request.request.body).toEqual(restoreRequest);
-  });
-
   describe('publishTakeoffData', () => {
     it('should make a POST request to publishTakeoffData with correct body and params', () => {
       const connectFileItems = [

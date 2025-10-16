@@ -308,6 +308,7 @@ describe('ViewState', () => {
     let found = false;
 
     const vrm = new DefaultViewRecManager('dummy');
+    vrm.totalingFieldNames = [FieldPath.nameof<SimpleRec>("total")];
     vrm.getViewRecs = () => recs;
     viewState.viewRecManager = vrm;
     const viewInfo = new ViewInfo('test', 'test', 'test', undefined, [new ViewColumnInfo('code', 'Code', DataType.String)]);
@@ -317,7 +318,7 @@ describe('ViewState', () => {
     viewState.batchGridOpEnd();
     expect(viewState.batchGridOpActive()).toBeFalsy();
 
-    viewState.totalizeTable();
+    viewState.totalizeTable(vrm.totalingFieldNames);
     viewState.totalizeTable([]);
   
     viewState.setSelectionByRowIdAndFieldName("1", "name");

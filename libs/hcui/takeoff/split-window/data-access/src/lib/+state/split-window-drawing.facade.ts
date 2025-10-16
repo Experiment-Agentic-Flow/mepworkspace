@@ -1,12 +1,9 @@
 import { Injectable } from '@angular/core';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  AnnotationGroupType,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 import { Observable } from 'rxjs';
 import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
 import { SplitWindowActions } from './split-window-drawing.actions';
@@ -46,8 +43,9 @@ export class SplitWindowDrawingFacade {
     isWindowDrawingLoaded: boolean;
   }>;
 
-  broadcastEndRunThroughCanvasManager$ = this.actions$.pipe(
-    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager));
+  broadcastCommitGraphicalTakeoff$ = this.actions$.pipe(
+    ofType(SplitWindowBroadcastActions.broadcastCommitGraphicalTakeoff)
+  );
 
   constructor(
     private store: Store<WindowDrawingPartialState>,
@@ -102,12 +100,13 @@ export class SplitWindowDrawingFacade {
 
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     estimateId: string;
     count: number;
     length: number;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   }) {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }
@@ -120,24 +119,26 @@ export class SplitWindowDrawingFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      itemIds: string[];
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-      actionType: ActionType;
     }[]
   ) {
     this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
   }
 
+  updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
+    this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation }));
+  }
+
   commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
-    this.store.dispatch(SplitWindowActions.commitTakeoff({annotationGroups}));
+    this.store.dispatch(SplitWindowActions.commitTakeoff({ annotationGroups }));
   }
 
   cancelTakeoff() {
     this.store.dispatch(SplitWindowActions.cancelTakeoff());
   }
 
-  setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
-    this.store.dispatch(SplitWindowActions.setCurrentAnnotationGroup({ currentAnnotation }));
+  setTakeoffInProgressQty(qty: Quantities) {
+    this.store.dispatch(SplitWindowActions.setTakeoffInProgressQty({ qty }));
   }
 
   cancelLinkAnnotation() {
@@ -164,8 +165,8 @@ export class SplitWindowDrawingFacade {
     );
   }
 
-  endRunThroughCanvasManager() {
-    this.store.dispatch(SplitWindowActions.endRunThroughCanvasManager());
+  commitGraphicalTakeoff() {
+    this.store.dispatch(SplitWindowActions.commitGraphicalTakeoff());
   }
 
   selectDrawing(drawingId: string) {
