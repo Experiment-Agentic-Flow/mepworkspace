@@ -19,7 +19,7 @@ const routes: Routes = [
     component: LogoutComponent,
   },
   {
-    path: 'homepage',
+    path: 'home',
     children: [...homePageRoutes],
     canActivate: [canActivateWithValidAuthentication],
   },

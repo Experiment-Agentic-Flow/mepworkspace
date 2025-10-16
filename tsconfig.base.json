@@ -293,7 +293,10 @@
       ],
       "@hcworkspace/materials-gpt/home-page/feature": ["libs/materials-gpt/home-page/feature/src/index.ts"],
       "@hcworkspace/materials-gpt/home-page/model": ["libs/materials-gpt/home-page/model/src/index.ts"],
-      "@hcworkspace/materials-gpt/home- page/tokens": ["libs/materials-gpt/home-page/tokens.ts"],
+      "@hcworkspace/materials-gpt/shared/data-access": ["libs/materials-gpt/shared/data-access/src/index.ts"],
+      "@hcworkspace/materials-gpt/shared/feature": ["libs/materials-gpt/shared/feature/src/index.ts"],
+      "@hcworkspace/materials-gpt/shared/model": ["libs/materials-gpt/shared/model/src/index.ts"],
+      "@hcworkspace/materials-gpt/shared/tokens": ["libs/materials-gpt/shared/tokens.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
