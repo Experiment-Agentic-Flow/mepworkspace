@@ -86,33 +86,27 @@ const applicationSettingsReducer = createReducer(
   on(ApplicationSettingsActions.loadCompanyDetails, (state) => ({
     ...state,
     error: null,
-    isApplicationSettingsPending: true,
   })),
 
   on(ApplicationSettingsActions.loadCompanyDetailsSuccess, (state, { companyDetails }) => ({
     ...state,
     companyDetails,
-    isApplicationSettingsPending: false,
   })),
   on(ApplicationSettingsActions.loadCompanyDetailsFailure, (state, { error }) => ({
     ...state,
     error,
-    isApplicationSettingsPending: false,
   })),
   on(ApplicationSettingsActions.saveCompanyDetails, (state) => ({
     ...state,
     error: null,
-    isApplicationSettingsPending: true,
   })),
   on(ApplicationSettingsActions.saveCompanyDetailsSuccess, (state, { companyDetails }) => ({
     ...state,
     companyDetails,
-    isApplicationSettingsPending: false,
   })),
   on(ApplicationSettingsActions.saveCompanyDetailsFailure, (state, { error }) => ({
     ...state,
     error,
-    isApplicationSettingsPending: false,
   }))
 
 );
