@@ -1,5 +1,17 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild, input, Signal, linkedSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  Input,
+  input,
+  linkedSignal,
+  OnDestroy,
+  signal,
+  Signal,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -55,7 +67,9 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
 
-  readonly autoOpenEnabled = linkedSignal(() => this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true);
+  readonly autoOpenEnabled = linkedSignal(
+    () => this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true
+  );
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -204,6 +218,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         AnnotationGroupType.arrow,
         AnnotationGroupType.autoCountTakeoff,
         AnnotationGroupType.note,
+        AnnotationGroupType.pathway,
       ].includes(groupType);
     })
   );
@@ -222,6 +237,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         AnnotationGroupType.autoCountTakeoff,
         AnnotationGroupType.lengthTakeoff,
         AnnotationGroupType.arrow,
+        AnnotationGroupType.pathway,
       ].includes(groupType);
     })
   );
@@ -236,6 +252,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         AnnotationGroupType.freehandHighlighter,
         AnnotationGroupType.lineHighlighter,
         AnnotationGroupType.pen,
+        AnnotationGroupType.pathway,
       ].includes(groupType);
     })
   );

@@ -35,28 +35,29 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { ActivatedRoute } from '@angular/router';
+import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Component({
-    selector: 'mep-typical-items-grid',
-    templateUrl: './typical-items-grid.component.html',
-    styleUrl: './typical-items-grid.component.scss',
-    imports: [
-        CommonModule,
-        SharedUserInterfaceMepGridModule,
-        TranslocoDirective,
-        HcuiSharedLegacyUiModule,
-        TranslocoModule,
-    ],
-    providers: [
-        TypicalItemsGridConfig,
-        TypicalItemsGridColumnDefinition,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-typical-items-grid',
+  templateUrl: './typical-items-grid.component.html',
+  styleUrl: './typical-items-grid.component.scss',
+  imports: [
+    CommonModule,
+    SharedUserInterfaceMepGridModule,
+    TranslocoDirective,
+    HcuiSharedLegacyUiModule,
+    TranslocoModule,
+  ],
+  providers: [
+    TypicalItemsGridConfig,
+    TypicalItemsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedWbsCategory: { id: string; name: string };
@@ -132,10 +133,17 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     });
     this.gridOptions.selection.showRowSelector = true;
 
-    this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
-      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
-      loadWbsLookUpData: this.loadWbsLookUpData,
-    });
+    const countLengthLookupExtensionMethods: CountLengthCellTemplateExtensionMethods = {
+      loadCellLookupData: this.lengthAndCountCellLookupData.bind(this),
+    };
+    const wbsLookupExtensionMethods: TypicalItemsGridExtensionMethods = {
+      loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
+    };
+    const combinedExtensionMethods = {
+      ...countLengthLookupExtensionMethods,
+      ...wbsLookupExtensionMethods,
+    };
+    this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
     this.gridOptions.onContentReady = () => {
       this.dataSource
@@ -269,7 +277,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const ids: string[] = [];
 
     // Get parent item linked to an annotation group
-    const selectedLengthItemIds  = this.items.filter(
+    const selectedLengthItemIds = this.items.filter(
       (item) =>
         item.measureType === ItemMeasureType.Length &&
         validAnnotationGroupIds.includes(item.annotationGroupId) &&
@@ -277,13 +285,11 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     );
 
     // Add IDs of parent items linked to an annotation group and their automatic fittings
-    if (selectedLengthItemIds .length > 0) {
+    if (selectedLengthItemIds.length > 0) {
       ids.push(
         ...this.items
           .filter((item) =>
-            selectedLengthItemIds .some(
-              (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
-            )
+            selectedLengthItemIds.some((lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId)
           )
           .map((item) => item.id)
       );

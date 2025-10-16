@@ -239,46 +239,59 @@ describe('SearchEffects', () => {
     });
   });
 
-   describe('loadProductSuggestions$', () => {
+  describe('loadProductSuggestions$', () => {
     it('should fetch product suggestions and dispatch loadProductSuggestionsSuccess', () => {
       const mockSuggestions: ProductDetails[] = [
         { id: 1, description: 'Desc1' } as ProductDetails,
         { id: 2, description: 'Desc2' } as ProductDetails,
       ];
-    
       const mockResponse = { items: mockSuggestions };
-
       (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
       let result;
       effects.loadProductSuggestions$.subscribe(action => (result = action));
+      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
 
-      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test' }));
-
-      expect(service.getItems).toHaveBeenCalledWith('test', 5, 1, null);
+      expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
       expect(result).toEqual(
         SearchActions.loadProductSuggestionsSuccess({ suggestions: mockSuggestions })
       );
     });
 
-    it('should dispatch loadProductSuggestionsSuccess with empty array if no items', () => {
-      let mockResponse: any = { items: [] };
+    it('should dispatch loadProductSuggestionsSuccess with empty array if items is empty', () => {
+      const mockResponse = { items: [] };
       (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
       let result: any;
       effects.loadProductSuggestions$.subscribe(action => (result = action));
-      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test' }));
-      expect(service.getItems).toHaveBeenCalledWith('test', 5, 1, null);
+      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
+
+      expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
       expect(result).toEqual(
         SearchActions.loadProductSuggestionsSuccess({ suggestions: [] })
       );
+    });
 
-      mockResponse = {};
+    it('should dispatch loadProductSuggestionsSuccess with empty array if items is undefined', () => {
+      const mockResponse = {};
       (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
-      result = undefined;
+      let result: any;
       effects.loadProductSuggestions$.subscribe(action => (result = action));
-      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test' }));
-      expect(service.getItems).toHaveBeenCalledWith('test', 5, 1, null);
+      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
+
+      expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
       expect(result).toEqual(
         SearchActions.loadProductSuggestionsSuccess({ suggestions: [] })
+      );
+    });
+
+    it('should dispatch loadProductSuggestionsFailure if service throws', () => {
+      (service.getItems as jest.Mock).mockReturnValue(throwError(() => 'error'));
+      let result: any;
+      effects.loadProductSuggestions$.subscribe(action => (result = action));
+      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
+
+      expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
+      expect(result).toEqual(
+        SearchActions.loadProductSuggestionsFailure({ errorMessage: 'error' })
       );
     });
   });

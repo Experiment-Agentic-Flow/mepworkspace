@@ -1,0 +1,398 @@
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import {
+  AnnotationGroupType,
+  DescriptionByTakeoffIds,
+  TakeOffIdsByDrawingId,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { filter, map, take } from 'rxjs/operators';
+import { LiveCountMessageName } from './models/livecount-message-names';
+import { ReceivedLiveCountMessage, RefreshType } from './models/livecount-messages';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class LiveCountMessageHandler {
+  constructor(
+    private annotationsApi: AnnotationsApi,
+    private annotationsFacade: AnnotationsFacade,
+    private canvasManager: CanvasManager,
+    private customerApi: CustomerApi,
+    private detachedWindowService: DetachedWindowService,
+    private drawingsFacade: DrawingsFacade,
+    private estimatesApi: EstimatesApi,
+    private layersFacade: LayersFacade,
+    private livecountJobsFacade: LivecountJobsFacade,
+    private logger: Logger,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private stylesFacade: StylesFacade
+  ) {}
+
+  handle(message: ReceivedLiveCountMessage) {
+    if (this.detachedWindowService.isThisWindowDetached()) {
+      return;
+    }
+    switch (message.action) {
+      case LiveCountMessageName.addTakeoff: {
+        const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
+
+        this.drawingsFacade.selectDrawing(drawingId);
+        this.sharedGraphicalTakeoffApi.isInitializedCanvasManager$
+          .pipe(
+            filter((data) => data),
+            take(1)
+          )
+          .subscribe(() => {
+            try {
+              this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
+            } catch (error) {
+              this.logger.error(error);
+            }
+          });
+
+        if (!this.isGraphicalTakeoffActiveRoute()) {
+          this.router.navigate(['/' + ROUTE_PATHS.GRAPHICAL_TAKEOFF], { replaceUrl: true });
+        }
+
+        break;
+      }
+      case LiveCountMessageName.cancelTakeoff: {
+        const { takeoffId } = message.actionParams;
+
+        this.cancelTakeoff(takeoffId);
+        break;
+      }
+      case LiveCountMessageName.enableTakeoffEditing: {
+        this.sharedGraphicalTakeoffApi.enableTakeoffEditing();
+        return;
+      }
+      case LiveCountMessageName.disableTakeoffEditing: {
+        this.sharedGraphicalTakeoffApi.disableTakeoffEditing();
+        return;
+      }
+      case LiveCountMessageName.updateAccessToken: {
+        const { accessToken } = message.actionParams;
+        this.mepAuthenticateFacade.updateAccessToken(accessToken);
+        break;
+      }
+      case LiveCountMessageName.updateJob: {
+        const { id, name, systemOfMeasurement, industry } = message.actionParams;
+        this.updateJob(id, name, systemOfMeasurement, industry);
+        break;
+      }
+      case LiveCountMessageName.setDrawingActive: {
+        const { drawingId } = message.actionParams;
+        this.drawingsFacade.selectDrawing(drawingId);
+        break;
+      }
+      case LiveCountMessageName.setJobActive: {
+        const { id, filterJobId, filterJobName } = message.actionParams;
+        this.setJobActive(id, filterJobId, filterJobName);
+        break;
+      }
+      case LiveCountMessageName.softDeleteTakeoffsOnDrawings: {
+        if (!message.actionParams || !Array.isArray(message.actionParams)) {
+          return;
+        }
+        this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, false);
+        break;
+      }
+      case LiveCountMessageName.softDeleteTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+        this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, false);
+        break;
+      }
+      case LiveCountMessageName.restoreTakeoffsOnDrawings: {
+        if (!message.actionParams || !Array.isArray(message.actionParams)) {
+          return;
+        }
+
+        this.setAnnotationsVisibilityByTakeoffIds(message.actionParams, true);
+        break;
+      }
+      case LiveCountMessageName.restoreTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+        this.setAnnotationsVisibilityForActiveDrawing(takeoffIds, true);
+        break;
+      }
+      case LiveCountMessageName.unlinkTakeoff: {
+        const takeoffId = message.actionParams.takeoffId,
+          groupId = message.actionParams.measurementId;
+
+        this.canvasManager.cancelRun(!Boolean(this.sharedGraphicalTakeoffApi.takeoffInProgress()?.takeoffId));
+        this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
+        break;
+      }
+      case LiveCountMessageName.selectTakeoff: {
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+        const drawingId: string = message.actionParams.drawingId;
+
+        if (this.sharedGraphicalTakeoffApi.isInitializedCanvasManager()) {
+          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal: true, drawingId });
+        }
+        break;
+      }
+      case LiveCountMessageName.filterTakeoff: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.takeoffId)) {
+          return;
+        }
+
+        const takeoffIds: string[] = message.actionParams.takeoffId;
+
+        this.annotationsApi.updateFilterTakeoffIds(takeoffIds);
+        break;
+      }
+      case LiveCountMessageName.updateDescriptionsByTakeoffIds: {
+        this.annotationsFacade.updateDescriptionsByTakeoffIds(message.actionParams);
+        break;
+      }
+      case LiveCountMessageName.updateDescription: {
+        const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [
+          { description: message.actionParams.description, takeoffIds: [message.actionParams.takeoffId] },
+        ];
+        this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
+        break;
+      }
+      case LiveCountMessageName.deleteMeasurement: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
+          return;
+        }
+
+        this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, false);
+
+        break;
+      }
+      case LiveCountMessageName.restoreMeasurement: {
+        if (!message.actionParams || !Array.isArray(message.actionParams.measurementIds)) {
+          return;
+        }
+
+        this.setAnnotationsVisibilityByGroupIds(message.actionParams.measurementIds, true);
+
+        break;
+      }
+      case LiveCountMessageName.rejectDrawingDelete: {
+        this.drawingsFacade.restoreDrawing(message.actionParams.drawingId);
+        break;
+      }
+      case LiveCountMessageName.refresh: {
+        if (message.actionParams.type === RefreshType.Drawings) {
+          this.estimatesApi.selectedEstimateId$
+            .pipe(
+              filter((selectedEstimateId) => Boolean(selectedEstimateId)),
+              take(1)
+            )
+            .subscribe((estimateId) => {
+              this.drawingsFacade.refreshDrawings(estimateId);
+            });
+        }
+
+        break;
+      }
+      default: {
+        this.logger.warn('handler not implemented', message);
+        break;
+      }
+    }
+  }
+
+  private setJobActive(jobId: string, subJobId: string, subJobName: string) {
+    if (
+      (this.estimatesApi.selectedEstimateId() === jobId ||
+        this.livecountJobsFacade.pendingJobToSelect()?.id === jobId) &&
+      this.customerApi.customerSelected()
+    ) {
+      // job is already active, just set the sub job
+      this.livecountJobsFacade.setOrClearSubJob(jobId, subJobId, subJobName);
+      return;
+    }
+
+    this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${jobId}`], {
+      replaceUrl: true,
+      queryParams: { subJobId, subJobName },
+    });
+  }
+
+  private cancelTakeoff(takeoffId: string) {
+    this.canvasManager.cancelRun(takeoffId !== null);
+
+    // this is needed for cancelling when user is linking existing takeoff and no tool is active
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
+  }
+
+  private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {
+    this.drawingsFacade.selectedId$.pipe(take(1)).subscribe((drawingId) => {
+      const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = [
+        {
+          drawingId,
+          takeoffIds,
+        },
+      ];
+      this.setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds, isVisible);
+    });
+  }
+
+  private setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
+    let drawingsWithFilteredTakeOffIds: TakeOffIdsByDrawingId[] = [];
+
+    drawingWithTakeOffIds.forEach((item) => {
+      if (item.drawingId && Array.isArray(item.takeoffIds)) {
+        let filteredTakeoffIds = item.takeoffIds.filter((takeoffId) => takeoffId);
+
+        if (filteredTakeoffIds.length > 0) {
+          drawingsWithFilteredTakeOffIds.push({ drawingId: item.drawingId, takeoffIds: filteredTakeoffIds });
+        }
+      }
+    });
+
+    if (drawingsWithFilteredTakeOffIds.length === 0) {
+      return;
+    }
+
+    this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingsWithFilteredTakeOffIds, isVisible);
+  }
+
+  private setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) {
+    this.annotationsFacade.setAnnotationsVisibilityByGroupIds([...new Set(groupIds)], isVisible);
+  }
+
+  private isGraphicalTakeoffActiveRoute(): boolean {
+    return this.router.isActive(this.router.parseUrl(ROUTE_PATHS.GRAPHICAL_TAKEOFF), {
+      paths: 'exact',
+      queryParams: 'ignored',
+      fragment: 'ignored',
+      matrixParams: 'ignored',
+    });
+  }
+
+  private addTakeoff(takeoffId: string, takeoffMode: string, drawingId: string, layerId: string, layerName: string) {
+    this.setOrCreateActiveLayer(layerName);
+
+    const annotationGroupType = this.getAnnotationGroupTypeByTakeoffMode(takeoffMode);
+    this.sharedGraphicalTakeoffApi.startTakeoff({
+      takeoffId,
+      itemDescription: undefined,
+      annotationGroupType,
+      isLinkToEstimatingStep: false,
+      canDraw: true,
+      presentation: 'primary',
+    });
+  }
+
+  private getAnnotationGroupTypeByTakeoffMode(takeoffMode: string) {
+    switch (takeoffMode) {
+      case 'Length': {
+        return AnnotationGroupType.lengthTakeoff;
+      }
+      case 'Count': {
+        return AnnotationGroupType.manualCountTakeoff;
+      }
+      case 'Area': {
+        return AnnotationGroupType.areaTakeoff;
+      }
+      default: {
+        throw new Error(`Failed to handle "addTakeoff": takeoffMode="${takeoffMode} not supported`);
+      }
+    }
+  }
+
+  private async updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
+    const measurementSystem =
+      systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+    const industryEnum: Industry = Industry[industry];
+
+    this.livecountJobsFacade.patchJobById(id, {
+      name,
+      measurementSystem,
+      industry: industryEnum,
+    });
+  }
+
+  private setOrCreateActiveLayer(layerName: string) {
+    if (layerName) {
+      this.layersFacade.layers$
+        .pipe(
+          map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+          take(1)
+        )
+        .subscribe((layer) => {
+          if (layer) {
+            this.setActiveLayer(layer);
+          } else {
+            this.createLayer(layerName);
+          }
+        });
+    }
+  }
+
+  private createLayer(layerName: string) {
+    this.layersFacade.layers$
+      .pipe(
+        map((layers) => layers.find((l) => !l.deleted && l.nodeName?.toLowerCase() === layerName.toLowerCase())),
+        filter((data) => Boolean(data)),
+        take(1)
+      )
+      .subscribe((layer) => {
+        this.setActiveLayer(layer);
+        this.trySetStyleOnLayerByName(layer);
+      });
+
+    this.layersFacade.createLayer(layerName, null);
+  }
+
+  private setActiveLayer(layer: LayerNode) {
+    this.layersFacade.setActiveLayer(layer.id);
+
+    if (layer.metadata?.styleReferenceId) {
+      this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
+    }
+  }
+
+  private trySetStyleOnLayerByName(layer: LayerNode) {
+    this.stylesFacade.jobStyles$
+      .pipe(
+        take(1),
+        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase()))
+      )
+      .subscribe((style) => {
+        if (style) {
+          this.updateLayerStyle(layer, style);
+          this.stylesFacade.setActiveStyle(style.id);
+        } else {
+          this.stylesFacade.toggleCreateStyleForLayerDialog(layer.id, layer.nodeName);
+        }
+      });
+  }
+
+  private updateLayerStyle(layer: LayerNode, style: Style): void {
+    this.layersFacade.editLayer(layer.id, layer.nodeName, style.id);
+  }
+}

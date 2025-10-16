@@ -253,6 +253,49 @@ describe('EstimateItem', () => {
         expect(subject.description).toEqual("goodbye");
     });
 
+    it('should do toJSON on estimateItem', () => {
+        const recs = estimate.estimateItems.getAll();
+
+        const subject = recs[0];
+
+        let json = subject.toJSON();
+
+        expect(json[EstimateItem.nameof("isCombinedTotalItem")]).toBe(false);
+        expect(json[EstimateItem.nameof("isAssemblyHeader")]).toBe(false);
+        expect(json[EstimateItem.nameof("isAssemblyFooter")]).toBe(false);
+        expect(json[EstimateItem.nameof("isAssemblyMember")]).toBe(false);
+        expect(json[EstimateItem.nameof("isAssemblyHeaderOrFooter")]).toBe(false);
+
+        let combined = new EstimateItemGroupRow(estimate, "1");
+        combined.groupType = ViewRecGroupType.CombinedTotal;
+        
+        json = combined.toJSON();
+        expect(json[EstimateItem.nameof("isCombinedTotalItem")]).toBe(true);
+
+        let header = new EstimateItemParentHeader(estimate, "1");
+        header.assemblyHeaderId = '1';
+        header.assemblyMemberId = '';        
+        header.isAssemblyHeader = true;
+        json = header.toJSON();
+        expect(json[EstimateItem.nameof("isAssemblyHeader")]).toBe(true);
+        expect(json[EstimateItem.nameof("isAssemblyHeaderOrFooter")]).toBe(true);
+
+        let footer = new EstimateItemParentFooter(estimate, "1");
+        footer.assemblyHeaderId = '1';
+        json = footer.toJSON();
+        
+        expect(json[EstimateItem.nameof("isAssemblyFooter")]).toBe(true);
+        expect(json[EstimateItem.nameof("isAssemblyHeaderOrFooter")]).toBe(true);
+
+        let member = new EstimateItem(estimate, "1");
+        member.assemblyHeaderId = '1';
+        member.assemblyMemberId = '1';
+        member.isAssemblyMember = true;        
+        json = member.toJSON();
+        expect(json[EstimateItem.nameof("isAssemblyMember")]).toBe(true);
+    });
+
+
     it('createCostItem', () => {
         const recs = estimate.estimateItems.getAll();
         const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
