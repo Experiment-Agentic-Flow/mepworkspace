@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 

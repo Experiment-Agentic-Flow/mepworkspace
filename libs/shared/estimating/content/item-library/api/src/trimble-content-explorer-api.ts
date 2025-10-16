@@ -1,5 +1,5 @@
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
 

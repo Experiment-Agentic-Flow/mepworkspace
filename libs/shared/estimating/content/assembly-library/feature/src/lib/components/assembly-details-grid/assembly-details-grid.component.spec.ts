@@ -10,7 +10,7 @@ import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   Assembly,
   AssemblyItemUi,
@@ -18,7 +18,7 @@ import {
   CalculationBaseType,
   ContentList,
   ItemSourceType,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import {
   AssemblyDetailsGridColumnDefinition,

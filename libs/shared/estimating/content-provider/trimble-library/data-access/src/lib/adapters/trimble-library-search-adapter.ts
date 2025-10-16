@@ -1,5 +1,5 @@
-import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoverySearchAdapter } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import {
   ContentSearchAdapter,
   PagedSearchParams,

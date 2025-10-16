@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {

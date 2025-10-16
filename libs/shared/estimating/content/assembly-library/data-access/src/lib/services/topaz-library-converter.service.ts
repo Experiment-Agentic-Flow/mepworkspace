@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItemUi, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemUi, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Guid } from 'guid-typescript';
 
 @Injectable()

@@ -10,10 +10,10 @@ import {
   DiscoveryItemResponse,
   DiscoveryItem,
   DiscoverySearchFilter,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import { PagedSearchParams } from '@hcworkspace/shared/content/unified-search/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('DiscoverySearchRectangularAdapter', () => {

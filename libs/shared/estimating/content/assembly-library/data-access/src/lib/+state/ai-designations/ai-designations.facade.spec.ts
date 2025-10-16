@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   AiDesignationsOrchestrationRequest,
   ListCategories,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
@@ -11,7 +11,7 @@ import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { aiDesignationsQuery } from './ai-designations.selectors';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 
 describe('AiDesignationsFacade', () => {

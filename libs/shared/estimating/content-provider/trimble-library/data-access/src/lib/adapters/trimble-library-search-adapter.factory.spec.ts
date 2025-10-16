@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchAdapter } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { MockService } from 'ng-mocks';
 import { TrimbleLibrarySearchAdapter } from './trimble-library-search-adapter';

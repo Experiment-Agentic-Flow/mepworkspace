@@ -11,7 +11,7 @@ import {
   ListStatusMode,
   MeasureType,
   SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of, ReplaySubject } from 'rxjs';

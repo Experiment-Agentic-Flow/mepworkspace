@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Signal } from '@angular/core';

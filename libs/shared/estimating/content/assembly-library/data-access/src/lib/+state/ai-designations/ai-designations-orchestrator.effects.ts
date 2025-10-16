@@ -13,12 +13,12 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { catchError, filter, map, merge, of, switchMap, take, tap } from 'rxjs';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsService } from '../../services/ai-designations.service';
-import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ContentListManagementEvents,

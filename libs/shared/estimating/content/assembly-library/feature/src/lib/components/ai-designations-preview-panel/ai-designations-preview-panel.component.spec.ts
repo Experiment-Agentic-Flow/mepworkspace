@@ -14,9 +14,9 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { AiDesignationsPreviewPanelComponent } from './ai-designations-preview-panel.component';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AiDesignationsPreviewGridComponent } from '../ai-designations-preview-grid/ai-designations-preview-grid.component';
-import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { By } from '@angular/platform-browser';
 
 describe('AiDesignationsPreviewPanelComponent  ', () => {

@@ -12,8 +12,8 @@ import {
   PageResponse,
   ReplaceAssemblyRequest,
   ReplaceAssemblyResponse,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-items-request';
 

@@ -1,14 +1,14 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   Assembly,
   AssemblyItemUi,
   CalculationBaseType,
   ItemSourceType,
   SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -17,7 +17,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';

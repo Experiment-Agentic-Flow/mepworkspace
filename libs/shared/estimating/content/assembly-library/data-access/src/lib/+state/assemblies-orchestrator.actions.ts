@@ -10,7 +10,7 @@ import {
   ItemsResponse,
   AssemblyItemUpdate,
   AssemblyOrchestrationRequest,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { createAction, props } from '@ngrx/store';
 
 export const orchestrateUpdateAssembly = createAction(

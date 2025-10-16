@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ListDeletionHandler } from '@hcworkspace/shared/content/list-management/model';
-import { AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesService } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';

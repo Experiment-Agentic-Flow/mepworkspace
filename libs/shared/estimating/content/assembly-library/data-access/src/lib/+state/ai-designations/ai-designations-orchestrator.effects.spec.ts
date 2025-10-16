@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   AiDesignationsOrchestrationRequest,
   ListCategories,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -13,7 +13,7 @@ import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import * as AiDesignationsOrchestratorActions from './ai-designations.actions';
 import { ngrxSignalr } from './ai-designations-orchestrator.effects';
 import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { AiDesignationsOrchestratorEffects } from './ai-designations-orchestrator.effects';
 import { AiDesignationsService } from '../../services/ai-designations.service';

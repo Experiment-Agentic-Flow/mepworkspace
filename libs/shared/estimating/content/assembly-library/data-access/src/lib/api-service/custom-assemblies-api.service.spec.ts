@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
@@ -8,7 +8,7 @@ import {
   AiDesignationsFacade,
   AssembliesService,
   ContentListManagerService,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+} from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;

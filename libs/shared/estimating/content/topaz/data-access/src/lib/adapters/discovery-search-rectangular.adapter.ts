@@ -9,8 +9,8 @@ import {
   PagedSearchResults,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { DiscoverySearchFilter } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
+import { DiscoverySearchFilter } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })

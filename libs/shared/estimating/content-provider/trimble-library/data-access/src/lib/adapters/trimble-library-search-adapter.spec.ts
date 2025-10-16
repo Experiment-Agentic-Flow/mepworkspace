@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchAdapter } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
   PagedSearchParams,
   PagedSearchResults,
@@ -15,7 +15,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { TrimbleLibrarySearchAdapter } from './trimble-library-search-adapter';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 
 describe('TrimbleLibrarySearchAdapter', () => {
   let adapter: TrimbleLibrarySearchAdapter;

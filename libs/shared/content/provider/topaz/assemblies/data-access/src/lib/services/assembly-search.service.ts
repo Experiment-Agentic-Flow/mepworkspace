@@ -12,9 +12,9 @@ import {
   AssemblyPropertyFilter,
   AssemblySearchFilter,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { TOPAZ_ASSEMBLIES_URI } from '@hcworkspace/shared/content/provider/topaz/tokens'
 
 @Injectable({

@@ -8,7 +8,7 @@ import {
   ListStatusMode,
   MeasureType,
   SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';

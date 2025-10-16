@@ -9,7 +9,7 @@ import {
   CreateAssemblyRequest,
   ItemsResponse,
   AssemblyItemUpdate,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { createAction, props } from '@ngrx/store';
 
 export const setSelectedCategories = createAction(

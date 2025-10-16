@@ -6,7 +6,7 @@ import {
   ContentList,
   ItemRequest,
   OperationType,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 import { Guid } from 'guid-typescript';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyCategory, CalculationBaseType, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';

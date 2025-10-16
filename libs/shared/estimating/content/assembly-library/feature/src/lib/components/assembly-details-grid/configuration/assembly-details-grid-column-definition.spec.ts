@@ -4,7 +4,7 @@ import {
   AssemblyDetailsGridColumnDefinition,
   CalculationBaseTypeCombination,
 } from './assembly-details-grid-column-definition';
-import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Constants } from '../../../util/constants';
 import { CustomRule } from 'devextreme/common';
 

@@ -5,7 +5,7 @@ import {
   DiscoveryItemResponse,
   DiscoveryProduct,
   DiscoveryReference,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import {

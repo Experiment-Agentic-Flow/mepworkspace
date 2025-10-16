@@ -26,10 +26,10 @@ import {
   createAssemblyStarted,
   createAssemblySuccess,
 } from './assemblies-orchestrator.actions';
-import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesService } from '../services/assemblies.service';
-import { Assembly } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesHelper } from './assemblies.helper';
 import { Guid } from 'guid-typescript';
 import { TranslocoService } from '@jsverse/transloco';

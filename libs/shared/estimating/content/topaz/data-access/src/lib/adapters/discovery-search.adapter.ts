@@ -6,7 +6,7 @@ import {
   SearchFilterCategory,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { Guid } from 'guid-typescript';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -16,7 +16,7 @@ import {
   DiscoveryPropertyFilter,
   DiscoverySearchFilter,
   ProductClassification,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
