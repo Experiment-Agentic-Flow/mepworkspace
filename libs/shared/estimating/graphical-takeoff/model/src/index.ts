@@ -20,6 +20,7 @@ export * from './lib/fabric-objects/annotation/fabric.line-highlighter-annotatio
 export * from './lib/fabric-objects/annotation/fabric.linked-view-annotation';
 export * from './lib/fabric-objects/annotation/fabric.manual-count-takeoff-annotation';
 export * from './lib/fabric-objects/annotation/fabric.note-annotation';
+export * from './lib/fabric-objects/annotation/fabric.pathway-annotation';
 export * from './lib/fabric-objects/annotation/fabric.pen-annotation';
 export * from './lib/fabric-objects/annotation/fabric.polygon-annotation';
 export * from './lib/fabric-objects/annotation/fabric.polygon-workspace-annotation';
