@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import {
   createColumnOptions,
+  createCustomRule,
+  createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
@@ -12,15 +14,17 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 
 @Injectable()
-export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
+export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
   isAlive = true;
   wbsColumns: MEPColumnOptions[] = [];
   private readonly unsubscribe$ = new Subject<void>();
   drawings: Drawing[];
   physicalDrawings: PhysicalDrawing[];
-  
+
   constructor(
     private translocoService: TranslocoService,
     private hcuiEstimatesApi: HcuiEstimatesApi,
@@ -48,7 +52,7 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
         });
       });
 
-      this.drawingsApi.allActiveDrawings$
+    this.drawingsApi.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
 
@@ -56,7 +60,7 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((physicalDrawings) => (this.physicalDrawings = physicalDrawings));
   }
-  
+
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
@@ -127,7 +131,6 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
     allowSorting: false,
     width: 150,
-    
   });
 
   length = createColumnOptions({
@@ -136,10 +139,32 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     dataField: 'length',
     name: 'length',
     width: 95,
-    cellTemplate: 'precisionTwoCell',
+    customCellTemplate: {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+    validationRules: [
+      createCustomRule({
+        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateQuantity,
+      }),
+      createRangeRule({
+        max: 9999999999.999,
+        min: -9999999999.999,
+        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
+      }),
+    ],
     allowSorting: false,
-    allowFiltering: false,     
-    calculateDisplayValue: this.lengthCalculateDisplayValue.bind(this),
+    allowFiltering: false,
+    showInColumnChooser: false,
   });
 
   count = createColumnOptions({
@@ -148,36 +173,52 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     dataField: 'count',
     name: 'count',
     width: 95,
-    cellTemplate: 'precisionTwoCell',
+    customCellTemplate: {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+    validationRules: [
+      createCustomRule({
+        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateQuantity,
+      }),
+      createRangeRule({
+        max: 9999999999.999,
+        min: -9999999999.999,
+        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
+      }),
+    ],
     allowSorting: false,
-    allowFiltering: false,     
-    calculateDisplayValue: this.countCalculateDisplayValue.bind(this),
+    allowFiltering: false,
+    showInColumnChooser: false,
   });
 
   countCalculateDisplayValue(lineItem) {
-    if (
-      lineItem.assemblyType === AssemblyType.Count ||
-      lineItem.assemblyType === AssemblyType.LengthAndCount
-    ) {
-       return lineItem.assemblyCount;
+    if (lineItem.assemblyType === AssemblyType.Count || lineItem.assemblyType === AssemblyType.LengthAndCount) {
+      return lineItem.assemblyCount;
     } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Count) {
       return lineItem.quantity;
     } else {
-      return null
+      return null;
     }
   }
 
   lengthCalculateDisplayValue(lineItem) {
-    if (
-      lineItem.assemblyType === AssemblyType.Length ||
-      lineItem.assemblyType === AssemblyType.LengthAndCount
-    ) {
+    if (lineItem.assemblyType === AssemblyType.Length || lineItem.assemblyType === AssemblyType.LengthAndCount) {
       return lineItem.assemblyLength;
     } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Length) {
       return lineItem.quantity;
     } else {
-      return null
-    }    
+      return null;
+    }
   }
 
   drawingCalculateDisplayValue(lineItem) {
@@ -188,11 +229,18 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
         ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
         : drawing.name;
   }
-  
-   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
-   formatWbsField(defaultTreeName: string) {
+
+  //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
+  formatWbsField(defaultTreeName: string) {
     return defaultTreeName === 'Work Breakdown'
       ? 'workBreakdown1'
       : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+  }
+
+  validateQuantity(eventArg) {
+    if (eventArg.value === 0) {
+      return false;
+    }
+    return true;
   }
 }
