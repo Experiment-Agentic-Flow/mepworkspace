@@ -956,11 +956,12 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
   // reducer handlers for split, merge, etc.
 
   const annotationGroups = [...previousState.annotationGroups];
+  const annBeingSaved = [...previousState.annotationGroupsBeingSaved];
   const savedGroupIds: string[] = [];
   const savedTakeoffIds: string[] = [];
   const deletedGroupIds: string[] = [];
 
-  const annotationGroupsBeingSaved = previousState.annotationGroupsBeingSaved.filter((pending) => {
+  const annotationGroupsBeingSaved = annBeingSaved.filter((pending) => {
     if (saveObjects.some((saveObject) => saveObject.annotationGroup.id === pending.id)) {
       return false;
     }
@@ -994,17 +995,21 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
       if (saveObject.crudOperation === CrudOperation.delete) {
         deletedGroupIds.push(saveObject.annotationGroup.id);
       } else {
-        // if save
-        if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
-          // update first any multi-page groups associated with the current drawing and saved group
-          updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
-          // set the annotation groups only for the current drawing
-          annotationGroups.push(saveObject.annotationGroup);
-        }
+        if (saveObject.crudOperation === CrudOperation.save) {
+          if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
+            // update first any multi-page groups associated with the current drawing and saved group
+            updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
+            // set the annotation groups only for the current drawing
+            annotationGroups.push(saveObject.annotationGroup);
+          }
 
-        savedGroupIds.push(saveObject.annotationGroup.id);
-        if (saveObject.annotationGroup.estimateLineItemId) {
-          savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+          savedGroupIds.push(saveObject.annotationGroup.id);
+          if (saveObject.annotationGroup.estimateLineItemId) {
+            savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+          }
+        } else {
+          // if not save or delete, something is wrong
+          console.error(`Unknown CrudOperation ${saveObject.crudOperation} in onSave reducer`);
         }
       }
     }
@@ -1014,20 +1019,21 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     ? undefined // if multi-page, it saved or deleted groups on other drawings too
     : saveObjects[0].annotationGroup.drawingId;
 
+  const previousStateAnnotationsSaved = { ...previousState.annotationsSaved };
   const annotationsSaved =
     savedGroupIds.length > 0
       ? buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups)
-      : previousState.annotationsSaved;
+      : previousStateAnnotationsSaved;
 
+  const previousStateAnnotationsDeleted = { ...previousState.annotationsDeleted };
   const annotationsDeleted =
-    deletedGroupIds.length > 0
-      ? buildAnnotationsDeleted(drawingId, annotationGroups)
-      : previousState.annotationsDeleted;
+    deletedGroupIds.length > 0 ? buildAnnotationsDeleted(drawingId, annotationGroups) : previousStateAnnotationsDeleted;
 
+  const previousStateFilterTakeoffIds = { ...previousState.filterTakeoffIds };
   const filterTakeoffIds =
-    previousState.filterTakeoffIds.length > 0
-      ? Array.from(new Set(previousState.filterTakeoffIds.concat(savedTakeoffIds)))
-      : previousState.filterTakeoffIds;
+    previousStateFilterTakeoffIds.length > 0
+      ? Array.from(new Set(previousStateFilterTakeoffIds.concat(savedTakeoffIds)))
+      : previousStateFilterTakeoffIds;
 
   const nextState = {
     ...previousState,
