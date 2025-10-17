@@ -351,6 +351,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   attributeWbsTypeIds: string[] = [];
 
   private viewToChangeToId: string;
+  private requestFocusOnFirstVariable = false;
 
   // For EstimateCanDeactivateGuard
   promptSaveSubject = new EventEmitter<boolean>();
@@ -1993,6 +1994,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             item.code = tokens[1].trim();
           }
         });
+        
+        //request focus on the first variable only when adding items from cost library
+        this.requestFocusOnFirstVariable = true;
+
         // convert the items to real estimateitems and process that
         this.doProcessAddedEstimateItems(takeoffItems.map((i) => i.toEstimateItem(this.estimate)));
       }
@@ -2156,6 +2161,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (multiWindowServiceAdd) {
           this.multiWindowManager.sendMessageToChild("estimateItemAddedSuccessfully");
         }
+
+        if (this.requestFocusOnFirstVariable && this.takeoffCalculator) {
+          this.takeoffCalculator.focusFirstVariable = true;
+        }
+        this.requestFocusOnFirstVariable = false;
       }, 1000);
     }
   }
@@ -3252,6 +3262,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem", estimateItemJson);
       }
     }
+    console.log("setTakeoffCalculatorEstimateItem", estimateItem);
 
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (this.takeoffQuantityChange)
