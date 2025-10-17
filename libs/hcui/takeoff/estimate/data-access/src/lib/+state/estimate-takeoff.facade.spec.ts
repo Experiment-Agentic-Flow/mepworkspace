@@ -189,13 +189,13 @@ describe('EstimateTakeoffFacade', () => {
   it('updateLineItemsQuantities() should dispatch an updateLineItemsQuantities() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 
-    const batchData = [{ itemId: '123456', count: 15, length: 2.36 }];
+    const quantityUpdates = [{ itemId: '123456', count: 15, length: 2.36 }];
 
-    subject.updateLineItemsQuantities(batchData);
+    subject.updateLineItemsQuantities(quantityUpdates);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.updateLineItemsQuantities({
-        quantityUpdates: batchData,
+        quantityUpdates: quantityUpdates,
       })
     );
   });
