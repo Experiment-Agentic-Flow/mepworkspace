@@ -1,7 +1,6 @@
-import { computed, signal } from '@angular/core';
+import { computed, effect, signal } from '@angular/core';
 import { tidAccessToken, userId } from './access';
-import { Logger } from './logger';
-import { lcSignalrUrl } from './studio-env';
+import { lcMessageProtocol, lcSignalrUrl } from './studio-env';
 
 export class LiveCountSignalrApi {
   readonly connected = computed(() => this.state().connected());
@@ -11,6 +10,15 @@ export class LiveCountSignalrApi {
   readonly error = computed(() => this.state().error());
 
   private readonly state = computed(() => {
+    if (lcMessageProtocol() !== 'SignalR') {
+      return {
+        connected: signal(false),
+        ready: signal(false),
+        error: signal(undefined),
+        hub: undefined,
+      };
+    }
+
     const url = `${lcSignalrUrl()}`;
     const hubName = 'NotificationHub';
     const receiveMessageEventName = 'ReceiveMessageToUser';
@@ -31,8 +39,6 @@ export class LiveCountSignalrApi {
 
     hub.on(receiveMessageEventName, (messageString: string) => {
       const message = JSON.parse(messageString) as { action: string; actionParams: unknown };
-
-      this.logger.log(`GOT ${message.action}\n${JSON.stringify(message.actionParams)}`);
 
       if (message.action === 'connectionReady') {
         ready.set(true);
@@ -59,12 +65,24 @@ export class LiveCountSignalrApi {
     };
   });
 
-  constructor(private readonly logger: Logger) {}
+  constructor() {
+    let oldHub: SignalR.Hub.Proxy | undefined;
+    effect(() => {
+      if (oldHub) {
+        oldHub.connection.stop();
+      }
+      oldHub = this.state().hub;
+    });
+  }
 
   sendSignalRMessage(message: { action: string; actionParams: any }) {
+    const hub = this.state().hub;
+    if (!hub) {
+      return;
+    }
+
     const sendMessageMethodName = 'SendMessageToUser';
     const messageString = JSON.stringify(message);
-    this.state().hub.invoke(sendMessageMethodName, userId(), messageString);
-    this.logger.log(`SENT ${message.action}\n${JSON.stringify(message.actionParams)}`);
+    hub.invoke(sendMessageMethodName, userId(), messageString);
   }
 }
