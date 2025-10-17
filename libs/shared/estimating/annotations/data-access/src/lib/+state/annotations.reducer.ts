@@ -980,16 +980,20 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
         annotationGroups.splice(existingIndex, 1);
         deletedGroupIds.push(saveObject.annotationGroup.id);
       } else {
-        // if save
-        const replaced = annotationGroups[existingIndex];
-        replacedAnnotationGroups.push(replaced);
-        savedGroupIds.push(saveObject.annotationGroup.id);
-        if (saveObject.annotationGroup.estimateLineItemId) {
-          savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+        if (saveObject.crudOperation === CrudOperation.save) {
+          const replaced = annotationGroups[existingIndex];
+          replacedAnnotationGroups.push(replaced);
+          savedGroupIds.push(saveObject.annotationGroup.id);
+          if (saveObject.annotationGroup.estimateLineItemId) {
+            savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+          }
+          // update first any multi-page groups associated with the saved group
+          updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
+          annotationGroups[existingIndex] = saveObject.annotationGroup;
+        } else {
+          // if not save or delete, something is wrong
+          console.error(`Unknown CrudOperation ${saveObject.crudOperation} in onSave reducer, when existingIndex > -1`);
         }
-        // update first any multi-page groups associated with the saved group
-        updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
-        annotationGroups[existingIndex] = saveObject.annotationGroup;
       }
     } else {
       if (saveObject.crudOperation === CrudOperation.delete) {
@@ -1009,7 +1013,9 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
           }
         } else {
           // if not save or delete, something is wrong
-          console.error(`Unknown CrudOperation ${saveObject.crudOperation} in onSave reducer`);
+          console.error(
+            `Unknown CrudOperation ${saveObject.crudOperation} in onSave reducer, when existingIndex <= -1`
+          );
         }
       }
     }
