@@ -2147,6 +2147,46 @@ describe('EstimateComponent', () => {
     expect(component.findState.findIsExpanded).toBeFalse();
   });
 
+  describe('requestFocusOnFirstVariable', () => {
+    it('should set focusFirstVariable on takeoffCalculator when requestFocusOnFirstVariable is true', fakeAsync(() => {
+      setupGrid(component);
+      setupRows(1, component);
+
+      component.takeoffCalculator = jasmine.createSpyObj('TakeoffCalculatorComponent', ['focusFirstVariable']);
+      component['requestFocusOnFirstVariable'] = true;
+
+      const estimateItems: EstimateItem[] = [];
+      const estimateItem = new EstimateItem(component.estimate, '1');
+      estimateItem.description = 'Test Item';
+      estimateItems.push(estimateItem);
+
+      component.processEstItems(estimateItems);
+
+      tick(1000);
+
+      expect(component.takeoffCalculator.focusFirstVariable).toBe(true);
+      expect(component['requestFocusOnFirstVariable']).toBe(false);
+    }));
+
+    it('should not set focusFirstVariable on takeoffCalculatore', fakeAsync(() => {
+      setupGrid(component);
+      setupRows(1, component);
+
+      component['requestFocusOnFirstVariable'] = true;
+
+      const estimateItems: EstimateItem[] = [];
+      const estimateItem = new EstimateItem(component.estimate, '1');
+      estimateItem.description = 'Test Item';
+      estimateItems.push(estimateItem);
+
+      component.processEstItems(estimateItems);
+
+      tick(1000);
+
+      expect(component['requestFocusOnFirstVariable']).toBe(false);
+    }));
+  });
+
   afterEach(() => {
     TestBed.resetTestingModule();
   });
