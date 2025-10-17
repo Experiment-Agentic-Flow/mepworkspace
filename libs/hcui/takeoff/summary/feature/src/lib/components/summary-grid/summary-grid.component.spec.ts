@@ -2113,8 +2113,12 @@ describe('SummaryGridComponent', () => {
             expected: { itemDescription: 'description' },
           },
           {
-            item: { id: ['1', '2'], quantity: 10 },
+            item: { id: ['1', '2'], quantityCount: 10 },
             expected: { quantity: 10 },
+          },
+          {
+            item: { id: ['1', '2'], quantityLenth: 20 },
+            expected: { quantity: 20 },
           },
           {
             item: { id: ['1', '2'], sizeString: '1x1x1' },
