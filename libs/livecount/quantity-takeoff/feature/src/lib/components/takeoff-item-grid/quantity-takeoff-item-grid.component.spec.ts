@@ -802,7 +802,7 @@ describe(TakeoffItemGridComponent.name, () => {
           await component[`initializeGridWithEstimateData`]();
 
           const expectedDefaultView = {
-            id: 'QUANTITY_TAKEOFF_DEFAULT_VIEW',
+            id: 'QUANTITY_TAKEOFF_ALL_ACTIVE_PROPERTIES',
             isDefaultView: true,
             gridConfig: {
               columns: [
