@@ -9,5 +9,6 @@ export const environment: IEnvironment = {
   productId: 'YOUR_PROD_PRODUCT_ID',
   logoutUrl: 'https://id.trimblecloud.com/oauth/logout',
   type: 'prod',
+  region: 'NA',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
 };

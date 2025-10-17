@@ -14,6 +14,11 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import {
+  SharedLegacyUtilsCommonModule,
+  StateService as UtilsCommonStateServiceInterface,
+} from '@hcworkspace/shared/legacy/utils-common';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
@@ -27,32 +32,25 @@ import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
-import { mepAuthenticateDataAccessConfig } from './mep-authenticate-data-access.config';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { CommonModule } from '@angular/common';
-// import { UtilsCommonStateService } from './module-services/utils-common-state.service';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-// import {
-//   SharedLegacyUtilsCommonModule,
-//   StateService as UtilsCommonStateServiceInterface,
-// } from '@hcworkspace/shared/legacy/utils-common';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    CommonModule,
     HttpClientModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedUserInterfaceMepToastModule,
-    // SharedLegacyUiModule,
-    // SharedLegacyUtilsCommonModule, //!MW! Causes compiler error when import is uncommented
+    SharedLegacyUiModule,
+    SharedLegacyUtilsCommonModule,
     RouterModule.forRoot(appRoutes),
     StoreModule.forRoot(reducers, { metaReducers }),
     FabuiDataAccessModule,
@@ -64,9 +62,9 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
-    { provide: ENVIRONMENT_REGION, useValue: 'NA' },
+    { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
-    // { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService }, //!MW! Causes compiler error when import is uncommented
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

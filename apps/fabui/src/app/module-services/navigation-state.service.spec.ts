@@ -1,16 +1,34 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepFeatureConfigService, MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { first } from 'rxjs/operators';
 import { NavigationStateService } from './navigation-state.service';
+
+const config: MepFeatureConfig = <any>{};
+
+class MockFeatureFlagsApi {
+  getFlagStatus = jest.fn();
+}
+
+let mockMepFeatureService: MepFeatureService;
 
 describe('NavigationStateService', () => {
   let service: NavigationStateService;
   let mockNavigationFacade: any;
   let mockMepAuthenticateFacade: any;
+  let featureFlagsApi: MockFeatureFlagsApi;
 
   beforeEach(() => {
+    mockMepFeatureService = {
+      requestFeatureFlags() {
+        return new BehaviorSubject<string[]>(['C2F_Repair']);
+      },
+    };
+
     mockNavigationFacade = {
       menuType$: new BehaviorSubject<string>('standard'),
       setMenuType: jest.fn(),
@@ -25,13 +43,19 @@ describe('NavigationStateService', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
       providers: [
         NavigationStateService,
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
+        { provide: MepFeatureConfigService, useFactory: () => config },
+        { provide: FeatureFlagsApi, useClass: MockFeatureFlagsApi },
+        { provide: MepFeatureService, useValue: mockMepFeatureService },
       ],
     });
 
+    featureFlagsApi = TestBed.inject(FeatureFlagsApi) as unknown as MockFeatureFlagsApi;
+    featureFlagsApi.getFlagStatus.mockReturnValue(() => true);
     service = TestBed.inject(NavigationStateService);
   });
 
@@ -104,7 +128,13 @@ describe('NavigationStateService', () => {
     mockNavigationFacade.menuType$ = new BehaviorSubject('custom');
 
     // Create a new instance to test with the updated mock
-    const testService = new NavigationStateService(mockMepAuthenticateFacade, mockNavigationFacade);
+    const mepFeatureService: MepFeatureService = TestBed.inject(MepFeatureService);
+    const testService = new NavigationStateService(
+      mockMepAuthenticateFacade,
+      mockNavigationFacade,
+      featureFlagsApi,
+      mepFeatureService
+    );
 
     // Subscribe to menu options to test dynamic generation
     testService.menuOptions$.pipe(first()).subscribe((options) => {
@@ -115,12 +145,38 @@ describe('NavigationStateService', () => {
     });
   });
 
-  it('should test all menu options are correctly structured', (done) => {
+  it('should test all menu options are correctly structured (with feature flag)', (done) => {
     service.menuOptions$.subscribe((menuOptions) => {
       // Test menuTop structure
       expect(menuOptions.menuTop.length).toBe(3);
       expect(menuOptions.menuTop[0].id).toBe('home');
       expect(menuOptions.menuTop[1].id).toBe('mikeTest1');
+      expect(menuOptions.menuTop[1].text).toBe('Mike Test 1');
+      expect(menuOptions.menuTop[2].id).toBe('mikeTest2');
+
+      // Test menuBottom structure
+      expect(menuOptions.menuBottom.length).toBe(0);
+
+      done();
+    });
+  });
+
+  it('should test all menu options are correctly structured (without feature flag)', (done) => {
+    mockMepFeatureService.requestFeatureFlags = () => {
+      return new BehaviorSubject<string[]>([]);
+    };
+    const service = new NavigationStateService(
+      mockMepAuthenticateFacade,
+      mockNavigationFacade,
+      featureFlagsApi,
+      mockMepFeatureService
+    );
+    service.menuOptions$.subscribe((menuOptions) => {
+      // Test menuTop structure
+      expect(menuOptions.menuTop.length).toBe(3);
+      expect(menuOptions.menuTop[0].id).toBe('home');
+      expect(menuOptions.menuTop[1].id).toBe('mikeTest1');
+      expect(menuOptions.menuTop[1].text).toBe('C2F_Repair Feature rqd');
       expect(menuOptions.menuTop[2].id).toBe('mikeTest2');
 
       // Test menuBottom structure
@@ -172,7 +228,13 @@ describe('NavigationStateService', () => {
     mockNavigationFacade.menuType$ = menuTypeSub;
 
     // Create a new service instance with the updated mock
-    const testService = new NavigationStateService(mockMepAuthenticateFacade, mockNavigationFacade);
+    const mepFeatureService: MepFeatureService = TestBed.inject(MepFeatureService);
+    const testService = new NavigationStateService(
+      mockMepAuthenticateFacade,
+      mockNavigationFacade,
+      featureFlagsApi,
+      mepFeatureService
+    );
 
     // Track menu options changes
     const menuOptionsValues: any[] = [];
