@@ -2,7 +2,7 @@ import { CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnDestroy, ViewChild, effect } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
@@ -45,6 +45,7 @@ export class CompanyDetailsComponent implements OnDestroy {
         }, {} as CompanyDetails);
 
         this.companyDetailsModel = { ...trimmedValues };
+        this.companyDetailsModel.tenant = this.applicationSettingsApi.applicationSettings().tenant;
         this.companyDetailsForm.markAsPristine();
         this.applicationSettingsApi.saveCompanyDetails(this.companyDetailsModel);
       }
@@ -54,13 +55,14 @@ export class CompanyDetailsComponent implements OnDestroy {
   initForm() {
     this.companyDetailsForm = new FormGroup({
       id: new FormControl(''),
-      companyName: new FormControl('', [this.whitespaceValidator]),
-      addressLine1: new FormControl('', [this.whitespaceValidator]),
-      addressLine2: new FormControl('', [this.whitespaceValidator]),
-      city: new FormControl('', [this.whitespaceValidator]),
-      stateProvince: new FormControl('', [this.whitespaceValidator]),
-      postalCode: new FormControl('', [this.whitespaceValidator]),
-      country: new FormControl('', [this.whitespaceValidator]),
+      tenant: new FormControl(''),
+      companyName: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
+      addressLine1: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
+      addressLine2: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
+      city: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
+      stateProvince: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
+      postalCode: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
+      country: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
     });
   }
 

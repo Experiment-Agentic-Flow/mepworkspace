@@ -250,6 +250,7 @@ describe('ApplicationSettingsFacade', () => {
       stateProvince: 'Test State',
       postalCode: '12345',
       country: 'Test Country',
+      tenant: 'tenant123',
     };
 
     facade.saveCompanyDetails(companyDetails);
@@ -265,6 +266,7 @@ describe('ApplicationSettingsFacade', () => {
       stateProvince: 'Test State',
       postalCode: '12345',
       country: 'Test Country',
+      tenant: 'tenant123',
     };
 
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(

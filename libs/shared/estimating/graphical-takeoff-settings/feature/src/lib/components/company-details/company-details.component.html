@@ -6,6 +6,7 @@
     *transloco="let t; read: 'settings'"
   >
     <input type="hidden" name="id" formControlName="id" />
+    <input type="hidden" name="tenant" formControlName="tenant" />
     <div class="form-group">
       <label class="theme-input-label">
         {{ t('companyDetailsSettings.companyName') }}
@@ -15,7 +16,6 @@
         class="theme-input input-with-clear"
         name="companyName"
         formControlName="companyName"
-        [maxLength]="128"
         [placeholder]="t('companyDetailsSettings.companyNamePlaceholder')"
         mepClearButton
       />
