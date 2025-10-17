@@ -316,14 +316,14 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'updateLineItemQuantities').mockReturnValue(of(true));
 
-      const batchData = [
+      const quantityUpdates = [
         { itemId: '12345', count: 7, length: 3 },
         { itemId: '67890', count: 2, length: 5 },
       ];
 
       actions$.next(
         EstimateTakeoffActions.updateLineItemsQuantities({
-          quantityUpdates: batchData,
+          quantityUpdates: quantityUpdates,
         })
       );
 
@@ -359,14 +359,14 @@ describe('EstimateTakeoffEffects', () => {
         }
       });
 
-      const batchData = [
+      const quantityUpdates = [
         { itemId: '12345', count: 7, length: 3 },
         { itemId: '67890', count: 2, length: 5 },
       ];
 
       actions$.next(
         EstimateTakeoffActions.updateLineItemsQuantities({
-          quantityUpdates: batchData,
+          quantityUpdates: quantityUpdates,
         })
       );
 
@@ -393,7 +393,7 @@ describe('EstimateTakeoffEffects', () => {
         .mockName('updateLineItemQuantities')
         .mockReturnValue(throwError(errorMessage));
 
-      const batchData = [
+      const quantityUpdates = [
         { itemId: '12345', count: 7, length: 3 },
         { itemId: '67890', count: 2, length: 5 },
       ];
@@ -401,7 +401,7 @@ describe('EstimateTakeoffEffects', () => {
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(
         EstimateTakeoffActions.updateLineItemsQuantities({
-          quantityUpdates: batchData,
+          quantityUpdates: quantityUpdates,
         })
       );
 
