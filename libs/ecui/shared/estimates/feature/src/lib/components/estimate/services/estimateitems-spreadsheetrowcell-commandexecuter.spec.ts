@@ -574,6 +574,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         copied.dataType = DataType.String;
         copied.fieldName = "code";
         let costItem = new CostItem('1', '1');
+        costItem.estimateItem = entity;
         costItem.conversion = 1; // required for doing anything with conversionUnit
         costItem.costType = new CostType('1', '1', 'labor', 'labor');
         costItem.costType.costCategory = CostCategory.Labor;
@@ -719,12 +720,11 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         it("should execute CombineLikeItems", () => {
             viewState.viewRecTypeId = EstimateItem.typeId;
-            expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
+            expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
             subject.executeCombineLikeItems();
-            expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
+            expect(subject.viewState.combineLikeItemsIsEnabled).toBeTrue();
         });        
     }); 
-
 
     describe('AddNew command', () => {
         it("should query AddNew", () => {
