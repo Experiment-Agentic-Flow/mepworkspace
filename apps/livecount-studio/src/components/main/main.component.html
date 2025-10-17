@@ -6,13 +6,11 @@
   <hr />
 
   <h4>LiveCount Legacy API</h4>
-  <label>
-    <select [(ngModel)]="lcLegacyApiUrl">
-      @for (url of lcLegacyApiUrls; track url) {
-        <option [value]="url">{{ url }}</option>
-      }
-    </select>
-  </label>
+  <select [(ngModel)]="lcLegacyApiUrl">
+    @for (url of lcLegacyApiUrls; track url) {
+      <option [value]="url">{{ url }}</option>
+    }
+  </select>
   <button (click)="createJob()">Create job</button>
 
   <dialog #jsonLegacyDrawingsDialog>
@@ -32,30 +30,35 @@
 
   <hr />
 
-  <h4>LiveCount SignalR API</h4>
-  <label>
+  <h4>LiveCount Message API</h4>
+
+  <select [(ngModel)]="lcMessageProtocol">
+    @for (protocol of lcMessageProtocols; track protocol) {
+      <option [value]="protocol">{{ protocol }}</option>
+    }
+  </select>
+  @if (lcMessageProtocol() === 'SignalR') {
     <select [(ngModel)]="lcSignalrUrl">
       @for (url of lcSignalrUrls; track url) {
         <option [value]="url">{{ url }}</option>
       }
     </select>
-  </label>
+  }
+  <br />
   <div style="display: flex">
     <input style="flex: 1" type="text" [(ngModel)]="jobId" placeholder="Job ID" name="jobId" autocomplete="on" />
     <button style="font-size: 12px" (click)="clearJob()">clear</button>
   </div>
-  <button [disabled]="!signalrApi.ready()" (click)="setJobActive()">Set active job</button>
+  <button [disabled]="!messageApi.ready()" (click)="setJobActive()">Set active job</button>
 
   <hr />
 
   <h4>LiveCount Internal API</h4>
-  <label>
-    <select [(ngModel)]="lcInternalApiUrl">
-      @for (url of lcInternalApiUrls; track url) {
-        <option [value]="url">{{ url }}</option>
-      }
-    </select>
-  </label>
+  <select [(ngModel)]="lcInternalApiUrl">
+    @for (url of lcInternalApiUrls; track url) {
+      <option [value]="url">{{ url }}</option>
+    }
+  </select>
 
   <h5>Jobs</h5>
   <button (click)="showJobsDialog()">Get jobs</button>
@@ -100,19 +103,12 @@
     <button type="button" (click)="jsonTakeoffItemsDialog.close()">X</button>
     <lcs-paginated-request [initialRequest]="takeoffItemsInitialRequest"></lcs-paginated-request>
   </dialog>
-
-  <hr />
-
-  <details>
-    <summary>Log</summary>
-    <pre>{{ logger.content() }}</pre>
-  </details>
 </aside>
 
 <main>
   <header>
     <label>
-      <select [(ngModel)]="loginEnvironment" (change)="setLoginEnvironment()">
+      <select [(ngModel)]="loginEnvironment" (change)="refreshLogin()">
         @for (env of loginEnvironments; track env) {
           <option [value]="env">{{ env }}</option>
         }
@@ -127,12 +123,12 @@
     </label>
   </header>
 
-  @if (signalrApi.connected()) {
-    <iframe [src]="loginWithAccessTokenUrl()"></iframe>
-  } @else if (signalrApi.error()) {
+  @if (lcMessageProtocol() === 'SignalR' && messageApi.signalrApi.error()) {
     <i>Error connecting to SignalR hub:</i>
-    <pre>{{ signalrApi.error() }}</pre>
-  } @else {
+    <pre>{{ messageApi.signalrApi.error() }}</pre>
+  } @else if (lcMessageProtocol() === 'SignalR' && !messageApi.signalrApi.connected()) {
     <i>Connecting to SignalR hub...</i>
+  } @else {
+    <iframe #livecountFrame [src]="loginWithAccessTokenUrl()"></iframe>
   }
 </main>
