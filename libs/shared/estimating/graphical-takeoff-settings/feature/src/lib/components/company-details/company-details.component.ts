@@ -2,11 +2,11 @@ import { CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnDestroy, ViewChild, effect } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, FormsModule, MaxLengthValidator, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { max } from 'date-fns';
+
 
 @Component({
   selector: 'mep-company-details',
