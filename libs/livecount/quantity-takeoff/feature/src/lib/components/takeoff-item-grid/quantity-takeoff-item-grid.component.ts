@@ -93,8 +93,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   hasQuantityTakeoffIds: boolean;
   selectedView: View;
   defaultView: View = {
-    id: 'QUANTITY_TAKEOFF_DEFAULT_VIEW',
-    name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView'),
+    id: 'QUANTITY_TAKEOFF_ALL_ACTIVE_PROPERTIES',
+    name: this.translocoService.translate('quantityTakeoffFeature.views.allActiveProperties'),
     gridConfig: {},
     isDefaultView: true,
   };
