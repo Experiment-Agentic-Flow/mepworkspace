@@ -327,6 +327,7 @@ describe('ApplicationSettingsEffects', () => {
         stateProvince: 'Test State',
         postalCode: '12345',
         country: 'Test Country',
+        tenant: 'tenant123',
       };
 
       const serviceSpy = jest
@@ -367,6 +368,7 @@ describe('ApplicationSettingsEffects', () => {
         stateProvince: 'Test State',
         postalCode: '12345',
         country: 'Test Country',
+        tenant: 'tenant123',
       };
 
       actions$ = of(ApplicationSettingsActions.saveCompanyDetails({ companyDetails }));
@@ -389,6 +391,10 @@ describe('ApplicationSettingsEffects', () => {
         companyName: 'Test Company',
         addressLine1: '123 Test St',
         city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'Test Country',
+        tenant: 'tenant123',
       };
 
       actions$ = hot('a', { a: ApplicationSettingsActions.saveCompanyDetails({ companyDetails }) });

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CompanyDetailsComponent } from './company-details.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Signal, signal } from '@angular/core';
@@ -10,7 +10,6 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 describe('CompanyDetailsComponent', () => {
   let component: CompanyDetailsComponent;
   let fixture: ComponentFixture<CompanyDetailsComponent>;
-  const formBuilder: FormBuilder = new FormBuilder();
   let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(() => {
@@ -27,6 +26,7 @@ describe('CompanyDetailsComponent', () => {
       loadCompanyDetails: jest.fn(),
       companyDetails: signal({
         id: '1',
+        tenant: 'tenant-1',
         companyName: 'Test Company',
         addressLine1: '123 Test St',
         addressLine2: '',
@@ -73,7 +73,11 @@ describe('CompanyDetailsComponent', () => {
       component.companyDetailsForm.patchValue({
         companyName: 'Test Company',
         addressLine1: '123 Test St',
+        addressLine2: '1111',
+        stateProvince: 'state-1',
+        postalCode: '12345',
         city: 'Test City',
+        teneant: 'tenant-1',
         country: 'US',
       });
 
@@ -83,8 +87,13 @@ describe('CompanyDetailsComponent', () => {
 
       expect(saveSpy).toHaveBeenCalledWith(
         expect.objectContaining({
+          id: '1',
           companyName: 'Test Company',
           addressLine1: '123 Test St',
+          addressLine2: '1111',
+          stateProvince: 'state-1',
+          postalCode: '12345',
+          tenant: 'test-tenant',
           city: 'Test City',
           country: 'US',
         })
@@ -109,6 +118,7 @@ describe('CompanyDetailsComponent', () => {
       component.companyDetailsForm.patchValue({
         companyName: 'Test Company',
         addressLine1: '123 Test St',
+        teneantId: 'tenant-1',
       });
 
       component.companyDetailsForm.markAsPristine();
@@ -141,6 +151,7 @@ describe('CompanyDetailsComponent', () => {
     expect(component.companyDetailsForm.contains('stateProvince')).toBeTruthy();
     expect(component.companyDetailsForm.contains('postalCode')).toBeTruthy();
     expect(component.companyDetailsForm.contains('country')).toBeTruthy();
+    expect(component.companyDetailsForm.contains('tenant')).toBeTruthy();
   });
 
   it('should set selectedCountry when onCountryChange is called with valid country code', () => {
@@ -194,6 +205,68 @@ describe('CompanyDetailsComponent', () => {
       control.updateValueAndValidity();
       expect(component.showWarningForInvalidCompanyName).toBe(false);
     });
+    it('should apply maxLength validation to form controls', () => {
+      component.initForm();
+
+      const tooLongValue = 'a'.repeat(129); // 129 chars exceeds maxLength(128)
+      const validValue = 'a'.repeat(128); // 128 chars is valid
+
+      // Test companyName
+      component.companyDetailsForm.get('companyName').setValue(tooLongValue);
+      expect(component.companyDetailsForm.get('companyName').errors).toEqual({
+        maxlength: { requiredLength: 128, actualLength: 129 },
+      });
+      component.companyDetailsForm.get('companyName').setValue(validValue);
+      expect(component.companyDetailsForm.get('companyName').errors).toBeNull();
+
+      // Test addressLine1
+      component.companyDetailsForm.get('addressLine1').setValue(tooLongValue);
+      expect(component.companyDetailsForm.get('addressLine1').errors).toEqual({
+        maxlength: { requiredLength: 128, actualLength: 129 },
+      });
+      component.companyDetailsForm.get('addressLine1').setValue(validValue);
+      expect(component.companyDetailsForm.get('addressLine1').errors).toBeNull();
+
+      // Test addressLine2
+      component.companyDetailsForm.get('addressLine2').setValue(tooLongValue);
+      expect(component.companyDetailsForm.get('addressLine2').errors).toEqual({
+        maxlength: { requiredLength: 128, actualLength: 129 },
+      });
+      component.companyDetailsForm.get('addressLine2').setValue(validValue);
+      expect(component.companyDetailsForm.get('addressLine2').errors).toBeNull();
+
+      // Test city
+      component.companyDetailsForm.get('city').setValue(tooLongValue);
+      expect(component.companyDetailsForm.get('city').errors).toEqual({
+        maxlength: { requiredLength: 128, actualLength: 129 },
+      });
+      component.companyDetailsForm.get('city').setValue(validValue);
+      expect(component.companyDetailsForm.get('city').errors).toBeNull();
+
+      // Test stateProvince
+      component.companyDetailsForm.get('stateProvince').setValue(tooLongValue);
+      expect(component.companyDetailsForm.get('stateProvince').errors).toEqual({
+        maxlength: { requiredLength: 128, actualLength: 129 },
+      });
+      component.companyDetailsForm.get('stateProvince').setValue(validValue);
+      expect(component.companyDetailsForm.get('stateProvince').errors).toBeNull();
+
+      // Test postalCode
+      component.companyDetailsForm.get('postalCode').setValue(tooLongValue);
+      expect(component.companyDetailsForm.get('postalCode').errors).toEqual({
+        maxlength: { requiredLength: 128, actualLength: 129 },
+      });
+      component.companyDetailsForm.get('postalCode').setValue(validValue);
+      expect(component.companyDetailsForm.get('postalCode').errors).toBeNull();
+
+      // Test country
+      component.companyDetailsForm.get('country').setValue(tooLongValue);
+      expect(component.companyDetailsForm.get('country').errors).toEqual({
+        maxlength: { requiredLength: 128, actualLength: 129 },
+      });
+      component.companyDetailsForm.get('country').setValue(validValue);
+      expect(component.companyDetailsForm.get('country').errors).toBeNull();
+    });
   });
   describe('ngOnDestroy', () => {
     it('should reset the form and selectCountry when component is destroyed', () => {
@@ -203,7 +276,6 @@ describe('CompanyDetailsComponent', () => {
 
       expect(resetSpy).toHaveBeenCalled();
       expect(component.selectedCountry).toBeNull();
-
     });
   });
   describe('patchForm', () => {
@@ -213,6 +285,7 @@ describe('CompanyDetailsComponent', () => {
         companyName: 'Test Company',
         addressLine1: '123 Main St',
         addressLine2: 'Suite 456',
+        tenant: 'tenant-1',
         city: 'Test City',
         stateProvince: 'Test State',
         postalCode: '12345',
@@ -246,7 +319,7 @@ describe('CompanyDetailsComponent', () => {
       component.patchForm();
       expect(component.selectedCountry).toEqual({
         code: 'US',
-        name: 'United States'
+        name: 'United States',
       });
     });
 
@@ -276,7 +349,6 @@ describe('CompanyDetailsComponent', () => {
       control.setValue(value);
       const result = component.whitespaceValidator(control);
       expect(result).toEqual(expected);
-
     });
   });
 });
