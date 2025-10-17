@@ -160,13 +160,15 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   }
 
   onRowUpdating(e) {
-    this.estimateTakeoffFacade.updateLineItemsQuantities([
-      {
-        itemId: e.key.id,
-        count: e.newData?.count,
-        length: e.newData?.length,
-      },
-    ]);
+    if (e.newData.count !== undefined || e.newData.length !== undefined) {
+      this.estimateTakeoffFacade.updateLineItemsQuantities([
+        {
+          itemId: e.key.id,
+          count: e.newData.count,
+          length: e.newData.length,
+        },
+      ]);
+    }
   }
 
   ngOnDestroy() {

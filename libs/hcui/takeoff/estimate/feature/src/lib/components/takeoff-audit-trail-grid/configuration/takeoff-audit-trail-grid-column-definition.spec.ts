@@ -18,6 +18,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
@@ -774,8 +775,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         value: 0,
       };
 
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.validateQuantity(eventArg);
+      const quantityColumnFactory = TestBed.inject(QuantityColumnFactory);
+      const result = quantityColumnFactory.validateQuantity(eventArg);
       expect(result).toBeFalsy();
     });
 
@@ -784,8 +785,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         value: 45,
       };
 
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.validateQuantity(eventArg);
+      const quantityColumnFactory = TestBed.inject(QuantityColumnFactory);
+      const result = quantityColumnFactory.validateQuantity(eventArg);
       expect(result).toBeTruthy();
     });
   });
@@ -859,8 +860,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       },
     ].forEach((testCase) => {
       it('should return the correct query', () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        const result = definitions.countFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
+        const quantityColumnFactory = TestBed.inject(QuantityColumnFactory);
+        const result = quantityColumnFactory.countFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
 
         expect(result).toEqual(testCase.expectedQuery);
       });
@@ -936,8 +937,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       },
     ].forEach((testCase) => {
       it('should return the correct query', () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        const result = definitions.lengthFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
+        const quantityColumnFactory = TestBed.inject(QuantityColumnFactory);
+        const result = quantityColumnFactory.lengthFilterExpression(testCase.filterValue, testCase.selectedFilterOperation);
 
         expect(result).toEqual(testCase.expectedQuery);
       });

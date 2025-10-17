@@ -48,7 +48,7 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
 
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
-    const isWithAnnotation = !!currentLineItem.annotationGroupId;
+    const isLinked = !!currentLineItem.annotationGroupId;
     switch (columnName) {
       case 'count': {
         if (
@@ -80,8 +80,8 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
       }
     }
 
-    isReadOnlyCell = isReadOnlyCell || isWithAnnotation;
-    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
+    isReadOnlyCell = isReadOnlyCell || isLinked;
+    const showAnnotation = shouldDisplayAnnotationIcon && isLinked;
 
     return [quantityToDisplay, isReadOnlyCell, showAnnotation];
   }

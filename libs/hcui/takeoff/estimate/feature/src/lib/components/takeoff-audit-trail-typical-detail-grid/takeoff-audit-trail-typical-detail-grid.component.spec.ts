@@ -382,21 +382,48 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
   });
 
   describe('onRowUpdating', () => {
-    it('should call updateLineItemsQuantities when a row is updated', () => {
+    it('should NOT call updateLineItemsQuantities when neither count nor length are updating', () => {
       initComponent();
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
       const event = {
-        newData: { count: 20, length: 30 },
+        newData: { catalogNumber: 'ABC123' },
+        key: { id: '1' },
+      };
+      component.onRowUpdating(event);
+
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).not.toHaveBeenCalled();
+    });
+
+    it('should call updateLineItemsQuantities when a new count is set', () => {
+      initComponent();
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+      const event = {
+        newData: { count: 20 },
         key: { id: '1' },
       };
 
       component.onRowUpdating(event);
 
-      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([
-        { itemId: '1', count: 20, length: 30 },
-      ]);
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', count: 20 }]);
+    });
+
+    it('should call updateLineItemsQuantities when a new length is set', () => {
+      initComponent();
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+      const event = {
+        newData: { length: 30 },
+        key: { id: '1' },
+      };
+
+      component.onRowUpdating(event);
+
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', length: 30 }]);
     });
   });
 

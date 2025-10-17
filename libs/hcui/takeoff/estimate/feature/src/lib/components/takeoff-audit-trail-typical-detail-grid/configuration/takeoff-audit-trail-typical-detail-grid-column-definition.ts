@@ -1,12 +1,6 @@
 import { Injectable } from '@angular/core';
-import {
-  createColumnOptions,
-  createCustomRule,
-  createRangeRule,
-  MEPColumnOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
 import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -14,8 +8,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
+import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
 
 @Injectable()
 export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
@@ -28,7 +21,8 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
   constructor(
     private translocoService: TranslocoService,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private drawingsApi: DrawingsApi
+    private drawingsApi: DrawingsApi,
+    private quantityColumnFactory: QuantityColumnFactory
   ) {
     this.hcuiEstimatesApi.estimateWbsTreeList$
       .pipe(
@@ -133,93 +127,15 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
     width: 150,
   });
 
-  length = createColumnOptions({
-    alignment: 'right',
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.length'),
-    dataField: 'length',
-    name: 'length',
-    width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },
-    customEditCellTemplate: {
-      templateName: 'countLengthEditCellTemplate',
-      component: CountLengthEditCellTemplateComponent,
-    },
-    allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-    validationRules: [
-      createCustomRule({
-        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: this.validateQuantity,
-      }),
-      createRangeRule({
-        max: 9999999999.999,
-        min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
-      }),
-    ],
-    allowSorting: false,
+  length = this.quantityColumnFactory.createQuantityColumn('length', this.quantityColumnFactory.validateQuantity, {
     allowFiltering: false,
-    showInColumnChooser: false,
+    calculateDisplayValueFn: this.quantityColumnFactory.lengthCalculateDisplayValue,
   });
 
-  count = createColumnOptions({
-    alignment: 'right',
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.count'),
-    dataField: 'count',
-    name: 'count',
-    width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },
-    customEditCellTemplate: {
-      templateName: 'countLengthEditCellTemplate',
-      component: CountLengthEditCellTemplateComponent,
-    },
-    allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-    validationRules: [
-      createCustomRule({
-        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: this.validateQuantity,
-      }),
-      createRangeRule({
-        max: 9999999999.999,
-        min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
-      }),
-    ],
-    allowSorting: false,
+  count = this.quantityColumnFactory.createQuantityColumn('count', this.quantityColumnFactory.validateQuantity, {
     allowFiltering: false,
-    showInColumnChooser: false,
+    calculateDisplayValueFn: this.quantityColumnFactory.countCalculateDisplayValue,
   });
-
-  countCalculateDisplayValue(lineItem) {
-    if (lineItem.assemblyType === AssemblyType.Count || lineItem.assemblyType === AssemblyType.LengthAndCount) {
-      return lineItem.assemblyCount;
-    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Count) {
-      return lineItem.quantity;
-    } else {
-      return null;
-    }
-  }
-
-  lengthCalculateDisplayValue(lineItem) {
-    if (lineItem.assemblyType === AssemblyType.Length || lineItem.assemblyType === AssemblyType.LengthAndCount) {
-      return lineItem.assemblyLength;
-    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Length) {
-      return lineItem.quantity;
-    } else {
-      return null;
-    }
-  }
 
   drawingCalculateDisplayValue(lineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
@@ -235,12 +151,5 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
     return defaultTreeName === 'Work Breakdown'
       ? 'workBreakdown1'
       : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
-  }
-
-  validateQuantity(eventArg) {
-    if (eventArg.value === 0) {
-      return false;
-    }
-    return true;
   }
 }
