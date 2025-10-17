@@ -28,6 +28,7 @@ export class QuantityTakeoffManagerFacade {
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
+  isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetting);
 
   isQuantityTakeoffLoading = this.store.selectSignal(quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading);
 
@@ -123,6 +124,10 @@ export class QuantityTakeoffManagerFacade {
 
   addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
+  }
+
+  elementResetCompleted() {
+    this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
   }
 
   ngOnDestroy() {

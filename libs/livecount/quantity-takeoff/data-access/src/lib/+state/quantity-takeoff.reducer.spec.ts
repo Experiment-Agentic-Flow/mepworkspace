@@ -76,13 +76,16 @@ describe('TakeoffReducer', () => {
       currentGridState: undefined,
       isGridEdited: false,
       objects3DToBeHighlighted: undefined,
-      isQuantityRestored: undefined,
+      isPropertyChangesetRemoved: undefined,
+      propertyCellDataToReset: undefined,
       isDrawingSelected: false,
       quantityTakeoffIdsForDeletion: undefined,
       isTakeoffItemDeleted: undefined,
       show3DView: true,
       isQuantityTakeoffLoading: false,
       connectModelsDataProcessed: false,
+      isElementResetting: false,
+      fieldsToProject: undefined
     };
 
     return populatedState;
