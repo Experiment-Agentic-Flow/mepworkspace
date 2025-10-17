@@ -195,7 +195,7 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.updateLineItemsQuantities({
-        estimateLineItemsDataBatch: batchData,
+        quantityUpdates: batchData,
       })
     );
   });

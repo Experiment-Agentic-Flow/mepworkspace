@@ -323,7 +323,7 @@ describe('EstimateTakeoffEffects', () => {
 
       actions$.next(
         EstimateTakeoffActions.updateLineItemsQuantities({
-          estimateLineItemsDataBatch: batchData,
+          quantityUpdates: batchData,
         })
       );
 
@@ -366,7 +366,7 @@ describe('EstimateTakeoffEffects', () => {
 
       actions$.next(
         EstimateTakeoffActions.updateLineItemsQuantities({
-          estimateLineItemsDataBatch: batchData,
+          quantityUpdates: batchData,
         })
       );
 
@@ -401,7 +401,7 @@ describe('EstimateTakeoffEffects', () => {
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(
         EstimateTakeoffActions.updateLineItemsQuantities({
-          estimateLineItemsDataBatch: batchData,
+          quantityUpdates: batchData,
         })
       );
 
@@ -428,7 +428,7 @@ describe('EstimateTakeoffEffects', () => {
 
       actions$.next(
         EstimateTakeoffActions.updateLineItemsQuantities({
-          estimateLineItemsDataBatch: batchData,
+          quantityUpdates: batchData,
         })
       );
 
