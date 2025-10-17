@@ -33,8 +33,6 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -75,6 +73,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -124,7 +123,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   );
 
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
-  private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
+  private itemUpdates$: Observable<string | void> = inject(
+    EstimateItemUpdateNotificationsService
+  ).getEstimateItemUpdates$();
   private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
   private drawingsApi = inject(DrawingsApi);
 
@@ -279,14 +280,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.filterRow.visible = true;
 
-    const countLengthLookupExtensionMethods: CountLengthCellTemplateExtensionMethods = {
-      loadCellLookupData: this.lengthAndCountCellLookupData.bind(this),
-    };
     const wbsLookupExtensionMethods: TakeoffAuditTrailGridExtensionMethods = {
       loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
     };
     const combinedExtensionMethods = {
-      ...countLengthLookupExtensionMethods,
       ...wbsLookupExtensionMethods,
     };
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
@@ -925,26 +922,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   };
 
-  lengthAndCountCellLookupData = (cell) => {
-    const lengthColumn = this.auditTrailGridColumnDefinition.length.dataField;
-    const countColumn = this.auditTrailGridColumnDefinition.count.dataField;
-    let quantityToDisplay = null;
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
-
-    switch (cell.column.name) {
-      case lengthColumn:
-      case countColumn: {
-        [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
-        return {
-          cellText: quantityToDisplay,
-          isReadOnly: isReadOnlyCell,
-          showAnnotationIcon: showAnnotation,
-        };
-      }
-    }
-  };
-
   clearRowSelection() {
     this.mepGrid.dxGrid?.instance.deselectAll();
   }
@@ -971,53 +948,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
       return fieldName;
     }
-  }
-
-  getCountLengthInfo(cellData) {
-    let quantityToDisplay = null;
-    let isReadOnlyCell = false;
-    let shouldDisplayAnnotationIcon = true;
-
-    const currentLineItem: EstimateLineItem = cellData.data;
-    const columnName = cellData.column.name;
-    const isWithAnnotation = !!currentLineItem.annotationGroupId;
-    const isTypicalData = currentLineItem?.catalog === Catalog.Typical;
-
-    switch (columnName) {
-      case 'count': {
-        if (
-          AssemblyType.Count === currentLineItem.assemblyType ||
-          AssemblyType.LengthAndCount === currentLineItem.assemblyType
-        ) {
-          quantityToDisplay = currentLineItem.assemblyCount;
-        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
-          quantityToDisplay = currentLineItem.quantity;
-        } else {
-          isReadOnlyCell = true;
-          shouldDisplayAnnotationIcon = false;
-        }
-        break;
-      }
-      case 'length': {
-        if (
-          AssemblyType.Length === currentLineItem.assemblyType ||
-          AssemblyType.LengthAndCount === currentLineItem.assemblyType
-        ) {
-          quantityToDisplay = currentLineItem.assemblyLength;
-        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-          quantityToDisplay = currentLineItem.quantity;
-        } else {
-          isReadOnlyCell = true;
-          shouldDisplayAnnotationIcon = false;
-        }
-        break;
-      }
-    }
-
-    isReadOnlyCell = isReadOnlyCell || isWithAnnotation || isTypicalData;
-    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
-
-    return [quantityToDisplay, isReadOnlyCell, showAnnotation];
   }
 
   onToggleSpinner(value: boolean) {

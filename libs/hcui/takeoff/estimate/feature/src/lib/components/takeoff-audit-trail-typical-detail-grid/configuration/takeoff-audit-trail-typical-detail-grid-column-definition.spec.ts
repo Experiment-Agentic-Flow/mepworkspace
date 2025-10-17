@@ -9,6 +9,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -25,7 +26,7 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
     const hcuiEstimatesApiStub = {
       estimateWbsTreeList$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
-    };   
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -33,8 +34,8 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -158,10 +159,14 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
           dataField: 'count',
           alignment: 'right',
           width: 95,
-          cellTemplate: 'precisionTwoCell',
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
       {
@@ -170,16 +175,20 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
           dataField: 'length',
           alignment: 'right',
           width: 95,
-          cellTemplate: 'precisionTwoCell',
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition  );
+        const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
@@ -191,123 +200,135 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
   describe('countCalculateDisplayValue', () => {
     it('should return the assembly count if the assembly type is count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.countCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
-          measureType: 'Length', 
-          assemblyCount: 10, 
-          assemblyType: AssemblyType.Count,
-          quantity: 5 
-        });
-      
+
+      const result = definitions.countCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: 'Length',
+        assemblyCount: 10,
+        assemblyType: AssemblyType.Count,
+        quantity: 5,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return the assembly count if the assembly type is lengthandcount', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.countCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
-          measureType: 'Length', 
-          assemblyCount: 10, 
-          assemblyType: AssemblyType.LengthAndCount,
-          quantity: 5 
-        });
-      
+
+      const result = definitions.countCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: 'Length',
+        assemblyCount: 10,
+        assemblyType: AssemblyType.LengthAndCount,
+        quantity: 5,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return the quantity if the measureType is count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.countCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
-          measureType: ItemMeasureType.Count,
-          assemblyCount: 5, 
-          quantity: 10 
-        });
-      
+
+      const result = definitions.countCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: ItemMeasureType.Count,
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return null if the measuretype and assemblyType are not count or length and count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.countCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Length}, 
-          measureType: 'length', 
-          assemblyCount: 5, 
-          quantity: 10,
 
-        });
-      
+      const result = definitions.countCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Length },
+        measureType: 'length',
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toBeNull();
-    });  
+    });
+  });
+
+  describe('length/count custom validation', () => {
+    it('should return false when quantity is zero', () => {
+      const eventArg = <any>{
+        value: 0,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should return true when quantity is not zero', () => {
+      const eventArg = <any>{
+        value: 45,
+      };
+
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeTruthy();
+    });
   });
 
   describe('lengthCalculateDisplayValue', () => {
     it('should return the assembly length if the assembly type is length', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.lengthCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
-          measureType: 'count', 
-          assemblyLength: 10, 
-          assemblyType: AssemblyType.Length,
-          quantity: 5 
-        });
-      
+
+      const result = definitions.lengthCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: 'count',
+        assemblyLength: 10,
+        assemblyType: AssemblyType.Length,
+        quantity: 5,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return the assembly length if the assembly type is length and count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.lengthCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
-          measureType: 'count', 
-          assemblyLength: 10, 
-          assemblyType: AssemblyType.LengthAndCount,
-          quantity: 5 
-        });
-      
+
+      const result = definitions.lengthCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: 'count',
+        assemblyLength: 10,
+        assemblyType: AssemblyType.LengthAndCount,
+        quantity: 5,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return the quantity if the measureType is length', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.lengthCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
-          measureType: ItemMeasureType.Length,
-          assemblyCount: 5, 
-          quantity: 10 
-        });
-      
+
+      const result = definitions.lengthCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: ItemMeasureType.Length,
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return null if the measuretype and assemblyType are not length or length and count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
-     
-      const result = definitions.lengthCalculateDisplayValue(
-        { 
-          assemblyProperties: {calculationBase: CalculationBaseType.Length}, 
-          measureType: ItemMeasureType.Count,
-          assemblyCount: 5, 
-          quantity: 10,
 
-        });
-      
+      const result = definitions.lengthCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Length },
+        measureType: ItemMeasureType.Count,
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toBeNull();
-    });  
+    });
   });
 
   describe('formatWbsField', () => {
@@ -479,6 +500,4 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
 
     expect(definitions.physicalDrawings).toEqual(physicalDrawings);
   });
-
-
 });
