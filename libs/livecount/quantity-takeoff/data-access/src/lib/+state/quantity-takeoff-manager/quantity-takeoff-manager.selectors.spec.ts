@@ -185,4 +185,12 @@ describe('Takeoff Labor Selectors', () => {
       });
     });
   });
+
+  describe('getIsElementResetting', () => {
+    it('should return isElementResetting from state', () => {
+      quantityTakeoffManagerState.isElementResetting = true;
+      const result = quantityTakeoffManagerQuery.getIsElementResetting(storeState);
+      expect(result).toBe(true);
+    });
+  });
 });
