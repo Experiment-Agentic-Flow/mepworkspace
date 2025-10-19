@@ -771,21 +771,50 @@ export class TakeoffItemDataSourceConfig {
   private async resetCellDataInOPFS(propertyCellDataToReset: PropertyResetRequest): Promise<void> {
     const fieldName = propertyCellDataToReset.fieldName;
     const takeoffEntry = { ...propertyCellDataToReset.takeoffData };
-    // for now only handled for parent items
-    if (!takeoffEntry.parentId) {
-      takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
-      const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(
-        takeoffEntry,
-        fieldName,
-        false // isElementUpdate is true if parentId exists
-      );
-      if (!resetSuccess) {
-        // Handle update failure (e.g., show error message)
-        console.error('Failed to reset the data for field:', fieldName);
+    const manuallyEditedValue = takeoffEntry[fieldName].value;
+    const originalModelValue = takeoffEntry[fieldName].originalValue;
+    // Now reset the property
+    takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
+    const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(takeoffEntry, fieldName, !!takeoffEntry.parentId);
+    if (!resetSuccess) {
+      console.error(`Failed to reset the data for ${takeoffEntry.parentId ? 'element' : 'item'} field: ${fieldName}`);
+      return;
+    }
+
+    // If it's an element, update its parent
+    if (takeoffEntry.parentId) {
+      await this.updateItemAfterElementReset(takeoffEntry.parentId, fieldName, originalModelValue, manuallyEditedValue);
+    }
+
+    return;
+  }
+
+  /**
+   * Updates a parent item after an element property has been reset.
+   * This function now correctly handles all edge cases by reusing the main update logic.
+   * @param parentId The ID of the parent item
+   * @param fieldName The name of the field that was reset
+   * @param originalModelValue The new (restored) value of the element property
+   * @param manuallyEditedValue The previous (manually edited) value of the element property
+   */
+  private async updateItemAfterElementReset(
+    parentId: string,
+    fieldName: string,
+    originalModelValue: number | string,
+    manuallyEditedValue: number | string
+  ): Promise<void> {
+    try {
+      const parentItem = await this.getItemFromOPFS(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found during element reset.`);
         return;
       }
+      await this.updateParentItemOnElementUpdate(parentItem, fieldName, originalModelValue, manuallyEditedValue);
+
+      await this.updateEstimateItemOrElementOnOPFS(parentItem, fieldName, false);
+    } finally {
+      this.quantityTakeoffManagerFacade.elementResetCompleted();
     }
-    return;
   }
 
   private async resetTakeoffPropertyValue(takeoffEntry, fieldName) {
@@ -793,18 +822,25 @@ export class TakeoffItemDataSourceConfig {
     const isQuantitative = this.isQuantitativeProperty(propertyDetail.propertyType, fieldName);
 
     if (isQuantitative) {
-      // Update the property detail object with the specified structure
-      propertyDetail.value = propertyDetail.originalValue; // Reset to the original calculated value
+      // For both items and elements, reset to original value for quantitative properties
+      propertyDetail.value = propertyDetail.originalValue;
     } else {
-      const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
-        takeoffEntry,
-        fieldName
-      );
-      if (newParentValue === undefined) {
-        // No change needed if undefined
-        return propertyDetail;
+      // Non-quantitative (descriptive) properties
+      if (!takeoffEntry.parentId) {
+        // For parent items only, recalculate descriptive properties from child elements
+        const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
+          takeoffEntry,
+          fieldName
+        );
+        if (newParentValue === undefined) {
+          // No change needed if undefined
+          return propertyDetail;
+        }
+        propertyDetail.value = newParentValue;
+      } else {
+        // For elements with descriptive properties, reset to original value
+        propertyDetail.value = propertyDetail.originalValue;
       }
-      propertyDetail.value = newParentValue;
     }
     propertyDetail.originalValue = null;
     propertyDetail.isManuallyEdited = false;

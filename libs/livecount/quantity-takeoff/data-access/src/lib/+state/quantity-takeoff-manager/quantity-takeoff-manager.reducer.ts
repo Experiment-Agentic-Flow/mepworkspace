@@ -16,6 +16,7 @@ export interface QuantityTakeoffManagerState {
   isDrawingSelected: boolean;
   show3DView: boolean;
   connectModelsDataProcessed: boolean;
+  isElementResetting: boolean; 
   fieldsToProject?: (keyof ConnectFileItem)[];
   isQuantityTakeoffLoading: boolean;
 }
@@ -33,6 +34,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isDrawingSelected: false,
   show3DView: true,
   connectModelsDataProcessed: false,
+  isElementResetting: false,
   fieldsToProject: undefined,
   isQuantityTakeoffLoading: false,
 };
@@ -87,11 +89,15 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     objects3DToBeHighlighted: undefined,
   })),
-  on(quantityTakeoffManagerAction.resetProperty, (state, action) => ({
-    ...state,
-    propertyCellDataToReset: action.propertyResetRequest,
-    isPropertyChangesetRemoved: undefined,
-  })),
+  on(quantityTakeoffManagerAction.resetProperty, (state, action) => {
+    const isElementResetting= !!action.propertyResetRequest.takeoffData.parentId;
+    return {
+      ...state,
+      propertyCellDataToReset: action.propertyResetRequest,
+      isPropertyChangesetRemoved: undefined,
+      isElementResetting: isElementResetting,
+    };
+  }),
   on(quantityTakeoffManagerAction.setPropertyChangesetRemovalResult, (state, action) => ({
     ...state,
     propertyCellDataToReset: undefined,
@@ -136,4 +142,8 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     fieldsToProject: action.value,
   })),
+  on(quantityTakeoffManagerAction.elementResetCompleted, (state) => ({
+    ...state,
+    isElementResetting: false,
+  }))
 );
