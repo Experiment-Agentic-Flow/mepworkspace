@@ -899,44 +899,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
-    this.setAnnotationVisibility(false, (obj) => obj.takeoffId && takeoffIds.indexOf(obj.takeoffId) !== -1);
-  }
-
-  private setAnnotationVisibility(visibility: boolean, filterAnnotationCallback: (annotation) => boolean) {
-    const objects: any[] = [...ActiveCanvas.canvas.getObjects()];
-
-    let changedAny;
-    objects.forEach((obj) => {
-      if (filterAnnotationCallback && !filterAnnotationCallback(obj)) {
-        return;
-      }
-      if (obj.visible === visibility && obj.hidden === !visibility) {
-        return;
-      }
-      // remember last changed object
-      changedAny = obj;
-
-      obj.set({ visible: visibility, hidden: !visibility });
-
-      if (obj.decorations) {
-        obj.showDecorations(visibility, true);
-      }
-    });
-
-    if (changedAny) {
-      if (!visibility) {
-        const activeObjects: any[] = ActiveCanvas.canvas.getActiveObjects();
-
-        if (activeObjects.find((x) => x.polygon === changedAny || x === changedAny)) {
-          ActiveCanvas.canvas.discardActiveObject();
-        }
-      }
-
-      ActiveCanvas.canvas.requestRenderAll();
-    }
-  }
-
   disableSelectionByGroupType(groupType: string) {
     this.forEachObject((obj) => {
       if (obj.groupType === groupType) {

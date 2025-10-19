@@ -17,10 +17,10 @@ import CustomStore from 'devextreme/data/custom_store';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { filter, firstValueFrom, lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyDetail, PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { PropertyResetRequest } from '../../../../../../model/src/lib/property-reset-request';
+
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -29,7 +29,7 @@ export class TakeoffItemDataSourceConfig {
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
-  private cellDataToRestore : PropertyResetRequest = null;
+  private cellDataToRestore: PropertyResetRequest = null;
   private selectedRowItem: ConnectFileItem | null = null;
 
   constructor(
@@ -66,26 +66,28 @@ export class TakeoffItemDataSourceConfig {
         filter((cellData) => !!cellData) // Only proceed if cellData is truthy
       )
       .subscribe((cellData) => {
-        this.cellDataToRestore  = cellData;
+        this.cellDataToRestore = cellData;
         this.removePropertyChangeset(cellData);
       });
 
-    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$.pipe(takeUntil(this.unsubscribe$)).subscribe((isResetted) => {
-      if (isResetted && this.cellDataToRestore ) {
-        this.resetCellDataInOPFS(this.cellDataToRestore );
-        this.cellDataToRestore  = null; //clear after use
-      } else {
-        console.error('Failed to reset the data for field');
-        return;
-      }
-    });
+    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isResetted) => {
+        if (isResetted && this.cellDataToRestore) {
+          this.resetCellDataInOPFS(this.cellDataToRestore);
+          this.cellDataToRestore = null; //clear after use
+        } else {
+          console.error('Failed to reset the data for field');
+          return;
+        }
+      });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(item => !!item)
+        filter((item) => !!item)
       )
-      .subscribe(item => {
+      .subscribe((item) => {
         this.selectedRowItem = item;
       });
   }
@@ -190,14 +192,13 @@ export class TakeoffItemDataSourceConfig {
    * @returns Promise that resolves when the deletion process is complete
    */
   private async handleGridDelete(key: string): Promise<void> {
-    try {// Use selectedRowItem to determine if this is an element and get its parentId
+    try {
+      // Use selectedRowItem to determine if this is an element and get its parentId
       const isSelectedItem = this.selectedRowItem?.id === key;
       const parentId = isSelectedItem ? this.selectedRowItem?.parentId : undefined;
-      
+
       // Try to get the item first - if parentId is provided, we can efficiently look up elements directly
-      let item = parentId 
-        ? await this.getElementFromOPFS(key, parentId)
-        : await this.getItemFromOPFS(key);
+      let item = parentId ? await this.getElementFromOPFS(key, parentId) : await this.getItemFromOPFS(key);
 
       if (!item) {
         console.warn(`Item with key ${key} not found for deletion`);
@@ -234,7 +235,7 @@ export class TakeoffItemDataSourceConfig {
     try {
       // Get the parent ID for potential parent updates
       const parentId = element.parentId;
-      
+
       if (!parentId) {
         console.error(`Cannot delete element with ID: ${element.id} - missing parentId`);
         return false;
@@ -364,9 +365,7 @@ export class TakeoffItemDataSourceConfig {
     values: Record<string, { value: any } | string>
   ): Promise<boolean> {
     // Find the item to update
-    const item = parentId 
-      ? await this.getElementFromOPFS(key, parentId) 
-      : await this.getItemFromOPFS(key);
+    const item = parentId ? await this.getElementFromOPFS(key, parentId) : await this.getItemFromOPFS(key);
     if (!item) {
       return false;
     }
@@ -636,7 +635,10 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
-    const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(parentItem, prop);
+    const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
+      parentItem,
+      prop
+    );
     if (newParentValue === undefined) {
       // No change needed if undefined
       return;
@@ -775,7 +777,7 @@ export class TakeoffItemDataSourceConfig {
       const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(
         takeoffEntry,
         fieldName,
-        false// isElementUpdate is true if parentId exists
+        false // isElementUpdate is true if parentId exists
       );
       if (!resetSuccess) {
         // Handle update failure (e.g., show error message)

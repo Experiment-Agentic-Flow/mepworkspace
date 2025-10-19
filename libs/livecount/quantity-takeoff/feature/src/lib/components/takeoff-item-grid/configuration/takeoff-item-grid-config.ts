@@ -181,7 +181,7 @@ export class TakeoffItemGridConfig {
     }
   };
 
-  shouldDisplayAnnotationLinkIcon = (cell) => {
+  getQuantityCellPropertyType = (cell) => {
     if (this.is3DViewerVisible) return undefined;
     // For the count column return Number so callers know it's a count-type quantity
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;

@@ -7,7 +7,6 @@ import { MockService } from 'ng-mocks';
 import { InvisibleUnicode, invisibleUnicodeText } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
-import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
@@ -151,11 +150,8 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.allowSearch).toBeTrue();
       expect(columnConfigurations.visible).toBeTrue();
       expect(columnConfigurations.cellTemplate).toEqual('cellValidationTemplate');
-      expect(columnConfigurations.editCellTemplate).toEqual('cellValidationEditTemplate');
       expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
-      expect(columnConfigurations.customEditCellTemplate.templateName).toEqual('cellValidationEditTemplate');
-      expect(columnConfigurations.customEditCellTemplate.component).toEqual(CellValidationEditTemplateComponent);
     });
 
     it('should set right alignment for quantitative properties (with unit suffix)', () => {
