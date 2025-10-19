@@ -146,6 +146,20 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
     this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
+    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+  }
+
+  private onEditingStart(e): void {
+    if (e.data.dataType === 'number' && !!e.data?.[e.column.name]?.hasAnnotation) {
+      e.cancel = true;
+    }
+  }
+
+  private onCellPrepared(e): void {
+    if (e.data?.[e.column.name]?.hasAnnotation) {
+      e.cellElement.classList.add('read-only-cell');
+    }
   }
 
   private onRowUpdating(e): void {

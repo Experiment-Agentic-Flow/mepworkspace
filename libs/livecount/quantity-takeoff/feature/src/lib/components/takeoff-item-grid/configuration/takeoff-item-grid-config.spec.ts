@@ -426,30 +426,30 @@ describe('TakeoffItemGridConfig', () => {
       // Test case 1: When 3D view is visible
       config.is3DViewerVisible = true;
       const cell1 = { column: { name: 'anyColumn' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(cell1)).toBeUndefined();
+      expect(config.getQuantityCellPropertyType(cell1)).toBeUndefined();
 
       // Test case 2: When column is count column
       config.is3DViewerVisible = false;
       const countCell = { column: { name: mockColumnDefinition.count.name } };
-      expect(config.shouldDisplayAnnotationLinkIcon(countCell)).toBe(PropertyType.Number);
+      expect(config.getQuantityCellPropertyType(countCell)).toBe(PropertyType.Number);
 
       // Test case 3: For property columns, return the actual property type
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.LengthMeasure });
       const propertyCell1 = { column: { name: 'Property1,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell1)).toBe(PropertyType.LengthMeasure);
+      expect(config.getQuantityCellPropertyType(propertyCell1)).toBe(PropertyType.LengthMeasure);
 
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.AreaMeasure });
       const propertyCell2 = { column: { name: 'Property2,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell2)).toBe(PropertyType.AreaMeasure);
+      expect(config.getQuantityCellPropertyType(propertyCell2)).toBe(PropertyType.AreaMeasure);
 
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.VolumeMeasure });
       const propertyCell3 = { column: { name: 'Property3,Product' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell3)).toBe(PropertyType.VolumeMeasure);
+      expect(config.getQuantityCellPropertyType(propertyCell3)).toBe(PropertyType.VolumeMeasure);
 
       // Test case 4: When property info is undefined
       findPropertyInfoByColumnNameSpy.mockReturnValueOnce(undefined);
       const propertyCell4 = { column: { name: 'UnknownProperty' } };
-      expect(config.shouldDisplayAnnotationLinkIcon(propertyCell4)).toBeUndefined();
+      expect(config.getQuantityCellPropertyType(propertyCell4)).toBeUndefined();
     });
   });
 

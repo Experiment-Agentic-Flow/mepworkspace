@@ -7,7 +7,6 @@ import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-t
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { map, shareReplay, withLatestFrom } from 'rxjs/operators';
 
 /**
  * Ngrx facade provides access to takeoff feature state

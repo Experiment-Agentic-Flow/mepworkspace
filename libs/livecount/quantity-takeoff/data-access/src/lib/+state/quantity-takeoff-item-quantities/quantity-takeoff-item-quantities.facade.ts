@@ -26,7 +26,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
   quantitiesResolved$: Observable<{ quantityName: string }>;
   getInActiveQuantityName$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getInActiveQuantityName);
   annotationGroups$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getAnnotationGroups);
-  clearIconClicked$: any;
+  removeCommittedAnnotationGroup$: Observable<{ annotationGroupId: string }>;
 
   constructor(
     private store: Store<any>,
@@ -35,7 +35,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
     this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
     this.quantityValueCleared$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.quantityValueCleared));
     this.updateTakeoffQuantity$ = actions$.pipe(ofType(QuantityTakeoffAction.updateTakeoffQuantity));
-    this.clearIconClicked$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.removeCommittedAnnotationGroup))
+    this.removeCommittedAnnotationGroup$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.removeCommittedAnnotationGroup))
   }
 
   quantityValueUpdated(quantity: string, value: PropertyDetail) {

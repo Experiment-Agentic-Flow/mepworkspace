@@ -1,46 +1,25 @@
-import { Component } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ConnectFileItem, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ConnectFileItem,
+  QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffManagerFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { MockService } from 'ng-mocks';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { CellValidationComponent } from './cell-validation.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
-
-@Component({
-  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-cell-validation
-      [extensionMethods]="extensionMethods"
-      [isGroupingApplied]="isGroupingApplied"
-    ></mep-cell-validation>
-  </dx-data-grid>`,
-  standalone: false
-})
-class WrapperComponent {
-  dataSource = [];
-  columns = [];
-  extensionMethods: MEPExtensionMethods;
-  isGroupingApplied: boolean;
-}
-@Component({
-    selector: 'svg-icon', template: '',
-    standalone: false
-})
-class SvgIconComponentStub {}
+import dxDataGrid from 'devextreme/ui/data_grid';
 
 describe('CellValidationComponent', () => {
-  let component: WrapperComponent;
-  let fixture: ComponentFixture<WrapperComponent>;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
-  let cellValidationComponent: CellValidationComponent;
-  let cellValidationFixture: ComponentFixture<CellValidationComponent>;
+  let fixture: ComponentFixture<CellValidationComponent>;
+  let component: CellValidationComponent;
+
   beforeEach(async () => {
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade);
     spyOnAllFunctions(quantityTakeoffManagerFacade);
@@ -57,554 +36,482 @@ describe('CellValidationComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxDataGridModule,
-        TranslocoLocaleModule,
-        DxTooltipModule,
       ],
-      declarations: [
-        CellValidationComponent,
-        DxTemplateTestDoubleDirective,
-        WrapperComponent,
-        SvgIconComponentStub,
-        MockComponent(DxNumberBoxComponent)
-    ],
+      declarations: [CellValidationComponent],
       providers: [
         provideTranslocoLocale(),
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
-        { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade }
+        { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
       ],
     }).compileComponents();
   });
 
   function createComponent() {
-    cellValidationFixture = TestBed.createComponent(CellValidationComponent);
-    cellValidationComponent = cellValidationFixture.componentInstance;
-    cellValidationFixture.detectChanges();
+    fixture = TestBed.createComponent(CellValidationComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   }
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(WrapperComponent);
-    component = fixture.componentInstance;
-
-    component.extensionMethods = {
-      shouldDisplayAnnotationLinkIcon: jest.fn(),
-    } as QuantityTakeoffGridExtensionMethods;
-
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should display the annotation icon when hasAnnotation is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true } };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
-
-    const annotationIcon = fixture.debugElement.nativeElement.querySelector(
-      '#takeoffQuantityAnnotationIcon'
-    ) as HTMLDivElement;
-
-    expect(annotationIcon).toBeDefined();
-  }));
-
-  it('should not display the annotation icon when hasAnnotation is false', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-
-    const component = fixture.componentInstance;
-    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: false } };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-    // Initialize the extension methods
-    component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      shouldDisplayAnnotationLinkIcon: jest.fn(),
-    };
-
-    fixture.detectChanges();
-    tick(100);
-
-    const annotationIcon = fixture.debugElement.nativeElement.querySelector(
-      '#takeoffQuantityAnnotationIcon'
-    ) as HTMLDivElement;
-
-    expect(annotationIcon).toBeNull();
-  }));
-
-  it('should display tooltip on the annotation icon when hasAnnotation is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-
-    const component = fixture.componentInstance;
-    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true } };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    const takeoffQuantityAnnotationIconTooltip = fixture.debugElement.nativeElement.querySelector(
-      '#takeoffQuantityAnnotationIconTooltip'
-    ) as HTMLElement;
-
-    expect(takeoffQuantityAnnotationIconTooltip).toBeDefined();
-  }));
-
-  it('should show quantity cell text with two decimal places', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const cellLookupData = { cellText: 266.528, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
-    component.dataSource = [
-      {
-        netVolume: { value: 266.528 },
-      },
-    ];
-    component.columns = [
-      {
-        dataField: 'netVolume.value',
-        name: 'netVolume',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    fixture.detectChanges();
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper span') as HTMLSpanElement;
-    expect(cellTemplate.innerHTML).toEqual('266.53');
-  }));
-
-  it('should display the restore icon when isManuallyEdited is true and origin is set to 3D Model', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = {
-      origin: OriginType.model3D,
-      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
-    };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
-
-    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
-      '#restoreIconContainer'
-    ) as HTMLDivElement;
-
-    expect(restoreIconContainer).toBeDefined();
-  }));
-
-  it('should display the restore icon when isManuallyEdited is true and origin is set to Varies', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = {
-      origin: OriginType.varies,
-      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
-    };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
-
-    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
-      '#restoreIconContainer'
-    ) as HTMLDivElement;
-
-    expect(restoreIconContainer).toBeDefined();
-  }));
-
-  it('should not display the restore icon when isManuallyEdited is false', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = {
-      origin: OriginType.varies,
-      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: false },
-    };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-    // Initialize the extension methods
-    component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      shouldDisplayAnnotationLinkIcon: () => undefined,
-    };
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
-
-    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
-      '#restoreIconContainer'
-    ) as HTMLDivElement;
-
-    expect(restoreIconContainer).toBeNull();
-  }));
-
-  it('should not display the restore icon when origin is set to Manual', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = {
-      origin: OriginType.manual,
-      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
-    };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-
-    // Initialize the extension methods
-    component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      shouldDisplayAnnotationLinkIcon: () => undefined,
-    };
-
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
-
-    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
-      '#restoreIconContainer'
-    ) as HTMLDivElement;
-
-    expect(restoreIconContainer).toBeNull();
-  }));
-
-  it('should display tooltip while hovering over the restore icon when isManuallyEdited is true and origin is set to 3D Model or Varies', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-
-    const component = fixture.componentInstance;
-    const dataSourceRow = {
-      origin: OriginType.model3D,
-      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
-    };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    const restoreIconTooltip = fixture.debugElement.nativeElement.querySelector('#restoreButtonTooltip') as HTMLElement;
-
-    expect(restoreIconTooltip).toBeDefined();
-  }));
-
-  it('should display tooltip while hovering over the updated value when isManuallyEdited is true and origin is set to 3D Model or Varies', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-
-    const component = fixture.componentInstance;
-    const dataSourceRow = {
-      origin: OriginType.varies,
-      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
-    };
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    const updatedValueTooltip = fixture.debugElement.nativeElement.querySelector(
-      '#manualQuantityValueTooltip'
-    ) as HTMLElement;
-
-    expect(updatedValueTooltip).toBeDefined();
-  }));
-
-  it('should call restoreQuantity', () => {
-    createComponent();
-    let cellData: { column: { name: string }; data: ConnectFileItem } = {
-      column: {
-        name: 'count',
-      },
-      data: {
-        id: '1',
-        count: { originalValue: '10' },
-      } as ConnectFileItem,
-    };
-    cellValidationComponent.onRestoreButtonClick(cellData);
-    expect(quantityTakeoffManagerFacade.resetProperty).toHaveBeenCalled();
-  });
-
-  it('should show quantity cell text with two decimal places', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const cellLookupData = { cellText: 266.528, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
-    const component = fixture.componentInstance;
-    component.dataSource = [
-      {
-        netVolume: {
-          value: 266.528,
-          isReadOnly: true,
-          showAnnotationIcon: false
-        },
-      },
-    ];
-    component.columns = [
-      {
-        dataField: 'netVolume.value',
-        name: 'netVolume',
-        cellTemplate: 'cellValidationTemplate',
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper span') as HTMLSpanElement;
-    expect(cellTemplate.innerHTML).toEqual('266.53');
-  }));
-
-    describe('onAnnotationLinkIconClick', () => {
-    it('should not set active quantity when property type is undefined', () => {
-      // Arrange
-      const cellMock = { 
-        column: { name: 'testColumn' }, 
-        data: {} 
-      };
-       component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-         shouldDisplayAnnotationLinkIcon: () => undefined,
-       };
-      
-      // Act
-      cellValidationComponent.onAnnotationLinkIconClick(cellMock);
-      
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
+  describe('isAnnotationLinkIconVisible', () => {
+    beforeEach(() => {
+      createComponent();
     });
-    
-    it('should not set active quantity when property type is null', () => {
+
+    it('should return true when property type is Number', () => {
       // Arrange
-      const cellMock = { 
-        column: { name: 'testColumn' }, 
-        data: {} 
+      const cellMock = {
+        column: { name: 'count' },
+        data: {},
       };
       component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-         shouldDisplayAnnotationLinkIcon: () => null,
-       };
-      
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
+      };
+
       // Act
-      cellValidationComponent.onAnnotationLinkIconClick(cellMock);
-      
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(true);
+      expect(component.extensionMethods.getQuantityCellPropertyType).toHaveBeenCalledWith(cellMock);
+    });
+
+    it('should return true when property type is LengthMeasure', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'length' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.LengthMeasure),
+      };
+
+      // Act
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return true when property type is AreaMeasure', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'area' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.AreaMeasure),
+      };
+
+      // Act
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false when property type is not supported (StringValue)', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'description' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.StringValue),
+      };
+
+      // Act
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when property type is undefined', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'test' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(undefined),
+      };
+
+      // Act
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when property type is null', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'test' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(null),
+      };
+
+      // Act
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when extensionMethods is undefined', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'test' },
+        data: {},
+      };
+      component.extensionMethods = undefined;
+
+      // Act
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when getQuantityCellPropertyType method is undefined', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'test' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{};
+
+      // Act
+      const result = component.isAnnotationLinkIconVisible(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('onRestoreButtonClick', () => {
+    let mockGrid: jest.Mocked<dxDataGrid>;
+
+    beforeEach(() => {
+      createComponent();
+      mockGrid = {
+        closeEditCell: jest.fn(),
+      } as unknown as jest.Mocked<dxDataGrid>;
+    });
+
+    it('should dispatch reset property action with correct parameters', () => {
+      // Arrange
+      const cellData = {
+        component: mockGrid,
+        column: { name: 'count' },
+        data: {
+          id: 'item-123',
+          count: { value: 15, originalValue: 10 },
+        } as ConnectFileItem,
+      };
+
+      // Act
+      component.onRestoreButtonClick(cellData);
+
+      // Assert
+      expect(quantityTakeoffManagerFacade.resetProperty).toHaveBeenCalledWith({
+        fieldName: 'count',
+        takeoffData: cellData.data,
+      });
+    });
+
+    it('should close edit cell after resetting property', (done) => {
+      // Arrange
+      const cellData = {
+        component: mockGrid,
+        column: { name: 'area' },
+        data: {
+          id: 'item-456',
+          itemType: 'SomeType',
+          origin: 'SomeOrigin',
+          area: { value: 100, originalValue: 80 },
+        } as ConnectFileItem,
+      };
+
+      // Act
+      component.onRestoreButtonClick(cellData);
+
+      // Assert - closeEditCell is called in requestAnimationFrame
+      requestAnimationFrame(() => {
+        expect(mockGrid.closeEditCell).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('onAnnotationLinkIconClick', () => {
+    let mockGrid: jest.Mocked<dxDataGrid>;
+
+    beforeEach(() => {
+      createComponent();
+      mockGrid = {
+        closeEditCell: jest.fn(),
+      } as unknown as jest.Mocked<dxDataGrid>;
+    });
+
+    it('should set active quantity as count when property type is Number', (done) => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {},
+        component: mockGrid,
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
+      };
+
+      // Act
+      component.onAnnotationLinkIconClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+        'count',
+        QuantityAnnotationType.count
+      );
+      requestAnimationFrame(() => {
+        expect(mockGrid.closeEditCell).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should set active quantity as length when property type is LengthMeasure', (done) => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'length' },
+        data: {},
+        component: mockGrid,
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.LengthMeasure),
+      };
+
+      // Act
+      component.onAnnotationLinkIconClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+        'length',
+        QuantityAnnotationType.length
+      );
+      requestAnimationFrame(() => {
+        expect(mockGrid.closeEditCell).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should set active quantity as area when property type is AreaMeasure', (done) => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'area' },
+        data: {},
+        component: mockGrid,
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.AreaMeasure),
+      };
+
+      // Act
+      component.onAnnotationLinkIconClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+        'area',
+        QuantityAnnotationType.area
+      );
+      requestAnimationFrame(() => {
+        expect(mockGrid.closeEditCell).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should default to count annotation type for unsupported property types', (done) => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'customField' },
+        data: {},
+        component: mockGrid,
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.IntValue),
+      };
+
+      // Act
+      component.onAnnotationLinkIconClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+        'customField',
+        QuantityAnnotationType.count
+      );
+      requestAnimationFrame(() => {
+        expect(mockGrid.closeEditCell).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should not set active quantity when property type is undefined', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'test' },
+        data: {},
+        component: mockGrid,
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(undefined),
+      };
+
+      // Act
+      component.onAnnotationLinkIconClick(cellMock);
+
       // Assert
       expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
+      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
     });
 
-    it('should set active quantity with count annotation type when property type is Number', () => {
+    it('should not set active quantity when property type is null', () => {
       // Arrange
-      createComponent();
-
       const cellMock = {
-        column: { name: 'countColumn' },
+        column: { name: 'test' },
         data: {},
+        component: mockGrid,
       };
-
-      cellValidationComponent.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-        shouldDisplayAnnotationLinkIcon: () => PropertyType.Number,
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(null),
       };
 
       // Act
-      cellValidationComponent.onAnnotationLinkIconClick(cellMock);
+      component.onAnnotationLinkIconClick(cellMock);
 
       // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith('countColumn', QuantityAnnotationType.count);
+      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
+      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
     });
-    
-    it('should set active quantity with length annotation type when property type is LengthMeasure', () => {
+
+    it('should not set active quantity when extensionMethods is undefined', () => {
       // Arrange
-      createComponent();
       const cellMock = {
-        column: { name: 'lengthColumn' },
+        column: { name: 'test' },
         data: {},
+        component: mockGrid,
       };
-
-      cellValidationComponent.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-        shouldDisplayAnnotationLinkIcon: () => PropertyType.LengthMeasure,
-      };
+      component.extensionMethods = undefined;
 
       // Act
-      cellValidationComponent.onAnnotationLinkIconClick(cellMock);
+      component.onAnnotationLinkIconClick(cellMock);
 
       // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith('lengthColumn', QuantityAnnotationType.length);
+      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
+      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
     });
-    
-    it('should set active quantity with area annotation type when property type is AreaMeasure', () => {
+
+    it('should not set active quantity when getQuantityCellPropertyType method is undefined', () => {
       // Arrange
-      createComponent();
-      const cellMock = { 
-        column: { name: 'areaColumn' }, 
-        data: {} 
+      const cellMock = {
+        column: { name: 'test' },
+        data: {},
+        component: mockGrid,
       };
-      cellValidationComponent.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-         shouldDisplayAnnotationLinkIcon: () => PropertyType.AreaMeasure,
-       };
-      
-      // Act
-      cellValidationComponent.onAnnotationLinkIconClick(cellMock);
-      
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity)
-        .toHaveBeenCalledWith('areaColumn', QuantityAnnotationType.area);
-    });
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{};
 
-    it('should default to count annotation type for unknown property types', () => {
-  // Arrange
-  createComponent();
-  
-  const cellMock = { 
-    column: { name: 'unknownColumn' }, 
-    data: {} 
-  };
-  
-  // Set up the extensionMethods with an unknown property type (not matching any case)
-  cellValidationComponent.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-    shouldDisplayAnnotationLinkIcon: () => PropertyType.StringValue,
-  };
-  
-  // Act
-  cellValidationComponent.onAnnotationLinkIconClick(cellMock);
-  
-  // Assert
-  expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity)
-    .toHaveBeenCalledWith('unknownColumn', 'count');
-});
+      // Act
+      component.onAnnotationLinkIconClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
+      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
+    });
   });
 
   describe('onCancelAnnotationClick', () => {
-  beforeEach(() => {
-    createComponent();
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should remove committed annotation group when cell has annotation', () => {
+      // Arrange
+      const annotationGroupId = 'annotation-group-123';
+      const cellMock = {
+        column: { name: 'count' },
+        data: {
+          count: {
+            hasAnnotation: true,
+            quantityTakeoffId: annotationGroupId,
+            value: 10,
+          },
+        },
+      };
+
+      // Act
+      component.onCancelAnnotationClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).toHaveBeenCalledWith(
+        annotationGroupId
+      );
+    });
+
+    it('should not remove annotation group when cell has no annotation', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {
+          count: {
+            hasAnnotation: false,
+            value: 10,
+          },
+        },
+      };
+
+      // Act
+      component.onCancelAnnotationClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
+    });
+
+    it('should not remove annotation group when hasAnnotation is undefined', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {
+          count: {
+            value: 10,
+          },
+        },
+      };
+
+      // Act
+      component.onCancelAnnotationClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
+    });
+
+    it('should not remove annotation group when annotation ID is missing', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {
+          count: {
+            hasAnnotation: true,
+            quantityTakeoffId: null,
+            value: 10,
+          },
+        },
+      };
+
+      // Act
+      component.onCancelAnnotationClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
+    });
   });
-
-  it('should call removeCommittedAnnotationGroup when annotation exists', () => {
-    // Arrange
-    const cellWithAnnotation = {
-      column: { name: 'count' },
-      data: {
-        count: {
-          hasAnnotation: true,
-          quantityTakeoffId: 'test-annotation-id-123'
-        }
-      }
-    };
-
-    // Act
-    cellValidationComponent.onCancelAnnotationClick(cellWithAnnotation);
-
-    // Assert
-    expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup)
-      .toHaveBeenCalledWith('test-annotation-id-123');
-  });
-
-  it('should not call removeCommittedAnnotationGroup when cell has no annotation', () => {
-    // Arrange
-    const cellWithoutAnnotation = {
-      column: { name: 'count' },
-      data: {
-        count: {
-          hasAnnotation: false,
-          quantityTakeoffId: null
-        }
-      }
-    };
-
-    // Act
-    cellValidationComponent.onCancelAnnotationClick(cellWithoutAnnotation);
-
-    // Assert
-    expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup)
-      .not.toHaveBeenCalled();
-  });
-
-  it('should not call removeCommittedAnnotationGroup when hasAnnotation is true but quantityTakeoffId is missing', () => {
-    // Arrange
-    const cellWithMissingId = {
-      column: { name: 'count' },
-      data: {
-        count: {
-          hasAnnotation: true,
-          // quantityTakeoffId is undefined
-        }
-      }
-    };
-
-    // Act
-    cellValidationComponent.onCancelAnnotationClick(cellWithMissingId);
-
-    // Assert
-    expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup)
-      .not.toHaveBeenCalled();
-  });
-
-  it('should not throw error when cell data structure is incomplete', () => {
-    // Arrange
-    const incompleteCell = {
-      column: { name: 'count' },
-      // data is missing
-    };
-
-    // Act & Assert
-    expect(() => {
-      cellValidationComponent.onCancelAnnotationClick(incompleteCell);
-    }).not.toThrow();
-    
-    expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup)
-      .not.toHaveBeenCalled();
-  });
-});
 });

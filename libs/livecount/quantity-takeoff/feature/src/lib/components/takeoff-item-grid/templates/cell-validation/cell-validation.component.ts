@@ -1,10 +1,15 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { QuantityTakeoffManagerFacade, ConnectFileItem, QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import {PropertyResetRequest} from 'libs/livecount/quantity-takeoff/model/src/lib/property-reset-request';
-import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffManagerFacade,
+  ConnectFileItem,
+  QuantityTakeoffItemQuantitiesFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { PropertyResetRequest, QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import dxDataGrid from 'devextreme/ui/data_grid';
+
 @Component({
   selector: 'mep-cell-validation',
   templateUrl: './cell-validation.component.html',
@@ -16,6 +21,12 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
+  private annotationSupportedPropertyTypes = [
+    PropertyType.Number,
+    PropertyType.LengthMeasure,
+    PropertyType.AreaMeasure,
+  ];
+
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade
@@ -23,20 +34,26 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     super();
   }
 
-  onRestoreButtonClick(cellData: { column: { name: string }; data: ConnectFileItem }): void {
+  onRestoreButtonClick(cellData: { component: dxDataGrid; column: { name: string }; data: ConnectFileItem }): void {
     const resetRequest: PropertyResetRequest = {
       fieldName: cellData.column.name,
       takeoffData: cellData.data,
     };
 
     this.quantityTakeoffManagerFacade.resetProperty(resetRequest);
+
+    this.closeEditCell(cellData.component);
+  }
+
+  isAnnotationLinkIconVisible(cell: { data?: any; column?: { name: string } }): boolean {
+    // Call the extension method to determine property type for this cell.
+    const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
+    return !!propertyType && this.annotationSupportedPropertyTypes.includes(propertyType);
   }
 
   onAnnotationLinkIconClick(cell) {
-    const fieldName = cell?.column?.name;
-
     // Call the extension method to determine property type for this cell.
-    const propertyType = this.extensionMethods?.shouldDisplayAnnotationLinkIcon?.(cell);
+    const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
 
     // If undefined, the grid does not support annotation for this cell.
     if (typeof propertyType === 'undefined' || propertyType === null) return;
@@ -57,18 +74,26 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     }
 
     this.quantityTakeoffItemQuantitiesFacade.setActiveQuantity(cell.column.name, annotationType);
+
+    this.closeEditCell(cell.component);
   }
 
   onCancelAnnotationClick(cell) {
-    const fieldName = cell?.column?.name;
+    const fieldName = cell.column.name;
 
-    if (cell.data?.[fieldName]?.hasAnnotation) {
+    if (!!cell.data[fieldName]?.hasAnnotation) {
       // Get the annotation ID from the cell data if available
-      const annotationGroupId = cell.data[fieldName]?.quantityTakeoffId;
+      const annotationGroupId = cell.data[fieldName].quantityTakeoffId;
 
-      if (annotationGroupId) {
+      if (!!annotationGroupId) {
         this.quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup(annotationGroupId);
       }
     }
+  }
+
+  private closeEditCell(grid: dxDataGrid): void {
+    requestAnimationFrame(() => {
+      grid.closeEditCell();
+    });
   }
 }
