@@ -1,9 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.drawing-upload-modal-sections {
-  display: inline-block;
-}
-
 .drawing-upload-modal-content {
   display: flex;
 }
@@ -14,7 +10,6 @@ mep-link-estimate-without-project {
   flex: 1;
 }
 
-/* Add footer styles to align with buttons */
 .drawing-upload-modal-sections {
   display: flex;
   flex-direction: column;
@@ -76,7 +71,7 @@ mep-auto-rename-drawings {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  height: 36px; /* Match button height */
+  height: 36px;
   padding: 0 0 0 2px;
   margin: 0;
 
@@ -92,7 +87,7 @@ mep-auto-rename-drawings {
     margin-left: 8px;
     margin-right: 0px;
     margin-bottom: 0px;
-    line-height: 36px; /* Match button height */
+    line-height: 36px;
   }
 
   .question-mark-container {

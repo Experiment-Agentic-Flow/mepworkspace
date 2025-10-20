@@ -379,7 +379,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-      if (flag === 'TruEst_DEV_Typicals') {
+      if (flag === 'TruEst_Typicals') {
         return signal(true);
       }
       return signal(false);
@@ -396,7 +396,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-      if (flag === 'TruEst_DEV_Typicals') {
+      if (flag === 'TruEst_Typicals') {
         return signal(false);
       }
       return signal(false);
@@ -405,28 +405,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.ngOnInit();
 
     expect(component.isTypicalsEnabled()).toBeFalsy();
-  });
-
-  it('should set isTypicalsGraphicalTakeoffEnabled to true when TypicalsGraphicalTakeoff feature enabled', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-
-    expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeTruthy();
-  });
-
-  it('should set isTypicalsGraphicalTakeoffEnabled to false when TypicalsGraphicalTakeoff feature is not enabled', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
-        return signal(false);
-      }
-    });
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-
-    expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeFalsy();
   });
 
   describe('EditTypicalSuccess', () => {
@@ -1742,88 +1720,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
-    it('should be visible while isTypicalsEnabled is enabled and hasGraphicalTakeoff is false', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_Typicals') {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.hasGraphicalTakeoff = false;
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      const isVisible = item.visible;
-
-      expect(isVisible).toEqual(true);
-    });
-
-    it('should be visible while isTypicalsGraphicalTakeoffEnabled is enabled and hasGraphicalTakeoff is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
-          return signal(true);
-        }
-        return signal(true);
-      });
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.hasGraphicalTakeoff = true;
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      const isVisible = item.visible;
-
-      expect(isVisible).toEqual(true);
-    });
-
-    it('should NOT be visible while isTypicalsEnabled is true and hasGraphicalTakeoff is true', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_Typicals') {
-          return signal(true);
-        }
-        return signal(false);
-      });
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.hasGraphicalTakeoff = true;
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      const isVisible = item.visible;
-
-      expect(isVisible).toEqual(false);
-    });
-
-    it('should NOT be visible while isTypicalsGraphicalTakeoffEnabled is false and hasGraphicalTakeoff is false', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
-          return signal(false);
-        }
-        return signal(false);
-      });
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.hasGraphicalTakeoff = false;
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      const isVisible = item.visible;
-
-      expect(isVisible).toEqual(false);
-    });
-
     it('should assign typicalDropDownComponent as html template ref', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_Typicals') {
+        if (flag === 'TruEst_Typicals') {
           return signal(true);
         }
         return signal(false);
@@ -1836,25 +1736,43 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(item.htmlTemplateRef).toEqual(fixture.componentInstance.typicalDropDownComponent);
     });
-  });
 
-  describe('openCreateTypicalsDialog', () => {
-    it('should call router.navigate when isTypicalsGraphicalTakeoff is disabled ', () => {
+    it('should be visible while isTypicalsEnabled is true', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Typicals') {
+          return signal(true);
+        }
+        return signal(false);
+      });
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ getSelectedRowsData() {} } } };
 
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      const isVisible = item.visible;
 
-      component.openCreateTypicalsDialog();
-
-      expect(routerSpy).toHaveBeenCalledWith([{ outlets: { aux: 'takeoff-typicals' } }]);
-      expect(routerSpy).toHaveBeenCalledTimes(1);
+      expect(isVisible).toEqual(true);
     });
 
-    it('should call estimateTakeoffFacade.loadTypicalItemsDialog with selected items when isTypicalsGraphicalTakeoff is enabled', () => {
+    it('should NOT be visible while isTypicalsEnabled is false', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return signal(false);
+      });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      const isVisible = item.visible;
+
+      expect(isVisible).toEqual(false);
+    });
+  });
+
+  describe('openCreateTypicalsDialog', () => {
+    it('should call estimateTakeoffFacade.loadTypicalItemsDialog with selected items', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
 
@@ -3665,7 +3583,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: true,
         designationEnabled: true,
-        hasGraphicalTakeoff: false,
         translationText: `${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`,
       },
       {
@@ -3673,7 +3590,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: true,
         designationEnabled: false,
-        hasGraphicalTakeoff: false,
         translationText: `${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`,
       },
       {
@@ -3684,7 +3600,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: false,
         designationEnabled: true,
-        hasGraphicalTakeoff: true,
         translationText: `${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`,
       },
       {
@@ -3692,18 +3607,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nonGraphicalTypicalEnabled: false,
         graphicalTypicalEnabled: false,
         designationEnabled: false,
-        hasGraphicalTakeoff: false,
         translationText: `${featureScopeName}.disabledEditAssemblyButtonTooltip`,
       },
     ].forEach((testcase) => {
       it('should show disabled tooltip text for different type of invalid edit of assembly, designation or typical', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          if (flag === FeatureFlags.TruEst_DEV_Typicals) {
+          if (flag === FeatureFlags.TruEst_Typicals) {
             return signal(testcase.nonGraphicalTypicalEnabled);
-          }
-          if (flag === FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff) {
-            return signal(testcase.graphicalTypicalEnabled);
           }
           if (flag === FeatureFlags.TruEst_Designations) {
             return signal(testcase.designationEnabled);
@@ -3713,30 +3624,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
         jest
           .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'getEditButtonTooltip')
-          .mockImplementation(
-            (
-              selectedRows,
-              isTypicalsEnabled,
-              isDesignationsEnabled,
-              hasGraphicalTakeoff,
-              isTypicalsGraphicalTakeoffEnabled
-            ) => {
-              if (
-                selectedRows === testcase.selectedRows &&
-                isTypicalsEnabled === testcase.nonGraphicalTypicalEnabled &&
-                isDesignationsEnabled === testcase.designationEnabled &&
-                hasGraphicalTakeoff === testcase.hasGraphicalTakeoff &&
-                isTypicalsGraphicalTakeoffEnabled === testcase.graphicalTypicalEnabled
-              ) {
-                return testcase.translationText;
-              }
-
-              return '';
+          .mockImplementation((selectedRows, isTypicalsEnabled, isDesignationsEnabled) => {
+            if (
+              selectedRows === testcase.selectedRows &&
+              isTypicalsEnabled === testcase.nonGraphicalTypicalEnabled &&
+              isDesignationsEnabled === testcase.designationEnabled
+            ) {
+              return testcase.translationText;
             }
-          );
+
+            return '';
+          });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
-        component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
 
         fixture.detectChanges();
 

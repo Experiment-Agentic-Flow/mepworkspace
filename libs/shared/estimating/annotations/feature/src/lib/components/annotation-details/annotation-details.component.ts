@@ -51,6 +51,7 @@ export class AnnotationDetailsComponent {
   private readonly groupId = computed(() => this.selectedAnnotationGroup()?.id);
   readonly groupType = computed(() => this.firstAnnotation()?.groupType);
 
+  readonly selectedCountAnnotations = this.annotationsFacade.selectedCountAnnotations;
   readonly annotationCount = this.annotationsFacade.annotationCount;
   readonly annotationLength$ = this.annotationsFacade.annotationLength$;
   readonly adderInfo$ = this.annotationsFacade.selectedGroupAdderInfo$;
@@ -100,12 +101,6 @@ export class AnnotationDetailsComponent {
     label: ['', [Validators.required]],
     detailScale: [null as WorkspaceDetailScale['name'], [Validators.required]],
   });
-  private get detailScale() {
-    return this.workspaceForm.get('detailScale');
-  }
-  get label() {
-    return this.workspaceForm.get('label');
-  }
 
   readonly noteForm = this.formBuilder.group({
     text: [''],
@@ -125,6 +120,15 @@ export class AnnotationDetailsComponent {
       return annotationGroup?.description;
     })
   );
+
+  readonly canApplyPathwayDescription = computed(() => this.groupType() === AnnotationGroupType.pathway);
+
+  readonly pathwayForm = new FormGroup({
+    customDescription: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, this.noWhitespaceValidator],
+    }),
+  });
 
   readonly canApplySourceName$ = combineLatest([
     this.selectedAnnotationGroup$,
@@ -192,21 +196,25 @@ export class AnnotationDetailsComponent {
         return;
       }
 
-      this.detailScale.setValue('detailScale' in firstAnnotation ? firstAnnotation.detailScale?.name : undefined);
-      this.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
+      this.workspaceForm.controls.detailScale.setValue(
+        'detailScale' in firstAnnotation ? firstAnnotation.detailScale?.name : undefined
+      );
+      this.workspaceForm.controls.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
       this.text.setValue('text' in firstAnnotation ? firstAnnotation.text : undefined);
 
       this.endPointForm.controls.name.setValue('endPoint' in firstAnnotation ? firstAnnotation.endPoint?.name : '', {
         emitEvent: false,
       });
+      this.pathwayForm.controls.customDescription.setValue(this.customDescription(), { emitEvent: false });
     });
   }
 
   onWorkspaceLabelChanged() {
-    this.label.setValue((this.label.value || '').trim());
-    if (this.label.invalid) {
+    if (this.workspaceForm.controls.label.invalid) {
       return;
     }
+
+    const label = this.workspaceForm.controls.label.value?.trim() || '';
 
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
       group.annotations.forEach((annotation) => {
@@ -214,7 +222,7 @@ export class AnnotationDetailsComponent {
           annotation.groupType === AnnotationGroupType.rectangularWorkspace ||
           annotation.groupType === AnnotationGroupType.polygonWorkspace
         ) {
-          annotation.label = this.label.value;
+          annotation.label = label;
         }
       });
     });
@@ -284,7 +292,6 @@ export class AnnotationDetailsComponent {
 
   onChangeEndpointName(name: string) {
     if (this.endPointForm.invalid) {
-      this.endPointForm.markAllAsTouched();
       return;
     }
 
@@ -294,6 +301,21 @@ export class AnnotationDetailsComponent {
     }
 
     this.saveAnnotationEndpoint({ name: trimmedName });
+  }
+
+  onChangePathwayCustomDescriptionText(customDescription: string) {
+    if (this.pathwayForm.invalid) {
+      return;
+    }
+    const trimmedDescription = customDescription.trim();
+
+    if (trimmedDescription === this.customDescription()) {
+      return;
+    }
+
+    this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
+      group.customDescription = trimmedDescription;
+    });
   }
 
   private saveAnnotationEndpoint(endpoint?: EndPoint) {

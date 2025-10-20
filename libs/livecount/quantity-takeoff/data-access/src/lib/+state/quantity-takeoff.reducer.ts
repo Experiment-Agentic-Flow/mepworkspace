@@ -6,7 +6,6 @@ import {
   createReducer,
   INIT,
   on,
-  State,
 } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';

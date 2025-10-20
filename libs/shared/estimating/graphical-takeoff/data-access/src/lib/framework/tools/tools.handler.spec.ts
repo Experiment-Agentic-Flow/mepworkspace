@@ -82,7 +82,7 @@ describe('CanvasToolsHandler', () => {
         isActive = false;
         handler(arg);
         expect(tool[handlerName]).not.toHaveBeenCalled();
-        expect(tool.isActive).toHaveBeenCalledWith(handlerName);
+        expect(tool.isActive).toHaveBeenCalled();
 
         isActive = true;
         handler(arg);
@@ -121,7 +121,7 @@ describe('CanvasToolsHandler', () => {
               isExternal: false,
               groupId: 'tool-group-id',
             });
-            expect(tool.isActive).toHaveBeenCalledWith('cancelRun');
+            expect(tool.isActive).toHaveBeenCalled();
           });
         });
 

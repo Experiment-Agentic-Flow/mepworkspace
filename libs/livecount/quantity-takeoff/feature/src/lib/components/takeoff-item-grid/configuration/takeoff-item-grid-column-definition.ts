@@ -103,7 +103,7 @@ export class TakeoffItemGridColumnDefinition {
 
   count = createColumnOptions({
     width: 85,
-    alignment: 'left',
+    alignment: 'right',
     dataField: 'count' + '.value',
     dataType: 'number',
     name: 'count',
@@ -123,8 +123,10 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   getPropertiesColumnConfigurations(columnName: string, unitSuffix: string) {
+    const isQuantitativeProperty = !!unitSuffix;
     return createColumnOptions({
       width: 85,
+      alignment: isQuantitativeProperty ? 'right' : 'left',
       dataField: columnName + '.value',
       name: columnName,
       dataType: unitSuffix ? 'number' : 'string',
