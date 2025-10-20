@@ -1194,7 +1194,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Prevent editing existing rows when a new row is active.
     // When adding a new takeoff item, users should only be allowed to edit the new row,
     // not any existing rows in the grid.
-    if (e.rowType === 'data' && !!e.data.id) {
+    if ((e.rowType === 'data' || e.rowType === 'detail') && !!e.data.id) {
       if (this.mepGridApi.isNewRowActive()) {
         e.rowElement.classList.add('row-disabled');
       } else {
@@ -1437,11 +1437,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     gridInstance.repaint();
 
     // Use Angular's zone.run to handle the timeout properly
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       gridInstance.addRow();
-      gridInstance.refresh();
+      gridInstance.repaint();
       this.isAddRowInvalidSubject.next(true);
-    }, 100);
+    });
   }
 
   private extractInsertedRowData(): Partial<ConnectFileItem> | null {

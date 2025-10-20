@@ -31,6 +31,14 @@
         }
       }
     }
+
+    tr.dx-row.dx-master-detail-row.row-disabled {
+      td,
+      td div {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+    }
   }
 
   #itemTypeLookup {
