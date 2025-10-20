@@ -5,14 +5,14 @@ import {
   LengthCountAssemblyDetail,
   AssemblyItemSourceType,
 } from '@hcworkspace/shared/content/provider/model';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { Observable, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
-import { ASSEMBLY_BASE_URI, LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLY_BASE_URI, LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
