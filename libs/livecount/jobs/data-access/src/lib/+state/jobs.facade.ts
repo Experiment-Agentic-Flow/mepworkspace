@@ -10,6 +10,7 @@ import { CopyJobRequest } from '../models/copy-job-request';
 import { LivecountJobsActions } from './jobs.actions';
 import { LivecountJobsPartialState } from './jobs.reducer';
 import * as JobsSelectors from './jobs.selectors';
+import { PendingJobOperation } from '../models/pending-job-operation';
 
 export type JobPatch = {
   name?: Estimate['name'];
@@ -34,7 +35,8 @@ export class LivecountJobsFacade {
 
   copyJobError$ = this.store.select(JobsSelectors.getCopyJobError);
 
-  pendingJobToCreate$ = this.store.select(JobsSelectors.getPendingJobToCreate);
+  pendingJob$ = this.store.select(JobsSelectors.getPendingJob);
+  pendingJobOperation$ = this.store.select(JobsSelectors.getPendingJobOperation);
 
   isOnEditJob$ = this.store.select(JobsSelectors.getIsOnEditJob);
   isOnEditJob = toSignal(this.isOnEditJob$);
@@ -150,7 +152,11 @@ export class LivecountJobsFacade {
   }
 
   manageJobWithNewProject(pendingJob: Estimate) {
-    this.store.dispatch(LivecountJobsActions.manageJobWithNewProject({ pendingJob }));
+    this.store.dispatch(LivecountJobsActions.manageJobWithNewProject({ pendingJob, operation: PendingJobOperation.Create }));
+  }
+
+  updateJobWithNewProject(pendingJob: Estimate) {
+    this.store.dispatch(LivecountJobsActions.updateJobWithNewProject({ pendingJob, operation: PendingJobOperation.Update }));
   }
 
   setIsOnEditJob(isOnEditJob: boolean) {
