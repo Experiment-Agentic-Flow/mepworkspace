@@ -7,13 +7,13 @@ import {
 import { AccessDeniedComponent } from '@hcworkspace/shared/application/error/feature';
 import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   canActivateAssemblyBuilder,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
+} from '@hcworkspace/shared/estimating/content/assembly-library/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { canDeactivate, RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 

@@ -1,0 +1,80 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+
+#trimbleItemLibraryResultsView {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+:host ::ng-deep .infographic-container .infographic-content .infographic-img {
+  // Need to investigate better solution to position image
+  margin-top: 20px;
+}
+
+::ng-deep #trimbleItemLibraryResultsView .dx-datagrid {
+  .dx-header-filter-indicator {
+    display: inline-block;
+    padding-top: 4px;
+    padding-left: 4px;
+  }
+
+  .dx-column-indicators {
+    padding-top: 5px;
+    padding-bottom: 7px;
+    float: right !important;
+  }
+  .filter-indicator {
+    width: 12px;
+    height: 12px;
+    background-color: $col_trimble_brand_blue;
+    border-radius: 50%;
+    float: right;
+
+    color: white;
+    position: relative;
+    top: -6px;
+    left: -6px;
+  }
+}
+
+::ng-deep .dx-header-filter-menu .dx-button {
+  height: auto !important;
+}
+
+#begin-your-search {
+  width: 100%;
+  height: 100%;
+  border: 1px solid $col_gray_2;
+
+  .search-infographic {
+    width: 100%;
+    height: 100%;
+  }
+}
+#nothing-to-search-for {
+  width: 100%;
+  height: 100%;
+  border: 1px solid $col_gray_2;
+
+  .search-infographic {
+    width: 100%;
+    height: 100%;
+  }
+}
+#selected-item-has-no-results {
+  width: 100%;
+  height: 100%;
+  border: 1px solid $col_gray_2;
+
+  .search-infographic {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+:host ::ng-deep .dx-datagrid-nodata {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 110px;
+  min-height: 70px;
+}

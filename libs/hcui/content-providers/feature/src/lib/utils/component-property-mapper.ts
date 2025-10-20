@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Component, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/estimating/content/topaz/model';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentPropertyMapper {
