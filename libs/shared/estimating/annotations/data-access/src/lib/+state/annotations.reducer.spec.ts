@@ -2031,6 +2031,82 @@ describe('Annotations Reducer', () => {
       expect(result.annotationsDeleted.correlationId).toEqual('new-guid');
     });
 
+    it('should not modify state when invalid crudOperation is provided', () => {
+      const existingGroup1: AnnotationGroup = {
+        id: 'existing-1',
+        annotations: [<any>{ id: 'a1', type: 'line' }],
+        drawingId: 'drawing-789',
+        estimateId: 'estimate-789',
+        estimateLineItemId: 'takeoff-1',
+        order: 1,
+      };
+
+      const existingGroup2: AnnotationGroup = {
+        id: 'existing-2',
+        annotations: [<any>{ id: 'a2', type: 'circle' }],
+        drawingId: 'drawing-789',
+        estimateId: 'estimate-789',
+        estimateLineItemId: 'takeoff-2',
+        order: 2,
+      };
+
+      const state = <any>{
+        ...initialState,
+        drawingId: 'drawing-789',
+        annotationGroups: [existingGroup1, existingGroup2],
+      };
+
+      // Action: Create save object with invalid crudOperation
+      const saveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            ...existingGroup1,
+            annotations: [<any>{ id: 'a1-modified', type: 'line' }],
+          },
+          crudOperation: 'invalid' as any, // Invalid operation - should not match any CrudOperation enum value
+          actionType: ActionType.modifyAnnotations,
+        },
+        {
+          annotationGroup: {
+            id: 'new-group',
+            annotations: [<any>{ id: 'a-new', type: 'polygon' }],
+            drawingId: 'drawing-789',
+            estimateId: 'estimate-789',
+            estimateLineItemId: 'takeoff-new',
+            order: 3,
+          },
+          crudOperation: 'invalid' as any, // Invalid operation - should not match any CrudOperation enum value
+          actionType: ActionType.createGroup,
+        },
+      ];
+
+      const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      // Assertions: State should remain unchanged
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(2); // No groups added or removed
+
+      // Verify existing groups are unchanged (not modified)
+      expect(result.annotationGroups[0]).toEqual(existingGroup1);
+      expect(result.annotationGroups[1]).toEqual(existingGroup2);
+
+      // Verify the invalid operation didn't modify existing-1
+      const unchangedGroup1 = result.annotationGroups.find((g) => g.id === 'existing-1');
+      expect(unchangedGroup1).toBeDefined();
+      expect(unchangedGroup1.annotations[0].id).toEqual('a1'); // Not 'a1-modified'
+
+      // Verify the new group was NOT added
+      expect(result.annotationGroups.find((g) => g.id === 'new-group')).toBeUndefined();
+
+      // Verify no groups were marked as saved (since invalid operations are ignored)
+      expect(result.annotationsSaved.annotationGroupIds.length).toEqual(0);
+
+      // Verify no groups were marked as deleted (since invalid operations are ignored)
+      // annotationsDeleted should not be updated when no actual deletions occur
+      expect(result.annotationsDeleted.correlationId).toEqual(''); // Initial state value
+    });
+
     it('should update annotationsSaved', () => {
       const saveObjects = [
         {
