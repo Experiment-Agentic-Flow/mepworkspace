@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
 import { EstimateLandingPageComponent } from './estimate-landing-page.component';
 
 describe('EstimateLandingPageComponent', () => {
