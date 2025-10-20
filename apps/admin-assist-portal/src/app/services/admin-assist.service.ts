@@ -8,9 +8,9 @@ import { UserProfile } from "../models/user-profile.model";
   providedIn: 'root',
 })
 export class AdminAssistService {
-    constructor(@Inject(ADMIN_ASSIST_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+  constructor(@Inject(ADMIN_ASSIST_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
 
-    getInternalMe(): Observable<UserProfile> {
-      return this.httpClient.get<UserProfile>(`${this.baseUri}/Users/Internal/Me`);
-    }
+  getInternalMe(): Observable<UserProfile> {
+    return this.httpClient.get<UserProfile>(`${this.baseUri}/Users/Internal/Me`);
+  }
 }
