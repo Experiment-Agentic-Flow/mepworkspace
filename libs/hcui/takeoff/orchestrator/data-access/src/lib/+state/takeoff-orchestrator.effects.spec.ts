@@ -711,7 +711,65 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith(message);
     });
 
-    it('should handle "UpdateTakeoffCompleted" event with invalid crudOperation and log error via catchError', () => {
+    it('should handle "UpdateTakeoffCompleted" event with null/undefined annotationGroups and return empty array', () => {
+      const message = 'Successfully updated takeoff';
+      const toastService: MepToastService = TestBed.inject(MepToastService);
+      toastService.success = jest.fn(() => 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
+
+      const updateResultInformation = {
+        success: true,
+        estimateLineItemIds: ['lineItemId'],
+        annotationGroups: undefined, // Test the || [] fallback
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'UpdateTakeoffCompleted') {
+          return of(updateResultInformation);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(abc|)', {
+          a: TakeoffOrchestratorEvents.updateTakeoffSuccess({
+            annotationGroupSaveObjects,
+            estimateLineItemIds: updateResultInformation.estimateLineItemIds,
+          }),
+          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
+          c: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+
+      expect(toastService.success).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(message);
+    });
+
+    it('should handle "UpdateTakeoffCompleted" event with invalid crudOperation and throw error', () => {
       const annotationGroup: AnnotationGroup = {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
@@ -758,15 +816,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
-      // The observable should emit an error, which would be caught by the effect's error handling
-      expect(() => {
-        takeoffOrchestratorEffect.listenToTakeoffEvents$.subscribe({
-          error: (error) => {
-            expect(error.message).toContain('Unknown CrudOperation from server');
-          },
-        });
-        getTestScheduler().flush();
-      }).toBeDefined();
+      // Use marble testing to expect an error
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('#', {}, new Error('Unknown CrudOperation from server: Invalid'))
+      );
     });
 
     it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed event', () => {
