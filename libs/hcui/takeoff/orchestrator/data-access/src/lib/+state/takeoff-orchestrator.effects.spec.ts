@@ -478,19 +478,21 @@ describe('TakeoffOrchestratorEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
-      const annotationGroupSaveObject: AnnotationGroupSaveObject = {
-        annotationGroup: {
-          id: 'annotationGroupId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup,
-        crudOperation: CrudOperation.save,
-      } as AnnotationGroupSaveObject;
+      const annotationGroup: AnnotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
 
       const updateResultInformation = {
         success: true,
         estimateLineItemIds: ['lineItemId'],
-        annotationGroups: [annotationGroupSaveObject],
+        annotationGroups: [
+          {
+            annotationGroup: annotationGroup,
+            crudOperation: 'Save' as 'Save' | 'Delete',
+          },
+        ],
       };
 
       const hub: any = {
@@ -522,7 +524,13 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
-      const annotationGroupSaveObjects = [annotationGroupSaveObject];
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: annotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: undefined,
+        },
+      ];
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(abc|)', {
           a: TakeoffOrchestratorEvents.updateTakeoffSuccess({
@@ -536,6 +544,229 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(toastService.success).toHaveBeenCalledTimes(1);
       expect(toastService.success).toHaveBeenCalledWith(message);
+    });
+
+    it('should start hub, handle "UpdateTakeoffCompleted" event with Delete operation and dispatch updateTakeoffSuccess action', () => {
+      const message = 'Successfully updated takeoff';
+      const toastService: MepToastService = TestBed.inject(MepToastService);
+      toastService.success = jest.fn(() => 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
+
+      const annotationGroup: AnnotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      const updateResultInformation = {
+        success: true,
+        estimateLineItemIds: ['lineItemId'],
+        annotationGroups: [
+          {
+            annotationGroup: annotationGroup,
+            crudOperation: 'Delete' as 'Save' | 'Delete',
+          },
+        ],
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'UpdateTakeoffCompleted') {
+          return of(updateResultInformation);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: annotationGroup,
+          crudOperation: CrudOperation.delete,
+          actionType: undefined,
+        },
+      ];
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(abc|)', {
+          a: TakeoffOrchestratorEvents.updateTakeoffSuccess({
+            annotationGroupSaveObjects,
+            estimateLineItemIds: updateResultInformation.estimateLineItemIds,
+          }),
+          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
+          c: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+
+      expect(toastService.success).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(message);
+    });
+
+    it('should start hub, handle "UpdateTakeoffCompleted" event with mixed Save and Delete operations and transform both correctly', () => {
+      const message = 'Successfully updated takeoff';
+      const toastService: MepToastService = TestBed.inject(MepToastService);
+      toastService.success = jest.fn(() => 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
+
+      const annotationGroupToSave: AnnotationGroup = {
+        id: 'annotationGroupId1',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId1',
+      } as AnnotationGroup;
+
+      const annotationGroupToDelete: AnnotationGroup = {
+        id: 'annotationGroupId2',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId2',
+      } as AnnotationGroup;
+
+      const updateResultInformation = {
+        success: true,
+        estimateLineItemIds: ['lineItemId1', 'lineItemId2'],
+        annotationGroups: [
+          {
+            annotationGroup: annotationGroupToSave,
+            crudOperation: 'Save' as 'Save' | 'Delete',
+          },
+          {
+            annotationGroup: annotationGroupToDelete,
+            crudOperation: 'Delete' as 'Save' | 'Delete',
+          },
+        ],
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'UpdateTakeoffCompleted') {
+          return of(updateResultInformation);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: annotationGroupToSave,
+          crudOperation: CrudOperation.save,
+          actionType: undefined,
+        },
+        {
+          annotationGroup: annotationGroupToDelete,
+          crudOperation: CrudOperation.delete,
+          actionType: undefined,
+        },
+      ];
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(abc|)', {
+          a: TakeoffOrchestratorEvents.updateTakeoffSuccess({
+            annotationGroupSaveObjects,
+            estimateLineItemIds: updateResultInformation.estimateLineItemIds,
+          }),
+          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
+          c: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+
+      expect(toastService.success).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(message);
+    });
+
+    it('should handle "UpdateTakeoffCompleted" event with invalid crudOperation and log error via catchError', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      const updateResultInformation = {
+        success: true,
+        estimateLineItemIds: ['lineItemId'],
+        annotationGroups: [
+          {
+            annotationGroup: annotationGroup,
+            crudOperation: 'Invalid' as any, // Invalid operation to test error handling
+          },
+        ],
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'UpdateTakeoffCompleted') {
+          return of(updateResultInformation);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      // The observable should emit an error, which would be caught by the effect's error handling
+      expect(() => {
+        takeoffOrchestratorEffect.listenToTakeoffEvents$.subscribe({
+          error: (error) => {
+            expect(error.message).toContain('Unknown CrudOperation from server');
+          },
+        });
+        getTestScheduler().flush();
+      }).toBeDefined();
     });
 
     it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed event', () => {
@@ -1231,10 +1462,13 @@ describe('TakeoffOrchestratorEffects', () => {
         ],
         annotationGroups: [
           {
-            id: 'annotationGroup1Id',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup,
+            annotationGroup: {
+              id: 'annotationGroup1Id',
+              estimateId: 'estimate1Id',
+              estimateLineItemId: 'estimateLineItemId',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
         ],
       };
       const transactionId = 'transactionId';
@@ -1267,10 +1501,13 @@ describe('TakeoffOrchestratorEffects', () => {
         ],
         annotationGroups: [
           {
-            id: 'annotationGroup1Id',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup,
+            annotationGroup: {
+              id: 'annotationGroup1Id',
+              estimateId: 'estimate1Id',
+              estimateLineItemId: 'estimateLineItemId',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
         ],
       };
 

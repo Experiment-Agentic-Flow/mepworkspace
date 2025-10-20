@@ -956,12 +956,11 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
   // reducer handlers for split, merge, etc.
 
   const annotationGroups = [...previousState.annotationGroups];
-  const annBeingSaved = [...previousState.annotationGroupsBeingSaved];
   const savedGroupIds: string[] = [];
   const savedTakeoffIds: string[] = [];
   const deletedGroupIds: string[] = [];
 
-  const annotationGroupsBeingSaved = annBeingSaved.filter((pending) => {
+  const annotationGroupsBeingSaved = previousState.annotationGroupsBeingSaved.filter((pending) => {
     if (saveObjects.some((saveObject) => saveObject.annotationGroup.id === pending.id)) {
       return false;
     }
@@ -990,9 +989,6 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
           // update first any multi-page groups associated with the saved group
           updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
           annotationGroups[existingIndex] = saveObject.annotationGroup;
-        } else {
-          // if not save or delete, something is wrong
-          console.error(`Unknown CrudOperation ${saveObject.crudOperation} in onSave reducer, when existingIndex > -1`);
         }
       }
     } else {
@@ -1011,11 +1007,6 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
           if (saveObject.annotationGroup.estimateLineItemId) {
             savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
           }
-        } else {
-          // if not save or delete, something is wrong
-          console.error(
-            `Unknown CrudOperation ${saveObject.crudOperation} in onSave reducer, when existingIndex <= -1`
-          );
         }
       }
     }
@@ -1025,21 +1016,20 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     ? undefined // if multi-page, it saved or deleted groups on other drawings too
     : saveObjects[0].annotationGroup.drawingId;
 
-  const previousStateAnnotationsSaved = { ...previousState.annotationsSaved };
   const annotationsSaved =
     savedGroupIds.length > 0
       ? buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups)
-      : previousStateAnnotationsSaved;
+      : previousState.annotationsSaved;
 
-  const previousStateAnnotationsDeleted = { ...previousState.annotationsDeleted };
   const annotationsDeleted =
-    deletedGroupIds.length > 0 ? buildAnnotationsDeleted(drawingId, annotationGroups) : previousStateAnnotationsDeleted;
+    deletedGroupIds.length > 0
+      ? buildAnnotationsDeleted(drawingId, annotationGroups)
+      : previousState.annotationsDeleted;
 
-  const previousStateFilterTakeoffIds = { ...previousState.filterTakeoffIds };
   const filterTakeoffIds =
-    previousStateFilterTakeoffIds.length > 0
-      ? Array.from(new Set(previousStateFilterTakeoffIds.concat(savedTakeoffIds)))
-      : previousStateFilterTakeoffIds;
+    previousState.filterTakeoffIds.length > 0
+      ? Array.from(new Set(previousState.filterTakeoffIds.concat(savedTakeoffIds)))
+      : previousState.filterTakeoffIds;
 
   const nextState = {
     ...previousState,
