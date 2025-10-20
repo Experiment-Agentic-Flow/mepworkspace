@@ -246,6 +246,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
       { groupType: AnnotationGroupType.arrow, expected: true },
       { groupType: AnnotationGroupType.note, expected: true },
+      { groupType: AnnotationGroupType.pathway, expected: true },
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, expected: false },
@@ -275,6 +276,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.areaTakeoff, expected: true },
       { groupType: AnnotationGroupType.polygon, expected: true },
       { groupType: AnnotationGroupType.rectangle, expected: true },
+      { groupType: AnnotationGroupType.pathway, expected: true },
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.pen, expected: false },
@@ -299,8 +301,9 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.arrow, expected: true },
       { groupType: AnnotationGroupType.dimension, expected: true },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
-      { groupType: AnnotationGroupType.pen, expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, expected: true },
+      { groupType: AnnotationGroupType.pen, expected: true },
+      { groupType: AnnotationGroupType.pathway, expected: true },
 
       { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
       { groupType: AnnotationGroupType.polygonWorkspace, expected: false },
@@ -481,7 +484,7 @@ describe('AnnotationPropertiesComponent', () => {
 
     it('should contain the custom section, if provided as input, in the default order and handle reordering and collapsing', () => {
       createComponent();
-      fixture.componentRef.setInput('customPanel', {template: '', title: signal('DummyTitle')});
+      fixture.componentRef.setInput('customPanel', { template: '', title: signal('DummyTitle') });
       fixture.detectChanges();
 
       // Default order
@@ -581,11 +584,18 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should contain the custom section, if provided as input, in the order obtained from user settings', () => {
-      const userSettings = signal({ [annotationDetailsSectionsOrder_settingsKey]: [STYLE_SECTION_ID, ANNOTATION_CUSTOM_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID] });
+      const userSettings = signal({
+        [annotationDetailsSectionsOrder_settingsKey]: [
+          STYLE_SECTION_ID,
+          ANNOTATION_CUSTOM_SECTION_ID,
+          LAYER_SECTION_ID,
+          ANNOTATION_PROPERTIES_SECTION_ID,
+        ],
+      });
       jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
       createComponent();
-      fixture.componentRef.setInput('customPanel', {template: '', title: signal('AnotherDummyTitle')});
+      fixture.componentRef.setInput('customPanel', { template: '', title: signal('AnotherDummyTitle') });
       fixture.detectChanges();
 
       // Default order
@@ -625,7 +635,14 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should not contain the custom section, if not provided as input, even if it is in the user settings', () => {
-      const userSettings = signal({ [annotationDetailsSectionsOrder_settingsKey]: [STYLE_SECTION_ID, ANNOTATION_CUSTOM_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID] });
+      const userSettings = signal({
+        [annotationDetailsSectionsOrder_settingsKey]: [
+          STYLE_SECTION_ID,
+          ANNOTATION_CUSTOM_SECTION_ID,
+          LAYER_SECTION_ID,
+          ANNOTATION_PROPERTIES_SECTION_ID,
+        ],
+      });
       jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
       createComponent();
@@ -664,11 +681,17 @@ describe('AnnotationPropertiesComponent', () => {
     });
 
     it('should contain the custom section, if provided as input, even if is not in the user settings', () => {
-      const userSettings = signal({ [annotationDetailsSectionsOrder_settingsKey]: [STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID] });
+      const userSettings = signal({
+        [annotationDetailsSectionsOrder_settingsKey]: [
+          STYLE_SECTION_ID,
+          LAYER_SECTION_ID,
+          ANNOTATION_PROPERTIES_SECTION_ID,
+        ],
+      });
       jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
       createComponent();
-      fixture.componentRef.setInput('customPanel', {template: '', title: signal('AnotherDummyTitle')});
+      fixture.componentRef.setInput('customPanel', { template: '', title: signal('AnotherDummyTitle') });
       fixture.detectChanges();
 
       // Default order

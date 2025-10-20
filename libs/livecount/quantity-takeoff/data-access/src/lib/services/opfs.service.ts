@@ -16,19 +16,13 @@ export class OPFSService {
   private root: FileSystemDirectoryHandle | null = null;
   private readonly connectFilesDir = 'connect-files';
   private readonly estimatesDir = 'estimates';
+  private readonly elementsDir = 'elements';
 
   /**
    * Initialize the OPFS file system
-   * Requests persistent storage to increase storage quota
    */
   async initialize(): Promise<boolean> {
     try {
-      // Request persistent storage permission
-      if (navigator.storage && navigator.storage.persist) {
-        const isPersisted = await navigator.storage.persist();
-        console.log(`Persistent storage ${isPersisted ? 'granted' : 'denied'}`);
-      }
-      
       // Access the root directory of OPFS
       this.root = await navigator.storage.getDirectory();
       return true;
@@ -37,21 +31,6 @@ export class OPFSService {
       this.root = null;
       return false;
     }
-  }
-  
-  /**
-   * Check available storage space in the current origin
-   * @returns Promise with available space in bytes and total quota
-   */
-  async checkStorageSpace(): Promise<{ available: number; quota: number }> {
-    if (navigator.storage && navigator.storage.estimate) {
-      const estimate = await navigator.storage.estimate();
-      return {
-        available: estimate.quota - estimate.usage,
-        quota: estimate.quota
-      };
-    }
-    return { available: 0, quota: 0 };
   }
 
   /**
@@ -149,7 +128,7 @@ export class OPFSService {
     try {
       // Check if the subdirectory exists
       const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId);
-      
+
       // Check if the data file exists
       await connectFileSubDirHandle.getFileHandle(`data.json`);
       return true;
@@ -180,57 +159,37 @@ export class OPFSService {
   /**
    * Delete a quantity takeoff item by ID
    * This method deletes the item from the estimate's items.json file
+   * @param estimateId The ID of the estimate
    * @param itemId The ID of the item to delete
-   * @returns Observable of boolean indicating whether the deletion was successful
+   * @returns Promise<boolean> indicating whether the deletion was successful
    */
   async deleteEstimateItem(estimateId: string, itemId: string): Promise<boolean> {
-    // Call the OPFS service to delete the item
-    return await this.deleteEstimateRecord(estimateId, itemId, 'items.json');
-  }
-
-  /**
-   * Delete a quantity takeoff element by ID
-   * This method deletes the element from the estimate's elements.json file
-   * @param elementId The ID of the element to delete
-   * @param byParentId Whether to delete by parent ID or item ID
-   * @returns Observable of boolean indicating whether the deletion was successful
-   */
-  async deleteEstimateElement(estimateId: string, elementId: string, byParentId: boolean): Promise<boolean> {
-    // Call the OPFS service to delete the element
-    return await this.deleteEstimateRecord(estimateId, elementId, 'elements.json', byParentId);
-  }
-
-  /**
-   * Implementation method that handles the actual deletion logic
-   * @private
-   */
-  private async deleteEstimateRecord(
-    estimateId: string,
-    id: string,
-    filename: string,
-    byParentId: boolean = false
-  ): Promise<boolean> {
-    const estimatesDirHandle = await this.getEstimatesDirectory();
     try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-      const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
+      const fileHandle = await estimateSubDirHandle.getFileHandle('items.json');
 
       // Load the current records
-      const records: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
+      const items: ConnectFileItem[] = await this.readJsonFromFile<ConnectFileItem[]>(
+        fileHandle,
+        `items for estimate ${estimateId}`,
+        []
+      );
 
-      // Perform a more efficient deletion
-      const initialLength = records.length;
-      const updatedRecords = records.filter((record) => (byParentId ? record.parentId !== id : record.id !== id));
+      // Perform deletion
+      const initialLength = items.length;
+      const updatedItems = items.filter((item) => item.id !== itemId);
 
       // Only save if we actually removed something
-      if (updatedRecords.length !== initialLength) {
-        await this.writeJsonToFile(fileHandle, updatedRecords, `items for estimate ${estimateId}`);
-        return true; // Record deleted successfully
+      if (updatedItems.length !== initialLength) {
+        await this.writeJsonToFile(fileHandle, updatedItems, `items for estimate ${estimateId}`);
+        return true; // Item deleted successfully
       }
 
-      return false; // Record not found
+      console.warn(`Item with ID ${itemId} not found in estimate ${estimateId}`);
+      return false; // Item not found
     } catch (err) {
-      console.error(`Failed to delete record with ID ${id} from ${filename} for estimate ${estimateId}:`, err);
+      console.error(`Failed to delete item with ID ${itemId} from estimate ${estimateId}:`, err);
       return false; // Operation failed
     }
   }
@@ -242,25 +201,6 @@ export class OPFSService {
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
   async saveEstimateItems(estimateId: string, items: ConnectFileItem[]): Promise<boolean> {
-    return this.saveEstimateFile(estimateId, 'items.json', items);
-  }
-
-  /**
-   * Save cumulative elements data for an estimate
-   * This stores consolidated elements from multiple connect files associated with an estimate
-   * The data is saved to elements.json in the estimate's subfolder
-   * @returns Promise<boolean> indicating whether the save operation was successful
-   */
-  async saveEstimateElements(estimateId: string, elements: ConnectFileItem[]): Promise<boolean> {
-    return this.saveEstimateFile(estimateId, 'elements.json', elements);
-  }
-
-  /**
-   * Helper method to save a file within an estimate's subfolder
-   * Creates the estimate subfolder if it doesn't exist
-   * @returns Promise<boolean> indicating whether the save operation was successful
-   */
-  private async saveEstimateFile(estimateId: string, filename: string, data: ConnectFileItem[]): Promise<boolean> {
     try {
       // Get or create the estimates directory
       const estimatesDirHandle = await this.getEstimatesDirectory();
@@ -269,12 +209,54 @@ export class OPFSService {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
 
       // Create or get the file within the estimate's subfolder
-      const fileHandle = await estimateSubDirHandle.getFileHandle(filename, { create: true });
+      const fileHandle = await estimateSubDirHandle.getFileHandle('items.json', { create: true });
 
       // Use the common file writing helper
-      return await this.writeJsonToFile(fileHandle, data, `estimate data for ${estimateId} to ${filename}`);
+      return await this.writeJsonToFile(fileHandle, items, `items for estimate ${estimateId}`);
     } catch (err) {
-      console.error(`Failed to write estimate data for ${estimateId} to ${filename}:`, err);
+      console.error(`Failed to write items for estimate ${estimateId}:`, err);
+      return false; // Operation failed
+    }
+  }
+
+  /**
+   * Save elements data for a specific parent item
+   * This stores elements associated with a specific parentId in a separate file
+   * The data is saved to elements/{parentId}.json in the estimate's subfolder
+   * @param estimateId The ID of the estimate
+   * @param parentId The ID of the parent item these elements belong to
+   * @param elements Array of elements belonging to the specified parent
+   * @returns Promise<boolean> indicating whether the save operation was successful
+   */
+  async saveEstimateElementsForParent(
+    estimateId: string,
+    parentId: string,
+    elements: ConnectFileItem[]
+  ): Promise<boolean> {
+    try {
+      // Get or create the estimates directory
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+
+      // Get or create the specific estimate subfolder
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
+
+      // Get or create the elements subfolder
+      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
+
+      // Sanitize the parentId for use as a filename
+      const parentIdHash = await this.createHash(parentId);
+
+      // Create or get the elements file for this parent within the elements subfolder
+      const fileHandle = await elementsSubDirHandle.getFileHandle(`${parentIdHash}.json`, { create: true });
+
+      // Use the common file writing helper
+      return await this.writeJsonToFile(
+        fileHandle,
+        elements,
+        `elements for parent ${parentId} in estimate ${estimateId}`
+      );
+    } catch (err) {
+      console.error(`Failed to write elements data for parent ${parentId} in estimate ${estimateId}:`, err);
       return false; // Operation failed
     }
   }
@@ -292,50 +274,47 @@ export class OPFSService {
       // Use a separate flag file to indicate compression rather than embedding in the same file
       // This prevents issues with binary data being interpreted as text
       const writableStream = await fileHandle.createWritable();
-      
+
       try {
         // Use a more reliable approach for handling large data sets
         const textEncoder = new TextEncoder();
         let jsonBytes: Uint8Array;
-        
+
         if (Array.isArray(data) && data.length > 10000) {
-          // For large arrays, we'll build the JSON manually to avoid string length limits
-          console.log(`Processing large array with ${data.length} items using batching`);
-          
           // Start with opening bracket
           const openBracket = textEncoder.encode('[');
-          
+
           // Calculate batch size - adjust if needed based on item complexity
           const batchSize = 5000;
           const batches = [];
           batches.push(openBracket);
-          
+
           // Process each batch
           for (let i = 0; i < data.length; i += batchSize) {
             // Get a slice of the array
             const batch = data.slice(i, i + batchSize);
-            
+
             // Convert to JSON without the outer brackets
             let batchJson = JSON.stringify(batch);
             batchJson = batchJson.substring(1, batchJson.length - 1);
-            
+
             // Add comma prefix if not the first batch
             if (i > 0) {
               batchJson = ',' + batchJson;
             }
-            
+
             // Add to batches
             batches.push(textEncoder.encode(batchJson));
           }
-          
+
           // Add closing bracket
           const closeBracket = textEncoder.encode(']');
           batches.push(closeBracket);
-          
+
           // Calculate total length
           const totalLength = batches.reduce((acc, batch) => acc + batch.length, 0);
           jsonBytes = new Uint8Array(totalLength);
-          
+
           // Combine all batches into one array
           let offset = 0;
           for (const batch of batches) {
@@ -347,31 +326,31 @@ export class OPFSService {
           const jsonString = JSON.stringify(data);
           jsonBytes = textEncoder.encode(jsonString);
         }
-        
+
         // Compress the data
         const compressedArrayBuffer = await this.compressData(jsonBytes);
-        
+
         if (!compressedArrayBuffer) {
           // If compression fails, throw an error - we always want to save compressed data
           throw new Error(`Compression failed for ${errorContext}`);
         }
-        
+
         // Write a simple file format marker (not mixed with binary data)
         await writableStream.write('COMPRESSED');
-        
+
         // Write the compressed binary data
         await writableStream.write(compressedArrayBuffer);
       } catch (err) {
         // Log the error
         console.error(`Error saving ${errorContext}:`, err);
-        
+
         // Close the stream
         await writableStream.close();
-        
+
         // Return false to indicate failure
         return false;
       }
-      
+
       await writableStream.close(); // Ensure data is written to disk
       return true; // Return true to indicate success
     } catch (err) {
@@ -396,20 +375,20 @@ export class OPFSService {
     try {
       // Get the file
       const file = await fileHandle.getFile();
-      
+
       // First, check if this might be a compressed file by reading the first 10 bytes
       const headerBuffer = await file.slice(0, 10).arrayBuffer();
       const headerView = new Uint8Array(headerBuffer);
       const decoder = new TextDecoder();
       const headerString = decoder.decode(headerView);
-      
+
       if (headerString.startsWith('COMPRESSED')) {
         // This is a compressed file, need to read as binary
         const compressedData = await file.slice(10).arrayBuffer();
-        
+
         // Decompress the data
         const decompressedData = await this.decompressData(compressedData);
-        
+
         if (decompressedData) {
           // Convert the decompressed data back to a string and parse as JSON
           const textDecoder = new TextDecoder();
@@ -433,7 +412,7 @@ export class OPFSService {
       return defaultValue; // Return default value on error
     }
   }
-  
+
   /**
    * Compress data using GZIP
    * @param data The data to compress
@@ -446,12 +425,12 @@ export class OPFSService {
         start(controller) {
           controller.enqueue(data);
           controller.close();
-        }
+        },
       });
-      
+
       // Compress the stream
       const compressedStream = readableStream.pipeThrough(new CompressionStream('gzip'));
-      
+
       // Convert the stream to a response and get the array buffer
       const response = new Response(compressedStream);
       return await response.arrayBuffer();
@@ -460,7 +439,7 @@ export class OPFSService {
       return null;
     }
   }
-  
+
   /**
    * Decompress GZIP data
    * @param compressedData The compressed data as ArrayBuffer
@@ -473,12 +452,12 @@ export class OPFSService {
         start(controller) {
           controller.enqueue(new Uint8Array(compressedData));
           controller.close();
-        }
+        },
       });
-      
+
       // Decompress the stream
       const decompressedStream = readableStream.pipeThrough(new DecompressionStream('gzip'));
-      
+
       // Convert the stream to a response and get the array buffer
       const response = new Response(decompressedStream);
       const buffer = await response.arrayBuffer();
@@ -490,13 +469,24 @@ export class OPFSService {
   }
 
   /**
-   * Get a specific element by ID from an estimate file
+   * Get a specific element by ID from an estimate's elements file for a specific parent
    * @param estimateId The ID of the estimate
    * @param elementId The ID of the element to retrieve
+   * @param parentId The parent ID to directly access the specific elements file
    * @returns Promise resolving to the found element or null if not found
    */
-  async getEstimateElementById(estimateId: string, elementId: string): Promise<ConnectFileItem | null> {
-    return this.getEstimateRecordById(estimateId, elementId, 'elements.json');
+  async getEstimateElement(estimateId: string, elementId: string, parentId: string): Promise<ConnectFileItem | null> {
+    try {
+      // The loadEstimateElementsForParent method internally uses sanitizeIdForFilename
+      const elements = await this.loadEstimateElementsForParent(estimateId, parentId);
+      return elements.find((element) => element.id === elementId) || null;
+    } catch (err) {
+      console.error(
+        `Failed to find element with ID ${elementId} for estimate ${estimateId} and parent ${parentId}:`,
+        err
+      );
+      return null;
+    }
   }
 
   /**
@@ -506,7 +496,16 @@ export class OPFSService {
    * @returns Promise resolving to the found item or null if not found
    */
   async getEstimateItemById(estimateId: string, itemId: string): Promise<ConnectFileItem | null> {
-    return this.getEstimateRecordById(estimateId, itemId, 'items.json');
+    try {
+      // Load items from the items.json file
+      const items = await this.loadEstimateItems(estimateId);
+
+      // Find the item with the matching ID
+      return items.find((item) => item.id === itemId) || null;
+    } catch (err) {
+      console.error(`Failed to find item with ID ${itemId} for estimate ${estimateId}:`, err);
+      return null;
+    }
   }
 
   /**
@@ -522,7 +521,11 @@ export class OPFSService {
       const fileHandle = await estimateSubDirHandle.getFileHandle('items.json');
 
       // Load the current records
-      const records: ConnectFileItem[] = await this.loadEstimateFile(estimateId, 'items.json');
+      const records: ConnectFileItem[] = await this.readJsonFromFile<ConnectFileItem[]>(
+        fileHandle,
+        `items for estimate ${estimateId}`,
+        []
+      );
 
       // Find the item index
       const itemIndex = records.findIndex((record) => record.id === updatedItem.id);
@@ -545,139 +548,101 @@ export class OPFSService {
   }
 
   /**
-   * Gets a specific item or element by ID from an estimate file
-   * @param estimateId The ID of the estimate
-   * @param recordId The ID of the item or element to retrieve
-   * @param filename The filename to read from (e.g., 'items.json' or 'elements.json')
-   * @returns Promise resolving to the found item/element or null if not found
-   */
-  private async getEstimateRecordById(
-    estimateId: string,
-    recordId: string,
-    filename: string
-  ): Promise<ConnectFileItem | null> {
-    try {
-      // Read all items/elements from the file
-      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
-
-      // Find the specific item by ID
-      const foundItem = items.find((item) => item.id === recordId);
-
-      // Return the found item or null if not found
-      return foundItem || null;
-    } catch (err) {
-      console.error(`Failed to get ${filename} record with ID ${recordId} for estimate ${estimateId}:`, err);
-      return null; // Return null if any error occurs
-    }
-  }
-
-  /**
    * Load items data for an estimate
    */
   async loadEstimateItems(estimateId: string): Promise<ConnectFileItem[]> {
-    return this.loadEstimateFile(estimateId, 'items.json');
-  }
-
-  /**
-   * Load elements data for an estimate
-   */
-  async loadEstimateElements(estimateId: string): Promise<ConnectFileItem[]> {
-    return this.loadEstimateFile(estimateId, 'elements.json');
-  }
-
-  /**
-   * Helper method to load a file from an estimate's subfolder
-   */
-  private async loadEstimateFile<T>(estimateId: string, filename: string): Promise<T[]> {
-    const estimatesDirHandle = await this.getEstimatesDirectory();
-
     try {
-      // Get the estimate subfolder
+      const estimatesDirHandle = await this.getEstimatesDirectory();
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+      const fileHandle = await estimateSubDirHandle.getFileHandle('items.json');
 
-      // Get the file handle
-      const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
-
-      // Use our common file reading helper
-      return await this.readJsonFromFile<T[]>(fileHandle, `file ${filename} for estimate ${estimateId}`, []);
+      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `items for estimate ${estimateId}`, []);
     } catch (err) {
-      // If file doesn't exist yet or can't be read, return empty array
-      console.warn(`File ${filename} for estimate ${estimateId} not found: ${err.message}`);
+      console.warn(`Items for estimate ${estimateId} not found: ${err.message}`);
       return [];
     }
   }
 
   /**
-   * List all estimates (returns subfolder names)
+   * Load elements data for a specific parent in an estimate
+   * This retrieves elements associated with a specific parentId from its dedicated file
+   * @param estimateId The ID of the estimate
+   * @param parentId The ID of the parent item whose elements should be loaded
+   * @returns Promise<ConnectFileItem[]> the elements array for the parent, or empty array if not found
    */
-  async listEstimates(): Promise<string[]> {
-    const estimatesDirHandle = await this.getEstimatesDirectory();
-    const estimates: string[] = [];
+  async loadEstimateElementsForParent(estimateId: string, parentId: string): Promise<ConnectFileItem[]> {
+    try {
+      // Get the estimates directory
+      const estimatesDirHandle = await this.getEstimatesDirectory();
 
-    // Iterate through all entries in the directory
-    for await (const [name, entry] of (estimatesDirHandle as any).entries()) {
-      // Only include directories (which represent estimates)
-      if (entry.kind === 'directory') {
-        estimates.push(name);
-      }
+      // Get the specific estimate subfolder
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+
+      // Get the elements subfolder
+      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
+
+      // Use createHash instead of base64 encoding for more secure and consistent filenames
+      const parentIdHash = await this.createHash(parentId);
+
+      // Get the elements file for this parent
+      const fileHandle = await elementsSubDirHandle.getFileHandle(`${parentIdHash}.json`);
+
+      // Use the common file reading helper
+      const elements = await this.readJsonFromFile<ConnectFileItem[]>(
+        fileHandle,
+        `elements for parent ${parentId} in estimate ${estimateId}`,
+        []
+      );
+      return elements || [];
+    } catch (err) {
+      console.debug(`No elements found for parent ${parentId} in estimate ${estimateId}, returning empty array`);
+      return []; // Return empty array if file not found or any other error
     }
+  }
 
-    return estimates;
+  /**
+   * Create a SHA-256 hash of a given text
+   * Used for generating safe filenames from potentially unsafe IDs
+   */
+  private async createHash(text: string): Promise<string> {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
   /**
    * Adds a takeoff entry (item or element) to the estimate's storage
+   * Automatically determines if entry is an item or element based on presence of parentId
    * @param estimateId The ID of the estimate
    * @param entry The item or element to add
-   * @param isElement Whether this is an element (true) or item (false)
    * @returns Promise<boolean> indicating success or failure
    */
-  private async addTakeoffEntry(estimateId: string, entry: ConnectFileItem, isElement: boolean): Promise<boolean> {
-    if (!estimateId || !entry?.id) {
-      console.error(`Cannot add takeoff ${isElement ? 'element' : 'item'}: missing required fields`);
-      return false;
-    }
-
+  async addTakeoffEntry(estimateId: string, entry: ConnectFileItem): Promise<boolean> {
     try {
-      // Load existing entries
+      const isElement = !!entry.parentId;
+
+      // Load existing entries (either elements for specific parent, or items)
       const existingEntries = isElement
-        ? await this.loadEstimateElements(estimateId)
+        ? await this.loadEstimateElementsForParent(estimateId, entry.parentId)
         : await this.loadEstimateItems(estimateId);
 
       // Add the new entry at the beginning of the array
       existingEntries.unshift(entry);
 
-      // Write back the updated entries
+      // Save back to the appropriate file based on type
       return isElement
-        ? await this.saveEstimateElements(estimateId, existingEntries)
+        ? await this.saveEstimateElementsForParent(estimateId, entry.parentId, existingEntries)
         : await this.saveEstimateItems(estimateId, existingEntries);
     } catch (err) {
+      const entryType = entry.parentId ? 'element' : 'item';
       console.error(
-        `Failed to add takeoff ${isElement ? 'element' : 'item'} for estimate ${estimateId}:`,
+        `Failed to add takeoff ${entryType} for estimate ${estimateId}:`,
         err instanceof Error ? err.message : String(err)
       );
       return false;
     }
-  }
-
-  /**
-   * Adds a takeoff item to the estimate's storage
-   * @param estimateId The ID of the estimate
-   * @param takeoffItem The item to add
-   * @returns Promise<boolean> indicating success or failure
-   */
-  async addTakeoffItem(estimateId: string, takeoffItem: ConnectFileItem): Promise<boolean> {
-    return this.addTakeoffEntry(estimateId, takeoffItem, false);
-  }
-
-  /**
-   * Adds a takeoff element to the estimate's storage
-   * @param estimateId The ID of the estimate
-   * @param takeoffElement The element to add
-   * @returns Promise<boolean> indicating success or failure
-   */
-  async addTakeoffElement(estimateId: string, takeoffElement: ConnectFileItem): Promise<boolean> {
-    return this.addTakeoffEntry(estimateId, takeoffElement, true);
   }
 
   /**
@@ -722,13 +687,17 @@ export class OPFSService {
       const fileHandle = await connectFileSubDirHandle.getFileHandle('pSetDef.json');
 
       // Use the common file reading helper
-      return await this.readJsonFromFile<PsetDefinition[]>(fileHandle, `pSetDef for connect file ${connectFileId}`, null);
+      return await this.readJsonFromFile<PsetDefinition[]>(
+        fileHandle,
+        `pSetDef for connect file ${connectFileId}`,
+        null
+      );
     } catch (err) {
       console.warn(`PSet definition for connect file ${connectFileId} not found or corrupted: ${err.message}`);
       return null;
     }
   }
-  
+
   /**
    * Load PSet definitions for multiple connect files
    * @param connectFileIds Array of connect file IDs
@@ -763,18 +732,18 @@ export class OPFSService {
     try {
       // Process all saves in parallel for better performance
       const saveResults = await Promise.all(
-        pSetDefsWithConnectFileIds.map(({ connectFileId, pSetDefinitions }) => 
+        pSetDefsWithConnectFileIds.map(({ connectFileId, pSetDefinitions }) =>
           this.savePSetDefinition(connectFileId, pSetDefinitions)
         )
       );
 
       // Only return true if all saves succeeded
-      const allSucceeded = saveResults.every(result => result === true);
-      
+      const allSucceeded = saveResults.every((result) => result === true);
+
       if (!allSucceeded) {
-        console.warn(`Some PSet definitions failed to save: ${saveResults.filter(r => !r).length} failures`);
+        console.warn(`Some PSet definitions failed to save: ${saveResults.filter((r) => !r).length} failures`);
       }
-      
+
       return allSucceeded;
     } catch (error) {
       console.error('Error saving multiple PSet definitions:', error);
@@ -824,7 +793,11 @@ export class OPFSService {
       const fileHandle = await estimateSubDirHandle.getFileHandle('manualTakeoffData.json');
 
       // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `manual takeoff data for estimate ${estimateId}`, null);
+      return await this.readJsonFromFile<ConnectFileItem[]>(
+        fileHandle,
+        `manual takeoff data for estimate ${estimateId}`,
+        null
+      );
     } catch (err) {
       console.warn(`Manual takeoff data for estimate ${estimateId} not found or corrupted: ${err.message}`);
       return null;
@@ -877,6 +850,43 @@ export class OPFSService {
     } catch (err) {
       console.warn(`Changesets for estimate ${estimateId} not found or corrupted: ${err.message}`);
       return null;
+    }
+  }
+
+  /**
+   * Delete all elements associated with a parent item by removing the elements file
+   *
+   * @param estimateId The ID of the estimate
+   * @param parentId The ID of the parent item whose elements should be deleted
+   * @returns Promise<boolean> indicating whether the deletion was successful
+   */
+  async deleteElementsFileForParent(estimateId: string, parentId: string): Promise<boolean> {
+    // Get the estimates directory
+    const estimatesDirHandle = await this.getEstimatesDirectory();
+
+    try {
+      // Get the specific estimate subfolder
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+
+      // Get the elements subfolder
+      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
+
+      // Sanitize the parentId for use as a filename
+      const parentIdHash = await this.createHash(parentId);
+
+      // Remove the elements file for this parent
+      await elementsSubDirHandle.removeEntry(`${parentIdHash}.json`);
+
+      return true;
+    } catch (err) {
+      // Check if this is a "file not found" error, which is fine - nothing to delete
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        console.info(`No elements file found for parent ${parentId} in estimate ${estimateId}, nothing to delete`);
+        return true; // Consider this a success since the end state is as expected
+      }
+
+      console.error(`Error deleting elements file for parent ${parentId} in estimate ${estimateId}:`, err);
+      return false;
     }
   }
 }

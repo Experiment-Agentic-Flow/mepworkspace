@@ -36,6 +36,7 @@ import {
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
+import { EstimateItemCombineLikeItemsLoader } from './services/estimateitem-combine-like-items-loader';
 import { TranslocoService } from '@jsverse/transloco';
 import { EmptyStateData, UserAppSettingManager } from "@hcworkspace/ecui/ui-common";
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -350,6 +351,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   attributeWbsTypeIds: string[] = [];
 
   private viewToChangeToId: string;
+  private requestFocusOnFirstVariable = false;
 
   // For EstimateCanDeactivateGuard
   promptSaveSubject = new EventEmitter<boolean>();
@@ -1453,6 +1455,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimateDataAccess = new EstimateDataAccess(this.estimate, this.estimateService, this.estimateItemsService, this.estimateTotalsService, this.wbsLoadSave, this.ecNotifier);
   }
 
+  loadCombineLikeItemsInfo() {
+    EstimateItemCombineLikeItemsLoader.loadCombineLikeItemsInfo(this.estimate, this.viewState.combineLikeItemsInfo);    
+  }
+
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
@@ -1535,6 +1541,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (takeoffServiceResults) {
       this.estimateItemsLoaded(takeoffServiceResults);
     }
+
+    this.loadCombineLikeItemsInfo();
 
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(
       this.estimate.costTypes.getAll(),
@@ -1986,6 +1994,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             item.code = tokens[1].trim();
           }
         });
+        
+        //request focus on the first variable only when adding items from cost library
+        this.requestFocusOnFirstVariable = true;
+
         // convert the items to real estimateitems and process that
         this.doProcessAddedEstimateItems(takeoffItems.map((i) => i.toEstimateItem(this.estimate)));
       }
@@ -2149,6 +2161,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (multiWindowServiceAdd) {
           this.multiWindowManager.sendMessageToChild("estimateItemAddedSuccessfully");
         }
+
+        if (this.requestFocusOnFirstVariable && this.takeoffCalculator) {
+          this.takeoffCalculator.focusFirstVariable = true;
+        }
+        this.requestFocusOnFirstVariable = false;
       }, 1000);
     }
   }
@@ -2845,6 +2862,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchiesChanged() {
     this.loadItemTotalsByWbsViews();
     this.reloadAlternateComponent();
+    this.loadCombineLikeItemsInfo();
   }
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
@@ -2970,6 +2988,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // works with wbsHierarchyId or any of the member wbsTypeIds
   wbsHierarchyDeleted(wbsTypeId: string) {
     this.loadItemTotalsByWbsViews();
+    this.loadCombineLikeItemsInfo();
 
     if (this.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds.indexOf(wbsTypeId) >= 0) {
       const oldValue = [...this.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds];
@@ -3127,8 +3146,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const wifn = item.getWbsItemAndFieldName(fieldName);
       if (wifn) {
         obj.isChoosableColumn = true;
-        obj.canOpenChooser = wifn.wbsItem != undefined && !(item instanceof EstimateItemParentFooter);
-        obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
+        obj.canOpenChooser = (item.isNormalItem || item.isCombinedTotalItem) && !(item instanceof EstimateItemParentFooter);
+        obj.isReadOnly = !item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
       } else if (
         EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) ||
         EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))
@@ -3243,6 +3262,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem", estimateItemJson);
       }
     }
+    console.log("setTakeoffCalculatorEstimateItem", estimateItem);
 
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (this.takeoffQuantityChange)
@@ -3334,17 +3354,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
 
-          if (moveToNextZeroTakeoffQty && estimateItem.takeoffQuantity !== 0 && (estimateItem.isNormalItem || estimateItem.isAssemblyHeader)) {
-            continue;
-          }
-
           if (isTakeoffView) {
+            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+              continue;
+            }
+
+            if (moveToNextZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
+              continue;
+            }
+
             if (estimateItem.isAssemblyHeader) {
               newRowIndex = ix;
               break;
             }
+          } else {
+            if ( ! estimateItem.isNormalItem) {
+              continue;
+            }
 
-            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+            if (moveToNextZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
               continue;
             }
           }
@@ -3369,23 +3397,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (row.dataItem instanceof EstimateItem) {
           const estimateItem = row.dataItem as EstimateItem;
 
-          if (moveToPrevZeroTakeoffQty && estimateItem.takeoffQuantity !== 0 && (estimateItem.isNormalItem || estimateItem.isAssemblyHeader)) {
-            continue;
-          }
-
           if (isTakeoffView) {
+            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
+              continue;    
+            }
+
+            if (moveToPrevZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
+              continue;
+            }
+
             if (estimateItem.isAssemblyHeader) {
               newRowIndex = ix-1;
               break;
             }
-
-            if (estimateItem.isAssemblyMember || estimateItem.isAssemblyFooter) {
-              continue;    
+          } else {
+            if ( ! estimateItem.isNormalItem) {
+              continue;
             }
-          }
 
-          if (estimateItem instanceof EstimateItemGroupRow) {
-            continue;    
+            if (moveToPrevZeroTakeoffQty && estimateItem.takeoffQuantity !== 0) {
+              continue;
+            }
           }
 
           newRowIndex = ix-1;

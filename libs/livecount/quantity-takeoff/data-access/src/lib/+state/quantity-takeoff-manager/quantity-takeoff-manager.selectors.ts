@@ -69,11 +69,6 @@ export const select3DView = createSelector(
   (state: QuantityTakeoffManagerState) => state.show3DView
 );
 
-export const getConnectModelsDataDownloaded = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.connectModelsDataDownloaded
-);
-
 export const getConnectModelsDataProcessed = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.connectModelsDataProcessed
@@ -83,8 +78,12 @@ export const getFieldsToProject = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.fieldsToProject
 );
-
-export const getIsModelDataLoading = createSelector(
+export const getIsElementResetting = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => !state.connectModelsDataProcessed || !state.connectModelsDataDownloaded
+  (state: QuantityTakeoffManagerState) => state.isElementResetting
+);
+
+export const getIsQuantityTakeoffLoading = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isQuantityTakeoffLoading
 );

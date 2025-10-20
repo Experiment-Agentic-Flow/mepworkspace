@@ -1,0 +1,105 @@
+{
+  "importItems": {
+    "title": "Import Items",
+    "description": "Import external items to the item library. Only one file is allowed.",
+    "uploadAreaDragFileHereMessage": "Drag a file here or ",
+    "uploadAreaBrowseMessage": "browse",
+    "uploadAreaUploadMessage": " to upload",
+    "uploadAreaErrorMessage": "Only .zip files are supported",
+    "cancel": "Cancel",
+    "import": "Import",
+    "exportTool": "Get the file export tool",
+    "retryImport": "Retry import",
+    "uploadingFile": {
+      "messageUploading": "Step 1 of 3, Uploading the file",
+      "messageProcessing": "Step 2 of 3, Processing the file",
+      "messagePreparingImport": "Step 3 of 3, Preparing for import",
+      "delete": "Delete"
+    },
+    "percentComplete": "{{percent}}% complete",
+    "estimatedTimeRemainingMinutes": "Estimated remaining time: {{estimatedTime}} minutes",
+    "estimatedTimeRemainingSeconds": "Estimated remaining time: {{estimatedTime}} seconds",
+    "lessThanASecond": "Less than a second remaining",
+    "errorUploading": "Error uploading. Please try again",
+    "errorProcessing": "Error processing the file",
+    "importSuccess": "Data has been successfully imported",
+    "confirmingImportFailed": "Error importing the file",
+    "dataAlreadyExtractedError": "The same database cannot be imported twice"
+  },
+  "columns": {
+    "description": {
+      "caption": "Item Description",
+      "requiredError": "Description is required"
+    },
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": {
+      "caption": "Price",
+      "maxRangeError": "Maximum of 12 digits is allowed"
+    },
+    "discountMultiplier": {
+      "caption": "Discount Multiplier",
+      "maxRangeError": "Value must be between 0 and 10"
+    },
+    "netPrice": {
+      "caption": "Net Price",
+      "minRangeError": "Net price must be a number greater than or equal to 0.00"
+    },
+    "laborHours": {
+      "caption": "Labor 1",
+      "maxRangeError": "Labor 1 must be between 0.00 and 99999.00"
+    },
+    "labor2Hours": {
+      "caption": "Labor 2",
+      "maxRangeError": "Labor 2 must be between 0.00 and 99999.00"
+    },
+    "labor3Hours": {
+      "caption": "Labor 3",
+      "maxRangeError": "Labor 3 must be between 0.00 and 99999.00"
+    },
+    "necaNormal": {
+      "caption": "NECA Normal",
+      "maxRangeError": "NECA Normal must be between 0.00 and 99999.00"
+    },
+    "necaDifficult": {
+      "caption": "NECA Difficult",
+      "maxRangeError": "NECA Difficult must be between 0.00 and 99999.00"
+    },
+    "necaVeryDifficult": {
+      "caption": "NECA Very Difficult",
+      "maxRangeError": "NECA Very Difficult must be between 0.00 and 99999.00"
+    },
+    "measureType": "Takeoff Base",
+    "measureTypeLookup": {
+      "count": "Count Based",
+      "length": "Length Based"
+    },
+    "catalogNumber": "Catalog Number",
+    "priceQuantity": "Price Unit",
+    "laborQuantity": "Labor Unit"
+  },
+  "itemLibraryToolbar": {
+    "trimbleLibrary": "Trimble Library",
+    "customLibrary": "Custom Library"
+  },
+  "trimbleContentExplorer": {
+    "searchResults": {
+      "noResultsText": "No results found"
+    },
+    "gridColumns": {
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "customLabor": "Labor 1 (Hrs)",
+      "laborUnit": "Labor Unit",
+      "discountMultiplierGreater": "Value must be between 0 and 10",
+      "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
+      "laborGreater": "Labor must be a value of 0.000 or greater",
+      "laborHours": "Trimble Labor (Hrs)"
+    },
+    "errors": {
+      "unableToSaveData": "A problem occurred saving data. Please try again."
+    }
+  }
+}

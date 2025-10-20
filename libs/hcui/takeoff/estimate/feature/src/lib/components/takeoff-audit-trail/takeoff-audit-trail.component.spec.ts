@@ -406,7 +406,7 @@ describe('TakeoffAuditTrailComponent', () => {
   it('should refresh audit trail grid and reset typical when typicalsFeature is ON and typical was successfully created', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-      return flag === 'TruEst_DEV_Typicals' ? signal(true) : signal(false);
+      return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
@@ -427,7 +427,7 @@ describe('TakeoffAuditTrailComponent', () => {
   it('should refresh audit trail grid and reset typical when typicalsFeature is ON and items were successfully added to a typical', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-      return flag === 'TruEst_DEV_Typicals' ? signal(true) : signal(false);
+      return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
@@ -448,7 +448,7 @@ describe('TakeoffAuditTrailComponent', () => {
   it('should refresh audit trail grid and reset typical when typicalsFeature is ON and typical was successfully updated', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-      return flag === 'TruEst_DEV_Typicals' ? signal(true) : signal(false);
+      return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);

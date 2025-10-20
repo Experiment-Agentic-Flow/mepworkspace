@@ -99,7 +99,11 @@ export class AnnotationsFacade {
     map((annotationGroup) => {
       const groupType = annotationGroup?.annotations[0].groupType;
 
-      if (groupType === AnnotationGroupType.dimension || groupType === AnnotationGroupType.lengthTakeoff) {
+      if (
+        groupType === AnnotationGroupType.dimension ||
+        groupType === AnnotationGroupType.lengthTakeoff ||
+        groupType === AnnotationGroupType.pathway
+      ) {
         const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         return parseFloat(countedLength.toFixed(2));
       }
@@ -109,7 +113,11 @@ export class AnnotationsFacade {
   /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   private annotationCount$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
-      if (this.annotationObjectInfo.isCountable(annotationGroup?.annotations[0])) {
+      const groupType = annotationGroup?.annotations[0].groupType;
+      if (
+        this.annotationObjectInfo.isCountable(annotationGroup?.annotations[0]) ||
+        groupType === AnnotationGroupType.pathway
+      ) {
         const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         return {
           counted: countedCount,
@@ -153,7 +161,9 @@ export class AnnotationsFacade {
     .select(this.annotationsSelectors.getSelectedAnnotationGroup)
     .pipe(
       map((annotationGroup) => {
-        if (annotationGroup?.annotations[0].groupType === AnnotationGroupType.lengthTakeoff) {
+        const groupType = annotationGroup?.annotations[0].groupType;
+
+        if ([AnnotationGroupType.lengthTakeoff, AnnotationGroupType.pathway].includes(groupType)) {
           const { countedSegments, totalSegments } =
             this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
           return { countedSegments, totalCount: totalSegments };
@@ -190,6 +200,7 @@ export class AnnotationsFacade {
 
   /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedCountAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCountAnnotations);
+  selectedCountAnnotations = toSignal(this.selectedCountAnnotations$);
   /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   selectedAnnotationHasAdderOrElevation = this.store.selectSignal(
     this.annotationsSelectors.getSelectedAnnotationHasAdderOrElevation
