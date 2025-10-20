@@ -4576,6 +4576,126 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+  describe('handleContextMenuAction', () => {
+    it('should call deleteItemFunctionality when action is "delete"', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const dialogService = TestBed.inject(MepDialogService);
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) } as any);
+
+      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
+
+      const rowData = { id: 'row-123', catalog: 'test' };
+
+      // Call the extracted method directly
+      (component as any).handleContextMenuAction('delete', rowData);
+
+      expect(deleteItemFunctionalitySpy).toHaveBeenCalled();
+      expect(deleteItemFunctionalitySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should log to console for unknown actions in default case', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
+
+      const rowData = { id: 'row-123', catalog: 'test' };
+
+      // Call with an unknown action
+      (component as any).handleContextMenuAction('unknownAction', rowData);
+
+      expect(deleteItemFunctionalitySpy).not.toHaveBeenCalled();
+      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: unknownAction for row:`, rowData);
+
+      consoleLogSpy.mockRestore();
+    });
+
+    it('should pass correct rowData to console.log in default case', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+
+      const rowData = {
+        id: 'row-456',
+        catalog: 'ItemLibrary',
+        itemDescription: 'Test Item',
+        quantity: 10,
+      };
+
+      const testActions = ['edit', 'copy', 'customAction'];
+
+      testActions.forEach((action) => {
+        (component as any).handleContextMenuAction(action, rowData);
+      });
+
+      expect(consoleLogSpy).toHaveBeenCalledTimes(3);
+      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: edit for row:`, rowData);
+      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: copy for row:`, rowData);
+      expect(consoleLogSpy).toHaveBeenCalledWith(`Menu action: customAction for row:`, rowData);
+
+      consoleLogSpy.mockRestore();
+    });
+
+    it('should only execute delete case when action is "delete"', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const dialogService = TestBed.inject(MepDialogService);
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) } as any);
+
+      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
+      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+
+      const rowData = { id: 'row-789', catalog: 'Assemblies' };
+
+      (component as any).handleContextMenuAction('delete', rowData);
+
+      expect(deleteItemFunctionalitySpy).toHaveBeenCalledTimes(1);
+      expect(consoleLogSpy).not.toHaveBeenCalled();
+
+      consoleLogSpy.mockRestore();
+    });
+
+    it('should not call deleteItemFunctionality for non-delete actions', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mepGridApi = { isRowEditing: signal(false) };
+      component.onGridApiReady(mepGridApi);
+      fixture.detectChanges();
+
+      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
+      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+
+      const rowData = { id: 'row-999', catalog: 'Custom' };
+      const nonDeleteActions = ['edit', 'copy', 'duplicate', 'link'];
+
+      nonDeleteActions.forEach((action) => {
+        (component as any).handleContextMenuAction(action, rowData);
+      });
+
+      expect(deleteItemFunctionalitySpy).not.toHaveBeenCalled();
+      expect(consoleLogSpy).toHaveBeenCalledTimes(4);
+
+      consoleLogSpy.mockRestore();
+    });
+  });
+
   describe('deleteItemFunctionality', () => {
     it('should open delete confirmation dialog', () => {
       initComponent();
