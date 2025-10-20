@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-login',
@@ -13,11 +14,17 @@ export class LoginComponent implements OnInit {
   copyrightStartYear = 2018;
   copyrightCurrentYear = new Date().getFullYear();
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private mepAuthenticationFacade: MepAuthenticateFacade) {}
 
   ngOnInit() { }
 
   signInClick() {
-    this.router.navigate(['/', AdminAssistPortalRoutes.home]);
+    this.mepAuthenticationFacade.isAuthenticated$.subscribe(isAuthenticated => {
+      if (isAuthenticated) {
+        this.router.navigate(['/', AdminAssistPortalRoutes.home]);
+      } else {
+        this.router.navigate(['/', AdminAssistPortalRoutes.transition]);
+      }
+    });
   }
 }
