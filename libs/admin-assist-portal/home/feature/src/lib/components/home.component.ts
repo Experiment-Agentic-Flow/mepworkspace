@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 
 @Component({
@@ -10,11 +10,11 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 })
 export class HomeComponent implements OnInit {
 
-  constructor(private router: Router) {}
+  constructor(private mepAuthenticationFacade: MepAuthenticateFacade) {}
 
   ngOnInit() { }
 
   onSignOutClick() {
-    this.router.navigate(['/', AdminAssistPortalRoutes.login]);
+    this.mepAuthenticationFacade.logout(AdminAssistPortalRoutes.transition);
   }
 }
