@@ -3,6 +3,8 @@ import { HomeComponent } from "./home.component";
 import { Router } from "@angular/router";
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
+import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
+import { MockService } from 'ng-mocks';
 
 describe('HomeComponent', () => {
     let component: HomeComponent;
@@ -14,6 +16,10 @@ describe('HomeComponent', () => {
         navigate: jest.fn()
     } as Partial<Router>;
 
+    const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+        logout: jest.fn()
+    });
+
     //#endregion
 
     //#region Unit Tests Setup
@@ -23,7 +29,8 @@ describe('HomeComponent', () => {
             declarations: [HomeComponent],
             imports: [],
             providers: [
-                { provide: Router, useFactory: () => routerStub }
+                { provide: Router, useFactory: () => routerStub },
+                { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
             ],
             schemas:[CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
         }).compileComponents();
@@ -48,10 +55,12 @@ describe('HomeComponent', () => {
     it("should navigate to the Login page on onSignOutClick", () => {
         const router = TestBed.inject(Router);
         const navigateSpy = jest.spyOn(router, 'navigate');
+        const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+        const logOutSpy = jest.spyOn(mepAuthenticateFacade, 'logout');
 
         component.onSignOutClick();
 
-        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.login]);
+        expect(logOutSpy).toHaveBeenCalledWith(AdminAssistPortalRoutes.transition);
     });
 
     //#endregion
