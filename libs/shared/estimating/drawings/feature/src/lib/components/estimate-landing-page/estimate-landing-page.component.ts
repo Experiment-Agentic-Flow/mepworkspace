@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
   selector: 'mep-estimate-landing-page',
   templateUrl: './estimate-landing-page.component.html',
   styleUrls: ['./estimate-landing-page.component.scss'],
-  standalone: false,
+  standalone: true,
 })
 export class EstimateLandingPageComponent {
   constructor() {}

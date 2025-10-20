@@ -17,7 +17,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Guid } from 'guid-typescript';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
@@ -29,6 +29,7 @@ import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
+import { Router } from '@angular/router';
 
 validateDevExtremeLicense();
 
@@ -36,6 +37,7 @@ describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
   let industriesApi: IndustriesApi;
   let fixture: ComponentFixture<ManageEstimateComponent>;
+  let featureFlagsApiStub: any;
 
   beforeEach(async () => {
     const allUserProjects = [
@@ -77,10 +79,9 @@ describe('ManageEstimateComponent', () => {
 
     const applicationSettingsApiStub = {
       get applicationSettings$() {
-        return of(<ApplicationSettings>{ region: 'US', tenant: '12345678' })
+        return of(<ApplicationSettings>{ region: 'US', tenant: '12345678' });
       },
       region: signal<Region>('US'),
-
     };
 
     const estimatesFacadeStub = {
@@ -92,20 +93,16 @@ describe('ManageEstimateComponent', () => {
       updateSelectedEstimate(estimate: Estimate) {},
     };
 
-    const featureFlagsApiStub = {
-      isUkLicenseFlag$: EMPTY,
-    };
-
     const authenticateApiStub = {
       userId$: EMPTY,
     };
 
     const hcuiMcaaApiStub = {
-      mcaaAuthDetails: signal<McaaAuthDetails>(
-        {mcaaToken: 'ABCDE',
+      mcaaAuthDetails: signal<McaaAuthDetails>({
+        mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
-        mcaaTokenExpired: false}
-      ),
+        mcaaTokenExpired: false,
+      }),
     };
 
     const projectsApiStub = {
@@ -118,6 +115,11 @@ describe('ManageEstimateComponent', () => {
 
     const hcuiWbsApiStub = {
       getRegionalWbsReferenceData: (region: Region) => of([] as WbsReferenceData[]),
+    };
+
+    featureFlagsApiStub = {
+      isUkLicenseFlag$: EMPTY,
+      getFlagStatus: jest.fn((flag: string) => signal(false)),
     };
 
     await TestBed.configureTestingModule({
@@ -138,12 +140,12 @@ describe('ManageEstimateComponent', () => {
       providers: [
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: IndustriesApi, useFactory: () => industriesApi },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub},
-        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub},
-        { provide: AuthenticateApi, useFactory: () => authenticateApiStub},
-        { provide: HcuiMcaaApi, useFactory: () => hcuiMcaaApiStub},
-        { provide: ProjectsApi, useFactory: () => projectsApiStub},
-        { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub},
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
+        { provide: HcuiMcaaApi, useFactory: () => hcuiMcaaApiStub },
+        { provide: ProjectsApi, useFactory: () => projectsApiStub },
+        { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub },
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
       ],
     }).compileComponents();
@@ -193,10 +195,11 @@ describe('ManageEstimateComponent', () => {
     it(`should set currentIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
       const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
       const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
-      
-      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
-      
+
+      jest
+        .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
 
@@ -222,9 +225,10 @@ describe('ManageEstimateComponent', () => {
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
       const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
       const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
-      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
-     
+      jest
+        .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -251,8 +255,9 @@ describe('ManageEstimateComponent', () => {
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {
       const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
       const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
-      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
+      jest
+        .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
 
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -275,9 +280,10 @@ describe('ManageEstimateComponent', () => {
     it('should set customerId', () => {
       const expectedCustomerId = '12345789';
       const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
-      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+      jest
+        .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
         .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: expectedCustomerId }));
-      
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -311,13 +317,13 @@ describe('ManageEstimateComponent', () => {
 
     const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
     const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
-    
+
     jest.spyOn(applicationSettingsApiStub, 'region').mockReturnValue(regionData());
-    jest.spyOn(hcuiWbsApiStub, "getRegionalWbsReferenceData").mockReturnValue(of(referenceData))
-    
+    jest.spyOn(hcuiWbsApiStub, 'getRegionalWbsReferenceData').mockReturnValue(of(referenceData));
+
     initComponent();
     fixture.detectChanges();
-      
+
     expect(component.referenceWbsTreeListForRegion).toEqual(referenceData);
   });
 
@@ -359,8 +365,8 @@ describe('ManageEstimateComponent', () => {
 
   describe('Measurements Units', () => {
     it('should not show Measurements Units for UK license', () => {
-       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApiStub.isUkLicenseFlag$ = of(true);;
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(true);
 
       initComponent();
       component.isPopUpVisible = true;
@@ -377,7 +383,7 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should show Measurements Units for US license', () => {
-       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
       component.estimateViewModel = {
@@ -510,10 +516,11 @@ describe('ManageEstimateComponent', () => {
       it(`should set currentMeasuringUnit to imperial for US user`, () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(false);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
         initComponent();
 
         const expectedResult = 'UsScale';
@@ -526,10 +533,11 @@ describe('ManageEstimateComponent', () => {
       it(`should not preselect a measurement system for CA user`, () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(false);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'CA'}));
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'CA' }));
         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -591,10 +599,11 @@ describe('ManageEstimateComponent', () => {
       it('should set currentLaborUnit to Trimble labour for ukLicense', () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(true);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
@@ -608,11 +617,12 @@ describe('ManageEstimateComponent', () => {
       it('should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(false);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
-         initComponent();
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+        initComponent();
         const expectedResult = LaborUnits.MCAALabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -631,11 +641,12 @@ describe('ManageEstimateComponent', () => {
       it('should set currentLaborUnit to Trimble labour when not MechanicalNA', () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(false);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
-         initComponent();
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+        initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -654,11 +665,12 @@ describe('ManageEstimateComponent', () => {
       it('should set `measurementUnits` control value to null/undefined for Canadian user', () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(false);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'CA'}));
-         initComponent();
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'CA' }));
+        initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
@@ -707,9 +719,10 @@ describe('ManageEstimateComponent', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
         const projectsApiStub: ProjectsApi = TestBed.inject(ProjectsApi);
         const authenticateApiStub: AuthenticateApi = TestBed.inject(AuthenticateApi);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-                .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
-        
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+
         const trimbleConnectLicenseId = 'connectlicenseid1';
         projectsApiStub.connectLicenseId$ = of(trimbleConnectLicenseId);
         const userId = 'userId1';
@@ -854,7 +867,7 @@ describe('ManageEstimateComponent', () => {
       ].forEach((testData) => {
         it(`should call set allowedLaborUnits for isNewEstimate = false, industry ${testData.industry.name}`, () => {
           const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-          
+
           featureFlagsApiStub.isUkLicenseFlag$ = of(false);
           initComponent();
 
@@ -1204,7 +1217,33 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('onSubmit', () => {
-      it('should not close the dialog if the form is invalid', () => {
+      it('should navigate to EstimateLandingPageComponent if isEstimateLandingPageEnabled is true', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(true));
+        initComponent();
+
+        const router = TestBed.inject(Router);
+        const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+
+        component.isNewEstimate = true;
+        component.onSubmit();
+
+        expect(navigateSpy).toHaveBeenCalledWith(['estimate-landing-page'], { state: { waitForResolver: false } });
+      });
+      it('should not navigate to EstimateLandingPageComponent if isEstimateLandingPageEnabled is false', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+        initComponent();
+
+        const router = TestBed.inject(Router);
+        const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+
+        component.isNewEstimate = true;
+        component.onSubmit();
+
+        expect(navigateSpy).toHaveBeenCalledTimes(0);
+      });
+
+      it('should not close the dialog if the form is invalid and isEstimateLandingPageEnabled is false', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
         initComponent();
         jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(true);
         jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(true);
@@ -1215,10 +1254,13 @@ describe('ManageEstimateComponent', () => {
         expect(component.close.emit).not.toHaveBeenCalledWith(false);
       });
 
-      it('should call updateSelectedEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
+      it('should call updateSelectedEstimate from EstimatesFacade if isEstimateLandingPageEnabled is false, the form is valid and is not a new estimate', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get').mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
-       
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = jest.spyOn(estimatesFacade, 'createEstimate');
         const updateSelectedEstimateSpy = jest.spyOn(estimatesFacade, 'updateSelectedEstimate');
@@ -1244,10 +1286,12 @@ describe('ManageEstimateComponent', () => {
         expect(updateSelectedEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
       });
 
-      it('should not call mapFormFieldsToViewModel() when isEnterPressed is true', () => {
+      it('should not call mapFormFieldsToViewModel() when isEnterPressed is true and isEstimateLandingPageEnabled is false', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
 
         initComponent();
 
@@ -1267,11 +1311,13 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalledTimes(0);
       });
 
-      it('should call mapFormFieldsToViewModel() for isNewEstimate when isEnterPressed is false', () => {
+      it('should call mapFormFieldsToViewModel() for isNewEstimate when isEnterPressed is false and isEstimateLandingPageEnabled is false', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
-    
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+
         initComponent();
 
         component.statuses = [
@@ -1291,7 +1337,8 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
       });
 
-      it('should store the selected industry in local storage if selectIndustryEnabled is true', () => {
+      it('should store the selected industry in local storage if selectIndustryEnabled is true and isEstimateLandingPageEnabled is false', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
         initComponent();
         jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
         jest.spyOn(component, 'mapFormFieldsToViewModel').mockImplementation();
@@ -1308,7 +1355,8 @@ describe('ManageEstimateComponent', () => {
         );
       });
 
-      it('should show the component when isNewEstimate is true', () => {
+      it('should show the component when isNewEstimate is true and isEstimateLandingPageEnabled is false', () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
         initComponent();
         component.estimateViewModel = {
           name: 'testEstimate',
@@ -1327,7 +1375,8 @@ describe('ManageEstimateComponent', () => {
         expect(element).toBeTruthy();
       });
 
-      it(`should not show the component when isNewEstimate is false`, () => {
+      it(`should not show the component when isNewEstimate is false and isEstimateLandingPageEnabled is false`, () => {
+        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
         initComponent();
         component.estimateViewModel = {
           name: 'testEstimate',
@@ -1351,11 +1400,12 @@ describe('ManageEstimateComponent', () => {
       it('should set fields to estimateViewModel when isNewEstimate is true', () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(true);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
-         initComponent();
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+        initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
@@ -1391,11 +1441,12 @@ describe('ManageEstimateComponent', () => {
       it('should set fields to estimateViewModel when projectId is null and keep initial value of viewModel', () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(true);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
-         initComponent();
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+        initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
@@ -1434,11 +1485,12 @@ describe('ManageEstimateComponent', () => {
       it('should set fields to estimateViewModel when projectId is NO_PROJECT and keep initial value of viewModel', () => {
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(true);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
-         initComponent();
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+        initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
@@ -1480,9 +1532,10 @@ describe('ManageEstimateComponent', () => {
       ].forEach((testData) => {
         it(`should set currency based on ${testData.region}`, () => {
           const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-          
-          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: testData.region }));
+
+          jest
+            .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+            .mockReturnValue(of(<ApplicationSettings>{ region: testData.region }));
           initComponent();
 
           component.estimateForm.get('estimateName').setValue('test_estimate_name');
@@ -1496,13 +1549,14 @@ describe('ManageEstimateComponent', () => {
 
         it('should call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate', () => {
           const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-          
+
           const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-          
+
           featureFlagsApiStub.isUkLicenseFlag$ = of(true);
-          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          jest
+            .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
             .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
-             initComponent();
+          initComponent();
 
           component.statuses = [
             { type: 'draft', name: 'Draft' },
@@ -1522,11 +1576,12 @@ describe('ManageEstimateComponent', () => {
         it('should not call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate = false', () => {
           const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
           const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-          
+
           featureFlagsApiStub.isUkLicenseFlag$ = of(true);
-          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          jest
+            .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
             .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
-             initComponent();
+          initComponent();
 
           component.statuses = [
             { type: 'draft', name: 'Draft' },
@@ -1558,10 +1613,11 @@ describe('ManageEstimateComponent', () => {
         const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
         const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        
+
         featureFlagsApiStub.isUkLicenseFlag$ = of(true);
-         jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
         hcuiWbsApiStub.estimateWbsReferenceTrees$ = of(referenceData);
         initComponent();
         component.estimateViewModel = {} as HcuiEstimateViewModel;
@@ -1659,9 +1715,10 @@ describe('ManageEstimateComponent', () => {
         it('measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation', () => {
           const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
           const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-          
+
           featureFlagsApiStub.isUkLicenseFlag$ = of(false);
-          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          jest
+            .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
             .mockReturnValue(of(<ApplicationSettings>{ region: 'CA' }));
           initComponent();
           component.isNewEstimate = true;
@@ -1690,8 +1747,9 @@ describe('ManageEstimateComponent', () => {
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
       const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-      
-      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+
+      jest
+        .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
         .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
       initComponent();
       component.estimateForm.setValue({
@@ -1742,7 +1800,7 @@ describe('ManageEstimateComponent', () => {
   describe('isEstimateDataFormInvalid', () => {
     it('should return true when MCAA is not valid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1764,7 +1822,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when MCAA is valid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1787,8 +1845,8 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when form is invalid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1812,7 +1870,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when form is valid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1834,7 +1892,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when updating a estimate from TrimbleLabour to MCAALabour and MCAA is invalid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1859,7 +1917,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when updating a estimate from TrimbleLabour to MCAALabour and MCAA is valid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1885,7 +1943,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when form is invalid and editing an estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1911,7 +1969,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when form is valid and editing an estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1919,7 +1977,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
-      featureFlagsApiStub.isUkLicenseFlag$ = of(false);;
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1937,7 +1995,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when selected project is invalid and isProjectRequired is true and isCreateNewProjectOption is false', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1945,7 +2003,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
-      featureFlagsApiStub.isUkLicenseFlag$ = of(false);;
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1960,7 +2018,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when selected project is invalid and isProjectRequired is false', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1983,7 +2041,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when selected project is valid, isProjectRequired is true and isCreateNewProjectOption is true', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2010,7 +2068,7 @@ describe('ManageEstimateComponent', () => {
   describe('MCAA', () => {
     it('should set isValidMCAA to false if MCAA token is invalid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2027,7 +2085,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should set isValidMCAA to true if MCAA token is valid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2061,7 +2119,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA error when MCAA valid', () => {
       const expectedResult = false;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2084,7 +2142,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA error when not on submit', () => {
       const expectedResult = false;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2107,7 +2165,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA error when selected labour is not MCAALabour', () => {
       const expectedResult = false;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2130,7 +2188,7 @@ describe('ManageEstimateComponent', () => {
     it('should show MCAA error when MCAA is invalid', () => {
       const expectedResult = true;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
-      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2627,8 +2685,9 @@ describe('ManageEstimateComponent', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
 
         const customerId = '12345678';
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: customerId }));
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: customerId }));
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
@@ -2672,8 +2731,9 @@ describe('ManageEstimateComponent', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
 
         const customerId = '12345678';
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
@@ -2722,11 +2782,12 @@ describe('ManageEstimateComponent', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        const projectsApiStub: ProjectsApi = TestBed.inject(ProjectsApi)
+        const projectsApiStub: ProjectsApi = TestBed.inject(ProjectsApi);
         const customerId = '12345678';
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
-       
+        jest
+          .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+          .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
+
         const trimbleConnectLicenseId = 'connectlicenseid1';
         projectsApiStub.connectLicenseId$ = of(trimbleConnectLicenseId);
 
