@@ -730,7 +730,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private mapDistributorPricingItem(item): PricingItem {
     const pricingItem: PricingItem = {
       itemDescription: item.itemDescription,
-      quantity: item.quantity,
+      quantity: item.quantityCount || item.quantityLength,
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,

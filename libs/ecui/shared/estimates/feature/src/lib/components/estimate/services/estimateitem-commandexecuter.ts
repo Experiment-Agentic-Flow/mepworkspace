@@ -621,7 +621,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       const wifn = item.getWbsItemAndFieldName(fieldName);
       if (wifn) {
         obj.isChoosableColumn = true;
-        obj.canOpenChooser = wifn.wbsItem != undefined && !(item instanceof EstimateItemParentFooter);
+        obj.canOpenChooser = !(item instanceof EstimateItemParentFooter);
         obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
       } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) || EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))) {
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
@@ -649,7 +649,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       const rowAndCol = this.viewState.getFocusCellData();      
       if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
         const estimateItem = rowAndCol.row.dataItem as EstimateItem;
-        if (estimateItem instanceof EstimateItem && rowAndCol.row.dataItem.isNormalItem) {
+        if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
           const columnInfo = rowAndCol.columnInfo;
           const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
           const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
@@ -685,7 +685,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           const estimateItem = rowAndCol.row.dataItem as EstimateItem;
           
           wbsChooser.estimate = estimate;
-          if (estimateItem instanceof EstimateItem && rowAndCol.row.dataItem.isNormalItem) {
+          if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
             const columnInfo = rowAndCol.columnInfo;
             const chooseBoxData = wbsChooser.getChooseBoxData(estimateItem, columnInfo.fieldName, undefined);
 
@@ -733,7 +733,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
         const estimateItem = rowAndCol.row.dataItem as EstimateItem;
-        if (estimateItem instanceof EstimateItem && rowAndCol.row.dataItem.isNormalItem) {
+        if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
           const columnInfo = rowAndCol.columnInfo;
           const cifn = estimateItem.getCostItemAndFieldName(columnInfo.fieldName);        
           if (cifn && (cifn.fieldName === FieldPath.nameof<CostItem>("code") || cifn.fieldName === FieldPath.nameof<CostItem>("labEqCrewName"))) {
@@ -777,7 +777,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                 costItem.code = result.crewCode;
 
                 // update the labor rate and recalc
-                const rateFieldName = EstimateItem.composeCostItemFieldName(costItem, FieldPath.nameof<CostItem>("rate"));
+                const rateFieldName = EstimateItem.composeCostItemFieldName(costItem, CostItem.nameof("rate"));
                 const oldValue = costItem.rate;
                 const newValue = result.rate;
                 costItem.rate = newValue;
@@ -823,18 +823,21 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     return false;
   }
 
-
   getFocusCellEstimateItemAndWbsItem(): {estimateItem: EstimateItem, wbsItem: WbsItem} | undefined {
     const rowAndCol = this.viewState.getFocusCellData();
     if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
       const estimateItem = rowAndCol.row.dataItem as EstimateItem;
       if (estimateItem instanceof EstimateItem && ! (estimateItem instanceof EstimateItemParentFooter)) {
-        const wifn = estimateItem.getWbsItemAndFieldName(rowAndCol.columnInfo.fieldName);
-        if (wifn?.wbsItem?.wbsType) {
-          const wbsHierarchy = wifn.wbsItem.wbsType.wbsHierarchy;
-          const wbsTypeLowest = wbsHierarchy.wbsTypes[wbsHierarchy.wbsTypes.length-1];
+        const wiwt = estimateItem.getWbsItemAndTypeFromFieldName(rowAndCol.columnInfo.fieldName);
+        if (wiwt?.wbsType) {
+          const wbsHierarchy = wiwt?.wbsType.wbsHierarchy;
+          const wbsTypeLowest = wbsHierarchy.wbsTypes.last();
           if (wbsTypeLowest) {
-            const bottomWbsItem = estimateItem.wbsItemsByCode[wbsTypeLowest.code];
+            let bottomWbsItem = estimateItem.wbsItemsByCode[wbsTypeLowest.code];
+            if (!bottomWbsItem) {
+              bottomWbsItem = wbsTypeLowest.unassignedWbsItem;
+            }
+
             return {estimateItem: estimateItem, wbsItem: bottomWbsItem};
           }
         }
@@ -886,9 +889,14 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
               wbsItem = estimateViewRecManager.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId);
     
             if (wbsItem) {
-              let trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
-              trackableChangeUpdate.changeMethod = ChangeMethod.SelectFromList;
-              estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
+              if (estimateItem.isCombinedTotalItem) {
+                const fieldName = EstimateItem.composeWbsItemFieldName(wbsItem);
+                estimateViewRecManager.fieldWasChanged(estimateItem, fieldName, wbsItem, ChangeMethod.SelectFromList);
+              } else {
+                let trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
+                trackableChangeUpdate.changeMethod = ChangeMethod.SelectFromList;
+                estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
+              }
             }
 
             // in case there are items visible whose isActive state has changed

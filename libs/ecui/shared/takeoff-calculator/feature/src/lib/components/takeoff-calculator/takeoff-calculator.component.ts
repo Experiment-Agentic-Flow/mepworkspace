@@ -10,11 +10,13 @@ import {
   SimpleChanges,
   OnInit,
   signal,
+  ViewChildren,
+  QueryList
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
 import { TakeoffVariable } from './takeoffVariable';
-import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import {
   FocusHelper,
   FormatParse,
@@ -86,17 +88,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   public showTakeoff2DButton = false;
   
-  @Input("isActive") set isActive(newActiveState: boolean) {
+  @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
-      let idOfFirstVariable = "";
-      if (this.variablesList && this.variablesList.length) 
+      let idOfFirstVariable = '';
+      if (this.variablesList && this.variablesList.length) {
         idOfFirstVariable = this.variablesList[0].id;
-
-      if (idOfFirstVariable) { 
-        this.focusHelper.requestFocusOnId(idOfFirstVariable);
-      } else {
-        this.focusHelper.requestFocusOnId(this.closeButtonId);
+        if (!idOfFirstVariable) {
+          this.focusHelper.requestFocusOnId(this.closeButtonId);
+        }
+      }
+    } else {
+      if (this.variablesList && this.variablesList.length > 0) {
+        this.focusFirstVariable = true;
       }
     }
 
@@ -170,7 +174,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       let linkable = variableUnitTypeName == UnitTypeTypeName.Count || variableUnitTypeName == UnitTypeTypeName.Length || variableUnitTypeName == UnitTypeTypeName.Area;
       let takeoffVariable = new TakeoffVariable(variable, linkable);
 
-      //this.prepareVariableLinkValue(variable, takeoffVariable);
       this.variablesList.push(takeoffVariable);
     });
 
@@ -339,6 +342,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
+  @ViewChildren('variableInput') variableInputs: QueryList<TextInputComponent>;
 
   public isActiveState = false;
   private focusHelper = new FocusHelper();
@@ -375,6 +379,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private formulaCalculationCompleteSubscription: Subscription;
   
   heightOfVariablesList = signal('300px');
+
+  // Flag to track if we need to focus the first formula field
+  public focusFirstVariable = true;
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
@@ -923,7 +930,31 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngAfterViewChecked() {
+    this.focusFirstVariableFieldIfNeeded();
     this.focusHelper.setFocus();
+  }
+
+  private focusFirstVariableFieldIfNeeded(): void {
+    // Only focus if needed and all conditions are met:
+    // The panel was just opened and fully loaded, we have formulas and variables and
+    // it's not graphical takeoff (this.canLinkVariables)
+    if (
+      this.focusFirstVariable && !this.isLoading &&
+      !this.noCalculatorFormulaLoaded && !this.hideVariables &&
+      this.variableInputs && !this.canLinkVariables
+    ) {
+      // Check if variableInputs has any elements 
+      if (this.variableInputs.length > 0) {
+        const firstInputComponent = this.variableInputs.first;
+        if (firstInputComponent) {
+          this.focusHelper.requestFocusOnElement(firstInputComponent.input.nativeElement);
+          this.focusFirstVariable = false;
+        }
+      } else {
+        // Reset focus flag 
+        this.focusFirstVariable = false;
+      }
+    }
   }
 
   onFocusVariable(variable: TakeoffVariable) {

@@ -80,6 +80,7 @@ import { VersionDrawingsSelectionGridComponent } from './components/version-draw
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
+import { AddDrawingsAutoRenameCheckboxComponent } from './components/add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -135,6 +136,7 @@ export const drawingRoutes: Route[] = [
     ScaleSelectComponent,
     DrawingFullNamePipe,
     DrawingFullNameCellTemplateComponent,
+    AddDrawingsAutoRenameCheckboxComponent,
   ],
   declarations: [
     AddDrawingsComponent,
