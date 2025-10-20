@@ -7,12 +7,13 @@ import {
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { CellValidationComponent } from './cell-validation.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
+import { DxTemplateDirective } from 'devextreme-angular';
 
 describe('CellValidationComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
@@ -37,13 +38,17 @@ describe('CellValidationComponent', () => {
           },
         }),
       ],
-      declarations: [CellValidationComponent],
+      declarations: [CellValidationComponent, MockDirective(DxTemplateDirective)],
       providers: [
         provideTranslocoLocale(),
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
       ],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   function createComponent() {

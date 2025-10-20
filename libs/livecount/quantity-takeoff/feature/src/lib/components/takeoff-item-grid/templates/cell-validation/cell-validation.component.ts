@@ -48,7 +48,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   isAnnotationLinkIconVisible(cell: { data?: any; column?: { name: string } }): boolean {
     // Call the extension method to determine property type for this cell.
     const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
-    return !!propertyType && this.annotationSupportedPropertyTypes.includes(propertyType);
+    return propertyType !== undefined && this.annotationSupportedPropertyTypes.includes(propertyType);
   }
 
   onAnnotationLinkIconClick(cell) {
