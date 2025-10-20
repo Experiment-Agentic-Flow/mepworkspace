@@ -1215,15 +1215,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
       // Subscribe to output events
       componentRef.instance.menuItemClicked.subscribe(({ action, rowData }) => {
-        // Handle menu item click based on action
-        switch (action) {
-          case 'delete':
-            this.deleteItemFunctionality();
-            break;
-
-          default:
-            console.log(`Menu action: ${action} for row:`, rowData);
-        }
+        this.handleContextMenuAction(action, rowData);
       });
 
       // Detect changes to ensure the component renders correctly
@@ -1239,6 +1231,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         },
       ];
     });
+  }
+
+  private handleContextMenuAction(action: string, rowData: any): void {
+    switch (action) {
+      case 'delete':
+        this.deleteItemFunctionality();
+        break;
+
+      default:
+        console.log(`Menu action: ${action} for row:`, rowData);
+    }
   }
 
   private deleteItemFunctionality() {
