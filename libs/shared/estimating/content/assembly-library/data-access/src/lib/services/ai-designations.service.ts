@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import {
   AiDesignationsOrchestrationRequest,
-  CreateAiDesignationsRequest,
+  CreateAiDesignationsAndContentListRequest,
 } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Injectable({
@@ -19,9 +19,9 @@ export class AiDesignationsService {
     return this.httpClient.post<any>(`${this.assemblyBaseURI}/aiDesignationsOrchestrator/getAiDesignations`, request);
   }
 
-  createAiDesignations(request: CreateAiDesignationsRequest) {
+   createAiDesignations(request: CreateAiDesignationsAndContentListRequest) {
     return this.httpClient.post<any>(
-      `${this.assemblyBaseURI}/aiDesignationsOrchestrator/createAiDesignations`,
+      `${this.assemblyBaseURI}/aiDesignationsOrchestrator/CreateAiDesignationsAndContentList`,
       request
     );
   }

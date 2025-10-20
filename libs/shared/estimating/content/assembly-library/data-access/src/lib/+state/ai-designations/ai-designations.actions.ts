@@ -51,6 +51,10 @@ export const createAiDesignations = createAction(
   }>()
 );
 
+export const createAiDesignationsStarted = createAction(
+ '[AI Designations] Create AI Designations started',
+);
+
 export const createAiDesignationsSuccess = createAction(
   '[AI Designations] Create AI Designations Success',
   props<{ drawingId: string }>()
