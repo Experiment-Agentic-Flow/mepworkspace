@@ -3,7 +3,7 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {

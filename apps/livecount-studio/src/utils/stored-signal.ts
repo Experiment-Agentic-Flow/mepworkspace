@@ -22,9 +22,10 @@ export function storedSignal(storageKey: string, initialValue: string) {
   return _signal;
 }
 
-export function storedSignalOption(storageKey: string, options: string[]) {
+export function storedSignalOption<TString extends string = string>(storageKey: string, options: readonly TString[]) {
   const storedOption = localStorage.getItem(storageKey);
-  const initialOption = storedOption && options.includes(storedOption) ? storedOption : options[0];
+  const initialOption =
+    storedOption && options.includes(storedOption as TString) ? (storedOption as TString) : options[0];
 
   const _signal = signal(initialOption);
 
