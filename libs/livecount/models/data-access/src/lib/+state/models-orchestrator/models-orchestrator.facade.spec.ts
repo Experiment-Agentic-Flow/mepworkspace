@@ -22,7 +22,7 @@ describe('ModelsOrchestratorFacade', () => {
   });
 
   describe('isHubConnected$', () => {
-    it('should fetch the models load status from state', () => {
+    it('should fetch the hub connection status from state', () => {
       const expectedHubConnectionstatus = true;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(ModelsOrchestratorSelector.ModelsOrchestratorQuery.getHubConnectionStatus, expectedHubConnectionstatus);
@@ -31,19 +31,6 @@ describe('ModelsOrchestratorFacade', () => {
       subject.isHubConnected$.subscribe((status) => (hubConnectionStatus = status));
 
       expect(hubConnectionStatus).toEqual(expectedHubConnectionstatus);
-    });
-  });
-
-   describe('isModelConversionInProgress$', () => {
-    it('should fetch the models load status from state', () => {
-      const expectedState = true;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(ModelsOrchestratorSelector.ModelsOrchestratorQuery.isModelConversionInProgress, expectedState);
-      const subject = TestBed.inject(ModelsOrchestratorFacade);
-      let isModelConversionInProgress;
-      subject.isModelConversionInProgress$.subscribe((status) => (isModelConversionInProgress = status));
-
-      expect(isModelConversionInProgress).toEqual(expectedState);
     });
   });
 

@@ -16,6 +16,7 @@ export class DrawingsListPanelItemComponent {
     this._drawing = value;
     this.selectedStatus = this.drawing?.status;
 
+    this.statusItems = [...this.allStatusItems];
     //This is to allow for the fact that the drawing status number is different to the index in the array
     this.selectedStatusItem = this.statusItems.find(x => x.id === this.drawing?.status);
 
@@ -42,42 +43,43 @@ export class DrawingsListPanelItemComponent {
   TRIMBLE_BLUE = '#0063A3';
   WHITE = '#FFFFFF';
 
-  statusItems = [
-   {
-      id: StatusType.None,
-      text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none'),
-      background: this.STATUS_NONE_COLOUR,
-      textColor: this.TRIMBLE_GRAY,
-    },
-    //this is here in the array, so that it is displayed second in the drop down even though it is 4th in the statusType enum
-    {
-      id: StatusType.NewVersion,
-      text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
-      background: this.TRIMBLE_BLUE,
-      textColor: this.WHITE,
-    },
-    {
-      id: StatusType.InProgress,
-      text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress'),
-      background: this.STATUS_IN_PROGRESS_COLOUR,
-      textColor: this.TRIMBLE_GRAY,
-    },
-    {
-      id: StatusType.Complete,
-      text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
-      background: this.STATUS_COMPLETED_COLOUR,
-      textColor: this.WHITE,
-    },
-
-  ];
-
+  allStatusItems: Array<{id: StatusType, text: string, background: string, textColor: string}> = [];
+  statusItems: Array<{id: StatusType, text: string, background: string, textColor: string}> = [];
   selectedStatus: number;
   selectedStatusItem: any;
 
 
-  constructor(
-    private translocoService: TranslocoService
-  ) { }
+  constructor(private translocoService: TranslocoService) {
+    this.allStatusItems = [
+      {
+        id: StatusType.None,
+        text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none'),
+        background: this.STATUS_NONE_COLOUR,
+        textColor: this.TRIMBLE_GRAY,
+      },
+      //this is here in the array, so that it is displayed second in the drop down even though it is 4th in the statusType enum
+      {
+        id: StatusType.NewVersion,
+        text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
+        background: this.TRIMBLE_BLUE,
+        textColor: this.WHITE,
+      },
+      {
+        id: StatusType.InProgress,
+        text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress'),
+        background: this.STATUS_IN_PROGRESS_COLOUR,
+        textColor: this.TRIMBLE_GRAY,
+      },
+      {
+        id: StatusType.Complete,
+        text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
+        background: this.STATUS_COMPLETED_COLOUR,
+        textColor: this.WHITE,
+      },
+    ];
+    
+    this.statusItems = [...this.allStatusItems];
+  }
 
 
   onOpenInDetachedWindow(drawingId: string) {

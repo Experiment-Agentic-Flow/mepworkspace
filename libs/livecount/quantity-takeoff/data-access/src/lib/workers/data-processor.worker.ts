@@ -407,18 +407,78 @@ async function saveProcessedData(
   processedData: SegregatedConnectFileItems,
   opfsService: OPFSService
 ): Promise<boolean> {
-  // Save items and elements in parallel for better performance
-  const [itemsSaved, elementsSaved] = await Promise.all([
-    opfsService.saveEstimateItems(estimateId, processedData.parentItems),
-    opfsService.saveEstimateElements(estimateId, processedData.childItems)
-  ]);
+  try {
+    // Save parent items normally
+    const itemsSaved = await opfsService.saveEstimateItems(estimateId, processedData.parentItems);
+    
+    if (!itemsSaved) {
+      console.error('Failed to save parent items to OPFS');
+      return false;
+    }
+    
+    // Group child items by parentId
+    const childItemsByParentId = groupChildItemsByParentId(processedData.childItems);
+    
+    // Track success of all element saves
+    const elementSaveResults: boolean[] = [];
+    
+    // Save each group of elements to a separate file
+    for (const parentId of Object.keys(childItemsByParentId)) {
+      const childItems = childItemsByParentId[parentId];
+      
+      // Skip if there are no child items for this parentId
+      if (!childItems || childItems.length === 0) continue;
+      
+      // Save elements for this parentId
+      const elementsSaved = await opfsService.saveEstimateElementsForParent(
+        estimateId, 
+        parentId, 
+        childItems
+      );
+      
+      elementSaveResults.push(elementsSaved);
+      
+      if (!elementsSaved) {
+        console.error(`Failed to save elements for parentId ${parentId}`);
+      }
+    }
+    
+    // Consider operation successful if all element saves were successful
+    const allElementsSaved = elementSaveResults.length > 0 && elementSaveResults.every(result => result === true);
+    
+    if (!allElementsSaved) {
+      console.error('Failed to save all element groups to OPFS');
+    }
+    
+    return itemsSaved && allElementsSaved;
+  } catch (error) {
+    console.error('Error saving processed data to OPFS:', error);
+    return false;
+  }
+}
+
+/**
+ * Groups child items by their parentId
+ * 
+ * @param childItems Array of child items to group
+ * @returns Record mapping parentId to arrays of child items
+ */
+function groupChildItemsByParentId(childItems: ConnectFileItem[]): Record<string, ConnectFileItem[]> {
+  const groupedItems: Record<string, ConnectFileItem[]> = {};
   
-  const success = itemsSaved && elementsSaved;
-  
-  if (!success) {
-    console.error('Failed to save processed data to OPFS');
+  for (const item of childItems) {
+    // Skip items without a parentId
+    if (!item.parentId) continue;
+    
+    // Initialize array for this parentId if it doesn't exist
+    if (!groupedItems[item.parentId]) {
+      groupedItems[item.parentId] = [];
+    }
+    
+    // Add the item to its parent's group
+    groupedItems[item.parentId].push(item);
   }
   
-  return success;
+  return groupedItems;
 }
 

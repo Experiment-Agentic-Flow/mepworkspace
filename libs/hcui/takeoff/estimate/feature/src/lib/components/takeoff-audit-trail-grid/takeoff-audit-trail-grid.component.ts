@@ -114,10 +114,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   unsubscribe$ = new Subject<void>();
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
-  isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
-  );
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
@@ -356,13 +353,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .asObservable()
           .pipe(
             map((rows) =>
-              this.toolbarHelper.getEditButtonTooltip(
-                rows,
-                this.isTypicalsEnabled(),
-                this.isDesignationsEnabled(),
-                this.hasGraphicalTakeoff,
-                this.isTypicalsGraphicalTakeoffEnabled()
-              )
+              this.toolbarHelper.getEditButtonTooltip(rows, this.isTypicalsEnabled(), this.isDesignationsEnabled())
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -429,9 +420,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        visible:
-          (this.isTypicalsEnabled() && !this.hasGraphicalTakeoff) ||
-          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled()),
+        visible: this.isTypicalsEnabled(),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -862,13 +851,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   openCreateTypicalsDialog() {
     const selectedItems = this.cloneSelectedRows();
-    if (this.isTypicalsGraphicalTakeoffEnabled()) {
-      this.estimateTakeoffFacade.loadTypicalItemsDialog(selectedItems);
-    } else {
-      this.selectedItemsSignalService.setSelectedItems(selectedItems);
-      // Navigating to the named outlet
-      this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
-    }
+    this.estimateTakeoffFacade.loadTypicalItemsDialog(selectedItems);
   }
 
   onEditingStart(event) {

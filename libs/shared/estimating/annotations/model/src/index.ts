@@ -26,6 +26,7 @@ export * from './lib/server/annotation-domain/annotations/line-highlighter-annot
 export * from './lib/server/annotation-domain/annotations/linked-view-annotation';
 export * from './lib/server/annotation-domain/annotations/manual-count-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/note-annotation';
+export * from './lib/server/annotation-domain/annotations/pathway-annotation';
 export * from './lib/server/annotation-domain/annotations/pen-annotation';
 export * from './lib/server/annotation-domain/annotations/polygon-annotation';
 export * from './lib/server/annotation-domain/annotations/polygon-workspace-annotation';

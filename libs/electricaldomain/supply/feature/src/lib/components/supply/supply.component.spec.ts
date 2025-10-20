@@ -40,7 +40,6 @@ describe('SupplyComponent', () => {
     supplyFacade.fetchedFrequencyOptions$ = EMPTY;
     supplyFacade.fetchedNominalThreePhaseVoltageOptions$ = EMPTY;
     supplyFacade.fetchedNominalSinglePhaseVoltageOptions$ = EMPTY;
-    supplyFacade.fetchedPhaseConductorSizingModeOptions$ = EMPTY;
     supplyFacade.fetchedVoltageDropSettingOptions$ = EMPTY;
     supplyFacade.fetchedNumberInParallelOptions$ = EMPTY;
     supplyFacade.fetchedSystemEarthingOptions$ = EMPTY;
