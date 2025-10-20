@@ -3,7 +3,7 @@ import {
   ContinentCode,
   DiscoveryPropertyFilter,
   TradeDiscipline,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+} from '@hcworkspace/shared/estimating/content/topaz/model';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 @Injectable({ providedIn: 'root' })
