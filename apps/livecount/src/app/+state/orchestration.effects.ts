@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LivecountJobsActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LivecountJobsActions, LivecountJobsFacade, PendingJobOperation } from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
@@ -120,9 +120,9 @@ export class OrchestrationEffects {
 
   createProjectFromJobCreation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LivecountJobsActions.manageJobWithNewProject),
+      ofType(LivecountJobsActions.manageJobWithNewProject, LivecountJobsActions.updateJobWithNewProject),
       map((action) => {
-        return LivecountProjectsActions.createProjectFromJobCreation(action.pendingJob.name);
+       return LivecountProjectsActions.createProjectFromJobCreation(action.pendingJob.name);
       })
     )
   );
@@ -130,19 +130,37 @@ export class OrchestrationEffects {
   createJobWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
-      withLatestFrom(this.livecountJobsFacade.pendingJobToCreate$),
-      mergeMap(([action, pendingJob]) => {
+      withLatestFrom(this.livecountJobsFacade.pendingJob$, this.livecountJobsFacade.pendingJobOperation$),
+      filter(([_, pendingJob, operation]) => !!pendingJob && operation === PendingJobOperation.Create),
+      mergeMap(([action, pendingJob, _operation]) => {
         const newPendingJob = { ...pendingJob };
         newPendingJob.projectId = action.payload.id;
-        pendingJob = newPendingJob;
         return [
           ProjectsActions.selectProject(action.payload.id),
-          EstimateActions.createEstimate({ estimate: pendingJob }),
+          EstimateActions.createEstimate({ estimate: newPendingJob }),
+          LivecountJobsActions.clearPendingJob(),
         ];
       })
     )
   );
-
+  
+  updateJobWhenNewProjectWasCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
+      withLatestFrom(this.livecountJobsFacade.pendingJob$, this.livecountJobsFacade.pendingJobOperation$),
+      filter(([_, pendingJob, operation]) => !!pendingJob && operation === PendingJobOperation.Update),
+      mergeMap(([action, pendingJob, _operation]) => {
+        const updatedJob = { ...pendingJob };
+        updatedJob.projectId = action.payload.id;
+        return [
+          ProjectsActions.selectProject(action.payload.id),
+          EstimateActions.updateSelectedEstimate({ estimate: updatedJob }),
+          LivecountJobsActions.clearPendingJob(),
+        ];
+      })
+    )
+  );
+  
   openJobOnCreateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.createEstimateSuccess),

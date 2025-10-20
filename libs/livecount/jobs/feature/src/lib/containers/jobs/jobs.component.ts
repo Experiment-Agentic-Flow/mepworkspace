@@ -14,6 +14,7 @@ import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
+import { ProjectsApi } from 'libs/shared/platform/projects/api/src/projects-api';
 
 @Component({
   selector: 'mep-jobs',
@@ -52,6 +53,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     private livecountJobsFacade: LivecountJobsFacade,
     private stateService: StateService,
     private estimatesApi: EstimatesApi,
+    private projectsApi: ProjectsApi,
     private authenticateApi: AuthenticateApi
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
@@ -62,6 +64,11 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
+    // if(this.showAllJobs){
+    //   this.projectsApi.resetSelectedProject();
+    // }
+    // this.estimatesApi.clearSelectedEstimate();
+
     this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
 
     this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
@@ -80,6 +87,12 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
         this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
+        // if(hasProjectsFeatureOnLC){
+        //   this.projectId = selectedProjectId
+          
+        // }else{
+        //   this.projectsApi.resetSelectedProject();
+        // }
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
     if (this.jobsPageConfig.refreshEstimatesInfo) {
@@ -109,7 +122,10 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
 
   onCloseCreateJobPopup() {
     this.isCreateJobPopUpVisible = false;
-    this.estimatesApi.clearSelectedEstimate();
+    if(!this.isOnEditJob()){
+      this.estimatesApi.clearSelectedEstimate();
+    }
+
     this.livecountJobsFacade.setIsOnEditJob(false);
   }
 
