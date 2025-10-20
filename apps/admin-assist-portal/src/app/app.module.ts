@@ -27,6 +27,7 @@ import { metaReducers, reducers } from "./+state/app.reducer";
 import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
 import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
+import { AppEndpointModule } from "./app-endpoint.module";
 
 @NgModule({
   declarations: [AppComponent],
@@ -55,6 +56,7 @@ import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-or
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,
