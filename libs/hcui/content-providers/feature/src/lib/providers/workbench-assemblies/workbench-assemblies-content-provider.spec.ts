@@ -24,7 +24,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 
 describe('WorkbenchAssembliesContentProvider', () => {
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
