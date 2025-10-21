@@ -62,10 +62,6 @@ export class QuantityTakeoffItemQuantitiesFacade {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.commitAnnotationGroup({ annotationGroup }));
   }
 
-  clearCommittedAnnotationGroup(annotationGroupId: string) {
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup({ annotationGroupId }));
-  }
-
   removeCommittedAnnotationGroup(annotationGroupId: string) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.removeCommittedAnnotationGroup({ annotationGroupId }));
   }
