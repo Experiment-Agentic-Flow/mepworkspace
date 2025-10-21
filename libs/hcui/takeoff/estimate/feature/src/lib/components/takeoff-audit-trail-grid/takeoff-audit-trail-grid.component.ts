@@ -1199,7 +1199,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return;
     }
 
-    if (this.mepGrid.dxGrid.instance.getSelectedRowsData()) {
+    if (!this.mepGrid.dxGrid.instance.getSelectedRowsData().some((item) => item.id === e.row.data.id)) {
       this.mepGrid.dxGrid.instance.selectRows([e.row.data.id], false);
     }
 
