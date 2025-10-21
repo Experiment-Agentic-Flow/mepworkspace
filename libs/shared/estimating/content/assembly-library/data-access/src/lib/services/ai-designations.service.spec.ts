@@ -39,21 +39,23 @@ describe('AiDesignationsService ', () => {
     });
   });
 
-  describe('createAiDesignations', () => {
-    it('should call createAiDesignations', () => {
+  describe('createAiDesignationsAndContentList', () => {
+    it('should call createAiDesignationsAndContentList', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const aiDesignationsService: AiDesignationsService = TestBed.inject(AiDesignationsService);
 
       const createRequest = <any>{
         drawingId: 'drawingId',
         estimateId: 'estimateId',
+        description: 'Test Description',
+        categories: ['category1', 'category2'],
       };
 
       const result = [];
       aiDesignationsService.createAiDesignationsAndContentList(createRequest).subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://assemblies.service/aiDesignationsOrchestrator/createAiDesignations'
+        'http://assemblies.service/aiDesignationsOrchestrator/CreateAiDesignationsAndContentList'
       );
       request.flush('');
       expect(request.request.method).toEqual('POST');

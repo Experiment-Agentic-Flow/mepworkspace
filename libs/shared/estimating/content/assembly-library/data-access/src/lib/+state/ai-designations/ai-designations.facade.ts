@@ -26,7 +26,7 @@ export class AiDesignationsFacade {
   aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
   aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
   aiSchedulesInProgress = this.store.selectSignal(aiDesignationsQuery.getAiSchedulesInProgress);
-  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsAndContentListSuccess));
+  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsSuccess));
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(

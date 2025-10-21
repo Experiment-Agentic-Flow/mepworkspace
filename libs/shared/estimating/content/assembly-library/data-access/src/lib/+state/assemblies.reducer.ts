@@ -231,7 +231,7 @@ const assembliesReducer = createReducer(
       };
     }
   ),
-  on(AiDesignationsActions.createAiDesignationsAndContentListSuccess, (state, action) => {
+  on(AiDesignationsActions.createAiDesignationsSuccess, (state, action) => {
     const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
 
     return {

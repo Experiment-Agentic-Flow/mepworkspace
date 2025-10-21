@@ -299,7 +299,7 @@ describe('Assemblies Reducer', () => {
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
 
-      const action = AiDesignationsActions.createAiDesignationsAndContentListSuccess({ drawingId: 'drawing-456' });
+      const action = AiDesignationsActions.createAiDesignationsSuccess({ drawingId: 'drawing-456' });
       const result: AssembliesState = reducer(initialState, action);
 
       expect(result.aiSchedules.length).toBe(1);

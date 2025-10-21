@@ -88,7 +88,7 @@ describe('AiDesignationsFacade', () => {
       subject.createAiDesignationsSuccess$.subscribe((success) => emits.push(success));
 
       actions$.next(
-        AiDesignationsActions.createAiDesignationsAndContentListSuccess({
+        AiDesignationsActions.createAiDesignationsSuccess({
           drawingId: 'drawing-123',
         })
       );
