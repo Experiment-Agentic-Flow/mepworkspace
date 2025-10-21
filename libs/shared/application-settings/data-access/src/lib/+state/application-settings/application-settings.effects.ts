@@ -84,10 +84,7 @@ export class ApplicationSettingsEffects {
       switchMap((action) =>
         this.applicationSettingsService.getCompanyDetails(action.customerId).pipe(
           map((companyDetails) => {
-            if (companyDetails) {
-              return ApplicationActions.loadCompanyDetailsSuccess({ companyDetails });
-            }
-            companyDetails = {} as CompanyDetails;
+            companyDetails = companyDetails ?? ({} as CompanyDetails);
             return ApplicationActions.loadCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {
