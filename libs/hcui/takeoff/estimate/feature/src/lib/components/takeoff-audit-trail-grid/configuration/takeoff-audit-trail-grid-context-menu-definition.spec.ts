@@ -14,12 +14,10 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        TakeoffAuditTrailGridContextMenuDefinition
-      ],
+      providers: [TakeoffAuditTrailGridContextMenuDefinition],
     });
 
     service = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
@@ -34,7 +32,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
     it('should return an array of context menu items', () => {
       const result = service.getContextMenuDefinition();
       expect(Array.isArray(result)).toBe(true);
-      expect(result.length).toBe(1); // Currently only contains delete action
+      expect(result.length).toBe(1);
     });
 
     it('should include the delete menu item', () => {
