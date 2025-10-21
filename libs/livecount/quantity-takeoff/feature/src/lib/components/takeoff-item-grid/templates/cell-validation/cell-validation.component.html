@@ -97,7 +97,7 @@
     } @else {
       <div class="d-flex normal-cell-container">
         @if (cell.column.dataType === 'number') {
-          @if (!cell.data?.id && isAnnotationLinkIconVisible(cell)) {
+          @if (!cell.data?.id && shouldShowAnnotationLinkIcon(cell)) {
             <div #linkingAnnotationIconContainer class="linking-annotation-icon-container">
               <svg-icon
                 class="linking-annotation-icon"

@@ -57,7 +57,7 @@ describe('CellValidationComponent', () => {
     fixture.detectChanges();
   }
 
-  describe('isAnnotationLinkIconVisible', () => {
+  describe('shouldShowAnnotationLinkIcon', () => {
     beforeEach(() => {
       createComponent();
     });
@@ -73,7 +73,7 @@ describe('CellValidationComponent', () => {
       };
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(true);
@@ -91,7 +91,7 @@ describe('CellValidationComponent', () => {
       };
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(true);
@@ -108,7 +108,7 @@ describe('CellValidationComponent', () => {
       };
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(true);
@@ -125,7 +125,7 @@ describe('CellValidationComponent', () => {
       };
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(false);
@@ -142,7 +142,7 @@ describe('CellValidationComponent', () => {
       };
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(false);
@@ -159,7 +159,7 @@ describe('CellValidationComponent', () => {
       };
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(false);
@@ -174,7 +174,7 @@ describe('CellValidationComponent', () => {
       component.extensionMethods = undefined;
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(false);
@@ -189,7 +189,7 @@ describe('CellValidationComponent', () => {
       component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{};
 
       // Act
-      const result = component.isAnnotationLinkIconVisible(cellMock);
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
 
       // Assert
       expect(result).toBe(false);
@@ -359,78 +359,6 @@ describe('CellValidationComponent', () => {
         expect(mockGrid.closeEditCell).toHaveBeenCalled();
         done();
       });
-    });
-
-    it('should not set active quantity when property type is undefined', () => {
-      // Arrange
-      const cellMock = {
-        column: { name: 'test' },
-        data: {},
-        component: mockGrid,
-      };
-      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-        getQuantityCellPropertyType: jest.fn().mockReturnValue(undefined),
-      };
-
-      // Act
-      component.onAnnotationLinkIconClick(cellMock);
-
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
-      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
-    });
-
-    it('should not set active quantity when property type is null', () => {
-      // Arrange
-      const cellMock = {
-        column: { name: 'test' },
-        data: {},
-        component: mockGrid,
-      };
-      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-        getQuantityCellPropertyType: jest.fn().mockReturnValue(null),
-      };
-
-      // Act
-      component.onAnnotationLinkIconClick(cellMock);
-
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
-      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
-    });
-
-    it('should not set active quantity when extensionMethods is undefined', () => {
-      // Arrange
-      const cellMock = {
-        column: { name: 'test' },
-        data: {},
-        component: mockGrid,
-      };
-      component.extensionMethods = undefined;
-
-      // Act
-      component.onAnnotationLinkIconClick(cellMock);
-
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
-      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
-    });
-
-    it('should not set active quantity when getQuantityCellPropertyType method is undefined', () => {
-      // Arrange
-      const cellMock = {
-        column: { name: 'test' },
-        data: {},
-        component: mockGrid,
-      };
-      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{};
-
-      // Act
-      component.onAnnotationLinkIconClick(cellMock);
-
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).not.toHaveBeenCalled();
-      expect(mockGrid.closeEditCell).not.toHaveBeenCalled();
     });
   });
 

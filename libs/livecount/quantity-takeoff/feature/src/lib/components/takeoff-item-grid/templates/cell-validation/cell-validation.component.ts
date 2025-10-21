@@ -45,7 +45,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     this.closeEditCell(cellData.component);
   }
 
-  isAnnotationLinkIconVisible(cell: { data?: any; column?: { name: string } }): boolean {
+  shouldShowAnnotationLinkIcon(cell: { data?: any; column?: { name: string } }): boolean {
     // Call the extension method to determine property type for this cell.
     const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
     return propertyType !== undefined && this.annotationSupportedPropertyTypes.includes(propertyType);
@@ -53,10 +53,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
 
   onAnnotationLinkIconClick(cell) {
     // Call the extension method to determine property type for this cell.
-    const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
-
-    // If undefined, the grid does not support annotation for this cell.
-    if (typeof propertyType === 'undefined' || propertyType === null) return;
+    const propertyType = this.extensionMethods.getQuantityCellPropertyType(cell);
 
     let annotationType: QuantityAnnotationType;
     switch (propertyType) {
