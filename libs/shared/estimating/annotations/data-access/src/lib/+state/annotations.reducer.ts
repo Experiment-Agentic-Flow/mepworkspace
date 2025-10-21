@@ -978,8 +978,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
       if (saveObject.crudOperation === CrudOperation.delete) {
         annotationGroups.splice(existingIndex, 1);
         deletedGroupIds.push(saveObject.annotationGroup.id);
-      } else {
-        // if save
+      } else if (saveObject.crudOperation === CrudOperation.save) {
         const replaced = annotationGroups[existingIndex];
         replacedAnnotationGroups.push(replaced);
         savedGroupIds.push(saveObject.annotationGroup.id);
@@ -993,8 +992,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     } else {
       if (saveObject.crudOperation === CrudOperation.delete) {
         deletedGroupIds.push(saveObject.annotationGroup.id);
-      } else {
-        // if save
+      } else if (saveObject.crudOperation === CrudOperation.save) {
         if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
           // update first any multi-page groups associated with the current drawing and saved group
           updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
