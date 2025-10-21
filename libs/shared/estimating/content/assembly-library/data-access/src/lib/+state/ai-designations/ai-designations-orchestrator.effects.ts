@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap, take, tap } from 'rxjs';
+import { catchError, filter, forkJoin, map, merge, of, switchMap, take, tap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -152,11 +152,30 @@ export class AiDesignationsOrchestratorEffects {
 
         const onCreateAiDesignationsAndContentListSuccess$ = hub
           .on<{
-            drawingId;
+            drawingId,
+            correlationId,
+            listId,
+            description,
+            hasChildren,
+            isSeeded,
+            orderKey,
+            entityId
           }>('CreateAiDesignationsAndContentListSuccess')
           .pipe(
-              map((result) => {
-                return AiDesignationsActions.createAiDesignationsSuccess({drawingId: result.drawingId});
+              switchMap((result) => {
+                const contentList = {
+                  id: result.listId,
+                  description: result.description,
+                  parentId: null,
+                  hasChildren: result.hasChildren,
+                  isSeeded: result.isSeeded,
+                  orderKey: result.orderKey,
+                  entityId: result.entityId
+                }
+                return [
+                  ContentListManagementCommands.listAdded({ list: contentList }),
+                  AiDesignationsActions.createAiDesignationsSuccess({drawingId: result.drawingId})
+                ]
           }));
 
         const onGetAiDesignationsFailed$ = hub
