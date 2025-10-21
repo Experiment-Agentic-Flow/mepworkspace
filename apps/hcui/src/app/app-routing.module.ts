@@ -41,9 +41,11 @@ import {
   TakeoffOptionsComponent,
   drawingRoutes,
   drawingsResolver,
-  EstimateLandingPageComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  AllEstimatesResolverService,
+  EstimateLandingPageComponent,
+} from '@hcworkspace/shared/estimating/estimates/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
