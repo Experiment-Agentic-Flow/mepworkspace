@@ -323,6 +323,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' };
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.columnPickerLocation = 'after';
   }
 
   onRowPrepared(e) {
