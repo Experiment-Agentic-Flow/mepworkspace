@@ -4,7 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
-  constructor(private translocoService: TranslocoService,) {}
+  constructor(private translocoService: TranslocoService) {}
 
   getContextMenuDefinition(): MepGridContextMenu[] {
     return [this.delete()];

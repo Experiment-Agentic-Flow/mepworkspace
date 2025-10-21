@@ -1,18 +1,15 @@
-@if(menuOptions && menuOptions.length > 0) {
-    <div class="context-menu-container">
-        <ul>
-            @for (menu of menuOptions; track menu.id) {
-                @if (menu.items?.length === 0) {
-                    <li>
-                        <a
-                            id="{{menu.id}}"
-                            (click)="onMenuItemClicked(menu.action)"
-                        >
-                            <span>{{menu.text}}</span>
-                        </a>
-                    </li>
-                }
-            }
-        </ul>
-    </div>
+@if (menuOptions && menuOptions.length > 0) {
+  <div class="context-menu-container">
+    <ul>
+      @for (menu of menuOptions; track menu.id) {
+        @if (menu.items?.length === 0) {
+          <li>
+            <a id="{{ menu.id }}" (click)="onMenuItemClicked(menu.action)">
+              <span>{{ menu.text }}</span>
+            </a>
+          </li>
+        }
+      }
+    </ul>
+  </div>
 }

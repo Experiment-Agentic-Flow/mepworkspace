@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MepGridContextMenuComponent } from './mep-grid-context-menu.component';
 import { MepGridContextMenu } from '../../models/mep-grid-context-menu';
+import { MepGridContextMenuComponent } from './mep-grid-context-menu.component';
 
 describe('MepGridContextMenuComponent', () => {
   let component: MepGridContextMenuComponent;
@@ -35,9 +35,7 @@ describe('MepGridContextMenuComponent', () => {
   });
 
   it('should display context menu when menuOptions has items', () => {
-    const menuOptions: MepGridContextMenu[] = [
-      { id: 'menu1', text: 'Menu 1', action: 'action1', items: [] },
-    ];
+    const menuOptions: MepGridContextMenu[] = [{ id: 'menu1', text: 'Menu 1', action: 'action1', items: [] }];
 
     component.menuOptions = menuOptions;
     fixture.detectChanges();
@@ -87,9 +85,7 @@ describe('MepGridContextMenuComponent', () => {
   it('should emit menuItemClicked event with action and rowData when menu item is clicked', () => {
     const rowData = { id: 'row1', name: 'Test Row' };
 
-    const menuOptions: MepGridContextMenu[] = [
-      { id: 'menu1', text: 'Menu 1', action: 'action1', items: [] },
-    ];
+    const menuOptions: MepGridContextMenu[] = [{ id: 'menu1', text: 'Menu 1', action: 'action1', items: [] }];
 
     component.rowData = rowData;
     component.menuOptions = menuOptions;

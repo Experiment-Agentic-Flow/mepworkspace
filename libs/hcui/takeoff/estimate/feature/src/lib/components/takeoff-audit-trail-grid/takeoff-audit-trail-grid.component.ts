@@ -1,9 +1,7 @@
-import { MepGridContextMenuComponent } from './../../../../../../../../shared/user-interface/mep-grid/src/lib/components/context-menu/mep-grid-context-menu.component';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  createComponent,
   EnvironmentInjector,
   EventEmitter,
   HostListener,
@@ -17,11 +15,12 @@ import {
   ViewChild,
   ViewContainerRef,
   computed,
+  createComponent,
   effect,
   inject,
   output,
-  signal,
   runInInjectionContext,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -52,6 +51,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   MepGridApi,
+  MepGridContextMenuComponent,
   createExtensionMethods,
   createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -67,6 +67,7 @@ import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimat
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
+import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, delay, filter, map, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
@@ -74,13 +75,12 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
+import { TakeoffAuditTrailGridContextMenuDefinition } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
-import { TakeoffAuditTrailGridContextMenuDefinition } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
