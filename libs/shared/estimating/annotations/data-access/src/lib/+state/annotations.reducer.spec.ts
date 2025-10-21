@@ -1867,7 +1867,7 @@ describe('Annotations Reducer', () => {
     it('should handle mixed save and delete operations for existing annotation groups', () => {
       const existingGroup1: AnnotationGroup = {
         id: 'existing-1',
-        annotations: [<any>{ id: 'a1', type: 'line' }],
+        annotations: [{ id: 'a1', type: 'line' } as Annotation],
         drawingId: 'drawing-123',
         estimateId: 'estimate-123',
         estimateLineItemId: 'takeoff-1',
@@ -1876,7 +1876,7 @@ describe('Annotations Reducer', () => {
 
       const existingGroup2: AnnotationGroup = {
         id: 'existing-2',
-        annotations: [<any>{ id: 'a2', type: 'circle' }],
+        annotations: [{ id: 'a2', type: 'circle' } as Annotation],
         drawingId: 'drawing-123',
         estimateId: 'estimate-123',
         estimateLineItemId: 'takeoff-2',
@@ -1885,14 +1885,14 @@ describe('Annotations Reducer', () => {
 
       const existingGroup3: AnnotationGroup = {
         id: 'existing-3',
-        annotations: [<any>{ id: 'a3', type: 'polygon' }],
+        annotations: [{ id: 'a3', type: 'polygon' } as Annotation],
         drawingId: 'drawing-123',
         estimateId: 'estimate-123',
         estimateLineItemId: 'takeoff-3',
         order: 3,
       };
 
-      const state = <any>{
+      const state = {
         ...initialState,
         drawingId: 'drawing-123',
         annotationGroups: [existingGroup1, existingGroup2, existingGroup3],
@@ -1909,7 +1909,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             ...existingGroup2,
-            annotations: [<any>{ id: 'a2-updated', type: 'circle', radius: 100 }],
+            annotations: [{ id: 'a2-updated', type: 'circle', radius: 100 } as Annotation],
             estimateLineItemId: 'takeoff-2-updated',
           },
           crudOperation: CrudOperation.save,
@@ -1918,7 +1918,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             ...existingGroup3,
-            annotations: [<any>{ id: 'a3-updated', type: 'polygon', points: [1, 2, 3] }],
+            annotations: [{ id: 'a3-updated', type: 'polygon' } as Annotation],
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.modifyAnnotations,
@@ -1952,7 +1952,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should handle mixed save and delete operations for new annotation groups not in state', () => {
-      const state = <any>{
+      const state = {
         ...initialState,
         drawingId: 'drawing-456',
         annotationGroups: [],
@@ -1960,7 +1960,7 @@ describe('Annotations Reducer', () => {
 
       const newGroup1: AnnotationGroup = {
         id: 'new-1',
-        annotations: [<any>{ id: 'na1', type: 'line' }],
+        annotations: [{ id: 'na1', type: 'line' } as Annotation],
         drawingId: 'drawing-456',
         estimateId: 'estimate-456',
         estimateLineItemId: 'takeoff-new-1',
@@ -1969,7 +1969,7 @@ describe('Annotations Reducer', () => {
 
       const newGroup2: AnnotationGroup = {
         id: 'new-2',
-        annotations: [<any>{ id: 'na2', type: 'circle' }],
+        annotations: [{ id: 'na2', type: 'circle' } as Annotation],
         drawingId: 'drawing-456',
         estimateId: 'estimate-456',
         estimateLineItemId: 'takeoff-new-2',
@@ -1978,7 +1978,7 @@ describe('Annotations Reducer', () => {
 
       const newGroup3: AnnotationGroup = {
         id: 'new-3',
-        annotations: [<any>{ id: 'na3', type: 'polygon' }],
+        annotations: [{ id: 'na3', type: 'polygon' } as Annotation],
         drawingId: 'drawing-456',
         estimateId: 'estimate-456',
         estimateLineItemId: 'takeoff-new-3',
@@ -2034,7 +2034,7 @@ describe('Annotations Reducer', () => {
     it('should not modify state when invalid crudOperation is provided', () => {
       const existingGroup1: AnnotationGroup = {
         id: 'existing-1',
-        annotations: [<any>{ id: 'a1', type: 'line' }],
+        annotations: [{ id: 'a1', type: 'line' } as Annotation],
         drawingId: 'drawing-789',
         estimateId: 'estimate-789',
         estimateLineItemId: 'takeoff-1',
@@ -2043,14 +2043,14 @@ describe('Annotations Reducer', () => {
 
       const existingGroup2: AnnotationGroup = {
         id: 'existing-2',
-        annotations: [<any>{ id: 'a2', type: 'circle' }],
+        annotations: [{ id: 'a2', type: 'circle' } as Annotation],
         drawingId: 'drawing-789',
         estimateId: 'estimate-789',
         estimateLineItemId: 'takeoff-2',
         order: 2,
       };
 
-      const state = <any>{
+      const state = {
         ...initialState,
         drawingId: 'drawing-789',
         annotationGroups: [existingGroup1, existingGroup2],
@@ -2061,7 +2061,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             ...existingGroup1,
-            annotations: [<any>{ id: 'a1-modified', type: 'line' }],
+            annotations: [{ id: 'a1-modified', type: 'line' } as Annotation],
           },
           crudOperation: 'invalid' as any, // Invalid operation - should not match any CrudOperation enum value
           actionType: ActionType.modifyAnnotations,
@@ -2069,7 +2069,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'new-group',
-            annotations: [<any>{ id: 'a-new', type: 'polygon' }],
+            annotations: [{ id: 'a-new', type: 'polygon' } as Annotation],
             drawingId: 'drawing-789',
             estimateId: 'estimate-789',
             estimateLineItemId: 'takeoff-new',
