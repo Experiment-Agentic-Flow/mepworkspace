@@ -445,4 +445,46 @@ describe('Models Reducer', () => {
       expect(result.model3DTakeoffItemsAdding).toBe(false);
     });
   });
+  
+  describe('handleModelConversionFailure', () => {
+    it('should remove the failed model from modelsList and reset spinner states', () => {
+      const state = { 
+        modelsList: [
+          { id: '123', name: 'model 1' },
+          { id: '456', name: 'model 2' }
+        ],
+        model3DTakeoffItemsAdding: true
+      };
+      const action = ModelsActions.handleModelConversionFailure({ jobModelId: '123' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      
+      // Should remove the model with the matching ID
+      expect(result.modelsList.length).toBe(1);
+      expect(result.modelsList[0].id).toBe('456');
+      
+      // Should reset spinner states
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+    });
+    
+    it('should only reset spinner states if model ID is not found', () => {
+      const state = { 
+        modelsList: [
+          { id: '123', name: 'model 1' },
+          { id: '456', name: 'model 2' }
+        ],
+        model3DTakeoffItemsAdding: true,
+        model3DTakeoffItemsAdded: undefined
+      };
+      const action = ModelsActions.handleModelConversionFailure({ jobModelId: '789' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      
+      // Should not remove any models
+      expect(result.modelsList.length).toBe(2);
+      
+      // Should reset spinner states
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
+      expect(result.model3DTakeoffItemsAdded).toBe(false);
+    });
+  });
 });

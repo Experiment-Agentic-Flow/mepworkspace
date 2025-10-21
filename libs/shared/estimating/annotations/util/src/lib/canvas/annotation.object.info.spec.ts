@@ -801,4 +801,23 @@ describe('AnnotationObjectInfo', () => {
       });
     });
   });
+
+  describe('supportSetEndpoint', () => {
+    [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].forEach((groupType) => {
+      it(`should return true when object is selected and group type is ${groupType}`, () => {
+        const result = annotationObjectInfo.supportSetEndpoint({ groupType });
+        expect(result).toBe(true);
+      });
+    });
+
+    it('should return false when object is undefined', () => {
+      const result = annotationObjectInfo.supportSetEndpoint(undefined);
+      expect(result).toBe(false);
+    });
+
+    it(`should return false when object group type is not ${AnnotationGroupType.manualCountTakeoff} or ${AnnotationGroupType.autoCountTakeoff}`, () => {
+      const result = annotationObjectInfo.supportSetEndpoint({ groupType: AnnotationGroupType.lengthTakeoff });
+      expect(result).toBe(false);
+    });
+  });
 });

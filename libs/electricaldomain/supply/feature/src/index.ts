@@ -3,7 +3,6 @@ export * from './lib/components/supply-connection-type/supply-connection-type.co
 export * from './lib/components/supply-connection-voltage/supply-connection-voltage.component';
 export * from './lib/components/supply-fault-levels/supply-fault-levels.component';
 export * from './lib/components/supply-parallel-supplies/supply-parallel-supplies.component';
-export * from './lib/components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 export * from './lib/components/supply-specific-phase/supply-specific-phase.component';
 export * from './lib/components/supply-voltage/supply-voltage.component';
 export * from './lib/components/supply-voltagedrop-setting/supply-voltagedrop-setting.component';

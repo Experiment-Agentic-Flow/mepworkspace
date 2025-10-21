@@ -61,6 +61,7 @@ export class DeleteLicense implements Action {
 }
 export class Logout implements Action {
   readonly type = MepAuthenticateActionTypes.Logout;
+  constructor(public logoutUrl: string = 'logout') {}
 }
 
 export class LogoutProcessing implements Action {

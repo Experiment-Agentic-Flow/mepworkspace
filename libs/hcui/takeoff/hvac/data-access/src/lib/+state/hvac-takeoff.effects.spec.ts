@@ -7,15 +7,21 @@ import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cloneDeep } from 'lodash';
 import { ReplaySubject, of } from 'rxjs';
-import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import { HvacTakeoffEffects } from './hvac-takeoff.effects';
 import { HvacTakeoffState, initialState } from './hvac-takeoff.reducer';
 import { getHvacTakeoffState } from './hvac-takeoff.selectors';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { HVACContentProviderFactory } from '../services/hvac-content-provider-factory';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
 
 describe('HvacTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -23,10 +29,12 @@ describe('HvacTakeoffEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        HvacTakeoffDataAccessStateService,
+        HVACContentProviderFactory,
         HvacTakeoffEffects,
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
+
       ],
     });
   });
@@ -131,8 +139,8 @@ describe('HvacTakeoffEffects', () => {
           getContentDetails: jest.fn(() => of({})),
         };
 
-        const mockStateService = TestBed.inject(HvacTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([
+        const mockStateService = TestBed.inject(HVACContentProviderFactory);
+        mockStateService.hvacContentProviders$ = of([
           expectedProvider,
           { providerKey: 'other-provider', getContentDetails: () => undefined },
         ] as any);
@@ -163,8 +171,8 @@ describe('HvacTakeoffEffects', () => {
           getContentDetails: () => of(contentDetails),
         };
 
-        const mockStateService = TestBed.inject(HvacTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([expectedProvider] as any);
+        const mockStateService = TestBed.inject(HVACContentProviderFactory);
+        mockStateService.hvacContentProviders$ = of([expectedProvider] as any);
 
         const selectedContent = { catalog: 'item-catalog', itemId: 'item-id' };
         actions$.next(testCaseAction(selectedContent));

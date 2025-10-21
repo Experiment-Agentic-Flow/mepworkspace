@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
-import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { AssemblySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
