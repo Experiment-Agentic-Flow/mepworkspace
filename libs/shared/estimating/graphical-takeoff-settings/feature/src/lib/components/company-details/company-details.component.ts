@@ -6,7 +6,7 @@ import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModu
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-company-details',
@@ -36,20 +36,22 @@ export class CompanyDetailsComponent implements OnDestroy {
       this.focusCompanyInput();
     });
 
-    this.companyDetailsForm.valueChanges.pipe(debounceTime(500), distinctUntilChanged()).subscribe((formValue) => {
-      if (this.companyDetailsForm.dirty && this.companyDetailsForm.valid) {
-        // Trim all string values before saving
-        const trimmedValues = Object.entries(formValue as CompanyDetails).reduce((acc, [key, value]) => {
-          acc[key] = value?.trim();
-          return acc;
-        }, {} as CompanyDetails);
+    this.companyDetailsForm.valueChanges
+      .pipe(debounceTime(500), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((formValue) => {
+        if (this.companyDetailsForm.dirty && this.companyDetailsForm.valid) {
+          // Trim all string values before saving
+          const trimmedValues = Object.entries(formValue as CompanyDetails).reduce((acc, [key, value]) => {
+            acc[key] = value?.trim();
+            return acc;
+          }, {} as CompanyDetails);
 
-        this.companyDetailsModel = { ...trimmedValues };
-        this.companyDetailsModel.tenant = this.applicationSettingsApi.applicationSettings().tenant;
-        this.companyDetailsForm.markAsPristine();
-        this.applicationSettingsApi.saveCompanyDetails(this.companyDetailsModel);
-      }
-    });
+          this.companyDetailsModel = { ...trimmedValues };
+          this.companyDetailsModel.tenant = this.applicationSettingsApi.applicationSettings().tenant;
+          this.companyDetailsForm.markAsPristine();
+          this.applicationSettingsApi.saveCompanyDetails(this.companyDetailsModel);
+        }
+      });
   }
 
   initForm() {
