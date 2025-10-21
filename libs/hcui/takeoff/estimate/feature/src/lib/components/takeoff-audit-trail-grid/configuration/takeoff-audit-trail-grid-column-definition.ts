@@ -160,13 +160,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowFiltering: true,
   });
 
-  length = this.quantityColumnFactory.createQuantityColumn('length', this.quantityColumnFactory.validateQuantity, {
-    filterExpressionFn: this.quantityColumnFactory.lengthFilterExpression
-  });
+  length = this.quantityColumnFactory.createQuantityColumn('length');
 
-  count = this.quantityColumnFactory.createQuantityColumn('count', this.quantityColumnFactory.validateQuantity, {
-    filterExpressionFn: this.quantityColumnFactory.countFilterExpression
-  });
+  count = this.quantityColumnFactory.createQuantityColumn('count');
 
   quantityCountLength = this.quantityColumnFactory.createQuantityColumnGroup(this.length, this.count);
 

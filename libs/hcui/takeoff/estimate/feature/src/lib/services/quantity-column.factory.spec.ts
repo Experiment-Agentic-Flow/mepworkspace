@@ -28,8 +28,7 @@ describe('QuantityColumnFactory', () => {
 
   describe('createQuantityColumn', () => {
     it('should create a count column', () => {
-      const validateFn = jest.fn();
-      const column = service.createQuantityColumn('count', validateFn);
+      const column = service.createQuantityColumn('count');
 
       expect(column.dataField).toBe('count');
       expect(column.name).toBe('count');
@@ -38,11 +37,12 @@ describe('QuantityColumnFactory', () => {
       expect(column.allowEditing).toBe(true);
       expect(column.validationRules.length).toBe(2);
       expect(column.allowFiltering).toBe(true);
+      expect(column.calculateFilterExpression).toBeDefined();
+      expect(column.calculateDisplayValue).toBeDefined();
     });
 
     it('should create a length column', () => {
-      const validateFn = jest.fn();
-      const column = service.createQuantityColumn('length', validateFn);
+      const column = service.createQuantityColumn('length');
 
       expect(column.dataField).toBe('length');
       expect(column.name).toBe('length');
@@ -51,21 +51,16 @@ describe('QuantityColumnFactory', () => {
       expect(column.allowEditing).toBe(true);
       expect(column.validationRules.length).toBe(2);
       expect(column.allowFiltering).toBe(true);
+      expect(column.calculateFilterExpression).toBeDefined();
+      expect(column.calculateDisplayValue).toBeDefined();
     });
 
-    it('should create a column with custom options', () => {
-      const validateFn = jest.fn();
-      const filterExpressionFn = jest.fn();
-      const calculateDisplayValueFn = jest.fn();
-      const column = service.createQuantityColumn('count', validateFn, {
-        filterExpressionFn,
-        allowFiltering: false,
-        calculateDisplayValueFn
-      });
+    it('should create a column with custom allowFiltering option', () => {
+      const column = service.createQuantityColumn('count', false);
 
-      expect(column.calculateFilterExpression).toBe(filterExpressionFn);
       expect(column.allowFiltering).toBe(false);
-      expect(column.calculateDisplayValue).toBe(calculateDisplayValueFn);
+      expect(column.calculateFilterExpression).toBeDefined();
+      expect(column.calculateDisplayValue).toBeDefined();
     });
   });
 
@@ -97,7 +92,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: AssemblyType.Count,
         assemblyCount: 10,
-        quantity: 5
+        quantity: 5,
       };
 
       expect(service.countCalculateDisplayValue(lineItem)).toBe(10);
@@ -107,7 +102,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: AssemblyType.LengthAndCount,
         assemblyCount: 15,
-        quantity: 5
+        quantity: 5,
       };
 
       expect(service.countCalculateDisplayValue(lineItem)).toBe(15);
@@ -117,7 +112,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: 0,
         measureType: ItemMeasureType.Count,
-        quantity: 20
+        quantity: 20,
       };
 
       expect(service.countCalculateDisplayValue(lineItem)).toBe(20);
@@ -127,7 +122,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: AssemblyType.Length,
         measureType: ItemMeasureType.Length,
-        quantity: 25
+        quantity: 25,
       };
 
       expect(service.countCalculateDisplayValue(lineItem)).toBeNull();
@@ -139,7 +134,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: AssemblyType.Length,
         assemblyLength: 10,
-        quantity: 5
+        quantity: 5,
       };
 
       expect(service.lengthCalculateDisplayValue(lineItem)).toBe(10);
@@ -149,7 +144,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: AssemblyType.LengthAndCount,
         assemblyLength: 15,
-        quantity: 5
+        quantity: 5,
       };
 
       expect(service.lengthCalculateDisplayValue(lineItem)).toBe(15);
@@ -159,7 +154,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: 0,
         measureType: ItemMeasureType.Length,
-        quantity: 20
+        quantity: 20,
       };
 
       expect(service.lengthCalculateDisplayValue(lineItem)).toBe(20);
@@ -169,7 +164,7 @@ describe('QuantityColumnFactory', () => {
       const lineItem = {
         assemblyType: AssemblyType.Count,
         measureType: ItemMeasureType.Count,
-        quantity: 25
+        quantity: 25,
       };
 
       expect(service.lengthCalculateDisplayValue(lineItem)).toBeNull();
