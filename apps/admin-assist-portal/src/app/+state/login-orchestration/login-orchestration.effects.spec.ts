@@ -104,6 +104,19 @@ describe('LoginOrchestrationEffects', () => {
         });
     });
 
+    it('should navigate to login page when LoadUserProfileFailure action is dispatched', () => {
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        const action = new LoginOrchestrationActions.LoadUserProfileFailure('Error');
+        const router = TestBed.inject(Router);
+        const navigateSpy = jest.spyOn(router, 'navigate');
+
+        actions$ = hot('a', { a: action });
+
+        subject.navigateToLoginPage$.subscribe(() => {
+          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.login]);
+        });
+    });
+
     describe('loadUserProfile$', () => {
         it('should dispatch the LoadUserProfileSuccess action when user profile load', () => {
             actions$ = of(new LoginOrchestrationActions.LoadUserProfile());

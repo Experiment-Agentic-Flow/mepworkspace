@@ -19,26 +19,38 @@ describe('LoginOrchestrationFacade', () => {
     });
   });
 
-    it(`should dispatch 'LoadUserProfile' action`, () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  it(`should dispatch 'LoadUserProfile' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const component = TestBed.inject(LoginOrchestrationFacade);
-      component.getUserProfile();
-      getTestScheduler().flush();
+    const component = TestBed.inject(LoginOrchestrationFacade);
+    component.getUserProfile();
+    getTestScheduler().flush();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(new LoadUserProfile());
-    });
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadUserProfile());
+  });
 
-    it('should provide the user profile the stored session', () => {
-      const storeStub = TestBed.inject(Store);
-      jest
-        .spyOn(storeStub, 'select')
-        .mockImplementation((selector: any) =>
-          selector === loginOrchestrationQuery.getUserProfile ? hot('a', { a: 'user profile' }) : hot('-')
-        );
+  it('should provide the user profile object from the stored session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === loginOrchestrationQuery.getUserProfile ? hot('a', { a: 'user profile' }) : hot('-')
+      );
 
-      const component = TestBed.inject(LoginOrchestrationFacade);
-      expect(component.userProfile$).toBeObservable(hot('a', { a: 'user profile' }));
-    });
+    const component = TestBed.inject(LoginOrchestrationFacade);
+    expect(component.userProfile$).toBeObservable(hot('a', { a: 'user profile' }));
+  });
+
+  it('should provide the isInternalUser value from the stored session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === loginOrchestrationQuery.getIsInternalUser ? hot('a', { a: true }) : hot('-')
+      );
+
+    const component = TestBed.inject(LoginOrchestrationFacade);
+    expect(component.isInternalUser$).toBeObservable(hot('a', { a: true }));
+  });
 });

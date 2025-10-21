@@ -1,44 +1,63 @@
 import { UserProfile } from "../../models/user-profile.model";
-import { LoadUserProfile, LoadUserProfileFailure, LoadUserProfileSuccess } from "./login-orchestration.actions";
+import { LoadUserProfileFailure, LoadUserProfileSuccess } from "./login-orchestration.actions";
 import { loginOrchestrationInitialState, loginOrchestrationReducer, LoginOrchestrationState } from "./login-orchestration.reducer";
 
 describe('LoginOrchestrationReducer', () => {
-    let mockUserProfile = {
-        userId: 1,
-        emailAddress: 'test@example.com',
-        firstName: 'Test',
-        lastName: 'User',
-        userRoleTypes: ['Admin']
-    } as UserProfile;
+  let mockUserProfile = {
+    userId: 1,
+    emailAddress: 'test@example.com',
+    firstName: 'Test',
+    lastName: 'User',
+    userRoleTypes: ['Admin']
+  } as UserProfile;
 
-    class FakeState implements LoginOrchestrationState {
-      userProfile: UserProfile | null;
-    }
+  class FakeState implements LoginOrchestrationState {
+    isInternalUser: boolean;
+    userProfile: UserProfile | undefined;
+  }
 
-    beforeEach(() => {});
+  beforeEach(() => {});
 
-    it('should return init state', () => {
-        const action = {} as any;
-        const newState = loginOrchestrationReducer(undefined, action);
+  it('should return init state', () => {
+    const action = {} as any;
+    const newState = loginOrchestrationReducer(undefined, action);
 
-        expect(newState).toEqual(loginOrchestrationInitialState);
-    });
+    expect(newState).toEqual(loginOrchestrationInitialState);
+  });
 
-    it('should set the userProfile object in state if the LoadUserProfileSuccess action is dispatched', () => {
-        const initial = loginOrchestrationInitialState;
-        const action = new LoadUserProfileSuccess(mockUserProfile);
-        const newState = loginOrchestrationReducer(initial, action);
+  it('should set the userProfile object in state if the LoadUserProfileSuccess action is dispatched', () => {
+    const initial = loginOrchestrationInitialState;
+    const action = new LoadUserProfileSuccess(mockUserProfile);
+    const newState = loginOrchestrationReducer(initial, action);
 
-        expect(newState.userProfile).toEqual(mockUserProfile);
-    });
+    expect(newState.userProfile).toEqual(mockUserProfile);
+  });
 
-    it('should clear the userProfile object in state if the LoadUserProfileFailure action is dispatched', () => {
-      const fake = new FakeState();
-      fake.userProfile = mockUserProfile;
+  it('should set isInternalUser to true in state if the LoadUserProfileSuccess action is dispatched', () => {
+    const initial = loginOrchestrationInitialState;
+    const action = new LoadUserProfileSuccess(mockUserProfile);
+    const newState = loginOrchestrationReducer(initial, action);
 
-      const action = new LoadUserProfileFailure(null);
-      const newState = loginOrchestrationReducer(fake, action);
+    expect(newState.isInternalUser).toEqual(true);
+  });
 
-      expect(newState.userProfile).toEqual(undefined);
-    });
+  it('should clear the userProfile object in state if the LoadUserProfileFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.userProfile = mockUserProfile;
+
+    const action = new LoadUserProfileFailure(null);
+    const newState = loginOrchestrationReducer(fake, action);
+    
+    expect(newState.userProfile).toEqual(undefined);
+  });
+
+  it('should set isInternalUser to false in state if the LoadUserProfileFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.isInternalUser = true;
+    
+    const action = new LoadUserProfileFailure(null);
+    const newState = loginOrchestrationReducer(fake, action);
+
+    expect(newState.isInternalUser).toEqual(false);
+  });
 });
