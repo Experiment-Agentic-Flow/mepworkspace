@@ -9,5 +9,4 @@ export abstract class ContentListManagementApi {
   abstract lists$: Observable<ContentList[]>;
   abstract listsLoaded: Signal<boolean>;
   abstract showOrderedContent(): void;
-  abstract loadLists(categories: string[], entityId?: string): void;
 }
