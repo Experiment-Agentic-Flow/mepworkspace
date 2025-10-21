@@ -57,4 +57,12 @@ export class LoginOrchestrationEffects {
     ),
     { dispatch: false } 
   );
+
+  navigateToLoginPage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoginOrchestrationActionTypes.LoadUserProfileFailure),
+      tap(() => this.router.navigate([AdminAssistPortalRoutes.login]))
+    ),
+    { dispatch: false } 
+  );
 }

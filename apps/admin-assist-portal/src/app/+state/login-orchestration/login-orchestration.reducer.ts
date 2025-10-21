@@ -4,11 +4,13 @@ import * as LoginOrchestrationActions from "./login-orchestration.actions";
 export const LOGIN_ORCHESTRATION_FEATURE_KEY = 'login';
 
 export interface LoginOrchestrationState {
-  userProfile: UserProfile | null;
+  isInternalUser: boolean;
+  userProfile: UserProfile | undefined;
 }
 
 export const loginOrchestrationInitialState: LoginOrchestrationState = {
-  userProfile: null
+  isInternalUser: false,
+  userProfile: undefined
 };
 
 export function loginOrchestrationReducer(
@@ -19,12 +21,14 @@ export function loginOrchestrationReducer(
     case LoginOrchestrationActions.LoginOrchestrationActionTypes.LoadUserProfileSuccess:
       return {
         ...state,
+        isInternalUser: true,
         userProfile: action.userProfile
       };
 
     case LoginOrchestrationActions.LoginOrchestrationActionTypes.LoadUserProfileFailure:
       return {
         ...state,
+        isInternalUser: false,
         userProfile: undefined
       };
       

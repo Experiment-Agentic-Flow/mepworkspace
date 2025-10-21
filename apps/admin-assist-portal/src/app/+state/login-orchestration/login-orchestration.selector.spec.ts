@@ -18,7 +18,8 @@ describe('LoginOrchestrationSelectors', () => {
   beforeEach(() => {
     storeState = {
       login: <any> {
-        userProfile: undefined
+        userProfile: undefined,
+        isInternalUser: false
       }
     };
   });
@@ -31,18 +32,22 @@ describe('LoginOrchestrationSelectors', () => {
       expect(result).toEqual(mockUserProfile);
     });
 
-    it('should return undefined if userProfile is undefined in store', () => {
-      storeState.login.userProfile = undefined;
+    [true, false].forEach((isInternal) => {
+      it(`should return isInternalUser as ${isInternal} from store`, () => {
+        storeState.login.isInternalUser = isInternal;
 
-      const result = loginOrchestrationQuery.getUserProfile(storeState);
-      expect(result).toEqual(undefined);
+        const result = loginOrchestrationQuery.getIsInternalUser(storeState);
+        expect(result).toEqual(isInternal);
+      });
     });
 
-    it('should return undefined if userProfile is null in store', () => {
-      storeState.login.userProfile = null;
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if userProfile is ${value} in store`, () => {
+        storeState.login.userProfile = value;
 
-      const result = loginOrchestrationQuery.getUserProfile(storeState);
-      expect(result).toEqual(null);
+        const result = loginOrchestrationQuery.getUserProfile(storeState);
+        expect(result).toEqual(value);
+      });
     });
   });
-});
+})

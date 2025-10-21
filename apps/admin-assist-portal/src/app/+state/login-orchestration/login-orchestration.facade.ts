@@ -9,6 +9,7 @@ import { LoadUserProfile } from "./login-orchestration.actions";
 })
 export class LoginOrchestrationFacade {
   userProfile$ = this.store.select(loginOrchestrationQuery.getUserProfile);
+  isInternalUser$ = this.store.select(loginOrchestrationQuery.getIsInternalUser);
 
   constructor(private store: Store<{ state: LoginOrchestrationState }>) {}
   
