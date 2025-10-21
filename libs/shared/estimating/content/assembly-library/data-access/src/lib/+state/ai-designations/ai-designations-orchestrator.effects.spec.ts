@@ -9,7 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, endWith, of, ReplaySubject, throwError } from 'rxjs';
 import * as AiDesignationsOrchestratorActions from './ai-designations.actions';
 import { ngrxSignalr } from './ai-designations-orchestrator.effects';
 import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
@@ -19,7 +19,7 @@ import { AiDesignationsOrchestratorEffects } from './ai-designations-orchestrato
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
-import { AssembliesPartialState, AssembliesState } from '../assemblies.reducer';
+import { AssembliesPartialState } from '../assemblies.reducer';
 import {
   ContentListManagementCommands,
   ContentListManagementEvents,
@@ -167,60 +167,40 @@ describe('AiDesignationsOrchestratorEffects', () => {
   });
 
   describe('createAiDesignations$', () => {
-    it('should successfully create designations and dispatch a success action', () => {
-      // --- Arrange ---
-      const contentList = <any>{ id: '123456', description: 'New List' };
-      const triggerAction = AiDesignationsOrchestratorActions.createAiDesignations({
+    it('should call the designations service to start the process of creating designations', () => {
+       const guid = Guid.create();
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+      const aiDesignationsService = TestBed.inject(AiDesignationsService);
+      jest.spyOn(aiDesignationsService, 'createAiDesignationsAndContentList').mockReturnValue(of(true));
+      const action = AiDesignationsOrchestratorActions.createAiDesignationsAndContentList({
         estimateId: 'est-123',
         designations: [
           { id: 'd-1', description: 'test designation' },
           { id: 'd-2', description: 'another designation' },
         ],
         listCategories: 'cat-a',
-        contentList: contentList,
+        contentList: <any>{ description: 'AI Generated List' },
         drawingId: 'draw-456',
       });
 
-      const listSuccessAction = ContentListManagementEvents.listAddedSuccess({
-        list: { id: 'list-789', ...contentList },
-      });
-
-      const finalSuccessAction = AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
-        drawingId: 'draw-456',
-      });
-
-      // Stream of actions simulating the flow
-      actions$ = hot('-a-b-', {
-        a: triggerAction,
-        b: listSuccessAction,
-      });
-
-      // Mock the service call to succeed
-      const serviceResponse = cold('--c|', { c: { status: 'created' } });
-      jest.spyOn(aiDesignationsService, 'createAiDesignations').mockReturnValue(serviceResponse);
-
-      // Expected output from the effect
-      const expected = cold('-----d', { d: finalSuccessAction });
+      actions$ = of(action);
 
       const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+      subject.createAiDesignationsAndContentList$.subscribe((result) => emits.push(result));
 
-      // --- Act & Assert ---
-      expect(subject.createAiDesignations$).toBeObservable(expected);
-
-      // Flush observables to check side-effects
-      subject.createAiDesignations$.subscribe(() => {
-        expect(store.dispatch).toHaveBeenCalledWith(
-          ContentListManagementCommands.addList({
-            categories: [triggerAction.listCategories],
-            list: triggerAction.contentList,
-          })
-        );
-        expect(aiDesignationsService.createAiDesignations).toHaveBeenCalledWith({
-          estimateId: triggerAction.estimateId,
-          designations: triggerAction.designations,
-          listId: listSuccessAction.list.id,
-        });
+      expect(emits[0]).toEqual(AiDesignationsOrchestratorActions.createAiDesignationsAndContentListStarted());
+      expect(aiDesignationsService.createAiDesignationsAndContentList).toHaveBeenCalledWith({
+        estimateId: 'est-123',
+        designations: [{ id: 'd-1', description: 'test designation' }, { id: 'd-2', description: 'another designation' }],
+        categories: ['cat-a'],
+        description: 'AI Generated List',
+        drawingId: 'draw-456',
+        correlationId: guid.toString(),
+        entityId: 'est-123',
+        parentId: undefined
       });
+
     });
   });
 

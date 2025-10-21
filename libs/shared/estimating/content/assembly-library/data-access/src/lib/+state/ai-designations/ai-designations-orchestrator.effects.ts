@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, forkJoin, map, merge, of, switchMap, take, tap } from 'rxjs';
+import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -92,12 +92,12 @@ export class AiDesignationsOrchestratorEffects {
 
   //Do not copy this pattern.
   //This is a stop gap solution and will be moved to the service to use mass transit in a future ticket
-  createAiDesignations$ = createEffect(() =>
+  createAiDesignationsAndContentList$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.createAiDesignations),
+      ofType(AiDesignationsActions.createAiDesignationsAndContentList),
       switchMap((action) => {
         return this.aiDesignationsService
-          .createAiDesignations({
+          .createAiDesignationsAndContentList({
             estimateId: action.estimateId,
             entityId: action.estimateId,
             designations: action.designations,
@@ -109,7 +109,7 @@ export class AiDesignationsOrchestratorEffects {
           })
           .pipe(
             map(() => {
-               return AiDesignationsActions.createAiDesignationsStarted();
+               return AiDesignationsActions.createAiDesignationsAndContentListStarted();
             })
           );
       })
@@ -174,7 +174,7 @@ export class AiDesignationsOrchestratorEffects {
                 }
                 return [
                   ContentListManagementCommands.listAdded({ list: contentList }),
-                  AiDesignationsActions.createAiDesignationsSuccess({drawingId: result.drawingId})
+                  AiDesignationsActions.createAiDesignationsAndContentListSuccess({drawingId: result.drawingId})
                 ]
           }));
 

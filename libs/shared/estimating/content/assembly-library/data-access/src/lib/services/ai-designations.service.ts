@@ -19,7 +19,7 @@ export class AiDesignationsService {
     return this.httpClient.post<any>(`${this.assemblyBaseURI}/aiDesignationsOrchestrator/getAiDesignations`, request);
   }
 
-   createAiDesignations(request: CreateAiDesignationsAndContentListRequest) {
+   createAiDesignationsAndContentList(request: CreateAiDesignationsAndContentListRequest) {
     return this.httpClient.post<any>(
       `${this.assemblyBaseURI}/aiDesignationsOrchestrator/CreateAiDesignationsAndContentList`,
       request
