@@ -367,19 +367,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.beginCustomLoading();
       });
 
-    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((isPropertyChangesetRemoved) => isPropertyChangesetRemoved !== undefined)
-      )
-      .subscribe(() => {
-        setTimeout(() => {
-          this.endCustomLoading();
-          this.takeoffItems.reload().then(() => {
-            this.mepGrid.dxGrid?.instance.refresh(); // Ensures UI is updated
-          });
-        }, 100);
+ combineLatest([
+  this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$,
+  this.quantityTakeoffManagerFacade.isElementResetting$
+])
+.pipe(
+  takeUntil(this.unsubscribe$),
+  filter(([isPropertyChangesetRemoved, isElementResetting]) => {
+    return isPropertyChangesetRemoved && !isElementResetting;
+  })
+)
+.subscribe(() => {
+  requestAnimationFrame(() => {
+    this.endCustomLoading();
+    if (this.takeoffItems) {
+      this.takeoffItems.reload().then(() => {
+        this.mepGrid.dxGrid?.instance.refresh();
       });
+    }
+  });
+});
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
 

@@ -6,8 +6,6 @@ import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/mod
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 
 import { DrawingsListPanelItemComponent } from './drawings-list-panel-item.component';
 
@@ -15,15 +13,18 @@ describe('DrawingsListPanelItemComponent', () => {
   let component: DrawingsListPanelItemComponent;
   let fixture: ComponentFixture<DrawingsListPanelItemComponent>;
 
-  let stateService: StateService;
-  let currentActiveDrawings: Drawing[];
-
   const statusItemsDefault = [
     {
       id: StatusType.None,
       text: 'drawingsFeature.newDrawingList.drawingStatus.none',
       background: '#CBCDD6',
       textColor: '#252A2E',
+    },
+    {
+      id: StatusType.NewVersion,
+      text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
+      background: '#0063A3',
+      textColor: '#FFFFFF',
     },
     {
       id: StatusType.InProgress,
@@ -74,7 +75,7 @@ describe('DrawingsListPanelItemComponent', () => {
       ],
       declarations: [DrawingsListPanelItemComponent],
       providers: [
-
+        
       ],
     }).compileComponents();
   });
@@ -111,7 +112,7 @@ describe('DrawingsListPanelItemComponent', () => {
     it('default values', () => {
       createComponent();
 
-      expect(component.statusItems).toEqual(statusItemsDefault);
+      expect(component.allStatusItems).toEqual(statusItemsDefault);
     });
   });
 
@@ -160,6 +161,20 @@ describe('DrawingsListPanelItemComponent', () => {
   });
 
   describe('Set Drawing Input', () => {
+    it('should not mutate the original allStatusItems array when filtering', () => {
+      createComponent();
+      const original = [...component.allStatusItems];
+
+      component.drawing = { id: 'drawing1', status: StatusType.None } as Drawing;
+      const filtered1 = component.statusItems;
+      component.drawing = { id: 'drawing1', status: StatusType.NewVersion } as Drawing;
+      const filtered2 = component.statusItems;
+
+      expect(component.allStatusItems).toEqual(original);
+      expect(filtered1).not.toBe(component.statusItems);
+      expect(filtered2).toBe(component.statusItems);
+    });
+
     it('should set the selected status to the drawing status and set the selectedStatusItem', () => {
       createComponent();
       component.drawing = {
@@ -188,7 +203,26 @@ describe('DrawingsListPanelItemComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.statusItems).toEqual(statusItemsDefault);
+      expect(component.statusItems).toEqual([
+        {
+          id: StatusType.None,
+          text: 'drawingsFeature.newDrawingList.drawingStatus.none',
+          background: '#CBCDD6',
+          textColor: '#252A2E',
+        },
+        {
+          id: StatusType.InProgress,
+          text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
+          background: '#FBAD26',
+          textColor: '#252A2E',
+        },
+        {
+          id: StatusType.Complete,
+          text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
+          background: '#006638',
+          textColor: '#FFFFFF',
+        }
+      ]);
     });
 
     it('should include New Version in statusItems when it is the current drawing status', () => {
@@ -208,32 +242,7 @@ describe('DrawingsListPanelItemComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.statusItems).toEqual([
-        {
-          id: StatusType.None,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.none',
-          background: '#CBCDD6',
-          textColor: '#252A2E',
-        },
-        {
-          id: StatusType.NewVersion,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
-          background: '#0063A3',
-          textColor: '#FFFFFF',
-        },
-        {
-          id: StatusType.InProgress,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
-          background: '#FBAD26',
-          textColor: '#252A2E',
-        },
-        {
-          id: StatusType.Complete,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-          background: '#006638',
-          textColor: '#FFFFFF',
-        }
-      ]);
+      expect(component.statusItems).toEqual(statusItemsDefault);
     });
   });
 });

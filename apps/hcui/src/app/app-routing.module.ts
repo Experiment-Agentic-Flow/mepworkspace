@@ -31,23 +31,20 @@ import {
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   canActivateAssemblyBuilder,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+} from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import {
   TakeoffOptionsComponent,
   drawingRoutes,
   drawingsResolver,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import {
-  AllEstimatesResolverService,
-  EstimateLandingPageComponent,
-} from '@hcworkspace/shared/estimating/estimates/feature';
-import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
+import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
+import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/content/favorites/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
@@ -318,7 +315,7 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/item-library',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/item-library/feature').then(
+      import('@hcworkspace/shared/estimating/content/item-library/feature').then(
         (m) => m.SharedEstimatingItemLibraryFeatureModule
       ),
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],

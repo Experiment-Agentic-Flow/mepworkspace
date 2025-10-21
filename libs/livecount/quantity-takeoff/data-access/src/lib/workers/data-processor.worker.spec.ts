@@ -97,19 +97,29 @@ jest.mock('../services/opfs.service', () => {
       if (id === 'process-error-id') {
         return Promise.reject(new Error('Simulated load error'));
       }
-      console.log(`Mock loadConnectFileData called with ID: ${id}`);
       // Return mock data for any connectFileId passed in
       return Promise.resolve(mockConnectFilesData);
     }),
     loadPSetDefinitions: jest.fn().mockResolvedValue(mockPsetDefinitionsForConnectFileIds),
     loadChangesets: jest.fn().mockResolvedValue([]),
     loadManualTakeoffData: jest.fn().mockResolvedValue(mockManualTakeoffData),
-    saveEstimateItems: jest.fn().mockResolvedValue(true),
+    saveEstimateItems: jest.fn().mockImplementation((id) => {
+      if (id === 'process-error-id') {
+        return Promise.resolve(false);
+      }
+      return Promise.resolve(true);
+    }),
     saveEstimateElements: jest.fn().mockImplementation((id, items) => {
       if (id === 'process-error-id') {
         return Promise.resolve(false);
       }
       // Return mock data for any connectFileId passed in
+      return Promise.resolve(true);
+    }),
+    saveEstimateElementsForParent: jest.fn().mockImplementation((estimateId, parentId, items) => {
+      if (estimateId === 'process-error-id') {
+        return Promise.resolve(false);
+      }
       return Promise.resolve(true);
     }),
   }));
@@ -529,9 +539,6 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      // Reset all previous mocks to ensure clean state
-      jest.clearAllMocks();
-
       // Create parent items that match the actual structure
       const mockParentItems = [
         {
@@ -717,10 +724,6 @@ describe('Data Processor Worker', () => {
         estimateId: 'test-estimate-id',
       };
 
-      // We need to reinitialize the worker since we've reset mocks
-      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-test' });
-      postMessageSpy.mockClear();
-
       // Process the message
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
@@ -804,9 +807,28 @@ describe('Data Processor Worker', () => {
 
     it('should use default grouping fields if groupingDefinition is empty', async () => {
       const requestId = 'process-data-default-grouping';
-      (ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup as jest.Mock).mockReturnValue([
-        { id: 'grouped1', modelId: 'model1' },
+      
+      // Setup mocks before sending the message
+      const convertAndAggregateMock = jest.fn().mockReturnValue([
+        { id: 'grouped1', jobModelId: 'model1', itemType: 'Type1', origin: 'Origin1' },
       ]);
+      
+      jest
+        .spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup')
+        .mockImplementation(convertAndAggregateMock);
+
+      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockReturnValue({
+        parentItems: [
+          {
+            id: 'grouped1',
+            jobModelId: 'model1',
+            itemType: 'Type1',
+            origin: 'Origin1',
+            count: { value: 1 },
+          },
+        ],
+        childItems: [],
+      });
 
       const request: ProcessConnectFileDataRequest = {
         connectFileIds: ['file1'],
@@ -828,6 +850,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
       };
+      
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
         payload: request,

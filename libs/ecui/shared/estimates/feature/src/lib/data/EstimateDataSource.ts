@@ -4,7 +4,7 @@ import { WbsLink } from './WbsLink'
 import { WbsItem } from './WbsItem'
 import { WbsType } from './WbsType'
 import { WbsHierarchy } from './WbsHierarchy';
-import { CostItem } from './CostItem'
+import { CostItem, CostItemBase } from './CostItem'
 import { CostType } from './CostType'
 import { CostCenter } from './CostCenter'
 import { MockEstimate } from './mockestimate'
@@ -215,6 +215,17 @@ export class EstimateDataSource {
         }
     
 
+    static copyAttachCostItem(estimate: Estimate, estimateItem: EstimateItem, costItemBase: CostItemBase, costTypeCode: string): CostItem {
+        const costItem = new CostItem(estimate.id, estimate.getNewRecordId(true));
+        costItem.fromDto(costItemBase);
+        estimateItem.costItemsByCode[costTypeCode] = costItem;
+        costItem.estimateItem = estimateItem;
+
+        const isGroupRow = estimateItem instanceof EstimateItemGroupRow  || estimateItem instanceof EstimateItemParentHeader;
+        costItem.repairInconsistentCalculations(isGroupRow, estimateItem.takeoffQuantityAdjusted);        
+
+        return costItem;
+    }
 
     static connectMockEstimateParts(estimate: Estimate, parts: EstimateDataSourceParts) {
         try {
@@ -279,16 +290,12 @@ export class EstimateDataSource {
                         const costType = parts.costTypes.firstOrDefault(ct => ct.code === costTypeCode);
 
                         if (costType) {
-                            const costItem = new CostItem(estimate.id, estimate.getNewRecordId(true));
-                            costItem.fromDto(item.costs[costTypeCode]);
-                            item.costItemsByCode[costTypeCode] = costItem;
+                            const cost = item.costs[costTypeCode];
+                            const costItem = EstimateDataSource.copyAttachCostItem(estimate, item, cost, costTypeCode);
                             if (item.isNormalItem)
                               costType.costItems.add(costItem);
                             else
                               costType.initializeCostItem(costItem);
-                              
-                            const isGroupRow = item instanceof EstimateItemGroupRow  || item instanceof EstimateItemParentHeader;
-                            costItem.repairInconsistentCalculations(isGroupRow, item.takeoffQuantityAdjusted);
                         }
                     });
 
@@ -627,7 +634,7 @@ export class EstimateDataSource {
           if (wbsType)
             estimate.alternateWbsTypeCodes.push(wbsType.code);
         });
-    }    
+    }
 
     static addEstimateItemsToEstimate(estimate: Estimate, estimateItems: EstimateItem[]) {
         // add to estimate
@@ -650,12 +657,8 @@ export class EstimateDataSource {
                     const costType = EstimateDataSource.getCostTypeByCode(estimate, costTypeCode);
                     if (costType) {
                         const cost = item.costs[costTypeCode];
-                        const costItem = new CostItem(estimate.id, estimate.getNewRecordId(true));
-                        costItem.fromDto(cost);
-                        item.costItemsByCode[costTypeCode] = costItem;
+                        const costItem = EstimateDataSource.copyAttachCostItem(estimate, item, cost, costTypeCode);
                         costType.costItems.add(costItem);
-                        const isGroupRow = item instanceof EstimateItemGroupRow  || item instanceof EstimateItemParentHeader;
-                        costItem.repairInconsistentCalculations(isGroupRow, item.takeoffQuantityAdjusted);
                     }
                 });
 
