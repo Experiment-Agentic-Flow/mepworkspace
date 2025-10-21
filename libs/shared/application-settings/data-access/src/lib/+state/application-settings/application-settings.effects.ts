@@ -5,7 +5,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 
 import { ApplicationSettingsService } from '../../services/application-settings.service';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
@@ -84,6 +84,10 @@ export class ApplicationSettingsEffects {
       switchMap((action) =>
         this.applicationSettingsService.getCompanyDetails(action.customerId).pipe(
           map((companyDetails) => {
+            if (companyDetails) {
+              return ApplicationActions.loadCompanyDetailsSuccess({ companyDetails });
+            }
+            companyDetails = {} as CompanyDetails;
             return ApplicationActions.loadCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {
