@@ -453,9 +453,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
 
+    const location = this.gridOptions.toolbarOptions.columnPickerLocation || 'before';
     gridToolbarItems.unshift({
       ...defaultCustomButtonToolbarItem,
-      location: 'before',
+      location: location,
       id: columnPickerId,
       imageSrc: 'assets/shared/images/column-picker.svg',
       tooltipText: this.translocoService.translate('mepGrid.toolbar.showHideColumns'),
