@@ -490,7 +490,7 @@ describe('TakeoffOrchestratorEffects', () => {
         annotationGroups: [
           {
             annotationGroup: annotationGroup,
-            crudOperation: 'Save' as 'Save' | 'Delete',
+            crudOperation: 'Save',
           },
         ],
       };
@@ -565,7 +565,7 @@ describe('TakeoffOrchestratorEffects', () => {
         annotationGroups: [
           {
             annotationGroup: annotationGroup,
-            crudOperation: 'Delete' as 'Save' | 'Delete',
+            crudOperation: 'Delete',
           },
         ],
       };
@@ -646,11 +646,11 @@ describe('TakeoffOrchestratorEffects', () => {
         annotationGroups: [
           {
             annotationGroup: annotationGroupToSave,
-            crudOperation: 'Save' as 'Save' | 'Delete',
+            crudOperation: 'Save',
           },
           {
             annotationGroup: annotationGroupToDelete,
-            crudOperation: 'Delete' as 'Save' | 'Delete',
+            crudOperation: 'Delete',
           },
         ],
       };
