@@ -174,7 +174,7 @@ export class AiDesignationsOrchestratorEffects {
                 }
                 return [
                   ContentListManagementCommands.listAdded({ list: contentList }),
-                  AiDesignationsActions.createAiDesignationsAndContentListSuccess({drawingId: result.drawingId})
+                  AiDesignationsActions.createAiDesignationsSuccess({drawingId: result.drawingId})
                 ]
           }));
 

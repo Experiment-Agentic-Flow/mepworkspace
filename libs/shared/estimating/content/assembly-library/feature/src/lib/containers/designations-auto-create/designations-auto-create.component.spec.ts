@@ -1,11 +1,11 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input }    from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { Mock, MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import {
   CanvasComponent,
   CanvasLassoToolbarComponent,
@@ -19,12 +19,10 @@ import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designa
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EMPTY, of, BehaviorSubject, Subject } from 'rxjs';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { fi } from 'date-fns/locale';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -420,13 +418,13 @@ describe('DesignationsAutoCreateComponent ', () => {
       aiDesignationsFacade.aiSelectedDrawing = signal({ id: 'drawing-1' } as Drawing);
 
       // Spy on the facade method
-      jest.spyOn(aiDesignationsFacade, 'createAiDesignations');
+      jest.spyOn(aiDesignationsFacade, 'createAiDesignationsAndContentList');
 
       // Call the method
       component.onCreateDesignationsButtonClicked({});
 
       // Verify the facade method was called
-      expect(aiDesignationsFacade.createAiDesignations).toHaveBeenCalledWith(
+      expect(aiDesignationsFacade.createAiDesignationsAndContentList).toHaveBeenCalledWith(
         'estimate-1',
         [<any>{ id: '12345' }],
         { description: 'Schedule 1', parentId: null, entityId: 'estimate-1' } as any,

@@ -220,6 +220,71 @@ describe('AiDesignationsOrchestratorEffects', () => {
       expect(result[0]).toBeUndefined();
     });
 
+    it(`should start hub, handle "onCreateAiDesignationsAndContentListSuccess" event, dispatch a lisAdded 
+      and a createAiDesignationsAndContentListSuccess action if completes successfully`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+     
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'CreateAiDesignationsAndContentListSuccess') {
+            return of({
+              drawingId: 'Test_1234',
+              correlationId: 'corr-1234',
+              listId: 'list-5678',
+              description: 'AI Generated List',
+              hasChildren: true,
+              isSeeded: false,
+              orderKey: 1,
+              entityId: 'est-123',
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: '@ngrx/signalr/startHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        ContentListManagementCommands.listAdded({list: {
+          id: 'list-5678',
+          description: 'AI Generated List',
+          hasChildren: true,
+          isSeeded: false,
+          orderKey: 1,
+          entityId: 'est-123',
+          parentId: null
+        }}),
+        AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
+         drawingId: 'Test_1234',
+        }),
+        expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
+      ]);
+    });
+
     it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsReturned action
       if designations are returned
       and set descriptions on designations to id - description if id is present and show the schedule name if present`, () => {

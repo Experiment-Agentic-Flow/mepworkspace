@@ -55,7 +55,7 @@ export const createAiDesignationsAndContentListStarted = createAction(
  '[AI Designations] Create AI Designations and Content List Started',
 );
 
-export const createAiDesignationsAndContentListSuccess = createAction(
+export const createAiDesignationsSuccess = createAction(
   '[AI Designations] Create AI Designations Success',
   props<{ drawingId: string }>()
 );
