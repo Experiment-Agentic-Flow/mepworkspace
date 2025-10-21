@@ -18,10 +18,4 @@ describe('ModelsOrchestratorSelectors', () => {
     const results = ModelsOrchestratorQuery.getHubConnectionStatus(storeState);
     expect(results).toBe(true);
   });
-
-  it('isModelConversionInProgress should return the models conversion inprogress status', () => {
-    modelsState.modelsOrchestratorState.modelConversionInProgress = true;
-    const results = ModelsOrchestratorQuery.isModelConversionInProgress(storeState);
-    expect(results).toBe(true);
-  });
 });

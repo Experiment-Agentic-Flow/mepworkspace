@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Assembly, ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { Observable, switchMap, withLatestFrom } from 'rxjs';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 

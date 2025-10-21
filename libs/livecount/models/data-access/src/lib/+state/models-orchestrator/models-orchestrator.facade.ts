@@ -8,7 +8,6 @@ import * as ModelsOrchestratorActions from './models-orchestrator.actions';
 })
 export class ModelsOrchestratorFacade {
   isHubConnected$ = this.store.pipe(select(ModelsOrchestratorQuery.getHubConnectionStatus));
-  isModelConversionInProgress$ = this.store.pipe(select(ModelsOrchestratorQuery.isModelConversionInProgress));
 
   constructor(private store: Store<any>) {}
 

@@ -23,6 +23,7 @@ import {
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { LiveCountEmbedLoginComponent } from './login/livecount-embed-login.component';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
 import { canActivateWithActiveDrawings } from './services/guards/with-active-drawings.guard';
@@ -255,7 +256,7 @@ const routes: Routes = [
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {
-    path: 'login',
+    path: ROUTE_PATHS.LOGIN,
     component: LoginComponent,
     data: {
       breadcrumb: { skip: true },
@@ -284,7 +285,8 @@ const routes: Routes = [
   },
   {
     // this route is used for Classic/CM
-    path: 'home/login',
+    // DEPRECATED: encourage consumers to use /embed instead
+    path: ROUTE_PATHS.HOME_LOGIN,
     component: LoginComponent,
     data: {
       breadcrumb: { skip: true },
@@ -299,8 +301,23 @@ const routes: Routes = [
   },
   {
     // this route is used for Anywhere
-    path: 'home/login2',
+    // DEPRECATED: encourage consumers to use /embed instead
+    path: ROUTE_PATHS.HOME_LOGIN2,
     component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.EMBED_LOGIN,
+    component: LiveCountEmbedLoginComponent,
     data: {
       breadcrumb: { skip: true },
       topBarElements: <TopBarElements>{

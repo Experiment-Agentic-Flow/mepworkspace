@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyPropertyFilter } from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
+import { AssemblyPropertyFilter } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable({ providedIn: 'root' })

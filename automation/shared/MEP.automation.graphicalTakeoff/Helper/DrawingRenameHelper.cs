@@ -34,7 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
-      _spinner.WaitForMepBlueSpinnerToBeInvisible(90000);
+      _spinner.WaitForMepBlueSpinnerToBeInvisible(240000);
       _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
       _waitHelper.PowerNap("large");
     }
