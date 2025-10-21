@@ -60,7 +60,8 @@ describe('HomeComponent', () => {
 
         component.onSignOutClick();
 
-        expect(logOutSpy).toHaveBeenCalledWith(AdminAssistPortalRoutes.transition);
+        expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.Login]);
+        expect(logOutSpy).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
     });
 
     //#endregion

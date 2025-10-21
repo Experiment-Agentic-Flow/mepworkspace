@@ -21,9 +21,9 @@ export class LoginComponent implements OnInit {
   signInClick() {
     this.mepAuthenticationFacade.isAuthenticated$.subscribe(isAuthenticated => {
       if (isAuthenticated) {
-        this.router.navigate(['/', AdminAssistPortalRoutes.home]);
+        this.router.navigate(['/', AdminAssistPortalRoutes.Home]);
       } else {
-        this.router.navigate(['/', AdminAssistPortalRoutes.transition]);
+        this.router.navigate(['/', AdminAssistPortalRoutes.Transition]);
       }
     });
   }

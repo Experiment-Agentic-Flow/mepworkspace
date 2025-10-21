@@ -68,7 +68,7 @@ describe('LoginComponent', () => {
 
         component.signInClick();
 
-        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.transition]);
+        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Transition]);
     });
 
     it("should navigate to the Home page on signInClick if isAuthenticated is true", () => {
@@ -80,7 +80,7 @@ describe('LoginComponent', () => {
 
         component.signInClick();
 
-        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.home]);
+        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
     });
 
     //#endregion

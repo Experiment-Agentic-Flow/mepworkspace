@@ -28,6 +28,8 @@ import { LoginOrchestrationStateService } from "./module-services/login-ochestra
 import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
 import { AppEndpointModule } from "./app-endpoint.module";
+import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
+import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
 
 @NgModule({
   declarations: [AppComponent],
@@ -71,6 +73,7 @@ import { AppEndpointModule } from "./app-endpoint.module";
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
     EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
