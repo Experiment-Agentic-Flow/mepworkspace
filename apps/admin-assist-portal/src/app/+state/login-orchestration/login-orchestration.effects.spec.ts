@@ -100,7 +100,7 @@ describe('LoginOrchestrationEffects', () => {
         actions$ = hot('a', { a: action });
 
         subject.navigateToHomePage$.subscribe(() => {
-          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.home]);
+          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.Home]);
         });
     });
 
@@ -113,7 +113,7 @@ describe('LoginOrchestrationEffects', () => {
         actions$ = hot('a', { a: action });
 
         subject.navigateToLoginPage$.subscribe(() => {
-          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.login]);
+          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.Login]);
         });
     });
 

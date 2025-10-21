@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { Router } from "@angular/router";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { GetSession, MepAuthenticateActionTypes } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
+import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { catchError, map, of, switchMap, tap } from "rxjs";
 import { LoadUserProfile, LoadUserProfileFailure, LoadUserProfileSuccess, LoginOrchestrationActionTypes } from "./login-orchestration.actions";
@@ -12,7 +12,8 @@ export class LoginOrchestrationEffects {
   constructor(
     private router: Router,
     private actions$: Actions,
-    private adminAssistService: AdminAssistService
+    private adminAssistService: AdminAssistService,
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
   getSession$ = createEffect(() =>
@@ -53,15 +54,17 @@ export class LoginOrchestrationEffects {
   navigateToHomePage$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoginOrchestrationActionTypes.LoadUserProfileSuccess),
-      tap(() => this.router.navigate([AdminAssistPortalRoutes.home]))
+      tap(() => this.router.navigate([AdminAssistPortalRoutes.Home]))
     ),
     { dispatch: false } 
   );
 
-  navigateToLoginPage$ = createEffect(() =>
+  logout$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoginOrchestrationActionTypes.LoadUserProfileFailure),
-      tap(() => this.router.navigate([AdminAssistPortalRoutes.login]))
+      tap(() => {
+        this.mepAuthenticateFacade.logout(AdminAssistPortalRoutes.Transition);
+      })
     ),
     { dispatch: false } 
   );
