@@ -3,7 +3,7 @@ import { Router } from "@angular/router";
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from '@ngrx/effects/testing';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { GetSession, MepAuthenticateActionTypes } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
+import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { hot } from 'jest-marbles';
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
 import { AdminAssistService } from "../../services/admin-assist.service";
@@ -31,6 +31,10 @@ describe('LoginOrchestrationEffects', () => {
         getInternalMe: jest.fn()
     };
 
+    const mepAuthenticateFacadeStub = {
+        logout: jest.fn()
+    };
+
     //#endregion
 
     //#region Unit Tests Setup
@@ -41,6 +45,7 @@ describe('LoginOrchestrationEffects', () => {
                 LoginOrchestrationEffects,
                 { provide: Router, useFactory: () => routerStub },
                 { provide: AdminAssistService, useFactory: () => adminAssistServiceStub },
+                { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
                 provideMockActions(() => actions$)
             ]
         });
@@ -104,7 +109,7 @@ describe('LoginOrchestrationEffects', () => {
         });
     });
 
-    it('should navigate to login page when LoadUserProfileFailure action is dispatched', () => {
+    it('should navigate to Transition page when LoadUserProfileFailure action is dispatched', () => {
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
         const action = new LoginOrchestrationActions.LoadUserProfileFailure('Error');
         const router = TestBed.inject(Router);
@@ -112,8 +117,21 @@ describe('LoginOrchestrationEffects', () => {
 
         actions$ = hot('a', { a: action });
 
-        subject.navigateToLoginPage$.subscribe(() => {
-          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.Login]);
+        subject.logout$.subscribe(() => {
+          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.Transition]);
+        });
+    });
+
+    it('should navigate to Transition page when GetSessionError action is dispatched', () => {
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        const action = { type: MepAuthenticateActionTypes.GetSessionError };
+        const router = TestBed.inject(Router);
+        const navigateSpy = jest.spyOn(router, 'navigate');
+
+        actions$ = hot('a', { a: action });
+
+        subject.logout$.subscribe(() => {
+          expect(navigateSpy).toHaveBeenCalledWith([AdminAssistPortalRoutes.Transition]);
         });
     });
 

@@ -19,4 +19,11 @@
             </a>
         </div>
     </div>
+
+    <modus-wc-modal modal-id="error-modal" fullscreen="false" backdrop="default" position="center" show-close="true" show-fullscreen-toggle="false">
+        <span slot="header">{{ t('loginErrorModal.title') }}</span>
+        <span slot="content" [innerHTML]="t('loginErrorModal.message', { link: tradeServiceLink })"></span>
+
+        <modus-wc-button slot="footer" (click)="closeModal()">{{ t('loginErrorModal.closeBtn') }}</modus-wc-button>
+    </modus-wc-modal>
 </div>

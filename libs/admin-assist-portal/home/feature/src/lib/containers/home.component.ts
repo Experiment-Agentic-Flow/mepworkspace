@@ -16,5 +16,6 @@ export class HomeComponent implements OnInit {
 
   onSignOutClick() {
     this.mepAuthenticationFacade.logout(AdminAssistPortalRoutes.Transition);
+    localStorage.removeItem('isInternalUser');
   }
 }

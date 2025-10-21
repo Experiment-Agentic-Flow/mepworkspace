@@ -4,7 +4,7 @@ import { loginOrchestrationQuery } from "./login-orchestration.selector";
 
 describe('LoginOrchestrationSelectors', () => {
   let storeState: {
-    login: LoginOrchestrationState;
+    userContext: LoginOrchestrationState;
   };
 
   let mockUserProfile = {
@@ -17,33 +17,23 @@ describe('LoginOrchestrationSelectors', () => {
 
   beforeEach(() => {
     storeState = {
-      login: <any> {
-        userProfile: undefined,
-        isInternalUser: false
+      userContext: <any> {
+        userProfile: undefined
       }
     };
   });
 
   describe('getUserProfile()', () => {
     it('should return the userProfile object from store', () => {
-      storeState.login.userProfile = mockUserProfile;
+      storeState.userContext.userProfile = mockUserProfile;
 
       const result = loginOrchestrationQuery.getUserProfile(storeState);
       expect(result).toEqual(mockUserProfile);
     });
 
-    [true, false].forEach((isInternal) => {
-      it(`should return isInternalUser as ${isInternal} from store`, () => {
-        storeState.login.isInternalUser = isInternal;
-
-        const result = loginOrchestrationQuery.getIsInternalUser(storeState);
-        expect(result).toEqual(isInternal);
-      });
-    });
-
     [undefined, null].forEach((value) => {
       it(`should return ${value} if userProfile is ${value} in store`, () => {
-        storeState.login.userProfile = value;
+        storeState.userContext.userProfile = value;
 
         const result = loginOrchestrationQuery.getUserProfile(storeState);
         expect(result).toEqual(value);

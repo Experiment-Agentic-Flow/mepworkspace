@@ -54,16 +54,23 @@ export class LoginOrchestrationEffects {
   navigateToHomePage$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoginOrchestrationActionTypes.LoadUserProfileSuccess),
-      tap(() => this.router.navigate([AdminAssistPortalRoutes.Home]))
+      tap(() => {
+        this.router.navigate([AdminAssistPortalRoutes.Home]);
+        localStorage.setItem('isInternalUser', JSON.stringify(true));
+      })
     ),
     { dispatch: false } 
   );
 
   logout$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoginOrchestrationActionTypes.LoadUserProfileFailure),
+      ofType(
+        MepAuthenticateActionTypes.GetSessionError,
+        LoginOrchestrationActionTypes.LoadUserProfileFailure
+      ),
       tap(() => {
         this.mepAuthenticateFacade.logout(AdminAssistPortalRoutes.Transition);
+        localStorage.setItem('isInternalUser', JSON.stringify(false));
       })
     ),
     { dispatch: false } 
