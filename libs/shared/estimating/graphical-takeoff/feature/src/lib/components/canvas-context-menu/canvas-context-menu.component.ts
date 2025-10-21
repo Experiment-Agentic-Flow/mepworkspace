@@ -97,6 +97,7 @@ export class CanvasContextMenuComponent {
       this.addItem_split(contextInfo);
       this.addItem_merge(contextInfo);
       this.addItem_ConnectToEndpoint(contextInfo);
+      this.addItem_setAsEndpoint(contextInfo);
     });
     this.addItemsSection(() => {
       this.addItem_copy(contextInfo);
@@ -253,6 +254,18 @@ export class CanvasContextMenuComponent {
     } else {
       connectToEndpointItem.disabled = true;
       this.items.push(connectToEndpointItem);
+    }
+  }
+
+  private addItem_setAsEndpoint(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canSetAsEndpoint(contextInfo)) {
+      this.items.push({
+        id: 'setAsEndpointMenuItem',
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.setAsEndpoint'),
+        callback: () => {
+          this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(true);
+        },
+      });
     }
   }
 

@@ -3,7 +3,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import {
   DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+} from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';

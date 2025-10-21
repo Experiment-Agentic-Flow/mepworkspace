@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';

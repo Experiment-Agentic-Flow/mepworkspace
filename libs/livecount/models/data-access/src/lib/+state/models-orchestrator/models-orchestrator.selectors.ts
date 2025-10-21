@@ -6,12 +6,6 @@ export const getHubConnectionStatus = createSelector(
   (state) => state.hubConnected
 );
 
-export const isModelConversionInProgress = createSelector(
-  getModelOrchestratorState,
-  (state) => state.modelConversionInProgress
-);
-
 export const ModelsOrchestratorQuery = {
   getHubConnectionStatus,
-  isModelConversionInProgress,
 };

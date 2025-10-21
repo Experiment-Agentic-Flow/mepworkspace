@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styleUrls: ['./home-page.component.scss'],
   standalone: false,
 })
-export class HomePageComponent {}
+export class HomePageComponent {
+  drawerOpen = true; 
+}

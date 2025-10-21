@@ -1,20 +1,6 @@
-import { Injectable, NgZone, inject } from '@angular/core';
-import { LC_MESSAGE_HUB_NAME, LC_MESSAGE_URI } from '@hcworkspace/livecount/message/tokens';
-import {
-  HubAction,
-  SIGNALR_CONNECTED,
-  SIGNALR_DISCONNECTED,
-  SIGNALR_ERROR,
-  SIGNALR_HUB_UNSTARTED,
-  SIGNALR_RECONNECTING,
-  SignalRExtendedConnectionOptions,
-  createReconnectEffect,
-  findHub,
-  hubNotFound,
-  mergeMapHubToAction,
-  startSignalRHub,
-} from '@hcworkspace/livecount/signalr/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Injectable, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   createCompanyStyleForNewLayerSuccess,
@@ -24,90 +10,69 @@ import {
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { combineLatest, merge, of } from 'rxjs';
-import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as NotificationsActions from './livecount-message.actions';
+import { of } from 'rxjs';
+import { mergeMap, switchMap, tap } from 'rxjs/operators';
+import { LcMessageProtocolProvider } from '../lc-message.protocol';
+import * as LiveCountMessageActions from './livecount-message.actions';
 import { LiveCountMessageFacade } from './livecount-message.facade';
-import { LiveCountMessageHandler } from './livecount-message.handler';
 import { LiveCountMessageSender } from './livecount-message.sender';
 import { LiveCountMessageName } from './models/livecount-message-names';
-import { ReceivedLiveCountMessage } from './models/livecount-messages';
-
-export const ngrxSignalr = {
-  findHub,
-  mergeMapHubToAction,
-  startSignalRHub,
-};
 
 @Injectable()
 export class LiveCountMessageEffects {
-  private readonly actions$ = inject(Actions<HubAction>);
-  private readonly lcMessageUri = inject(LC_MESSAGE_URI);
-  private readonly logger = inject(Logger);
-  private readonly mepAuthenticateFacade = inject(MepAuthenticateFacade);
-  private readonly ngZone = inject(NgZone);
+  private readonly actions$ = inject(Actions);
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly lcMessageProtocolProvider = inject(LcMessageProtocolProvider);
   private readonly livecountMessageFacade = inject(LiveCountMessageFacade);
-  private readonly livecountMessageHandler = inject(LiveCountMessageHandler);
-  private readonly notificationsSender = inject(LiveCountMessageSender);
+  private readonly livecountMessageSender = inject(LiveCountMessageSender);
   private readonly store = inject(Store);
 
   private initializedSender = false;
 
-  hubUnstarted$ = createEffect(() =>
+  private readonly sessionToken = toSignal(this.authenticateApi.sessionToken$);
+
+  private readonly sessionSupportsLcMessage = computed(() => {
+    const sessionToken = this.sessionToken();
+    if (!sessionToken || !sessionToken.uuid || !sessionToken.accessToken) {
+      return false;
+    }
+
+    if (sessionToken.idToken) {
+      // if is standalone browser app then don't register message handler
+      return;
+    }
+
+    const now = new Date();
+    const expires = new Date(sessionToken.expires);
+
+    if (expires <= now) {
+      return false;
+    }
+
+    return true;
+  });
+
+  constructor() {
+    let disposeHandler: () => void;
+    effect(() => {
+      disposeHandler?.();
+
+      if (this.sessionSupportsLcMessage()) {
+        const protocol = this.lcMessageProtocolProvider.protocol();
+        disposeHandler = protocol.addMessageHandler();
+      }
+    });
+  }
+
+  ready$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SIGNALR_HUB_UNSTARTED), // dispatched when hub is created
-      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
-        const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
-          map((strMessage: string) => {
-            const message = JSON.parse(strMessage) as ReceivedLiveCountMessage;
-
-            this.logger.debug('%c ReceiveMessageToUser', 'background: #222; color: pink', message);
-
-            // This SignalR callback is not handled by Zone, so we need to use ngZone.run() to make
-            // the asynchronous operation callback in the Angular zone and trigger change detection
-            // automatically (without this there are warnings on route changes).
-            // see: https://angular.io/guide/zone#ngzone-run-and-runoutsideofangular
-            this.ngZone.run(() => {
-              this.livecountMessageHandler.handle(message);
-            });
-
-            return NotificationsActions.receivedMessage(message);
-          })
-        );
-
-        const hubStart$ = combineLatest([
-          this.mepAuthenticateFacade.userId$.pipe(filter((userId) => Boolean(userId))),
-          this.mepAuthenticateFacade.token$.pipe(filter((token) => Boolean(token))),
-        ]).pipe(
-          map(([userId, authToken]) => {
-            const extendedOptions: SignalRExtendedConnectionOptions = {
-              qs: {
-                userId,
-                authToken,
-              },
-            };
-
-            hub.extendedOptions = extendedOptions;
-
-            return ngrxSignalr.startSignalRHub(hub);
-          })
-        );
-
-        return merge(whenEvent$, hubStart$);
-      })
-    )
-  );
-
-  connected$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SIGNALR_CONNECTED),
-      mergeMap((_) => {
+      ofType(LiveCountMessageActions.ready),
+      mergeMap(() => {
         if (!this.initializedSender) {
-          this.notificationsSender.initialize((message) => {
-            this.store.dispatch(NotificationsActions.sendMessage(message));
+          this.livecountMessageSender.initialize((message) => {
+            this.store.dispatch(LiveCountMessageActions.sendMessage({ message }));
           });
           this.initializedSender = true;
         }
@@ -115,54 +80,15 @@ export class LiveCountMessageEffects {
         this.livecountMessageFacade.disconnected.set(false);
 
         return of(
-          NotificationsActions.sendMessage({
-            action: LiveCountMessageName.connectionReady,
-            actionParams: {},
+          LiveCountMessageActions.sendMessage({
+            message: {
+              action: LiveCountMessageName.connectionReady,
+              actionParams: {},
+            },
           })
         );
       })
     )
-  );
-
-  reconnecting$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        // SIGNALR_RECONNECTING is dispatched when losing connection, and
-        // SIGNALR_DISCONNECTED is rarely dispatched
-        ofType(SIGNALR_RECONNECTING),
-        tap(() => {
-          this.livecountMessageFacade.disconnected.set(true);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  disconnected$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SIGNALR_DISCONNECTED),
-        tap(() => {
-          this.livecountMessageFacade.disconnected.set(true);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  error$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SIGNALR_ERROR),
-        map(({ hubName, url, error }) => {
-          this.logger.error(SIGNALR_ERROR, error, {
-            extra: {
-              hubName,
-              url,
-              error,
-            },
-          });
-        })
-      ),
-    { dispatch: false }
   );
 
   sendScaleChanged$ = createEffect(() =>
@@ -170,9 +96,11 @@ export class LiveCountMessageEffects {
       ofType(updateAnnotationScaleSuccess),
       mergeMap(({ drawingId }) => {
         return of(
-          NotificationsActions.sendMessage({
-            action: LiveCountMessageName.scaleChanged,
-            actionParams: { drawingId },
+          LiveCountMessageActions.sendMessage({
+            message: {
+              action: LiveCountMessageName.scaleChanged,
+              actionParams: { drawingId },
+            },
           })
         );
       })
@@ -184,9 +112,11 @@ export class LiveCountMessageEffects {
       ofType(deleteDrawingSuccess),
       mergeMap(({ drawingId }) => {
         return of(
-          NotificationsActions.sendMessage({
-            action: LiveCountMessageName.setDrawingDeleted,
-            actionParams: { drawingId, deleted: true, message: '' },
+          LiveCountMessageActions.sendMessage({
+            message: {
+              action: LiveCountMessageName.setDrawingDeleted,
+              actionParams: { drawingId, deleted: true, message: '' },
+            },
           })
         );
       })
@@ -200,9 +130,11 @@ export class LiveCountMessageEffects {
         const actions = [];
         drawingIds.forEach((drawingId) => {
           actions.push(
-            NotificationsActions.sendMessage({
-              action: LiveCountMessageName.setDrawingDeleted,
-              actionParams: { drawingId, deleted: true, message: '' },
+            LiveCountMessageActions.sendMessage({
+              message: {
+                action: LiveCountMessageName.setDrawingDeleted,
+                actionParams: { drawingId, deleted: true, message: '' },
+              },
             })
           );
         });
@@ -217,12 +149,14 @@ export class LiveCountMessageEffects {
       ofType(DrawingsEvents.drawingVersionCreated),
       mergeMap(({ inactiveVersionId }) => {
         return of(
-          NotificationsActions.sendMessage({
-            action: LiveCountMessageName.setDrawingDeleted,
-            actionParams: {
-              drawingId: inactiveVersionId,
-              deleted: true,
-              message: 'Drawing became an inactive version after drawing compare.',
+          LiveCountMessageActions.sendMessage({
+            message: {
+              action: LiveCountMessageName.setDrawingDeleted,
+              actionParams: {
+                drawingId: inactiveVersionId,
+                deleted: true,
+                message: 'Drawing became an inactive version after drawing compare.',
+              },
             },
           })
         );
@@ -231,6 +165,7 @@ export class LiveCountMessageEffects {
   );
 
   setNewLayerStyle$ = createEffect(() =>
+    // TODO: not related to LC Message, move to another effects file
     this.actions$.pipe(
       ofType(createCompanyStyleForNewLayerSuccess, createJobStyleForNewLayerSuccess),
       mergeMap(({ style, layerId, layerName }) => {
@@ -240,6 +175,7 @@ export class LiveCountMessageEffects {
   );
 
   setActiveStyleForNewLayer$ = createEffect(() =>
+    // TODO: not related to LC Message, move to another effects file
     this.actions$.pipe(
       ofType(setLayerStyleSuccess),
       mergeMap(({ styleId }) => {
@@ -248,24 +184,18 @@ export class LiveCountMessageEffects {
     )
   );
 
-  sendMessageToUser$ = createEffect(
+  sendMessage$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(NotificationsActions.sendMessage),
-        withLatestFrom(this.mepAuthenticateFacade.userId$),
-        mergeMap(([message, userId]) => {
-          const hub = ngrxSignalr.findHub(LC_MESSAGE_HUB_NAME, this.lcMessageUri);
-          if (!hub) {
-            return of(hubNotFound({ hubName: LC_MESSAGE_HUB_NAME, url: this.lcMessageUri }));
+        ofType(LiveCountMessageActions.sendMessage),
+        tap(({ message }) => {
+          if (!this.sessionSupportsLcMessage()) {
+            return;
           }
 
-          this.logger.debug('%c SendMessageToUser', 'background: #222; color: cyan', message);
-
-          return hub.send('SendMessageToUser', userId, JSON.stringify(message));
+          this.lcMessageProtocolProvider.protocol().sendMessage(message);
         })
       ),
     { dispatch: false }
   );
-
-  whenDisconnected$ = createReconnectEffect(this.actions$, 5 * 1000);
 }
