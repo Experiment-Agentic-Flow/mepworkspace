@@ -357,6 +357,25 @@ describe('ApplicationSettingsEffects', () => {
 
       expect(resultData[0]).toEqual(ApplicationSettingsActions.loadCompanyDetailsFailure({ error }));
     });
+
+    it('should return loadCompanyDetailsSuccess with empty object when companyDetails is null', () => {
+      const customerId = 'customer123';
+      actions$ = of(ApplicationSettingsActions.loadCompanyDetails({ customerId }));
+
+      const serviceSpy = jest.spyOn(applicationSettingsServiceStub, 'getCompanyDetails').mockReturnValue(of(null));
+
+      const resultData: any = [];
+      subject.loadCompanyDetails$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(customerId);
+      expect(resultData.length).toEqual(1);
+      expect(resultData[0]).toEqual(
+        ApplicationSettingsActions.loadCompanyDetailsSuccess({
+          companyDetails: {} as CompanyDetails,
+        })
+      );
+    });
   });
   describe('saveCompanyDetails$', () => {
     it('should call saveCompanyDetails from service and return saveCompanyDetailsSuccess action', () => {
