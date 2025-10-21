@@ -42,7 +42,6 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { FeatureFlags } from '../../../../../../../hcui/takeoff/estimate/takeoff-flags';
 import { Router } from '@angular/router';
 
 @Component({
@@ -95,9 +94,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   lastCreatedEstimateId: string;
   userId: string;
   customerId: string;
-  isEstimateLandingPageEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_EstimateLandingPage
-  );
+  readonly isEstimateLandingPageEnabled = this.featureFlagsApi.getFlagStatus('TruEst_DEV_EstimateLandingPage');
 
   constructor(
     private formBuilder: FormBuilder,
