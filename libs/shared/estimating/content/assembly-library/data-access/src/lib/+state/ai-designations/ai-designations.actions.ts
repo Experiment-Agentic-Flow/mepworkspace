@@ -40,7 +40,7 @@ export const aiDesignationDescriptionChanged = createAction(
   props<{ scheduleId: string; designationId: string; newDescription: string }>()
 );
 
-export const createAiDesignations = createAction(
+export const createAiDesignationsAndContentList = createAction(
   '[AI Designations] Create AI Designations',
   props<{
     estimateId: string;
@@ -51,11 +51,11 @@ export const createAiDesignations = createAction(
   }>()
 );
 
-export const createAiDesignationsStarted = createAction(
- '[AI Designations] Create AI Designations started',
+export const createAiDesignationsAndContentListStarted = createAction(
+ '[AI Designations] Create AI Designations and Content List Started',
 );
 
-export const createAiDesignationsSuccess = createAction(
+export const createAiDesignationsAndContentListSuccess = createAction(
   '[AI Designations] Create AI Designations Success',
   props<{ drawingId: string }>()
 );

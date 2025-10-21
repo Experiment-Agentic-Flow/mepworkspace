@@ -26,7 +26,7 @@ export class AiDesignationsFacade {
   aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
   aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
   aiSchedulesInProgress = this.store.selectSignal(aiDesignationsQuery.getAiSchedulesInProgress);
-  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsSuccess));
+  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(AiDesignationsActions.createAiDesignationsAndContentListSuccess));
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(
@@ -71,7 +71,7 @@ export class AiDesignationsFacade {
     this.store.dispatch(AiDesignationsActions.createAiDesignationsCancelled({ drawingId }));
   }
 
-  createAiDesignations(
+  createAiDesignationsAndContentList(
     estimateId: string,
     designations: any[],
     contentList: ContentList,
@@ -79,7 +79,7 @@ export class AiDesignationsFacade {
     drawingId: string
   ) {
     this.store.dispatch(
-      AiDesignationsActions.createAiDesignations({ estimateId, designations, contentList, listCategories, drawingId })
+      AiDesignationsActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
     );
   }
 }

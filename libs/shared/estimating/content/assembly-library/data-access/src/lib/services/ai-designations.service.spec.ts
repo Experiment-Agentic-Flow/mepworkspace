@@ -50,7 +50,7 @@ describe('AiDesignationsService ', () => {
       };
 
       const result = [];
-      aiDesignationsService.createAiDesignations(createRequest).subscribe((res) => result.push(res));
+      aiDesignationsService.createAiDesignationsAndContentList(createRequest).subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
         'http://assemblies.service/aiDesignationsOrchestrator/createAiDesignations'
