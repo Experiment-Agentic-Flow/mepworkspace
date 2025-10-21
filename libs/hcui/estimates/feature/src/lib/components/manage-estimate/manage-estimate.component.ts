@@ -42,8 +42,8 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { FeatureFlags } from '../../../../../../../hcui/takeoff/estimate/takeoff-flags';
 import { Router } from '@angular/router';
-import { FeatureFlags } from 'libs/hcui/takeoff/estimate/takeoff-flags';
 
 @Component({
   selector: 'mep-manage-estimate',
