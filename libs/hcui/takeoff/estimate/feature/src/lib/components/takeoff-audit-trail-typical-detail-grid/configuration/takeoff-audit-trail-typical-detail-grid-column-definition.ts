@@ -127,15 +127,9 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
     width: 150,
   });
 
-  length = this.quantityColumnFactory.createQuantityColumn('length', this.quantityColumnFactory.validateQuantity, {
-    allowFiltering: false,
-    calculateDisplayValueFn: this.quantityColumnFactory.lengthCalculateDisplayValue,
-  });
+  length = this.quantityColumnFactory.createQuantityColumn('length', false);
 
-  count = this.quantityColumnFactory.createQuantityColumn('count', this.quantityColumnFactory.validateQuantity, {
-    allowFiltering: false,
-    calculateDisplayValueFn: this.quantityColumnFactory.countCalculateDisplayValue,
-  });
+  count = this.quantityColumnFactory.createQuantityColumn('count', false);
 
   drawingCalculateDisplayValue(lineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);

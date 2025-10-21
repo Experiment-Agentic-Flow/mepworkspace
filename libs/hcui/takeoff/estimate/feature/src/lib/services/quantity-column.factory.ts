@@ -19,21 +19,19 @@ export class QuantityColumnFactory {
   /**
    * Creates a column configuration for count or length
    * @param type The column type ('count' or 'length')
-   * @param validateQuantityFn The function to validate quantity values
-   * @param options Additional configuration options
+   * @param allowFiltering Whether filtering is allowed for this column
    * @returns MEPColumnOptions configuration for the column
    */
   createQuantityColumn(
     type: 'count' | 'length',
-    validateQuantityFn: (options) => boolean,
-    options: {
-      filterExpressionFn?: (filterValue, selectedFilterOperation) => any[];
-      allowFiltering?: boolean;
-      calculateDisplayValueFn?: (lineItem) => any;
-    } = {}
+    allowFiltering: boolean = true
   ): MEPColumnOptions {
     const isCount = type === 'count';
     const caption = isCount ? 'estimateTakeoffFeature.grid.count' : 'estimateTakeoffFeature.grid.length';
+
+    // Select the appropriate filter expression and display value calculation based on column type
+    const filterExpressionFn = isCount ? this.countFilterExpression : this.lengthFilterExpression;
+    const calculateDisplayValueFn = isCount ? this.countCalculateDisplayValue : this.lengthCalculateDisplayValue;
 
     return createColumnOptions({
       alignment: 'right',
@@ -56,7 +54,7 @@ export class QuantityColumnFactory {
           message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
           ignoreEmptyValue: false,
           reevaluate: true,
-          validationCallback: validateQuantityFn,
+          validationCallback: this.validateQuantity.bind(this),
         }),
         createRangeRule({
           max: 9999999999.999,
@@ -65,11 +63,11 @@ export class QuantityColumnFactory {
         }),
       ],
       allowSorting: false,
-      allowFiltering: options.allowFiltering ?? true,
+      allowFiltering: allowFiltering,
       showInColumnChooser: false,
-      calculateFilterExpression: options.filterExpressionFn,
+      calculateFilterExpression: filterExpressionFn.bind(this),
       filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
-      ...(options.calculateDisplayValueFn && { calculateDisplayValue: options.calculateDisplayValueFn }),
+      calculateDisplayValue: calculateDisplayValueFn.bind(this),
     });
   }
 
