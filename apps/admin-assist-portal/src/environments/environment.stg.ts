@@ -11,5 +11,6 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   region: 'NA',
   type: 'stg',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' }
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  tradeServiceLink: 'https://tsl.staging.tradeservice.com/'
 };

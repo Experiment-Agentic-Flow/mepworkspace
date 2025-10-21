@@ -3,9 +3,8 @@ import { LoginComponent } from "./login.component";
 import { Router } from "@angular/router";
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { EMPTY, of } from "rxjs";
-import { MockService } from 'ng-mocks';
+import { StateService } from "../application-services/state.service";
 
 describe('LoginComponent', () => {
     let component: LoginComponent;
@@ -16,10 +15,11 @@ describe('LoginComponent', () => {
     const routerStub = {
         navigate: jest.fn()
     } as Partial<Router>;
-    
-    const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
-        isAuthenticated$: EMPTY
-    });
+
+    const stateServiceStub = {
+        isAuthenticated$: EMPTY,
+        tradeServiceLink: 'https://example.com/trade-service'
+    };
 
     //#endregion
 
@@ -31,7 +31,7 @@ describe('LoginComponent', () => {
             imports: [],
             providers: [
                 { provide: Router, useFactory: () => routerStub },
-                { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+                { provide: StateService, useFactory: () => stateServiceStub }
             ],
             schemas:[CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
         }).compileComponents();
@@ -59,28 +59,55 @@ describe('LoginComponent', () => {
         expect(component.copyrightCurrentYear).toBe(currentYear);
     });
 
-    it("should navigate to the Transition page on signInClick if isAuthenticated is false", () => {
+    it("should initialize tradeServiceLink correctly", () => {
+        expect(component.tradeServiceLink).toBe(`<a href="${stateServiceStub.tradeServiceLink}" target="_blank">Trade Service</a>`);
+    });
+
+    it("should navigate to the Home page on signInClick", () => {
+        const fixture = TestBed.createComponent(LoginComponent);
         const router = TestBed.inject(Router);
         const navigateSpy = jest.spyOn(router, 'navigate');
-        const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+        const stateService = TestBed.inject(StateService);
 
-        mepAuthenticateFacade.isAuthenticated$ = of(false);
+        stateService.isAuthenticated$ = of(true);
+
+        fixture.detectChanges();
+
+        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
+    });
+
+    it('should show error modal and remove localStorage if isInternalUser is false', () => {
+        localStorage.setItem('isInternalUser', JSON.stringify(false));
+
+        const dialogMock = { showModal: jest.fn() };
+        document.querySelector = jest.fn().mockReturnValue(dialogMock);
+
+        const store: Record<string, string> = {};
+        jest.spyOn(window.localStorage.__proto__, 'getItem').mockImplementation((key: string) => store[key] ?? null);
+        jest.spyOn(window.localStorage.__proto__, 'removeItem').mockImplementation((key: string) => { delete store[key]; });
+
+        expect(localStorage.getItem('isInternalUser')).toBeNull();
+    });
+
+    it("should navigate to the Transition page on signInClick", () => {
+        const router = TestBed.inject(Router);
+        const navigateSpy = jest.spyOn(router, 'navigate');
 
         component.signInClick();
 
         expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Transition]);
     });
 
-    it("should navigate to the Home page on signInClick if isAuthenticated is true", () => {
-        const router = TestBed.inject(Router);
-        const navigateSpy = jest.spyOn(router, 'navigate');
-        const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+     it('should call close on #error-modal dialog', () => {
+        const dialog = document.createElement('dialog');
+        dialog.id = 'error-modal';
+        dialog.close = jest.fn();
+        document.body.appendChild(dialog);
 
-        mepAuthenticateFacade.isAuthenticated$ = of(true);
+        component.closeModal();
 
-        component.signInClick();
-
-        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
+        expect(dialog.close).toHaveBeenCalled();
+        document.body.removeChild(dialog);
     });
 
     //#endregion

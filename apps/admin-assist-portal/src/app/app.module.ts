@@ -7,7 +7,7 @@ import { BrowserModule } from "@angular/platform-browser";
 import { AppRoutingModule } from "./app-routing.module";
 import { RouterModule } from "@angular/router";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AdminAssistPortalLoginFeatureModule } from '@hcworkspace/admin-assist-portal/login/feature';
+import { AdminAssistPortalLoginFeatureModule, LoginOrchestrationStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
 import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
@@ -18,7 +18,6 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { EffectsModule } from "@ngrx/effects";
 import { StoreModule } from "@ngrx/store";
@@ -53,7 +52,7 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
     }),
     provideTranslocoLocale(),
     { 
-      provide: SharedLoginOrchestrationStateServiceInterface, 
+      provide: LoginOrchestrationStateServiceInterface, 
       useExisting: LoginOrchestrationStateService 
     },
   ],

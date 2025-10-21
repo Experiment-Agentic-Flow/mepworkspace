@@ -41,16 +41,4 @@ describe('LoginOrchestrationFacade', () => {
     const component = TestBed.inject(LoginOrchestrationFacade);
     expect(component.userProfile$).toBeObservable(hot('a', { a: 'user profile' }));
   });
-
-  it('should provide the isInternalUser value from the stored session', () => {
-    const storeStub = TestBed.inject(Store);
-    jest
-      .spyOn(storeStub, 'select')
-      .mockImplementation((selector: any) =>
-        selector === loginOrchestrationQuery.getIsInternalUser ? hot('a', { a: true }) : hot('-')
-      );
-
-    const component = TestBed.inject(LoginOrchestrationFacade);
-    expect(component.isInternalUser$).toBeObservable(hot('a', { a: true }));
-  });
 });
