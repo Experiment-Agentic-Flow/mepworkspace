@@ -35,15 +35,15 @@ import { locale } from 'devextreme/localization';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
-import { switchMap, take, takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { FeatureFlags } from 'C:/mepworkspace/libs/hcui/takeoff/estimate/takeoff-flags';
 import { Router } from '@angular/router';
+import { FeatureFlags } from 'libs/hcui/takeoff/estimate/takeoff-flags';
 
 @Component({
   selector: 'mep-manage-estimate',
