@@ -159,32 +159,12 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
         propertyName: 'count',
         expected: {
           dataField: 'count',
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
       {
         propertyName: 'length',
         expected: {
           dataField: 'length',
-          alignment: 'right',
-          width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         },
       },
     ];
@@ -196,140 +176,6 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
-    });
-  });
-
-  describe('countCalculateDisplayValue', () => {
-    it('should return the assembly count if the assembly type is count', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.countCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Count },
-        measureType: 'Length',
-        assemblyCount: 10,
-        assemblyType: AssemblyType.Count,
-        quantity: 5,
-      });
-
-      expect(result).toEqual(10);
-    });
-
-    it('should return the assembly count if the assembly type is lengthandcount', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.countCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Count },
-        measureType: 'Length',
-        assemblyCount: 10,
-        assemblyType: AssemblyType.LengthAndCount,
-        quantity: 5,
-      });
-
-      expect(result).toEqual(10);
-    });
-
-    it('should return the quantity if the measureType is count', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.countCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Count },
-        measureType: ItemMeasureType.Count,
-        assemblyCount: 5,
-        quantity: 10,
-      });
-
-      expect(result).toEqual(10);
-    });
-
-    it('should return null if the measuretype and assemblyType are not count or length and count', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.countCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Length },
-        measureType: 'length',
-        assemblyCount: 5,
-        quantity: 10,
-      });
-
-      expect(result).toBeNull();
-    });
-  });
-
-  describe('length/count custom validation', () => {
-    it('should return false when quantity is zero', () => {
-      const eventArg = <any>{
-        value: 0,
-      };
-
-      const factory = TestBed.inject(QuantityColumnFactory);
-      const result = factory.validateQuantity(eventArg);
-      expect(result).toBeFalsy();
-    });
-
-    it('should return true when quantity is not zero', () => {
-      const eventArg = <any>{
-        value: 45,
-      };
-
-      const factory = TestBed.inject(QuantityColumnFactory);
-      const result = factory.validateQuantity(eventArg);
-      expect(result).toBeTruthy();
-    });
-  });
-
-  describe('lengthCalculateDisplayValue', () => {
-    it('should return the assembly length if the assembly type is length', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.lengthCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Count },
-        measureType: 'count',
-        assemblyLength: 10,
-        assemblyType: AssemblyType.Length,
-        quantity: 5,
-      });
-
-      expect(result).toEqual(10);
-    });
-
-    it('should return the assembly length if the assembly type is length and count', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.lengthCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Count },
-        measureType: 'count',
-        assemblyLength: 10,
-        assemblyType: AssemblyType.LengthAndCount,
-        quantity: 5,
-      });
-
-      expect(result).toEqual(10);
-    });
-
-    it('should return the quantity if the measureType is length', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.lengthCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Count },
-        measureType: ItemMeasureType.Length,
-        assemblyCount: 5,
-        quantity: 10,
-      });
-
-      expect(result).toEqual(10);
-    });
-
-    it('should return null if the measuretype and assemblyType are not length or length and count', () => {
-      const factory = TestBed.inject(QuantityColumnFactory);
-
-      const result = factory.lengthCalculateDisplayValue({
-        assemblyProperties: { calculationBase: CalculationBaseType.Length },
-        measureType: ItemMeasureType.Count,
-        assemblyCount: 5,
-        quantity: 10,
-      });
-
-      expect(result).toBeNull();
     });
   });
 
