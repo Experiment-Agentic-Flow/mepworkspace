@@ -268,7 +268,7 @@ namespace MEP.automation.drawingUpload.Pages
         var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawing.fileName}.{drawing.fileExtension.ToString().ToLower()}";
         return drawingPath;
       });
-      var finalPath = string.Join(" \n ", paths);
+      var finalPath = string.Join("\n", paths);
 
       UploadDrawingInputField.SendKeys(finalPath);
     }
