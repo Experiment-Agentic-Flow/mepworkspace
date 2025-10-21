@@ -6,14 +6,15 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import * as HvacTakeoffQuery from './hvac-takeoff.selectors';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { HVACContentProviderFactory } from '../services/hvac-content-provider-factory';
 
 @Injectable()
 export class HvacTakeoffEffects {
   constructor(
-    private stateService: HvacTakeoffDataAccessStateService,
+    private hvacContentProviderFactory: HVACContentProviderFactory,
     private actions$: Actions,
     private store: Store
   ) {}
@@ -28,7 +29,7 @@ export class HvacTakeoffEffects {
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HvacTakeoffAction.contentSelected),
-      withLatestFrom(this.stateService.contentProviders$),
+      withLatestFrom(this.hvacContentProviderFactory.hvacContentProviders$),
       switchMap(([action, providers]) => {
         return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
       }),

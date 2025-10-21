@@ -38,6 +38,7 @@ import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } fro
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
+import { AddEndpointComponent } from './components/add-endpoint/add-endpoint.component';
 import { AddImageWithoutConnectComponent } from './components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from './components/add-image/add-image.component';
 import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
@@ -63,6 +64,7 @@ import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
+    AddEndpointComponent,
     CommonModule,
     RouterModule,
     ScrollingModule,

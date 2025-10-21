@@ -33,7 +33,7 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
-import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { metaReducers, reducers } from './app/+state/app.reducer';
@@ -49,8 +49,8 @@ import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItemsUpdateMonitor } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+} from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AssemblyItemsUpdateMonitor } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
@@ -65,12 +65,12 @@ import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
-import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 
 if (environment.production) {
   enableProdMode();
@@ -123,7 +123,7 @@ bootstrapApplication(AppComponent, {
       SharedPlatformGainsightUtilModule,
       SharedEstimatingItemLibraryDataAccessModule,
       SharedAssembliesDataAccessModule,
-      SharedContentProviderTopazDiscoveryDataAccessModule,
+      SharedEstimatingContentTopazDataAccessModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedLegacyUtilsCommonModule,

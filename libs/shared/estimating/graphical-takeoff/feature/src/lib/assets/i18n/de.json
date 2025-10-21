@@ -17,6 +17,7 @@
     "next": "Weiter",
     "undoInRun": "Rückgängig machen",
     "deleteAnnotation": "Löschen",
+    "setAsEndpoint": "[Set as Endpoint]",
     "copy": "Kopieren",
     "paste": "Einfügen",
     "multiPageRun": "Mehrseitige Lauf",

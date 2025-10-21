@@ -43,7 +43,7 @@ apps/sxui/                                          @@Blaze
 apps/sxmobile/                                      @@Fireflies
 apps/vendorweb3d/                                   @@Fireflies
 apps/quick-adds-assistant/                          @@SoftServe
-apps/materials-gpt/                                 @@SoftServe
+apps/materials-gpt/                                 @@SoftServe marius_golea@trimble.com
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                                  @@ConArtist
@@ -98,13 +98,16 @@ libs/hcui/shared/                                   @@Quantum @@Willow @@Beethov
 libs/hcui/typicals/                                 @@Quantum
 libs/hcui/wbs/                                      @@Quantum
 
-libs/livecount/                                     @@PinkPanther @@Phoenix
+libs/livecount/                                     @@PinkPanther @@BlackPanthers @@Phoenix
 libs/livecount/connect-viewer/                      @@BlackPanthers
 libs/livecount/jobs/                                @@PinkPanther
 libs/livecount/mep-grid-views/                      @@BlackPanthers
+libs/livecount/message/                             @@PinkPanther
 libs/livecount/models/                              @@BlackPanthers
 libs/livecount/projects/                            @@PinkPanther
 libs/livecount/quantity-takeoff/                    @@BlackPanthers
+libs/livecount/signalr/                             @@PinkPanther
+libs/livecount/utilities/routing/                   @@PinkPanther
 
 libs/shared/                                        @@EstimationMepGroup
 libs/shared/application/navigation/                 @@Beethoven

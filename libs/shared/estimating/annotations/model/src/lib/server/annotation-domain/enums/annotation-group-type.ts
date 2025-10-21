@@ -21,4 +21,5 @@ export enum AnnotationGroupType {
   dimension = 'dimensionLine',
   linkedView = 'linkedView',
   image = 'image',
+  pathway = 'pathway',
 }
