@@ -49,6 +49,21 @@ export class TakeoffOrchestratorEffects {
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub
   ) {}
 
+  /**
+   * Transform CrudOperation from server's 'Save' | 'Delete' value to client's CrudOperation enum
+   * @throws {Error} If serverValue is not a recognized operation
+   */
+  private transformCrudOperation(serverValue: 'Save' | 'Delete'): CrudOperation {
+    switch (serverValue) {
+      case 'Save':
+        return CrudOperation.save;
+      case 'Delete':
+        return CrudOperation.delete;
+      default:
+        throw new Error(`Unknown CrudOperation from server: ${serverValue}`);
+    }
+  }
+
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
@@ -149,13 +164,25 @@ export class TakeoffOrchestratorEffects {
         const onUpdateTakeoffSuccess$ = hub
           .on<{
             success: boolean;
-            annotationGroups: AnnotationGroupSaveObject[];
+            annotationGroups: {
+              annotationGroup: AnnotationGroup;
+              crudOperation: 'Save' | 'Delete';
+            }[];
             estimateLineItemIds: string[];
           }>('UpdateTakeoffCompleted')
           .pipe(
             mergeMap((updateResultInformation) => {
               this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.update.successUpdate'));
-              const annotationGroupSaveObjects = updateResultInformation.annotationGroups;
+
+              const annotationGroupSaveObjects =
+                updateResultInformation.annotationGroups?.map(
+                  (group) =>
+                    ({
+                      ...group,
+                      crudOperation: this.transformCrudOperation(group.crudOperation),
+                    }) as AnnotationGroupSaveObject
+                ) || [];
+
               return of(
                 TakeoffOrchestratorEvents.updateTakeoffSuccess({
                   annotationGroupSaveObjects,
