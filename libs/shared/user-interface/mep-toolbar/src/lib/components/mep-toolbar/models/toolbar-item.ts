@@ -90,12 +90,32 @@ export const getDeleteToolbarItem = (item: Partial<MEPToolbarItem>) => {
 
 export const getDefaultCustomButtonToolbarItem = (item: Partial<MEPToolbarItem>) => {
   const customButton = { ...defaultSignalToolbarItem, template: 'customAction', ...item };
-  return customButton;
+  return customButton as MEPToolbarItem;
 };
 
 export const getDefaultCustomHtmlToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
   const customHtmlButton = { ...defaultSignalToolbarItem, template: 'customHtmlAction', ...item };
-  return customHtmlButton;
+  return customHtmlButton as MEPToolbarItem;
+};
+
+export const getLeftEditToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const createItem = { ...defaultToolbarItem, template: 'editAction', location: 'before', ...item };
+  return createItem as MEPToolbarItem;
+};
+
+export const getLeftDeleteToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const deleteItem = { ...defaultToolbarItem, template: 'deleteAction', location: 'before', ...item };
+  return deleteItem as MEPToolbarItem;
+};
+
+export const getLeftCustomButtonToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const customButton = { ...defaultToolbarItem, template: 'customAction', location: 'before', ...item };
+  return customButton as MEPToolbarItem;
+};
+
+export const getLeftCustomHtmlToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
+  const customHtmlButton = { ...defaultToolbarItem, template: 'customHtmlAction', location: 'before', ...item };
+  return customHtmlButton as MEPToolbarItem;
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
