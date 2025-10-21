@@ -4504,6 +4504,33 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectRowsSpy).toHaveBeenCalledWith([rowData.id], false);
     });
 
+    it('should not select the row if it is already selected', () => {
+      initComponent();
+      const rowData = { id: 'row-123', catalog: 'test' };
+      const selectRowsSpy = jest.fn();
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getSelectedRowsData: jest.fn().mockReturnValue([rowData]),
+            selectRows: selectRowsSpy,
+          },
+        },
+      };
+
+      const event = {
+        row: {
+          rowType: 'data',
+          data: rowData,
+        },
+        items: [],
+      } as any;
+
+      component.onContextMenuPreparing(event);
+
+      expect(selectRowsSpy).not.toHaveBeenCalled();
+    });
+
     it('should create context menu component with correct inputs', () => {
       initComponent();
       const rowData = { id: 'row-123', catalog: 'test' };
@@ -4536,15 +4563,39 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.items[0].template).toBeDefined();
     });
 
-    it('should handle delete action from context menu', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const mepGridApi = { isRowEditing: signal(false) };
-      component.onGridApiReady(mepGridApi);
-      fixture.detectChanges();
+    it('should set up context menu items array with a template function', () => {
+      initComponent();
+      const rowData = { id: 'row-123', catalog: 'test' };
+      const mockMenuOptions = [{ id: 'menuDelete', text: 'Delete', action: 'delete', items: [] }];
 
-      const deleteItemFunctionalitySpy = jest.spyOn(component as any, 'deleteItemFunctionality');
+      const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
+      jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
 
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getSelectedRowsData: jest.fn().mockReturnValue([rowData]),
+            selectRows: jest.fn(),
+          },
+        },
+      };
+
+      const event = {
+        row: {
+          rowType: 'data',
+          data: rowData,
+        },
+        items: [],
+      } as any;
+
+      component.onContextMenuPreparing(event);
+
+      expect(event.items.length).toBe(1);
+      expect(typeof event.items[0].template).toBe('function');
+    });
+
+    it('should use runInInjectionContext to create the context menu component', () => {
+      initComponent();
       const rowData = { id: 'row-123', catalog: 'test' };
       const mockMenuOptions = [{ id: 'menuDelete', text: 'Delete', action: 'delete', items: [] }];
 
@@ -4568,11 +4619,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         items: [],
       } as any;
 
-      component.onContextMenuPreparing(event);
-
-      // Manually trigger the menu item click to simulate user interaction
-      // This tests the subscription logic
-      expect(deleteItemFunctionalitySpy).not.toHaveBeenCalled();
+      expect(() => component.onContextMenuPreparing(event)).not.toThrow();
+      expect(event.items.length).toBe(1);
     });
   });
 
