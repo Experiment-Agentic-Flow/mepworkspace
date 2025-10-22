@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationSaveProcessor from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';

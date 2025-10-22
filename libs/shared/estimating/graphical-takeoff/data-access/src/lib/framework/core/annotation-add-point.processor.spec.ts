@@ -9,8 +9,8 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import Connection from './connection';
-import AnnotationSaveProcessor from './data-serializer';
 import Utilities from './utilities';
 
 describe('AnnotationAddPointProcessor', () => {

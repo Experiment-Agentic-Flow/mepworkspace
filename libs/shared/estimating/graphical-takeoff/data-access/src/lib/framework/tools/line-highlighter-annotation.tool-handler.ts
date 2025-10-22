@@ -11,8 +11,8 @@ import {
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
-import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';

@@ -4,8 +4,8 @@ import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { FabricCircleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
-import AnnotationSaveProcessor from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';

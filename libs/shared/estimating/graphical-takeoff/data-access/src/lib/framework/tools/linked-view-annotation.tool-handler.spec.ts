@@ -17,7 +17,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LinkedViewService } from '../../services/linked-view.service';
-import AnnotationSaveProcessor from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';

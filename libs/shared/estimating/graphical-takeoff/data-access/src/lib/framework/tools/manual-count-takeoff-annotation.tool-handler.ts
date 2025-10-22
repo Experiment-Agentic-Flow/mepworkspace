@@ -12,7 +12,7 @@ import { cloneDeep, last } from 'lodash';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';

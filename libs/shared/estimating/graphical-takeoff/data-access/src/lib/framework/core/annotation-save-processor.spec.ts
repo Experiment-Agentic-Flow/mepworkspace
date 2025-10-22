@@ -33,8 +33,8 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LegendProcessor } from '../legend/legend.processor';
 import { FabricAction } from '../models/fabric-action.enum';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
-import AnnotationSaveProcessor from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';

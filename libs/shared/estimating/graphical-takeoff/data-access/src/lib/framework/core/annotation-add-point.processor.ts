@@ -6,8 +6,8 @@ import {
   FabricLengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AttachPoint } from '../models/attach-point';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import Connection from './connection';
-import AnnotationSaveProcessor from './data-serializer';
 import Utilities from './utilities';
 
 @Injectable({

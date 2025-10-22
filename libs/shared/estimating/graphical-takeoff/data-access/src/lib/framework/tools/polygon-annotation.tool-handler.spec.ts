@@ -12,7 +12,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import AnnotationSaveProcessor from '../core/data-serializer';
+import AnnotationSaveProcess../core/annotation-save-processorerializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';

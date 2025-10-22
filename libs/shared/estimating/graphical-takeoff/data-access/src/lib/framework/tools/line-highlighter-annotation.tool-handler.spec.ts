@@ -12,7 +12,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import Connection from '../core/connection';
-import AnnotationSaveProcessor from '../core/data-serializer';
+import AnnotationSaveProcess../core/annotation-save-processorerializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';

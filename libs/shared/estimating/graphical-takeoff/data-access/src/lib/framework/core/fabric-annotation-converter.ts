@@ -24,6 +24,9 @@ import {
   LinkedViewAnnotation,
   ManualCountTakeoffAnnotation,
   NoteAnnotation,
+  PathwayAnnotation,
+  PathwayCircleAnnotation,
+  PathwayLineAnnotation,
   PenAnnotation,
   PolygonAnnotation,
   PolygonWorkspaceAnnotation,
@@ -52,6 +55,7 @@ import {
   FabricLinkedViewAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricNoteAnnotation,
+  FabricPathwayAnnotation,
   FabricPenAnnotation,
   FabricPolygonAnnotation,
   FabricPolygonWorkspaceAnnotation,
@@ -72,7 +76,6 @@ import {
   ITriangleOptions,
 } from 'fabric/fabric-impl';
 import { groupBy } from 'lodash';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -118,6 +121,9 @@ export class FabricAnnotationConverter {
           }
           case AnnotationGroupType.note: {
             return this.fromNoteAnnotationGroup(group as AnnotationGroup<NoteAnnotation>);
+          }
+          case AnnotationGroupType.pathway: {
+            return this.fromPathAnnotationGroup(group as AnnotationGroup<PathwayAnnotation>);
           }
           case AnnotationGroupType.pen: {
             return this.fromPenAnnotationGroup(group as AnnotationGroup<PenAnnotation>);
@@ -263,6 +269,10 @@ export class FabricAnnotationConverter {
         }
         case AnnotationGroupType.note: {
           results.push(this.toNoteAnnotationGroup(fabricGroup as FabricNoteAnnotation[]));
+          break;
+        }
+        case AnnotationGroupType.pathway: {
+          results.push(this.toPathwayAnnotationGroup(fabricGroup as FabricPathwayAnnotation[]));
           break;
         }
         case AnnotationGroupType.freehandHighlighter: {
@@ -1768,7 +1778,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  private toLinkedViewAnnotationGroup(obj: FabricLinkedViewAnnotation): AnnotationGroup<LinkedViewAnnotation> {
+  toLinkedViewAnnotationGroup(obj: FabricLinkedViewAnnotation): AnnotationGroup<LinkedViewAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
     const annotations: Required<LinkedViewAnnotation>[] = [
       {
@@ -2011,6 +2021,212 @@ export class FabricAnnotationConverter {
       Object.assign(result, props.annotationProperties);
       return result;
     });
+  }
+
+  private fromPathAnnotationGroup(group: AnnotationGroup<PathwayAnnotation>): FabricPathwayAnnotation[] {
+    return group.annotations.map((annotation) => {
+      if (annotation.type === AnnotationType.circle) {
+        const props: PropertiesFromAnnotation<PathwayCircleAnnotation, ICircleOptions, 'type'> = {
+          fabricProperties: {
+            angle: annotation.angle,
+            height: annotation.height,
+            left: annotation.left,
+            opacity: annotation.opacity,
+            originX: annotation.originX,
+            originY: annotation.originY,
+            radius: annotation.radius,
+            scaleX: annotation.scaleX,
+            scaleY: annotation.scaleY,
+            strokeWidth: annotation.strokeWidth,
+            top: annotation.top,
+            visible: annotation.visible,
+            width: annotation.width,
+          },
+          annotationProperties: {
+            baseFill: annotation.baseFill,
+            baseStroke: annotation.baseStroke,
+            baseVertexStroke: annotation.baseVertexStroke,
+            connectionIds: annotation.connectionIds,
+            counted: annotation.counted,
+            customDescription: group.customDescription,
+            description: group.description,
+            detailScaleMultiplier: group.detailScaleMultiplier,
+            drawingId: annotation.drawingId,
+            estimateId: group.estimateId,
+            groupId: annotation.groupId,
+            groupType: AnnotationGroupType.pathway,
+            hidden: annotation.hidden,
+            id: annotation.id,
+            isIsometric: annotation.isIsometric,
+            layerId: annotation.layerId,
+            locked: annotation.locked,
+            multiPageId: group.multiPageId,
+            order: group.order,
+            ordinal: annotation.ordinal,
+            sourceName: group.sourceName,
+            styleId: annotation.styleId,
+            subJobId: group.subJobId,
+            totalIsoLength: group.totalIsoLength,
+            userId: group.user?.id,
+            userName: group.user?.name,
+            version: annotation.version,
+            workspaceId: group.workspaceId,
+          },
+        };
+        const result = new fabric.Circle(props.fabricProperties) as FabricPathwayAnnotation;
+
+        Object.assign(result, props.annotationProperties);
+        return result;
+      } else {
+        const props: PropertiesFromAnnotation<PathwayLineAnnotation, ILineOptions, 'x1' | 'y1' | 'x2' | 'y2' | 'type'> =
+          {
+            fabricProperties: {
+              angle: annotation.angle,
+              height: annotation.height,
+              left: annotation.left,
+              opacity: annotation.opacity,
+              originX: annotation.originX,
+              originY: annotation.originY,
+              scaleX: annotation.scaleX,
+              scaleY: annotation.scaleY,
+              strokeWidth: annotation.strokeWidth,
+              top: annotation.top,
+              visible: annotation.visible,
+              width: annotation.width,
+            },
+            annotationProperties: {
+              baseStroke: annotation.baseStroke,
+              counted: annotation.counted,
+              customDescription: group.customDescription,
+              description: group.description,
+              detailScaleMultiplier: group.detailScaleMultiplier,
+              drawingId: annotation.drawingId,
+              estimateId: group.estimateId,
+              groupId: annotation.groupId,
+              groupType: AnnotationGroupType.pathway,
+              hidden: annotation.hidden,
+              id: annotation.id,
+              isIsometric: annotation.isIsometric,
+              layerId: annotation.layerId,
+              length: annotation.length,
+              locked: annotation.locked,
+              multiPageId: group.multiPageId,
+              order: group.order,
+              ordinal: annotation.ordinal,
+              sourceName: group.sourceName,
+              styleId: annotation.styleId,
+              subJobId: group.subJobId,
+              totalIsoLength: group.totalIsoLength,
+              userId: group.user?.id,
+              userName: group.user?.name,
+              version: annotation.version,
+              workspaceId: group.workspaceId,
+            },
+          };
+        const result = new fabric.Line(
+          [annotation.x1, annotation.y1, annotation.x2, annotation.y2],
+          props.fabricProperties
+        ) as FabricPathwayAnnotation;
+
+        Object.assign(result, props.annotationProperties);
+        return result;
+      }
+    });
+  }
+
+  private toPathwayAnnotationGroup(objects: FabricPathwayAnnotation[]): AnnotationGroup<PathwayAnnotation> {
+    const firstAnnotation = objects[0];
+
+    const annotations: Required<PathwayAnnotation>[] = objects.map((obj) => {
+      const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
+      if (obj.type === AnnotationType.circle) {
+        return {
+          angle: obj.angle,
+          baseFill: obj.baseFill,
+          baseStroke: obj.baseStroke,
+          baseVertexStroke: obj.baseVertexStroke,
+          connectionIds: obj.connectionIds,
+          counted: obj.counted,
+          drawingId: obj.drawingId,
+          groupId: obj.groupId,
+          groupType: AnnotationGroupType.pathway,
+          height: obj.height,
+          hidden: obj.hidden,
+          id: obj.id,
+          isIsometric: obj.isIsometric,
+          layerId: obj.layerId,
+          left: absoluteCoords.left,
+          locked: obj.locked,
+          opacity: obj.opacity,
+          ordinal: obj.ordinal,
+          originX: obj.originX,
+          originY: obj.originY,
+          radius: obj.radius,
+          scaleX: obj.scaleX,
+          scaleY: obj.scaleY,
+          strokeWidth: obj.strokeWidth,
+          styleId: obj.styleId,
+          top: absoluteCoords.top,
+          type: AnnotationType.circle,
+          version: obj.version,
+          visible: obj.visible,
+          width: obj.width,
+        };
+      } else {
+        return {
+          angle: obj.angle,
+          baseStroke: obj.baseStroke,
+          counted: obj.counted,
+          drawingId: obj.drawingId,
+          groupId: obj.groupId,
+          groupType: AnnotationGroupType.pathway,
+          height: obj.height,
+          hidden: obj.hidden,
+          id: obj.id,
+          isIsometric: obj.isIsometric,
+          layerId: obj.layerId,
+          left: absoluteCoords.left,
+          length: obj.length,
+          locked: obj.locked,
+          opacity: obj.opacity,
+          ordinal: obj.ordinal,
+          originX: obj.originX,
+          originY: obj.originY,
+          scaleX: obj.scaleX,
+          scaleY: obj.scaleY,
+          strokeWidth: obj.strokeWidth,
+          style: obj.styleId,
+          styleId: obj.styleId,
+          top: absoluteCoords.top,
+          type: AnnotationType.line,
+          version: obj.version,
+          visible: obj.visible,
+          width: obj.width,
+          x1: obj.x1,
+          x2: obj.x2,
+          y1: obj.y1,
+          y2: obj.y2,
+        };
+      }
+    });
+
+    return {
+      customDescription: firstAnnotation.customDescription,
+      description: firstAnnotation.description,
+      detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
+      drawingId: firstAnnotation.drawingId,
+      estimateId: firstAnnotation.estimateId,
+      estimateLineItemId: undefined,
+      id: firstAnnotation.groupId,
+      multiPageId: firstAnnotation.multiPageId,
+      order: firstAnnotation.order,
+      sourceName: firstAnnotation.sourceName,
+      subJobId: firstAnnotation.subJobId,
+      totalIsoLength: firstAnnotation.totalIsoLength,
+      user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
+      workspaceId: firstAnnotation.workspaceId,
+      annotations,
+    };
   }
 
   private toNoteAnnotationGroup(objects: FabricNoteAnnotation[]): AnnotationGroup<NoteAnnotation> {
