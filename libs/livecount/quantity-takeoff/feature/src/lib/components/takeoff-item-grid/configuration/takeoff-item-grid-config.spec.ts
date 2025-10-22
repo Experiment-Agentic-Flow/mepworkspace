@@ -339,6 +339,8 @@ describe('TakeoffItemGridConfig', () => {
           quantity3: {
             value: 10,
           },
+          itemDescription: 'Some description',
+          itemType: null,
         },
       };
 
