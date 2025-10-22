@@ -96,7 +96,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemsQuantities),
       switchMap((action) => {
-        const updateObservables = action.estimateLineItemsDataBatch.map((item) =>
+        const updateObservables = action.quantityUpdates.map((item) =>
           this.estimateItemService.updateLineItemQuantities(item.itemId, item.count, item.length).pipe(
             // Return the item ID for each successful update
             map(() => item.itemId),
