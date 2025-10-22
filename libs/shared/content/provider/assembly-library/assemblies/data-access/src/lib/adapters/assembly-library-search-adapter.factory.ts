@@ -6,6 +6,7 @@ import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter'
 import { DesignationsSearchAdapter } from './designations-search.adapter';
 import { TranslocoService } from '@jsverse/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TrimbleAssemblySearchAdapter } from './trimble-assembly-search.adapter';
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
 export class AssemblyLibrarySearchAdapterFactory {
@@ -34,6 +35,12 @@ export class AssemblyLibrarySearchAdapterFactory {
       this.estimatesApi,
       orderBy
     );
+    return adapter;
+  }
+
+  
+  createTrimbleAssemblyAdapter(orderBy?: string) {
+    const adapter = new TrimbleAssemblySearchAdapter(this.assemblyLibrarySearchService, this.toastService, this.translocoService, orderBy);
     return adapter;
   }
 }
