@@ -17,7 +17,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Guid } from 'guid-typescript';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
@@ -29,7 +29,6 @@ import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
-import { Router } from '@angular/router';
 
 validateDevExtremeLicense();
 
@@ -37,7 +36,6 @@ describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
   let industriesApi: IndustriesApi;
   let fixture: ComponentFixture<ManageEstimateComponent>;
-  let featureFlagsApiStub: any;
 
   beforeEach(async () => {
     const allUserProjects = [
@@ -93,6 +91,10 @@ describe('ManageEstimateComponent', () => {
       updateSelectedEstimate(estimate: Estimate) {},
     };
 
+    const featureFlagsApiStub = {
+      isUkLicenseFlag$: EMPTY,
+    };
+
     const authenticateApiStub = {
       userId$: EMPTY,
     };
@@ -115,11 +117,6 @@ describe('ManageEstimateComponent', () => {
 
     const hcuiWbsApiStub = {
       getRegionalWbsReferenceData: (region: Region) => of([] as WbsReferenceData[]),
-    };
-
-    featureFlagsApiStub = {
-      isUkLicenseFlag$: EMPTY,
-      getFlagStatus: jest.fn((flag: string) => signal(false)),
     };
 
     await TestBed.configureTestingModule({
@@ -1217,33 +1214,7 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('onSubmit', () => {
-      it('should navigate to EstimateLandingPageComponent if isEstimateLandingPageEnabled is true', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(true));
-        initComponent();
-
-        const router = TestBed.inject(Router);
-        const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
-
-        component.isNewEstimate = true;
-        component.onSubmit();
-
-        expect(navigateSpy).toHaveBeenCalledWith(['estimate-landing-page'], { state: { waitForResolver: false } });
-      });
-      it('should not navigate to EstimateLandingPageComponent if isEstimateLandingPageEnabled is false', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
-        initComponent();
-
-        const router = TestBed.inject(Router);
-        const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
-
-        component.isNewEstimate = true;
-        component.onSubmit();
-
-        expect(navigateSpy).toHaveBeenCalledTimes(0);
-      });
-
-      it('should not close the dialog if the form is invalid and isEstimateLandingPageEnabled is false', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+      it('should not close the dialog if the form is invalid', () => {
         initComponent();
         jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(true);
         jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(true);
@@ -1254,8 +1225,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.close.emit).not.toHaveBeenCalledWith(false);
       });
 
-      it('should call updateSelectedEstimate from EstimatesFacade if isEstimateLandingPageEnabled is false, the form is valid and is not a new estimate', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+      it('should call updateSelectedEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
         jest
           .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
@@ -1286,8 +1256,7 @@ describe('ManageEstimateComponent', () => {
         expect(updateSelectedEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
       });
 
-      it('should not call mapFormFieldsToViewModel() when isEnterPressed is true and isEstimateLandingPageEnabled is false', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+      it('should not call mapFormFieldsToViewModel() when isEnterPressed is true', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
         jest
           .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
@@ -1311,8 +1280,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalledTimes(0);
       });
 
-      it('should call mapFormFieldsToViewModel() for isNewEstimate when isEnterPressed is false and isEstimateLandingPageEnabled is false', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+      it('should call mapFormFieldsToViewModel() for isNewEstimate when isEnterPressed is false', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
         jest
           .spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
@@ -1337,8 +1305,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
       });
 
-      it('should store the selected industry in local storage if selectIndustryEnabled is true and isEstimateLandingPageEnabled is false', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+      it('should store the selected industry in local storage if selectIndustryEnabled is true', () => {
         initComponent();
         jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
         jest.spyOn(component, 'mapFormFieldsToViewModel').mockImplementation();
@@ -1355,8 +1322,7 @@ describe('ManageEstimateComponent', () => {
         );
       });
 
-      it('should show the component when isNewEstimate is true and isEstimateLandingPageEnabled is false', () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+      it('should show the component when isNewEstimate is true', () => {
         initComponent();
         component.estimateViewModel = {
           name: 'testEstimate',
@@ -1375,8 +1341,7 @@ describe('ManageEstimateComponent', () => {
         expect(element).toBeTruthy();
       });
 
-      it(`should not show the component when isNewEstimate is false and isEstimateLandingPageEnabled is false`, () => {
-        featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
+      it(`should not show the component when isNewEstimate is false`, () => {
         initComponent();
         component.estimateViewModel = {
           name: 'testEstimate',
