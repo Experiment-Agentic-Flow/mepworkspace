@@ -38,8 +38,8 @@ import { CommandRouter, CommandState } from './command-router'
 
 export class CommandNameMap {
   name: string;
-  execute: (arg?: any) => boolean;
-  query: (commandState?: CommandState, arg?: any) => boolean;
+  execute: (arg?: unknown) => boolean;
+  query: (commandState?: CommandState, arg?: unknown) => boolean;
 
   // we pass in the "this" from the executer so we can correctly invoke
   constructor(name: string, commandsThis: Object, executeName: string, queryName: string) {
@@ -50,8 +50,8 @@ export class CommandNameMap {
           throw new Error("CommandNameMap: commandThis[queryName] is invalid");
 
       this.name = name;
-      this.execute = (arg?: any): boolean => commandsThis[executeName](arg);
-      this.query = (commandState?: CommandState, arg?: any): boolean => commandsThis[queryName](commandState, arg);
+      this.execute = (arg?: unknown): boolean => commandsThis[executeName](arg);
+      this.query = (commandState?: CommandState, arg?: unknown): boolean => commandsThis[queryName](commandState, arg);
   }
 }
 
