@@ -27,6 +27,7 @@ import { CostType } from '../../../data/CostType';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { EstimateCommandSpinnerController } from '../estimate-command-spinner-controller';
 
 describe('EstimateItemCommandExecuter', () => {
   let commandRouter = new CommandRouter();
@@ -390,7 +391,7 @@ describe('EstimateItemCommandExecuter', () => {
     viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
 
     // No linked measurements, so it will return early. It would fail otherwise since the full dependencies are not provided
-    expect(subject.executeUpdateEstimateItemsFromLinkedMeasurements('')).toBe(false); 
+    expect(subject.executeUpdateEstimateItemsFromLinkedMeasurements({spinnerController: new EstimateCommandSpinnerController()})).toBe(false); 
     expect(selectedRowsSpy).toHaveBeenCalled();
     expect(viewStateSpy).toHaveBeenCalled();
   });

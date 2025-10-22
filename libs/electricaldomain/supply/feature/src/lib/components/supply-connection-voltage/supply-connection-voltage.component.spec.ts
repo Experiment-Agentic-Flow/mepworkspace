@@ -4,7 +4,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { ElectricalConnectionType, SpecificPhase, SelectionOptions, NumberOptions, PhaseConductorSizingMode, VoltageDropMode, VoltageDropSupplyType, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ElectricalConnectionType, SpecificPhase, SelectionOptions, NumberOptions, VoltageDropMode, VoltageDropSupplyType, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 
@@ -42,12 +42,6 @@ describe('SupplyConnectionVoltageComponent', () => {
     voltageDropSettings: { addAdditionalDropAllowance: false, limitsPercent: 5, voltageDropMode: VoltageDropMode.Standard, supplyType: VoltageDropSupplyType.Private}
   }
 
-  let phaseCondSizeOpts: SelectionOptions<PhaseConductorSizingMode> = {
-    available: true,
-    availableOptions: [],
-    notAvailableReason: ''
-  }
-
   let voltageDropSettingsOpts : VoltageDropSettingsOptions = {
     addAdditionalDropAllowance: {available: true, notAvailableReason: ''},
     limitsPercent: dummyNumberOpts,
@@ -64,7 +58,6 @@ describe('SupplyConnectionVoltageComponent', () => {
     supplyFacade.fetchedSupply$ = of(supply);
     supplyFacade.fetchedVoltageDropSettingOptions$ = of(voltageDropSettingsOpts);
     supplyFacade.fetchedFrequencyOptions$ = EMPTY;
-    supplyFacade.fetchedPhaseConductorSizingModeOptions$ = of(phaseCondSizeOpts);
     supplyFacade.fetchedNumberInParallel$ = EMPTY;
     supplyFacade.fetchedNominalSinglePhaseVoltageOptions$ = of(dummyNumberOpts);
     supplyFacade.fetchedNominalThreePhaseVoltageOptions$ = of(dummyNumberOpts);

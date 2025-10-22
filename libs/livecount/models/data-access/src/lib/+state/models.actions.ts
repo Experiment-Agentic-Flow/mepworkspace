@@ -19,6 +19,7 @@ export enum ModelsActionTypes {
   updateModelsError = '[Models] Update Models Error',
   selectedModel = '[Models] Selected Model',
   resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
+  handleModelConversionFailure = '[Models] Handle Model Conversion Failure',
   deleteModel = '[Models] Delete Model',
   deleteModelSuccess = '[Models] Delete Model Success',
   deleteModelError = '[Models] Delete Model Error',
@@ -87,4 +88,9 @@ export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);
 export const getAllTemplatesSuccess = createAction(
   ModelsActionTypes.getAllTemplatesSuccess,
   props<{ templates: Template[] }>()
+);
+
+export const handleModelConversionFailure = createAction(
+  ModelsActionTypes.handleModelConversionFailure, 
+  props<{ jobModelId: string }>()
 );

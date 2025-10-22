@@ -25,23 +25,18 @@
           [placeholder]="t('namePlaceholder')"
         />
 
-        @if (endPointForm.controls.name.touched) {
-          <div>
-            @if (endPointForm.controls.name.errors; as errs) {
-              @if (errs?.required) {
-                <label class="theme-input-error-message">
-                  {{ t('nameRequired') }}
-                </label>
-              }
-              @if (errs?.whitespace) {
-                <label class="theme-input-error-message">
-                  {{ t('nameRequired') }}
-                </label>
-              }
+      @if (endPointForm.controls.name.touched) {
+        <div>
+          @if (endPointForm.controls.name.errors; as errs) {
+            @if (errs?.required || errs?.whitespace) {
+              <label class="theme-input-error-message">
+                {{ t('nameRequired') }}
+              </label>
             }
-          </div>
-        }
-      </div>
+          }
+        </div>
+      }
+    </div>
 
       <div class="buttons-section">
         <button type="button" (click)="onCancel()" class="btn btn-secondary">
