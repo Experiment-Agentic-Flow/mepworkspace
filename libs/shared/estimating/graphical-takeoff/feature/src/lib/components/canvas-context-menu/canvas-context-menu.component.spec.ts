@@ -590,6 +590,36 @@ describe('CanvasContextMenuComponent', () => {
           expect(sharedGraphicalTakeoffFacade.paste).not.toHaveBeenCalled();
         });
 
+        describe('Set as Endpoint', () => {
+          it('should show the "Set as Endpoint" item if the selected object supports being an endpoint', () => {
+            jest.spyOn(contextProcessor, 'canSetAsEndpoint').mockReturnValue(true);
+
+            createComponent().onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'setAsEndpointMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.setAsEndpoint');
+          });
+
+          it('should NOT show the "Set as Endpoint" item if the selected object does not support being an endpoint', () => {
+            jest.spyOn(contextProcessor, 'canSetAsEndpoint').mockReturnValue(false);
+
+            createComponent().onShowing(e);
+
+            expect(component.items.some((x) => x.id === 'setAsEndpointMenuItem')).toBe(false);
+          });
+
+          it('should call setShowAddEndpointPopup on click', () => {
+            jest.spyOn(contextProcessor, 'canSetAsEndpoint').mockReturnValue(true);
+
+            createComponent().onShowing(e);
+            const item = component.items.find((x) => x.id === 'setAsEndpointMenuItem');
+            item.callback();
+
+            expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledWith(true);
+          });
+        });
+
         describe('selectedObject', () => {
           let selectedObject: ContextInfo['selectedObject'];
           beforeEach(() => {

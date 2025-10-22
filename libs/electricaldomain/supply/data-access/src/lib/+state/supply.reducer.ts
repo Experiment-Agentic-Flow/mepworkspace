@@ -270,18 +270,6 @@ const reducer = createReducer(
     }
   })),
 
-  on(SupplyActions.setPhaseConductorSizingMode, (state, { phaseConductorSizingMode }) => ({
-    ...state,
-    supplyEntity:
-    {
-      ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, phaseConductorSizingMode: phaseConductorSizingMode
-      }
-    }
-  })),
-
   on(SupplyActions.setNumberInParallel, (state, { numberInParallel }) => ({
     ...state,
     supplyEntity:

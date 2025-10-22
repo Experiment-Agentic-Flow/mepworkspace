@@ -27,7 +27,7 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   }
 
   @Output() startSearch = new EventEmitter<string>();
-  @Output() suggestionSelected = new EventEmitter<{ suggestion: string, filters: Filters, filtersState: FiltersState }>();
+  @Output() suggestionSelected = new EventEmitter<{ suggestion: string }>();
   @Output() findProductSuggestions = new EventEmitter<string>();
  
   showSuggestions = false;
@@ -87,11 +87,7 @@ export class SearchBarComponent implements OnInit, OnDestroy {
     this.showSuggestions = false;
     this.searchQuery = suggestion;
 
-    this.suggestionSelected.emit({
-      suggestion,
-      filters: this.filters,
-      filtersState: this.filtersState
-    });
+    this.suggestionSelected.emit({ suggestion });
   }
 
   onSearchQueryChange(userInput: string): void {
@@ -105,36 +101,22 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   findSuggestionsProcess(userInput: string): void {
     this.showSuggestions = true;
     this.suggestions = [];
+    const seenValues = new Set<string>();
 
     // clean up user input: keep only alphanumeric characters, hyphens, underscores, and hashes
     userInput = this.sanitizeUserInput(userInput);
 
-    // find duplicated names from different filters
-    const nameCount = new Map<string, number>();
     Object.values(this.filters ?? {}).forEach(subFilters => {
-      if (Array.isArray(subFilters)) {
-        subFilters.forEach(item => {
-          if (item.name) {
-            const key = item.name.toLowerCase();
-            nameCount.set(key, (nameCount.get(key) || 0) + 1);
-          }
-        });
-      }
-    });
-
-    Object.entries(this.filters ?? {}).forEach(([category, subFilters]) => {
       if (Array.isArray(subFilters)) {
         subFilters.forEach(item => {
           if (
             (item.name && item.name.toLowerCase().startsWith(userInput.toLowerCase())) ||
             (item.value && item.value.toLowerCase().startsWith(userInput.toLowerCase()))
           ) {
-            const key = item.name?.toLowerCase();
-            if (key && nameCount.get(key)! > 1) {
-              const displayCategory = category.charAt(0).toUpperCase() + category.slice(1);
-              this.suggestions.push(`${item.name} (${displayCategory})`);
-            } else {
-              this.suggestions.push(item.name);
+            const name = item.name;
+            if (name && !seenValues.has(name.toLowerCase())) {
+              seenValues.add(name.toLowerCase());
+              this.suggestions.push(name);
             }
           }
         });
@@ -152,16 +134,6 @@ export class SearchBarComponent implements OnInit, OnDestroy {
 
   sanitizeUserInput(input: string): string {
     return input.trim().replace(/[^a-zA-Z0-9#\-_ ]/g, '');
-  }
-
-  getSuggestionPrefix(suggestion: string): string {
-    const idx = suggestion.indexOf('(');
-    return idx > -1 ? suggestion.slice(0, idx).trim() : suggestion;
-  }
-
-  getSuggestionSuffix(suggestion: string): string {
-    const idx = suggestion.indexOf('(');
-    return idx > -1 ? ' ' + suggestion.slice(idx) : '';
   }
 
   ngOnDestroy(): void {
