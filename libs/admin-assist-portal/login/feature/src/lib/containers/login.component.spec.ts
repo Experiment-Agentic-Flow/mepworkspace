@@ -76,19 +76,6 @@ describe('LoginComponent', () => {
         expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
     });
 
-    it('should show error modal and remove localStorage if isInternalUser is false', () => {
-        localStorage.setItem('isInternalUser', JSON.stringify(false));
-
-        const dialogMock = { showModal: jest.fn() };
-        document.querySelector = jest.fn().mockReturnValue(dialogMock);
-
-        const store: Record<string, string> = {};
-        jest.spyOn(window.localStorage.__proto__, 'getItem').mockImplementation((key: string) => store[key] ?? null);
-        jest.spyOn(window.localStorage.__proto__, 'removeItem').mockImplementation((key: string) => { delete store[key]; });
-
-        expect(localStorage.getItem('isInternalUser')).toBeNull();
-    });
-
     it("should navigate to the Transition page on signInClick", () => {
         const router = TestBed.inject(Router);
         const navigateSpy = jest.spyOn(router, 'navigate');
@@ -108,6 +95,19 @@ describe('LoginComponent', () => {
 
         expect(dialog.close).toHaveBeenCalled();
         document.body.removeChild(dialog);
+    });
+
+    it('should show error modal and remove localStorage if isInternalUser is false', () => {
+        localStorage.setItem('isInternalUser', JSON.stringify(false));
+
+        const dialogMock = { showModal: jest.fn() };
+        document.querySelector = jest.fn().mockReturnValue(dialogMock);
+
+        const store: Record<string, string> = {};
+        jest.spyOn(window.localStorage.__proto__, 'getItem').mockImplementation((key: string) => store[key] ?? null);
+        jest.spyOn(window.localStorage.__proto__, 'removeItem').mockImplementation((key: string) => { delete store[key]; });
+
+        expect(localStorage.getItem('isInternalUser')).toBeNull();
     });
 
     //#endregion
