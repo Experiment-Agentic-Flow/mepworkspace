@@ -12,18 +12,19 @@ import { Observable, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
-import { ASSEMBLY_BASE_URI, LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
   constructor(
-    @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
+    @Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI,
     @Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
