@@ -3,4 +3,5 @@ export interface ActiveQuantityAnnotationInfo {
   value: number;
   pendingAnnotation: boolean;
   quantityTakeoffId: string;
+  drawingId: string;
 }

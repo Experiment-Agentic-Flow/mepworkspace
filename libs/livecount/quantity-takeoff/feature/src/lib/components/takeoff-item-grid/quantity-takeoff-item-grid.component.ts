@@ -1472,8 +1472,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       // Override with new values
       id: Guid.create().toString(),
       estimateId: this.selectedEstimateId,
-      referenceId: this.selectedDrawing.connectFileId,
-      jobModelId: this.selectedDrawing.id,
     };
 
     // Create the element with relation to the parent
@@ -1484,7 +1482,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       id: Guid.create().toString(),
       parentId: takeoffItem.id,
       estimateId: this.selectedEstimateId,
-      jobModelId: this.selectedDrawing.id,
       itemDescription: `${rowData.itemDescription} (1)`,
     };
 
@@ -1740,6 +1737,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           hasAnnotation: false,
           quantityTakeoffId: null,
           annotationId: null,
+          drawingId: null,
         };
 
         // Refresh grid to show updates
@@ -1833,6 +1831,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           const annotationInfo = {
             annotationId: groupToSave.id,
             pendingAnnotation: false,
+            drawingId: groupToSave.drawingId,
           } as ActiveQuantityAnnotationInfo;
 
           if (this.activeQuantity.annotationType === 'area') {
