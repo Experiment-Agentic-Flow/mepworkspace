@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { 
-  SearchSuggestionService,
   Vendorweb3dSearchFacade
 } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
@@ -14,8 +13,6 @@ import {
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { 
-  Filters,
-  FiltersState,
   SearchLoadTypes
 } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -51,7 +48,6 @@ export class ManufacturersComponent implements OnInit {
     private searchFacade: Vendorweb3dSearchFacade,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
     private popupControlService: PopupControlService,
-    private searchSuggestionService: SearchSuggestionService,
   ) {}
 
   ngOnInit() {
@@ -99,25 +95,8 @@ export class ManufacturersComponent implements OnInit {
     this.searchFacade.loadProductSuggestions(searchQuery.trim());
   }
 
-  handleSuggestions(event: { suggestion: string, filters: Filters, filtersState: FiltersState }) {
-    this.searchSuggestionService.handleSuggestionSelected(
-      event.suggestion,
-      event.filters,
-      event.filtersState,
-      (state) => this.searchFacade.setFiltersState(state),
-      (key, value) => {
-        this.router.navigate(['/search'], {
-          queryParams: { searchKey: this.getSuggestionPrefix(event.suggestion), [key]: value, mode: SearchViewModes.Filter },
-          queryParamsHandling: 'merge'
-        });
-      },
-      (query) => this.startSearchProcess(query),
-    );
-  }
-
-  private getSuggestionPrefix(suggestion: string): string {
-    const idx = suggestion.indexOf('(');
-    return idx > -1 ? suggestion.slice(0, idx).trim() : suggestion;
+  handleSuggestions(event: { suggestion: string }): void {
+    this.startSearchProcess(event.suggestion);
   }
 
   ngOnDestroy(): void {

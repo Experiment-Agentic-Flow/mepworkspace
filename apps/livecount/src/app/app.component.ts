@@ -97,33 +97,6 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.mepAuthenticateFacade.sessionToken$
-      .pipe(
-        filter((sessionToken) => {
-          if (!sessionToken) {
-            return false;
-          }
-
-          const now = new Date();
-          const expires = new Date(sessionToken.expires);
-
-          if (expires <= now) {
-            return false;
-          }
-
-          return Boolean(sessionToken.uuid && sessionToken.accessToken);
-        }),
-        take(1)
-      )
-      .subscribe((sessionToken) => {
-        // if is standalone browser app then don't connect to signalR
-        if (sessionToken.idToken) {
-          return;
-        }
-
-        this.livecountMessageFacade.createSignalRHub();
-      });
-
     let isSidebarExpanded = false;
 
     this.navigationFacade.isSidebarExpandedOverride$.pipe(take(1)).subscribe((expanded) => {

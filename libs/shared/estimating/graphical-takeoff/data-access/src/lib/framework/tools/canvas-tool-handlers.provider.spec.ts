@@ -22,13 +22,14 @@ import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-h
 import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool-handler';
 import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool-handler';
 import { NoteAnnotationToolHandler } from './note-annotation.tool-handler';
+import { PathwayAnnotationToolHandler } from './pathway-annotation.tool-handler';
 import { PatternSearchToolHandler } from './pattern-search.tool-handler';
+import { PenToolHandler } from './pen-annotation.tool-handler';
 import { PolygonAnnotationToolHandler } from './polygon-annotation.tool-handler';
 import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annotation.tool-handler';
 import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool-handler';
 import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool-handler';
 import { ScaleCalibrationToolHandler } from './scale-calibration.tool-handler';
-import { PenToolHandler } from './pen-annotation.tool-handler';
 import { SelectionRectangleToolHandler } from './selection-rectangle.tool-handler';
 
 describe('CanvasToolHandlersProvider', () => {
@@ -113,6 +114,7 @@ describe('CanvasToolHandlersProvider', () => {
         { provide: ManualDrawingAlignToolHandler, useValue: MockService(ManualDrawingAlignToolHandler) },
         { provide: ScaleCalibrationToolHandler, useValue: MockService(ScaleCalibrationToolHandler) },
         { provide: SelectionRectangleToolHandler, useValue: MockService(SelectionRectangleToolHandler) },
+        { provide: PathwayAnnotationToolHandler, useValue: MockService(PathwayAnnotationToolHandler) },
       ],
     }).inject(CanvasToolHandlersProvider);
   });
@@ -123,15 +125,18 @@ describe('CanvasToolHandlersProvider', () => {
 
   it('should return foreground canvas tools', () => {
     const tools = provider.getForegroundCanvasToolHandlers();
-    expect(tools.length).toBe(19);
+    expect(tools.length).toBe(20);
 
+    // workspace annotations
     expect(tools[0]).toEqual(expect.any(RectangularWorkspaceAnnotationToolHandler));
     expect(tools[1]).toEqual(expect.any(PolygonWorkspaceAnnotationToolHandler));
 
+    // takeoff annotations
     expect(tools[2]).toEqual(expect.any(ManualCountTakeoffAnnotationToolHandler));
     expect(tools[3]).toEqual(expect.any(LengthTakeoffAnnotationToolHandler));
     expect(tools[4]).toEqual(expect.any(AutoCountTakeoffAnnotationToolHandler));
 
+    // not takeoff annotations
     expect(tools[5]).toEqual(expect.any(PolygonAnnotationToolHandler));
     expect(tools[6]).toEqual(expect.any(RectangleAnnotationToolHandler));
     expect(tools[7]).toEqual(expect.any(CircleAnnotationToolHandler));
@@ -142,11 +147,13 @@ describe('CanvasToolHandlersProvider', () => {
     expect(tools[12]).toEqual(expect.any(PenToolHandler));
     expect(tools[13]).toEqual(expect.any(DimensionAnnotationToolHandler));
     expect(tools[14]).toEqual(expect.any(LinkedViewAnnotationToolHandler));
+    expect(tools[15]).toEqual(expect.any(PathwayAnnotationToolHandler));
 
-    expect(tools[15]).toEqual(expect.any(PatternSearchToolHandler));
-    expect(tools[16]).toEqual(expect.any(AutocountMissedSymbolsToolHandler));
-    expect(tools[17]).toEqual(expect.any(ManualDrawingAlignToolHandler));
-    expect(tools[18]).toEqual(expect.any(SelectionRectangleToolHandler));
+    // not annotations
+    expect(tools[16]).toEqual(expect.any(PatternSearchToolHandler));
+    expect(tools[17]).toEqual(expect.any(AutocountMissedSymbolsToolHandler));
+    expect(tools[18]).toEqual(expect.any(ManualDrawingAlignToolHandler));
+    expect(tools[19]).toEqual(expect.any(SelectionRectangleToolHandler));
   });
 
   it('should return active canvas tools', () => {

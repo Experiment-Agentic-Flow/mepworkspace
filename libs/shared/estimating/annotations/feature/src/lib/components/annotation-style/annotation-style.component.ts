@@ -43,6 +43,12 @@ export class AnnotationStyleComponent {
         ) {
           props.baseStroke = style.highlighterColor;
           props.strokeWidth = style.highlighterWidth;
+        } else if (groupType === AnnotationGroupType.pathway) {
+          props.baseFill = style.fillColor;
+          props.baseVertexStroke = style.pointColor;
+          props.baseStroke = style.lineColor;
+          props.radius = style.pointSize;
+          props.strokeWidth = style.strokeWidth;
         } else if (groupType === AnnotationGroupType.circle) {
           props.baseFill = style.fillColor;
           props.baseVertexStroke = style.pointColor;

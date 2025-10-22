@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse, Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse, ElectricalConnectionType, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, Phase, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse, ElectricalConnectionType, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, ViewSupply } from './supply.models';
 
 // Action that was purposely created when in need of doing nothing.
@@ -48,7 +48,6 @@ export const setSpecificPhase = createAction('[Set Supply Specific phase]', prop
 export const setFrequency = createAction('[Set frequency]', props<{frequency: number}>());
 export const set3PhaseVoltage = createAction('[Set 3 phase voltage]', props<{voltage: number}>());
 export const set1PhaseVoltage = createAction('[Set 1 phase voltage]', props<{voltage: number}>());
-export const setPhaseConductorSizingMode = createAction('[Set phase conductor sizing mode]', props<{phaseConductorSizingMode: PhaseConductorSizingMode}>());
 export const setNumberInParallel = createAction('[Set number in parallel]', props<{numberInParallel: number}>());
 export const setSystemEarthing = createAction('[Set system earthing]', props<{systemEarthing: SystemEarthing}>());
 export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{protectiveEquipotentialBonding: boolean}>());

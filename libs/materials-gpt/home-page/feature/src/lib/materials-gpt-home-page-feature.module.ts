@@ -12,7 +12,7 @@ import {
 } from 'devextreme-angular';
 import { HomePageComponent } from './containers/home-page/home-page.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { QuickAddsAssistantUploadsDataAccessModule } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
+import { MaterialsGptSharedFeatureModule } from '@hcworkspace/materials-gpt/shared/feature';
 
 export const homePageRoutes: Route[] = [
   {
@@ -32,7 +32,7 @@ export const homePageRoutes: Route[] = [
     TranslocoDirective,
     DxButtonModule,
     SharedUserInterfaceMepSpinnerModule,
-    QuickAddsAssistantUploadsDataAccessModule,
+    MaterialsGptSharedFeatureModule,
     DxDataGridModule
   ],
   declarations: [

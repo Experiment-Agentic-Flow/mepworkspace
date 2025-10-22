@@ -3,7 +3,7 @@
     "itemDescription": "Itembeschrijving",
     "itemType": "Item Type",
     "origin": "Oorsprong",
-    "documentName": "Documentnaam",
+    "sourceFile": "Bronbestand",
     "count": "Aantal"
   },
   "itemTypes": {
@@ -72,7 +72,7 @@
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
   },
   "linkedAnnotation": "Deze waarde is gelinkt aan een annotatie en kan alleen worden bewerkt op de tekening.",
-  "restoreQuantities": "Herstel modelgebaseerde hoeveelheden",
+  "restoreQuantities": "Herstel waarde uit het model",
   "recalculateQuantities": "Handmatig overschreven ongedaan maken",
   "manualOverwrittenValue": "Waarde is handmatig overschreven",
   "linkToAnnotation": "Aan annotatie linken",

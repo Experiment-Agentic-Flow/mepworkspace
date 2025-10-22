@@ -157,10 +157,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       closeRightCanvasPanel: jest.fn(),
       cancelRun: jest.fn(),
       canvasTool: signal<CanvasTool>(undefined),
-      setShowAddEndpointPopup: jest.fn(),
-      get showAddEndpointPopup() {
-        return signal(false);
-      },
       get splitMode() {
         return signal(undefined);
       },
@@ -1791,20 +1787,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
-    });
-  });
-
-  describe('setShowAddEndpointPopup()', () => {
-    it('should call sharedGraphicalTakeoffApi.setShowAddEndpointPopup', () => {
-      createComponent();
-
-      component.setShowAddEndpointPopup(true);
-      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(true);
-
-      (sharedGraphicalTakeoffApi.setShowAddEndpointPopup as jest.Mock).mockReset();
-
-      component.setShowAddEndpointPopup(false);
-      expect(sharedGraphicalTakeoffApi.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
 });
