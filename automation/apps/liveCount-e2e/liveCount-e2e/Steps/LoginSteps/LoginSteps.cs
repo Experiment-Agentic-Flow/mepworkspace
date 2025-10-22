@@ -13,17 +13,20 @@ namespace liveCount_e2e.Steps.LoginSteps
   public class LoginFeatureSteps
   {
     private WebDriverManager _webDriverManager;
+    private ScenarioContext _scenarioContext;
     private JobsHelper _jobsHelper;
     private HeaderPage _headerPage;
 
     public LoginFeatureSteps
       (
       WebDriverManager webDriverManager,
+      ScenarioContext scenarioContext,
       HeaderPage headerPage,
       JobsHelper jobsHelper
       )
     {
       _webDriverManager = webDriverManager;
+      _scenarioContext = scenarioContext;
       _jobsHelper = jobsHelper;
       _headerPage = headerPage;
     }
@@ -31,7 +34,16 @@ namespace liveCount_e2e.Steps.LoginSteps
     [Given(@"the estimator for (.*) has logged in")]
     public void GivenIHaveJustLoggedInAsUser(string regionIndustry)
     {
-      _webDriverManager.SwitchWebDriver(regionIndustry);
+      if (_scenarioContext.TryGetValue("LiveCountWebDriverManager", out LiveCountWebDriverManager liveCountManager))
+      {
+        // Use the LiveCountWebDriverManager which has the SwitchWebDriver override
+        liveCountManager.SwitchWebDriver(regionIndustry);
+      }
+      else
+      {
+        // Fallback to base manager (shouldn't happen in normal flow)
+        _webDriverManager.SwitchWebDriver(regionIndustry);
+      }
     }
 
     [Then(@"the estimator is presented with the jobs list page")]

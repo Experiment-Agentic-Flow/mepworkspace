@@ -584,22 +584,23 @@ describe('AnnotationsFacade', () => {
       expect(result).toBeUndefined();
     });
 
-    [AnnotationGroupType.dimension, AnnotationGroupType.lengthTakeoff].forEach((groupType) =>
-      it(`if selected group is ${groupType}, should return counted length with 2 decimals`, async () => {
-        const group = {
-          annotations: [{ groupType }],
-        } as AnnotationGroup;
-        fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
+    [AnnotationGroupType.dimension, AnnotationGroupType.lengthTakeoff, AnnotationGroupType.pathway].forEach(
+      (groupType) =>
+        it(`if selected group is ${groupType}, should return counted length with 2 decimals`, async () => {
+          const group = {
+            annotations: [{ groupType }],
+          } as AnnotationGroup;
+          fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
-        const subject = TestBed.inject(AnnotationsFacade);
+          const subject = TestBed.inject(AnnotationsFacade);
 
-        const result = await firstValueFrom(subject.annotationLength$);
+          const result = await firstValueFrom(subject.annotationLength$);
 
-        expect(result).toEqual(12.35);
-      })
+          expect(result).toEqual(12.35);
+        })
     );
 
-    it(`should return undefined if groupType is not dimensionLine or connectedLine`, async () => {
+    it(`should return undefined if groupType is not dimensionLine or connectedLine or pathway`, async () => {
       const group = {
         annotations: [{}],
       } as AnnotationGroup;
@@ -618,7 +619,7 @@ describe('AnnotationsFacade', () => {
     it('if selected group is countable, should return its counted count and total count', () => {
       (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(true);
       const group = {
-        annotations: [],
+        annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
@@ -632,7 +633,7 @@ describe('AnnotationsFacade', () => {
     it('if selected group is NOT countable, should return undefined', () => {
       (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(false);
       const group = {
-        annotations: [],
+        annotations: [{ groupType: AnnotationGroupType.note }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
@@ -707,7 +708,20 @@ describe('AnnotationsFacade', () => {
       expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
     });
 
-    it(`if selected group is null or groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, () => {
+    it('should return segments of a selected pathway', () => {
+      const group = {
+        annotations: [{ groupType: AnnotationGroupType.pathway }],
+      } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const result = subject.selectedAnnotationSegmentsCount();
+
+      expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
+    });
+
+    it(`if selected group is null should return 0`, () => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
@@ -721,6 +735,19 @@ describe('AnnotationsFacade', () => {
     it(`if groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, () => {
       const group = {
         annotations: [{ groupType: 'not_' + AnnotationGroupType.lengthTakeoff }],
+      } as AnnotationGroup;
+      fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const result = subject.selectedAnnotationSegmentsCount();
+
+      expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
+    });
+
+    it(`if groupType is NOT ${AnnotationGroupType.pathway}, should return 0`, () => {
+      const group = {
+        annotations: [{ groupType: 'not_' + AnnotationGroupType.pathway }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 

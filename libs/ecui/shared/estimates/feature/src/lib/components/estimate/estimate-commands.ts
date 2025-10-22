@@ -1,4 +1,3 @@
-
 import {
   CommandRouter,
   CommandState,
@@ -17,6 +16,7 @@ import {
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 
 export class EstimateCommands {
 
@@ -113,7 +113,7 @@ export class EstimateCommands {
     }
 
     if (command)
-      this.commandRouter.execute(command);
+      this.executeCommand(command);
     else
       console.log("gridCommandKeyPressed - id not handled: " + event.key);
   }
@@ -133,11 +133,11 @@ export class EstimateCommands {
     return canDo;
   }
 
-  executeCommand(cmdName: string) {
-    return this.commandRouter.execute(cmdName);
+  executeCommand(cmdName: string, arg?: unknown) {
+    return this.commandRouter.execute(cmdName, arg);
   }
- 
-  onToolbarButton(buttonId: string) {
+
+  onToolbarButton(buttonId: string, spinnerController: EstimateCommandSpinnerController | undefined) {
     let command: string;
     
     switch (buttonId) {
@@ -194,9 +194,12 @@ export class EstimateCommands {
         break;
       }
   
-  if (command) {
-    this.commandRouter.execute(command);
-  } else
-    console.log("onToolbarButton - id not handled: " + buttonId);
+    if (command) {
+      this.executeCommand(command, {
+        spinnerController: spinnerController
+      });
+    } else {
+      console.log("onToolbarButton - id not handled: " + buttonId);
+    }
   } 
 }

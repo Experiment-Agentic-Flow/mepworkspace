@@ -100,9 +100,11 @@ export class AnnotationObjectStyler {
         objectStyles.fill = null;
       }
     } else if (obj.groupType === MiscFabricGroupType.selectionRectangle) {
-        objectStyles.fill = StyleConstants.SELECTION_RECTANGLE_STYLE.fill;
-        objectStyles.stroke = StyleConstants.SELECTION_RECTANGLE_STYLE.stroke;
-        objectStyles.strokeDashArray = StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray;
+      objectStyles.fill = StyleConstants.SELECTION_RECTANGLE_STYLE.fill;
+      objectStyles.stroke = StyleConstants.SELECTION_RECTANGLE_STYLE.stroke;
+      objectStyles.strokeDashArray = StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray;
+    } else if (obj.groupType === AnnotationGroupType.pathway) {
+      //don't change the fill for circles
     } else if (
       (obj.type === AnnotationType.circle && obj.groupType !== AnnotationGroupType.arrow) ||
       obj.type === AnnotationType.rectangularWorkspace ||

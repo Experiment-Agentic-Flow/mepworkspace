@@ -2,8 +2,7 @@
  * Interface for the 'Supply' data
  */
 
-import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings,
-  PhaseConductorSizingMode, VoltageDropSettings, VoltageDropSettingsOptions,
+import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings, VoltageDropSettings, VoltageDropSettingsOptions,
   ElectricalConnectionType,
   SpecificPhase} from "../../../../../common/data-access/src/lib/common.models"
   
@@ -33,7 +32,6 @@ import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEa
       systemEarthing : SelectionOptions<SystemEarthing>;
       nonEditableProperties: string[];
       unrestrictedProperties: string[];
-      phaseConductorSizingMode: SelectionOptions<PhaseConductorSizingMode>;
       voltageDropSettings : VoltageDropSettingsOptions;
   }
   
@@ -49,14 +47,13 @@ import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEa
       nominalThreePhaseVoltage?: number;
       nominalSinglePhaseVoltage?: number;
       frequency?: number;
-      phaseFaultLevels?: FaultLevels | null
-      earthFaultLevels?: FaultLevels | null
-      systemEarthing?: SystemEarthing
-      tnEarthingSettings?: TnEarthingSettings
-      ttEarthingSettings?: TtEarthingSettings
-      voltageDropSettings?: VoltageDropSettings
-      output?: string
-      phaseConductorSizingMode?: PhaseConductorSizingMode
+      phaseFaultLevels?: FaultLevels | null;
+      earthFaultLevels?: FaultLevels | null;
+      systemEarthing?: SystemEarthing;
+      tnEarthingSettings?: TnEarthingSettings;
+      ttEarthingSettings?: TtEarthingSettings;
+      voltageDropSettings?: VoltageDropSettings;
+      output?: string;
   }
   
   // Class used for the [FromBody] request of the GetFaultLevels service.
