@@ -4901,7 +4901,7 @@ describe(TakeoffItemGridComponent.name, () => {
       } as any as MEPGridComponent;
     });
 
-    it('should reset cell value to null when cancel occurs', () => {
+    it('should reset count quantity cell value when cancel occurs', () => {
       component.isNewTakeoffInProgress = true;
       component.activeQuantity = { name: 'count', annotationType: QuantityAnnotationType.count };
 
@@ -4910,40 +4910,7 @@ describe(TakeoffItemGridComponent.name, () => {
         groupId: 'group-123',
       });
 
-      expect(newRowData.count.value).toBeNull();
-    });
-
-    it('should reset annotationId to null when cancel occurs', () => {
-      component.isNewTakeoffInProgress = true;
-      component.activeQuantity = { name: 'length', annotationType: 'length' as any };
-
-      mockCancelRunSuccessSubject.next({
-        isExternal: false,
-      });
-
-      expect(newRowData.length.annotationId).toBeNull();
-    });
-
-    it('should reset quantityTakeoffId to null when cancel occurs', () => {
-      component.isNewTakeoffInProgress = true;
-      component.activeQuantity = { name: 'area', annotationType: 'area' as any };
-
-      mockCancelRunSuccessSubject.next({
-        isExternal: false,
-      });
-
-      expect(newRowData.area.quantityTakeoffId).toBeNull();
-    });
-
-    it('should reset pendingAnnotation to false when cancel occurs', () => {
-      component.isNewTakeoffInProgress = true;
-      component.activeQuantity = { name: 'count', annotationType: 'count' as any };
-
-      mockCancelRunSuccessSubject.next({
-        isExternal: false,
-      });
-
-      expect(newRowData.count.pendingAnnotation).toBe(false);
+      expect(newRowData.count).toBeUndefined();
     });
   });
 
@@ -5305,22 +5272,19 @@ describe(TakeoffItemGridComponent.name, () => {
 
       mockRemoveCommittedAnnotationGroupSubject.next({ annotationGroupId: 'qto-2' });
 
-      expect(newRowData.count.value).toBeNull();
-      expect(newRowData.count.hasAnnotation).toBe(false);
-      expect(newRowData.count.quantityTakeoffId).toBeNull();
-      expect(newRowData.count.annotationId).toBeNull();
+      expect(newRowData.count).toBeUndefined();
     });
 
-    it('should call grid refresh after removing annotation', () => {
+    it('should call grid repaintRows after removing annotation', () => {
       mockDxGridInstance();
       component.annotationGroups = [
         { id: 'group-1', estimateLineItemId: 'qto-1', annotations: [] } as AnnotationGroup<any>,
       ];
-      const refreshSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      const repaintRowsSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'repaintRows');
 
       mockRemoveCommittedAnnotationGroupSubject.next({ annotationGroupId: 'qto-1' });
 
-      expect(refreshSpy).toHaveBeenCalled();
+      expect(repaintRowsSpy).toHaveBeenCalledWith([0]);
     });
 
     it('should call cancelRun with true after removing annotation', () => {
@@ -5367,8 +5331,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
       mockRemoveCommittedAnnotationGroupSubject.next({ annotationGroupId: 'qto-3' });
 
-      expect(newRowData.area.value).toBeNull();
-      expect(newRowData.area.hasAnnotation).toBe(false);
+      expect(newRowData.area).toBeUndefined();
       expect(newRowData.count.value).toBe(5); // Other fields unchanged
       expect(newRowData.length.value).toBe(100); // Other fields unchanged
     });
