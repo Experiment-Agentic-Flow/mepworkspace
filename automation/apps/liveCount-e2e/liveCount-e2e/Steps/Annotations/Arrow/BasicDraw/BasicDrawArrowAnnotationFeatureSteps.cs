@@ -114,7 +114,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheArrowOnTheSameDrawing()
     {
       PointCoords[] deSelectArrowCoords = { new(150, 150) };
-      PointCoords[] selectArrowCoords = { new(333, 267) };
+      PointCoords[] selectArrowCoords = { new(448, 275) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
@@ -174,7 +174,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheArrowOnADifferentDrawing()
     {
       PointCoords[] deSelectArrowCoords = { new(100, 100) };
-      PointCoords[] selectArrowCoords = { new(205, 215) };
+      PointCoords[] selectArrowCoords = { new(245, 124) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
