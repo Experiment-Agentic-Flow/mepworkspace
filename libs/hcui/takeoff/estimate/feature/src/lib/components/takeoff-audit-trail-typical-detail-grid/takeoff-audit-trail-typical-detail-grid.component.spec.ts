@@ -10,7 +10,6 @@ import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './configurat
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { signal, ViewContainerRef } from '@angular/core';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
   let component: TakeoffAuditTrailTypicalDetailGridComponent;
@@ -74,8 +73,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
     replaceNoDataElement: jest.fn(),
   });
 
-  const estimateItemUpdateNotificationsServiceStub = MockService(EstimateItemUpdateNotificationsService);
-
   beforeEach(async () => {
     Object.defineProperty(window, 'structuredClone', {
       writable: true,
@@ -101,7 +98,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimateApiStub },
         { provide: MEPGridHelperService, useValue: mepGridHelperServiceStub },
-        { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsServiceStub },
       ],
     })
       .overrideComponent(TakeoffAuditTrailTypicalDetailGridComponent, {
@@ -111,7 +107,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
             { provide: TakeoffAuditTrailTypicalDetailGridConfig, useValue: takeoffAuditTrailTypicalDetailGridConfig },
             { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub },
             { provide: MEPGridHelperService, useValue: mepGridHelperServiceStub },
-            { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsServiceStub },
           ],
         },
       })
@@ -424,19 +419,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       component.onRowUpdating(event);
 
       expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', length: 30 }]);
-    });
-  });
-
-  describe('onRowUpdated', () => {
-    it('should call notifyEstimateItemUpdate when a row is updated', () => {
-      initComponent();
-
-      const estimateItemUpdateNotificationsService = TestBed.inject(EstimateItemUpdateNotificationsService);
-      jest.spyOn(estimateItemUpdateNotificationsService, 'notifyEstimateItemUpdate');
-
-      component.onRowUpdated({});
-
-      expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalled();
     });
   });
 });
