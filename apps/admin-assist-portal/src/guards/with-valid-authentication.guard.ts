@@ -14,7 +14,7 @@ export const canActivateWithValidAuthentication: CanActivateFn = () => {
       if (valid) {
         return of(true);
       } else {
-        return buildTree(AdminAssistPortalRoutes.login);
+        return buildTree(AdminAssistPortalRoutes.Login);
       }
     })
   );

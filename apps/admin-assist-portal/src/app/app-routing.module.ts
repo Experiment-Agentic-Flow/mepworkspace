@@ -3,29 +3,23 @@ import { Routes, RouterModule } from '@angular/router';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { canActivateWithValidAuthentication } from '../guards/with-valid-authentication.guard';
-import { LoginComponent } from 'libs/admin-assist-portal/login/feature/src/lib/components/login/login.component';
-import { TransitionComponent } from 'libs/admin-assist-portal/login/feature/src/lib/components/transition/transition.component';
 
 const routes: Routes = [
-  { 
+   { 
     path: '', 
-    redirectTo: AdminAssistPortalRoutes.login,
-    pathMatch: 'full'
+    redirectTo: AdminAssistPortalRoutes.Login, 
+    pathMatch: 'full' 
   },
   { 
-    path: AdminAssistPortalRoutes.login, 
-    component:LoginComponent
-  },
-  {
-    path: AdminAssistPortalRoutes.transition,
-    component: TransitionComponent  
-  },
-  {
-    path: `${AdminAssistPortalRoutes.transition}/:code`,
-    component: TransitionComponent  
+    path: AdminAssistPortalRoutes.Login,
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/login/feature').then(m => m.AdminAssistPortalLoginFeatureModule) 
   },
   { 
-    path: AdminAssistPortalRoutes.home, 
+    path: AdminAssistPortalRoutes.Transition,
+    loadChildren: () => import('@hcworkspace/admin-assist-portal/transition/feature').then(m => m.AdminAssistPortalTransitionFeatureModule) 
+  },
+  { 
+    path: AdminAssistPortalRoutes.Home, 
     canActivate: [canActivateWithValidAuthentication],
     loadChildren: () => import('@hcworkspace/admin-assist-portal/home/feature').then(m => m.AdminAssistPortalHomeFeatureModule) 
   },
@@ -33,9 +27,9 @@ const routes: Routes = [
     path: 'externalRedirect',
     component: RedirectComponent
   },
-  {
-    path: '**',
-    redirectTo: AdminAssistPortalRoutes.login
+  { 
+    path: '**', 
+    redirectTo: AdminAssistPortalRoutes.Login 
   }
 ];
 
