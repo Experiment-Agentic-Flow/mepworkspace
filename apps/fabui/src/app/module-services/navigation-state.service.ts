@@ -60,6 +60,7 @@ export class NavigationStateService implements StateService {
         },
         this.mikeTest1(),
         this.mikeTest2(),
+        this.mikeTest3(),
         // {
         //   id: 'projects',
         //   text: 'Projects',
@@ -95,6 +96,17 @@ export class NavigationStateService implements StateService {
       icon: 'icon-project.svg',
       items: [],
       dataProductId: 'mikeTest2',
+    };
+  }
+
+  private mikeTest3(): Menu {
+    return {
+      id: 'mikeTest3',
+      text: 'Mike Test 3',
+      link: '/mike-test3',
+      icon: 'icon-project.svg',
+      items: [],
+      dataProductId: 'mikeTest3',
     };
   }
 

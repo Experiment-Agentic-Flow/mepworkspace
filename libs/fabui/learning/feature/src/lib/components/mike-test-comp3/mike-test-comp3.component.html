@@ -1,0 +1,14 @@
+<dx-pie-chart
+    id="billionairePieChart"
+    [dataSource]="billionaires"
+    type="doughnut"
+>
+    <dxi-series 
+        argumentField="country" 
+        valueField="amount"
+    >
+        <dxo-label [visible]="true">
+            <dxo-connector [visible]="true" [width]="1"></dxo-connector>
+        </dxo-label>
+    </dxi-series>
+</dx-pie-chart>

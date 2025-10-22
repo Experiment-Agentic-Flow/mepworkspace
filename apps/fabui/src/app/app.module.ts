@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { FabuiDataAccessModule } from '@hcworkspace/fabui/learning/data-access';
+import { FabuiFeatureModule } from '@hcworkspace/fabui/learning/feature';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -59,6 +60,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
     TranslocoLocaleModule,
+    FabuiFeatureModule,
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
