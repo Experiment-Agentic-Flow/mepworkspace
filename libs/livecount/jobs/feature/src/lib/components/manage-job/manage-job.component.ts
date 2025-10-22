@@ -134,46 +134,65 @@ export class ManageJobComponent implements OnInit {
   }
 
   onShowing() {
+    this.isSubmitted = false;
     this.setDefaultValues();
-    if (!this.isNewJob) {
-      this.jobForm.controls.name.setValue(this.selectedEstimate.name);
-      const localisedIndustry = this.translocoService.translate(
-        `mepEstimates.industry.${this.selectedEstimate.industry.toLowerCase()}`
-      );
-      this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
-      this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
-      this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
-      this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None;
-      this.selectedProjectId = this.selectedEstimate.projectId;
-      if (this.showProjectDropdown) {
-        this.initializeSelectedProjectForEdit();
-      }
-    } else {
+    if (this.isNewJob) {
       if (this.isNoProjectSelected) {
         this.selectedProject = this.createNewProjectOption;
       } else {
         this.selectedProjectId = this.projectId;
       }
+    } else {
+      this.populateFormForEdit();
+    }
+  }
+
+  private setDefaultValues() {
+    this.setAvailableIndustries();
+    this.loadPreviousIndustry();
+
+    this.jobForm.controls.measurementSystem.setValue(this.getDefaultMeasurementSystem());
+
+    this.setDefaultStatus();
+  }
+
+  private populateFormForEdit() {
+    this.jobForm.controls.name.setValue(this.selectedEstimate.name);
+    const localisedIndustry = this.translocoService.translate(
+      `mepEstimates.industry.${this.selectedEstimate.industry.toLowerCase()}`
+    );
+    this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
+    this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
+    this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
+    this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None;
+    this.selectedProjectId = this.selectedEstimate.projectId;
+
+    if (this.showProjectDropdown) {
+      this.initializeSelectedProjectForEdit();
     }
   }
 
   private initializeSelectedProjectForEdit() {
-    const userProject = this.selectedProjectId
-      ? this.projects.find((item) => item.id === this.selectedProjectId)
-      : null;
-    const isProjectWithoutAccess: boolean =
-      !userProject && this.selectedProjectId && this.selectedProjectId !== NO_PROJECT;
+    if (!this.selectedProjectId) {
+      this.selectedProject = null;
+      return;
+    }
 
-    if (isProjectWithoutAccess) {
-      const projectWithoutAccess: Partial<ProjectResponse> = {
+    if (this.selectedProjectId === NO_PROJECT) {
+      this.selectedProject = this.createNewProjectOption;
+      return;
+    }
+
+    const userProject = this.projects.find((item) => item.id === this.selectedProjectId);
+
+    if (userProject) {
+      this.selectedProject = userProject;
+    } else {
+      // User doesn't have access to this project
+      this.selectedProject = {
         id: this.selectedProjectId,
         name: this.translocoService.translate('mepEstimates.notInvitedToProject'),
-      };
-      this.selectedProject = projectWithoutAccess as ProjectResponse;
-    } else if (this.selectedProjectId === NO_PROJECT) {
-      this.selectedProject = this.createNewProjectOption;
-    } else {
-      this.selectedProject = userProject;
+      } as ProjectResponse;
     }
   }
 
@@ -184,64 +203,67 @@ export class ManageJobComponent implements OnInit {
   onSubmit() {
     this.isSubmitted = true;
 
-    if (this.jobForm.valid) {
-      const job: Estimate = this.jobForm.value as Estimate;
-      job.name = job.name.trim();
-      job.projectId = this.selectedProjectId;
-      job.industry = this.currentIndustry.type;
-      job.version = 2;
-      job.status = this.selectedStatusId;
+    if (!this.jobForm.valid) {
+      return;
+    }
 
-      if (this.isNoProjectSelected) {
-        this.storeSelectedIndustry();
-      }
+    const job = this.buildJobFromForm();
+    const isCreatingNewProject = !!this.selectedProject && this.selectedProject === this.createNewProjectOption;
 
-      const isCreatingNewProject = !!this.selectedProject && this.selectedProject === this.createNewProjectOption;
+    if (this.isNewJob) {
+      this.handleNewJobSubmission(job, isCreatingNewProject);
+    } else {
+      this.handleExistingJobUpdate(isCreatingNewProject);
+    }
 
-      if (isCreatingNewProject) {
-        job.estimatorName = this.user;
+    this.close.emit(true);
+  }
 
-        if (!this.isNewJob) {
-          // Update an existing job with a new project
-          this.mapFormFieldsToSelectedEstimate(false);
-          // Create a copy with updated fields but keep the original project ID for now
-          // The orchestration effect will update the project ID when the new project is created
-          const estimateToUpdate = {
-            ...this.selectedEstimate,
-            name: this.selectedEstimate.name, // Ensure name is set from form
-          };
-          this.livecountJobsFacade.updateJobWithNewProject(estimateToUpdate);
-          this.close.emit(true);
-          return;
-        } else {
-          // Create a new job with a new project
-          this.livecountJobsFacade.manageJobWithNewProject(job);
-          this.close.emit(true);
-          return;
-        }
-      }
+  private buildJobFromForm(): Estimate {
+    const job: Estimate = {
+      ...this.jobForm.value,
+      name: this.jobForm.value.name.trim(),
+      projectId: this.selectedProjectId,
+      industry: this.currentIndustry.type,
+      version: 2,
+      status: this.selectedStatusId,
+      estimatorName: this.user,
+    } as Estimate;
 
-      if (!this.isNewJob) {
-        this.mapFormFieldsToSelectedEstimate();
-        this.estimatesApi.updateSelectedEstimate(this.selectedEstimate);
-        this.close.emit(true);
-        return;
-      }
+    if (this.isNoProjectSelected) {
+      this.storeSelectedIndustry();
+    }
 
-      // Create a new job in an existing project
-      job.estimatorName = this.user;
+    return job;
+  }
+
+  private handleNewJobSubmission(job: Estimate, isCreatingNewProject: boolean): void {
+    if (isCreatingNewProject) {
+      this.livecountJobsFacade.manageJobWithNewProject(job);
+    } else {
       this.stateService.createEstimate(job);
-
-      this.close.emit(true);
     }
   }
 
-  mapFormFieldsToSelectedEstimate(includeProjectId: boolean = true) {
-    this.selectedEstimate.name = this.jobForm.controls.name.value;
+  private handleExistingJobUpdate(isCreatingNewProject: boolean): void {
+    this.mapFormFieldsToSelectedEstimate(!isCreatingNewProject);
+
+    if (isCreatingNewProject) {
+      this.livecountJobsFacade.updateJobWithNewProject(this.selectedEstimate);
+    } else {
+      this.estimatesApi.updateSelectedEstimate(this.selectedEstimate);
+    }
+  }
+
+  private mapFormFieldsToSelectedEstimate(includeProjectId: boolean = true) {
+    this.selectedEstimate.name = this.jobForm.controls.name.value.trim();
     this.selectedEstimate.industry = this.currentIndustry.type;
     this.selectedEstimate.version = 2;
     this.selectedEstimate.status = this.selectedStatusId;
     this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
+    if (this.selectedProject === this.createNewProjectOption) {
+      this.selectedEstimate.projectId = NO_PROJECT;
+    }
     if (includeProjectId) {
       this.selectedEstimate.projectId = this.selectedProjectId;
     }
@@ -272,15 +294,6 @@ export class ManageJobComponent implements OnInit {
   private getDefaultMeasurementSystem() {
     const region = this.applicationSettingsApi.region();
     return region === 'US' || region === 'CA' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-  }
-
-  private setDefaultValues() {
-    this.setAvailableIndustries();
-    this.loadPreviousIndustry();
-
-    this.jobForm.controls.measurementSystem.setValue(this.getDefaultMeasurementSystem());
-
-    this.setDefaultStatus();
   }
 
   private setDefaultStatus() {

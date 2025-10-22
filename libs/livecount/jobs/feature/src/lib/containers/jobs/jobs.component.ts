@@ -64,11 +64,6 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
-    // if(this.showAllJobs){
-    //   this.projectsApi.resetSelectedProject();
-    // }
-    // this.estimatesApi.clearSelectedEstimate();
-
     this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
 
     this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
@@ -87,12 +82,11 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
         this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
-        // if(hasProjectsFeatureOnLC){
-        //   this.projectId = selectedProjectId
-          
-        // }else{
-        //   this.projectsApi.resetSelectedProject();
-        // }
+        if (hasProjectsFeatureOnLC) {
+          this.projectId = selectedProjectId;
+        } else {
+          this.projectsApi.resetSelectedProject();
+        }
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
     if (this.jobsPageConfig.refreshEstimatesInfo) {
@@ -122,10 +116,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
 
   onCloseCreateJobPopup() {
     this.isCreateJobPopUpVisible = false;
-    if(!this.isOnEditJob()){
-      this.estimatesApi.clearSelectedEstimate();
-    }
-
+    this.estimatesApi.clearSelectedEstimate();
     this.livecountJobsFacade.setIsOnEditJob(false);
   }
 
