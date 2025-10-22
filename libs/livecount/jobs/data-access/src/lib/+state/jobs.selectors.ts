@@ -5,5 +5,6 @@ const getJobsState = createFeatureSelector<LivecountJobsPartialState, LivecountJ
 
 export const getCopyJobResult = createSelector(getJobsState, (state) => state.copyJobResult);
 export const getCopyJobError = createSelector(getJobsState, (state) => state.copyJobError);
-export const getPendingJobToCreate = createSelector(getJobsState, (state) => state.pendingJobToCreate);
+export const getPendingJob = createSelector(getJobsState, (state) => state.pendingJob);
+export const getPendingJobOperation = createSelector(getJobsState, (state) => state.pendingJobOperation);
 export const getIsOnEditJob = createSelector(getJobsState, (state) => state.isOnEditJob);
