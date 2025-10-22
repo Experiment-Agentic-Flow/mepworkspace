@@ -1,5 +1,5 @@
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchAdapter } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { MEPColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 

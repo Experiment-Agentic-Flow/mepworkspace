@@ -13,8 +13,8 @@ import {
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
-import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { AssemblySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';

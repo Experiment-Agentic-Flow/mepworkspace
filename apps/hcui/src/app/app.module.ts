@@ -64,8 +64,7 @@ import {
   StateService as SharedContentPricingStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
   SharedLayersDataAccessModule,
   LayersStateService as layersStateServiceInterface,
@@ -90,15 +89,15 @@ import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcw
 import { SharedEstimatingContentProviderTrimbleLibraryDataAccessModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+} from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+} from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -115,15 +114,15 @@ import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-a
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
-} from '@hcworkspace/shared/estimating/favorite-lists/feature';
+} from '@hcworkspace/shared/estimating/content/favorites/feature';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   StateService as ItemLibraryFeatureStateServiceInterface,
   SharedEstimatingItemLibraryFeatureModule,
-} from '@hcworkspace/shared/estimating/item-library/feature';
-import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
+} from '@hcworkspace/shared/estimating/content/item-library/feature';
+import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -158,7 +157,7 @@ import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
-import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
@@ -511,7 +510,7 @@ if (env.environment.type === 'dev') {
     HcuiEstimatesFeatureModule,
     SharedDrawingsDataAccessModule,
     SharedGraphicalTakeoffSettingsDataAccessModule,
-    SharedContentProviderTopazDiscoveryDataAccessModule,
+    SharedEstimatingContentTopazDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiEstimatesDataAccessModule,
@@ -565,7 +564,6 @@ if (env.environment.type === 'dev') {
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
-    SharedContentProviderTopazAssembliesDataAccessModule,
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,

@@ -23,7 +23,7 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { MockService } from 'ng-mocks';
 import { APPLICATION_SPECIFIC_FEATURE_FLAGS } from '../../util/constants';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
