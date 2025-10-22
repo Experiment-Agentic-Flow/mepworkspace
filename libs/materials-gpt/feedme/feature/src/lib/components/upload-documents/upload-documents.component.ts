@@ -19,19 +19,19 @@ export class UploadDocumentsComponent {
       name: 'Invoices',
       id: DocumentType.Invoice,
       icon: '/assets/images/icons/invoices-icon.svg',
-      acceptType: '.pdf,.jpeg,.jpg,.png'
+      acceptType: '.pdf'
     },
     {
       name: 'POs',
       id: DocumentType.PurchaseOrder,
       icon: '/assets/images/icons/pos-icon.svg',
-      acceptType: '.pdf,.jpeg,.jpg,.png'
+      acceptType: '.pdf'
     },
     {
       name: 'Quotes',
       id: DocumentType.Quote,
       icon: '/assets/images/icons/quotes-icon.svg',
-      acceptType: '.pdf,.jpeg,.jpg,.png'
+      acceptType: '.pdf'
     },
     {
       name: 'Catalogs',
