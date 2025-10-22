@@ -58,12 +58,12 @@ export class ManageJobComponent implements OnInit {
   selectedProject: ProjectResponse;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
-  projects: ProjectResponse[];  
+  projects: ProjectResponse[];
 
   canSelectMeasurementUnits = computed(() => {
     const region = this.applicationSettingsApi.region();
     return region === 'US' || region === 'CA';
-  }); 
+  });
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
   user: string;
@@ -74,8 +74,8 @@ export class ManageJobComponent implements OnInit {
     return this.isTrimbleConnectProjectsFeatureEnabled && this.isProjectSelectionEnabled;
   }
 
-   private readonly destroy: DestroyRef = inject(DestroyRef);
-   
+  private readonly destroy: DestroyRef = inject(DestroyRef);
+
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
     private stateService: StateService,
@@ -144,10 +144,16 @@ export class ManageJobComponent implements OnInit {
       this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
       this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
       this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None;
-    }
-    this.selectedProjectId = this.selectedEstimate.projectId;
-    if (this.showProjectDropdown) {
-      this.initializeSelectedProjectForEdit();
+      this.selectedProjectId = this.selectedEstimate.projectId;
+      if (this.showProjectDropdown) {
+        this.initializeSelectedProjectForEdit();
+      }
+    } else {
+      if (this.isNoProjectSelected) {
+        this.selectedProject = this.createNewProjectOption;
+      } else {
+        this.selectedProjectId = this.projectId;
+      }
     }
   }
 
@@ -170,7 +176,7 @@ export class ManageJobComponent implements OnInit {
       this.selectedProject = userProject;
     }
   }
-  
+
   onShown() {
     this.jobNameInput.nativeElement.focus();
   }
@@ -193,13 +199,26 @@ export class ManageJobComponent implements OnInit {
       const isCreatingNewProject = !!this.selectedProject && this.selectedProject === this.createNewProjectOption;
 
       if (isCreatingNewProject) {
-        if (!this.isNewJob) {
-          this.estimatesApi.deleteEstimate(this.selectedEstimate.id);
-        }
         job.estimatorName = this.user;
-        this.livecountJobsFacade.manageJobWithNewProject(job);
-        this.close.emit(true);
-        return;
+
+        if (!this.isNewJob) {
+          // Update an existing job with a new project
+          this.mapFormFieldsToSelectedEstimate(false);
+          // Create a copy with updated fields but keep the original project ID for now
+          // The orchestration effect will update the project ID when the new project is created
+          const estimateToUpdate = {
+            ...this.selectedEstimate,
+            name: this.selectedEstimate.name, // Ensure name is set from form
+          };
+          this.livecountJobsFacade.updateJobWithNewProject(estimateToUpdate);
+          this.close.emit(true);
+          return;
+        } else {
+          // Create a new job with a new project
+          this.livecountJobsFacade.manageJobWithNewProject(job);
+          this.close.emit(true);
+          return;
+        }
       }
 
       if (!this.isNewJob) {
@@ -209,7 +228,7 @@ export class ManageJobComponent implements OnInit {
         return;
       }
 
-      // Creating a new job in an existing project
+      // Create a new job in an existing project
       job.estimatorName = this.user;
       this.stateService.createEstimate(job);
 
@@ -217,13 +236,15 @@ export class ManageJobComponent implements OnInit {
     }
   }
 
-  mapFormFieldsToSelectedEstimate() {
+  mapFormFieldsToSelectedEstimate(includeProjectId: boolean = true) {
     this.selectedEstimate.name = this.jobForm.controls.name.value;
-    this.selectedEstimate.projectId = this.selectedProjectId;
     this.selectedEstimate.industry = this.currentIndustry.type;
     this.selectedEstimate.version = 2;
     this.selectedEstimate.status = this.selectedStatusId;
     this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
+    if (includeProjectId) {
+      this.selectedEstimate.projectId = this.selectedProjectId;
+    }
   }
 
   whitespaceValidator(control: AbstractControl) {
