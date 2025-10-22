@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   MEPGridOptions,
   MEPGridComponent,
@@ -13,7 +13,6 @@ import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeof
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { TakeoffAuditTrailTypicalDetailGridExtensionMethods } from './configuration/takeoff-audit-trail-typical-detail-grid-extension-methods';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-typical-detail-grid',
@@ -40,8 +39,6 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   estimateWbsTrees: WorkBreakdownTree[] = [];
   selectedWbsCategoryName: string = '';
   hasItems = false;
-
-  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     private gridConfig: TakeoffAuditTrailTypicalDetailGridConfig,
@@ -140,7 +137,6 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
-    this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
   }
 
@@ -153,10 +149,6 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
         this.noItemsTemplate
       );
     }
-  }
-
-  onRowUpdated(_) {
-    this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
   }
 
   onRowUpdating(e) {
