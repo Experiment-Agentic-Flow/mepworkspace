@@ -3,6 +3,10 @@
 .image-button {
   @include trimble-toolbar-icon-wrapper;
   --fill: #{$col_gray_8};
+
+  &:disabled:hover {
+    background: none !important;
+  }
 }
 
 .action-icon {
@@ -54,7 +58,7 @@
   }
 }
 
-#AddDropDownMenu { 
+#AddDropDownMenu {
   border-radius: 0;
   padding: 4px 0;
   margin: 4px 0;
@@ -71,17 +75,17 @@
     display: flex;
     align-items: center;
     padding-left: 16px;
-    gap: 8px
+    gap: 8px;
   }
 
   & .dropdown-menu-item-icon {
     font-size: 16px;
   }
-  & .dropdown-menu-item-svg{
+  & .dropdown-menu-item-svg {
     & svg {
       width: 16px;
       height: 16px;
-    } 
+    }
   }
 }
 
@@ -105,10 +109,9 @@
     align-items: center;
     padding-left: 16px;
   }
- 
 }
 
-.add-dropdown-button{
+.add-dropdown-button {
   color: white;
   &:hover {
     background-color: $col_blue_light !important;
@@ -169,7 +172,7 @@
 
   &:has(> .button-outline-secondary:not(.btn-disabled)):hover {
     border-color: $col_blue_light;
-    background-color: #DCEDF9;
+    background-color: #dcedf9;
   }
 
   &:has(> .button-outline-secondary.btn-disabled) {
@@ -188,7 +191,7 @@
       color: $col_trimble_blue;
 
       &:active {
-        color: #0E416C;
+        color: #0e416c;
       }
 
       &:hover {
