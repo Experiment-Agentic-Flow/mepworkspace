@@ -93,7 +93,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           map((estimate: Estimate) => {
             let updatedEstimate = estimate;
 
-            // Check if project ID changed and update project details accordingly
             if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate?.projectId) {
               let projectEstimate = this.setProjectDetailsOnEstimate(estimate, allUserProjects);
               updatedEstimate = { ...estimate, ...projectEstimate };
@@ -103,7 +102,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
-           
+
             return of(EstimateActions.updateSelectedEstimateFailure({ error }));
           })
         );

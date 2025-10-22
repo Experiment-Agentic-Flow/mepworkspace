@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LivecountJobsActions, LivecountJobsFacade, PendingJobOperation } from '@hcworkspace/livecount/jobs/data-access';
+import {
+  LivecountJobsActions,
+  LivecountJobsFacade,
+  PendingJobOperation,
+} from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
@@ -122,7 +126,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(LivecountJobsActions.manageJobWithNewProject, LivecountJobsActions.updateJobWithNewProject),
       map((action) => {
-       return LivecountProjectsActions.createProjectFromJobCreation(action.pendingJob.name);
+        return LivecountProjectsActions.createProjectFromJobCreation(action.pendingJob.name);
       })
     )
   );
@@ -138,12 +142,11 @@ export class OrchestrationEffects {
         return [
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.createEstimate({ estimate: newPendingJob }),
-          LivecountJobsActions.clearPendingJob(),
         ];
       })
     )
   );
-  
+
   updateJobWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
@@ -155,12 +158,18 @@ export class OrchestrationEffects {
         return [
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.updateSelectedEstimate({ estimate: updatedJob }),
-          LivecountJobsActions.clearPendingJob(),
         ];
       })
     )
   );
-  
+
+  clearPendingJobOnUpdateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.updateSelectedEstimateSuccess, EstimateActions.createEstimateSuccess),
+      map(() => LivecountJobsActions.clearPendingJob())
+    )
+  );
+
   openJobOnCreateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.createEstimateSuccess),
