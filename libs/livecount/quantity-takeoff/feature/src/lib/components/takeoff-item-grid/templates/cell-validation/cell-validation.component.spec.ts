@@ -14,10 +14,14 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxTemplateDirective } from 'devextreme-angular';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { signal } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('CellValidationComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
+  let drawingsApi: DrawingsApi;
   let fixture: ComponentFixture<CellValidationComponent>;
   let component: CellValidationComponent;
 
@@ -27,6 +31,9 @@ describe('CellValidationComponent', () => {
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade);
     jest.spyOn(quantityTakeoffItemQuantitiesFacade, 'setActiveQuantity');
     jest.spyOn(quantityTakeoffItemQuantitiesFacade, 'removeCommittedAnnotationGroup');
+    drawingsApi = MockService(DrawingsApi, {
+      selectedDrawing: signal({ id: 'drawing-123', connectFileId: 'file-456', name: 'Sample Drawing' } as Drawing),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -112,6 +119,24 @@ describe('CellValidationComponent', () => {
 
       // Assert
       expect(result).toBe(true);
+    });
+
+    it('should return false when drawing is not selected', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'description' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.StringValue),
+      };
+      drawingsApi.selectedDrawing = signal(undefined);
+
+      // Act
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
     });
 
     it('should return false when property type is not supported (StringValue)', () => {

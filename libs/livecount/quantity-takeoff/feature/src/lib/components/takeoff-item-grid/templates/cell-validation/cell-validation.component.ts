@@ -9,6 +9,7 @@ import {
 import { PropertyResetRequest, QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-cell-validation',
@@ -29,7 +30,8 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade
+    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private drawingsApi: DrawingsApi
   ) {
     super();
   }
@@ -48,7 +50,11 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   shouldShowAnnotationLinkIcon(cell: { data?: any; column?: { name: string } }): boolean {
     // Call the extension method to determine property type for this cell.
     const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
-    return propertyType !== undefined && this.annotationSupportedPropertyTypes.includes(propertyType);
+    return (
+      propertyType !== undefined &&
+      this.annotationSupportedPropertyTypes.includes(propertyType) &&
+      !!this.drawingsApi.selectedDrawing()
+    );
   }
 
   onAnnotationLinkIconClick(cell) {
