@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { DxPieChartModule } from 'devextreme-angular';
 
-class Billionaires {
-  country?: string;
-  amount?: number;
+class WorkPackageData {
+  status?: string;
+  quantity?: number;
 }
 
 @Component({
@@ -13,28 +13,30 @@ class Billionaires {
   templateUrl: './mike-test-comp3.component.html',
   styleUrls: ['./mike-test-comp3.component.scss'],
   imports: [CommonModule, DxPieChartModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MikeTestComp3Component {
-  billionaires: Billionaires[] = [
+  totalQty = 39;
+  wpStatData: WorkPackageData[] = [
     {
-      country: 'China',
-      amount: 1002,
+      status: 'Not Started',
+      quantity: 5,
     },
     {
-      country: 'United States',
-      amount: 716,
+      status: 'On Hold',
+      quantity: 6,
     },
     {
-      country: 'India',
-      amount: 215,
+      status: 'Delayed',
+      quantity: 4,
     },
     {
-      country: 'United Kingdom',
-      amount: 150,
+      status: 'In Progress',
+      quantity: 16,
     },
     {
-      country: 'Germany',
-      amount: 145,
+      status: 'Completed',
+      quantity: 8,
     },
   ];
 
