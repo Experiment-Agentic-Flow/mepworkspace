@@ -39,8 +39,8 @@ export class MepAuthenticateFacade {
 
   constructor(private store: Store<{ auth: MepAuthenticateState }>) {}
 
-  logout() {
-    this.store.dispatch(new Logout());
+  logout(logoutUrl: string = 'logout') {
+    this.store.dispatch(new Logout(logoutUrl));
   }
 
   getSession() {

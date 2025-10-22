@@ -1,4 +1,5 @@
 export const AdminAssistPortalRoutes = {
   login: 'login',
-  home: 'home'
+  home: 'home',
+  transition: 'transition'
 };
