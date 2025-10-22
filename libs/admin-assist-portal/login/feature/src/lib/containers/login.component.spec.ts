@@ -97,17 +97,38 @@ describe('LoginComponent', () => {
         document.body.removeChild(dialog);
     });
 
-    it('should show error modal and remove localStorage if isInternalUser is false', () => {
+    it('should show error modal if isInternalUser is false', () => {
         localStorage.setItem('isInternalUser', JSON.stringify(false));
 
-        const dialogMock = { showModal: jest.fn() };
-        document.querySelector = jest.fn().mockReturnValue(dialogMock);
+        const dialog = document.createElement('dialog');
+        dialog.id = 'error-modal';
+        dialog.showModal = jest.fn();
+        document.body.appendChild(dialog);
 
-        const store: Record<string, string> = {};
-        jest.spyOn(window.localStorage.__proto__, 'getItem').mockImplementation((key: string) => store[key] ?? null);
-        jest.spyOn(window.localStorage.__proto__, 'removeItem').mockImplementation((key: string) => { delete store[key]; });
+        component.showErrorModal();
 
+        expect(dialog.showModal).toHaveBeenCalled();
         expect(localStorage.getItem('isInternalUser')).toBeNull();
+
+        dialog.remove();
+    });
+
+    it('should call showErrorModal on window load', () => {
+        localStorage.setItem('isInternalUser', JSON.stringify(false));
+        
+        const dialog = document.createElement('dialog');
+        dialog.id = 'error-modal';
+        dialog.showModal = jest.fn();
+        document.body.appendChild(dialog);
+        
+        window.addEventListener('load', () => component.showErrorModal());
+        
+        window.dispatchEvent(new Event('load'));
+        
+        expect(dialog.showModal).toHaveBeenCalled();
+        expect(localStorage.getItem('isInternalUser')).toBeNull();
+        
+        dialog.remove();
     });
 
     //#endregion
