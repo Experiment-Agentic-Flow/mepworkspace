@@ -699,7 +699,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    gridToolbarItems.unshift({
+    gridToolbarItems.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.SELECTED_ITEMS_COUNT_ID,
