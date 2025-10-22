@@ -4128,8 +4128,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(addTakeoffCall).toHaveLength(2);
       expect(addTakeoffCall[0]).toHaveProperty('id');
       expect(addTakeoffCall[0]).toHaveProperty('estimateId', estimate.id);
-      expect(addTakeoffCall[0]).toHaveProperty('referenceId', 'connect-file-123');
-      expect(addTakeoffCall[0]).toHaveProperty('jobModelId', 'drawing-123');
       expect(addTakeoffCall[1]).toHaveProperty('parentId', addTakeoffCall[0].id);
     });
 
@@ -4268,20 +4266,6 @@ describe(TakeoffItemGridComponent.name, () => {
       const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
       expect(addTakeoffCall[0].estimateId).toBe(estimate.id);
       expect(addTakeoffCall[1].estimateId).toBe(estimate.id);
-    });
-
-    it('should assign correct drawing details to both items', () => {
-      mockDxGridInstance();
-
-      const commitButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitAddTakeoffButton'
-      );
-      commitButton.itemClicked({});
-
-      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
-      expect(addTakeoffCall[0].referenceId).toBe('connect-file-123');
-      expect(addTakeoffCall[0].jobModelId).toBe('drawing-123');
-      expect(addTakeoffCall[1].jobModelId).toBe('drawing-123');
     });
   });
 
@@ -4797,6 +4781,27 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(newRowData.length.annotationId).toBe('group-999');
       expect(newRowData.length.pendingAnnotation).toBe(false);
       expect(newRowData.length.hasAnnotation).toBe(true);
+    });
+
+    it('should set drawingId in annotation info', () => {
+      component.isNewTakeoffInProgress = true;
+      component.activeQuantity = { name: 'length', annotationType: 'length' as any };
+
+      const mockGroup = {
+        id: 'group-999',
+        estimateLineItemId: 'item-202',
+        annotations: [{ length: 25.5 }],
+        drawingId: 'drawing-555',
+      };
+
+      mockLinkedAnnotationGroupsSubject.next({
+        groupsToSave: [mockGroup],
+      });
+
+      expect(newRowData.length.annotationId).toBe('group-999');
+      expect(newRowData.length.pendingAnnotation).toBe(false);
+      expect(newRowData.length.hasAnnotation).toBe(true);
+      expect(newRowData.length.drawingId).toBe('drawing-555');
     });
 
     it('should include area value in annotation info when annotationType is area', () => {
