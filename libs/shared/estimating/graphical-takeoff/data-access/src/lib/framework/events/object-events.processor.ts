@@ -68,13 +68,13 @@ export class ObjectEventsProcessor {
     Utilities.clearCanvasTextObjects();
 
     const objects = ObjectUtils.getObjectsOfObject(args.target);
-    const modifiedObjectsSet = new Set();
+    const modifiedObjectsSet = new Set<FabricObjectWith<'groupId'>>();
     objects.forEach((obj) => this.onObjectModified(obj, modifiedObjectsSet));
 
     this.checkForLegendScale(args);
 
     if (!args.skipSave && modifiedObjectsSet.size > 0) {
-      const modifiedObjects = [...modifiedObjectsSet] as FabricObjectWith<'groupId'>[];
+      const modifiedObjects = [...modifiedObjectsSet];
       const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects(modifiedObjects);
 
       const annotationObjectsToSave: FabricAnnotation[] = [];

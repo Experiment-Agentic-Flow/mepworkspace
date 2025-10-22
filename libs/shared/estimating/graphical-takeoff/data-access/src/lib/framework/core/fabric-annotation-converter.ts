@@ -208,6 +208,16 @@ export class FabricAnnotationConverter {
           results.push(this.toPolygonAnnotationGroup(fabricGroup[0] as FabricPolygonAnnotation));
           break;
         }
+        case AnnotationGroupType.polygonWorkspace: {
+          if (fabricGroup.length !== 1) {
+            this.logger.error(
+              `Expected exactly one polygon workspace for groupId ${first.groupId}, found ${fabricGroup.length}`
+            );
+            break;
+          }
+          results.push(this.toPolygonWorkspaceAnnotationGroup(fabricGroup[0] as FabricPolygonWorkspaceAnnotation));
+          break;
+        }
         case AnnotationGroupType.rectangle: {
           if (fabricGroup.length !== 1) {
             this.logger.error(
@@ -230,18 +240,19 @@ export class FabricAnnotationConverter {
           );
           break;
         }
-        case AnnotationGroupType.polygonWorkspace: {
-          if (fabricGroup.length !== 1) {
-            this.logger.error(
-              `Expected exactly one polygon workspace for groupId ${first.groupId}, found ${fabricGroup.length}`
-            );
-            break;
-          }
-          results.push(this.toPolygonWorkspaceAnnotationGroup(fabricGroup[0] as FabricPolygonWorkspaceAnnotation));
+        // Multi-object group types
+        case AnnotationGroupType.arrow: {
+          results.push(this.toArrowAnnotationGroup(fabricGroup as FabricArrowAnnotation[]));
           break;
         }
-
-        // Multi-object group types
+        case AnnotationGroupType.autoCountTakeoff: {
+          results.push(this.toAutoCountTakeoffAnnotationGroup(fabricGroup as FabricAutoCountTakeoffAnnotation[]));
+          break;
+        }
+        case AnnotationGroupType.dimension: {
+          results.push(this.toDimensionAnnotationGroup(fabricGroup as FabricDimensionAnnotation[]));
+          break;
+        }
         case AnnotationGroupType.lengthTakeoff: {
           results.push(this.toLengthTakeoffAnnotationGroup(fabricGroup as FabricLengthTakeoffAnnotation[]));
           break;
@@ -250,21 +261,8 @@ export class FabricAnnotationConverter {
           results.push(this.toManualCountTakeoffAnnotationGroup(fabricGroup as FabricManualCountTakeoffAnnotation[]));
           break;
         }
-
         case AnnotationGroupType.note: {
           results.push(this.toNoteAnnotationGroup(fabricGroup as FabricNoteAnnotation[]));
-          break;
-        }
-        case AnnotationGroupType.autoCountTakeoff: {
-          results.push(this.toAutoCountTakeoffAnnotationGroup(fabricGroup as FabricAutoCountTakeoffAnnotation[]));
-          break;
-        }
-        case AnnotationGroupType.arrow: {
-          results.push(this.toArrowAnnotationGroup(fabricGroup as FabricArrowAnnotation[]));
-          break;
-        }
-        case AnnotationGroupType.dimension: {
-          results.push(this.toDimensionAnnotationGroup(fabricGroup as FabricDimensionAnnotation[]));
           break;
         }
         case AnnotationGroupType.freehandHighlighter: {
@@ -289,7 +287,7 @@ export class FabricAnnotationConverter {
     return results;
   }
 
-  fromAreaTakeoffAnnotationGroup(group: AnnotationGroup<AreaTakeoffAnnotation>): FabricAreaTakeoffAnnotation {
+  private fromAreaTakeoffAnnotationGroup(group: AnnotationGroup<AreaTakeoffAnnotation>): FabricAreaTakeoffAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<AreaTakeoffAnnotation, IPolylineOptions, 'points' | 'type'> = {
@@ -349,7 +347,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toAreaTakeoffAnnotationGroup(obj: FabricAreaTakeoffAnnotation): AnnotationGroup<AreaTakeoffAnnotation> {
+  private toAreaTakeoffAnnotationGroup(obj: FabricAreaTakeoffAnnotation): AnnotationGroup<AreaTakeoffAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
 
     const annotations: Required<AreaTakeoffAnnotation>[] = [
@@ -409,7 +407,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromArrowAnnotationGroup(group: AnnotationGroup<ArrowAnnotation>): FabricArrowAnnotation[] {
+  private fromArrowAnnotationGroup(group: AnnotationGroup<ArrowAnnotation>): FabricArrowAnnotation[] {
     return group.annotations.map((annotation) => {
       switch (annotation.type) {
         case AnnotationType.triangle: {
@@ -580,7 +578,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toArrowAnnotationGroup(objects: FabricArrowAnnotation[]): AnnotationGroup<ArrowAnnotation> {
+  private toArrowAnnotationGroup(objects: FabricArrowAnnotation[]): AnnotationGroup<ArrowAnnotation> {
     const firstAnnotation = objects[0];
 
     const annotations: Required<ArrowAnnotation>[] = objects.map((obj) => {
@@ -711,7 +709,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromAutoCountTakeoffAnnotationGroup(
+  private fromAutoCountTakeoffAnnotationGroup(
     group: AnnotationGroup<AutoCountTakeoffAnnotation>
   ): FabricAutoCountTakeoffAnnotation[] {
     return group.annotations.map((annotation) => {
@@ -776,7 +774,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toAutoCountTakeoffAnnotationGroup(
+  private toAutoCountTakeoffAnnotationGroup(
     objects: FabricAutoCountTakeoffAnnotation[]
   ): AnnotationGroup<AutoCountTakeoffAnnotation> {
     const firstObject = objects[0];
@@ -845,7 +843,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromCircleAnnotationGroup(group: AnnotationGroup<CircleAnnotation>): FabricCircleAnnotation {
+  private fromCircleAnnotationGroup(group: AnnotationGroup<CircleAnnotation>): FabricCircleAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<CircleAnnotation, ICircleOptions, 'type'> = {
@@ -902,7 +900,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toCircleAnnotationGroup(object: FabricCircleAnnotation): AnnotationGroup<CircleAnnotation> {
+  private toCircleAnnotationGroup(object: FabricCircleAnnotation): AnnotationGroup<CircleAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
 
     const annotations: Required<CircleAnnotation>[] = [
@@ -959,7 +957,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromDimensionAnnotationGroup(group: AnnotationGroup<DimensionAnnotation>): FabricDimensionAnnotation[] {
+  private fromDimensionAnnotationGroup(group: AnnotationGroup<DimensionAnnotation>): FabricDimensionAnnotation[] {
     return group.annotations.map((annotation) => {
       if (annotation.type === AnnotationType.amorphousVertex) {
         const props: PropertiesFromAnnotation<DimensionVertexAnnotation, IAmorphousVertexOptions, 'type'> = {
@@ -1069,7 +1067,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toDimensionAnnotationGroup(objects: FabricDimensionAnnotation[]): AnnotationGroup<DimensionAnnotation> {
+  private toDimensionAnnotationGroup(objects: FabricDimensionAnnotation[]): AnnotationGroup<DimensionAnnotation> {
     const firstAnnotation = objects[0];
 
     const annotations: Required<DimensionAnnotation>[] = objects.map((obj) => {
@@ -1158,7 +1156,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromFreehandHighlighterAnnotationGroup(
+  private fromFreehandHighlighterAnnotationGroup(
     group: AnnotationGroup<FreehandHighlighterAnnotation>
   ): FabricFreehandHighlighterAnnotation[] {
     return group.annotations.map((annotation) => {
@@ -1213,7 +1211,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toFreehandHighlighterAnnotationGroup(
+  private toFreehandHighlighterAnnotationGroup(
     objects: FabricFreehandHighlighterAnnotation[]
   ): AnnotationGroup<FreehandHighlighterAnnotation> {
     const firstAnnotation = objects[0];
@@ -1268,7 +1266,9 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromLengthTakeoffAnnotationGroup(group: AnnotationGroup<LengthTakeoffAnnotation>): FabricLengthTakeoffAnnotation[] {
+  private fromLengthTakeoffAnnotationGroup(
+    group: AnnotationGroup<LengthTakeoffAnnotation>
+  ): FabricLengthTakeoffAnnotation[] {
     return group.annotations.map((annotation) => {
       if (annotation.type === AnnotationType.circle) {
         const props: PropertiesFromAnnotation<LengthTakeoffCircleAnnotation, ICircleOptions, 'type'> = {
@@ -1400,7 +1400,9 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toLengthTakeoffAnnotationGroup(objects: FabricLengthTakeoffAnnotation[]): AnnotationGroup<LengthTakeoffAnnotation> {
+  private toLengthTakeoffAnnotationGroup(
+    objects: FabricLengthTakeoffAnnotation[]
+  ): AnnotationGroup<LengthTakeoffAnnotation> {
     const firstAnnotation = objects[0];
 
     const annotations: Required<LengthTakeoffAnnotation>[] = objects.map((obj) => {
@@ -1511,7 +1513,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromLineHighlighterAnnotationGroup(
+  private fromLineHighlighterAnnotationGroup(
     group: AnnotationGroup<LineHighlighterAnnotation>
   ): FabricLineHighlighterAnnotation[] {
     return group.annotations.map((annotation) => {
@@ -1622,7 +1624,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toLineHighlighterAnnotationGroup(
+  private toLineHighlighterAnnotationGroup(
     objects: FabricLineHighlighterAnnotation[]
   ): AnnotationGroup<LineHighlighterAnnotation> {
     const firstAnnotation = objects[0];
@@ -1714,7 +1716,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromLinkedViewAnnotationGroup(group: AnnotationGroup<LinkedViewAnnotation>): FabricLinkedViewAnnotation {
+  private fromLinkedViewAnnotationGroup(group: AnnotationGroup<LinkedViewAnnotation>): FabricLinkedViewAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<LinkedViewAnnotation, ICircleOptions, 'type'> = {
@@ -1766,7 +1768,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toLinkedViewAnnotationGroup(obj: FabricLinkedViewAnnotation): AnnotationGroup<LinkedViewAnnotation> {
+  private toLinkedViewAnnotationGroup(obj: FabricLinkedViewAnnotation): AnnotationGroup<LinkedViewAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
     const annotations: Required<LinkedViewAnnotation>[] = [
       {
@@ -1818,7 +1820,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromManualCountTakeoffAnnotationGroup(
+  private fromManualCountTakeoffAnnotationGroup(
     group: AnnotationGroup<ManualCountTakeoffAnnotation>
   ): FabricManualCountTakeoffAnnotation[] {
     return group.annotations.map((obj) => {
@@ -1885,7 +1887,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toManualCountTakeoffAnnotationGroup(
+  private toManualCountTakeoffAnnotationGroup(
     objects: FabricManualCountTakeoffAnnotation[]
   ): AnnotationGroup<ManualCountTakeoffAnnotation> {
     const firstAnnotation = objects[0];
@@ -1954,7 +1956,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromNoteAnnotationGroup(group: AnnotationGroup<NoteAnnotation>): FabricNoteAnnotation[] {
+  private fromNoteAnnotationGroup(group: AnnotationGroup<NoteAnnotation>): FabricNoteAnnotation[] {
     return group.annotations.map((annotation) => {
       const props: PropertiesFromAnnotation<NoteAnnotation, ITextboxOptions, 'type' | 'fontSize'> = {
         fabricProperties: {
@@ -2011,7 +2013,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toNoteAnnotationGroup(objects: FabricNoteAnnotation[]): AnnotationGroup<NoteAnnotation> {
+  private toNoteAnnotationGroup(objects: FabricNoteAnnotation[]): AnnotationGroup<NoteAnnotation> {
     const firstAnnotation = objects[0];
 
     const annotations: Required<NoteAnnotation>[] = objects.map((obj) => {
@@ -2068,7 +2070,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromPenAnnotationGroup(group: AnnotationGroup<PenAnnotation>): FabricPenAnnotation[] {
+  private fromPenAnnotationGroup(group: AnnotationGroup<PenAnnotation>): FabricPenAnnotation[] {
     return group.annotations.map((annotation) => {
       const props: PropertiesFromAnnotation<PenAnnotation, IPathOptions, 'type' | 'path'> = {
         fabricProperties: {
@@ -2118,7 +2120,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  toPenAnnotationGroup(objects: FabricPenAnnotation[]): AnnotationGroup<PenAnnotation> {
+  private toPenAnnotationGroup(objects: FabricPenAnnotation[]): AnnotationGroup<PenAnnotation> {
     const firstAnnotation = objects[0];
 
     const annotations: Required<PenAnnotation>[] = objects.map((obj) => {
@@ -2170,7 +2172,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromPolygonAnnotationGroup(group: AnnotationGroup<PolygonAnnotation>): FabricPolygonAnnotation {
+  private fromPolygonAnnotationGroup(group: AnnotationGroup<PolygonAnnotation>): FabricPolygonAnnotation {
     const annotation = group.annotations[0];
     const props: PropertiesFromAnnotation<PolygonAnnotation, IPolylineOptions, 'points' | 'type'> = {
       fabricProperties: {
@@ -2227,7 +2229,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toPolygonAnnotationGroup(object: FabricPolygonAnnotation): AnnotationGroup<PolygonAnnotation> {
+  private toPolygonAnnotationGroup(object: FabricPolygonAnnotation): AnnotationGroup<PolygonAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
 
     const annotations: Required<PolygonAnnotation>[] = [
@@ -2285,7 +2287,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromPolygonWorkspaceAnnotationGroup(
+  private fromPolygonWorkspaceAnnotationGroup(
     group: AnnotationGroup<PolygonWorkspaceAnnotation>
   ): FabricPolygonWorkspaceAnnotation {
     const annotation = group.annotations[0];
@@ -2347,7 +2349,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toPolygonWorkspaceAnnotationGroup(
+  private toPolygonWorkspaceAnnotationGroup(
     object: FabricPolygonWorkspaceAnnotation
   ): AnnotationGroup<PolygonWorkspaceAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
@@ -2406,7 +2408,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromRectangleAnnotationGroup(group: AnnotationGroup<RectangleAnnotation>): FabricRectangleAnnotation {
+  private fromRectangleAnnotationGroup(group: AnnotationGroup<RectangleAnnotation>): FabricRectangleAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<RectangleAnnotation, IRectOptions, 'type'> = {
@@ -2460,7 +2462,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toRectangleAnnotationGroup(object: FabricRectangleAnnotation): AnnotationGroup<RectangleAnnotation> {
+  private toRectangleAnnotationGroup(object: FabricRectangleAnnotation): AnnotationGroup<RectangleAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
 
     const annotations: Required<RectangleAnnotation>[] = [
@@ -2514,7 +2516,7 @@ export class FabricAnnotationConverter {
     };
   }
 
-  fromRectangularWorkspaceAnnotationGroup(
+  private fromRectangularWorkspaceAnnotationGroup(
     group: AnnotationGroup<RectangularWorkspaceAnnotation>
   ): FabricRectangularWorkspaceAnnotation {
     const annotation = group.annotations[0];
@@ -2572,7 +2574,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toRectangularWorkspaceAnnotationGroup(
+  private toRectangularWorkspaceAnnotationGroup(
     object: FabricRectangularWorkspaceAnnotation
   ): AnnotationGroup<RectangularWorkspaceAnnotation> {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
