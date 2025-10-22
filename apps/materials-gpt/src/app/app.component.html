@@ -1,5 +1,5 @@
 <div class="app-layout">
-  <mep-sidebar></mep-sidebar>
+  <mep-sidebar *ngIf="isAuthenticated"></mep-sidebar>
   <div class="app-content">
     <router-outlet></router-outlet>
     <router-outlet name="aux"></router-outlet>
