@@ -444,7 +444,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.changeWorkBreakdowns();
         },
-        imageSrc: 'assets//images/menu/icon-filter-list.svg',
+        imageSrc: 'assets/estimation/images/icon-wbs-filter-list.svg',
       }),
       getLeftCustomHtmlToolbarItem({
         id: 'typicals',
