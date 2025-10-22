@@ -112,6 +112,22 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     })
   );
 
+  canApplyPointStyle$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
+    filter(([annotationGroupType, selectedAnnotations]) => {
+      return Boolean(selectedAnnotations);
+    }),
+    map(([annotationGroupType, selectedAnnotations]) => {
+      return (
+        [
+          AnnotationGroupType.manualCountTakeoff,
+          AnnotationGroupType.autoCountTakeoff,
+          AnnotationGroupType.lengthTakeoff,
+          AnnotationGroupType.arrow,
+        ].includes(annotationGroupType) && selectedAnnotations[0]?.type === AnnotationType.circle
+      );
+    })
+  );
+
   canApplyPointSize$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
     filter(([annotationGroupType, selectedAnnotations]) => {
       return Boolean(selectedAnnotations);
@@ -123,6 +139,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
           AnnotationGroupType.autoCountTakeoff,
           AnnotationGroupType.lengthTakeoff,
           AnnotationGroupType.arrow,
+          AnnotationGroupType.pathway,
         ].includes(annotationGroupType) && selectedAnnotations[0]?.type === AnnotationType.circle
       );
     })
@@ -198,6 +215,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
           AnnotationGroupType.freehandHighlighter,
           AnnotationGroupType.lineHighlighter,
           AnnotationGroupType.pen,
+          AnnotationGroupType.pathway,
         ].includes(annotationGroupType) ||
         (AnnotationGroupType.dimension === annotationGroupType && selectedAnnotations[0]?.type === AnnotationType.line)
       );
@@ -222,6 +240,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
         AnnotationGroupType.lineHighlighter,
         AnnotationGroupType.pen,
         AnnotationGroupType.note,
+        AnnotationGroupType.pathway,
       ].includes(groupType);
     })
   );

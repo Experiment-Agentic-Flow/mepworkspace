@@ -55,9 +55,7 @@ The following standalone applications are included in the `apps/` directory:
 
 ### Architecture Patterns
 
-- **Feature Modules**: Follow data-access/domain/feature/ui pattern
-- **State Management**: NgRx for state management
-- **Styling**: SCSS with component-specific styles
+Refer to `.github/instructions/nx.instructions.md` for the full layering model, domain slicing, and generator strategy that govern this workspace.
 
 ## Ignored Paths
 

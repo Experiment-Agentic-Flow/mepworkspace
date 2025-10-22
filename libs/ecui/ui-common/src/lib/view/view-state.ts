@@ -39,7 +39,8 @@ export class ViewState {
     private _viewRecTotals: ViewGroupRec;
     private _viewRecFieldInfos: FieldInfo[];
     
-    public combineLikeItemsInfo: CombineLikeItemsInfo;
+    public combineLikeItemsInfo = new CombineLikeItemsInfo();
+    public combineLikeItemsIsEnabled = false;
 
     private _fieldChangeTimer: number | undefined;
     private _fieldChangeMilliPause: number;
@@ -492,7 +493,7 @@ export class ViewState {
         this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.condition);        
     }
 
-    combinedLikeItemsInfoChanged() {
+    combineLikeItemsInfoChanged() {
         this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.combinedLikeItems);
     }
 
@@ -768,7 +769,7 @@ export class ViewState {
                         this.nonViewInfoConditions,
                         this.conditions,
                         this.viewRecManager.totalingFieldNames,
-                        this.combineLikeItemsInfo,
+                        this.combineLikeItemsIsEnabled ? this.combineLikeItemsInfo : undefined,
                         this.grandTotalRowInfo);
 
                 this.updateRows(rows);
@@ -796,7 +797,7 @@ export class ViewState {
                     this.nonViewInfoConditions,
                     this.conditions,
                     this.viewRecManager.totalingFieldNames,
-                    this.combineLikeItemsInfo,                    
+                    this.combineLikeItemsIsEnabled ? this.combineLikeItemsInfo : undefined,                    
                     this.grandTotalRowInfo);
 
             this.updateRows(rows);
