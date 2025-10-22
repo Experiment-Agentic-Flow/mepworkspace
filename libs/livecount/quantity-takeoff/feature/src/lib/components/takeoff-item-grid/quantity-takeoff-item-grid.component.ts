@@ -663,7 +663,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       const quantity = this.getQuantityUpdateFromProgress(qty);
 
       if (quantity) {
-        this.updateNewRowActiveQuantityCellWithAnnotationInfo(this.activeQuantity.name, { value: quantity });
+        this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', { value: quantity });
       }
     });
   }
@@ -1003,7 +1003,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.activeQuantity = activeQuantity;
     this.activeQuantityTakeoffId = Guid.create().toString();
 
-    this.updateNewRowActiveQuantityCellWithAnnotationInfo(this.activeQuantity.name, {
+    this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', {
       quantityTakeoffId: this.activeQuantityTakeoffId,
       pendingAnnotation: true,
       value: null,
@@ -1387,7 +1387,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'commitAddTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.commit'),
         disableItem$: combineLatest([this.isAddNewTakeoffItemRowVisible$, this.isAddRowInvalid$]).pipe(
-          map(([isVisible, isInvalid]) => isVisible && isInvalid)
+          map(([isVisible, isInvalid]) => isVisible && isInvalid && !this.activeQuantityTakeoffId)
         ),
         itemClicked: (_) => this.onAddTakeoffItemCommit(),
         hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
@@ -1702,12 +1702,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .subscribe((data) => {
         if (this.isNewTakeoffInProgress && !!this.activeQuantity) {
           // Reset the current cell's value when cancel is clicked
-          this.updateNewRowActiveQuantityCellWithAnnotationInfo(this.activeQuantity.name, {
-            value: null,
-            annotationId: null,
-            quantityTakeoffId: null,
-            pendingAnnotation: false,
-          });
+          this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'remove');
 
           this.activeQuantityTakeoffId = null;
           this.activeQuantity = null;
@@ -1732,17 +1727,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
       if (targetField) {
         // Reset the identified cell
-        insertedRow.data[targetField] = {
-          value: null,
-          hasAnnotation: false,
-          quantityTakeoffId: null,
-          annotationId: null,
-          drawingId: null,
-        };
-
-        // Refresh grid to show updates
-        gridInstance.refresh();
-        this.changeDetectorRef.detectChanges();
+        this.updateOrRemoveNewRowQuantityCellAnnotationInfo(targetField, 'remove');
       }
     }
     this.sharedGraphicalTakeoffApi.cancelRun(true);
@@ -1780,23 +1765,28 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private updateNewRowActiveQuantityCellWithAnnotationInfo(
+  private updateOrRemoveNewRowQuantityCellAnnotationInfo(
     fieldName,
-    annotationInfo: Partial<ActiveQuantityAnnotationInfo>
+    operation: 'update' | 'remove',
+    annotationInfo: Partial<ActiveQuantityAnnotationInfo> = {}
   ): void {
     const gridInstance = this.mepGrid.dxGrid.instance;
     const newRowData = this.extractInsertedRowData();
 
     if (newRowData) {
-      const activeQuantityCellData = newRowData[fieldName] || {};
+      if (operation === 'remove') {
+        delete newRowData[fieldName];
+      } else {
+        const activeQuantityCellData = newRowData[fieldName] || {};
 
-      newRowData[fieldName] = {
-        ...activeQuantityCellData,
-        ...annotationInfo,
-      };
+        newRowData[fieldName] = {
+          ...activeQuantityCellData,
+          ...annotationInfo,
+        };
 
-      if (!!newRowData[fieldName].annotationId) {
-        newRowData[fieldName].hasAnnotation = true;
+        if (!!newRowData[fieldName].annotationId) {
+          newRowData[fieldName].hasAnnotation = true;
+        }
       }
 
       gridInstance.repaintRows([0]); // Repaint only the new row
@@ -1838,7 +1828,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
             annotationInfo.value = groupToSave.annotations[0][this.activeQuantity.annotationType];
           }
 
-          this.updateNewRowActiveQuantityCellWithAnnotationInfo(this.activeQuantity.name, annotationInfo);
+          this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', annotationInfo);
           // Reset the current annotation group in the annotations API
           this.annotationsApi.resetCurrentAnnotationGroup();
           this.sharedGraphicalTakeoffApi.cancelRun(true);
