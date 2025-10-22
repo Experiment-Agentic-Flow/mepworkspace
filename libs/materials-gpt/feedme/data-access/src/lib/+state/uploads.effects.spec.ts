@@ -1,0 +1,198 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { of, ReplaySubject, throwError } from 'rxjs';
+import { MaterialsGptUploadsEffects } from './uploads.effects';
+import { MaterialsGptUploadsFacade } from './uploads.facade';
+import { Action, Store } from '@ngrx/store';
+import * as UploadsActions from './uploads.actions';
+import { initialState, UPLOADS_FEATURE_KEY } from './uploads.reducer';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { UploadsService } from '../services/uploads/uploads.service';
+import { HttpResponse } from '@angular/common/http';
+import { PaginatedFileUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
+
+describe('UploadsEffects', () => {
+  let actions$: ReplaySubject<any>;
+  let effects: MaterialsGptUploadsEffects;
+  let store: MockStore;
+  let uploadsService: UploadsService;
+  const mockedUploadsData = {
+    items: [
+      {
+        id: 1,
+        fileName: 'test.csv',
+        uploadedAt: null,
+        status: 'Failed',
+        statusDetail: 'test',
+        downloadUrl: 'test',
+      },
+    ],
+    itemCount: 15,
+    totalPages: 1,
+    totalItems: 15,
+    pageNumber: 1,
+    pageSize: 15,
+    loading: false,
+  };
+
+  beforeEach(() => {
+    const quickAddsAssistantUploadsFacadeStub = {};
+    const storeStub = {
+      select() {},
+    };
+
+    actions$ = new ReplaySubject(1);
+
+    const uploadsServiceStub: Partial<UploadsService> = {
+      getFileUploads: jest.fn().mockReturnValue(of({})),
+      uploadFile: jest.fn().mockReturnValue(of({})),
+      uploadFileToBlob: jest.fn().mockReturnValue(of({})),
+      deleteFile: jest.fn().mockReturnValue(of({})),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        MaterialsGptUploadsEffects,
+        { provide: MaterialsGptUploadsFacade, useFactory: () => quickAddsAssistantUploadsFacadeStub },
+        { provide: UploadsService, useFactory: () => uploadsServiceStub },
+        { provide: Store, useFactory: () => storeStub },
+        provideMockActions(() => actions$),
+        provideMockStore({
+          selectors: [
+            {
+              selector: UPLOADS_FEATURE_KEY,
+              value: {},
+            },
+          ],
+        }),
+      ],
+    });
+
+    effects = TestBed.inject(MaterialsGptUploadsEffects);
+    uploadsService = TestBed.inject(UploadsService);
+    store = TestBed.inject(MockStore);
+  });
+
+  it('should be created', () => {
+    const effects = TestBed.inject(MaterialsGptUploadsEffects);
+    expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch updateUploadsState action on initialization', () => {
+      const result = effects.ngrxOnInitEffects();
+      expect(result).toEqual({ type: UploadsActions.uploadsEffectsInit.type });
+    });
+  });
+
+  describe('initEffect$', () => {
+    it('should dispatch updateProjectsState with the restored state', () => {
+      const currentState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      const restoredState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
+
+      jest.spyOn(store, 'select').mockReturnValue(of(currentState));
+
+      let result: any;
+      effects.initEffect$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.uploadsEffectsInit());
+
+      expect(result).toEqual(UploadsActions.updateUploadsState({ restoredState }));
+    });
+  });
+
+  describe('loadFileUploads$', () => {
+    it('should call getFileUploads and dispatch loadFileUploadsSuccess', () => {
+      const response = { body: mockedUploadsData } as HttpResponse<PaginatedFileUploads>;
+      jest.spyOn(uploadsService, 'getFileUploads').mockReturnValue(of(response));
+      let result: Action | null = null;
+      effects.loadFileUploads$.subscribe((action) => (result = action));
+      actions$.next(UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1 }));
+      expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1);
+      expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockedUploadsData }));
+    });
+    it('should dispatch loadFileUploadsSuccess with mockUploadsResponse if response.status === 204', () => {
+      const mockUploadsResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 1,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 15,
+      };
+      const response = { status: 204 } as HttpResponse<PaginatedFileUploads>;
+      jest.spyOn(uploadsService, 'getFileUploads').mockReturnValue(of(response));
+      // Patch the effect to use mockUploadsResponse for this test
+      (effects as any).mockUploadsResponse = mockUploadsResponse;
+      let result: Action | null = null;
+      effects.loadFileUploads$.subscribe((action) => (result = action));
+      actions$.next(UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1 }));
+      expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse }));
+    });
+    it('should dispatch loadFileUploadsFailure on error', () => {
+      const error = new Error('fail');
+      jest.spyOn(uploadsService, 'getFileUploads').mockReturnValue(throwError(() => error));
+      let result: Action | null = null;
+      effects.loadFileUploads$.subscribe((action) => (result = action));
+      actions$.next(UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1 }));
+      expect(result).toEqual(UploadsActions.loadFileUploadsFailure({ errorMessage: error }));
+    });
+  });
+
+  describe('uploadFile$', () => {
+    it('should call uploadFile and dispatch uploadFileSuccess and reloadFileUploadsGrid', (done) => {
+      jest.spyOn(uploadsService, 'uploadFile').mockReturnValue(of({ uploadUrl: 'url' }));
+      const emitted: Action[] = [];
+      effects.uploadFile$.subscribe((action) => {
+        emitted.push(action);
+        if (emitted.length === 2) {
+          expect(uploadsService.uploadFile).toHaveBeenCalled();
+          expect(emitted[0]).toEqual(UploadsActions.uploadFileSuccess());
+          expect(emitted[1]).toEqual(UploadsActions.reloadFileUploadsGrid());
+          done();
+        }
+      });
+      actions$.next(UploadsActions.uploadFile({ file: new File(['a'], 'a.txt'), documentType: 'Catalog' }));
+    });
+    it('should dispatch uploadFileFailure with error.message if uploadFileToBlob throws', (done) => {
+      const uploadUrl = 'url';
+      const error = new Error('blob fail');
+      uploadsService.uploadFile = jest.fn().mockReturnValue(of({ uploadUrl }));
+      uploadsService.uploadFileToBlob = jest.fn().mockReturnValue(throwError(() => error));
+      effects.uploadFile$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.uploadFileFailure({ errorMessage: error.message }));
+        done();
+      });
+      actions$.next(UploadsActions.uploadFile({ file: new File(['a'], 'a.txt'), documentType: 'Catalog' }));
+    });
+  });
+
+  describe('deleteFile$', () => {
+    it('should call deleteFile and dispatch deleteFileSuccess', () => {
+      jest.spyOn(uploadsService, 'deleteFile').mockReturnValue(of(void 0));
+      let result: Action | null = null;
+      effects.deleteFile$.subscribe((action) => (result = action));
+      actions$.next(UploadsActions.deleteFile({ fileName: 'file.txt', fileId: 1 }));
+      expect(uploadsService.deleteFile).toHaveBeenCalledWith(1);
+      expect(result).toEqual(UploadsActions.deleteFileSuccess());
+    });
+    it('should dispatch deleteFileFailure on error', () => {
+      const error = new Error('error');
+      jest.spyOn(uploadsService, 'deleteFile').mockReturnValue(throwError(() => error));
+      let result: Action | null = null;
+      effects.deleteFile$.subscribe((action) => (result = action));
+      actions$.next(UploadsActions.deleteFile({ fileId: 1, fileName: 'file.txt' }));
+      expect(result).toEqual(UploadsActions.deleteFileFailure({ errorMessage: error }));
+    });
+  });
+});
