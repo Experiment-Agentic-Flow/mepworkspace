@@ -1,4 +1,4 @@
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ApplicationSettingsActions from './application-settings.actions';
 export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
@@ -6,6 +6,7 @@ export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
 export interface ApplicationSettingsState {
   isApplicationSettingsPending: boolean;
   applicationSettings: ApplicationSettings;
+  companyDetails?: CompanyDetails;
   error?: any; // last known error (if any)
 }
 
@@ -17,6 +18,7 @@ export const initialState: ApplicationSettingsState = {
   applicationSettings: <ApplicationSettings>{ region: null },
   isApplicationSettingsPending: false,
   error: null,
+  companyDetails: <CompanyDetails>{}
 };
 
 const applicationSettingsReducer = createReducer(
@@ -79,7 +81,18 @@ const applicationSettingsReducer = createReducer(
   on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { isApplicationSettingsPending }) => ({
     ...state,
     isApplicationSettingsPending: isApplicationSettingsPending,
-  }))
+  })),
+
+
+  on(ApplicationSettingsActions.loadCompanyDetailsSuccess, (state, { companyDetails }) => ({
+    ...state,
+    companyDetails,
+  })),
+
+  on(ApplicationSettingsActions.saveCompanyDetailsSuccess, (state, { companyDetails }) => ({
+    ...state,
+    companyDetails,
+  })),
 );
 
 export function reducer(state: ApplicationSettingsState | undefined, action: Action) {
