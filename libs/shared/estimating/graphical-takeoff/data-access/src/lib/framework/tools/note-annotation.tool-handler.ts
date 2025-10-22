@@ -4,7 +4,7 @@ import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { FabricNoteAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationSaveProcessor from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';

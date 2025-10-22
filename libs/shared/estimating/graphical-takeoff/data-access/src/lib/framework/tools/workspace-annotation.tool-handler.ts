@@ -9,7 +9,7 @@ import {
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationSaveProcessor from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { CanvasToolHandler } from './tool.handler';
 
