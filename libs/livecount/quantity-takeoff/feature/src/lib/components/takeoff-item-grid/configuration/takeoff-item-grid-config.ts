@@ -198,13 +198,13 @@ export class TakeoffItemGridConfig {
     }
 
     const drawingIds = Object.keys(cell.data)
-      .map((key) => (!!cell.data[key].annotationId ? cell.data[key].drawingId : null))
-      .filter((id) => !!id);
+      .filter((key) => !!cell.data[key].annotationId)
+      .map((key) => cell.data[key].drawingId);
 
-    return drawingIds
+    return [...new Set(drawingIds)]
       .map((drawingId) => {
         const document = documentNames.find((doc) => doc.id === drawingId);
-        return document.name
+        return document.name;
       })
       .filter((name) => !!name)
       .join(', ');

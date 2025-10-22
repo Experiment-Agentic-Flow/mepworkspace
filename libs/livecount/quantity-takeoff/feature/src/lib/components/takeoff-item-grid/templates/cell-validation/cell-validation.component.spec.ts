@@ -50,6 +50,7 @@ describe('CellValidationComponent', () => {
         provideTranslocoLocale(),
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
+        { provide: DrawingsApi, useFactory: () => drawingsApi },
       ],
     }).compileComponents();
   });
