@@ -84,6 +84,20 @@
   }
 }
 
-:host ::ng-deep .modus-wc-card-actions {
-  margin-top: 15px;
+:host ::ng-deep {
+  .modus-wc-card-actions {
+    margin-top: 15px;
+  }
+
+  .modus-wc-modal-content {
+    padding: 0;
+  }
+
+  .modus-wc-modal-content span {
+    padding-top: 0;
+  }
+
+  .modus-wc-modal-box {
+    width: 450px;
+  }
 }
