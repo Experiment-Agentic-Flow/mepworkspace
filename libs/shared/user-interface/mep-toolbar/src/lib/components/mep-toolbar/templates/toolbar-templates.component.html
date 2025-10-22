@@ -283,6 +283,10 @@
   }}</span>
 </div>
 
+<div *dxTemplate="let action of 'toolbarItemsSeparator'" class="items-separator">
+  <div class="separator-line"></div>
+</div>
+
 <!-- HON-12952: Update all actions to use template -->
 <ng-template #tooltipContent let-tooltipTarget="target" let-action="action">
   <dx-tooltip

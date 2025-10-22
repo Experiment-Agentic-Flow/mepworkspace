@@ -1,4 +1,4 @@
-import { Signal, WritableSignal, computed, signal } from '@angular/core';
+import { Signal, WritableSignal, signal } from '@angular/core';
 import { dxToolbarItem } from 'devextreme/ui/toolbar';
 import { Observable, of } from 'rxjs';
 
@@ -117,6 +117,11 @@ export const getLeftCustomHtmlToolbarItem = (item?: Partial<MEPToolbarItem>): ME
   const customHtmlButton = { ...defaultToolbarItem, template: 'customHtmlAction', location: 'before', ...item };
   return customHtmlButton as MEPToolbarItem;
 };
+
+export const getToolbarItemsSeparator: MEPToolbarItem = {
+  template: 'toolbarItemsSeparator',
+  location: 'before',
+} as MEPToolbarItem;
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
   return { ...defaultToolbarItem, ...item };
