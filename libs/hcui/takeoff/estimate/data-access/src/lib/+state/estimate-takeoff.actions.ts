@@ -74,7 +74,7 @@ export const setSelectedLineItem = createAction(
 
 export const updateLineItemsQuantities = createAction(
   '[EstimateTakeoff] Update Line Items Quantities',
-  props<{ estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[] }>()
+  props<{ quantityUpdates: { itemId: string; count: number; length: number }[] }>()
 );
 
 export const updateLineItemsQuantitiesSuccess = createAction(
