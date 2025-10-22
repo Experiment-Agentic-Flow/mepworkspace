@@ -24,7 +24,6 @@ export class LoginComponent implements OnInit {
     this.tradeServiceLink = `<a href="${this.stateService.tradeServiceLink}" target="_blank">Trade Service</a>`;
 
     if (isInternalUser === false) {
-      
       window.addEventListener('load', async () => {
         document.querySelector<HTMLDialogElement>('#error-modal')?.showModal();
         localStorage.removeItem('isInternalUser');
