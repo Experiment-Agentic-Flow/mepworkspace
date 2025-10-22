@@ -20,15 +20,8 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit() { 
-    const isInternalUser = JSON.parse(localStorage.getItem('isInternalUser'));
     this.tradeServiceLink = `<a href="${this.stateService.tradeServiceLink}" target="_blank">Trade Service</a>`;
-
-    if (isInternalUser === false) {
-      window.addEventListener('load', async () => {
-        document.querySelector<HTMLDialogElement>('#error-modal')?.showModal();
-        localStorage.removeItem('isInternalUser');
-      });
-    }
+    window.addEventListener('load', () => this.showErrorModal());
 
     this.stateService.isAuthenticated$.subscribe((isAuthenticated) => {
       if (isAuthenticated) {
@@ -43,5 +36,14 @@ export class LoginComponent implements OnInit {
 
   closeModal() {
     document.querySelector<HTMLDialogElement>('#error-modal')?.close();
+  }
+
+  showErrorModal() {
+    const isInternalUser = JSON.parse(localStorage.getItem('isInternalUser')!);
+
+    if (isInternalUser === false) {
+      document.querySelector<HTMLDialogElement>('#error-modal')?.showModal();
+      localStorage.removeItem('isInternalUser');
+    }
   }
 }
