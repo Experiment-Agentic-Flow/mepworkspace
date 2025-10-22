@@ -47,6 +47,7 @@
     "pointGroup": "Anzahl",
     "searchResults": "Anzahl",
     "connectedLine": "Länge",
+    "pathway": "Weg",
     "connectedPolygon": "Polygon",
     "areaAnnotation": "Bereich",
     "rectangle": "Rechteck",
@@ -86,7 +87,9 @@
     "line-label": "Linie",
     "highlighter-label": "Textmarker",
     "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen.",
-    "selectSingleAnnotationGroup": "[Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.]"
+    "selectSingleAnnotationGroup": "[Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.]",
+    "pathwayDescription": "[Description]",
+    "pathwayDescriptionRequired": "[Description is required]"
   },
   "canvas": {
     "flyout": {

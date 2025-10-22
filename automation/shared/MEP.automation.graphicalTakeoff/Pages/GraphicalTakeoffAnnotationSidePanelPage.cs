@@ -20,7 +20,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _annotationPropertiesSidePanel = By.CssSelector("[class=\"cdk-drag-handle modus-icons drag-indicator\"]");
-    private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
+    private By _byAdderValueField = By.CssSelector("#editAdderElevation");
     private By _byAnnotationAdderValues = By.XPath("//div[@data-test-id='annotation-details-properties-section']//label[normalize-space()='Adders:']/following-sibling::ul/li");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
@@ -346,7 +346,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitElementLayerDropdownIsPresent(string layerText)
     {
-      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layerText);
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdownValue, layerText);
     }
 
     public void WaitElementStyleDropdownIsPresent(string styleText)

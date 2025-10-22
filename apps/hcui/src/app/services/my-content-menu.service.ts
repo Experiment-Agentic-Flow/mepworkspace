@@ -4,7 +4,7 @@ import { map } from 'rxjs/operators';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { MenuDefinition } from '../menu/menu-definition';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class MyContentMenuService {

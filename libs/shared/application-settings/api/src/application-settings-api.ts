@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails, Region } from '@hcworkspace/shared/application-settings/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -17,5 +17,11 @@ export abstract class ApplicationSettingsApi {
   /**
    * Return the application settings as signal.
    */
-  abstract readonly applicationSettings: Signal<ApplicationSettings>
+  abstract readonly applicationSettings: Signal<ApplicationSettings>;
+
+  abstract readonly companyDetails: Signal<CompanyDetails>;
+
+  abstract saveCompanyDetails(companyDetails): void;
+
+  abstract loadCompanyDetails(customerId :string): void;
 }
