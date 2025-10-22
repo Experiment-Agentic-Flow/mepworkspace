@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   consumerKey: 'ce82ac1d-212b-41e3-b9c7-65e4f785f134',
   productId: '1361bd84-46d9-422b-b52c-2110977702dd',
   production: false,
-  redirectUrl: 'https://admin-assist-portal.dev.tradeservice.com/transition',
+  redirectUrl: 'https://admin-assist.dev.tradeservice.com/transition',
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20admin_assist_ui_dev%20admin-assist-service-dev&response_type=code&redirect_uri=',
   clientIdQ: '&client_id=',
   region: 'NA',
