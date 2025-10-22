@@ -67,6 +67,7 @@ export type LinkedViewAnnotationTool = {
   currentStep: LinkedViewStep;
 };
 export type ImageAnnotationTool = { name: AnnotationGroupType.image };
+export type PathwayAnnotationTool = { name: AnnotationGroupType.pathway };
 
 // not annotations
 export const patternSearchToolName = 'patternSearch';
@@ -123,6 +124,7 @@ export type CanvasTool =
   | DimensionAnnotationTool
   | LinkedViewAnnotationTool
   | ImageAnnotationTool
+  | PathwayAnnotationTool
   // not annotations
   | PatternSearchTool
   | AutocountMissedSymbolsTool

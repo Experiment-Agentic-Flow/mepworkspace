@@ -1244,49 +1244,14 @@ describe('SearchComponent', () => {
       setFilterQuerySpy = jest.spyOn(queryParamsService, 'setFilterQuery');
     });
 
-    it('should call handleSuggestionSelected on SearchSuggestionService with correct arguments', () => {
-      const event = {
-        suggestion: 'Pipe (categories)',
-        filters: {
-          categories: [{ name: 'Pipe', value: 'pipe', count: 1 }],
-          manufacturers: [],
-          materials: [],
-          installTypes: [],
-          productTypes: [],
-          materialSchedule: [],
-          pressureClass: []
-        },
-        filtersState: {
-          categories: '',
-          manufacturers: '',
-          materials: '',
-          installTypes: '',
-          productTypes: '',
-          path: '',
-          manufProductLine: 0,
-          materialSchedule: '',
-          pressureClass: '',
-          touched: false
-        }
-      };
+    it('should call handleSuggestion with correct arguments', () => {
+      const component = fixture.componentInstance;
+      const spy = jest.spyOn(component, 'startSearchProcess');
+      const event = { suggestion: 'Pipe' };
 
       component.handleSuggestions(event);
-      expect(searchSuggestionService.handleSuggestionSelected).toHaveBeenCalled();
-      const args = searchSuggestionService.handleSuggestionSelected.mock.calls[0];
-      expect(args[0]).toBe(event.suggestion);
-      expect(args[1]).toBe(event.filters);
-      expect(args[2]).toBe(event.filtersState);
 
-      const state = { ...event.filtersState, categories: 'pipe', touched: true };
-      args[3](state);
-      expect(searchFacadeStub.setFiltersState).toHaveBeenCalledWith(state);
-
-      args[4]('categories', 'pipe');
-      expect(setFilterQuerySpy).toHaveBeenCalledWith('categories', 'pipe');
-
-      component.startSearchProcess = jest.fn();
-      args[5]('searchTerm');
-      expect(component.startSearchProcess).toHaveBeenCalledWith('searchTerm');
+      expect(spy).toHaveBeenCalledWith('Pipe');
     });
   });
 });

@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  EnvironmentInjector,
   EventEmitter,
   HostListener,
   Injector,
@@ -14,9 +15,11 @@ import {
   ViewChild,
   ViewContainerRef,
   computed,
+  createComponent,
   effect,
   inject,
   output,
+  runInInjectionContext,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -48,6 +51,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   MepGridApi,
+  MepGridContextMenuComponent,
   createExtensionMethods,
   createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -63,6 +67,7 @@ import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimat
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
+import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, delay, filter, map, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
@@ -70,6 +75,7 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
+import { TakeoffAuditTrailGridContextMenuDefinition } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
@@ -90,6 +96,7 @@ import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-aud
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
     TakeoffAuditTrailGridToolbarHelperService,
+    TakeoffAuditTrailGridContextMenuDefinition,
   ],
   standalone: false,
 })
@@ -114,10 +121,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   unsubscribe$ = new Subject<void>();
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
-  isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
-  );
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
@@ -130,6 +134,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
   private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
   private drawingsApi = inject(DrawingsApi);
+  private environmentInjector = inject(EnvironmentInjector);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -167,7 +172,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private contentViewTypeService: ContentViewTypeService,
-    private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService
+    private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService,
+    private contextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.contentViewTypeService.viewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -356,13 +362,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .asObservable()
           .pipe(
             map((rows) =>
-              this.toolbarHelper.getEditButtonTooltip(
-                rows,
-                this.isTypicalsEnabled(),
-                this.isDesignationsEnabled(),
-                this.hasGraphicalTakeoff,
-                this.isTypicalsGraphicalTakeoffEnabled()
-              )
+              this.toolbarHelper.getEditButtonTooltip(rows, this.isTypicalsEnabled(), this.isDesignationsEnabled())
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -429,9 +429,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        visible:
-          (this.isTypicalsEnabled() && !this.hasGraphicalTakeoff) ||
-          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled()),
+        visible: this.isTypicalsEnabled(),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -544,25 +542,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          const dialogOptions = createDialogOptions({
-            title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
-            message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
-            primaryButtonText: this.translocoService.translate(
-              `estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`
-            ),
-            secondaryButtonText: this.translocoService.translate(
-              `estimateTakeoffFeature.deleteMultipleItemsCancelButton`
-            ),
-            dialogWidth: '380px',
-            useInnerHTML: true,
-            wrapperClass: 'delete-items-dialog',
-          });
-          const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
-          deleteDialog.afterClosed$.subscribe((dialogResult) => {
-            if (dialogResult) {
-              this.deleteSelectedRows();
-            }
-          });
+          this.deleteItemFunctionality();
         },
       },
     ];
@@ -862,13 +842,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   openCreateTypicalsDialog() {
     const selectedItems = this.cloneSelectedRows();
-    if (this.isTypicalsGraphicalTakeoffEnabled()) {
-      this.estimateTakeoffFacade.loadTypicalItemsDialog(selectedItems);
-    } else {
-      this.selectedItemsSignalService.setSelectedItems(selectedItems);
-      // Navigating to the named outlet
-      this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
-    }
+    this.estimateTakeoffFacade.loadTypicalItemsDialog(selectedItems);
   }
 
   onEditingStart(event) {
@@ -1218,6 +1192,76 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
       ],
     ];
+  }
+
+  onContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    if (e.row.rowType !== 'data') {
+      return;
+    }
+
+    if (!this.mepGrid.dxGrid.instance.getSelectedRowsData().some((item) => item.id === e.row.data.id)) {
+      this.mepGrid.dxGrid.instance.selectRows([e.row.data.id], false);
+    }
+
+    runInInjectionContext(this.environmentInjector, () => {
+      // Use the modern Angular API to create the standalone component
+      const componentRef = createComponent(MepGridContextMenuComponent, {
+        environmentInjector: this.environmentInjector,
+      });
+
+      // Set input properties
+      componentRef.instance.rowData = e.row.data;
+      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition();
+
+      // Subscribe to output events
+      componentRef.instance.menuItemClicked.subscribe(({ action, rowData }) => {
+        this.handleContextMenuAction(action, rowData);
+      });
+
+      // Detect changes to ensure the component renders correctly
+      componentRef.changeDetectorRef.detectChanges();
+
+      // Return the component's DOM element
+      const htmlElement = componentRef.location.nativeElement;
+
+      e.items = [
+        {
+          // Use the rendered component as HTML content
+          template: () => htmlElement,
+        },
+      ];
+    });
+  }
+
+  private handleContextMenuAction(action: string, rowData: any): void {
+    switch (action) {
+      case 'delete':
+        this.deleteItemFunctionality();
+        break;
+
+      default:
+        console.log(`Menu action: ${action} for row:`, rowData);
+    }
+  }
+
+  private deleteItemFunctionality() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
+      message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
+      primaryButtonText: this.translocoService.translate(
+        `estimateTakeoffFeature.deleteMultipleItemsConfirmationButton`
+      ),
+      secondaryButtonText: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsCancelButton`),
+      dialogWidth: '380px',
+      useInnerHTML: true,
+      wrapperClass: 'delete-items-dialog',
+    });
+    const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.deleteSelectedRows();
+      }
+    });
   }
 
   ngOnDestroy() {
