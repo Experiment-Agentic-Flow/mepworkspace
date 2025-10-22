@@ -10,6 +10,7 @@
     [gridOptions]="gridOptions"
     [isLoadPanelDisabled]="isGridLoadPanelDisabled()"
     (gridApiReady)="onGridApiReady($event)"
+    (onContextMenuPreparing)="onContextMenuPreparing($event)"
   >
     <div *mepTemplate="let itemData of 'expandedRowTemplate'">
       <mep-takeoff-audit-trail-master-detail-factory [rowData]="itemData">

@@ -133,7 +133,8 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
-      case AnnotationGroupType.arrow: {
+      case AnnotationGroupType.arrow:
+      case AnnotationGroupType.pathway: {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
           objectsToSave.add(objToSave);
         });

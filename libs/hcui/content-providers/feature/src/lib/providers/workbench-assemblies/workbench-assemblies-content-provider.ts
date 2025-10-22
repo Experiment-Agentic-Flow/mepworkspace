@@ -14,7 +14,7 @@ import {
   AssemblyItemSourceType,
   LengthCountAssemblyComponent,
 } from '@hcworkspace/shared/content/provider/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';

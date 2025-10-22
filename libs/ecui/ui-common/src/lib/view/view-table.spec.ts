@@ -230,7 +230,7 @@ describe('ViewTable', () => {
     it('should work with no rows data', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
       expect(viewTable.combineLikeItems([], totalingFieldNames, combineLikeItemsInfo).length).toBe(0);
     });
 
@@ -238,7 +238,7 @@ describe('ViewTable', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
 
       viewTable.setViewRecs('dummy', [], SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
@@ -247,7 +247,7 @@ describe('ViewTable', () => {
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(6);
       expect(rows[0].dataItem.name).toEqual('(x 3) hello4');
@@ -268,11 +268,11 @@ describe('ViewTable', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "");
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(6);
       expect(rows[0].dataItem.name).toEqual('');
@@ -293,12 +293,12 @@ describe('ViewTable', () => {
       );      
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
       
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(5);
       expect(rows[0].dataItem.name).toEqual('(x 2) hello1');
@@ -328,12 +328,12 @@ describe('ViewTable', () => {
       );      
 
       let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
       
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
       
-      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(10);
       expect(rows[1].dataItem.name).toEqual('(x 2) hello1');
@@ -498,7 +498,7 @@ describe('ViewTable', () => {
 
   it('totalizeViewRecs', () => {
     const totalingFieldNames = ["quantity"];    
-    viewTable.objectTotalsCompleteNotify = (record: object, row: ViewRow) => {};
+    viewTable.objectTotalsCompleteNotify = (record: object, row: ViewRow, rowData: object) => {};
 
     viewTable.totalizeViewRecs({
       id: 'dummy',
