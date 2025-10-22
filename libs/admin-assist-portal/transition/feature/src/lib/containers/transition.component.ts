@@ -36,13 +36,13 @@ export class TransitionComponent {
               this.mepAuthenticateFacade.authorize(accessToken);
               break;
 
-          case code === undefined && prevUrl === `/${AdminAssistPortalRoutes.login}`:
+          case code === undefined && prevUrl === `/${AdminAssistPortalRoutes.Login}`:
               const tpaasUrl = this.mepCredentialService.tpaasUrl;
               this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
               break;
 
             case code === undefined:
-              this.router.navigate([`/${AdminAssistPortalRoutes.login}`]);
+              this.router.navigate([`/${AdminAssistPortalRoutes.Login}`]);
               break;
 
             default:

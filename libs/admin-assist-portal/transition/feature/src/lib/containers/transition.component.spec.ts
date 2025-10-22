@@ -112,7 +112,7 @@ describe('TransitionComponent', () => {
     router.getCurrentNavigation = jest.fn().mockReturnValue({
         previousNavigation: {
           finalUrl: {
-            toString: () => `/${AdminAssistPortalRoutes.login}`
+            toString: () => `/${AdminAssistPortalRoutes.Login}`
           }
         }
     });
@@ -165,7 +165,7 @@ describe('TransitionComponent', () => {
     };
     activatedRoute$.next({} as QueryParams);
 
-    expect(navigateSpy).toHaveBeenCalledWith([`/${AdminAssistPortalRoutes.login}`]);
+    expect(navigateSpy).toHaveBeenCalledWith([`/${AdminAssistPortalRoutes.Login}`]);
     expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
     expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
   });
