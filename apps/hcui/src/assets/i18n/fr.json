@@ -849,7 +849,12 @@
     "stateProvincePlaceholder": "Entrez l'état/la province/le comté",
     "postalCodePlaceholder": "Entrez le code postal",
     "countryPlaceholder": "Sélectionnez un pays",
-    "noCountriesFound": "Aucun pays trouvé"
+    "noCountriesFound": "Aucun pays trouvé",
+    "addressLine1Invalid": "La ligne d'adresse 1 est invalide",
+    "addressLine2Invalid": "La ligne d'adresse 2 est invalide",
+    "cityInvalid": "La ville est invalide",
+    "stateProvinceInvalid": "L'état/la province/le comté est invalide",
+    "postalCodeInvalid": "Le code postal est invalide"
   },
   "country-select": {
     "countryPlaceholder": "Sélectionnez un pays",
@@ -1234,5 +1239,6 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
-  }
+  },
+    "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer."
 }

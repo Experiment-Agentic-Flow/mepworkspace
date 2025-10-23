@@ -2,17 +2,17 @@
   <div
     class="count-length-template"
     *dxTemplate="let cell of 'countLengthTemplate'"
-     [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
     title="{{
       showAnnotation(cell)
         ? ''
-        : (extensionMethods.loadCellLookupData(cell)?.cellText
+        : (loadCellLookupData(cell)?.cellText
           | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     }}"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': extensionMethods.loadCellLookupData(cell)?.isReadOnly
+      'read-only-cell': loadCellLookupData(cell)?.isReadOnly,
     }"
   >
     <ng-container *ngIf="showAnnotation(cell); else unlinkedQuantity">
@@ -34,7 +34,7 @@
         </div>
         <div class="col text-truncate">
           {{
-            extensionMethods.loadCellLookupData(cell)?.cellText
+            loadCellLookupData(cell)?.cellText
               | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
           }}
         </div>
@@ -43,11 +43,11 @@
 
     <ng-template #unlinkedQuantity>
       <span id="unlinkedCellText">{{
-        extensionMethods.loadCellLookupData(cell)?.cellText
+        loadCellLookupData(cell)?.cellText
           | translocoDecimal
             : {
                 minimumFractionDigits: 2,
-                maximumFractionDigits: 2
+                maximumFractionDigits: 2,
               }
       }}</span>
     </ng-template>

@@ -96,7 +96,7 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheLineHighlighterOnTheSameDrawing()
     {
       PointCoords[] deSelectHighlighterCoords = { new(500, 500) };
-      PointCoords[] selectPastedHighlighterCoords = { new(540, 515) };
+      PointCoords[] selectPastedHighlighterCoords = { new(645, 525) };
       PointCoords[] selectSourceHighlighterCoords = { new(85, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceHighlighterCoords);

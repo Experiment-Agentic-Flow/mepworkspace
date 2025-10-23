@@ -10,6 +10,7 @@ import {
   AfterViewChecked,
   AfterViewInit,
   signal,
+  computed,
   inject
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -28,7 +29,7 @@ import {
   EstimateInfoSectionWbs,
   EstimateInfoSectionJobEstimate,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { filter, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { FindCommandExecuter, ModifyCellsComponent, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
@@ -106,7 +107,6 @@ import {
   CommandRouter,
   KeyboardEventKey,
   PanelToolbarHelper,
-  CombineLikeItemsInfo,
   ViewConditionInfo,
   ViewInfo,
   ViewInfoKeys,
@@ -214,6 +214,8 @@ import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ModalAdapterIds } from './modal-adapter-ids';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
+import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -268,11 +270,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // TWINE's, user's, a project's, and in future, a compony's views
   views: ViewInfo[] = [];
   selectedEstimateViewId: string;
-  estimateIsLoading = false;
-  // It's used in template but EDA may not be ready yet
-  get estimateIsBatchAdding(): boolean {
-    return this.estimateDataAccess?.isBusyAdding;
-  }
+  private readonly estimateIsLoading = signal(false);
+  private readonly spinnerController = new EstimateCommandSpinnerController();
+
   showAddItemScreen: boolean;
 
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
@@ -346,6 +346,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("tablePopup") tablePopup: TablePopupComponent;
   @ViewChild("takeoffCalculator") takeoffCalculator: TakeoffCalculatorComponent;
   @ViewChild("simpleModal", { static: true }) simpleModal: BsSimpleModalComponent;
+  @ViewChild("updateFromLinkedMeasurementsConfirmModal", { static: true }) updateFromLinkedMeasurementsConfirmModal: BsConfirmModalComponent;
   
   private destroying = false;
   attributeWbsTypeIds: string[] = [];
@@ -394,6 +395,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
     new ToolbarItem('combineLikeItems', 'items_equal.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
+    new ToolbarItem('updateEstimateItemsFromLinkedMeasurements', 'update-from-linked-measurements.svg', EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements, true),
     new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
     new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     
@@ -428,13 +430,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // Alias so can be refereneces by angular HTML
   public createGroupOrSortHeadingTotals = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals;
   private changesLoaded = false;
-  isCanvasTabOpening = false;
+  private readonly isCanvasTabOpening = signal(false);
   takeoffQuantityChange: TakeoffQuantityChange;
   estimateCommands: EstimateCommands;
   estimateWbsItemsChange: EstimateWbsItemsChange;
   estimateDataAccess: EstimateDataAccess;
 
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+
+  public readonly spinnerLoading = computed(() => {
+    // EDA may not be ready yet
+    const estimateIsBatchAdding = this.estimateDataAccess?.isBusyAdding() ?? false;
+    
+    const value =
+      this.estimateIsLoading() ||
+      estimateIsBatchAdding ||
+      this.isCanvasTabOpening() ||
+      this.spinnerController.isSpinnerVisible();
+
+    return value;
+  });
 
   constructor(
     public router: Router,
@@ -1065,7 +1080,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.showGridOptions();
         break;
       default:
-        this.estimateCommands.onToolbarButton(buttonId);
+        this.estimateCommands.onToolbarButton(buttonId, this.spinnerController);
         break;
     }
   }
@@ -1228,11 +1243,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimatesFacade.isCanvasTabOpening$
       .pipe(
         filter((isCanvasTabOpening) => isCanvasTabOpening !== undefined),
+        distinctUntilChanged(),
         takeUntil(this.unsubscribe)
       )
       .subscribe((isCanvasTabOpening) => {
-        this.isCanvasTabOpening = isCanvasTabOpening;
-        if (this.isCanvasTabOpening) {
+        this.isCanvasTabOpening.set(isCanvasTabOpening);
+        if (this.isCanvasTabOpening()) {
           setTimeout(() => {
             this.estimatesFacade.openingCanvasTab(false);
           }, 5000);
@@ -1256,7 +1272,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       addEstimateTakeoffItem.code = browserItem.code;
       addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
       const takeoffItems = [addEstimateTakeoffItem];
-      this.estimateIsLoading = true;
+      this.estimateIsLoading.set(true);
       this.doProcessAddedEstimateItems(
         takeoffItems.map((i) => i.toEstimateItem(this.estimate)),
         whoAdded
@@ -1297,7 +1313,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const eid = this.parseEstimateIdFromRouter();
     this.multiWindowManager.registerAsListener(eid);
 
-    this.estimateIsLoading = true;
+    this.estimateIsLoading.set(true);
     this.viewState.clearGridRows();
     this.resetForEstimate();
     this.loadEstimateFromId(eid);
@@ -1360,7 +1376,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.labEqDataLoader.loadAll()
     ])
       .subscribe(([ct, kqt, wh, wei, es, ei, et, le]) => {
-        // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
@@ -1369,7 +1384,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.gotEstimateData(ct, kqt, wh, wei, es, ei, et, le);
         }
         setTimeout(() => {
-          this.estimateIsLoading = false;
+          this.estimateIsLoading.set(false);
         }, 1000);
       });
   }
@@ -1902,17 +1917,34 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
     this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.SimpleModal, this.simpleModal));
+    this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal, this.updateFromLinkedMeasurementsConfirmModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
   }
 
   simplePopupOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.SimpleModal);
+    const modalAdapter = this.modalAdapters.find((mw) => mw.id == ModalAdapterIds.SimpleModal);
     if (modalAdapter) {
       modalAdapter.confirmClicked();
     }
     this.simpleModal.hide();
+  }
+
+  updateFromLinkedMeasurementsConfirmOk() {
+    const modalAdapter = this.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    if (modalAdapter) {
+      modalAdapter.confirmClicked();
+    }
+    this.updateFromLinkedMeasurementsConfirmModal.hide();
+  }
+
+  updateFromLinkedMeasurementsConfirmCancel() {
+    const modalAdapter = this.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    if (modalAdapter) {
+      modalAdapter.cancelClicked();
+    }
+    this.updateFromLinkedMeasurementsConfirmModal.hide();
   }
 
   showEstimateAddItemPopup() {
@@ -1984,7 +2016,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (confirmClicked && event?.takeoffItems) {
       const takeoffItems = event.takeoffItems;
       if (takeoffItems.length) {
-        this.estimateIsLoading = true;
+        this.estimateIsLoading.set(true);
 
         // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
         takeoffItems.map((item) => {
@@ -2156,8 +2188,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             estItems.map((item) => item.id),
             callback
           );
-
-        this.estimateIsLoading = false;
+        this.estimateIsLoading.set(false);
         if (multiWindowServiceAdd) {
           this.multiWindowManager.sendMessageToChild("estimateItemAddedSuccessfully");
         }
@@ -3018,7 +3049,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       const view = this.viewState.getViewInfo();
       if (!this.isTakeoffView(view))
-        this.estimateCommands.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
+        this.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
     }
   }
 
@@ -3272,7 +3303,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   public estimateItemsDeleted(estimateItems: EstimateItem[]) {
     const changes: {takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]}[] = [];
     estimateItems.forEach(estimateItem => {
-      const annotationsBefore = this.takeoffQuantityChange.getLinkedAnnotationsFromPasses(estimateItem);
+      const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
 
       if (annotationsBefore.length) {
         const otherWithSameTakeoffId = this.estimate.estimateItems.firstOrDefault(
@@ -3481,9 +3512,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "estimateItemExplorer");
 
     if (modalAdapter) {
-      let canExecute = this.estimateCommands.queryCommand(EstimateItemCommandNames.EstimateItemExplorer);
+      let canExecute = this.queryCommand(EstimateItemCommandNames.EstimateItemExplorer);
       if (canExecute) {
-        this.estimateCommands.executeCommand(EstimateItemCommandNames.EstimateItemExplorer);
+        this.executeCommand(EstimateItemCommandNames.EstimateItemExplorer);
       }
     }
   }
@@ -3508,7 +3539,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (modalAdapter) {
       let canExecute = this.queryCommand(EstimateItemCommandNames.ChooseBox);
       if (canExecute) {
-        this.estimateCommands.executeCommand(EstimateItemCommandNames.ChooseBox);
+        this.executeCommand(EstimateItemCommandNames.ChooseBox);
       }
     }
   }
@@ -3530,7 +3561,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (modalAdapter) {
       let canExecute = this.queryCommand(EstimateItemCommandNames.ChooseCrew);
       if (canExecute) {
-        this.estimateCommands.executeCommand(EstimateItemCommandNames.ChooseCrew);
+        this.executeCommand(EstimateItemCommandNames.ChooseCrew);
       }
     }
   }
@@ -3551,10 +3582,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "repriceModal");
     if (modalAdapter) {
       if (event) {
-        this.estimateIsLoading = true;
+        this.estimateIsLoading.set(true);
         modalAdapter.confirmClicked(event);
         setTimeout(() => {
-          this.estimateIsLoading = false;
+          this.estimateIsLoading.set(false);
         }, 1);
       } else {
         modalAdapter.cancelClicked();
@@ -3591,7 +3622,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   spreadSheetClipboardChanged() {
-      this.estimateCommands.spreadSheetClipboardChanged();
+    this.estimateCommands.spreadSheetClipboardChanged();
   }
 
   gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
@@ -3678,9 +3709,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case KeyboardEventKey.F3:
       case KeyboardEventKey.Enter:
         if (shift) {
-          this.estimateCommands.executeCommand(FindCommandNames.FindPrevious);
+          this.executeCommand(FindCommandNames.FindPrevious);
         } else {
-          this.estimateCommands.executeCommand(FindCommandNames.FindNext);
+          this.executeCommand(FindCommandNames.FindNext);
         }
         event.stopPropagation();
         event.preventDefault();
