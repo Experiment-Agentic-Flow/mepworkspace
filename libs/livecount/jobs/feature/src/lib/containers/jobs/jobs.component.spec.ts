@@ -19,6 +19,7 @@ import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -41,6 +42,7 @@ describe('JobsComponent', () => {
   };
   let estimatesApi: EstimatesApi;
   let livecountJobsFacade: LivecountJobsFacade;
+  let projectsApi: ProjectsApi;
 
   let authenticateApiStub = {
     userId$: of('user-id-1'),
@@ -83,6 +85,11 @@ describe('JobsComponent', () => {
     });
     spyOnAllFunctions(livecountJobsFacade);
 
+    projectsApi = MockService(ProjectsApi, {
+      resetSelectedProject: jest.fn() as any,
+    });
+    spyOnAllFunctions(projectsApi);
+
     await TestBed.configureTestingModule({
       imports: [
         RouterModule.forRoot([]),
@@ -115,6 +122,7 @@ describe('JobsComponent', () => {
             },
             { provide: EstimatesApi, useValue: estimatesApi },
             { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
+            { provide: ProjectsApi, useValue: projectsApi },
             { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
           ],
         },
@@ -192,6 +200,25 @@ describe('JobsComponent', () => {
         { projectId: null } as EstimateInfo,
       ]);
       expect(component.allEstimates).toEqual([{ projectId: 'projectId' } as EstimateInfo]);
+      expect(projectsApi.resetSelectedProject).not.toHaveBeenCalled();
+    });
+
+    it('should reset selected project if the hasProjectsFeatureOnLC is false', () => {
+      stateService.featureFlagData$ = of({} as FeatureToggleData);
+      stateService.hasProjectsFeatureOnLC$ = of(false);
+      stateService.selectedProjectId$ = of('projectId');
+      stateService.allEstimates$ = of([
+        { projectId: 'projectId' } as EstimateInfo,
+      ]);
+      jobsPageConfig.showAllJobs = false;
+      const configurePageSpy = jest
+        .spyOn(jobsPageConfig, 'configurePage')
+        .mockReturnValue([{ projectId: 'projectId' } as EstimateInfo]);
+      createComponent();
+      expect(configurePageSpy).toHaveBeenCalledWith(false, 'projectId', [
+        { projectId: 'projectId' } as EstimateInfo,
+      ]);
+      expect(projectsApi.resetSelectedProject).toHaveBeenCalled();
     });
 
     [true, false].forEach((LC_DebugTools) => {

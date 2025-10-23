@@ -9,6 +9,7 @@ import { MemoizedSelector, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
+import { PendingJobOperation } from '../models/pending-job-operation';
 import { LivecountJobsActions } from './jobs.actions';
 import { JobPatch, LivecountJobsFacade } from './jobs.facade';
 import { LivecountJobsPartialState, initialState } from './jobs.reducer';
@@ -403,7 +404,7 @@ describe('LivecountJobsFacade', () => {
   });
 
   describe('manageJobWithNewProject', () => {
-    it('should dispatch an action to copy a job', () => {
+    it('should dispatch an action to manage a job with new project', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
 
       livecountJobsFacade.manageJobWithNewProject({ name: 'Test 1', id: '1', projectId: '1234' } as any);
@@ -411,6 +412,22 @@ describe('LivecountJobsFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         LivecountJobsActions.manageJobWithNewProject({
           pendingJob: { name: 'Test 1', id: '1', projectId: '1234' },
+          operation: PendingJobOperation.Create,
+        } as any)
+      );
+    });
+  });
+
+  describe('updateJobWithNewProject', () => {
+    it('should dispatch an action to update a job with new project', () => {
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+
+      livecountJobsFacade.updateJobWithNewProject({ name: 'Test 1', id: '1', projectId: '1234' } as any);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        LivecountJobsActions.updateJobWithNewProject({
+          pendingJob: { name: 'Test 1', id: '1', projectId: '1234' },
+          operation: PendingJobOperation.Update,
         } as any)
       );
     });
@@ -428,12 +445,23 @@ describe('LivecountJobsFacade', () => {
 
   describe('pendingJob$', () => {
     it('should return a pendingJob', (done) => {
-      fakeSelector(LivecountJobsSelectors.getPendingJobToCreate, of({ id: 'id' }));
+      fakeSelector(LivecountJobsSelectors.getPendingJob, of({ id: 'id' }));
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      const emits = [];
 
-      livecountJobsFacade.pendingJobToCreate$.subscribe((result) => {
+      livecountJobsFacade.pendingJob$.subscribe((result) => {
         expect(result).toEqual({ id: 'id' });
+        done();
+      });
+    });
+  });
+
+  describe('pendingJobOperation$', () => {
+    it('should return a pendingJobOperation', (done) => {
+      fakeSelector(LivecountJobsSelectors.getPendingJobOperation, of(PendingJobOperation.Create));
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+
+      livecountJobsFacade.pendingJobOperation$.subscribe((result) => {
+        expect(result).toEqual(PendingJobOperation.Create);
         done();
       });
     });
