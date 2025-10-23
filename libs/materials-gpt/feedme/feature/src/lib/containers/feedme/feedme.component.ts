@@ -6,6 +6,7 @@ import {
   getIsFileUploading,
   getLastLoadedAt,
   getUploadedFileName,
+  getIsDeleted,
   MaterialsGptUploadsFacade,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
@@ -44,6 +45,7 @@ export class FeedmeComponent implements OnInit {
     this.subscribeToFileUploaded();
     this.subscribeToFailedToLoadUploads();
     this.subscribeToFailedToUploadFile();
+    this.subscribeToDelete();
   }
 
   private subscribeToLastLoaded(): void {
@@ -118,6 +120,22 @@ export class FeedmeComponent implements OnInit {
             this.uploadedFileName
           );
           this.showToastNotification = true;
+        }
+      });
+  }
+
+  private subscribeToDelete(): void {
+    this.store
+      .select(getIsDeleted)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isDeleted) => {
+        if (isDeleted) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Deleted,
+            this.uploadedFileName
+          );
+          this.showToastNotification = true;
+          this.reloadUploads();
         }
       });
   }
