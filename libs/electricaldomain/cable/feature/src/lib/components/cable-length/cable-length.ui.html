@@ -83,7 +83,9 @@
                                     class="sub-text error">{{t('cable.details.errors.overriddenDesignAllowance',
                                     {unit: unitsDetermination(cableLength.setting.overrideDesignAllowanceType),
                                     min: cableLength.opts.overrideDesignAllowance.minValue,
-                                    max: cableLength.opts.overrideDesignAllowance.maxValue} )}}</label>
+                                    max: cableLength.setting.overrideDesignAllowanceType === 1
+                                       ? this.maxPercentageAllowance
+                                       : cableLength.opts.overrideDesignAllowance.maxValue} )}}</label>
                             </div>
 
                             <!--Calc design allowance-->
