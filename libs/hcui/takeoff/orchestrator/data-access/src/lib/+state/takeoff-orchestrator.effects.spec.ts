@@ -423,10 +423,10 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should start hub, handle "DeleteTakeoffError" event and show a failed toast message', () => {
       const deleteErrorInformation: {
         errorMessage?: string;
-        annotationGroupIdList?: string[];
+        annotationGroupIds?: string[];
       } = {
         errorMessage: 'Error message',
-        annotationGroupIdList: ['annotationGroupId'],
+        annotationGroupIds: ['annotationGroupId'],
       };
 
       const hub: any = {
@@ -463,7 +463,7 @@ describe('TakeoffOrchestratorEffects', () => {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
             deleteErrorInformation: {
               errorMessage: deleteErrorInformation.errorMessage,
-              annotationGroupIds: deleteErrorInformation.annotationGroupIdList,
+              annotationGroupIds: deleteErrorInformation.annotationGroupIds,
             },
           }),
           b: { type: 'fake-startSignalRHub', hub },
