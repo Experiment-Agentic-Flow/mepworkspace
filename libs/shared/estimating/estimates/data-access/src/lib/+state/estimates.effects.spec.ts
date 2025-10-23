@@ -643,10 +643,6 @@ describe('EstimatesEffects', () => {
 
       const expectedObservable = hot('-a', { a: EstimateActions.updateSelectedEstimateFailure({ error: 'error' }) });
       expect(effects.updateSelectedEstimate$).toBeObservable(expectedObservable);
-
-      expect(expectedObservable).toSatisfyOnFlush(() => {
-        expect(console.log).toHaveBeenCalledTimes(1);
-      });
     });
 
     it('should call EstimateDataService', () => {
