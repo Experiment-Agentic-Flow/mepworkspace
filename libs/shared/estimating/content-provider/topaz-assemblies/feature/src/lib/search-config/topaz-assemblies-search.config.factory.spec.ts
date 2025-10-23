@@ -11,8 +11,16 @@ import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { TopazAssembliesSearchConfigFactory } from './topaz-assemblies-search-config.factory';
+import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
+import { ContentFilterFactory } from './content-filters/content-filter.factory';
 
 describe('TopazAssembliesSearchConfigFactory', () => {
+  let featureFlagsApi: FeatureFlagsApi;
+  featureFlagsApi = MockService(FeatureFlagsApi);
+  featureFlagsApi.getFlagStatus = () => signal(false);
+
   beforeEach(() => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
@@ -28,6 +36,11 @@ describe('TopazAssembliesSearchConfigFactory', () => {
       providers: [
         TopazAssembliesSearchConfigFactory,
         { provide: AssemblySearchAdapterFactory, useFactory: () => MockService(AssemblySearchAdapterFactory) },
+        {
+          provide: AssemblyLibrarySearchAdapterFactory,
+          useFactory: () => MockService(AssemblyLibrarySearchAdapterFactory),
+        },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -149,6 +162,73 @@ describe('TopazAssembliesSearchConfigFactory', () => {
       subject.getSearchConfig(provider).subscribe();
 
       expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+    });
+  });
+
+  [
+    TopazAssembliesProvider.ElectricalNA,
+    TopazAssembliesProvider.ElectricalUK,
+    TopazAssembliesProvider.MechanicalUK,
+  ].forEach((provider) => {
+    describe('Feature flag branch', () => {
+      it('should use AssemblySearchAdapterFactory.createAdapter when migration flag is disabled', () => {
+        const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+        const contentFilterFactory = TestBed.inject(ContentFilterFactory);
+        const assemblySearchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
+        const transloco = TestBed.inject(TranslocoService);
+        const columnFactory = TestBed.inject(ColumnFactory);
+
+        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('name'));
+        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([]));
+
+        featureFlagsApi.getFlagStatus = () => signal(false);
+
+        contentFilterFactory.getFilters = jest.fn(() => [{ property: 'Continent', values: ['EMEA'] }]);
+
+        const expectedAdapter = { kind: 'topaz-adapter' };
+        jest.spyOn(assemblySearchAdapterFactory, 'createAdapter').mockReturnValue(<any>expectedAdapter);
+        assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter = jest.fn();
+
+        const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
+        let cfg: ContentSearchProviderConfig | undefined;
+        subject.getSearchConfig(provider).subscribe((c) => (cfg = c));
+
+        expect(assemblySearchAdapterFactory.createAdapter).toHaveBeenCalled();
+        expect(assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter).not.toHaveBeenCalled();
+        expect(cfg!.searchAdapter).toBe(expectedAdapter);
+      });
+
+      it('should use AssemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter when migration flag is enabled', () => {
+        const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+        const contentFilterFactory = TestBed.inject(ContentFilterFactory);
+        const assemblySearchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
+        const transloco = TestBed.inject(TranslocoService);
+        const columnFactory = TestBed.inject(ColumnFactory);
+
+        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('name'));
+        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([]));
+
+        featureFlagsApi.getFlagStatus = () => signal(true);
+
+        contentFilterFactory.getFilters = jest.fn(() => [{ property: 'Continent', values: ['APAC'] }]);
+
+        const expectedTrimbleAdapter = { kind: 'trimble-adapter' };
+        jest
+          .spyOn(assemblyLibrarySearchAdapterFactory, 'createTrimbleAssemblyAdapter')
+          .mockReturnValue(<any>expectedTrimbleAdapter);
+        assemblySearchAdapterFactory.createAdapter = jest.fn();
+
+        const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
+        let cfg: ContentSearchProviderConfig | undefined;
+        subject.getSearchConfig(provider).subscribe((c) => (cfg = c));
+
+        expect(assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter).toHaveBeenCalledWith(
+          'APAC',
+          'orderKey'
+        );
+        expect(assemblySearchAdapterFactory.createAdapter).not.toHaveBeenCalled();
+        expect(cfg!.searchAdapter).toBe(expectedTrimbleAdapter);
+      });
     });
   });
 });
