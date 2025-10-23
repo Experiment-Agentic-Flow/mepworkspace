@@ -346,7 +346,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitElementLayerDropdownIsPresent(string layerText)
     {
-      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layerText);
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdownValue, layerText);
     }
 
     public void WaitElementStyleDropdownIsPresent(string styleText)

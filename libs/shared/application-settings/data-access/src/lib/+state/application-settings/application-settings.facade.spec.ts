@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -15,6 +15,8 @@ describe('ApplicationSettingsFacade', () => {
   const initialState: ApplicationSettingsState = {
     applicationSettings: <ApplicationSettings>{ region: null },
     isApplicationSettingsPending: false,
+    error: null,
+    companyDetails: <CompanyDetails>{},
   };
 
   const settings: ApplicationSettings = <any>{
@@ -233,5 +235,64 @@ describe('ApplicationSettingsFacade', () => {
 
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(false);
+  });
+
+  it('saveCompanyDetails() should dispatch a saveCompanyDetails action', () => {
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+    const store = TestBed.inject(Store);
+    jest.spyOn(store, 'dispatch');
+
+    const companyDetails: CompanyDetails = {
+      companyName: 'Test Company',
+      addressLine1: '123 Test St',
+      addressLine2: 'Suite 100',
+      city: 'Test City',
+      stateProvince: 'Test State',
+      postalCode: '12345',
+      country: 'Test Country',
+      tenant: 'tenant123',
+    };
+
+    facade.saveCompanyDetails(companyDetails);
+    expect(store.dispatch).toHaveBeenCalledWith(ApplicationSettingsActions.saveCompanyDetails({ companyDetails }));
+  });
+
+  it('companyDetails should return company details from the store', () => {
+    const mockCompanyDetails: CompanyDetails = {
+      companyName: 'Test Company',
+      addressLine1: '123 Test St',
+      addressLine2: 'Suite 100',
+      city: 'Test City',
+      stateProvince: 'Test State',
+      postalCode: '12345',
+      country: 'Test Country',
+      tenant: 'tenant123',
+    };
+
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
+      Store
+    ) as MockStore<ApplicationSettingsPartialState>;
+
+    jest.spyOn(store, 'selectSignal').mockImplementation((selector) => {
+      if (selector === applicationSettingsQuery.getCompanyDetails) {
+        return signal(mockCompanyDetails);
+      }
+      return signal(null);
+    });
+
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+
+    expect(facade.companyDetails()).toEqual(mockCompanyDetails);
+  });
+
+  it('loadCompanyDetails() should dispatch a loadCompanyDetails action', () => {
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+    const store = TestBed.inject(Store);
+    jest.spyOn(store, 'dispatch');
+
+    facade.loadCompanyDetails('customerId123');
+    expect(store.dispatch).toHaveBeenCalledWith(
+      ApplicationSettingsActions.loadCompanyDetails({ customerId: 'customerId123' })
+    );
   });
 });

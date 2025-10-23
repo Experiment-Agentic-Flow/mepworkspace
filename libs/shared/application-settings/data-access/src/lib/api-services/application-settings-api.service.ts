@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
+import { Injectable, Signal } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
 
@@ -16,6 +17,16 @@ export class ApplicationSettingsApiService implements ApplicationSettingsApi {
   region = this.applicationSettingsFacade.region;
   applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
   applicationSettings = this.applicationSettingsFacade.applicationSettings;
+  companyDetails = this.applicationSettingsFacade.companyDetails;
 
-  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {}
+  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {
+
+  }
+  saveCompanyDetails(companyDetails :CompanyDetails) {
+    this.applicationSettingsFacade.saveCompanyDetails(companyDetails);
+  }
+
+  loadCompanyDetails( customerId: string) {
+    return this.applicationSettingsFacade.loadCompanyDetails(customerId);
+  }
 }
