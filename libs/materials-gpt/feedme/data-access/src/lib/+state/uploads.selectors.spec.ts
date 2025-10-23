@@ -25,7 +25,7 @@ describe('Uploads Selectors', () => {
         },
         failedToLoadUploads: false,
         failedToUploadFile: false,
-        isDeleted: false
+        isDeleted: false,
       },
     };
   });
@@ -101,6 +101,13 @@ describe('Uploads Selectors', () => {
   describe('getFailedToUploadFile', () => {
     it('should return the failedToUploadFile state', () => {
       const result = uploadsQuery.getFailedToUploadFile(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsDeleted', () => {
+    it('should return the deleted state', () => {
+      const result = uploadsQuery.getIsDeleted(storeState);
       expect(result).toEqual(false);
     });
   });
