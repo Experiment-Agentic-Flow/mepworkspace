@@ -12,7 +12,7 @@ import { signal, ViewContainerRef } from '@angular/core';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
-  let component: TakeoffAuditTrailTypicalDetailGridComponent ;
+  let component: TakeoffAuditTrailTypicalDetailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailTypicalDetailGridComponent>;
   const estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
     auditTrailExpandedRowDetails$: of([]),
@@ -55,11 +55,14 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       dataSource: [],
       width: 10,
       height: 10,
-    }
+    },
   };
 
   const columnDefinitionsStub = {
-    wbsColumns: [{ dataField: 'wbs1', name: 'wbs1'}, { dataField: 'wbs2', name: 'wbs2'}],
+    wbsColumns: [
+      { dataField: 'wbs1', name: 'wbs1' },
+      { dataField: 'wbs2', name: 'wbs2' },
+    ],
   };
 
   const hcuiEstimateApiStub = {
@@ -71,6 +74,12 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
   });
 
   beforeEach(async () => {
+    Object.defineProperty(window, 'structuredClone', {
+      writable: true,
+      configurable: true,
+      value: jest.fn((val) => JSON.parse(JSON.stringify(val))),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TakeoffAuditTrailTypicalDetailGridComponent,
@@ -82,30 +91,27 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
           },
         }),
       ],
-      declarations: [
-
-        MockComponent(MEPGridComponent),
-       ],
+      declarations: [MockComponent(MEPGridComponent)],
       providers: [
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: TakeoffAuditTrailTypicalDetailGridConfig, useValue: takeoffAuditTrailTypicalDetailGridConfig },
-        { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub},
+        { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimateApiStub },
         { provide: MEPGridHelperService, useValue: mepGridHelperServiceStub },
       ],
     })
-    .overrideComponent(TakeoffAuditTrailTypicalDetailGridComponent, {
-      set: {
-        providers: [
-          { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
-          { provide: TakeoffAuditTrailTypicalDetailGridConfig, useValue: takeoffAuditTrailTypicalDetailGridConfig },
-          { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub},
-          { provide: MEPGridHelperService, useValue: mepGridHelperServiceStub },
-        ],
-      }
-  })
+      .overrideComponent(TakeoffAuditTrailTypicalDetailGridComponent, {
+        set: {
+          providers: [
+            { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+            { provide: TakeoffAuditTrailTypicalDetailGridConfig, useValue: takeoffAuditTrailTypicalDetailGridConfig },
+            { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub },
+            { provide: MEPGridHelperService, useValue: mepGridHelperServiceStub },
+          ],
+        },
+      })
 
-    .compileComponents();
+      .compileComponents();
   });
 
   function initComponent() {
@@ -126,7 +132,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         and the dataLoaded flag is false and gridoptions is not null`, () => {
         const auditTrailExpandedRowDetails = <any>[
           {
-            lineItemId : '123456',
+            lineItemId: '123456',
             lineItems: [{ id: '2' }],
             rowUpdated: false,
           },
@@ -153,49 +159,49 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
 
       it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$
         observable and reload the data if from the service if the rowUpdated flag is true `, () => {
-          const auditTrailExpandedRowDetails = <any>[
-            {
-              lineItemId : '123456',
-              lineItems: [{ id: '2' }],
-              rowUpdated: true,
-            },
-          ];
+        const auditTrailExpandedRowDetails = <any>[
+          {
+            lineItemId: '123456',
+            lineItems: [{ id: '2' }],
+            rowUpdated: true,
+          },
+        ];
 
-          initComponent();
-          component.refreshGrid = jest.fn();
-          component.dataLoaded = false;
-          component.typicalLineItemId = '123456';
-          jest.spyOn(component, 'refreshGrid');
-          jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
-          estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
-          fixture.detectChanges();
+        initComponent();
+        component.refreshGrid = jest.fn();
+        component.dataLoaded = false;
+        component.typicalLineItemId = '123456';
+        jest.spyOn(component, 'refreshGrid');
+        jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
+        estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
+        fixture.detectChanges();
 
-          component.ngOnInit();
+        component.ngOnInit();
 
-          expect(component.gridOptions.dataSource).toEqual([]);
-          expect(component.refreshGrid).not.toHaveBeenCalled();
-          expect(estimateTakeoffFacade.getTypicalLineItemsDetails).toHaveBeenCalled();
+        expect(component.gridOptions.dataSource).toEqual([]);
+        expect(component.refreshGrid).not.toHaveBeenCalled();
+        expect(estimateTakeoffFacade.getTypicalLineItemsDetails).toHaveBeenCalled();
       });
 
       it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$
         observable but instead load the data from the service if the data is not already loaded but the auditTrailExpandedRowDetails is null `, () => {
-          const auditTrailExpandedRowDetails =  null;
+        const auditTrailExpandedRowDetails = null;
 
-          initComponent();
-          component.refreshGrid = jest.fn();
-          component.dataLoaded = false;
-          component.typicalLineItemId = '123456';
-          jest.spyOn(component, 'refreshGrid');
-          jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
-          estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
-          fixture.detectChanges();
+        initComponent();
+        component.refreshGrid = jest.fn();
+        component.dataLoaded = false;
+        component.typicalLineItemId = '123456';
+        jest.spyOn(component, 'refreshGrid');
+        jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
+        estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
+        fixture.detectChanges();
 
-          component.ngOnInit();
+        component.ngOnInit();
 
-          expect(component.dataLoaded).toEqual(false);
-          expect(component.gridOptions.dataSource).toEqual([]);
-          expect(component.refreshGrid).not.toHaveBeenCalled();
-          expect(estimateTakeoffFacade.getTypicalLineItemsDetails).toHaveBeenCalled();
+        expect(component.dataLoaded).toEqual(false);
+        expect(component.gridOptions.dataSource).toEqual([]);
+        expect(component.refreshGrid).not.toHaveBeenCalled();
+        expect(estimateTakeoffFacade.getTypicalLineItemsDetails).toHaveBeenCalled();
       });
     });
 
@@ -209,7 +215,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         expect(component.gridOptions.selection.showRowSelector).toEqual(false);
       });
     });
-
   });
 
   describe('refresh grid', () => {
@@ -348,8 +353,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
 
       fixture.detectChanges();
 
-
-
       const result = component.loadWbsLookUpData({ column: { name: 'workBreakdown3', dataField: 'WorkBreakdown3' } });
 
       expect(result).toEqual({ isHidden: true });
@@ -370,6 +373,52 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         expect.any(ViewContainerRef),
         component.noItemsTemplate
       );
+    });
+  });
+
+  describe('onRowUpdating', () => {
+    it('should NOT call updateLineItemsQuantities when neither count nor length are updating', () => {
+      initComponent();
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+      const event = {
+        newData: { catalogNumber: 'ABC123' },
+        key: { id: '1' },
+      };
+      component.onRowUpdating(event);
+
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).not.toHaveBeenCalled();
+    });
+
+    it('should call updateLineItemsQuantities when a new count is set', () => {
+      initComponent();
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+      const event = {
+        newData: { count: 20 },
+        key: { id: '1' },
+      };
+
+      component.onRowUpdating(event);
+
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', count: 20 }]);
+    });
+
+    it('should call updateLineItemsQuantities when a new length is set', () => {
+      initComponent();
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+      const event = {
+        newData: { length: 30 },
+        key: { id: '1' },
+      };
+
+      component.onRowUpdating(event);
+
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', length: 30 }]);
     });
   });
 });
