@@ -10,15 +10,15 @@ import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { ItemFormCostRowColumns, ItemFormCostRowComponent } from './item-form-cost-row.component';
 
-//TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateDataSource, AdjustmentMethod, CostItemValueToTextMaps, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
@@ -585,6 +585,50 @@ describe(ItemFormCostRowComponent.name, () => {
     component.assignChosenCrew();
     expect(crewDataEntryLogic.textInputLogic.value).toEqual('');
     expect(rateDataEntryLogic.textInputLogic.value).toEqual('');
+  });
 
-  })
+  it('should set up adjustment methods', () => {
+    // Mock the CostItemValueToTextMaps.adjustmentMethod
+    const mockAdjustmentMethods: ValueToText[] = [
+      { value: AdjustmentMethod.Multiply, text: "", translationKey: "adjustmentMethod.multiply" },
+      { value: AdjustmentMethod.MarkupPercent, text: "", translationKey: "adjustmentMethod.markupPercent" },
+      { value: AdjustmentMethod.MarkupAmount, text: "", translationKey: "adjustmentMethod.markupAmount" }
+    ];
+
+    spyOnProperty(CostItemValueToTextMaps, 'adjustmentMethod', 'get').and.returnValue(mockAdjustmentMethods);
+
+    const adjustmentMethodData = new DataEntryInfo(DataEntryMode.ComboBox, 'costAdjustmentMethod', DataType.String,
+       "Adjustment Method", '123px', '', '', undefined, undefined, false);
+    const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
+
+    const estimateCostItem = new EstimateCostItem('test-estimate-id', 'test-cost-item-id');
+    estimateCostItem.costAdjustmentMethod = AdjustmentMethod.MarkupPercent;
+    component.costItem = estimateCostItem as any;
+
+    component.setUpAdjustmentMethods(logic);
+    
+    expect(logic.comboBoxSource.length).toBe(3);
+    
+    // Available options
+    expect(logic.comboBoxSource[0].id).toBe(AdjustmentMethod.Multiply.toString());
+    expect((logic.comboBoxSource[0] as any).name).toBe('adjustmentMethod.multiply');
+    expect(logic.comboBoxSource[1].id).toBe(AdjustmentMethod.MarkupPercent.toString());
+    expect((logic.comboBoxSource[1] as any).name).toBe('adjustmentMethod.markupPercent');
+    expect(logic.comboBoxSource[2].id).toBe(AdjustmentMethod.MarkupAmount.toString());
+    expect((logic.comboBoxSource[2] as any).name).toBe('adjustmentMethod.markupAmount');
+    
+    // Selected option
+    expect(logic.comboBoxSelectedId).toBe(AdjustmentMethod.MarkupPercent.toString());
+  });
+
+  it('should not set up adjustment methods when dataEntryMode is not ComboBox', () => {
+    const adjustmentMethodData = new DataEntryInfo(DataEntryMode.TextInput, 'costAdjustmentMethod', DataType.String,
+       "Adjustment Method", '123px', '', '', undefined, undefined, false);
+    const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
+
+    component.setUpAdjustmentMethods(logic);
+
+    expect(logic.comboBoxSource).toBeUndefined();
+    expect(logic.comboBoxSelectedId).toBeUndefined();
+  });
 });
