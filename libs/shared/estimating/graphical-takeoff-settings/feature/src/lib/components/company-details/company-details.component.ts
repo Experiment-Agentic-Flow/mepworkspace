@@ -1,7 +1,7 @@
 import { CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnDestroy, ViewChild, effect } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -15,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoModule, SharedLegacyUiModule],
 })
-export class CompanyDetailsComponent implements OnDestroy {
+export class CompanyDetailsComponent implements OnDestroy,AfterViewInit {
   selectedCountry: { code: string; name: string } = null;
   companyDetailsForm: FormGroup;
 
@@ -33,7 +33,7 @@ export class CompanyDetailsComponent implements OnDestroy {
     effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       this.patchForm();
-      this.focusCompanyInput();
+
     });
 
     this.companyDetailsForm.valueChanges
@@ -52,6 +52,10 @@ export class CompanyDetailsComponent implements OnDestroy {
           this.applicationSettingsApi.saveCompanyDetails(this.companyDetailsModel);
         }
       });
+  }
+
+  ngAfterViewInit(): void {
+   this.focusCompanyInput();
   }
 
   initForm() {

@@ -7,6 +7,6 @@ import { Component, Input } from '@angular/core';
   standalone: false,
 })
 export class EmptyPageComponent {
-  @Input() isCsvUploading: boolean;
+  @Input() isFileUploading: boolean;
   @Input() allowMultiple: boolean;
 }

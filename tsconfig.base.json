@@ -297,6 +297,9 @@
       "@hcworkspace/materials-gpt/shared/feature": ["libs/materials-gpt/shared/feature/src/index.ts"],
       "@hcworkspace/materials-gpt/shared/model": ["libs/materials-gpt/shared/model/src/index.ts"],
       "@hcworkspace/materials-gpt/shared/tokens": ["libs/materials-gpt/shared/tokens.ts"],
+      "@hcworkspace/materials-gpt/feedme/data-access": ["libs/materials-gpt/feedme/data-access/src/index.ts"],
+      "@hcworkspace/materials-gpt/feedme/feature": ["libs/materials-gpt/feedme/feature/src/index.ts"],
+      "@hcworkspace/materials-gpt/feedme/model": ["libs/materials-gpt/feedme/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
