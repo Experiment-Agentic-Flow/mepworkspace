@@ -100,7 +100,9 @@ describe(TakeoffItemGridComponent.name, () => {
         isSuccess: boolean;
       }>(),
       getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
+      isElementResetting$: new Subject<boolean>(),
       setGridEdited: jest.fn(),
+      elementResetCompleted: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
@@ -2124,10 +2126,15 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             beginCustomLoading: beginLoadingSpy,
           } as any);
-          (quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<PropertyResetRequest>).next({
-            fieldname: 'count',
-            data: { count: '1' },
-          } as any);
+          (
+            quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<{
+              fieldName: string;
+              takeoffData: ConnectFileItem;
+            }>
+          ).next({
+            fieldName: 'count',
+            takeoffData: { id: 'item1', count: { value: '1' } } as ConnectFileItem,
+          });
 
           expect(beginLoadingSpy).toHaveBeenCalled();
           expect(component.loaderEnabled).toBeTruthy();
@@ -2135,7 +2142,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
         it('should end loader and reload the grid when the property is resetted', fakeAsync(() => {
           const endLoadingSpy = jest.fn();
-         component.mepGrid = {
+          component.mepGrid = {
             dxGrid: {
               instance: {
                 refresh: jest.fn(),
@@ -2149,7 +2156,11 @@ describe(TakeoffItemGridComponent.name, () => {
             reload: jest.fn().mockReturnValue(Promise.resolve()),
           } as any;
           component.takeoffItems = dataSource;
+
+          // With combineLatest, we need both observables to emit
           (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+          // Emit false for isElementResetting$ to simulate a regular item reset
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
 
           tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
@@ -2157,11 +2168,93 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
         }));
 
-        it('should not reload the dataSource when the property is not resetted', fakeAsync(() => {
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(undefined);
+        it('should reload grid when property changeset is removed and element is not currently resetting', fakeAsync(() => {
+          const endLoadingSpy = jest.fn();
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                refresh: jest.fn(),
+                instance: jest.fn().mockReturnValue({
+                  endCustomLoading: endLoadingSpy,
+                } as any),
+              },
+            },
+          } as any;
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
+
+          tick(100);
+          expect(endLoadingSpy).toHaveBeenCalled();
+          expect(dataSource.reload).toHaveBeenCalledTimes(1);
+          expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+        }));
+
+        it('should not reload the dataSource when property changeset is not removed', fakeAsync(() => {
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
           tick(100);
 
-          expect((component.mepGrid.dxGrid.dataSource as DataSource).reload).not.toHaveBeenCalled();
+          expect(dataSource.reload).not.toHaveBeenCalled();
+        }));
+
+        it('should not reload the dataSource when element is still resetting', fakeAsync(() => {
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(true);
+          tick(100);
+
+          expect(dataSource.reload).not.toHaveBeenCalled();
+        }));
+
+        it('should wait for both observables to emit before handling reset', fakeAsync(() => {
+          const endLoadingSpy = jest.fn();
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                refresh: jest.fn(),
+                instance: jest.fn().mockReturnValue({
+                  endCustomLoading: endLoadingSpy,
+                } as any),
+              },
+            },
+          } as any;
+          const dataSource = {
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
+          } as any;
+          component.takeoffItems = dataSource;
+
+          // Emit only the first observable
+          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
+
+          tick(100);
+
+          // Nothing should happen yet
+          expect(endLoadingSpy).not.toHaveBeenCalled();
+          expect(dataSource.reload).not.toHaveBeenCalled();
+
+          // Now emit the second observable
+          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
+
+          tick(100);
+
+          // Now the action should be performed
+          expect(endLoadingSpy).toHaveBeenCalled();
+          expect(dataSource.reload).toHaveBeenCalledTimes(1);
+          expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
         }));
 
         it('should end custom loading when takeoff manager is loaded', () => {

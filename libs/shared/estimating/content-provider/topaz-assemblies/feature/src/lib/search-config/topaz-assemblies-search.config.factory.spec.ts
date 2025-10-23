@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AssemblySearchAdapterFactory } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { AssemblySearchAdapterFactory } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
   TOPAZ_ASSEMBLIES_PROVIDER_KEY,
   TopazAssembliesProvider,

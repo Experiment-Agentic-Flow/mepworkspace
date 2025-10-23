@@ -5,7 +5,11 @@ import {
 } from './quantity-takeoff-manager.reducer';
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { PropertyResetRequest, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  PropertyResetRequest,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
@@ -121,7 +125,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   });
 
   describe('resetProperty', () => {
-    it('should set the reset property cell data', () => {
+    it('should set the reset property cell data for element reset (with parentId)', () => {
       const cellData = {
         fieldName: 'field-name-1',
         takeoffData: {
@@ -140,6 +144,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
       expect(result.propertyCellDataToReset).toEqual(cellData);
       expect(result.isPropertyChangesetRemoved).toBeUndefined();
+      expect(result.isElementResetting).toBe(false);
     });
   });
 
@@ -276,6 +281,14 @@ describe('QunatityTakeoffItemDetailReducer', () => {
         quantityTakeoffManagerAction.processModelUpdates({ jobModelsList })
       );
       expect(result.connectModelsDataProcessed).toBe(false);
+    });
+  });
+
+  describe('elementResetCompleted', () => {
+    it('should set isElementResetting to false', () => {
+      state.isElementResetting = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.elementResetCompleted());
+      expect(result.isElementResetting).toBe(false);
     });
   });
 
