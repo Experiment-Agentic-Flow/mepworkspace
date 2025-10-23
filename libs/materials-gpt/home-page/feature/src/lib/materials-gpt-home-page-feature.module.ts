@@ -33,7 +33,7 @@ export const homePageRoutes: Route[] = [
     DxButtonModule,
     SharedUserInterfaceMepSpinnerModule,
     MaterialsGptSharedFeatureModule,
-    DxDataGridModule
+    DxDataGridModule,
   ],
   declarations: [
     HomePageComponent

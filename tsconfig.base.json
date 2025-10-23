@@ -297,6 +297,9 @@
       "@hcworkspace/materials-gpt/shared/feature": ["libs/materials-gpt/shared/feature/src/index.ts"],
       "@hcworkspace/materials-gpt/shared/model": ["libs/materials-gpt/shared/model/src/index.ts"],
       "@hcworkspace/materials-gpt/shared/tokens": ["libs/materials-gpt/shared/tokens.ts"],
+      "@hcworkspace/materials-gpt/feedme/data-access": ["libs/materials-gpt/feedme/data-access/src/index.ts"],
+      "@hcworkspace/materials-gpt/feedme/feature": ["libs/materials-gpt/feedme/feature/src/index.ts"],
+      "@hcworkspace/materials-gpt/feedme/model": ["libs/materials-gpt/feedme/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -823,6 +826,7 @@
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/transition/feature": ["libs/admin-assist-portal/transition/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": ["apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],

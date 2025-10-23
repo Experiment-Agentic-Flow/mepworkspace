@@ -5,7 +5,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 
 import { ApplicationSettingsService } from '../../services/application-settings.service';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
@@ -72,6 +72,40 @@ export class ApplicationSettingsEffects {
           catchError((error) => {
             this.mepToastService.error('Something went wrong. Prease try again later.');
             return of(ApplicationActions.applicationSettingsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadCompanyDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationSettingsActions.loadCompanyDetails),
+      switchMap((action) =>
+        this.applicationSettingsService.getCompanyDetails(action.customerId).pipe(
+          map((companyDetails) => {
+            companyDetails = companyDetails ?? ({} as CompanyDetails);
+            return ApplicationActions.loadCompanyDetailsSuccess({ companyDetails });
+          }),
+          catchError((error) => {
+            return of(ApplicationActions.loadCompanyDetailsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  saveCompanyDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationSettingsActions.saveCompanyDetails),
+      switchMap((action) => {
+        return this.applicationSettingsService.saveCompanyDetails(action.companyDetails).pipe(
+          map((companyDetails) => {
+            return ApplicationActions.saveCompanyDetailsSuccess({ companyDetails });
+          }),
+          catchError((error) => {
+            this.mepToastService.error(this.translocoService.translate('failedSaveCompanyDetails'));
+            return of(ApplicationActions.saveCompanyDetailsFailure({ error }));
           })
         );
       })
