@@ -564,7 +564,8 @@ describe('EstimateAssembliesGridComponent', () => {
   });
 
   describe('OnContentReady', () => {
-    it('should prepare no data text on content ready', () => {
+    it('should prepare no data text on content ready using requestAnimationFrame', () => {
+      jest.useFakeTimers();
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
         switch (translationKey) {
@@ -595,8 +596,12 @@ describe('EstimateAssembliesGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
+      // Execute requestAnimationFrame callback
+      jest.runAllTimers();
       fixture.detectChanges();
+
       expect(noDataDiv.innerHTML).toContain('<mep-no-data-placeholder');
+      jest.useRealTimers();
     });
 
     it('should not show the no data text when the grid has items', () => {
@@ -620,6 +625,93 @@ describe('EstimateAssembliesGridComponent', () => {
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       expect(grid.innerHTML).toContain('dx-datagrid-nodata');
+    });
+
+    it('should use ViewContainerRef to create embedded view for no data text', () => {
+      jest.useFakeTimers();
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      } as any;
+
+      fixture.detectChanges();
+
+      const viewContainerRefClearSpy = jest.spyOn(component['viewContainerRef'], 'clear');
+      const viewContainerRefCreateSpy = jest.spyOn(component['viewContainerRef'], 'createEmbeddedView');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      jest.runAllTimers();
+
+      expect(viewContainerRefClearSpy).toHaveBeenCalled();
+      expect(viewContainerRefCreateSpy).toHaveBeenCalledWith(component.noDataTextTemplate);
+      jest.useRealTimers();
+    });
+  });
+
+  describe('Window Resize', () => {
+    it('should call addNoDataText when window resize event is triggered', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      window.dispatchEvent(new Event('resize'));
+
+      expect(addNoDataTextSpy).toHaveBeenCalledWith({
+        component: component.mepGrid.dxGrid.instance,
+      });
+    });
+
+    it('should stop listening for resize events when component is destroyed', () => {
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      fixture.destroy();
+
+      window.dispatchEvent(new Event('resize'));
+
+      expect(noDataDiv.innerHTML).not.toContain('<mep-no-data-placeholder');
     });
   });
 });
