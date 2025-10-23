@@ -588,15 +588,8 @@ describe(ItemFormCostRowComponent.name, () => {
   });
 
   it('should set up adjustment methods', () => {
-    // Mock the CostItemValueToTextMaps.adjustmentMethod
-    const mockAdjustmentMethods: ValueToText[] = [
-      { value: AdjustmentMethod.Multiply, text: "", translationKey: "adjustmentMethod.multiply" },
-      { value: AdjustmentMethod.MarkupPercent, text: "", translationKey: "adjustmentMethod.markupPercent" },
-      { value: AdjustmentMethod.MarkupAmount, text: "", translationKey: "adjustmentMethod.markupAmount" }
-    ];
-
-    spyOnProperty(CostItemValueToTextMaps, 'adjustmentMethod', 'get').and.returnValue(mockAdjustmentMethods);
-
+    // Since CostItemValueToTextMaps.adjustmentMethod is a static readonly property,
+    // we can't easily mock it. Instead, we'll test with the actual values.
     const adjustmentMethodData = new DataEntryInfo(DataEntryMode.ComboBox, 'costAdjustmentMethod', DataType.String,
        "Adjustment Method", '123px', '', '', undefined, undefined, false);
     const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
@@ -607,17 +600,24 @@ describe(ItemFormCostRowComponent.name, () => {
 
     component.setUpAdjustmentMethods(logic);
     
-    expect(logic.comboBoxSource.length).toBe(3);
+    // Verify that comboBoxSource is populated with all adjustment methods
+    expect(logic.comboBoxSource.length).toBe(6); // Should match CostItemValueToTextMaps.adjustmentMethod length
     
-    // Available options
+    // Verify first few options from the actual CostItemValueToTextMaps.adjustmentMethod array
     expect(logic.comboBoxSource[0].id).toBe(AdjustmentMethod.Multiply.toString());
     expect((logic.comboBoxSource[0] as any).name).toBe('adjustmentMethod.multiply');
     expect(logic.comboBoxSource[1].id).toBe(AdjustmentMethod.MarkupPercent.toString());
     expect((logic.comboBoxSource[1] as any).name).toBe('adjustmentMethod.markupPercent');
     expect(logic.comboBoxSource[2].id).toBe(AdjustmentMethod.MarkupAmount.toString());
     expect((logic.comboBoxSource[2] as any).name).toBe('adjustmentMethod.markupAmount');
+    expect(logic.comboBoxSource[3].id).toBe(AdjustmentMethod.DiscountPercent.toString());
+    expect((logic.comboBoxSource[3] as any).name).toBe('adjustmentMethod.discountPercent');
+    expect(logic.comboBoxSource[4].id).toBe(AdjustmentMethod.DiscountAmount.toString());
+    expect((logic.comboBoxSource[4] as any).name).toBe('adjustmentMethod.discountAmount');
+    expect(logic.comboBoxSource[5].id).toBe(AdjustmentMethod.MarginPercent.toString());
+    expect((logic.comboBoxSource[5] as any).name).toBe('adjustmentMethod.marginPercent');
     
-    // Selected option
+    // Selected option should match the cost item's adjustment method
     expect(logic.comboBoxSelectedId).toBe(AdjustmentMethod.MarkupPercent.toString());
   });
 
