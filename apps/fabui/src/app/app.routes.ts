@@ -69,6 +69,60 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'mike-test1',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp1/mike-test-comp1.component').then(
+        (m) => m.MikeTestComp1Component
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: 'home',
+    },
+  },
+  {
+    path: 'mike-test2',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp2/mike-test-comp2.component').then(
+        (m) => m.MikeTestComp2Component
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: 'home',
+    },
+  },
+  {
+    path: 'mike-test3',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp3/mike-test-comp3.component').then(
+        (m) => m.MikeTestComp3Component
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: 'home',
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
@@ -84,7 +138,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'home',
-    loadComponent: () => import('./home-page.component').then(m => m.HomePageComponent),
+    loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -94,6 +148,7 @@ export const appRoutes: Route[] = [
         isUserSettingsHidden: false,
       },
       isSidebarShown: true,
+      menuType: 'home',
     },
   },
 ];
