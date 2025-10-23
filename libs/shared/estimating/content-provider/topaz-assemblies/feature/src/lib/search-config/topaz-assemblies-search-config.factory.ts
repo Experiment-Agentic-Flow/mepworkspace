@@ -24,7 +24,7 @@ export class TopazAssembliesSearchConfigFactory {
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
     private contentFilterFactory: ContentFilterFactory,
-    private readonly featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
