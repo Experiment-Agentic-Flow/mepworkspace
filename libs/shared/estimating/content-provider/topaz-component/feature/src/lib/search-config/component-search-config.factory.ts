@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { DiscoverySearchAdapterFactory } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchAdapterFactory } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
   TopazComponentProvider,

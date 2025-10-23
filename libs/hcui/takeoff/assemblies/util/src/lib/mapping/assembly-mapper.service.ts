@@ -3,7 +3,7 @@ import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hc
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
-import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Injectable({
   providedIn: 'root',

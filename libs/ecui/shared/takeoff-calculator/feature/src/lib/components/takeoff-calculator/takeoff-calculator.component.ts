@@ -1025,9 +1025,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     if (this.editingExistingPass) {
       let formulaId = this.passTable.currentPass.formulaId;
-      if (!formulaId) // actually, passes now should always track the formulaId but we might have some existsing estimates where it is not true
-        formulaId = estimateItem.formulaId;
-        
       result = this.formulaRepository.getById(formulaId);
     } else if (this.useSelectedFormula) {
       result = of(this.formula);
@@ -1050,7 +1047,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+      const unitNumber = this.allUnits.find((unitWithCode) => unitWithCode.code === "");
       const unitTypeNameOfNumber = unitNumber.unitTypeDisplayName;
       formula = FormulaTools.createAutoFormula(
         estimateItem.takeoffUnit,

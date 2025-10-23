@@ -6,3 +6,4 @@ export * from './lib/components/templates/project-name-cell-template.component';
 export * from './lib/services/all-estimates-resolver.service';
 export * from './lib/services/estimate-last-opened.service';
 export * from './lib/shared-estimating-estimates-feature.module';
+export * from './lib/components/estimate-landing-page/estimate-landing-page.component';

@@ -1,51 +1,15 @@
-import { Component, Pipe, PipeTransform } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
-import { MockComponent } from 'ng-mocks';
-import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { provideNgReflectAttributes } from '@angular/core';
-import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 validateDevExtremeLicense();
 
-@Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-count-length-edit-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
-    </mep-count-length-edit-cell-template>
-  </dx-data-grid>`,
-  standalone: false
-})
-class WrapperComponent {
-  dataSource = [];
-  columns = [];
-  extensionMethods: MEPExtensionMethods;
-  isGroupingApplied: boolean;
-}
-
-@Pipe({
-  name: 'translocoDecimal',
-  standalone: false
-})
-class TranslocoDecimalStub implements PipeTransform {
-  transform(value: any, ...args: any[]) {
-    return value;
-  }
-}
-
-@Component({
-    selector: 'svg-icon', template: '',
-    standalone: false
-})
-class SvgIconComponentStub {}
-
-
 describe('CountLengthEditCellTemplateComponent', () => {
-  let component: WrapperComponent;
-  let fixture: ComponentFixture<WrapperComponent>;
+  let component: CountLengthEditCellTemplateComponent;
+  let fixture: ComponentFixture<CountLengthEditCellTemplateComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -54,27 +18,17 @@ describe('CountLengthEditCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTooltipModule
       ],
-      declarations: [
-        CountLengthEditCellTemplateComponent,
-        DxTemplateTestDoubleDirective,
-        WrapperComponent,
-        TranslocoDecimalStub,
-        SvgIconComponentStub,
-        MockComponent(DxNumberBoxComponent),
-      ],
-      providers: [
-        provideNgReflectAttributes()
-      ],
+      declarations: [CountLengthEditCellTemplateComponent],
+      providers: [provideNgReflectAttributes()],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(WrapperComponent);
+    fixture = TestBed.createComponent(CountLengthEditCellTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -83,182 +37,196 @@ describe('CountLengthEditCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = {};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'length',
-        name: 'length',
-        cellTemplate: 'countLengthEditCellTemplate',
+  it('should display the annotation icon when there is an annotationGroupId', () => {
+    const cell = {
+      data: {
+        annotationGroupId: 'test123',
+        measureType: ItemMeasureType.Length,
+        quantity: 3,
       },
-    ];
-
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
-      loadCellLookupData: () => cellLookupData,
+      column: { name: 'length' },
     };
 
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
+    const result = component.showAnnotation(cell);
 
-    const annotationIcon = fixture.debugElement.nativeElement.querySelector('#annotationIcon') as HTMLDivElement;
+    expect(result).toBe(true);
 
-    expect(annotationIcon).toBeDefined();
-  }));
+    const lookupData = component.loadCellLookupData(cell);
+    expect(lookupData.showAnnotationIcon).toBe(true);
+  });
 
-  it('should display tooltip on the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
-      loadCellLookupData: () => cellLookupData,
-    };
-    const dataSourceRow = {};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'length',
-        name: 'length',
-        cellTemplate: 'countLengthEditCellTemplate',
+  it('should not display the annotation icon when there is no annotationGroupId', () => {
+    const cell = {
+      data: {
+        measureType: ItemMeasureType.Count,
+        quantity: 3,
       },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    const annotationIconTooltip = fixture.debugElement.nativeElement.querySelector('#annotationIconTooltip') as HTMLElement;
-
-    expect(annotationIconTooltip).not.toBeNull();
-  }));
-
-  it('should not display the annotation icon when showAnnotationIcon is false', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
-      loadCellLookupData: () => cellLookupData,
-    };
-    const component = fixture.componentInstance;
-    const dataSourceRow = {};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count',
-        name: 'count',
-        cellTemplate: 'countLengthEditCellTemplate',
-      },
-    ];
-
-    fixture.detectChanges();
-    tick(100);
-
-    const annotationIcon = fixture.debugElement.nativeElement.querySelector('#annotationIcon') as HTMLDivElement;
-
-    expect(annotationIcon).toBeNull();
-  }));
-
-  it('should not display tooltip when showAnnotationIcon is false', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
-      loadCellLookupData: () => cellLookupData,
-    };
-    const component = fixture.componentInstance;
-    const dataSourceRow = {};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'length',
-        name: 'length',
-        cellTemplate: 'countLengthEditCellTemplate',
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    const annotationIconTooltip = fixture.debugElement.nativeElement.querySelector('#annotationIconTooltip') as HTMLElement;
-
-    expect(annotationIconTooltip).toBeNull();
-  }));
-
-  it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const cellLookupData = { cellText: 3, isReadOnly: true };
-    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
-      loadCellLookupData: () => cellLookupData,
-    };
-    const dataSourceRow = {};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'length',
-        name: 'length',
-        cellTemplate: 'countLengthEditCellTemplate',
-      },
-    ];
-
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
-
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector(
-      '.count-length-edit-template'
-    ) as HTMLDivElement;
-
-    expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
-  }));
-
-  it('should display the cellText when isReadOnly is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = {};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'length',
-        name: 'length',
-        cellTemplate: 'countLengthEditCellTemplate',
-      },
-    ];
-
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
-      loadCellLookupData: () => cellLookupData,
+      column: { name: 'count' },
     };
 
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
+    const result = component.showAnnotation(cell);
 
-    const cellText = fixture.debugElement.nativeElement.querySelector('.cell-text') as HTMLDivElement;
-    expect(cellText.innerHTML.trim()).toEqual('3');
-  }));
+    expect(result).toBe(false);
 
-  it('should display the cellText when isReadOnly is fasle', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const cellLookupData = { cellText: 12, isReadOnly: false };
-    fixture.componentInstance.extensionMethods = <CountLengthCellTemplateExtensionMethods>{
-      loadCellLookupData: () => cellLookupData,
-    };
-    const dataSourceRow = {};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'length',
-        name: 'length',
-        cellTemplate: 'countLengthEditCellTemplate',
+    const lookupData = component.loadCellLookupData(cell);
+    expect(lookupData.showAnnotationIcon).toBe(false);
+  });
+
+  it('should display the cellText', () => {
+    const cell = {
+      data: {
+        annotationGroupId: 'test123',
+        measureType: ItemMeasureType.Count,
+        quantity: 3,
       },
-    ];
+      column: { name: 'count' },
+    };
 
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
+    const result = component.loadCellLookupData(cell);
 
-    const cellText = fixture.debugElement.nativeElement.querySelector('#unlinedCellText') as HTMLInputElement;
-    expect(cellText.attributes.getNamedItem('ng-reflect-value').value).toEqual('12');
-  }));
+    expect(result.cellText).toBe(3);
+    expect(result.isReadOnly).toBe(true);
+    expect(result.showAnnotationIcon).toBe(true);
+  });
+
+  it('should handle length column for length assemblies', () => {
+    const cell = {
+      data: {
+        assemblyType: AssemblyType.Length,
+        assemblyLength: 10,
+      },
+      column: { name: 'length' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(10);
+    expect(result.isReadOnly).toBe(false);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should handle length column for length and count assemblies', () => {
+    const cell = {
+      data: {
+        assemblyType: AssemblyType.LengthAndCount,
+        assemblyLength: 10,
+      },
+      column: { name: 'length' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(10);
+    expect(result.isReadOnly).toBe(false);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should handle length column for item with measure type length', () => {
+    const cell = {
+      data: {
+        measureType: ItemMeasureType.Length,
+        quantity: 25,
+      },
+      column: { name: 'length' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(25);
+    expect(result.isReadOnly).toBe(false);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should handle count column for count assemblies', () => {
+    const cell = {
+      data: {
+        assemblyType: AssemblyType.Count,
+        assemblyCount: 15,
+      },
+      column: { name: 'count' },
+    };
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(15);
+    expect(result.isReadOnly).toBe(false);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should handle count column for length and count assemblies', () => {
+    const cell = {
+      data: {
+        assemblyType: AssemblyType.LengthAndCount,
+        assemblyCount: 20,
+      },
+      column: { name: 'count' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(20);
+    expect(result.isReadOnly).toBe(false);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should handle count column for item with measure type count', () => {
+    const cell = {
+      data: {
+        measureType: ItemMeasureType.Count,
+        quantity: 5,
+      },
+      column: { name: 'count' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(5);
+    expect(result.isReadOnly).toBe(false);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should set isReadOnlyCell to true when column is length but measure type is not length', () => {
+    const cell = {
+      data: {
+        measureType: 'area',
+        quantity: 50,
+      },
+      column: { name: 'length' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(null);
+    expect(result.isReadOnly).toBe(true);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should set isReadOnlyCell to true when column is count but measure type is not count', () => {
+    const cell = {
+      data: {
+        measureType: 'area',
+        quantity: 50,
+      },
+      column: { name: 'count' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+
+    expect(result.cellText).toBe(null);
+    expect(result.isReadOnly).toBe(true);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
+
+  it('should handle undefined or null data gracefully', () => {
+    const cell = {
+      data: {
+        measureType: 'count',
+      },
+      column: { name: 'count' },
+    };
+
+    const result = component.loadCellLookupData(cell);
+    expect(result.cellText).toBe(undefined);
+    expect(result.isReadOnly).toBe(false);
+    expect(result.showAnnotationIcon).toBe(false);
+  });
 });
