@@ -36,7 +36,7 @@
     (click)="onItemClicked('edit', action)"
     [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
   >
-    <svg-icon src="assets/estimation/images/icon-edit.svg"></svg-icon>
+    <svg-icon [src]="'assets/estimation/images/icon-edit.svg'"></svg-icon>
   </button>
   <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"></ng-container>
   <ng-container *ngIf="!action.tooltipText && !(action.tooltipText$ | async)">
