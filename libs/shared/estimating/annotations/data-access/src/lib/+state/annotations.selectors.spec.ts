@@ -218,6 +218,68 @@ describe('AnnotationsSelectors', () => {
       expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
     });
 
+    it('if the same group is persisted, being saved and pending, it should return the pending one', () => {
+      const drawingId = state[ANNOTATIONS_FEATURE_KEY].drawingId;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [
+        { id: 'test-group-id', description: 'persisted', drawingId },
+      ] as AnnotationGroup[];
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroupsBeingSaved = [
+        { id: 'test-group-id', description: 'being saved', drawingId },
+      ] as AnnotationGroup[];
+      state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById = {
+        'test-group-id': { id: 'test-group-id', description: 'pending', drawingId } as AnnotationGroup,
+      };
+
+      const result = annotationsSelectors.getAnnotationGroups(state);
+
+      expect(result).toEqual([{ id: 'test-group-id', description: 'pending', drawingId } as AnnotationGroup]);
+    });
+
+    it('if the same group is persisted and being saved, it should return the one being saved', () => {
+      const drawingId = state[ANNOTATIONS_FEATURE_KEY].drawingId;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [
+        { id: 'test-group-id', description: 'persisted', drawingId },
+      ] as AnnotationGroup[];
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroupsBeingSaved = [
+        { id: 'test-group-id', description: 'being saved', drawingId },
+      ] as AnnotationGroup[];
+      state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById = {};
+
+      const result = annotationsSelectors.getAnnotationGroups(state);
+
+      expect(result).toEqual([{ id: 'test-group-id', description: 'being saved', drawingId } as AnnotationGroup]);
+    });
+
+    it('if the same group is persisted and pending, it should return the pending one', () => {
+      const drawingId = state[ANNOTATIONS_FEATURE_KEY].drawingId;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [
+        { id: 'test-group-id', description: 'persisted', drawingId },
+      ] as AnnotationGroup[];
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroupsBeingSaved = [];
+      state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById = {
+        'test-group-id': { id: 'test-group-id', description: 'pending', drawingId } as AnnotationGroup,
+      };
+
+      const result = annotationsSelectors.getAnnotationGroups(state);
+
+      expect(result).toEqual([{ id: 'test-group-id', description: 'pending', drawingId } as AnnotationGroup]);
+    });
+
+    it('if the same group is being saved and pending, it should return the pending one', () => {
+      const drawingId = state[ANNOTATIONS_FEATURE_KEY].drawingId;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [];
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroupsBeingSaved = [
+        { id: 'test-group-id', description: 'being saved', drawingId },
+      ] as AnnotationGroup[];
+      state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById = {
+        'test-group-id': { id: 'test-group-id', description: 'pending', drawingId } as AnnotationGroup,
+      };
+
+      const result = annotationsSelectors.getAnnotationGroups(state);
+
+      expect(result).toEqual([{ id: 'test-group-id', description: 'pending', drawingId } as AnnotationGroup]);
+    });
+
     it('should return persistent and pending annotations if there are pending annotations on the same drawing', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
@@ -677,96 +739,6 @@ describe('AnnotationsSelectors', () => {
 
       const result = annotationsSelectors.getSelectedAnnotationLayerId(state);
       expect(result).toEqual('');
-    });
-  });
-
-  describe('getCountedValueByAnnotationId', () => {
-    it('should return true if selected annotation counted value is true', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationIds: ['test-1'],
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: 'id-1',
-              annotations: [
-                <Annotation>{
-                  id: 'test-1',
-                  groupId: 'id-1',
-                  type: AnnotationType.line,
-                  counted: true,
-                  groupType: AnnotationGroupType.lengthTakeoff,
-                },
-              ],
-            },
-          ],
-        },
-      };
-
-      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
-      expect(result).toBeTruthy();
-    });
-
-    it('should return false if selected annotation counted value is false', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationIds: ['id-1'],
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: 'id-2',
-              annotations: [
-                <Annotation>{
-                  id: 'id-1',
-                  type: AnnotationType.circle,
-                  groupType: AnnotationGroupType.manualCountTakeoff,
-                },
-              ],
-            },
-          ],
-        },
-      };
-
-      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
-      expect(result).toBeFalsy();
-    });
-
-    it('should return undefined when no annotations available for getCountedValueByAnnotationId', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationIds: [],
-          annotationGroups: undefined,
-        },
-      };
-
-      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
-      expect(result).toBeUndefined();
-    });
-
-    it('should return false when annotations do not have counted property', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationIds: ['id'],
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: 'id-2',
-              annotations: [
-                <Annotation>{
-                  id: 'id',
-                  groupId: 'id-2',
-                  type: AnnotationType.circle,
-                  groupType: AnnotationGroupType.manualCountTakeoff,
-                },
-              ],
-            },
-          ],
-        },
-      };
-
-      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
-      expect(result).toBeFalsy();
     });
   });
 
@@ -2033,9 +2005,9 @@ describe('AnnotationsSelectors', () => {
               userId3: { checked: true, isVisible: true },
             } as Record<string, { checked: boolean; isVisible: boolean }>,
             layers: {
-              layerId1: { checked: true, isVisible: true },
-              layerId2: { checked: false, isVisible: true },
-            } as Record<string, { checked: boolean; isVisible: boolean }>,
+              layerId1: { checked: true, isVisible: true, name: 'Layer 1' },
+              layerId2: { checked: false, isVisible: true, name: 'Layer 2' },
+            } as Record<string, { checked: boolean; isVisible: boolean; name: string }>,
             workspaces: {
               workspace1: { checked: true, isVisible: true },
               workspace2: { checked: false, isVisible: true },

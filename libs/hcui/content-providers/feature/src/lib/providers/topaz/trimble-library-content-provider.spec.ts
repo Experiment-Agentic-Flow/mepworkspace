@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
 

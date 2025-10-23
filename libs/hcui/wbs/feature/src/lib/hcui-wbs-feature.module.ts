@@ -29,6 +29,7 @@ import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcw
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
 import { featureScopeFactory } from './transloco.scope';
+import { featureScopeFactory as sharedWbsScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
 import { canActivateEstimateWbs } from './services/estimate-wbs.guard';
@@ -170,6 +171,12 @@ export const estimateWbsRoutes: Route[] = [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
+      multi: true,
+    },
+    // Ensure shared WBS scope ('wbs') is also registered so resolvers can access its keys on first navigation
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: sharedWbsScopeFactory,
       multi: true,
     },
   ],

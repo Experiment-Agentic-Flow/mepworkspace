@@ -24,11 +24,10 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
   selector: 'mep-add-drawings',
   templateUrl: './add-drawings.component.html',
   styleUrls: ['./add-drawings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
-
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
@@ -38,6 +37,8 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(false);
+  readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
+  readonly isDrawingExtractionEnabled = this.drawingsFacade.runTitleBlockExtraction;
   readonly FILE_TYPE = FILE_TYPE;
   readonly documentManagerRouteLink = this.config.documentManagerRouteLink;
   isDropZoneActive = false;
@@ -97,7 +98,7 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly projectsApi: ProjectsApi,
     private estimatesApi: EstimatesApi,
     private readonly translocoService: TranslocoService,
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private readonly config
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
@@ -149,14 +150,22 @@ export class AddDrawingsComponent implements OnDestroy {
       .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
           const downloadFilePromise = this.projectFilesFacade.downloadConnectFile(file.id).then((blob) => {
-            return { blob, fileName: file.name, connectFileId: file.id };
+            return {
+              blob,
+              fileName: file.name,
+              connectFileId: file.id,
+            };
           });
           return downloadFilePromise;
         });
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
-              this.drawingsFacade.uploadDrawings(files, this.selectedEstimateId);
+              this.drawingsFacade.uploadDrawings(
+                files,
+                this.selectedEstimateId,
+                this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
+              );
             }
           })
           .catch((error) => {
@@ -174,9 +183,17 @@ export class AddDrawingsComponent implements OnDestroy {
 
     try {
       const connectFileIdPromise = this.uploadFileToSelectedProject(file);
+
       await this.drawingsFacade.uploadDrawings(
-        [{ blob: file, fileName: file.name, connectFileId: connectFileIdPromise }],
-        this.selectedEstimateId
+        [
+          {
+            blob: file,
+            fileName: file.name,
+            connectFileId: connectFileIdPromise,
+          },
+        ],
+        this.selectedEstimateId,
+        this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
       );
 
       this.uploadMoreEnabled = true;

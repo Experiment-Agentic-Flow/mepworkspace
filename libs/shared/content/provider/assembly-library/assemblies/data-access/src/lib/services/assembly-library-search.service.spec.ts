@@ -1,14 +1,14 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { ASSEMBLY_BASE_URI, LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLY_BASE_URI, LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
@@ -209,6 +209,44 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
     });
 
+    it('should get root folders based on the path with entityId', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const categoryId = 'Estimating:Assemblies';
+      const assemblies = 'Estimating%3AAssemblies';
+      const entityId = 'entityId';
+      const rootFolders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id',
+          description: 'description',
+          isSeeded: true,
+          parentId: 'parentId',
+          hasChildren: true,
+        },
+        {
+          id: 'id-2',
+          description: 'description-2',
+          isSeeded: true,
+          parentId: 'parentId',
+          hasChildren: true,
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getRootFolders(categoryId, null, entityId).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
+      const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&EntityId=${entityId}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(rootFolders);
+
+      expect(emits[0]).toEqual(rootFolders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+
     it('should get root folders and order them by description when orderBy is not provided', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
@@ -324,12 +362,51 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(expectedUrlWithParams);
     });
+
+    it('should get folders by the parent id with entityId', () => {
+     const httpTestingController = TestBed.inject(HttpTestingController);
+      const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const categoryId = 'Estimating:Assemblies';
+      const assemblies = 'Estimating%3AAssemblies';
+      const parentId = 'parent-id';
+      const entityId = 'entityId';
+      const folders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id-1',
+          description: 'description-1',
+          isSeeded: true,
+          parentId: 'parent-id',
+          hasChildren: true,
+        },
+        {
+          id: 'id-2',
+          description: 'description-2',
+          isSeeded: true,
+          parentId: 'parent-id',
+          hasChildren: true,
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getFoldersByParentId(parentId, categoryId, null, entityId).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
+      const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&ParentId=${parentId}&EntityId=${entityId}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(folders);
+
+      expect(emits[0]).toEqual(folders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrlWithParams);
+    });
   });
 
   describe('getAssemblies', () => {
     it('should get first page assemblies by list id', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
-    
+
       const listId = 'list-id-1';
       const pageSize = 1;
       const pageNumber = 1;
@@ -378,7 +455,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should get second page assemblies by folder id', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);     
+      const httpTestingController = TestBed.inject(HttpTestingController);
       const listId = 'list-id-1';
       const pageSize = 1;
       const pageNumber = 2;
@@ -417,7 +494,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should return emptyResponse if no assembly is returned', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);      
+      const httpTestingController = TestBed.inject(HttpTestingController);
       const listId = 'list-id-1';
       const pageSize = 100;
       const pageNumber = 1;
@@ -444,7 +521,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should get assemblies by list id with orderBy', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);      
+      const httpTestingController = TestBed.inject(HttpTestingController);
       const listId = 'list-id-1';
       const pageSize = 1;
       const pageNumber = 1;
@@ -800,7 +877,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should return emptyResponse if no assembly items are returned', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);     
+      const httpTestingController = TestBed.inject(HttpTestingController);
       const assemblyId = 'assembly-id';
       const pageSize = 100;
       const pageNumber = 1;
@@ -829,7 +906,7 @@ describe('AssemblyLibrarySearchService', () => {
 
       expect(emits[0]).toEqual({
         assemblyId: '12345',
-        name: 'assembly 1', 
+        name: 'assembly 1',
         assemblyCategory: undefined,
         assemblyType: undefined,
         items: [],
@@ -842,7 +919,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
      it('should return emptyResponse if assembly items are returned as null', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);     
+      const httpTestingController = TestBed.inject(HttpTestingController);
       const assemblyId = 'assembly-id';
       const pageSize = 100;
       const pageNumber = 1;
@@ -1332,7 +1409,7 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   describe('getAssemblyItems', () => {
-    it('should return an assembly with component outlines', () => {     
+    it('should return an assembly with component outlines', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const results = [];
       const assemblyId = 'Test_id';

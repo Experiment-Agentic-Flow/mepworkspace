@@ -1,7 +1,3 @@
 {
-  "linkTakeoff": {
-    "cancel": "[Cancel]",
-    "linkExistingTakeoffAnnotation": "[Link Existing Takeoff Annotation]",
-    "linkToEstimating": "[Link to Estimating]"
-  }
+  "livecountDisconnectedTakeoffNotCommitted": "LiveCount est déconnecté de l'application Estimation. Le relevé n'a pas pu être validé. Veuillez réessayer."
 }

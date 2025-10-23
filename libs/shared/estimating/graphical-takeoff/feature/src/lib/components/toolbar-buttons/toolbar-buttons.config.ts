@@ -141,6 +141,26 @@ export class ToolbarButtonsConfig {
       description: this.translocoService.translate(this.translatePath('length')),
     },
   };
+  readonly pathway: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.pathway });
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.pathway;
+      })
+    ),
+    isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
+      map(
+        ([canDraw, isScaleNotSetOrIso]) =>
+          !canDraw || (isScaleNotSetOrIso && this.detachedWindowService.isThisWindowDetached())
+      )
+    ),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('pathway'))),
+    icon$: of({ svgSrc: this.assetPath('pathway.svg') }),
+    dataTestId: 'canvasToolPathway',
+    dataProductId: 'pathwayToolbarButton',
+  };
 
   readonly manualCountTakeoff: ToolbarButtonData = {
     onClick: () => {

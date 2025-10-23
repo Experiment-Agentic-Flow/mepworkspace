@@ -299,8 +299,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         worksheet.spliceRows(1, 0, [this.translocoService.translate('summary.grid.laborUnfactored')]);
         worksheet.getCell('A1').alignment = { horizontal: 'center' };
         worksheet.getCell('A1').font = { italic: true, bold: true };
+        // when we try to merge the cells in row 1 an already merged error is thrown.
+        // Attempting to unmerge cells in row 1 first does not resolve this.
+        // Wiping internal state relating to what cells have been merged to workaround this limitation.
+        // https://github.com/exceljs/exceljs/issues/2317
+        worksheet._merges = {}; 
         worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
-        worksheet.views = [{ state: 'frozen', ySplit: 2 }];
+        worksheet.views = [{ state: 'frozen', ySplit: 3 }];
 
         workbook.xlsx.writeBuffer().then((buffer) => {
           this.fileSaver.saveAs(
@@ -725,7 +730,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private mapDistributorPricingItem(item): PricingItem {
     const pricingItem: PricingItem = {
       itemDescription: item.itemDescription,
-      quantity: item.quantity,
+      quantity: item.quantityCount || item.quantityLength,
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
@@ -751,13 +756,22 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       }
 
       switch (options.gridCell.column.dataField) {
+        case "quantityCount":
+          if (options.gridCell.data.quantityCount === 0) {
+            options.excelCell.value = null;
+          }
+          break;
+        case "quantityLength":
+          if (options.gridCell.data.quantityLength === 0) {
+              options.excelCell.value = null;
+          }
+          break;
         case 'discountMultiplier':
           options.excelCell.numFmt = '0.000';
           if (options.gridCell.data.unitPrice === 0) {
             options.excelCell.value = null;
           }
           break;
-
         case 'unitPrice':
         case 'netPrice':
         case 'priceTotal':

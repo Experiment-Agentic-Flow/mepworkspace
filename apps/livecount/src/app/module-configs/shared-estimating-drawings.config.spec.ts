@@ -1,9 +1,9 @@
-import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { SharedEstimatingDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { of } from 'rxjs';
+import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { sharedEstimatingDrawingsConfigFactory } from './shared-estimating-drawings.config';
-import { ROUTE_PATHS } from '../app.constants';
 
 describe('SharedEstimatingDrawingsConfig', () => {
   let livecountConnectLicenseServiceMock: Partial<LivecountConnectLicenseService>;
@@ -11,19 +11,21 @@ describe('SharedEstimatingDrawingsConfig', () => {
 
   beforeEach(() => {
     livecountConnectLicenseServiceMock = {
-      enableTrimbleConnectProjects$: of(true)
+      enableTrimbleConnectProjects$: of(true),
     };
 
     TestBed.configureTestingModule({
       providers: [
         {
           provide: LivecountConnectLicenseService,
-          useValue: livecountConnectLicenseServiceMock
-        }
-      ]
+          useValue: livecountConnectLicenseServiceMock,
+        },
+      ],
     });
 
-    config = sharedEstimatingDrawingsConfigFactory(livecountConnectLicenseServiceMock as LivecountConnectLicenseService);
+    config = sharedEstimatingDrawingsConfigFactory(
+      livecountConnectLicenseServiceMock as LivecountConnectLicenseService
+    );
   });
 
   it('should create a config object', () => {
@@ -31,7 +33,7 @@ describe('SharedEstimatingDrawingsConfig', () => {
   });
 
   it('should set isNoDrawingRequired$ to an Observable of false', (done) => {
-    config.isNoDrawingRequired$.subscribe(value => {
+    config.isNoDrawingRequired$.subscribe((value) => {
       expect(value).toBe(false);
       done();
     });
@@ -42,7 +44,7 @@ describe('SharedEstimatingDrawingsConfig', () => {
   });
 
   it('should use the enableTrimbleConnectProjects$ from the LivecountConnectLicenseService', (done) => {
-    config.enableTrimbleConnectProjects$.subscribe(value => {
+    config.enableTrimbleConnectProjects$.subscribe((value) => {
       expect(value).toBe(true);
       done();
     });
@@ -51,12 +53,14 @@ describe('SharedEstimatingDrawingsConfig', () => {
   it('should pass through the enableTrimbleConnectProjects$ value from service', (done) => {
     // Arrange
     livecountConnectLicenseServiceMock.enableTrimbleConnectProjects$ = of(false);
-    
+
     // Act
-    const newConfig = sharedEstimatingDrawingsConfigFactory(livecountConnectLicenseServiceMock as LivecountConnectLicenseService);
-    
+    const newConfig = sharedEstimatingDrawingsConfigFactory(
+      livecountConnectLicenseServiceMock as LivecountConnectLicenseService
+    );
+
     // Assert
-    newConfig.enableTrimbleConnectProjects$.subscribe(value => {
+    newConfig.enableTrimbleConnectProjects$.subscribe((value) => {
       expect(value).toBe(false);
       done();
     });

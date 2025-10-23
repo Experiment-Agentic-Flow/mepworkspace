@@ -5,19 +5,42 @@
   </div>
 
   <div class="uploads-toolbar">
-    <h2>Uploads</h2>
-
+    <dx-tabs
+      [(selectedIndex)]="selectedTabIndex"
+      [rtlEnabled]="false"
+      [scrollByContent]="false"
+      [showNavButtons]="false"
+      [dataSource]="tabs"
+      [orientation]="'horizontal'"
+      [stylingMode]="'secondary'"
+      (onItemClick)="onTabSelect()"
+    >
+    </dx-tabs>
     <div *ngIf="totalResultCount && !loading" class="uploads-actions">
       <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
-      <mep-upload-csv-file [isCsvUploading]="isCsvUploading"></mep-upload-csv-file>
+      <mep-generate-analytics *ngIf="selectedTabIndex === UploadTypesTab.Reports" [hasSelectedReports]="resultUploadIds.length >= 2" (generate)="generateAnalytics()" [analyticsGeneratingInProgress]="analyticsGeneratingInProgress"></mep-generate-analytics>
+      <mep-upload-csv-file [isFileUploading]="isFileUploading" [allowMultiple]="selectedTabIndex === UploadTypesTab.Reports"></mep-upload-csv-file>
     </div>
   </div>
+  <div>
+    <ng-container *ngIf="selectedTabIndex === UploadTypesTab.Uploads">
+      <div class="grid-container">
+        <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
 
-  <div class="uploads-view-container">
-    <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
+        <ng-container *ngIf="!totalResultCount && !loading">
+          <mep-empty-page [isFileUploading]="isFileUploading"></mep-empty-page>
+        </ng-container>
+      </div>
+    </ng-container>
 
-    <ng-container *ngIf="!totalResultCount && !loading">
-      <mep-empty-page [isCsvUploading]="isCsvUploading"></mep-empty-page>
+    <ng-container *ngIf="selectedTabIndex === UploadTypesTab.Reports">
+      <div class="grid-container">
+        <mep-reports-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-reports-grid>
+
+        <ng-container *ngIf="!totalResultCount && !loading">
+          <mep-empty-page [isCsvUploading]="isCsvUploading" [allowMultiple]="true"></mep-empty-page>
+        </ng-container>
+      </div>
     </ng-container>
   </div>
 

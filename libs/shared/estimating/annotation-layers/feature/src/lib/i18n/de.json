@@ -2,7 +2,8 @@
   "layerSection": {
     "manageLayer": "Verwalten von Ebenen",
     "selectLayer": "Ebene auswählen",
-    "noItemsFound": "Keine Artikel gefunden"
+    "noItemsFound": "Keine Artikel gefunden",
+    "filterLayers": "Filterebenen"
   },
   "manageLayer": {
     "name": "Name",

@@ -36,7 +36,7 @@ namespace MEP.automation.settings.Pages
     private By _byImportStylesButton = By.CssSelector("[class=\"btn btn-secondary action-button\"]");
     private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byIndustryDropdown = By.Id("industry-selector");
-    private By _byLinePattern = By.CssSelector("[data-test-field=\"linePattern\"]");
+    private By _byLinePattern = By.CssSelector("[formcontrolname=\"linePattern\"] .dx-texteditor-input");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
@@ -190,7 +190,7 @@ namespace MEP.automation.settings.Pages
 
     public string ReturnTextLineColorValue() => ActionsHelper.ReturnAttributeValue(_byColorPicker, "value", 0);
 
-    public string ReturnTextLineStyle(int index) => ActionsHelper.ReturnText(_byLinePattern, index);
+    public string ReturnTextLineStyle(int index) => ActionsHelper.ReturnAttributeValue(_byLinePattern, "value", 0);
 
     public string ReturnTextPointColorValue() => ActionsHelper.ReturnAttributeValue(_byColorPicker, "value", 2);
 

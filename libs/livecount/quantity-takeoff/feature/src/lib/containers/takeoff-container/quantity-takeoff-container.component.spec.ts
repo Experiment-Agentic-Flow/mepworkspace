@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   QuantityTakeoffFacade,
@@ -16,7 +16,7 @@ import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estima
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -26,9 +26,10 @@ import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffContainerComponent', () => {
   let annotationsApi: AnnotationsApi;
@@ -84,9 +85,7 @@ describe('TakeoffContainerComponent', () => {
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       activeDrawingId$: EMPTY,
-      currentAnnotation$: EMPTY,
-      currentAnnotationLinkedQty$: EMPTY,
-      loadAnnotationsForDrawing: () => {},
+      loadAnnotationsForDrawing: jest.fn(),
     });
     spyOnAllFunctions(stateService);
 
@@ -94,6 +93,7 @@ describe('TakeoffContainerComponent', () => {
       get cancelRunSuccess$() {
         return EMPTY;
       },
+      takeoffInProgressQty: signal(undefined),
       startTakeoff: jest.fn(),
     });
 
@@ -109,6 +109,7 @@ describe('TakeoffContainerComponent', () => {
       isDrawingSelected$: of(true),
       show3DView$: of(true),
       set3DView: jest.fn(),
+      isQuantityTakeoffLoading: signal(false)
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
@@ -128,6 +129,7 @@ describe('TakeoffContainerComponent', () => {
         MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
+        MockDirective(SpinnerDirective)
       ],
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
@@ -159,6 +161,19 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should show spinner initially when quantity takeoff is loading', () => {
+    const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade.isQuantityTakeoffLoading = signal(true);
+
+    createComponent();
+    fixture.detectChanges();
+
+    const spinnerDirective = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(spinnerDirective.mepSpinner).toBeTruthy();
+    expect(spinnerDirective.mepSpinnerPosition).toEqual('centre');
+    expect(spinnerDirective.mepSpinnerSize).toEqual('small');
   });
 
   it('should be configured to load the component with the newly calculated canvas and bottom panel sizes based on the locally stored split size', () => {
@@ -229,30 +244,28 @@ describe('TakeoffContainerComponent', () => {
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
-    it('should persist the annotation groups when there is not just 1 group to create', () => {
+    it('should persist the annotation groups when there is no new takeoff in progress ', () => {
       const annotationGroup = {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [],
-        groupsToUpdate: [annotationGroup],
-      };
+        groupsToSave: [annotationGroup],
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
 
       createComponent();
+      component.isNewTakeoffInProgress = false;
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });
 
-    it('should commit annotation group to state and mark quantity as resolved when there is exactly one group to create', () => {
+    it('should commit annotation group to state and mark quantity as resolved when there is a new takeoff in progress', () => {
       const annotationGroup = {
         id: 'id1',
         drawingId: 'drawingId',
@@ -267,27 +280,25 @@ describe('TakeoffContainerComponent', () => {
         order: 1,
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-      };
+      } as AnnotationGroupPersistenceData;
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       createComponent();
+      component.isNewTakeoffInProgress = true;
       component.activeQuantity = { name: 'count', annotationType: QuantityAnnotationType.count };
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       // Verify the annotation group is committed to state
       expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
-      
+
       // Verify quantitiesResolvedWithAnnotation is set to true
       expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-      
+
       // Verify quantityResolved is called with the active quantity name
       expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith('count');
     });
@@ -341,28 +352,28 @@ describe('TakeoffContainerComponent', () => {
   describe('getAnnotationGroupTypeFromQuantityAnnotationType', () => {
     it('should return lengthTakeoff annotation group type when annotationType is length', () => {
       createComponent();
-      
+
       // Using private method via type casting to access it directly for testing
       const result = component[`getAnnotationGroupTypeFromQuantityAnnotationType`](QuantityAnnotationType.length);
-      
+
       expect(result).toBe(AnnotationGroupType.lengthTakeoff);
     });
 
     it('should return areaTakeoff annotation group type when annotationType is area', () => {
       createComponent();
-      
+
       // Using private method via type casting to access it directly for testing
       const result = (component as any).getAnnotationGroupTypeFromQuantityAnnotationType(QuantityAnnotationType.area);
-      
+
       expect(result).toBe(AnnotationGroupType.areaTakeoff);
     });
 
     it('should return manualCountTakeoff annotation group type when annotationType is count', () => {
       createComponent();
-      
+
       // Using private method via type casting to access it directly for testing
       const result = (component as any).getAnnotationGroupTypeFromQuantityAnnotationType(QuantityAnnotationType.count);
-      
+
       expect(result).toBe(AnnotationGroupType.manualCountTakeoff);
     });
   });
@@ -420,7 +431,8 @@ describe('TakeoffContainerComponent', () => {
       annotationGroupType: AnnotationGroupType.manualCountTakeoff,
       isLinkToEstimatingStep: false,
       canDraw: true,
-    });
+      presentation: 'primary',
+    } as TakeoffInProgress);
   }));
 
   it('should reset current takeoff when quantity takeoff has cancelled', () => {
@@ -459,9 +471,7 @@ describe('TakeoffContainerComponent', () => {
 
   it('should update takeoff count value with current annotation quantities value', () => {
     const quantity = { countedCount: 1 } as Quantities;
-    const stateService = TestBed.inject(StateService);
-    stateService.currentAnnotation$ = of(<any>{ id: '1' });
-    stateService.currentAnnotationLinkedQty$ = of(quantity);
+    jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockImplementation(signal(quantity));
     quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
       name: 'count',
       annotationType: QuantityAnnotationType.count,
@@ -531,6 +541,4 @@ describe('TakeoffContainerComponent', () => {
       expect(component.show3DView).toBeFalsy();
     });
   });
-    
-
 });

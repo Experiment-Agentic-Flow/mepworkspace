@@ -5,13 +5,16 @@ import { HomePageFooterComponent } from '../../components/home-page-footer/home-
 import { HomePageContentComponent } from '../../components/home-page-content/home-page-content.component';
 import { HomePageBannerComponent } from '../../components/home-page-banner/home-page-banner.component';
 import { SearchBarComponent } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { 
+  Vendorweb3dSearchFacade,
+ } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { of } from 'rxjs';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -30,7 +33,13 @@ describe('HomePageComponent', () => {
   const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
     clearSearchResults: jest.fn(),
     loadProducts: jest.fn(),
+    loadProductSuggestions: jest.fn(),
+    setFiltersState: jest.fn(),
   });
+
+  const searchSuggestionService = {
+    handleSuggestionSelected: jest.fn(),
+  } as any;
 
   const manufacturersFacadeStub = MockService(Vendorweb3dManufacturersFacade, {
     loadManufacturersData: jest.fn(),
@@ -40,7 +49,10 @@ describe('HomePageComponent', () => {
     loadCategoriesData: jest.fn(),
   });
 
-  const routerStub = { navigateByUrl: jest.fn() };
+  const routerStub = { 
+    navigateByUrl: jest.fn(),
+    navigate: jest.fn(),
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -62,9 +74,11 @@ describe('HomePageComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
+    Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
+      get: () => of([]),
+      configurable: true,
+    });
     fixture = TestBed.createComponent(HomePageComponent);
     component = fixture.componentInstance;
     router = TestBed.inject(Router);
@@ -89,5 +103,50 @@ describe('HomePageComponent', () => {
     const searchKey = ' ';
     component.startSearchProcess(searchKey);
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  describe('subscribeToProductSuggestions', () => {
+    it('should set productSuggestions from productSuggestions$ observable', () => {
+      const mockSuggestions = [
+        { description: 'Product 1' },
+        { description: 'Product 2' }
+      ];
+      Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
+        get: () => of(mockSuggestions),
+        configurable: true,
+      });
+
+      component.subscribeToProductSuggestions();
+
+      expect(component.productSuggestions).toEqual(['Product 1', 'Product 2']);
+    });
+
+    it('should set productSuggestions to empty array if observable emits empty', () => {
+      Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
+        get: () => of([]),
+        configurable: true,
+      });
+      component.subscribeToProductSuggestions();
+      expect(component.productSuggestions).toEqual([]);
+    });
+  });
+
+  describe('findProductSuggestions', () => {
+    it('should call searchFacade.loadProductSuggestions with trimmed query', () => {
+      component.findProductSuggestions('  testQuery  ');
+      expect(searchFacadeStub.loadProductSuggestions).toHaveBeenCalledWith('testQuery');
+    });
+  });
+
+  describe('handleSuggestions', () => {
+    it('should call handleSuggestion with correct arguments', () => {
+      const component = fixture.componentInstance;
+      const spy = jest.spyOn(component, 'startSearchProcess');
+      const event = { suggestion: 'Pipe' };
+
+      component.handleSuggestions(event);
+
+      expect(spy).toHaveBeenCalledWith('Pipe');
+    });
   });
 });

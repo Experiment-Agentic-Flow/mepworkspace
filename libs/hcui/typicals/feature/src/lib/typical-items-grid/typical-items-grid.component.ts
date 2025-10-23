@@ -24,7 +24,7 @@ import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -37,26 +37,26 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-    selector: 'mep-typical-items-grid',
-    templateUrl: './typical-items-grid.component.html',
-    styleUrl: './typical-items-grid.component.scss',
-    imports: [
-        CommonModule,
-        SharedUserInterfaceMepGridModule,
-        TranslocoDirective,
-        HcuiSharedLegacyUiModule,
-        TranslocoModule,
-    ],
-    providers: [
-        TypicalItemsGridConfig,
-        TypicalItemsGridColumnDefinition,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-typical-items-grid',
+  templateUrl: './typical-items-grid.component.html',
+  styleUrl: './typical-items-grid.component.scss',
+  imports: [
+    CommonModule,
+    SharedUserInterfaceMepGridModule,
+    TranslocoDirective,
+    HcuiSharedLegacyUiModule,
+    TranslocoModule,
+  ],
+  providers: [
+    TypicalItemsGridConfig,
+    TypicalItemsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedWbsCategory: { id: string; name: string };
@@ -132,10 +132,13 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     });
     this.gridOptions.selection.showRowSelector = true;
 
-    this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
-      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
-      loadWbsLookUpData: this.loadWbsLookUpData,
-    });
+    const wbsLookupExtensionMethods: TypicalItemsGridExtensionMethods = {
+      loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
+    };
+    const combinedExtensionMethods = {
+      ...wbsLookupExtensionMethods,
+    };
+    this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
     this.gridOptions.onContentReady = () => {
       this.dataSource
@@ -148,66 +151,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.prepareGridToolBar();
-  }
-
-  lengthAndCountCellLookupData = (cell) => {
-    const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
-    const countColumn = this.typicalItemsColumnDefinition.count.dataField;
-    let quantityToDisplay = null;
-    let showAnnotation = false;
-
-    switch (cell.column.name) {
-      case lengthColumn:
-      case countColumn: {
-        [quantityToDisplay, showAnnotation] = this.getCountLengthInfo(cell);
-        return {
-          cellText: quantityToDisplay,
-          showAnnotationIcon: showAnnotation,
-        };
-      }
-    }
-  };
-
-  getCountLengthInfo(cellData) {
-    let quantityToDisplay = null;
-    let shouldDisplayAnnotationIcon = true;
-
-    const currentLineItem: EstimateLineItem = cellData.data;
-    const columnName = cellData.column.name;
-    const isWithAnnotation = !!currentLineItem.annotationGroupId;
-
-    switch (columnName) {
-      case 'count': {
-        if (
-          AssemblyType.Count === currentLineItem.assemblyType ||
-          AssemblyType.LengthAndCount === currentLineItem.assemblyType
-        ) {
-          quantityToDisplay = currentLineItem.assemblyCount;
-        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
-          quantityToDisplay = currentLineItem.quantity;
-        } else {
-          shouldDisplayAnnotationIcon = false;
-        }
-        break;
-      }
-      case 'length': {
-        if (
-          AssemblyType.Length === currentLineItem.assemblyType ||
-          AssemblyType.LengthAndCount === currentLineItem.assemblyType
-        ) {
-          quantityToDisplay = currentLineItem.assemblyLength;
-        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-          quantityToDisplay = currentLineItem.quantity;
-        } else {
-          shouldDisplayAnnotationIcon = false;
-        }
-        break;
-      }
-    }
-
-    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
-
-    return [quantityToDisplay, showAnnotation];
   }
 
   loadWbsLookUpData = (cell) => {
@@ -269,7 +212,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const ids: string[] = [];
 
     // Get parent item linked to an annotation group
-    const selectedLengthItemIds  = this.items.filter(
+    const selectedLengthItemIds = this.items.filter(
       (item) =>
         item.measureType === ItemMeasureType.Length &&
         validAnnotationGroupIds.includes(item.annotationGroupId) &&
@@ -277,13 +220,11 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     );
 
     // Add IDs of parent items linked to an annotation group and their automatic fittings
-    if (selectedLengthItemIds .length > 0) {
+    if (selectedLengthItemIds.length > 0) {
       ids.push(
         ...this.items
           .filter((item) =>
-            selectedLengthItemIds .some(
-              (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
-            )
+            selectedLengthItemIds.some((lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId)
           )
           .map((item) => item.id)
       );

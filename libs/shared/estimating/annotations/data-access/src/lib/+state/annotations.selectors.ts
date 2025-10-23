@@ -73,15 +73,25 @@ export class AnnotationsSelectors {
     (persistent, pending, beingSaved, drawingId) => {
       const allAnnotationGroups = [...persistent];
 
-      const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
-      if (pendingForDrawing.length > 0) {
-        allAnnotationGroups.push(...pendingForDrawing);
-      }
-
       const beingSavedForDrawing = beingSaved.filter((group) => group.drawingId === drawingId);
-      if (beingSavedForDrawing.length > 0) {
-        allAnnotationGroups.push(...beingSavedForDrawing);
-      }
+      beingSavedForDrawing.forEach((groupBeingSaved) => {
+        const index = allAnnotationGroups.findIndex((g) => g.id === groupBeingSaved.id);
+        if (index !== -1) {
+          allAnnotationGroups[index] = groupBeingSaved;
+        } else {
+          allAnnotationGroups.push(groupBeingSaved);
+        }
+      });
+
+      const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
+      pendingForDrawing.forEach((pendingGroup) => {
+        const index = allAnnotationGroups.findIndex((g) => g.id === pendingGroup.id);
+        if (index !== -1) {
+          allAnnotationGroups[index] = pendingGroup;
+        } else {
+          allAnnotationGroups.push(pendingGroup);
+        }
+      });
 
       return allAnnotationGroups.sort((a, b) => a.order - b.order);
     }
@@ -185,16 +195,19 @@ export class AnnotationsSelectors {
     return selectedGroups.length === 1 ? selectedGroups[0] : undefined;
   });
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getAnnotationGroupType = createSelector(this.getSelectedAnnotationGroup, (selectedGroup) => {
     return selectedGroup?.annotations[0].groupType;
   });
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationStyleId = createSelector(this.getSelectedAnnotationGroup, (state) => {
     return state?.annotations[0]?.groupType === AnnotationGroupType.lineHighlighter
       ? state?.annotations[1]?.styleId
       : state?.annotations[0]?.styleId;
   });
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationLayerId = createSelector(
     this.getSelectedAnnotationGroup,
     (state) => state?.annotations[0]?.layerId || ''
@@ -213,6 +226,7 @@ export class AnnotationsSelectors {
       selectedAnnotationGroup?.annotations.find((annotation) => annotation.id === selectedAnnotationId)
   );
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedCountAnnotations = createSelector(
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationId,
@@ -226,18 +240,7 @@ export class AnnotationsSelectors {
     }
   );
 
-  readonly getCountedValueByAnnotationId = createSelector(
-    this.getSelectedAnnotationGroup,
-    this.getSelectedAnnotationId,
-    (selectedAnnotation, selectedAnnotationId) => {
-      if (this.isCountedAnnotationGroup(selectedAnnotation)) {
-        const annotations = selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId);
-        const annotation = annotations[0];
-        return annotation && 'counted' in annotation && annotation.counted !== null ? annotation.counted : false;
-      }
-    }
-  );
-
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   private readonly getSelectedConnectedLineCircleAnnotation = createSelector(
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationId,
@@ -250,6 +253,7 @@ export class AnnotationsSelectors {
     }
   );
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedGroupAdders = createSelector(this.getSelectedAnnotationGroup, (group) => {
     if (!this.isLengthTakeoffGroup(group)) {
       return [];
@@ -287,21 +291,24 @@ export class AnnotationsSelectors {
     (state) => state.currentDrawingCompareMatrix
   );
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationHasAdderOrElevation = createSelector(
     this.getSelectedConnectedLineCircleAnnotation,
     (annotation) => {
       if (annotation) {
-        if ('adder' in annotation && annotation.adder !== null) {
+        if ('adder' in annotation && annotation.adder) {
           return 'adder';
         }
 
-        if ('elevation' in annotation && annotation.elevation !== 0) {
+        if ('elevation' in annotation && annotation.elevation) {
           return 'elevation';
         }
       }
       return null;
     }
   );
+
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedCircleAnnotations = createSelector(
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationIds,
@@ -321,6 +328,7 @@ export class AnnotationsSelectors {
     }
   );
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationsAdderElevation = createSelector(
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationIds,
@@ -340,11 +348,14 @@ export class AnnotationsSelectors {
     }
   );
 
+  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationSegmentDetails = createSelector(
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationId,
     (selectedAnnotation, selectedAnnotationId) => {
-      if (selectedAnnotationId && selectedAnnotation?.annotations[0].groupType === AnnotationGroupType.lengthTakeoff) {
+      const groupTypes = [AnnotationGroupType.lengthTakeoff];
+
+      if (selectedAnnotationId && groupTypes.includes(selectedAnnotation?.annotations[0].groupType)) {
         for (let annotation of selectedAnnotation.annotations as LengthTakeoffAnnotation[]) {
           if (annotation.id === selectedAnnotationId && annotation.type === AnnotationType.line) {
             const includeInLength = !('counted' in annotation) || annotation.counted === null;

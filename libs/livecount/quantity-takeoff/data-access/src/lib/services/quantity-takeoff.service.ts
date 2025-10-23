@@ -35,6 +35,18 @@ export class QuantityTakeoffService {
     });
   }
 
+  addManualTakeoffEntries(manualTakeoffData: ConnectFileItem[]): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff`, manualTakeoffData, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  getManualTakeoffEntries(estimateId: string): Observable<ConnectFileItem[]> {
+    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${estimateId}`, {
+      headers: this.getHeaders(),
+    });
+  }
+  
   publishTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
     const jobId = this.estimatesApi.selectedEstimateId();
     const params = new HttpParams().set('jobId', jobId);
@@ -60,13 +72,6 @@ export class QuantityTakeoffService {
   getModel3DIndicesAssociatedWithTakeoffItem(estimateId: string, itemId: string): Observable<number[]> {
     return this.httpClient.get<number[]>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/3DModelElements?estimateId=${estimateId}&itemId=${itemId}`
-    );
-  }
-
-  restoreTakeoffQuantity(restoreRequest: RestoreTakeoffQuantity) {
-    return this.httpClient.put<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
-      restoreRequest
     );
   }
 

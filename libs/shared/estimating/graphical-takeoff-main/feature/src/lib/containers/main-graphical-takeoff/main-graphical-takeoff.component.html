@@ -81,9 +81,7 @@
       <mep-rename-drawing></mep-rename-drawing>
     }
 
-    <div>
-      <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
-    </div>
+    <mep-takeoff-in-progress />
 
     <div id="annotation-flyout-container">
       <mep-annotation-flyout></mep-annotation-flyout>
@@ -135,7 +133,7 @@
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
 
   <mep-annotation-properties
-    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && enableAddersElevation()"
+    [showAddersElevation]="selectedAddersElevation()?.length > 0 && enableAddersElevation()"
     [showPointText]="showPointText$ | async"
     [isIsometric]="isIsometric"
     [customPanel]="customAnnotationPropertiesPanel()"
@@ -188,18 +186,6 @@
 
   <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
-  <mep-snackbar
-    *ngIf="snackbarService.drawNewAnnotationAndCommitConfig"
-    [config]="snackbarService.drawNewAnnotationAndCommitConfig"
-    (snackbarCancel)="cancelRun()"
-  ></mep-snackbar>
-
-  <mep-snackbar
-    *ngIf="snackbarService.linkToEstimatingConfig"
-    [config]="snackbarService.linkToEstimatingConfig"
-    (snackbarCancel)="cancelRun()"
-  ></mep-snackbar>
-
   <dx-popup
     *ngIf="isCreateStylePopupVisible$ | async"
     [width]="450"
@@ -241,4 +227,6 @@
   ></mep-snackbar>
 
   <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
+
+  <mep-add-endpoint />
 </ng-container>

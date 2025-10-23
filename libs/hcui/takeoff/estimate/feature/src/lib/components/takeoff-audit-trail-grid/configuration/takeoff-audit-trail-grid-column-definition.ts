@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, Signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -6,22 +6,18 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsTagSelectCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   createColumnOptions,
-  createCustomRule,
-  createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@jsverse/transloco';
-import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
-import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -31,13 +27,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly drawingsApi = inject(DrawingsApi);
+  private readonly quantityColumnFactory = inject(QuantityColumnFactory);
 
-  drawings: Drawing[];
-  selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
-
-  constructor(
-    private translocoService: TranslocoService
-  ) {
+  constructor(private translocoService: TranslocoService) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
 
@@ -73,8 +65,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     })();
 
     this.drawing = computed(() => {
-      this.drawings = this.drawingsApi.allActiveDrawings();
-
       return createColumnOptions({
         dataField: 'drawingId',
         calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
@@ -83,7 +73,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         allowSorting: false,
         allowFiltering: true,
         lookup: {
-          dataSource: this.drawings,
+          dataSource: this.drawingsApi.allActiveDrawings(),
           valueExpr: 'id',
           displayExpr: function (item) {
             return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
@@ -170,89 +160,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowFiltering: true,
   });
 
-  length = createColumnOptions({
-    alignment: 'right',
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.length'),
-    dataField: 'length',
-    name: 'length',
-    width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },
-    customEditCellTemplate: {
-      templateName: 'countLengthEditCellTemplate',
-      component: CountLengthEditCellTemplateComponent,
-    },
-    allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-    validationRules: [
-      createCustomRule({
-        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: this.validateQuantity,
-      }),
-      createRangeRule({
-        max: 9999999999.999,
-        min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
-      }),
-    ],
-    allowSorting: false,
-    allowFiltering: true,
-    showInColumnChooser: false,
-    calculateFilterExpression: this.lengthFilterExpression,
-    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
-  });
+  length = this.quantityColumnFactory.createQuantityColumn('length');
 
-  count = createColumnOptions({
-    alignment: 'right',
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.count'),
-    dataField: 'count',
-    name: 'count',
-    width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },
-    customEditCellTemplate: {
-      templateName: 'countLengthEditCellTemplate',
-      component: CountLengthEditCellTemplateComponent,
-    },
-    allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-    validationRules: [
-      createCustomRule({
-        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: this.validateQuantity,
-      }),
-      createRangeRule({
-        max: 9999999999.999,
-        min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
-      }),
-    ],
-    allowSorting: false,
-    allowFiltering: true,
-    showInColumnChooser: false,
-    calculateFilterExpression: this.countFilterExpression,
-    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
-  });
+  count = this.quantityColumnFactory.createQuantityColumn('count');
 
-  quantityCountLength = createColumnOptions({
-    alignment: 'center',
-    dataField: undefined,
-    name: 'countlength',
-    isBand: true,
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.quantity'),
-    columns: [this.length, this.count],
-    allowEditing: true,
-    allowFiltering: true,
-    allowSorting: false,
-  });
+  quantityCountLength = this.quantityColumnFactory.createQuantityColumnGroup(this.length, this.count);
 
   price = createColumnOptions({
     alignment: 'right',
@@ -367,13 +279,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     return true;
   }
 
-  validateQuantity(eventArg) {
-    if (eventArg.value === 0) {
-      return false;
-    }
-    return true;
-  }
-
   catalogFilterExpression(value) {
     if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
       return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
@@ -406,9 +311,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
   }
 
   drawingCalculateDisplayValue(lineItem) {
-    const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
+    const drawing: Drawing = this.drawingsApi.allActiveDrawings().find((drawing) => drawing.id === lineItem.drawingId);
     return lineItem.origin === Origin.Model3D
-      ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
+      ? this.hcuiEstimatesApi
+          .selectedEstimatePhysicalDrawings()
+          .find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
         : drawing.numberText
@@ -433,7 +340,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     return { dataField, dataSource };
   }
 
-  private getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
+  getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
     const wbsTags = this.hcuiWbsApi.wbsNodesList();
     const tags = wbsTags.filter((node) => node.treeId === tree.id);
 
@@ -451,107 +358,5 @@ export class TakeoffAuditTrailGridColumnDefinition {
     ];
   }
 
-  countFilterExpression(filterValue, selectedFilterOperation) {
-    if (selectedFilterOperation == null) {
-      selectedFilterOperation = '=';
-    }
 
-    if (selectedFilterOperation === 'between') {
-      return [
-        [
-          ['quantity', '>=', filterValue[0]],
-          'and',
-          ['quantity', '<=', filterValue[1]],
-          'and',
-          ['measureType', '=', 'count'],
-          'and',
-          ['assemblyType', '<>', 'C'],
-          'and',
-          ['assemblyType', '<>', 'L'],
-          'and',
-          ['assemblyType', '<>', 'LnC'],
-        ],
-        'or',
-        [
-          ['assemblyCount', '>=', filterValue[0]],
-          'and',
-          ['assemblyCount', '<=', filterValue[1]],
-          'and',
-          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-        ],
-      ];
-    }
-
-    return [
-      [
-        ['quantity', selectedFilterOperation, filterValue],
-        'and',
-        ['measureType', '=', 'count'],
-        'and',
-        ['assemblyType', '<>', 'C'],
-        'and',
-        ['assemblyType', '<>', 'L'],
-        'and',
-        ['assemblyType', '<>', 'LnC'],
-      ],
-      'or',
-      [
-        ['assemblyCount', selectedFilterOperation, filterValue],
-        'and',
-        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-      ],
-    ];
-  }
-
-  lengthFilterExpression(filterValue, selectedFilterOperation) {
-    if (selectedFilterOperation == null) {
-      selectedFilterOperation = '=';
-    }
-
-    if (selectedFilterOperation === 'between') {
-      return [
-        [
-          ['quantity', '>=', filterValue[0]],
-          'and',
-          ['quantity', '<=', filterValue[1]],
-          'and',
-          ['measureType', '=', 'length'],
-          'and',
-          ['assemblyType', '<>', 'C'],
-          'and',
-          ['assemblyType', '<>', 'L'],
-          'and',
-          ['assemblyType', '<>', 'LnC'],
-        ],
-        'or',
-        [
-          ['assemblyLength', '>=', filterValue[0]],
-          'and',
-          ['assemblyLength', '<=', filterValue[1]],
-          'and',
-          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-        ],
-      ];
-    }
-
-    return [
-      [
-        ['quantity', selectedFilterOperation, filterValue],
-        'and',
-        ['measureType', '=', 'length'],
-        'and',
-        ['assemblyType', '<>', 'C'],
-        'and',
-        ['assemblyType', '<>', 'L'],
-        'and',
-        ['assemblyType', '<>', 'LnC'],
-      ],
-      'or',
-      [
-        ['assemblyLength', selectedFilterOperation, filterValue],
-        'and',
-        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-      ],
-    ];
-  }
 }

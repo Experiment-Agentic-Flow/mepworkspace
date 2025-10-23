@@ -69,6 +69,16 @@ describe('CloseoutQuotesService', () => {
     });
   });
 
+  describe('updateQuoteDetails()', () => {
+    it('should update the quote details', () => {
+      closeoutQuotesService.updateQuoteDetails('quoteId', 'desc', 'supplier').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/quotes/details");
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual({ Id: 'quoteId', Description: 'desc', Supplier: 'supplier' });
+    });
+  });
+
   describe('updateMarkupCost()', () => {
     it('should update the quote markup', () => {
       closeoutQuotesService.updateQuoteMarkup('quoteId', 100).subscribe();
@@ -76,6 +86,16 @@ describe('CloseoutQuotesService', () => {
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
       expect(req.request.body).toEqual({ Id: 'quoteId', Markup: 100 });
+    });
+  });
+
+   describe('updateOverheadCost()', () => {
+    it('should update the quote overhead', () => {
+      closeoutQuotesService.updateQuoteOverhead('quoteId', 100).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual({ Id: 'quoteId', Overhead: 100 });
     });
   });
 
@@ -94,6 +114,18 @@ describe('CloseoutQuotesService', () => {
       const req = httpTestingController.expectOne("http://service/closeouts/quotes/quote");
       expect(req.request.method).toEqual('PATCH');
       expect(req.request.body).toEqual({ Id: 'quoteId', CostAdjPercent: undefined, CostAdjAmount: 75 });
+    });
+  });
+
+  describe('deleteQuote()', () => {
+    it('should delete the quote', () => {
+      const estimateId = 'estimateId123';
+      const quoteId = 'quoteId456';
+      
+      closeoutQuotesService.deleteQuote(estimateId, quoteId).subscribe();
+
+      const req = httpTestingController.expectOne(`http://service/closeouts/quotes/${estimateId}/${quoteId}`);
+      expect(req.request.method).toEqual('DELETE');
     });
   });
 
