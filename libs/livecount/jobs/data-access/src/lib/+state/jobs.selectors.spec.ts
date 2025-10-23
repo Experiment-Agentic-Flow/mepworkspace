@@ -1,5 +1,6 @@
 import { initialState, JOBS_FEATURE_KEY, LivecountJobsPartialState } from './jobs.reducer';
-import { getCopyJobError, getCopyJobResult, getIsOnEditJob, getPendingJobToCreate } from './jobs.selectors';
+import { getCopyJobError, getCopyJobResult, getIsOnEditJob, getPendingJob, getPendingJobOperation } from './jobs.selectors';
+import { PendingJobOperation } from '../models/pending-job-operation';
 
 describe('Livecount Jobs Selectors', () => {
   let state: LivecountJobsPartialState;
@@ -37,11 +38,22 @@ describe('Livecount Jobs Selectors', () => {
   describe('getPendingJob', () => {
     it('should return pending job', () => {
       const pendingJob = { name: 'Test 1', id: '1', projectId: '1234' } as any;
-      state[JOBS_FEATURE_KEY].pendingJobToCreate = pendingJob;
+      state[JOBS_FEATURE_KEY].pendingJob = pendingJob;
 
-      const result = getPendingJobToCreate(state);
+      const result = getPendingJob(state);
 
       expect(result).toEqual(pendingJob);
+    });
+  });
+
+  describe('getPendingJobOperation', () => {
+    it('should return pending job operation', () => {
+      const operation = PendingJobOperation.Create;
+      state[JOBS_FEATURE_KEY].pendingJobOperation = operation;
+
+      const result = getPendingJobOperation(state);
+
+      expect(result).toEqual(operation);
     });
   });
 

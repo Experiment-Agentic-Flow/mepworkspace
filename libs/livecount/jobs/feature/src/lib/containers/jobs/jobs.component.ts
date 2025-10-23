@@ -14,7 +14,7 @@ import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
-import { ProjectsApi } from 'libs/shared/platform/projects/api/src/projects-api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-jobs',
