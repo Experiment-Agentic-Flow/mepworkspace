@@ -403,7 +403,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.duplicateMultipleItems();
         },
         visible: true,
-        templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
+        imageSrc: 'assets/estimation/images/icon-duplicate.svg',
       }),
       getLeftCustomButtonToolbarItem({
         id: 'replace',
@@ -550,7 +550,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           });
         },
       }),
-      getToolbarItemsSeparator
+      getToolbarItemsSeparator,
     ];
   }
 
