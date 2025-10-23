@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -52,6 +53,7 @@ describe('ObjectEventsProcessor', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let selectionRectangleService: SelectionRectangleService;
+  let annotationObjectInfo: AnnotationObjectInfo;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -74,6 +76,9 @@ describe('ObjectEventsProcessor', () => {
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
+
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
 
     autocountApi = MockService(AutocountApi, {
       get activeContext() {
@@ -142,6 +147,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: Calculate, useValue: calculate },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
@@ -231,7 +237,7 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget, action: FabricAction.drag };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], {
+            expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([eventTarget] as any[], {
               actionType: ActionType.modifyAnnotations,
               notify: false,
               action: FabricAction.drag,
@@ -251,7 +257,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([eventTarget], {
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([eventTarget], {
             actionType: ActionType.modifyAnnotations,
             notify: true,
             action: FabricAction.drag,
@@ -276,7 +282,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], {
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([eventTarget.polygon], {
             actionType: ActionType.modifyAnnotations,
             notify: false,
             action: FabricAction.drag,
@@ -311,7 +317,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: circle };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
 
       it('should not save scale calibration line', () => {
@@ -322,7 +328,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: line };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
     });
 
@@ -483,6 +489,47 @@ describe('ObjectEventsProcessor', () => {
 
         expect(resizeToScaleSpy).toHaveBeenCalled();
         expect(linkedView.linkedView.linkedViewUseRadius).toBeTruthy();
+      });
+
+      it('should save legend position if groupType is legend', () => {
+        const legend = {
+          id: 'legend-id',
+          groupType: MiscFabricGroupType.legend,
+          canvas: {},
+          left: 100,
+          top: 200,
+        };
+
+        jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 150, top: 250 });
+
+        objectEventsProcessor.onObjectsModified({ target: legend });
+
+        expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
+          {
+            angle: undefined,
+            left: 150,
+            scaleX: undefined,
+            scaleY: undefined,
+            top: 250,
+          },
+          { id: 'loaded-drawing-id' }
+        );
+      });
+
+      it('should call resizeToTextWidth if annotation type is note', () => {
+        const note = {
+          id: 'note-id',
+          type: AnnotationType.note,
+          groupType: AnnotationGroupType.note,
+          canvas: {},
+          resizeToTextWidth: () => {},
+        };
+
+        const resizeToTextWidthSpy = jest.spyOn(note, 'resizeToTextWidth');
+
+        objectEventsProcessor.onObjectsModified({ target: note });
+
+        expect(resizeToTextWidthSpy).toHaveBeenCalled();
       });
     });
 

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -423,29 +423,19 @@ describe('AnnotationMergeProcessor', () => {
       ];
 
       annotationMergeProcessor.mergeGroups(firstGroupSelected, secondGroupSelected);
-
-      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          {
-            group: [
-              expect.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
-              expect.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
-              expect.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
-              expect.objectContaining({ id: 'item4', ordinal: 5 }),
-              expect.objectContaining({ id: 'item5', ordinal: 6 }),
-              expect.objectContaining({ id: 'item6', ordinal: 7 }),
-            ],
-            crudOperation: CrudOperation.save,
-          },
-          { group: [{ groupId: 'group2' } as FabricObjectWith<'groupId'>], crudOperation: CrudOperation.delete },
-        ],
-        {
+      expect(annotationSaveProcessor.persistAnnotationObjects).toHaveBeenCalledTimes(1);
+      const [mergedGroup, deletedGroupIds, options] = (annotationSaveProcessor.persistAnnotationObjects as jest.Mock)
+        .mock.calls[0];
+      expect(mergedGroup.map((o) => o.id)).toEqual(['item1', 'item2', 'item3', 'item4', 'item5', 'item6']);
+      expect(mergedGroup.map((o) => o.ordinal)).toEqual([1, 2, 3, 5, 6, 7]);
+      expect(deletedGroupIds).toEqual(['group2']);
+      expect(options).toEqual(
+        expect.objectContaining({
+          actionType: ActionType.merge,
           isNew: false,
-          unCount: false,
           notify: true,
           context: null,
-          actionType: ActionType.merge,
-        }
+        })
       );
     });
 
@@ -560,37 +550,37 @@ describe('AnnotationMergeProcessor', () => {
         expect.objectContaining({ id: 'item4', ordinal: 5 })
       );
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          {
-            group: [
-              expect.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
-              expect.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
-              expect.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
-              expect.objectContaining({
-                id: 'itemClone',
-                groupId: 'group1',
-                ordinal: 4,
-                groupType: AnnotationGroupType.lengthTakeoff,
-                type: 'line',
-                counted: false,
-                totalIsoLength: 0,
-              }),
-              expect.objectContaining({ id: 'item4', ordinal: 5 }),
-              expect.objectContaining({ id: 'item5', ordinal: 6 }),
-              expect.objectContaining({ id: 'item6', ordinal: 7 }),
-            ],
-            crudOperation: CrudOperation.save,
-          },
-          { group: [{ groupId: 'group2' } as FabricObjectWith<'groupId'>], crudOperation: CrudOperation.delete },
-        ],
-        {
+      expect(annotationSaveProcessor.persistAnnotationObjects).toHaveBeenCalledTimes(1);
+      const callArgs = (annotationSaveProcessor.persistAnnotationObjects as jest.Mock).mock.calls[0];
+      const [mergedGroup, deletedGroupIds, options] = callArgs;
+
+      expect(Array.isArray(mergedGroup)).toBe(true);
+      expect(mergedGroup).toHaveLength(7);
+      expect(mergedGroup.map((o) => o.id)).toEqual(['item1', 'item2', 'item3', 'itemClone', 'item4', 'item5', 'item6']);
+
+      expect(mergedGroup.map((o) => o.ordinal)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+
+      const newLine = mergedGroup[3];
+      expect(newLine).toEqual(
+        expect.objectContaining({
+          id: 'itemClone',
+          groupId: 'group1',
+          ordinal: 4,
+          groupType: AnnotationGroupType.lengthTakeoff,
+          type: 'line',
+          counted: false,
+          totalIsoLength: 0,
+        })
+      );
+
+      expect(deletedGroupIds).toEqual(['group2']);
+      expect(options).toEqual(
+        expect.objectContaining({
+          actionType: ActionType.merge,
           isNew: false,
-          unCount: false,
           notify: true,
           context: null,
-          actionType: ActionType.merge,
-        }
+        })
       );
     });
 
@@ -616,25 +606,20 @@ describe('AnnotationMergeProcessor', () => {
       };
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
-
-      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          {
-            group: [
-              expect.objectContaining({ id: 'id-1', groupId: 'gid-2', takeoffId: 'tid-2' }),
-              expect.objectContaining({ id: 'id-2', groupId: 'gid-2', takeoffId: 'tid-2' }),
-            ],
-            crudOperation: CrudOperation.save,
-          },
-          { group: [{ groupId: 'gid-1' } as FabricObjectWith<'groupId'>], crudOperation: CrudOperation.delete },
-        ],
-        {
+      expect(annotationSaveProcessor.persistAnnotationObjects).toHaveBeenCalledTimes(1);
+      const [mergedGroup, deletedGroupIds, options] = (annotationSaveProcessor.persistAnnotationObjects as jest.Mock)
+        .mock.calls[0];
+      expect(mergedGroup).toHaveLength(2);
+      expect(mergedGroup[0]).toEqual(expect.objectContaining({ id: 'id-1', groupId: 'gid-2', takeoffId: 'tid-2' }));
+      expect(mergedGroup[1]).toEqual(expect.objectContaining({ id: 'id-2', groupId: 'gid-2', takeoffId: 'tid-2' }));
+      expect(deletedGroupIds).toEqual(['gid-1']);
+      expect(options).toEqual(
+        expect.objectContaining({
+          actionType: ActionType.merge,
           isNew: false,
-          unCount: false,
           notify: true,
           context: null,
-          actionType: ActionType.merge,
-        }
+        })
       );
     });
 
@@ -739,13 +724,10 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
 
-      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(
-        annotationSaveProcessor,
-        'saveAnnotationGroups'
-      ).mock.lastCall[0];
-      const saved = saveObjects.find((x) => x.crudOperation === 'save');
-      expect(saved.group[0].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
-      expect(saved.group[1].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
+      const saveObjects = jest.spyOn(annotationSaveProcessor, 'persistAnnotationObjects').mock.lastCall[0];
+
+      expect(saveObjects[0].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
+      expect(saveObjects[1].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
     });
 
     it('should have a consistent group properties', () => {
@@ -785,12 +767,9 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
 
-      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(
-        annotationSaveProcessor,
-        'saveAnnotationGroups'
-      ).mock.lastCall[0];
-      const saved = saveObjects.find((x) => x.crudOperation === 'save');
-      [saved.group[0], saved.group[1]].forEach((obj) => {
+      const saveObjects = jest.spyOn(annotationSaveProcessor, 'persistAnnotationObjects').mock.lastCall[0] as any;
+
+      [saveObjects[0], saveObjects[1]].forEach((obj) => {
         expect(obj.description).toBe('description 1');
         expect(obj.industry).toBe('industry-1');
         expect(obj.layer).toBe('layer-1');

@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricLinkedViewAnnotation,
@@ -12,7 +8,6 @@ import {
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { LinkedViewService } from '../../services/linked-view.service';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
@@ -29,11 +24,6 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
   private currentLinkAnnotations: FabricLinkedViewAnnotation[] = [];
 
   constructor(
-    private annotationsApi: AnnotationsApi,
-    private annotationSerializer: AnnotationSerializer,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private drawingsApi: DrawingsApi,
-    private estimatesApi: EstimatesApi,
     private fabricAnnotationConverter: FabricAnnotationConverter,
     private linkedViewService: LinkedViewService,
     private objectFactory: ObjectFactory,
@@ -41,10 +31,6 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
-
-  private activeDrawing = this.drawingsApi.selectedDrawing;
-  private selectedEstimateId = this.estimatesApi.selectedEstimateId;
-  private selectedSubJob = this.estimatesApi.selectedSubJob;
 
   protected getDefaultOptions() {
     return {

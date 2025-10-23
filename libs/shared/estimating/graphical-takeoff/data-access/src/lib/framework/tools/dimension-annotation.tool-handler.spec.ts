@@ -43,10 +43,14 @@ describe('DimensionAnnotationToolHandler', () => {
     spyOnAllFunctions(objectFactory);
     jest
       .spyOn(objectFactory, 'buildAmorphousVertex')
-      .mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex));
+      .mockImplementation((options: any) =>
+        Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex, { groupType: options.groupType })
+      );
     jest
       .spyOn(objectFactory, 'buildLine')
-      .mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
+      .mockImplementation((options: any) =>
+        Object.assign({}, spyResults.ObjectFactory.buildLine, { groupType: options.groupType })
+      );
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -124,7 +128,10 @@ describe('DimensionAnnotationToolHandler', () => {
 
     jest.spyOn(Calculate, 'lineAngle');
 
-    jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({} as any);
+    // Provide concrete detail scale values so saved annotations have defined properties
+    jest
+      .spyOn(workspaceUtil, 'getDetailScale')
+      .mockReturnValue({ detailScaleMultiplier: 1.25, workspaceId: 'workspace-123' } as any);
 
     ActiveMode.isPanning = false;
 
@@ -159,6 +166,54 @@ describe('DimensionAnnotationToolHandler', () => {
       expect(canvas.add).toHaveBeenCalledTimes(3);
       const connect = connection.connect as jest.Mock;
       expect(canvas.add).toHaveBeenCalledBefore(connect);
+    });
+
+    it('should save the annotation objects', () => {
+      subject.onMouseUp({ e: new MouseEvent('test') });
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
+
+      let capturedAnnotations = [];
+      let capturedOptions;
+      (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mockImplementation((ann, opts) => {
+        capturedAnnotations = [...ann];
+        capturedOptions = { ...opts };
+      });
+      subject.onMouseUp({ e: new MouseEvent('test') });
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledTimes(1);
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      expect(capturedAnnotations).toHaveLength(3);
+
+      const canvasAddCalls = jest.spyOn(canvas, 'add').mock.calls;
+      const startVertex = canvasAddCalls[1][0];
+      const line = canvasAddCalls[0][0];
+      const endVertex = canvasAddCalls[2][0];
+
+      expect(capturedAnnotations[0]).toBe(startVertex);
+      expect(capturedAnnotations[1]).toBe(line);
+      expect(capturedAnnotations[2]).toBe(endVertex);
+
+      expect(startVertex.type).toBe('amorphousVertex');
+      expect(line.type).toBe('line');
+      expect(endVertex.type).toBe('amorphousVertex');
+
+      capturedAnnotations.forEach((obj) => {
+        expect(obj).toEqual(
+          expect.objectContaining({
+            groupType: AnnotationGroupType.dimension,
+            workspaceId: 'workspace-123',
+            detailScaleMultiplier: 1.25,
+          })
+        );
+      });
+
+      expect(capturedOptions).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: false,
+          context: null,
+        })
+      );
     });
   });
 

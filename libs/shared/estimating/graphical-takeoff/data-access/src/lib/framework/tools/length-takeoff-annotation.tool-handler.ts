@@ -431,9 +431,10 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
       this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
 
-      this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+      const objectsSnapshot = [...this.objectsToSave];
+      this.utilities.moveObjectsToMainCanvas(objectsSnapshot);
 
-      this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
+      this.annotationSaveProcessor.saveAnnotationObjects([...objectsSnapshot], {
         isNew: !tool.addToGroupId,
         isAddition: Boolean(tool.addToGroupId),
         notify: args.notify,

@@ -90,8 +90,9 @@ export class PenToolHandler extends CanvasToolHandler {
   }
 
   endRun() {
-    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
-    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
+    const snapshot = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(snapshot);
+    this.annotationSaveProcessor.saveAnnotationObjects(snapshot, {
       isNew: true,
       notify: false,
       context: null,

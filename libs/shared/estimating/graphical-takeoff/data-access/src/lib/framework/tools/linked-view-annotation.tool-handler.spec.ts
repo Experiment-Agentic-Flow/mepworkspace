@@ -1,17 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -19,6 +14,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LinkedViewService } from '../../services/linked-view.service';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -27,16 +23,15 @@ import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-h
 describe('LinkedViewAnnotationToolHandler', () => {
   let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
+  let drawingApi: DrawingsApi;
+  let estimatesApi: EstimatesApi;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
+  let linkedViewService: LinkedViewService;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let utilities: Utilities;
   let tool: LinkedViewAnnotationToolHandler;
   let toolPrototype;
-  let linkedViewService: LinkedViewService;
-  let annotationSerializer: AnnotationSerializer;
-  let estimatesApi: EstimatesApi;
-  let drawingApi: DrawingsApi;
-  let annotationsApi: AnnotationsApi;
+  let utilities: Utilities;
 
   beforeEach(() => {
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
@@ -47,6 +42,9 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter);
+    spyOnAllFunctions(fabricAnnotationConverter);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -67,9 +65,6 @@ describe('LinkedViewAnnotationToolHandler', () => {
     linkedViewService = MockService(LinkedViewService);
     spyOnAllFunctions(linkedViewService);
 
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOnAllFunctions(annotationSerializer);
-
     estimatesApi = MockService(EstimatesApi, {
       get selectedEstimateId() {
         return signal(null);
@@ -88,23 +83,16 @@ describe('LinkedViewAnnotationToolHandler', () => {
     });
     spyOnAllFunctions(drawingApi);
 
-    annotationsApi = MockService(AnnotationsApi, {
-      get annotationGroups$() {
-        return of([]);
-      },
-    });
-
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: DrawingsApi, useValue: drawingApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
+        { provide: LinkedViewService, useValue: linkedViewService },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: LinkedViewService, useValue: linkedViewService },
-        { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: DrawingsApi, useValue: drawingApi },
-        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     }).inject(LinkedViewAnnotationToolHandler);
     tool.initialize(ActiveCanvas.canvas);
@@ -191,34 +179,22 @@ describe('LinkedViewAnnotationToolHandler', () => {
   });
 
   describe('addLink', () => {
-    it('should load play2 SVG Icon and render the canvas', () => {
+    it('should add a link and call linkAdded with group + transform', () => {
       const event = { e: { id: 'call_test' } };
       ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
-      annotationSaveProcessor.serializeObject = jest.fn().mockReturnValue({ id: '12345' });
       jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('group_test_id');
       jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockImplementation(() => {
         return { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 };
       });
       jest.spyOn(objectFactory, 'buildLinkedView').mockReturnValue(<any>{ id: 'test' });
-
-      const annotationGroup = {
-        id: 'group_123',
-        drawingId: 'draw_123',
-      } as AnnotationGroup;
-      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
-
-      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([annotationGroup] as AnnotationGroup[]);
-      jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
-
       jest.spyOn(linkedViewService, 'linkAdded');
-
-      jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ id: 'draw_123' } as Drawing));
-      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
-      jest.spyOn(estimatesApi, 'selectedSubJob').mockImplementation(signal({ id: 'subjob_123' } as SubJob));
+      const converterGroup = { id: 'group_123', drawingId: 'draw_123' } as AnnotationGroup;
+      jest.spyOn(fabricAnnotationConverter, 'toLinkedViewAnnotationGroup').mockReturnValue(converterGroup as any);
 
       tool.addLink(event);
 
-      expect(annotationSaveProcessor.serializeObject).toHaveBeenCalledWith(<any>{ id: 'test' });
+      expect(fabricAnnotationConverter.toLinkedViewAnnotationGroup).toHaveBeenCalledWith(<any>{ id: 'test' });
+
       expect(objectFactory.buildLinkedView).toHaveBeenCalledWith(
         expect.objectContaining({
           ordinal: 1,
@@ -232,10 +208,9 @@ describe('LinkedViewAnnotationToolHandler', () => {
       expect((ActiveCanvas.canvas.getPointer as jest.Mock).mock.calls[0]).toEqual([event.e]);
       expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
 
-      expect(linkedViewService.linkAdded).toHaveBeenCalledWith(
-        expect.objectContaining({ drawingId: 'draw_123', id: 'group_123' }),
-        { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }
-      );
+      const linkAddedCall = (linkedViewService.linkAdded as jest.Mock).mock.calls[0];
+      expect(linkAddedCall[0]).toEqual(expect.objectContaining({ drawingId: 'draw_123', id: 'group_123' }));
+      expect(linkAddedCall[1]).toEqual({ a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 });
     });
   });
 
@@ -252,7 +227,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
         absolutePanY: 789,
       };
       ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
-      jest.spyOn(ActiveCanvas.canvas, 'getCanvasPanZoom').mockImplementation(() => {
+      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockImplementation(() => {
         return zoomPan;
       });
       jest.spyOn(tool, 'resetLinkAnnotations');

@@ -723,7 +723,10 @@ describe('CanvasContextMenuComponent', () => {
 
               item.callback();
 
-              expect(canvasManager.updateLockAndSaveGroups).toHaveBeenCalledWith(groups, !locked);
+              expect(annotationsApi.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+                'test-group-id',
+                expect.any(Function)
+              );
             })
           );
 

@@ -187,16 +187,6 @@ export default class AnnotationSaveProcessor {
     this.saveAnnotationObjects(group, options);
   }
 
-  /**
-   * Delete a group of temporary (not persisted) objects by groupId.
-   */
-  static deleteTemporaryObjects(groupId: any) {
-    const objectsToDelete = Selector.getObjectGroup(groupId);
-    objectsToDelete.forEach((obj) => {
-      ObjectUtils.destroy(obj);
-    });
-  }
-
   updateAndSaveCollidingObjects(workspace, actionType: ActionType) {
     if (!workspace) {
       return;
@@ -211,6 +201,23 @@ export default class AnnotationSaveProcessor {
     if (!objectsToSave || objectsToSave.size === 0) {
       return;
     }
+
+    const fabricObjectsToSave: FabricAnnotation[] = [];
+
+    for (const obj of objectsToSave) {
+      for (const groupObj of Selector.getObjectGroup(obj.groupId) as FabricAnnotation[]) {
+        if (!fabricObjectsToSave.includes(groupObj)) {
+          fabricObjectsToSave.push(groupObj);
+        }
+      }
+    }
+
+    this.saveAnnotationObjects(fabricObjectsToSave, {
+      isNew: false,
+      notify: true,
+      context: null,
+      actionType,
+    });
   }
 }
 

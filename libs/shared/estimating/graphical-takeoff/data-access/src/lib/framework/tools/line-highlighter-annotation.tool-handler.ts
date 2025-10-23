@@ -117,8 +117,9 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     lastCircle.removeConnection(line.id);
     this.canvas.remove(line);
 
-    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
-    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
+    const snapshot = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(snapshot);
+    this.annotationSaveProcessor.saveAnnotationObjects([...snapshot], {
       isNew: true,
       notify: false,
       actionType: ActionType.createGroup,

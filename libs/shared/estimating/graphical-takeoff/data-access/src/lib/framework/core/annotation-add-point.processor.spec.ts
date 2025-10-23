@@ -80,7 +80,7 @@ describe('AnnotationAddPointProcessor', () => {
       return null;
     });
 
-    saveSpy = annotationSaveProcessor.saveObjects = jest.fn();
+    saveSpy = annotationSaveProcessor.saveAnnotationObjects = jest.fn();
 
     const canvas = { add: function () {}, requestRenderAll: function () {} };
     annotationCircle1 = {
