@@ -26,7 +26,6 @@ export class CableLengthUi implements OnInit {
 
   readonly cableLengthInputName: string = 'designLength';
   readonly overrideDesignAllowanceInputName: string = 'designAllowance';
-  readonly maxPercentageAllowance: number = 100;
   
   length$: Observable<CableLength | undefined>;
   lengthOptions$: Observable<CableLengthOptions | undefined>;
