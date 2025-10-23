@@ -21,7 +21,6 @@ import { ViewSelection } from './view-selection';
 import { CssStyleOverride } from './view-rec-manager';
 
 export class FlexGridUpdatableWrapper {
-  // OTM implements UpdatableGrid {
   private _wijmoColumns: WijmoColumn[] = [];
   private _columns: ColumnInfo[] = [];
   private itemStyleInitialValues = CssStyleOverride.initialValues();
