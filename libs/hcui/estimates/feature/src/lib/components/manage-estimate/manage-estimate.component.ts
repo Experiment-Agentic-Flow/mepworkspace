@@ -110,12 +110,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   ) {
     this.isAlive = true;
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
-   
-    this.hcuiWbsApi.getRegionalWbsReferenceData(this.applicationSettingsApi.region()).pipe(take(1))
-    .subscribe((estimateWbsTrees) => {
-    this.referenceWbsTreeListForRegion = estimateWbsTrees;
-    });
-    
+
+    this.hcuiWbsApi
+      .getRegionalWbsReferenceData(this.applicationSettingsApi.region())
+      .pipe(take(1))
+      .subscribe((estimateWbsTrees) => {
+        this.referenceWbsTreeListForRegion = estimateWbsTrees;
+      });
+
     this.estimateFacade.isActionResultSuccessfull$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isActionResultSuccessfull) => {
