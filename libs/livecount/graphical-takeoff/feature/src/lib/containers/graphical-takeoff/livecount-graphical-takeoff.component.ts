@@ -1,9 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
+import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -15,7 +14,7 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
   standalone: false,
 })
-export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
+export class LiveCountGraphicalTakeoffComponent implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isSpinnerVisible: boolean;
@@ -23,15 +22,24 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private annotationsApi: AnnotationsApi,
     private drawingCompareApi: DrawingCompareApi,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private livecountMessageApi: LiveCountMessageApi,
     private navigationFacade: NavigationFacade,
-    private snackbarService: DrawingCanvasSnackbarService,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((data) => {
+        if (this.livecountMessageApi.disconnected()) {
+          this.toastService.error(
+            this.translocoService.translate('livecountGraphical.livecountDisconnectedTakeoffNotCommitted'),
+            'toastError',
+            4000
+          );
+          this.annotationsApi.reloadAnnotationGroups();
+          return;
+        }
+
         this.annotationsApi.persistGroups(data);
       });
 
@@ -40,21 +48,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       });
-  }
-
-  ngOnInit(): void {
-    this.graphicalTakeoffApi.takeoffInProgress$.pipe(takeUntil(this.unsubscribe)).subscribe((takeoffInProgress) => {
-      if (takeoffInProgress) {
-        if (takeoffInProgress.isLinkToEstimatingStep) {
-          this.snackbarService.setLinkToEstimating(true);
-        } else {
-          this.snackbarService.setDrawNewAnnotationAndCommit(true);
-        }
-      } else {
-        this.snackbarService.setDrawNewAnnotationAndCommit(false);
-        this.snackbarService.setLinkToEstimating(false);
-      }
-    });
   }
 
   onActivateDrawingCompareMode(): void {

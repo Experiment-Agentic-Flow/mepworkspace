@@ -53,6 +53,8 @@ export class AnnotationAddPointProcessor {
     const addedPoint = this.utilities.cloneDistinct(prevCircle);
     addedPoint.multiDrawingLink = null; // reset the multi-drawing link
     addedPoint.supportHover = false; // reset the support hover
+    addedPoint.counted = true; // new point is always counted
+    this.utilities.setObjectSpecialStyle(addedPoint);
 
     // shift everything over in the annotations to make room for the new point and line
     group.forEach((x) => {

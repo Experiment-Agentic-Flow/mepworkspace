@@ -609,7 +609,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [Then(@"the estimator selects and verifies the arrow on the primary drawing")]
     public void ThenTheEstimatorSelectsAndVerifiesTheArrowOnThePrimaryDrawing()
     {
-      PointCoords[] selectCoords = { new(333, 268) };
+      PointCoords[] selectCoords = { new(338, 278) };
       PointCoords[] deselectCoords = { new(400, 400) };
 
       SwitchToPrimaryDrawingWindow();
@@ -617,7 +617,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_arrow);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(333, 268, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(338, 278, "delete");
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 85, "delete");
       _waitHelper.PowerNap("xlarge");

@@ -32,10 +32,6 @@ import {
   DRAWINGS_HOST_URI_OVERRIDE,
   NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/drawings/tokens';
-import {
-  COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
-  COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE,
-} from '@hcworkspace/shared/estimating/estimates/tokens';
 import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
@@ -46,8 +42,8 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
 import { MCAA_WEBLEM_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/mcaa/tokens';
-import { ASSEMBLY_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
-import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { ASSEMBLY_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import {
   AUTHENTICATION_HOST_URI_OVERRIDE,
   AUTHORIZATION_HOST_URI_OVERRIDE,
@@ -68,8 +64,6 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
     // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' }
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
-    // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'http://localhost:59445' },
-    // { provide: COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'http://localhost:59445' },
     // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },

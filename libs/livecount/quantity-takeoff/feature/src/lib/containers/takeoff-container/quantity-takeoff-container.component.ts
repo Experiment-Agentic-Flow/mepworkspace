@@ -1,4 +1,4 @@
-import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, effect, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   QuantityTakeoffFacade,
@@ -7,19 +7,14 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  AnnotationGroup,
-  AnnotationGroupType,
-  AnnotationWith,
-  AreaTakeoffAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
@@ -29,7 +24,7 @@ import { QuantityNames } from '../../assets/default-data/quantity-names';
   selector: 'mep-quantity-takeoff-container',
   templateUrl: './quantity-takeoff-container.component.html',
   styleUrls: ['./quantity-takeoff-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffContainerComponent implements OnInit {
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
@@ -59,6 +54,7 @@ export class TakeoffContainerComponent implements OnInit {
   );
   newGridHeight: number;
   show3DView: boolean;
+  isQuantityTakeoffLoading: Signal<boolean>;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -70,26 +66,22 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
     this.handleCancelRunSuccess();
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
-        if (
-          data.groupsToCreate.length === 1 &&
-          data.groupsToUpdate.length === 0 &&
-          data.groupIdsToDelete.length === 0
-        ) {
-          const groupToCreate = data.groupsToCreate[0];
+        if (this.isNewTakeoffInProgress) {
+          const groupToSave = data.groupsToSave[0];
 
           // Update area annotation quantity takeoff state
           // TODO: Temporarily disabled - not in current scope, will be re-enabled at a later stage if area annotation functionality is implemented
           // this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
 
           // Save committed annotation group to state
-          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToCreate);
+          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToSave);
 
           this.quantitiesResolvedWithAnnotation = true;
           this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
@@ -101,6 +93,22 @@ export class TakeoffContainerComponent implements OnInit {
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });
+
+    effect(() => {
+      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+      if (
+        qty?.countedCount &&
+        this.activeQuantity &&
+        this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+      ) {
+        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
+          quantityTakeoffId: this.activeQuantityTakeoffId,
+          value: qty.countedCount,
+        });
+      }
+    });
+
+    this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
   }
 
   ngOnInit(): void {
@@ -119,7 +127,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
     this.resetOnQuantityCleared();
-    this.updateTakeoffCountOnAnnotationDrawn();
   }
 
   ngOnDestroy(): void {
@@ -190,36 +197,19 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) => Boolean(qty?.countedCount && this.activeQuantity)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-            quantityTakeoffId: this.activeQuantityTakeoffId,
-            value: qty.countedCount,
-          });
-        }
-      });
-  }
-
   private setTakeoffTool() {
     const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
       this.activeQuantity.annotationType
     );
 
-    if (annotationGroupType) {
-      this.sharedGraphicalTakeoffApi.startTakeoff({
-        takeoffId: this.activeQuantityTakeoffId,
-        itemDescription: undefined,
-        annotationGroupType,
-        isLinkToEstimatingStep: false,
-        canDraw: true,
-      });
-    }
+    this.sharedGraphicalTakeoffApi.startTakeoff({
+      takeoffId: this.activeQuantityTakeoffId,
+      itemDescription: undefined,
+      annotationGroupType,
+      isLinkToEstimatingStep: false,
+      canDraw: true,
+      presentation: 'primary',
+    });
   }
 
   private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {

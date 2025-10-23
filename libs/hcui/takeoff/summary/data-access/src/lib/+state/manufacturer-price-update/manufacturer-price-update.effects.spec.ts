@@ -174,36 +174,6 @@ describe('ManufacturerPriceUpdateEffects', () => {
     });
   });
 
-  describe('ManufacturerPricingUpdate$', () => {
-    it('should start manufacturer pricing update and return no action', () => {
-      const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
-      jest
-        .spyOn(manufacturerPriceUpdateService, 'manufacturerPricingUpdate')
-        .mockImplementation((groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) => {
-          if (groupId === 'groupId' && estimateId === 'estimateId' && acceptMockPriceUpdates) {
-            return of(EMPTY);
-          }
-        });
-
-      const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
-
-      const emits = [];
-      subject.manufacturerPricingUpdate$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(
-        ManufacturerPriceUpdateActions.manufacturerPricingUpdate({
-          groupId: 'groupId',
-          estimateId: 'estimateId',
-          acceptMockPriceUpdates: true,
-        })
-      );
-
-      // Assert
-      expect(emits).toEqual([{ type: 'NO_ACTION' }]);
-    });
-  });
-
   describe('applyManufacturerPriceUpdates$', () => {
     it('should start manufacturer pricing update and return no action', () => {
       const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);

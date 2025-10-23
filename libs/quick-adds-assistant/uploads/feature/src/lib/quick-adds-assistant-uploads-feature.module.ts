@@ -13,6 +13,7 @@ import {
   DxButtonModule,
   DxPopupModule,
   DxDataGridModule,
+  DxTabsModule,
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UploadsComponent } from './containers/uploads/uploads.component';
@@ -30,6 +31,11 @@ import { UploadStatusTooltipPipe } from './pipes/upload-status-tooltip.pipe';
 import { RefreshUploadsComponent } from './components/refresh-uploads/refresh-uploads.component';
 import { ToastComponent } from './components/toast/toast.component';
 import { ConfirmationPopupComponent } from './components/confirmation-popup/confirmation-popup.component';
+import { GenerateAnalyticsComponent } from './components/generate-analytics/generate-analytics.component';
+import { ReportsGridComponent } from './components/reports-grid/reports-grid.component';
+import { ResultFileNamesPipe } from './pipes/result-file-names.pipe';
+import { ResultFileNamesTooltipPipe } from './pipes/result-file-names-tooltip.pipe';
+import { ReportDownloadOptionsPopupComponent } from './components/report-download-popup/report-download-options-popup.component';
 
 export const uploadsRoutes: Route[] = [
   {
@@ -61,6 +67,9 @@ export const uploadsRoutes: Route[] = [
     UploadStatusClassPipe,
     UploadStatusPipe,
     UploadStatusTooltipPipe,
+    DxTabsModule,
+    ResultFileNamesPipe,
+    ResultFileNamesTooltipPipe
   ],
   declarations: [
     UploadsComponent,
@@ -71,7 +80,10 @@ export const uploadsRoutes: Route[] = [
     UploadsGridComponent,
     RefreshUploadsComponent,
     ToastComponent,
-    ConfirmationPopupComponent
+    ConfirmationPopupComponent,
+    GenerateAnalyticsComponent,
+    ReportsGridComponent,
+    ReportDownloadOptionsPopupComponent
   ],
   exports: [
     UploadsComponent,
@@ -82,7 +94,10 @@ export const uploadsRoutes: Route[] = [
     UploadsGridComponent,
     RefreshUploadsComponent,
     ToastComponent,
-    ConfirmationPopupComponent
+    ConfirmationPopupComponent,
+    GenerateAnalyticsComponent,
+    ReportsGridComponent,
+    ReportDownloadOptionsPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -1,0 +1,33 @@
+<dx-popup
+  [visible]="visible"
+  [position]="popupPosition"
+  [hideOnOutsideClick]="true"
+  [resizeEnabled]="false"
+  [showTitle]="false"
+  [wrapperAttr]="{ class: 'download-options-popup' }"
+  [width]="202"
+  [height]="120"
+  [shading]="false"
+  (onHidden)="onHidden()"
+>
+  <div class="download-options-content">
+    <dx-button
+      icon="/assets/images/icons/file-type-icon.svg"
+      text="Accuracy Metrics Report"
+      stylingMode="text"
+      class="user-settings-button"
+    ></dx-button>
+    <dx-button
+      icon="/assets/images/icons/file-type-icon.svg"
+      text="Comparison Report"
+      stylingMode="text"
+      class="user-settings-button comparison-divider"
+    ></dx-button>
+    <dx-button
+      icon="/assets/images/icons/small-download-icon.svg"
+      text="Download All Reports"
+      stylingMode="text"
+      class="user-settings-button"
+    ></dx-button>
+  </div>
+</dx-popup>

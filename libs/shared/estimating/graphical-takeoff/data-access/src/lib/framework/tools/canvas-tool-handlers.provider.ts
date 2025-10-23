@@ -11,6 +11,7 @@ import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-h
 import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool-handler';
 import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool-handler';
 import { NoteAnnotationToolHandler } from './note-annotation.tool-handler';
+import { PathwayAnnotationToolHandler } from './pathway-annotation.tool-handler';
 import { PatternSearchToolHandler } from './pattern-search.tool-handler';
 import { PenToolHandler } from './pen-annotation.tool-handler';
 import { PolygonAnnotationToolHandler } from './polygon-annotation.tool-handler';
@@ -18,8 +19,8 @@ import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annot
 import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool-handler';
 import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool-handler';
 import { ScaleCalibrationToolHandler } from './scale-calibration.tool-handler';
-import { CanvasToolHandler } from './tool.handler';
 import { SelectionRectangleToolHandler } from './selection-rectangle.tool-handler';
+import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
@@ -49,12 +50,13 @@ export class CanvasToolHandlersProvider {
       PenToolHandler,
       DimensionAnnotationToolHandler,
       LinkedViewAnnotationToolHandler,
+      PathwayAnnotationToolHandler,
 
       // not annotations
       PatternSearchToolHandler,
       AutocountMissedSymbolsToolHandler,
       ManualDrawingAlignToolHandler,
-      SelectionRectangleToolHandler
+      SelectionRectangleToolHandler,
     ].map((tool: ProviderToken<CanvasToolHandler>) => {
       return this.injector.get(tool);
     });

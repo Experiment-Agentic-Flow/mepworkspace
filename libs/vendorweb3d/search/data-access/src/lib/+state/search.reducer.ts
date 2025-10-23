@@ -18,6 +18,7 @@ export interface Vendorweb3dSearchState {
   filtersData: Filters;
   selectedProductsWithFiles: ProductDetails[];
   productsViewType: string;
+  productSuggestions: ProductDetails[];
 }
 
 export interface SearchPartialState {
@@ -50,7 +51,8 @@ export const initialState: Vendorweb3dSearchState = {
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   selectedProductsWithFiles: [],
-  productsViewType: null
+  productsViewType: null,
+  productSuggestions: [],
 };
 
 const emptyStateCopy: Vendorweb3dSearchState = {
@@ -90,7 +92,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
   },
   filtersData: null,
   selectedProductsWithFiles: [],
-  productsViewType: null
+  productsViewType: null,
+  productSuggestions: [],
 };
 
 export const searchReducer = createReducer(
@@ -116,8 +119,14 @@ export const searchReducer = createReducer(
     toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  // eslint-disable-next-line max-len
-  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '', manufProductLine: null } })),
+  on(searchActions.clearSelectedSchedule, (state) => ({ 
+    ...state, 
+    selectedSchedule: { 
+      path: '', 
+      schedulePath: '',
+      manufProductLine: null
+    }
+  })),
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,
@@ -148,6 +157,14 @@ export const searchReducer = createReducer(
       },
     };
   }),
+  on(searchActions.loadProductSuggestionsSuccess, (state, { suggestions }) => ({
+    ...state,
+    productSuggestions: suggestions,
+  })),
+  on(searchActions.loadProductSuggestionsFailure, (state) => ({
+    ...state,
+    productSuggestions: [],
+  })),
   on(searchActions.clearSearchResults, (state) => ({
     ...state,
     products: emptyStateCopy.products,

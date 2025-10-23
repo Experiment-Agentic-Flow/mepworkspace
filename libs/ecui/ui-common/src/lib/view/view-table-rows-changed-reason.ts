@@ -10,6 +10,7 @@ export enum ViewTableRowsChangedReason {
     conditions = 'conditions',
     // or changed
     condition = 'condition',
+    combinedLikeItems = 'combinedLikeItems',
     // An item is un/checked in by val
     check = 'check',
     // but these don't

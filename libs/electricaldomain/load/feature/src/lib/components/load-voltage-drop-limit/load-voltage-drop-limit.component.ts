@@ -286,7 +286,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   // Local Min Voltage
 
   get localMinVoltageUi(): number | null {
-    if (!this.voltageDropOptions?.isFedBySupply || !this.localMinVoltage) {
+    if (!this.voltageDropOptions?.isFedBySupply || this.localMinVoltage == null) {
       return null;
     }
 

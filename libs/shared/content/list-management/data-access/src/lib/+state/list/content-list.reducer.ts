@@ -7,6 +7,7 @@ import { cloneDeep } from 'lodash';
 export interface ContentListState {
   lists: ContentList[];
   selectedList: ContentList;
+  entityId: string;
   expandedListIds: string[];
   listsLoaded?: boolean;
   categories: string[];
@@ -18,6 +19,7 @@ export interface ContentListState {
 export const initialState: ContentListState = {
   lists: [],
   selectedList: undefined,
+  entityId: undefined,
   expandedListIds: [],
   listsLoaded: false,
   categories: [],
@@ -42,6 +44,7 @@ export const contentListReducer = createReducer<ContentListState>(
       lists: [],
       listsLoaded: false,
       selectedList: undefined,
+      entityId: action.entityId,
       expandedListIds: [],
       isSpinnerVisible: true,
       contentListTreeStatesByCategory: contentListTreeStatesByCategory,
@@ -159,6 +162,10 @@ export const contentListReducer = createReducer<ContentListState>(
     };
   }),
   on(ContentListActions.listDeletedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListActions.listDeletedRejected, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),

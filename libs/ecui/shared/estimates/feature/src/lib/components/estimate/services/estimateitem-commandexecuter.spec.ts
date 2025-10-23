@@ -27,6 +27,7 @@ import { CostType } from '../../../data/CostType';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { EstimateCommandSpinnerController } from '../estimate-command-spinner-controller';
 
 describe('EstimateItemCommandExecuter', () => {
   let commandRouter = new CommandRouter();
@@ -154,7 +155,20 @@ describe('EstimateItemCommandExecuter', () => {
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
     stateServiceStub = TestBed.inject(StateService);
 
-    subject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    TestBed.runInInjectionContext(() => {
+      subject = new EstimateItemCommandExecuter(
+        commandRouter,
+        viewState,
+        undoRedoStack,
+        snackbarService,
+        translation,
+        adapters,
+        itemService,
+        ctSvc,
+        costLibrariesFacadestub,
+        stateServiceStub
+      );
+    });
   });
 
   it("should create", () => {
@@ -167,6 +181,7 @@ describe('EstimateItemCommandExecuter', () => {
     expect(EstimateItemCommandNames.ChooseCrew).toContain("estimateItem.");
     expect(EstimateItemCommandNames.RepriceEstimateItem).toContain("estimateItem.");
     expect(EstimateItemCommandNames.RepriceCostLibraryItem).toContain("estimateItem.");
+    expect(EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements).toContain("estimateItem.");
   });
 
   it("should query and execute Estimate Item Explorer", () => {
@@ -209,7 +224,21 @@ describe('EstimateItemCommandExecuter', () => {
     spy.and.returnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
     adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-    let newSubject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    let newSubject: EstimateItemCommandExecuter;
+    TestBed.runInInjectionContext(() => {
+      newSubject = new EstimateItemCommandExecuter(
+        commandRouter,
+        viewState,
+        undoRedoStack,
+        snackbarService,
+        translation,
+        adapters,
+        itemService,
+        ctSvc,
+        costLibrariesFacadestub,
+        stateServiceStub
+      );
+    });
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
   });
 
@@ -339,6 +368,32 @@ describe('EstimateItemCommandExecuter', () => {
     
     spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
     expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
+  });
+
+  it('queryUpdateEstimateItemsFromLinkedMeasurements', () => {
+    let row = new ViewRow();
+    const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
+    row.dataItem = estimateItem;
+    const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
+    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+    const state = new CommandState(undefined,undefined,true)
+
+    expect(subject.queryUpdateEstimateItemsFromLinkedMeasurements(state, '')).toBe(true); 
+    expect(selectedRowsSpy).toHaveBeenCalled();
+    expect(viewStateSpy).toHaveBeenCalled();
+  });
+
+  it('executeUpdateEstimateItemsFromLinkedMeasurements', () => {
+    let row = new ViewRow();
+    const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
+    row.dataItem = estimateItem;
+    const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
+    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+
+    // No linked measurements, so it will return early. It would fail otherwise since the full dependencies are not provided
+    expect(subject.executeUpdateEstimateItemsFromLinkedMeasurements({spinnerController: new EstimateCommandSpinnerController()})).toBe(false); 
+    expect(selectedRowsSpy).toHaveBeenCalled();
+    expect(viewStateSpy).toHaveBeenCalled();
   });
 
   it('should get User AppData', () => {

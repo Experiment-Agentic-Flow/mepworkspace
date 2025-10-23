@@ -68,15 +68,15 @@
   // [6] Add a Area Breakdown - To verify after adding assembly item to existing typical
   {
     "Breakdown": "Area 1",
-    "InitialHours": "83.148",
+    "InitialHours": "85.709",
     "WorkBreakdownFactor": "1.000",
     "WorkBreakdownAdjHours": "0.000",
     "GlobalAdjHoursInWorkBreakdown": "0.000",
-    "TotalWorkBreakdownHours": "83.148",
-    "UnfactoredLaborHours": "83.148",
+    "TotalWorkBreakdownHours": "85.709",
+    "UnfactoredLaborHours": "85.709",
     "TotalLaborFactor": "1.000",
-    "TotalLaborHoursFactoringFooter": "83.148",
-    "TotalLaborHours": "83.148",
+    "TotalLaborHoursFactoringFooter": "85.709",
+    "TotalLaborHours": "85.709",
     "ProjectTotal": "$37,252.92"
   },
   // [7] Verify area workbreakdown values after editing work breakdown factor

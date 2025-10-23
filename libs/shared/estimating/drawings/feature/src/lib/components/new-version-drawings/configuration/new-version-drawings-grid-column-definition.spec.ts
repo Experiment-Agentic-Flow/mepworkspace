@@ -95,6 +95,12 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
 
       expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
     });
+
+    it(`should show numberText with name if numberText exists`, () => {
+      const definitions = TestBed.inject(NewVersionDrawingsGridColumnDefinition);
+
+      expect(definitions.name.calculateCellValue({ name: 'Test', numberText: 'A123' })).toEqual('A123 - Test');
+    });
   });
 
   describe('sortingMethod', () => {
@@ -138,16 +144,6 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
 
       const result = definitions.sortingMethod('test 2', 'test 1');
       expect(result).toBe(1);
-    });
-  });
-
-  describe('customCellTemplate for name column', () => {
-    it('should have a customCellTemplate with correct templateName and component', () => {
-      const definitions = TestBed.inject(NewVersionDrawingsGridColumnDefinition);
-      const nameCol = definitions.name;
-      expect(nameCol.customCellTemplate).toBeDefined();
-      expect(nameCol.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
-      expect(nameCol.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
     });
   });
 });

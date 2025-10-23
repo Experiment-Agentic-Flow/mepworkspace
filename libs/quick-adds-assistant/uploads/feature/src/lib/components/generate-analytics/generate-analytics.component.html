@@ -1,0 +1,19 @@
+<button
+  class="btn btn-primary generate-analytics-button"
+  id="analyticsBtn"
+  [disabled]="!hasSelectedReports || analyticsGeneratingInProgress"
+  (click)="generateAnalytics()"
+>
+  <img *ngIf="!analyticsGeneratingInProgress" src="/assets/images/icons/generate-analytics-icon.svg" />
+  <img *ngIf="analyticsGeneratingInProgress" src="/assets/images/icons/circle-icon.svg" />
+  <span class="generate-analytics-button-text">Generate Analytics</span>
+</button>
+<dx-tooltip
+  *ngIf="!hasSelectedReports && !analyticsGeneratingInProgress"
+  target="#analyticsBtn"
+  showEvent="mouseenter"
+  hideEvent="mouseleave"
+  position="bottom"
+>
+  <div>Select at least 2 files to generate analytics</div>
+</dx-tooltip>

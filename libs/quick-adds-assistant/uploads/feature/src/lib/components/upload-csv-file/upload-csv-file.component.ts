@@ -8,7 +8,8 @@ import { QuickAddsAssistantUploadsFacade } from '@hcworkspace/quick-adds-assista
   standalone: false,
 })
 export class UploadCsvFileComponent {
-  @Input() isCsvUploading: boolean;
+  @Input() isFileUploading: boolean;
+  @Input() allowMultiple: boolean;
   @ViewChild('fileInput') fileInput: ElementRef;
 
   constructor(private uploadsFacade: QuickAddsAssistantUploadsFacade) {}
@@ -19,12 +20,16 @@ export class UploadCsvFileComponent {
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    if (input.files && input.files.length > 0) {
+      const files: File[] = Array.from(input.files);
 
-    if (file) {
-      this.uploadsFacade.uploadCSVFile(file);
+      if (this.allowMultiple) {
+        this.uploadsFacade.uploadResult(files);
+      } else {
+        this.uploadsFacade.uploadFile(files[0]);
+      }
+
+      input.value = '';
     }
-
-    input.value = '';
   }
 }

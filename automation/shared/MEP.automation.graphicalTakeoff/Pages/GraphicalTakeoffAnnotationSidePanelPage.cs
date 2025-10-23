@@ -19,8 +19,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _annotationPropertiesSidePanel = By.Id("style-sub-title");
-    private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
+    private By _annotationPropertiesSidePanel = By.CssSelector("[class=\"cdk-drag-handle modus-icons drag-indicator\"]");
+    private By _byAdderValueField = By.CssSelector("#editAdderElevation");
     private By _byAnnotationAdderValues = By.XPath("//div[@data-test-id='annotation-details-properties-section']//label[normalize-space()='Adders:']/following-sibling::ul/li");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
@@ -28,8 +28,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationDetailsToolbarButton = By.CssSelector("[data-test-id='annotationDetails']");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
-    private By _byAnnotationPropertiesHeaderText = By.Id("style-sub-title");
-    private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
+    private By _byAnnotationStateBadge = By.XPath("//span[contains(@class, 'annotation-badge')]");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.ClassName("annotation-detail-value");
     private By _byCanvasCreateJobStyleDialog = By.Id("create-style-title-popup-id");
@@ -37,7 +36,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDuplicateStyleNameWarning = By.Id("duplicate-name-error-message-id");
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
-    private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
+    private By _byJobStyleNameField = By.XPath("//input[@placeholder='Enter Name']");
     private By _byLayerDropdown = By.CssSelector("#rightCanvasPanelContent #layer-selector");
     private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
     private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-detail-value\"]");
@@ -71,13 +70,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byScrollbar = By.CssSelector("[class=\"dx-scrollable-container\"]");
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
-    private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-
-    //private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] span:nth-of-type(2)");
+    private By _byStyleComboBox = By.CssSelector(".ng-option .option-container span");
     private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] > #style-selector");
-
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
-    private By _byStyleHeaderText = By.Id("style-sub-title");
+    private By _byStyleFilter = By.CssSelector("[class=\"style-select-filter\"]");
+    private By _byStyleFilterActivated = By.CssSelector("[placeholder=\"Filter styles\"]");
+    private By _byStyleHeaderText = By.CssSelector("[data-test-id='annotation-details-style-section'] > header > div");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
@@ -94,8 +92,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region Click Methods
 
     public void ClickAnnotationDescriptionField() => ActionsHelper.Click(_byAnnotationDescriptionField);
-
-    public void ClickAnnotationPropertiesHeaderText() => ActionsHelper.Click(_byAnnotationPropertiesHeaderText);
 
     public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown);
 
@@ -162,6 +158,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
 
     public void ClickStrokeWidthField() => ActionsHelper.Click(_byStrokeWidthField);
+
+    public void ClickStyleFilter() => ActionsHelper.Click(_byStyleFilter);
 
     public void ClickStyleHeaderText() => ActionsHelper.Click(_byStyleHeaderText);
 
@@ -294,7 +292,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
 
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
-    
+
     #endregion Return Methods
 
     #region SendKeys Methods
@@ -329,6 +327,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
     }
 
+    public void SendKeysStyleFilter(string styleName)
+    {
+      ActionsHelper.SendKeys(_byStyleFilterActivated, styleName);
+    }
+
     public void SendKeysToPointTextField(string text) => ActionsHelper.SendKeys(_byPointTextField, text);
 
     public void SendKeysVerticalTakeoffValueField(string verticalValue)
@@ -340,6 +343,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #endregion SendKeys Methods
 
     #region Wait Methods
+
+    public void WaitElementLayerDropdownIsPresent(string layerText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdownValue, layerText);
+    }
+
+    public void WaitElementStyleDropdownIsPresent(string styleText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byStyleDropdown, styleText);
+    }
 
     public void WaitForExpectedLayer(string layer) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layer);
 
@@ -368,6 +381,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfCanvasCreateJobStyleDialog() => WaitHelper.WaitUntilElementIsVisible(_byCanvasCreateJobStyleDialog);
 
+    public void WaitUntilElementLayerDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
+    }
+
+    public void WaitUntilElementStyleDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byStyleDropdown);
+    }
+
     public void WaitUntilSidePanelIsClosed()
     {
       WaitHelper.WaitUntilElementIsInvisible(_byAnnotationDetailsSidePanel);
@@ -376,26 +399,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitUntilSidePanelIsOpen()
     {
       WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
-    }
-
-    public void WaitUntilElementLayerDropdownIsVisible()
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
-    }
-
-    public void WaitElementLayerDropdownIsPresent(string layerText)
-    {
-      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layerText);
-    }
-
-    public void WaitUntilElementStyleDropdownIsVisible()
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byStyleDropdown);
-    }
-
-    public void WaitElementStyleDropdownIsPresent(string styleText)
-    {
-      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byStyleDropdown, styleText);
     }
 
     #endregion Wait Methods

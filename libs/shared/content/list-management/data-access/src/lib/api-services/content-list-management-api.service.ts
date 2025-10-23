@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
@@ -17,10 +17,12 @@ import { toObservable } from '@angular/core/rxjs-interop';
 export class ContentListManagementApiService implements ContentListManagementApi {
   selectedList$: Observable<ContentList>;
   lists$: Observable<ContentList[]>;
+  listsLoaded: Signal<boolean>;
 
   constructor(private contentListFacade: ContentListFacade, private contextFacade : ContextFacade) {
     this.selectedList$ = toObservable(this.contentListFacade.selectedList);
     this.lists$ = toObservable(this.contentListFacade.lists);
+    this.listsLoaded = this.contentListFacade.listsLoaded;
   }
 
   public showOrderedContent(): void {

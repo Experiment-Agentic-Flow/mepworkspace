@@ -31,8 +31,9 @@
           </div>
           <div class="manufacturers">{{ item.manufacturer }}</div>
         </div>
-        <div id="item-{{ item.id }}" class="description">{{ item.description }}</div>
+        <div mepCheckTruncation (isTruncated)="descriptionTooltip = $event" id="item-{{ item.id }}" class="description">{{ item.description }}</div>
         <dx-tooltip
+          *ngIf="descriptionTooltip"
           [target]="'#item-' + item.id"
           position="top"
           showEvent="mouseenter"
@@ -67,11 +68,12 @@
       </div>
     </div>
     <div class="product-line">
-      <span>Product Line:</span>
-      <div id="product-line-text-{{ item.id }}">
+      <span>Product Line:                 </span>
+      <div mepCheckTruncation (isTruncated)="productLineTooltip = $event" class="product-line-text" id="product-line-text-{{ item.id }}">
         {{ item.productLine }}
       </div>
       <dx-tooltip
+        *ngIf="productLineTooltip"
         target="#product-line-text-{{ item.id }}"
         position="top"
         showEvent="mouseenter"

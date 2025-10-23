@@ -9,7 +9,8 @@ export class Bom {
   finish: string;
   manufacturer: string;
   supplier: string;
-  quantity: number;
+  quantityCount: number;
+  quantityLength: number;
   price: number;
   discountMultiplier: number;
   netPrice: number;

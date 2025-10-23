@@ -14,17 +14,21 @@ import { RouterModule } from '@angular/router';
 import { tidAccessToken, tidAccessTokenExpirationDate } from '../../utils/access';
 import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
 import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
-import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
-import { Logger } from '../../utils/logger';
+import { LiveCountMessageApi } from '../../utils/livecount-message.api';
+import { storedSignal } from '../../utils/stored-signal';
 import {
   lcInternalApiUrl,
   lcInternalApiUrls,
   lcLegacyApiUrl,
   lcLegacyApiUrls,
+  lcMessageProtocol,
+  lcMessageProtocols,
   lcSignalrUrl,
   lcSignalrUrls,
   livecountUrl,
   livecountUrls,
+  loginEnvironment,
+  loginEnvironments,
 } from '../../utils/studio-env';
 import { JsonTableComponent } from '../json-table.component';
 import { PaginatedRequestComponent } from '../paginated-request.component';
@@ -39,6 +43,9 @@ import { PaginatedRequestComponent } from '../paginated-request.component';
 export class MainComponent {
   title = 'livecount-studio';
 
+  readonly loginEnvironments = loginEnvironments;
+  readonly loginEnvironment = loginEnvironment;
+
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
@@ -51,18 +58,26 @@ export class MainComponent {
   readonly lcSignalrUrls = lcSignalrUrls;
   readonly lcSignalrUrl = lcSignalrUrl;
 
+  readonly lcMessageProtocols = lcMessageProtocols;
+  readonly lcMessageProtocol = lcMessageProtocol;
+
   readonly loginWithAccessTokenUrl = computed(() => {
+    if (!livecountUrl()) {
+      return undefined;
+    }
+
     const accessToken = tidAccessToken() || '';
-    return this.sanitizer.bypassSecurityTrustResourceUrl(`${livecountUrl()}/login?accesstoken=${accessToken}`);
+    return this.sanitizer.bypassSecurityTrustResourceUrl(
+      lcMessageProtocol() === 'WebView / iframe'
+        ? `${livecountUrl()}/embed/login?access_token=${accessToken}`
+        : `${livecountUrl()}/home/login2?accesstoken=${accessToken}`
+    );
   });
 
-  readonly jobId = signal(localStorage.getItem('jobId') || '');
+  readonly jobId = storedSignal('jobId', '');
 
   readonly modelId = signal('');
 
-  readonly logger = new Logger();
-
-  readonly signalrApi = new LiveCountSignalrApi(this.logger);
   readonly legacyHttpApi = new LiveCountLegacyHttpApi();
 
   readonly internalApi = new LiveCountInternalApi();
@@ -73,19 +88,27 @@ export class MainComponent {
   readonly jsonTakeoffItemsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonTakeoffItemsDialog');
   readonly jsonModelsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonModelsDialog');
 
+  readonly livecountFrame = viewChild<ElementRef<HTMLIFrameElement>>('livecountFrame');
+  readonly livecountWindow = computed(() => this.livecountFrame()?.nativeElement.contentWindow ?? undefined);
+
+  readonly messageApi = new LiveCountMessageApi(this.livecountWindow);
+
   constructor(private sanitizer: DomSanitizer) {
     console.log('session exp date', tidAccessTokenExpirationDate());
 
     effect(() => {
-      if (this.signalrApi.ready()) {
+      if (this.messageApi.ready()) {
         untracked(() => this.setJobActive());
       }
     });
   }
 
+  refreshLogin() {
+    location.href = '/login';
+  }
+
   clearJob() {
     this.jobId.set('');
-    localStorage.removeItem('jobId');
     location.href = '/login';
   }
 
@@ -95,8 +118,7 @@ export class MainComponent {
       return;
     }
 
-    localStorage.setItem('jobId', this.jobId());
-    this.signalrApi.sendSignalRMessage({
+    this.messageApi.sendMessage({
       action: 'setJobActive',
       actionParams: { id: this.jobId() },
     });

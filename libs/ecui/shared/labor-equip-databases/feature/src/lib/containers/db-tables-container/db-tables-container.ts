@@ -70,7 +70,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
           }
         });
       });
-    
 
     // we really cannot only rely on NGRX "selected database", because we want users to be able to bookmark
     this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {

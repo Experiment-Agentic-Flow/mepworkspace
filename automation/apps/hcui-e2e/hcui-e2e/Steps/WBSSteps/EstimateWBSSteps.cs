@@ -102,13 +102,12 @@ namespace hcui_e2e.Steps.WBSSteps
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
       _estimateWbsHelper.AddWBSTag(takeoffItemWithWbsTag,0);
       _navigationMenuPage.ClickTakeoffLink();
-      _auditTrailPage.ClickCustomItemsLink();
+      _auditTrailPage.ClickEstimateItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, true, takeoffItemWithWbsTag);
     }
     [Then(@"estimate item displayed with right estimate level wbs in audit trail")]
     public void ThenEstimateItemDisplayedWithRightEstimateLevelWbsInAuditTrail()
     {
-      _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _waitHelper.PowerNap("large");
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0, true, takeoffItemWithWbsTag);
