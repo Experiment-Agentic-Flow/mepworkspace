@@ -19,10 +19,10 @@ module.exports = function(config) {
       check: {
         emitWarning: false,
         global: {
-          statements: 78,
-          branches: 67,
-          functions: 81,
-          lines: 78,
+          statements: 79,
+          branches: 69,
+          functions: 82,
+          lines: 80,
         }
       }
     }

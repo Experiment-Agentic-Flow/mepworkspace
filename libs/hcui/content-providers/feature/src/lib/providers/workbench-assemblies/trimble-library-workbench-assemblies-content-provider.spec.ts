@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { TrimbleLibraryWorkbenchAssembliesContentProvider } from './trimble-library-workbench-assemblies-content-provider';

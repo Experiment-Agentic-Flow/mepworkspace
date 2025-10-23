@@ -10,7 +10,7 @@ import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-acce
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { APPLICATION_SPECIFIC_FEATURE_FLAGS } from '../../util/constants';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
