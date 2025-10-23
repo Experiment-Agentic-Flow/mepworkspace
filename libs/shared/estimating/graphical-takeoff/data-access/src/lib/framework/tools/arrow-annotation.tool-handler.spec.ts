@@ -191,7 +191,7 @@ describe('ArrowLineTool', () => {
     });
 
     it('should save objects on the second mouse up', (done) => {
-      annotationSaveProcessor.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
+      annotationSaveProcessor.saveAnnotationObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
         const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
         const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
         const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
@@ -201,7 +201,6 @@ describe('ArrowLineTool', () => {
         expect(_objectsToSave).toEqual(objectsToSave);
         expect(args).toEqual({
           isNew: true,
-          unCount: false,
           notify: false,
           context: null,
           actionType: ActionType.createGroup,
@@ -217,7 +216,7 @@ describe('ArrowLineTool', () => {
     });
 
     it('should save objects even we move', (done) => {
-      annotationSaveProcessor.saveObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
+      annotationSaveProcessor.saveAnnotationObjects = jest.fn().mockImplementation((_objectsToSave, args) => {
         const line = jest.spyOn(canvas, 'add').mock.calls[0][0];
         const circle = jest.spyOn(canvas, 'add').mock.calls[1][0];
         const triangle = jest.spyOn(canvas, 'add').mock.calls[2][0];
@@ -227,7 +226,6 @@ describe('ArrowLineTool', () => {
         expect(_objectsToSave).toEqual(objectsToSave);
         expect(args).toEqual({
           isNew: true,
-          unCount: false,
           notify: false,
           context: null,
           actionType: ActionType.createGroup,
@@ -237,6 +235,8 @@ describe('ArrowLineTool', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalled();
     });
   });
 

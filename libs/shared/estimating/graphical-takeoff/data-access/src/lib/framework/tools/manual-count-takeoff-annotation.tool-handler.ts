@@ -303,8 +303,9 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.sharedGraphicalTakeoffFacade.setMultiPageRunInfo(runInfo);
     }
 
-    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
-    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
+    const snapshot = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(snapshot);
+    this.annotationSaveProcessor.saveAnnotationObjects(snapshot, {
       isNew: !Boolean(tool.addToGroupId),
       notify: true,
       context: null,

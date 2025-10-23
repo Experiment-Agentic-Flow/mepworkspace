@@ -239,15 +239,16 @@ describe('AnnotationSerializer', () => {
     });
 
     it('should set the highlighterPath property for free hand highlighter annotation', () => {
-      const result = annotationSerializer.groupRawShapes<FreehandHighlighterAnnotation>([
-        JSON.stringify({
-          id: 1,
-          path: [
-            ['M', 15.267, 45.785],
-            ['L', 742.359, 754.324, 985.759],
-          ],
-        }),
-      ]);
+      jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 0, top: 0 });
+      const { rawShape } = annotationSerializer.serializeObject({
+        id: 1,
+        groupType: AnnotationGroupType.freehandHighlighter,
+        path: [
+          ['M', 15.267, 45.785],
+          ['L', 742.359, 754.324, 985.759],
+        ],
+      });
+      const result = annotationSerializer.groupRawShapes<FreehandHighlighterAnnotation>([rawShape]);
 
       const annotation = result.annotations[0] as FreehandHighlighterAnnotation;
       expect(annotation.highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
@@ -357,10 +358,17 @@ describe('AnnotationSerializer', () => {
     });
 
     it('should set the path property for free hand highlighter annotation', () => {
-      const result = annotationSerializer.ungroup({
-        annotations: [{ id: '1', highlighterPath: '[["M",15.267,45.785],["L",742.359,754.324,985.759]]' }],
-      } as AnnotationGroup);
-
+      jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 0, top: 0 });
+      const serialized = annotationSerializer.serializeObject({
+        id: '1',
+        groupType: AnnotationGroupType.freehandHighlighter,
+        path: [
+          ['M', 15.267, 45.785],
+          ['L', 742.359, 754.324, 985.759],
+        ],
+      });
+      const grouped = annotationSerializer.groupRawShapes([serialized.rawShape]) as AnnotationGroup;
+      const result = annotationSerializer.ungroup(grouped);
       expect(result[0]['path']).toEqual([
         ['M', 15.267, 45.785],
         ['L', 742.359, 754.324, 985.759],

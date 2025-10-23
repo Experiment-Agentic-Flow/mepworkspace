@@ -94,9 +94,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     spyOnAllFunctions(utilities);
 
     annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
-      saveObjects: jest
+      saveAnnotationObjects: jest
         .fn()
-        .mockName('annotationSaveProcessor.saveObjects')
+        .mockName('annotationSaveProcessor.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
       serializeAllObjects: jest
         .fn()
@@ -731,24 +731,38 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     it('should not call saveObjects if these are not set', () => {
       tool.endRun();
 
-      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid run', () => {
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
-      const addedObjects: any = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
-
       tool.endRun({});
 
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(addedObjects, {
-        isNew: true,
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-        actionType: ActionType.createGroup,
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      const savedObjects = saveCall[0];
+      const saveOptions = saveCall[1];
+
+      expect(savedObjects.length).toBeGreaterThanOrEqual(2);
+      savedObjects.forEach((obj, idx) => {
+        expect(obj.groupId).toBe('newTestGuid');
+        expect(obj.groupType).toBe(AnnotationGroupType.manualCountTakeoff);
+        expect(obj.type).toBe('circle');
+        expect(obj.ordinal).toBe(idx + 1);
       });
+      expect(saveOptions).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: true,
+          context: null,
+          runEnded: true,
+          actionType: ActionType.createGroup,
+        })
+      );
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledBefore(
+        annotationSaveProcessor.saveAnnotationObjects as jest.Mock
+      );
     });
 
     describe('if continuing run', () => {
@@ -857,8 +871,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
         });
 
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall;
         const saveObjects = saveObjectsArgs[0];
         const lastCircle: any = saveObjects[1];
 
@@ -886,7 +900,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         const options = saveObjectsArgs[1];
         expect(options).toEqual({
           isNew: true,
-          unCount: false,
           notify: true,
           context: null,
           runEnded: !continueRun,
@@ -996,8 +1009,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           },
         ]);
 
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall;
         const saveObjects = saveObjectsArgs[0];
 
         const firstCircle = saveObjects[0] as any;
@@ -1107,8 +1120,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
 
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall;
         const saveObjects = saveObjectsArgs[0];
 
         const lastCircle = saveObjects[0] as any;

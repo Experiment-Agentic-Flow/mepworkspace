@@ -25,9 +25,9 @@ describe('ManualDrawingAlignToolHandler', () => {
 
   beforeEach(() => {
     annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
-      saveObjects: jest
+      saveAnnotationObjects: jest
         .fn()
-        .mockName('annotationSaveProcessor.saveObjects')
+        .mockName('annotationSaveProcessor.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
       serializeAllObjects: jest
         .fn()

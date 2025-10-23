@@ -169,23 +169,49 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToSave = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objectsToSave);
+      const objectsToSaveSnapshot = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
+        objectsToSaveSnapshot
+      );
 
       tool.endRun();
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+      const moveCallArgs = (utilities.moveObjectsToMainCanvas as jest.Mock).mock.calls[0][0];
+      expect(moveCallArgs).toHaveLength(1);
+      expect(moveCallArgs[0]).toEqual(
+        expect.objectContaining({
+          type: 'path',
+          dirty: true,
+          groupId: 'newTestGuid',
+          groupType: AnnotationGroupType.freehandHighlighter,
+          opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
+        })
+      );
 
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(objectsToSave, {
+      const saveCallArgs = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      const savedObjects = saveCallArgs[0];
+      const saveOptions = saveCallArgs[1];
+      expect(savedObjects).toHaveLength(1);
+      expect(savedObjects[0]).toEqual(
+        expect.objectContaining({
+          type: 'path',
+          dirty: true,
+          groupId: 'newTestGuid',
+          groupType: AnnotationGroupType.freehandHighlighter,
+          opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
+        })
+      );
+      expect(saveOptions).toEqual({
         isNew: true,
-        unCount: false,
         notify: false,
         context: null,
         actionType: ActionType.createGroup,
       });
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledBefore(
+
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledBefore(
         ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
       );
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 

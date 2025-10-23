@@ -267,7 +267,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([linkedViewObject]);
 
-        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
     });
 
@@ -367,7 +367,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         expect(annotationReverter.revert).toHaveBeenCalled();
@@ -446,7 +446,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         expect(annotationReverter.revert).toHaveBeenCalled();
@@ -470,7 +470,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
@@ -493,7 +493,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
@@ -529,7 +529,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -573,7 +573,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -618,7 +618,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -675,7 +675,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -724,7 +724,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -804,8 +804,8 @@ describe('AnnotationDeleteProcessor', () => {
           expect(result).toEqual(true);
 
           // ASSERT
-          expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
-          const objectsToSave = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall[0];
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+          const objectsToSave = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall[0];
           expect(objectsToSave.length).toBe(7);
           expect(objectsToSave).toEqual([pointA, lineAX, pointB, lineCX, pointC, lineDX, pointD]);
           expect(pointA.connections).toEqual([{ attach: 'start', line: lineAX }]);
@@ -857,7 +857,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(destroySpy.mock.calls.length).toBe(2);
         expect(destroySpy).toHaveBeenCalledWith(objectToDelete);
         expect(destroySpy).toHaveBeenCalledWith(objectToDeleteEndLine);
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
         expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
           { attach: 'end', lineId: previousCircleEndLine.id },
         ]);
@@ -883,8 +883,8 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObject(objectToDelete);
 
         // Assert
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
-        const lastCall = (annotationSaveProcessor.saveObjects as jest.Mock).mock.lastCall;
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const lastCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.lastCall;
         const options = lastCall[1] as {
           annotationsToDeleteInfo: AnnotationToDeleteInfo[];
           actionType: ActionType;

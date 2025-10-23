@@ -44,7 +44,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       { x: 15, y: 20 },
     ];
     annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
-      saveObjects: jest
+      saveAnnotationObjects: jest
         .fn()
         .mockName('saveObjects')
         .mockImplementation((objects) => objects),
@@ -416,7 +416,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
         {
           detailScaleMultiplier: undefined,
           fontFamily: 'Helvetica',
-          fontSize: 20,
+          fontSize: '20',
           fontWeight: 'normal',
           groupId: 'newTestGuid',
           groupType: AnnotationGroupType.polygonWorkspace,
@@ -432,14 +432,20 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
           type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points: points,
-
           detailScaleMultiplier: undefined,
           fontFamily: 'Helvetica',
-          fontSize: 20,
+          fontSize: '20', // actual default option is a string
           fontWeight: 'normal',
           groupId: 'newTestGuid',
           strokeDashArray: [0, 0],
           workspaceId: undefined,
+        })
+      );
+      expect(polygonWorkspace.detailScale).toEqual(
+        expect.objectContaining({
+          drawingLength: 1,
+          screenUoM: expect.objectContaining({ abbreviation: 'ft' }),
+          drawingUoM: expect.objectContaining({ abbreviation: 'ft' }),
         })
       );
 

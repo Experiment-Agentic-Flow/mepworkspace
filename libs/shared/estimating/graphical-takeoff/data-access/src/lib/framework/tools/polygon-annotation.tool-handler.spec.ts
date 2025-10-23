@@ -11,8 +11,8 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
-import AnnotationSaveProcess../core/annotation-save-processorerializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -46,7 +46,7 @@ describe('PolygonAnnotationToolHandler', () => {
 
   beforeEach(() => {
     annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
-      saveObjects: jest
+      saveAnnotationObjects: jest
         .fn()
         .mockName('saveObjects')
         .mockImplementation((objects) => objects),
@@ -285,14 +285,13 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(jest.spyOn(calculate, 'setAndRenderPolygonPerimeter')).toHaveBeenCalledWith(polygon, false);
       expect(jest.spyOn(calculate, 'setAndRenderPolygonArea')).toHaveBeenCalledWith(polygon, false);
 
-      const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveObjects').mock.lastCall;
+      const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall;
 
       const options = saveObjectsArgs[1];
       expect(options).toEqual({
         isNew: true,
         notify: false,
         runEnded: true,
-        unCount: false,
         actionType: ActionType.createGroup,
       });
 

@@ -344,21 +344,37 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
   describe('endRun', () => {
     it('should end run and save the object', () => {
+      let capturedAnnotations = [] as any[];
+      let capturedOptions: any;
+      (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mockImplementation((ann, opts) => {
+        capturedAnnotations = [...ann];
+        capturedOptions = { ...opts };
+      });
       tool.onMouseUp({ e: event });
       tool.onMouseUp({ e: event });
       const objectsToSave = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
       tool.endRun();
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledTimes(1);
 
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(
-        [...spyResults.Selector.getObjectGroup, ...objectsToSave],
-        {
+      expect(Array.isArray(capturedAnnotations)).toBe(true);
+      expect(capturedAnnotations).toHaveLength(spyResults.Selector.getObjectGroup.length + objectsToSave.length);
+      capturedAnnotations.forEach((ann) => {
+        expect(ann).toEqual(
+          expect.objectContaining({
+            id: expect.any(String),
+            type: 'circle',
+            groupType: AnnotationGroupType.autoCountTakeoff,
+          })
+        );
+      });
+      expect(capturedOptions).toEqual(
+        expect.objectContaining({
           isNew: false,
-          unCount: false,
           notify: true,
           context: null,
           runEnded: true,
           actionType: ActionType.addToRun,
-        }
+        })
       );
     });
   });

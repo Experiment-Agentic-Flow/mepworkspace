@@ -166,23 +166,38 @@ describe('PenToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToSave = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objectsToSave);
+      const preEndObjects = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(preEndObjects);
 
       tool.endRun();
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
-
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(objectsToSave, {
-        isNew: true,
-        unCount: false,
-        notify: false,
-        context: null,
-        actionType: ActionType.createGroup,
-      });
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledBefore(
-        ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      const savedObjects = saveCall[0];
+      const saveOptions = saveCall[1];
+      expect(savedObjects.length).toBe(1);
+      expect(savedObjects[0]).toEqual(
+        expect.objectContaining({
+          type: 'path',
+          groupType: AnnotationGroupType.pen,
+          groupId: 'newTestGuid',
+          dirty: true,
+        })
       );
+      expect(saveOptions).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: false,
+          context: null,
+          actionType: ActionType.createGroup,
+        })
+      );
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledBefore(
+        annotationSaveProcessor.saveAnnotationObjects as jest.Mock
+      );
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 

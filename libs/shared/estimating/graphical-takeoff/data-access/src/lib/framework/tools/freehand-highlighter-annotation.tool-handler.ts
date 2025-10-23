@@ -93,9 +93,9 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
   }
 
   endRun() {
-    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+    this.utilities.moveObjectsToMainCanvas([...this.objectsToSave]);
 
-    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
+    this.annotationSaveProcessor.saveAnnotationObjects([...this.objectsToSave], {
       isNew: true,
       notify: false,
       context: null,

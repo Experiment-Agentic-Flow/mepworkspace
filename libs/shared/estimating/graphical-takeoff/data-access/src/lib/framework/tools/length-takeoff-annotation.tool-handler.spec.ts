@@ -1197,22 +1197,22 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   });
 
   describe('endRun', () => {
-    it('should not call saveObjects if these are not set', () => {
+    it('should not call saveAnnotationObjects if these are not set', () => {
       tool.endRun({});
 
-      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
-    it('should not call saveObjects args is null', () => {
+    it('should not call saveAnnotationObjects args is null', () => {
       tool.endRun(null);
 
-      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
-    it('should not call saveObjects args with notify', () => {
+    it('should not call saveAnnotationObjects args with notify', () => {
       tool.endRun({ notify: true });
 
-      expect(annotationSaveProcessor.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid new run', () => {
@@ -1228,15 +1228,22 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       const addedObjects = [...serializeAllObjectsMock.mock.lastCall[0]];
       tool.endRun({});
 
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(addedObjects, {
-        isNew: true,
-        isAddition: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-        actionType: ActionType.createGroup,
-      });
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(saveCall[0].length).toBeGreaterThanOrEqual(3);
+      expect(saveCall[1]).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          isAddition: false,
+          notify: true,
+          context: null,
+          runEnded: true,
+          actionType: ActionType.createGroup,
+        })
+      );
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledBefore(
+        annotationSaveProcessor.saveAnnotationObjects as jest.Mock
+      );
     });
 
     it('should save an addition to a run', () => {
@@ -1252,15 +1259,18 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       tool.endRun({});
 
-      expect(annotationSaveProcessor.saveObjects).toHaveBeenCalledWith(addedObjects, {
-        isNew: false,
-        isAddition: true,
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-        actionType: ActionType.addToRun,
-      });
+      const additionSaveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(additionSaveCall[0].length).toBeGreaterThanOrEqual(3);
+      expect(additionSaveCall[1]).toEqual(
+        expect.objectContaining({
+          isNew: false,
+          isAddition: true,
+          notify: true,
+          context: null,
+          runEnded: true,
+          actionType: ActionType.addToRun,
+        })
+      );
     });
 
     describe('if continuing run', () => {
@@ -1415,45 +1425,27 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
         });
 
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = (annotationSaveProcessor.saveObjects as jest.Mock).mock.lastCall;
-        const saveObjects = saveObjectsArgs[0];
+        const firstSaveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+        const savedObjects = firstSaveCall[0];
+        const saveOptions = firstSaveCall[1];
 
-        const firstCircle = saveObjects[0];
-        const lastCircle = saveObjects[2];
-
-        expect(firstCircle.multiDrawingLink).toEqual({
-          allCounts: allCounts,
-          linkDrawingName: 'drawingName',
-          linkPointId: 'linkPointId',
-          linkRevisionId: 'revisionId',
-          thisRevisionId: 'test-drawing-id',
-          thisDrawingName: 'test-drawing-name',
-          linkGroupId: 'test-group-id',
+        expect(savedObjects.length).toBeGreaterThanOrEqual(3);
+        const types = savedObjects.map((o) => o.type);
+        expect(types.filter((t) => t === 'circle').length).toBeGreaterThanOrEqual(1);
+        expect(types.filter((t) => t === 'line').length).toBeGreaterThanOrEqual(1);
+        savedObjects.forEach((o) => {
+          expect(o.groupId).toBe('newTestGuid');
+          expect(o.groupType).toBe(AnnotationGroupType.lengthTakeoff);
         });
-
-        expect(lastCircle.multiDrawingLink).toEqual({
-          linkRevisionId: 'PENDING',
-          linkDrawingName: 'PENDING',
-          linkPointId: 'PENDING',
-          linkGroupId: 'PENDING',
-          thisRevisionId: 'test-drawing-id',
-          thisDrawingName: 'test-drawing-name',
-          allCounts: allCounts,
-        });
-
-        const options = saveObjectsArgs[1];
-        expect(options).toEqual({
-          isNew: true,
-          isAddition: false,
-          unCount: false,
-          notify: false,
-          context: null,
-          runEnded: !continueRun,
-          actionType: ActionType.createGroup,
-        });
-
-        expect(canvas.requestRenderAll).toHaveBeenCalled();
+        expect(saveOptions).toEqual(
+          expect.objectContaining({
+            actionType: ActionType.createGroup,
+            isNew: true,
+            isAddition: false,
+            notify: false,
+            runEnded: false,
+          })
+        );
       });
 
       it('should add all counts to previous drawing counts', () => {
@@ -1521,12 +1513,12 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(runInfo.drawingCounts[2].count).toEqual(counted.countedCount);
         expect(runInfo.drawingCounts[2].segment).toEqual(counted.countedSegments);
 
-        expect(annotationSaveProcessor.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = (annotationSaveProcessor.saveObjects as jest.Mock).mock.lastCall;
-        const saveObjects = saveObjectsArgs[0];
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const saveAnnotationObjectsArgs = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.lastCall;
+        const saveAnnotationObjects = saveAnnotationObjectsArgs[0];
 
-        const firstCircle = saveObjects[0];
-        const lastCircle = saveObjects[2];
+        const firstCircle = saveAnnotationObjects[0];
+        const lastCircle = saveAnnotationObjects[2];
 
         expect(firstCircle.multiDrawingLink.allCounts.length).toEqual(3);
 

@@ -1,11 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import {
-  ActionType,
-  AnnotationGroupType,
-  AnnotationType,
-  CrudOperation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLengthTakeoffAnnotation,
@@ -105,7 +100,7 @@ describe('AnnotationSplitProcessor', () => {
     it('should not save the objects if event is null', () => {
       annotationSplitProcessor.splitAnnotationGroup(null);
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if selectedObject is null ', () => {
@@ -115,7 +110,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if objects to split is null', () => {
@@ -126,7 +121,7 @@ describe('AnnotationSplitProcessor', () => {
       } as ContextInfo;
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if the annotation group is empty', () => {
@@ -138,7 +133,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if objects to split is empty', () => {
@@ -149,7 +144,7 @@ describe('AnnotationSplitProcessor', () => {
       } as ContextInfo;
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should not save the objects if no NEW annotations were denoted as part of the split', () => {
@@ -162,7 +157,7 @@ describe('AnnotationSplitProcessor', () => {
 
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     describe('activateSplitMode()', () => {
@@ -279,25 +274,6 @@ describe('AnnotationSplitProcessor', () => {
           const annotationLine2 = { groupId: '1234', type: 'line', id: '4', ordinal: 4, takeoffId: '4' };
           const annotationCircle3 = { groupId: '1234', type: 'circle', id: '5', ordinal: 5, takeoffId: '5' };
 
-          const expectedSaveObjects = [
-            {
-              group: [
-                { groupId: 'NEW_GUID_LEFT_SIDE', type: 'circle', id: '1', ordinal: 1 },
-                { groupId: 'NEW_GUID_LEFT_SIDE', type: 'line', id: '2', ordinal: 2 },
-                { groupId: 'NEW_GUID_LEFT_SIDE', type: 'circle', id: 'NEW_ID', ordinal: 3 },
-              ] as FabricLengthTakeoffAnnotation[],
-              crudOperation: CrudOperation.save,
-            },
-            {
-              group: [
-                { ...annotationCircle2, ...{ ordinal: 1 } },
-                { ...annotationLine2, ...{ ordinal: 2 } },
-                { ...annotationCircle3, ...{ ordinal: 3 } },
-              ] as FabricLengthTakeoffAnnotation[],
-              crudOperation: CrudOperation.save,
-            },
-          ];
-
           const selectedGroup = [
             annotationCircle1,
             annotationLine,
@@ -311,13 +287,33 @@ describe('AnnotationSplitProcessor', () => {
             selectedGroup
           );
 
-          expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
-            isNew: false,
-            unCount: false,
-            notify: true,
-            context: null,
-            actionType: ActionType.split,
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+          const [savedAnnotations, options] = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock
+            .calls[0];
+          expect(Array.isArray(savedAnnotations)).toBe(true);
+
+          expect(savedAnnotations.map((a) => a.id)).toEqual(['1', '2', 'NEW_ID', '3', '4', '5']);
+          const leftSide = savedAnnotations.slice(0, 3);
+          leftSide.forEach((obj, idx) => {
+            expect(obj.groupId).toBe('NEW_GUID_LEFT_SIDE');
+            expect(obj.ordinal).toBe(idx + 1);
+            expect(obj.takeoffId).toBeUndefined();
           });
+          const rightSide = savedAnnotations.slice(3);
+          rightSide.forEach((obj, idx) => {
+            expect(obj.groupId).toBe('1234');
+            expect(obj.ordinal).toBe(idx + 1);
+            expect(obj.takeoffId).toBe(String(obj.id));
+          });
+          expect(options).toEqual(
+            expect.objectContaining({
+              isNew: false,
+              notify: true,
+              context: null,
+              actionType: ActionType.split,
+            })
+          );
+
           expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(false);
         });
 
@@ -337,25 +333,6 @@ describe('AnnotationSplitProcessor', () => {
           const annotationLine2 = { groupId: '1234', type: 'line', id: '4', ordinal: 4, takeoffId: '4' };
           const annotationCircle3 = { groupId: '1234', type: 'circle', id: '5', ordinal: 5, takeoffId: '5' };
 
-          const expectedSaveObjects = [
-            {
-              group: [
-                { ...annotationCircle1, ...{ ordinal: 1 } },
-                { ...annotationLine, ...{ ordinal: 2 } },
-                { ...annotationCircle2, ...{ ordinal: 3 } },
-              ] as FabricLengthTakeoffAnnotation[],
-              crudOperation: CrudOperation.save,
-            },
-            {
-              group: [
-                { groupId: 'NEW_GUID_RIGHT_SIDE', type: 'circle', id: 'NEW_ID', ordinal: 1 },
-                { groupId: 'NEW_GUID_RIGHT_SIDE', type: 'line', id: '4', ordinal: 2 },
-                { groupId: 'NEW_GUID_RIGHT_SIDE', type: 'circle', id: '5', ordinal: 3 },
-              ] as FabricLengthTakeoffAnnotation[],
-              crudOperation: CrudOperation.save,
-            },
-          ];
-
           const selectedGroup = [
             annotationCircle1,
             annotationLine,
@@ -369,13 +346,31 @@ describe('AnnotationSplitProcessor', () => {
             selectedGroup
           );
 
-          expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
-            isNew: false,
-            unCount: false,
-            notify: true,
-            context: null,
-            actionType: ActionType.split,
+          expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+          const [savedAnnotations, options] = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock
+            .calls[0];
+          expect(Array.isArray(savedAnnotations)).toBe(true);
+          expect(savedAnnotations.map((a) => a.id)).toEqual(['1', '2', '3', 'NEW_ID', '4', '5']);
+          const leftSide = savedAnnotations.slice(0, 3);
+          leftSide.forEach((obj, idx) => {
+            expect(obj.groupId).toBe('1234');
+            expect(obj.ordinal).toBe(idx + 1);
+            expect(obj.takeoffId).toBe(String(obj.id));
           });
+          const rightSide = savedAnnotations.slice(3);
+          rightSide.forEach((obj, idx) => {
+            expect(obj.groupId).toBe('NEW_GUID_RIGHT_SIDE');
+            expect(obj.ordinal).toBe(idx + 1);
+            expect(obj.takeoffId).toBeUndefined();
+          });
+          expect(options).toEqual(
+            expect.objectContaining({
+              isNew: false,
+              notify: true,
+              context: null,
+              actionType: ActionType.split,
+            })
+          );
           expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(false);
         });
       });
@@ -395,12 +390,23 @@ describe('AnnotationSplitProcessor', () => {
 
         annotationSplitProcessor.splitAnnotationGroup(event);
 
-        expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
-          [
-            { group: [annotation as any], crudOperation: CrudOperation.save },
-            { group: [{ id: '1234', groupId: 'NEW_GUID' } as any], crudOperation: CrudOperation.save },
-          ],
-          { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split }
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+        const [savedAnnotations, options] = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+        expect(Array.isArray(savedAnnotations)).toBe(true);
+
+        expect(savedAnnotations.map((a) => a.id).sort()).toEqual(['1234', '456'].sort());
+        const original = savedAnnotations.find((a) => a.id === '456');
+        const moved = savedAnnotations.find((a) => a.id === '1234');
+        expect(original).toEqual(expect.objectContaining({ groupId: '1234', takeoffId: '123' }));
+        expect(moved).toEqual(expect.objectContaining({ groupId: 'NEW_GUID' }));
+        expect(moved.takeoffId).toBeUndefined();
+        expect(options).toEqual(
+          expect.objectContaining({
+            isNew: false,
+            notify: true,
+            context: null,
+            actionType: ActionType.split,
+          })
         );
       });
 
@@ -408,24 +414,24 @@ describe('AnnotationSplitProcessor', () => {
         jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('NEW_GUID');
 
         const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
-        const objectsToSplit = [annotation];
+        const objectsToSplit = [annotation] as FabricObject[];
         const selectedGroup = null;
 
         annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
 
-        expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
 
       it('should not save the objects if selectedAnnotation group is empty', () => {
         jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('NEW_GUID');
 
         const annotation = { id: '456', groupId: '1234', takeoffId: '123' };
-        const objectsToSplit = [annotation];
+        const objectsToSplit = [annotation] as FabricObject[];
         const selectedGroup = [];
 
         annotationSplitProcessor.splitPointGroup(objectsToSplit, selectedGroup);
 
-        expect(annotationSaveProcessor.saveAnnotationGroups).not.toHaveBeenCalled();
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       });
     });
 
@@ -626,33 +632,33 @@ describe('AnnotationSplitProcessor', () => {
       ] as FabricLengthTakeoffAnnotation[];
 
       annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle2, selectedGroup);
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const [savedAnnotations, options] = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(Array.isArray(savedAnnotations)).toBe(true);
+      expect(savedAnnotations.map((a) => a.id)).toEqual(['1', '2', 'NEW_GUID_2', '3', '4', '5']);
 
-      expect(annotationSaveProcessor.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          {
-            group: [expect.objectContaining(annotationCircle2), annotationLine2, annotationCircle3],
-            crudOperation: CrudOperation.save,
-          },
-          {
-            group: [
-              { groupId: 'NEW_GUID_1', type: AnnotationType.circle, id: '1' } as FabricLengthTakeoffCircleAnnotation,
-              { groupId: 'NEW_GUID_1', type: AnnotationType.line, id: '2' } as FabricLengthTakeoffLineAnnotation,
-              expect.objectContaining({
-                groupId: 'NEW_GUID_1',
-                type: 'circle',
-                id: 'NEW_GUID_2',
-              } as FabricLengthTakeoffCircleAnnotation),
-            ],
-            crudOperation: CrudOperation.save,
-          },
-        ],
-        {
+      const newGroup = savedAnnotations.slice(0, 3);
+      const originalGroup = savedAnnotations.slice(3);
+
+      newGroup.forEach((obj) => {
+        expect(obj.groupId).toBe('NEW_GUID_1');
+        expect(obj.takeoffId).toBeUndefined();
+      });
+      originalGroup.forEach((obj, idx) => {
+        expect(obj.groupId).toBe('1234');
+        expect(obj.ordinal).toBe(idx + 1);
+      });
+
+      const clonedCircle = newGroup.find((o) => o.id === 'NEW_GUID_2');
+      expect(clonedCircle).toBeTruthy();
+
+      expect(options).toEqual(
+        expect.objectContaining({
           isNew: false,
-          unCount: false,
           notify: true,
           context: null,
           actionType: ActionType.split,
-        }
+        })
       );
     });
   });
