@@ -8,7 +8,7 @@ export interface MEPToolbarOptions extends Omit<Properties, 'items'> {
   items: MEPToolbarItem[];
   showColumnPicker: boolean;
   showColumnGrouping: boolean;
-  columnPickerLocation?: 'before' | 'after';
+  columnPickerLocation?: 'left' | 'right';
   reorderItems?: MEPReorderOptions;
 }
 
@@ -17,7 +17,7 @@ export const defaultToolbarOptions: MEPToolbarOptions = {
   items: [],
   showColumnPicker: false,
   showColumnGrouping: false,
-  columnPickerLocation: 'before',
+  columnPickerLocation: 'left',
   reorderItems: createMEPReorderOptions(),
 };
 
@@ -26,4 +26,3 @@ export const createToolbarOptions = (options?: Partial<MEPToolbarOptions>): MEPT
   const toolbarOptions = merge(newDefaultToolbarOptions, options);
   return toolbarOptions;
 };
-
