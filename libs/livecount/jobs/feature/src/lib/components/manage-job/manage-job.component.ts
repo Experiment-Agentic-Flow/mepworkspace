@@ -141,6 +141,7 @@ export class ManageJobComponent implements OnInit {
         this.selectedProject = this.createNewProjectOption;
       } else {
         this.selectedProjectId = this.projectId;
+        this.selectedProject = this.projects.find((item) => item.id === this.selectedProjectId);
       }
     } else {
       this.populateFormForEdit();
