@@ -39,8 +39,8 @@ export class AssemblyLibrarySearchAdapterFactory {
   }
 
   
-  createTrimbleAssemblyAdapter(orderBy?: string) {
-    const adapter = new TrimbleAssemblySearchAdapter(this.assemblyLibrarySearchService, this.toastService, this.translocoService, orderBy);
+  createTrimbleAssemblyAdapter(region: string, orderBy?: string) {
+    const adapter = new TrimbleAssemblySearchAdapter(this.assemblyLibrarySearchService, this.toastService, this.translocoService, region, orderBy);
     return adapter;
   }
 }

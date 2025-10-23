@@ -32,7 +32,7 @@ export abstract class BaseAssemblySearchAdapter implements ContentSearchAdapter 
     protected orderBy?: string
   ) {}
 
-  protected abstract getCategoryId(): string;
+  protected abstract getCategories(): string[];
 
   protected abstract performKeywordSearch(
     pageNumber: number,
@@ -77,13 +77,13 @@ export abstract class BaseAssemblySearchAdapter implements ContentSearchAdapter 
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.assemblyLibrarySearchService
-      .getRootFolders(this.getCategoryId(), this.orderBy)
+      .getRootFolders(this.getCategories(), this.orderBy)
       .pipe(map((folders) => folders.map((folder) => this.mapToSearchFilterCategory(folder))));
   }
 
   loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
     return this.assemblyLibrarySearchService
-      .getFoldersByParentId(categoryKey, this.getCategoryId(), this.orderBy)
+      .getFoldersByParentId(categoryKey, this.getCategories(), this.orderBy)
       .pipe(map((folders) => folders.map((folder) => this.mapToSearchFilterCategory(folder))));
   }
 

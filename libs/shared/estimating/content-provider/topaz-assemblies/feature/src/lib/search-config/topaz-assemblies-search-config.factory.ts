@@ -37,8 +37,10 @@ export class TopazAssembliesSearchConfigFactory {
       map(([providerName, columns]) => {
         const isMigrateAssemblyEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateAssemblies);
         const filters = this.contentFilterFactory.getFilters(provider);
+        //HON-34595 Pass the region from the search config factory once feature is enabled and Topaz adapter is deprecated
+        const region = filters.find(x => x.property === 'Continent').values[0];
         const config = {
-          searchAdapter: isMigrateAssemblyEnabled() ? this.assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter('orderKey') : this.assemblySearchAdapterFactory.createAdapter(filters),
+          searchAdapter: isMigrateAssemblyEnabled() ? this.assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter(region, 'orderKey') : this.assemblySearchAdapterFactory.createAdapter(filters),
           providerName,
           providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
           components: {
