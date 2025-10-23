@@ -59,7 +59,7 @@ import {
   getLeftCustomHtmlToolbarItem,
   getLeftDeleteToolbarItem,
   getLeftEditToolbarItem,
-  getToolbarItemsSeparator,
+  getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
@@ -425,7 +425,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: true,
         imageSrc: 'assets/estimation/images/icon-replace.svg',
       }),
-      getToolbarItemsSeparator,
+      getToolbarSeparator(),
       getLeftCustomButtonToolbarItem({
         id: 'changeWorkBreakdowns',
         disableItem$: this.selectedRows.asObservable().pipe(
@@ -468,7 +468,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           ),
         visible: this.isTypicalsEnabled(),
       }),
-      getToolbarItemsSeparator,
+      getToolbarSeparator(),
       getLeftCustomButtonToolbarItem({
         id: 'link',
         dataProductId: 'linkItemToAnnotationButton',
@@ -538,7 +538,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.deleteItemFunctionality();
         },
       }),
-      getToolbarItemsSeparator,
+      getToolbarSeparator(),
     ];
   }
 

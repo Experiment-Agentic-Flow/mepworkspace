@@ -118,10 +118,12 @@ export const getLeftCustomHtmlToolbarItem = (item?: Partial<MEPToolbarItem>): ME
   return customHtmlButton as MEPToolbarItem;
 };
 
-export const getToolbarItemsSeparator: MEPToolbarItem = {
-  template: 'toolbarItemsSeparator',
-  location: 'before',
-} as MEPToolbarItem;
+export const getToolbarSeparator = (location: 'before' | 'after' = 'before'): MEPToolbarItem => {
+  return {
+    template: 'toolbarSeparator',
+    location: location,
+  } as MEPToolbarItem;
+};
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
   return { ...defaultToolbarItem, ...item };
