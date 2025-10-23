@@ -453,7 +453,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
 
-    const location = this.gridOptions.toolbarOptions.columnPickerLocation || 'before';
+    const pickerLocation = this.gridOptions.toolbarOptions.columnPickerLocation || 'left';
+    const location = pickerLocation === 'left' ? 'before' : 'after';
     gridToolbarItems.unshift({
       ...defaultCustomButtonToolbarItem,
       location: location,
