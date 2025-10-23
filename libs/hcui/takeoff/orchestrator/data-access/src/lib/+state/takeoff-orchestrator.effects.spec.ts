@@ -463,7 +463,7 @@ describe('TakeoffOrchestratorEffects', () => {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
             deleteErrorInformation: {
               errorMessage: deleteErrorInformation.errorMessage,
-              annotationGroupIdList: deleteErrorInformation.annotationGroupIdList,
+              annotationGroupIds: deleteErrorInformation.annotationGroupIdList,
             },
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -1332,7 +1332,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(effect.deleteTakeoff$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-            deleteErrorInformation: { errorMessage: errorMessage, annotationGroupIdList: item.annotationGroupIdList },
+            deleteErrorInformation: { errorMessage: errorMessage, annotationGroupIds: item.annotationGroupIdList },
           }),
         })
       );
@@ -1371,10 +1371,10 @@ describe('TakeoffOrchestratorEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
-      const annotationGroupIdList = ['groupId'];
+      const annotationGroupIds = ['groupId'];
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupIdList: annotationGroupIdList },
+          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupIds: annotationGroupIds },
         }),
       });
 
@@ -1383,7 +1383,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(effect.deleteTakeoffFailed$).toBeObservable(
         hot('a', {
           a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-            groupId: annotationGroupIdList[0],
+            groupId: annotationGroupIds[0],
           }),
         })
       );
