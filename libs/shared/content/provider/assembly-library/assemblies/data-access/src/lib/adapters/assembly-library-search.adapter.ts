@@ -6,6 +6,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BaseAssemblySearchAdapter } from './base-assembly-search.adapter';
 
 export class AssemblyLibrarySearchAdapter extends BaseAssemblySearchAdapter {
+  private readonly assemblyLibraryCategoryId = 'Estimating:Assemblies';
+
   constructor(
     assemblyLibrarySearchService: AssemblyLibrarySearchService,
     toastService: MepToastService,
@@ -15,8 +17,8 @@ export class AssemblyLibrarySearchAdapter extends BaseAssemblySearchAdapter {
     super(assemblyLibrarySearchService, toastService, translocoService, orderBy);
   }
 
-  protected getCategoryId(): string {
-    return 'Estimating:Assemblies';
+  protected getCategories(): string[] {
+    return [this.assemblyLibraryCategoryId];
   }
 
   protected performKeywordSearch(

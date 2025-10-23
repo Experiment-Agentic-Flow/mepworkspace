@@ -6,17 +6,22 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BaseAssemblySearchAdapter } from './base-assembly-search.adapter';
 
 export class TrimbleAssemblySearchAdapter extends BaseAssemblySearchAdapter {
+  private readonly trimbleAssembliesCategoryId = 'Estimating:TrimbleAssemblies';
+  private region: string;
+  
   constructor(
     assemblyLibrarySearchService: AssemblyLibrarySearchService,
     toastService: MepToastService,
     translocoService: TranslocoService,
+    region: string,
     orderBy?: string
   ) {
     super(assemblyLibrarySearchService, toastService, translocoService, orderBy);
+    this.region = region;
   }
 
-  protected getCategoryId(): string {
-    return 'Estimating:TrimbleAssemblies';
+  protected getCategories(): string[] {
+    return [this.trimbleAssembliesCategoryId, this.region];
   }
 
   protected performKeywordSearch(
