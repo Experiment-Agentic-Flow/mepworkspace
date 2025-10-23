@@ -3,8 +3,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { provideNgReflectAttributes } from '@angular/core';
-import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 validateDevExtremeLicense();
 
@@ -42,7 +41,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
     const cell = {
       data: {
         annotationGroupId: 'test123',
-        measureType: MeasureType.Length,
+        measureType: ItemMeasureType.Length,
         quantity: 3,
       },
       column: { name: 'length' },
@@ -59,7 +58,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
   it('should not display the annotation icon when there is no annotationGroupId', () => {
     const cell = {
       data: {
-        measureType: MeasureType.Count,
+        measureType: ItemMeasureType.Count,
         quantity: 3,
       },
       column: { name: 'count' },
@@ -77,7 +76,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
     const cell = {
       data: {
         annotationGroupId: 'test123',
-        measureType: MeasureType.Count,
+        measureType: ItemMeasureType.Count,
         quantity: 3,
       },
       column: { name: 'count' },
@@ -125,7 +124,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
   it('should handle length column for item with measure type length', () => {
     const cell = {
       data: {
-        measureType: MeasureType.Length,
+        measureType: ItemMeasureType.Length,
         quantity: 25,
       },
       column: { name: 'length' },
@@ -172,7 +171,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
   it('should handle count column for item with measure type count', () => {
     const cell = {
       data: {
-        measureType: MeasureType.Count,
+        measureType: ItemMeasureType.Count,
         quantity: 5,
       },
       column: { name: 'count' },
