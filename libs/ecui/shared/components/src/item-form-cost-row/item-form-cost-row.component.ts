@@ -545,7 +545,11 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     setUpAdjustmentMethods(logic: DataEntryLogic) {
       const costItem: EstimateCostItem = this.costItem as unknown as EstimateCostItem;
       if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
-        logic.comboBoxSource = logic.dataEntryInfo.valueToTextMap ? logic.dataEntryInfo.valueToTextMap.map(vtt => { return { id: vtt.value.toString(), name: vtt.text}}) : [];
+        // Map enum values to combo box items with translated text
+        logic.comboBoxSource = CostItemValueToTextMaps.adjustmentMethod.map((vtt: ValueToText) => ({
+          id: vtt.value.toString(),
+          name: this.translation.translate(vtt.translationKey)
+        }));
         logic.comboBoxSelectedId = costItem?.costAdjustmentMethod ? costItem.costAdjustmentMethod.toString() : AdjustmentMethod.Multiply.toString();
       }
   }
