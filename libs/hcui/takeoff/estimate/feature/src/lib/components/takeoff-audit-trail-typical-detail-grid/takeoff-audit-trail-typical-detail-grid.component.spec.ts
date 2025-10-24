@@ -78,6 +78,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       auditTrailExpandedRowDetails$: auditTrailExpandedRowDetailsSubject,
       getTypicalLineItemsDetails: jest.fn(),
       updateEstimateLineItemsWbs: jest.fn(),
+      updateLineItemsQuantities: jest.fn(),
     });
 
     mockGridHelperService = MockService(MEPGridHelperService, {
@@ -127,66 +128,68 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Editing', () => {
-    it('should not allow edits to wbs field that matches the typical header wbs category', fakeAsync(() => {
-      // Arrange
-      fixture.detectChanges();
-      component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
-      const mockTypicalRowDetails = {
-        selectedWbsCategoryName: 'WorkBreakdown1', // typical header category
-        parentLineItemId: mockTypicalHeaderId,
-        lineItems: [
-          {
-            id: 'line-1',
-            itemDescription: 'Item 1',
-            metadata: { createdDate: new Date() },
-          },
-        ],
-      };
+  describe('WBS', () => {
+    describe('Editing', () => {
+      it('should not allow edits to wbs field that matches the typical header wbs category', fakeAsync(() => {
+        // Arrange
+        fixture.detectChanges();
+        component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
+        const mockTypicalRowDetails = {
+          selectedWbsCategoryName: 'WorkBreakdown1', // typical header category
+          parentLineItemId: mockTypicalHeaderId,
+          lineItems: [
+            {
+              id: 'line-1',
+              itemDescription: 'Item 1',
+              metadata: { createdDate: new Date() },
+            },
+          ],
+        };
 
-      // Set the selectedWbsCategoryName in the component
-      auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
-      tick(100);
+        // Set the selectedWbsCategoryName in the component
+        auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
+        tick(100);
 
-      // Act
-      const mockEditingStartEvent = {
-        column: { dataField: 'workBreakdown1' }, // matches typical category but different casing
-        cancel: false,
-      };
-      component.onEditingStart(mockEditingStartEvent as any);
+        // Act
+        const mockEditingStartEvent = {
+          column: { dataField: 'workBreakdown1' }, // matches typical category but different casing
+          cancel: false,
+        };
+        component.onEditingStart(mockEditingStartEvent as any);
 
-      expect(mockEditingStartEvent.cancel).toBe(true);
-    }));
+        expect(mockEditingStartEvent.cancel).toBe(true);
+      }));
 
-    it('should allow edits to wbs field that do NOT matche the typical header wbs category', fakeAsync(() => {
-      // Arrange
-      fixture.detectChanges();
-      component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
-      const mockTypicalRowDetails = {
-        selectedWbsCategoryName: 'WorkBreakdown1',
-        parentLineItemId: mockTypicalHeaderId,
-        lineItems: [
-          {
-            id: 'line-1',
-            itemDescription: 'Item 1',
-            metadata: { createdDate: new Date() },
-          },
-        ],
-      };
+      it('should allow edits to wbs field that do NOT match the typical header wbs category', fakeAsync(() => {
+        // Arrange
+        fixture.detectChanges();
+        component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
+        const mockTypicalRowDetails = {
+          selectedWbsCategoryName: 'WorkBreakdown1',
+          parentLineItemId: mockTypicalHeaderId,
+          lineItems: [
+            {
+              id: 'line-1',
+              itemDescription: 'Item 1',
+              metadata: { createdDate: new Date() },
+            },
+          ],
+        };
 
-      // Set the selectedWbsCategoryName in the component
-      auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
-      tick(100);
+        // Set the selectedWbsCategoryName in the component
+        auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
+        tick(100);
 
-      // Act
-      const mockEditingStartEvent = {
-        column: { dataField: 'workBreakdown2' }, // different category
-        cancel: false,
-      };
-      component.onEditingStart(mockEditingStartEvent as any);
+        // Act
+        const mockEditingStartEvent = {
+          column: { dataField: 'workBreakdown2' }, // different category
+          cancel: false,
+        };
+        component.onEditingStart(mockEditingStartEvent as any);
 
-      expect(mockEditingStartEvent.cancel).toBe(false);
-    }));
+        expect(mockEditingStartEvent.cancel).toBe(false);
+      }));
+    });
 
     describe('Saving', () => {
       it('should save wbs with SET action when wbs value is updated', () => {
@@ -194,7 +197,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         fixture.detectChanges();
 
         const mockOldData = {
-          id: 'line-1',
           estimateId: mockEstimateId,
           workBreakdown1: 'Old Tag',
         };
@@ -212,6 +214,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         };
 
         const mockRowUpdatingEvent = {
+          key: 'line-1',
           oldData: mockOldData,
           newData: mockNewData,
         };
@@ -241,7 +244,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         fixture.detectChanges();
 
         const mockOldData = {
-          id: 'line-1',
           estimateId: mockEstimateId,
           workBreakdown1: 'Old Tag',
         };
@@ -254,6 +256,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         };
 
         const mockRowUpdatingEvent = {
+          key: 'line-1',
           oldData: mockOldData,
           newData: mockNewData,
         };
@@ -437,7 +440,6 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
       tick(100);
 
-      console.log('ACTING');
       component.onContentReady({});
 
       expect(mockGridHelperService.replaceNoDataElement).not.toHaveBeenCalled();
@@ -448,44 +450,37 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
   describe('onRowUpdating', () => {
     it('should NOT call updateLineItemsQuantities when neither count nor length are updating', () => {
       fixture.detectChanges();
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
       const event = {
         newData: { catalogNumber: 'ABC123' },
-        key: { id: '1' },
+        key: '1',
       };
       component.gridOptions.onRowUpdating(event as any);
 
-      expect(estimateTakeoffFacade.updateLineItemsQuantities).not.toHaveBeenCalled();
+      expect(mockEstimateTakeoffFacade.updateLineItemsQuantities).not.toHaveBeenCalled();
     });
 
     it('should call updateLineItemsQuantities when a new count is set', () => {
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+      fixture.detectChanges();
       const event = {
         newData: { count: 20 },
-        key: { id: '1' },
+        key: '1',
       } as any;
 
       component.gridOptions.onRowUpdating(event);
 
-      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', count: 20 }]);
+      expect(mockEstimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', count: 20 }]);
     });
 
     it('should call updateLineItemsQuantities when a new length is set', () => {
       fixture.detectChanges();
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
       const event = {
         newData: { length: 30 },
-        key: { id: '1' },
+        key: '1',
       } as any;
 
       component.gridOptions.onRowUpdating(event);
 
-      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', length: 30 }]);
+      expect(mockEstimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([{ itemId: '1', length: 30 }]);
     });
   });
 });

@@ -615,7 +615,7 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('selectedNodeId', () => {
-    it('should use selectedNodeId for selectedTag when specified', () => {
+    it('should select the tag matching the selectedNodeId when specified', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
       component.selectedNodeId.set('2');
@@ -624,6 +624,16 @@ describe('WbsTagSelectComponent', () => {
       const selectedTag = component.selectedTag();
       expect(selectedTag.id).toBe('2');
       expect(selectedTag.nodeName).toBe('Node 2');
+    });
+
+    it('should not have a selected tag when the selectedNodeId is null', () => {
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
+      component.selectedNodeId.set(null);
+      fixture.detectChanges();
+
+      const selectedTag = component.selectedTag();
+      expect(selectedTag).toBeUndefined();
     });
 
     it('should clear selectedNodeId when a tag selection is made', () => {
