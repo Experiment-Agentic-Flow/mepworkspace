@@ -26,7 +26,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       material: { dataField: 'material', name: 'material' },
       color: { dataField: 'color', name: 'color' },
       finish: { dataField: 'finish', name: 'finish' },
-      workBreakdownExtendedColumns: [
+      workBreakdownColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
         { dataField: 'wbs-extended-2', name: 'wbs-extended-2' },
       ],

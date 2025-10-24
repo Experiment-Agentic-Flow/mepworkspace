@@ -66,7 +66,7 @@ describe('WbsTagSelectComponent', () => {
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
-        provideNgReflectAttributes()
+        provideNgReflectAttributes(),
       ],
     })
       .overrideComponent(WbsTagSelectComponent, {
@@ -313,7 +313,13 @@ describe('WbsTagSelectComponent', () => {
           treeName: 'Tree 2',
         },
       ] as WbsNodeExtended[];
-      const expectedTagSelectionChanged =  { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1', treeName: 'Tree 1' } as WbsNodeExtended;
+      const expectedTagSelectionChanged = {
+        id: '1',
+        treeId: '1',
+        nodeName: 'Node 1',
+        forestId: 'Forest 1',
+        treeName: 'Tree 1',
+      } as WbsNodeExtended;
 
       expect(wbsFacade.setSelectedTags).toHaveBeenCalledWith(expectedSelectedTags);
       expect(onWbsTagSelectionChangedSpy).toHaveBeenCalledWith(expectedTagSelectionChanged);
@@ -350,6 +356,8 @@ describe('WbsTagSelectComponent', () => {
           {
             treeId: '1',
             treeName: 'Tree 1',
+            id: null,
+            nodeName: null,
           },
           {
             id: '44',
@@ -590,6 +598,7 @@ describe('WbsTagSelectComponent', () => {
       expect(component.onTagChanged).not.toHaveBeenCalled();
     });
   });
+
   describe('onOpenWbsSelect()', () => {
     it('should set focus on the text search input when wbs dropdown is opened', () => {
       wbsFacade.wbsNodes = signal([]);
@@ -602,6 +611,31 @@ describe('WbsTagSelectComponent', () => {
       ngSelect.dispatchEvent(new Event('open'));
 
       expect(setFocusSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('selectedNodeId', () => {
+    it('should use selectedNodeId for selectedTag when specified', () => {
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
+      component.selectedNodeId.set('2');
+      fixture.detectChanges();
+
+      const selectedTag = component.selectedTag();
+      expect(selectedTag.id).toBe('2');
+      expect(selectedTag.nodeName).toBe('Node 2');
+    });
+
+    it('should clear selectedNodeId when a tag selection is made', () => {
+      // Set selectedNodeId first
+      component.selectedNodeId.set('2');
+      fixture.detectChanges();
+
+      // Simulate tag selection
+      component.onTagChanged(null);
+      fixture.detectChanges();
+
+      expect(component.selectedNodeId()).toBeNull();
     });
   });
 });
