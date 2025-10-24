@@ -726,6 +726,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
       expect(mepGrid.gridOptions.syncLookupFilterValues).toEqual(false);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
+      expect(mepGrid.gridOptions.toolbarOptions.columnPickerLocation).toEqual('right');
       expect(mepGrid.gridOptions.summary).toBeDefined();
       expect(mepGrid.gridOptions.summary.totalItems).toBeDefined();
       expect(mepGrid.gridOptions.summary.totalItems).toContainEqual({
@@ -1581,6 +1582,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
+    });
+
+    it(`should have the icon-duplicate.svg image`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+
+      expect(item.imageSrc).toEqual('assets/estimation/images/icon-duplicate.svg');
     });
 
     describe('Duplicate Multiple Audit Trail Items', () => {
@@ -3846,6 +3857,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
         ] as EstimateLineItem[]);
         expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
       });
+    });
+
+    it(`should have the icon-wbs-filter-list.svg image`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+
+      expect(item.imageSrc).toEqual('assets/estimation/images/icon-wbs-filter-list.svg');
     });
   });
 
