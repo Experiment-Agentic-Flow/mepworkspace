@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
@@ -61,6 +61,7 @@ export class NavigationStateService implements StateService {
         this.mikeTest1(),
         this.mikeTest2(),
         this.mikeTest3(),
+        this.mikeTest4(),
         // {
         //   id: 'projects',
         //   text: 'Projects',
@@ -107,6 +108,17 @@ export class NavigationStateService implements StateService {
       icon: 'icon-project.svg',
       items: [],
       dataProductId: 'mikeTest3',
+    };
+  }
+
+  private mikeTest4(): Menu {
+    return {
+      id: 'mikeTest4',
+      text: 'Mike Test 4',
+      link: '/mike-test4',
+      icon: 'icon-project.svg',
+      items: [],
+      dataProductId: 'mikeTest4',
     };
   }
 
