@@ -106,8 +106,10 @@ export class SharedGraphicalTakeoffFacade {
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
 
-  selectionRectangle$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
-  selectionRectangle = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
+  selectionRectangles$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
+  selectionRectangles = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
+  selectionRectangleInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
+  selectionRectangleInProgress = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
@@ -430,16 +432,20 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  saveSelectionRectangle(rectCoords, patternCoords, rectangleId: string) {
+  saveSelectionRectangle(rectCoords, patternCoords, rectangleId: string, drawingId: string) {
     this.store.dispatch(
       SharedGraphicalTakeoffActions.saveSelectionRectangle({
-        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords, id: rectangleId},
+        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords, id: rectangleId, drawingId},
       })
     );
   }
 
-  cancelSelectionRectangle() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
+   cancelSelectionRectangle(rectangleId: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle({rectangleId}));
+  }
+
+  cancelAllSelectionRectangles() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
   }
 
   changeCanvasMode(mode: MODES) {

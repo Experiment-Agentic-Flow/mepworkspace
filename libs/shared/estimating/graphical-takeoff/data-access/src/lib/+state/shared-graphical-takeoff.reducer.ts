@@ -32,7 +32,8 @@ export interface SharedGraphicalTakeoffState {
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
   splitMode: boolean;
-  selectionRectangle: SelectionRectangle;
+  selectionRectangles: SelectionRectangle[];
+  selectionRectangleInProgress: SelectionRectangle;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -57,7 +58,8 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   multiPageRunInfo: null,
   mergeMode: false,
   splitMode: false,
-  selectionRectangle: null,
+  selectionRectangles: [],
+  selectionRectangleInProgress: null,
 };
 
 const reducer = createReducer(
@@ -116,11 +118,31 @@ const reducer = createReducer(
     return { ...state, isCanvasViewportSet: action.isSet };
   }),
   on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => { 
-    return {...state, selectionRectangle: {...action.rectangleToSave}};
+    const filteredRectangles = state.selectionRectangles.filter(rect => rect.id !== action.rectangleToSave.id);
+    
+    return {
+      ...state, 
+      selectionRectangles: [...filteredRectangles, {...action.rectangleToSave}],
+      selectionRectangleInProgress: {...action.rectangleToSave}
+    };
   }),
-  on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state) => {
-    return { ...state, selectionRectangle: null};
+  on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state, action) => {
+    const filteredRectangles = state.selectionRectangles.filter(rect => rect.id !== action.rectangleId);
+    return { 
+      ...state, 
+      selectionRectangles: [...filteredRectangles], 
+      selectionRectangleInProgress: action.rectangleId === state.selectionRectangleInProgress?.id ? null : state.selectionRectangleInProgress
+    };
   }),
+   on(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles, (state) => {   
+    return {
+      ...state, 
+      selectionRectangles: [],
+      selectionRectangleInProgress: null
+    };
+  }),
+
+
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {
       return state;
