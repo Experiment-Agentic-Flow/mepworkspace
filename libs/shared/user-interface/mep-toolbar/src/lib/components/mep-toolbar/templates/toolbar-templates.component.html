@@ -32,12 +32,10 @@
     [attr.data-product-id]="action.dataProductId"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="btn image-button"
+    class="theme-input-icon ticons ticons-edit action-icon"
     (click)="onItemClicked('edit', action)"
     [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
-  >
-    <svg-icon [src]="'assets/estimation/images/icon-edit.svg'"></svg-icon>
-  </button>
+  ></button>
   <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"></ng-container>
   <ng-container *ngIf="!action.tooltipText && !(action.tooltipText$ | async)">
     <ng-container
