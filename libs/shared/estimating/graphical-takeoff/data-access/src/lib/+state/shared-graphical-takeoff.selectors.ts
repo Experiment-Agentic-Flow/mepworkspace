@@ -36,7 +36,7 @@ export const getPendingCalibration = createSelector(getCanvasTool, (canvasTool) 
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
 export const getSelectionRectangles = createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangles);
-export const getSelectionRectangleInProgress = createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangleInProgress);
+export const getSelectionRectangleInProgress = createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangles.find(r => r.inProgress));
 
 export const getLoadedDrawingName = createSelector(
   getSharedGraphicalTakeoffState,

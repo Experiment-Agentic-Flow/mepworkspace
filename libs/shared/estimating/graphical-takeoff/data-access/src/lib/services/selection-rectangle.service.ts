@@ -80,6 +80,10 @@ export class SelectionRectangleService {
     
   }
 
+  updateSelectionRectangleStatus(inProgress: boolean, rectangleId: string): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(inProgress, rectangleId);
+  }
+
   updateSelectionRectangleStyle(
     styles: Partial<{ fill: string, stroke: string, opacity: number, strokeDashArray: number[], strokeWidth: number }>, rectangleId): void {
     const selectionRectangleToUpdate = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
