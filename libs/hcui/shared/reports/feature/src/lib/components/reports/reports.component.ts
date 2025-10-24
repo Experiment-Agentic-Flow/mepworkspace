@@ -105,7 +105,6 @@ export class ReportsComponent implements OnDestroy {
 
     // Handle authentication token refresh
     this.mepAuthenticateApi.tokenRefreshSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      console.log('Authentication token refreshed in ReportsComponent');
       if (this.reportConfiguration.parameterValues) {
         this.reportConfiguration.parameterValues = this.reportConfiguration.parameterValues.map((param) =>
           param.name === 'AccessToken' ? { ...param, value: this.mepAuthenticateApi.accessToken() } : param
