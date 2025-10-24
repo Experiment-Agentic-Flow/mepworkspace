@@ -191,7 +191,7 @@ describe('AuthenticateApiService', () => {
 
       let emitted = false;
       subject.tokenRefreshSuccess$.subscribe(() => {
-      emitted = true;
+        emitted = true;
       });
 
       tokenRefreshSubject.next();
