@@ -283,10 +283,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
-    (this.gridOptions.syncLookupFilterValues = false),
-      (this.gridOptions.onContentReady = (event) => {
+    this.gridOptions.syncLookupFilterValues = false;
+    this.gridOptions.onContentReady = (event) => {
+      // Using requestAnimationFrame to ensure DOM is stable after grid dimension updates
+      // This aligns with mep-grid's internal requestAnimationFrame for updateDimensions()
+      requestAnimationFrame(() => {
         this.addNoDataText(event);
       });
+    };
 
     this.gridOptions.filterRow.visible = true;
 

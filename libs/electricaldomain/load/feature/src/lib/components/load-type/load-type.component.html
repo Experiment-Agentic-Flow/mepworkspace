@@ -8,17 +8,18 @@
                 <label class="common-content-area-section-header-text">{{t('load.type.type')}}</label>
             </div>
             <!-- 2nd column -->
-            <div class="col" style="padding-left:60px;">
+            <div class="col" style="padding-left:60px; padding-bottom: 10px;">
                 <!-- Id of the load type -->
-                <mat-form-field style="width:700px;">
-                    <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType.id" [disabled]="!isInputEnabledSignal()"
-                        (selectionChange)="onUpdateLoadTypeId()">
-                        <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions.id.availableOptions"
+                <div class="load-type-container" [class.disabled]="!isInputEnabledSignal()">
+                    <mat-select id="loadType" class="load-type-text-input-content dropdown-icon-24"
+                        [(ngModel)]="loadType.id" (selectionChange)="onUpdateLoadTypeId($event)" [disabled]="!isInputEnabledSignal()">
+                        <mat-option class="load-type-text-input-content mat-option-type"
+                            *ngFor="let item of loadTypeOptions.id.availableOptions"
                             [value]="item.value" [disabled]="!item.available">
                             {{item.description}}
                         </mat-option>
                     </mat-select>
-                </mat-form-field>
+                </div>
             </div>
         </div>
         <!-- 2nd row -->
