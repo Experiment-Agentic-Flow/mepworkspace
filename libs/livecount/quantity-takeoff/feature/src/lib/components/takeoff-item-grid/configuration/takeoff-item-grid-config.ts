@@ -199,7 +199,8 @@ export class TakeoffItemGridConfig {
 
     const drawingIds = Object.keys(cell.data)
       .filter((key) => !!cell.data[key]?.annotationId)
-      .map((key) => cell.data[key].drawingId);
+      .map((key) => cell.data[key].drawingId)
+      .filter(drawingId => !!drawingId);
 
     return [...new Set(drawingIds)]
       .map((drawingId) => {
