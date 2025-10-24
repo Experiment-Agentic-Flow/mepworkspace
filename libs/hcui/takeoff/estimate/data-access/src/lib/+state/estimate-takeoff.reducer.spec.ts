@@ -868,7 +868,8 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('updateEstimateLineItemsWbsSuccess', () => {
     it('should set the isUpdatedWbsSuccessfully to true and clear selectedEstimateLineItem', () => {
-      const action = EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess();
+      const lineIds = ['line-1', 'line-2'];
+      const action = EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds });
       const currentState: EstimateTakeoffState = {
         ...initialState,
         selectedEstimateLineItem: <EstimateLineItem>{ id: 'test-id' },
@@ -882,6 +883,57 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result.isUpdatedWbsSuccessfully).toBe(true);
       expect(result.isEstimateItemError).toBe(false);
       expect(result.selectedEstimateLineItem).toBeUndefined();
+    });
+
+    it('should update auditTrailExpandedRowDetails when lineIds match existing entries', () => {
+      const lineIds = ['line-1', 'line-2'];
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          {
+            parentLineItemId: 'parent-1',
+            parentLineId: 'parent-line-1',
+            selectedWbsCategoryName: 'WBS Category 1',
+            lineItems: [{ id: 'line-1' }, { id: 'line-3' }] as EstimateLineItem[],
+            rowUpdated: false,
+          },
+          {
+            parentLineItemId: 'parent-2',
+            parentLineId: 'parent-line-2',
+            selectedWbsCategoryName: 'WBS Category 2',
+            lineItems: [{ id: 'line-4' }] as EstimateLineItem[],
+            rowUpdated: false,
+          },
+        ],
+      };
+
+      const action = EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result.auditTrailExpandedRowDetails[0].rowUpdated).toBe(true); // Contains line-1
+      expect(result.auditTrailExpandedRowDetails[1].rowUpdated).toBe(false); // Doesn't contain line-1 or line-2
+    });
+
+    it('should not modify auditTrailExpandedRowDetails when lineIds do not match any entries', () => {
+      const lineIds = ['line-99'];
+      const originalDetails = [
+        {
+          parentLineItemId: 'parent-1',
+          parentLineId: 'parent-line-1',
+          selectedWbsCategoryName: 'WBS Category 1',
+          lineItems: [{ id: 'line-1' }] as EstimateLineItem[],
+          rowUpdated: false,
+        },
+      ];
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: originalDetails,
+      };
+
+      const action = EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result.auditTrailExpandedRowDetails).toBe(originalDetails); // Same reference, not modified
     });
   });
 
