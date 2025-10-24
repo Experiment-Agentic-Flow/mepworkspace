@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../jest.config-builder';
 
-export default jestConfigBuilder('apps/ai-support-assistant-app');
+export default jestConfigBuilder('ai-support-assistant-app');

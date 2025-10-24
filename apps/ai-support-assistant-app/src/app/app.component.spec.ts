@@ -7,8 +7,8 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [AppComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      declarations: [],
+      schemas: [],
       providers: []
     }).compileComponents();
   });
