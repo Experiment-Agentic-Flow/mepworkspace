@@ -20,6 +20,7 @@ export interface SelectionRectangle {
     bl?: { x: number; y: number };
     br?: { x: number; y: number };
   };
-  id: string;
+  id: string;  
+  drawingId: string;
 }
 

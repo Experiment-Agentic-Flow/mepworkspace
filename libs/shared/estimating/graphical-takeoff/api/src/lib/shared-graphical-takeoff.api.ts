@@ -85,7 +85,9 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract readonly splitMode: Signal<boolean>;
 
-  abstract readonly selectionRectangle: Signal<SelectionRectangle>;
+  abstract readonly selectionRectangles: Signal<SelectionRectangle[]>;
+
+  abstract readonly selectionRectangleInProgress: Signal<SelectionRectangle>;
 
   /**
    * Emits the value of whether migrating company styles is in progress.

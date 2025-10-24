@@ -41,19 +41,22 @@ export class LassoToolbarButtonsConfig {
         return canvasTool?.name === MiscFabricGroupType.selectionRectangle;
       })
     ),
-    isDisabled$: combineLatest([this.customAssembliesApi.aiDesignationsSelectedDrawing$, this.sharedGraphicalTakeoffFacade.selectionRectangle$]).pipe(
-      map(([drawing, selectionRectangle]) => {
-        return !drawing || !!selectionRectangle;
+    isDisabled$: combineLatest([
+      this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
+      this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$
+    ]).pipe(
+      map(([drawing, selectionRectangleInProgress]) => {
+        return !drawing || !!selectionRectangleInProgress;
       })
     ),
     tooltipText$: combineLatest(
       [
         this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
-        this.sharedGraphicalTakeoffFacade.selectionRectangle$, 
+        this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$, 
         this.sharedGraphicalTakeoffFacade.canvasTool$
       ]).pipe(
-      map(([drawing, selectionRectangle, canvasTool]) => {
-        if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangle)) {
+      map(([drawing, selectionRectangleInProgress, canvasTool]) => {
+        if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangleInProgress)) {
           return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
         }
         else{

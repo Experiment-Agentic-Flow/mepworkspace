@@ -67,7 +67,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   splitMode = this.sharedGraphicalTakeoffFacade.splitMode;
 
-  selectionRectangle = this.sharedGraphicalTakeoffFacade.selectionRectangle;
+  selectionRectangles = this.sharedGraphicalTakeoffFacade.selectionRectangles;
+
+  selectionRectangleInProgress$ = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$;
+  selectionRectangleInProgress = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
 

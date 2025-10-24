@@ -16,7 +16,8 @@ export class SelectionRectangleService {
 
   private selectionRectangleAnnotations: FabricSelectionRectangle[] = [];
 
-  readonly selectionRectangle: Signal<SelectionRectangle> = this.sharedGraphicalTakeoffFacade.selectionRectangle;
+  readonly selectionRectangles: Signal<SelectionRectangle[]> = this.sharedGraphicalTakeoffFacade.selectionRectangles;
+  readonly currentSelectionRectangle: Signal<SelectionRectangle | null> = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
   
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
@@ -28,9 +29,15 @@ export class SelectionRectangleService {
     });
 
   }
+
+  getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
+    return this.selectionRectangles().filter(r => r.drawingId === drawingId);
+  }
   
   saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
-    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(rectangleToSave.oCoords, rectangleToSave.aCoords, rectangleToSave.id);
+    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(
+      rectangleToSave.oCoords, rectangleToSave.aCoords, rectangleToSave.id, this.sharedGraphicalTakeoffFacade.loadedDrawingId());
+
     this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleToSave.id);
     this.selectionRectangleAnnotations.push(rectangleToSave);
   }
@@ -43,7 +50,7 @@ export class SelectionRectangleService {
         canvas.remove(selectionRectangleToCancel);
         canvas.requestRenderAll();
         
-        this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+        this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle(rectangleId);
         this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleId);
       }
     }
@@ -59,7 +66,7 @@ export class SelectionRectangleService {
       }
     });
     this.selectionRectangleAnnotations = [];
-    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+    this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles();
   }
 
   repositionSelectionRectangleButtons() {

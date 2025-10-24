@@ -36,10 +36,10 @@ export class DesignationsDrawingThumbnailsListComponent {
     });
 
     effect(() => {
-      const selectedRectangle = this.sharedGraphicalTakeoffApi.selectionRectangle();
+      const selectionRectangleInProgress = this.sharedGraphicalTakeoffApi.selectionRectangleInProgress();
 
       //Rectangle selection in progress
-      if (selectedRectangle) {
+      if (selectionRectangleInProgress) {
         this.disableUnselectedDrawings();
       } else {
         this.enableAllDrawings();
