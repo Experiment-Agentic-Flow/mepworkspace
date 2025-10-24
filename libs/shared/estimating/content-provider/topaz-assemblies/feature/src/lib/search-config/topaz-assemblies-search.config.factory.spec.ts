@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { TopazAssembliesSearchConfigFactory } from './topaz-assemblies-search-config.factory';
@@ -171,56 +171,60 @@ describe('TopazAssembliesSearchConfigFactory', () => {
     TopazAssembliesProvider.MechanicalUK,
   ].forEach((provider) => {
     describe('Feature flag branch', () => {
-      it('should use AssemblySearchAdapterFactory.createAdapter when migration flag is disabled', () => {
-        const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-        const contentFilterFactory = TestBed.inject(ContentFilterFactory);
-        const assemblySearchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
-        const transloco = TestBed.inject(TranslocoService);
-        const columnFactory = TestBed.inject(ColumnFactory);
-
-        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('name'));
-        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([]));
-
+      it('should use AssemblySearchAdapterFactory.createAdapter when migration flag is disabled', async () => {
         featureFlagsApi.getFlagStatus = () => signal(false);
 
+        const transloco = TestBed.inject(TranslocoService);
+        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('name'));
+
+        const columnFactory = TestBed.inject(ColumnFactory);
+        const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
+
+        const contentFilterFactory = TestBed.inject(ContentFilterFactory);
         contentFilterFactory.getFilters = jest.fn(() => [{ property: 'Continent', values: ['EMEA'] }]);
 
         const expectedAdapter = { kind: 'topaz-adapter' };
+        const assemblySearchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
         jest.spyOn(assemblySearchAdapterFactory, 'createAdapter').mockReturnValue(<any>expectedAdapter);
+
+        const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
         assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter = jest.fn();
 
         const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
         let cfg: ContentSearchProviderConfig | undefined;
-        subject.getSearchConfig(provider).subscribe((c) => (cfg = c));
+        await firstValueFrom(subject.getSearchConfig(provider)).then((c) => (cfg = c));
 
         expect(assemblySearchAdapterFactory.createAdapter).toHaveBeenCalled();
         expect(assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter).not.toHaveBeenCalled();
         expect(cfg!.searchAdapter).toBe(expectedAdapter);
       });
 
-      it('should use AssemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter when migration flag is enabled', () => {
-        const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-        const contentFilterFactory = TestBed.inject(ContentFilterFactory);
-        const assemblySearchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
-        const transloco = TestBed.inject(TranslocoService);
-        const columnFactory = TestBed.inject(ColumnFactory);
-
-        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('name'));
-        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([]));
-
+      it('should use AssemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter when migration flag is enabled', async () => {
         featureFlagsApi.getFlagStatus = () => signal(true);
 
+        const transloco = TestBed.inject(TranslocoService);
+        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('name'));
+
+        const columnFactory = TestBed.inject(ColumnFactory);
+        const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
+
+        const contentFilterFactory = TestBed.inject(ContentFilterFactory);
         contentFilterFactory.getFilters = jest.fn(() => [{ property: 'Continent', values: ['APAC'] }]);
 
+        const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
         const expectedTrimbleAdapter = { kind: 'trimble-adapter' };
         jest
           .spyOn(assemblyLibrarySearchAdapterFactory, 'createTrimbleAssemblyAdapter')
           .mockReturnValue(<any>expectedTrimbleAdapter);
+
+        const assemblySearchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
         assemblySearchAdapterFactory.createAdapter = jest.fn();
 
         const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
         let cfg: ContentSearchProviderConfig | undefined;
-        subject.getSearchConfig(provider).subscribe((c) => (cfg = c));
+        await firstValueFrom(subject.getSearchConfig(provider)).then((c) => (cfg = c));
 
         expect(assemblyLibrarySearchAdapterFactory.createTrimbleAssemblyAdapter).toHaveBeenCalledWith(
           'APAC',
