@@ -153,7 +153,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     public void ThenTheEstimatorCopyAndPastesThePolygonOnTheSameDrawing()
     {
       PointCoords[] deSelectPolygonCoords = { new(500, 500) };
-      PointCoords[] selectPolygonCoords = { new(540, 515) };
+      PointCoords[] selectPolygonCoords = { new(650, 530) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
@@ -209,7 +209,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     [Then(@"the estimator copy and pastes the polygon on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesThePolygonOnADifferentDrawing()
     {
-      PointCoords[] selectPolygonCoords = { new(540, 515) };
+      PointCoords[] selectPolygonCoords = { new(625, 525) };
       PointCoords[] deSelectPolygonCoords = { new(85, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");

@@ -17,6 +17,7 @@ export interface IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
+  TruEst_DEV_EstimateLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -51,6 +52,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
+  TruEst_DEV_EstimateLandingPage: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
@@ -88,6 +90,7 @@ export const initialFeatureData: FeatureToggleData = {
   LC_3dQuantityTakeoff: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
+  TruEst_DEV_EstimateLandingPage: false,
   TruEst_DEV_SaveEditedAssembly: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,

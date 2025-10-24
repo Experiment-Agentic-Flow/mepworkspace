@@ -12,15 +12,16 @@ describe('AddressComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   @Component({
-  selector: 'mep-country-select', template: '',
-  standalone: false
-})
+    selector: 'mep-country-select',
+    template: '',
+    standalone: false,
+  })
   class CountrySelectStubComponent {
     @Input() currentCountry;
   }
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [AddressComponent, CountrySelectStubComponent, MockDirective(FormGroupDirective)],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -33,32 +34,27 @@ describe('AddressComponent', () => {
       ],
       providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddressComponent);
     component = fixture.componentInstance;
+    component.form = formBuilder.group({
+      addressLine1: ['addressLine1'],
+      addressLine2: ['addressLine2'],
+      city: ['city'],
+      stateProvince: ['stateProvince'],
+      postalCode: ['postalCode'],
+      country: ['country'],
+    });
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-    const component: AddressComponent = fixture.componentInstance;
-
     expect(component).toBeTruthy();
   });
   describe('addressLine1', () => {
     it('should get addressLine1 value if addressLine1 is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-
-      component.form = new FormBuilder().group({
-        addressLine1: 'addressLine1',
-      });
-
-      tick();
-      fixture.detectChanges();
-
       expect(component.addressLine1).not.toBeNull();
       expect(component.addressLine1).toBe(component.form.get('addressLine1'));
     }));
@@ -73,16 +69,6 @@ describe('AddressComponent', () => {
   });
   describe('addressLine2', () => {
     it('should get addressLine2 value if addressLine2 is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-
-      component.form = new FormBuilder().group({
-        addressLine2: 'addressLine2',
-      });
-
-      tick();
-      fixture.detectChanges();
-
       expect(component.addressLine2).not.toBeNull();
       expect(component.addressLine2).toBe(component.form.get('addressLine2'));
     }));
@@ -97,15 +83,6 @@ describe('AddressComponent', () => {
   });
   describe('city', () => {
     it('should get city value if city is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        city: 'city',
-      });
-
-      tick();
-      fixture.detectChanges();
-
       expect(component.city).not.toBeNull();
       expect(component.city).toBe(component.form.get('city'));
     }));
@@ -120,15 +97,6 @@ describe('AddressComponent', () => {
   });
   describe('stateProvince', () => {
     it('should get stateProvince value if stateProvince is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        stateProvince: 'stateProvince',
-      });
-
-      tick();
-      fixture.detectChanges();
-
       expect(component.stateProvince).not.toBeNull();
       expect(component.stateProvince).toBe(component.form.get('stateProvince'));
     }));
@@ -143,15 +111,6 @@ describe('AddressComponent', () => {
   });
   describe('postalCode', () => {
     it('should get postalCode value if postalCode is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        postalCode: 'postalCode',
-      });
-
-      tick();
-      fixture.detectChanges();
-
       expect(component.postalCode).not.toBeNull();
       expect(component.postalCode).toBe(component.form.get('postalCode'));
     }));
@@ -165,15 +124,6 @@ describe('AddressComponent', () => {
   });
   describe('country', () => {
     it('should get country value if country is defined', fakeAsync(() => {
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        country: 'country',
-      });
-
-      tick();
-      fixture.detectChanges();
-
       expect(component.country).not.toBeNull();
       expect(component.country).toBe(component.form.get('country'));
     }));
@@ -190,12 +140,6 @@ describe('AddressComponent', () => {
       const expectedValue = 'DE';
       const testValue = 'DE';
 
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        country: 'country',
-      });
-
       tick();
       fixture.detectChanges();
 
@@ -208,12 +152,6 @@ describe('AddressComponent', () => {
 
     it('should mark country control as dirty and touched when country selection changed', fakeAsync(() => {
       const country = 'DE';
-
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        country: 'country',
-      });
       component.onSelectedCountryChanged(country);
 
       tick();
@@ -225,12 +163,6 @@ describe('AddressComponent', () => {
 
     it('should emit selectedCountryChange when country selection changed', fakeAsync(() => {
       const country = 'DE';
-
-      const fixture: ComponentFixture<AddressComponent> = TestBed.createComponent(AddressComponent);
-      const component: AddressComponent = fixture.componentInstance;
-      component.form = new FormBuilder().group({
-        country: 'country',
-      });
       const spyCountryChanged = jest.spyOn(component.selectedCountryChange, 'emit');
       component.onSelectedCountryChanged(country);
 
@@ -238,6 +170,33 @@ describe('AddressComponent', () => {
       fixture.detectChanges();
 
       expect(spyCountryChanged).toHaveBeenCalledWith(country);
+    }));
+  });
+  describe('showWarningForInvalidField', () => {
+    it('should return true when addressLine1 is invalid and dirty', fakeAsync(() => {
+      const addressLine1Control = component.form.get('addressLine1');
+      addressLine1Control.setErrors({ required: true });
+      addressLine1Control.markAsDirty();
+      tick();
+      fixture.detectChanges();
+
+      expect(component.showWarningForInvalidField('addressLine1')).toBeTruthy();
+    }));
+
+    it('should return false when addressLine1 is valid', fakeAsync(() => {
+      component.form.get('addressLine1').markAsDirty();
+      tick();
+      fixture.detectChanges();
+
+      expect(component.showWarningForInvalidField('addressLine1')).toBeFalsy();
+    }));
+
+    it('should return false when addressLine1 is invalid but not dirty', fakeAsync(() => {
+      component.form.get('addressLine1').setErrors({ required: true });
+      tick();
+      fixture.detectChanges();
+
+      expect(component.showWarningForInvalidField('addressLine1')).toBeFalsy();
     }));
   });
 });

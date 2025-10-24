@@ -18,16 +18,16 @@ export const OVERRIDDEN_TRIMBLE_CLOUD_API_URI_FACTORY = new InjectionToken<Envir
 );
 
 // Override CONTENT_BASE_URI to use the new factory
-// export const CONTENT_BASE_URI = new InjectionToken<string>('CONTENT_BASE_URI', {
-//   providedIn: 'root',
-//   factory: () => {
-//     const serviceHostOverrideURI = inject(CONTENT_HOST_OVERRIDE_URI);
-//     const uriFactory = inject(OVERRIDDEN_TRIMBLE_CLOUD_API_URI_FACTORY);
-//     let buildingDataApiURI = uriFactory(inject(ENVIRONMENT_TYPE));
+export const CONTENT_BASE_URI = new InjectionToken<string>('CONTENT_BASE_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const serviceHostOverrideURI = inject(CONTENT_HOST_OVERRIDE_URI);
+    const uriFactory = inject(OVERRIDDEN_TRIMBLE_CLOUD_API_URI_FACTORY);
+    let buildingDataApiURI = uriFactory(inject(ENVIRONMENT_TYPE));
 
-//     return `${serviceHostOverrideURI || buildingDataApiURI}/construction-content/test/v1`;
-//   },
-// });
+    return `${serviceHostOverrideURI || buildingDataApiURI}/materials/purchasing-assistant-dev/v1`;
+  },
+});
 
 export const CONTENT_HOST_OVERRIDE_URI = new InjectionToken<string>('CONTENT_HOST_OVERRIDE_URI', {
   providedIn: 'root',
