@@ -73,14 +73,15 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   }
 
   private onRowUpdating(e) {
+    var lineItemId = e.key;
     if (Object.keys(e.newData).some((key) => key.toLowerCase().startsWith('workbreakdown'))) {
       var lineWbsChanges = cloneDeep(e.newData);
-      var wbsUpdate = this.buildWbsUpdate(e.oldData.estimateId, e.oldData.id, lineWbsChanges);
+      var wbsUpdate = this.buildWbsUpdate(e.oldData.estimateId, lineItemId, lineWbsChanges);
       this.estimateTakeoffFacade.updateEstimateLineItemsWbs(wbsUpdate);
     } else if (e.newData.count !== undefined || e.newData.length !== undefined) {
       this.estimateTakeoffFacade.updateLineItemsQuantities([
         {
-          itemId: e.key.id,
+          itemId: e.key,
           count: e.newData.count,
           length: e.newData.length,
         },

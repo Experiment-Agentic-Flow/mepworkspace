@@ -77,9 +77,9 @@ export class WbsTagSelectComponent {
       ? this.wbsFacade.suggestedTags()?.find((tag) => tag.treeId === this.wbsTree().id)
       : this.wbsFacade.selectedTags()?.find((tag) => tag.treeId === this.wbsTree().id);
 
-    // Use the inputted selected nodeId when specified
+    // Use the inputted selected nodeId when specified (including nulls e.g. cleared tags)
     var selectedNodeId = this.selectedNodeId();
-    if (!!selectedNodeId) {
+    if (selectedNodeId !== undefined) {
       tag = this.wbsTags().find((x) => x.id == selectedNodeId) as WbsNodeExtended;
       return tag;
     }
@@ -110,9 +110,7 @@ export class WbsTagSelectComponent {
 
   onTagChanged(selectedWbsTag: WbsNode) {
     let newSelection: WbsNodeExtended;
-    // Once a selection (including clearing) is made, reset the selectedNodeId
-    // to revert back to using state only
-    this.selectedNodeId.set(null);
+    
     if (!selectedWbsTag) {
       // Updating to pass null values for the node id to indicate that tag has been cleared.
       newSelection = {
@@ -121,6 +119,8 @@ export class WbsTagSelectComponent {
         id: null,
         nodeName: null,
       } as WbsNodeExtended;
+      // Once a selection is cleared, reset the selectedNodeId
+      this.selectedNodeId.set(null);
     } else {
       if (selectedWbsTag.treeId === this.wbsTree().id) {
         newSelection = {
