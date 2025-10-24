@@ -183,8 +183,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
-  cancelSelectionRectangle(): void {
-    this.selectionRectangleService.cancelSelectionRectangle();
+  cancelSelectionRectangle(rectangleId: string): void {
+    this.selectionRectangleService.cancelSelectionRectangle(rectangleId);
+  }
+
+  cancelAllSelectionRectangles(): void {
+    this.selectionRectangleService.cancelAllSelectionRectangles();
   }
 
   setShowAddEndpointPopup(show: boolean): void {

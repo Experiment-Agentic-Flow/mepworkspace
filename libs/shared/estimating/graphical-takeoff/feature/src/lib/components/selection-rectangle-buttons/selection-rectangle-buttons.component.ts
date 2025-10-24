@@ -20,6 +20,7 @@ export class SelectionRectangleButtonsComponent {
   buttonsList: { id: string; label: string; action: string }[] = [];
   isLoading: boolean = false;
   isDesignationCreated: boolean = false;
+  selectionRectangle: SelectionRectangle | null = null;
 
   @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
   @Output() onCancel = new EventEmitter();
@@ -37,6 +38,7 @@ export class SelectionRectangleButtonsComponent {
 
         if (!!selectionRectangle) {
           this.showButtonPanel(selectionRectangle);
+          this.selectionRectangle = selectionRectangle;
         }
         else {
           this.hideButtonPanel();
@@ -48,7 +50,7 @@ export class SelectionRectangleButtonsComponent {
     // Stop the spinner once successful
     if (changes['getAiSchedulesSuccess'] && changes['getAiSchedulesSuccess'].currentValue === true && this.isLoading) {
       this.isLoading = false;
-      this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
+      this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE, this.selectionRectangle.id);
       this.isDesignationCreated = true;
     }
 
@@ -61,9 +63,9 @@ export class SelectionRectangleButtonsComponent {
 
  async onOkButtonClicked(event: MouseEvent) {
     this.isLoading = true;
-    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE);
+    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE, this.selectionRectangle.id);
 
-    const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl(this.drawingPngPath);
+    const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl(this.drawingPngPath, this.selectionRectangle.id);
 
     if (!selectionUrl) {
       console.error('No selection rectangle available to submit.');
@@ -85,7 +87,7 @@ export class SelectionRectangleButtonsComponent {
     }
     else{
       this.isDesignationCreated = false;
-      this.selectionRectangleService.cancelSelectionRectangle();
+      this.selectionRectangleService.cancelSelectionRectangle(this.selectionRectangle.id);
     }
    
     this.onCancel.emit();
@@ -115,6 +117,6 @@ export class SelectionRectangleButtonsComponent {
   }
 
   resetSelectionRectangleColor(): void {
-    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_STYLE);
+    this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_STYLE, this.selectionRectangle.id);
   }
 }

@@ -7,13 +7,14 @@ import Calculate from '../framework/core/calculate';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
+import { th } from 'date-fns/locale';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SelectionRectangleService {
 
-  private selectionRectangleAnnotation: FabricSelectionRectangle = null;
+  private selectionRectangleAnnotations: FabricSelectionRectangle[] = [];
 
   readonly selectionRectangle: Signal<SelectionRectangle> = this.sharedGraphicalTakeoffFacade.selectionRectangle;
   
@@ -29,44 +30,69 @@ export class SelectionRectangleService {
   }
   
   saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
-    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(rectangleToSave.oCoords, rectangleToSave.aCoords);
-    this.selectionRectangleAnnotation = rectangleToSave;
-    
+    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(rectangleToSave.oCoords, rectangleToSave.aCoords, rectangleToSave.id);
+    this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleToSave.id);
+    this.selectionRectangleAnnotations.push(rectangleToSave);
   }
   
-  cancelSelectionRectangle(){
-    const canvas = this.selectionRectangleAnnotation?.canvas;
-    if (canvas) {
-      canvas.remove(this.selectionRectangleAnnotation);
-      canvas.requestRenderAll();
-      
-      this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
-      this.selectionRectangleAnnotation = null;
+  cancelSelectionRectangle(rectangleId: string) {
+    const selectionRectangleToCancel = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
+    if (selectionRectangleToCancel) {
+       const canvas = selectionRectangleToCancel?.canvas;
+      if (canvas) {
+        canvas.remove(selectionRectangleToCancel);
+        canvas.requestRenderAll();
+        
+        this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+        this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleId);
+      }
     }
+   
+  }
+
+  cancelAllSelectionRectangles() {
+    this.selectionRectangleAnnotations.forEach(rectangle => {
+      const canvas = rectangle?.canvas;
+      if (canvas) {
+        canvas.remove(rectangle);
+        canvas.requestRenderAll();
+      }
+    });
+    this.selectionRectangleAnnotations = [];
+    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
   }
 
   repositionSelectionRectangleButtons() {
-    if (this.selectionRectangleAnnotation) {
-      this.selectionRectangleAnnotation.setCoords();
-      this.saveSelectionRectangle(this.selectionRectangleAnnotation);
-
-    }
+    this.selectionRectangleAnnotations.forEach(rectangle => {
+      if (rectangle) {
+        rectangle.setCoords();
+        this.saveSelectionRectangle(rectangle);
+      }
+    });
+    
   }
 
   updateSelectionRectangleStyle(
-    styles: Partial<{ fill: string, stroke: string, opacity: number, strokeDashArray: number[], strokeWidth: number }>
-  ): void {
-    if (this.selectionRectangleAnnotation) {
-      this.selectionRectangleAnnotation.set(styles);
-      if (this.selectionRectangleAnnotation.canvas) {
-        this.selectionRectangleAnnotation.canvas.requestRenderAll();
+    styles: Partial<{ fill: string, stroke: string, opacity: number, strokeDashArray: number[], strokeWidth: number }>, rectangleId): void {
+    const selectionRectangleToUpdate = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
+
+    if (selectionRectangleToUpdate) {
+      selectionRectangleToUpdate.set(styles);
+      if (selectionRectangleToUpdate.canvas) {
+        selectionRectangleToUpdate.canvas.requestRenderAll();
       }
       this.repositionSelectionRectangleButtons();
     }
   }
 
-   async getSelectionAsImageUrl(pngPath: string) {
-    const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(this.selectionRectangleAnnotation);
+   async getSelectionAsImageUrl(pngPath: string, rectangleId: string) {
+    const selectionRectangle = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
+
+    if (!selectionRectangle) {
+      return null;
+    }
+
+    const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(selectionRectangle);
 
     if (
       this.isValidCoordinate(patternWidth) &&
