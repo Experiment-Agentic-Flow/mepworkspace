@@ -383,7 +383,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
       _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Count", firstManualCountPoint);
-      //_canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _basicDraw5Points);
     }
 
@@ -623,7 +623,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator copy and pastes manual count annotation on a different page")]
     public void ThenTheEstimatorCopyAndPastesManualCountAnnotationOnADifferentPage()
     {
-      PointCoords[] pastedAnnotation = { new(116, 102) };
+      PointCoords[] pastedAnnotation = { new(233, 112) };
 
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
@@ -642,7 +642,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     {
       PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
       PointCoords[] firstManualCountPoint = { new(85, 85) };
-      PointCoords[] pastedAnnotation = { new(530, 515) };
+      PointCoords[] pastedAnnotation = { new(200, 200) };
 
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
@@ -662,8 +662,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _basicDraw5Points);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pastedAnnotation);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 200, "paste");
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pastedAnnotation);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _pastedPoint);
     }
 
