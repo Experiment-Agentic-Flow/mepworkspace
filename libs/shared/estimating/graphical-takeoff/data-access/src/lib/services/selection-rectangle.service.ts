@@ -18,6 +18,7 @@ export class SelectionRectangleService {
 
   readonly selectionRectangles: Signal<SelectionRectangle[]> = this.sharedGraphicalTakeoffFacade.selectionRectangles;
   readonly currentSelectionRectangle: Signal<SelectionRectangle | null> = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
+  readonly cancelAllSelectionRectangles$ = this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles$;
   
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 

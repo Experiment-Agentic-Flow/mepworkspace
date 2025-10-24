@@ -1,9 +1,9 @@
-import { Component, effect, EventEmitter, input, Input, Output, signal, SimpleChanges } from '@angular/core';
+import { Component, effect, EventEmitter, input, Output, signal } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-selection-rectangle-buttons-manager',
@@ -49,7 +49,7 @@ export class SelectionRectangleButtonsManagerComponent {
     effect(() => {
       const currentSelectionRectangle = this.selectionRectangleService.currentSelectionRectangle();
       if (currentSelectionRectangle) {
-       this.updateItems(
+       this.updateItem(
           {
             selectionRectangle: currentSelectionRectangle,
             aiScheduleSuccess: false,
@@ -65,7 +65,7 @@ export class SelectionRectangleButtonsManagerComponent {
       const noResultsFound = this.noResultsFound();
       const scheduleTitle = this.aiScheduleTitle();
 
-      this.updateItems({
+      this.updateItem({
         selectionRectangle: this.selectionRectangleService.currentSelectionRectangle()!,
         aiScheduleSuccess: getAiSchedulesSuccess,
         noResultsFound: noResultsFound,
@@ -73,9 +73,13 @@ export class SelectionRectangleButtonsManagerComponent {
         drawingPngPath: this.selectedDrawing()?.pngPath,
       });
     });
+
+    this.selectionRectangleService.cancelAllSelectionRectangles$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.clearAllButtons();
+    });
   }
 
-  updateItems(itemToUpdate: SelectionRectangleButtonItem) {
+  updateItem(itemToUpdate: SelectionRectangleButtonItem) {
      this.buttonsItems.update((items) => {
         return [
           ...items.filter((i) => i.selectionRectangle.id !== itemToUpdate.selectionRectangle.id),
@@ -90,6 +94,10 @@ export class SelectionRectangleButtonsManagerComponent {
 
   onSelectionRectangleCancel() {
     this.onCancel.emit();
+  }
+
+  clearAllButtons() {
+    this.buttonsItems.set([]);
   }
 }
 
