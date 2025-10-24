@@ -143,3 +143,28 @@ Scenario: Retakeoff a Trade Service item after editing labor in Summary
     Examples:
   | regionIndustry | MyContent                  | TypeOfItem |
   | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Replace Count based Trade Service item with Count based Trade Service item with company net price
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for net price for a count based Trade Service item
+  And the estimator creates an estimate and takeoff a count based Trade Service item
+  When the estimator choose to replace the Trade service item with company value net price Trade Service item
+  Then the count based Trade service item should be replaced with the company value net price count based Trade service item in the Audit Trail 
+
+  Examples:
+  | regionIndustry | MyContent                  | 
+  | USElec         | Item Library-Trade Service | 
+
+Scenario: Replace Length based Trade Service item with Count based Trade Service item with company labor
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a count based Trade Service item
+  And the estimator creates an estimate and takeoff a length based Trade Service item
+  When the estimator choose to replace the length based Trade service item with company value labor count based Trade Service item
+  Then the length based Trade service item should be replaced with the company value labor count based Trade service item in the Audit Trail 
+
+ Examples:
+  | regionIndustry | MyContent                  |
+  | USElec         | Item Library-Trade Service |
+
