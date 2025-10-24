@@ -839,20 +839,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready using requestAnimationFrame', () => {
       jest.useFakeTimers();
-      const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
-        switch (translationKey) {
-          case 'estimateTakeoffFeature.grid.noDataText':
-            return 'noDataText';
-          case 'estimateTakeoffFeature.grid.auditTrailEmpty':
-            return 'auditTrailEmpty';
-          case 'estimateTakeoffFeature.grid.noItemsDescription':
-            return 'noItemsDescription';
-          default:
-            return '';
-        }
-      });
-
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -1098,20 +1084,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   describe('Window Resize', () => {
     it('should prepare no data text on window resize using requestAnimationFrame', () => {
       jest.useFakeTimers();
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
-        switch (translationKey) {
-          case 'estimateTakeoffFeature.grid.noDataText':
-            return 'noDataText';
-          case 'estimateTakeoffFeature.grid.auditTrailEmpty':
-            return 'auditTrailEmpty';
-          case 'estimateTakeoffFeature.grid.noItemsDescription':
-            return 'noItemsDescription';
-          default:
-            return '';
-        }
-      });
-
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -1130,7 +1102,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
 
       window.dispatchEvent(new Event('resize'));
-      
+
       // Execute requestAnimationFrame callback
       jest.runAllTimers();
 

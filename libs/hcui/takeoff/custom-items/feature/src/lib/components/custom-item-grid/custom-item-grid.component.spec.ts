@@ -806,17 +806,6 @@ describe('CustomItemGridComponent', () => {
     it('should prepare no data text on content ready using requestAnimationFrame', () => {
       jest.useFakeTimers();
       stateService.contentViewType$ = of(ContentViewType.UK);
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
-        switch (translationKey) {
-          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfoTitle':
-            return 'noEstimateCustomItemsInfoTitle';
-          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfo':
-            return 'noEstimateCustomItemsInfo';
-          default:
-            return '';
-        }
-      });
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
@@ -954,18 +943,6 @@ describe('CustomItemGridComponent', () => {
   describe('Window Resize', () => {
     it('should prepare no data text on window resize when datasource is empty', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
-        switch (translationKey) {
-          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfoTitle':
-            return 'noEstimateCustomItemsInfoTitle';
-          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfo':
-            return 'noEstimateCustomItemsInfo';
-          default:
-            return '';
-        }
-      });
-
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
       noDataDiv.className = 'dx-datagrid-nodata';

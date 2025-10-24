@@ -566,18 +566,6 @@ describe('EstimateAssembliesGridComponent', () => {
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready using requestAnimationFrame', () => {
       jest.useFakeTimers();
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
-        switch (translationKey) {
-          case 'takeoffEstimateAssembliesFeature.estimateAssembly.noEstimateAssembliesInfoTitle':
-            return 'noEstimateAssembliesInfoTitle';
-          case 'takeoffEstimateAssembliesFeature.estimateAssembly.noEstimateAssembliesInfo':
-            return 'noEstimateAssembliesInfo';
-          default:
-            return '';
-        }
-      });
-
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
