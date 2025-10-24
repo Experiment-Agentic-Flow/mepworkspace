@@ -500,8 +500,7 @@ describe('ReportsComponent', () => {
       expect(mockEmbed).toHaveBeenCalledTimes(1);
     });
 
-
-     it('should not call reset and embed when reportContainer does not exist', () => {
+    it('should not call reset and embed when reportContainer does not exist', () => {
       document.getElementById = jest.fn().mockReturnValue(null);
       const newAccessToken = 'new-access-token-456';
       authenticateApi.accessToken = signal(newAccessToken);
@@ -510,6 +509,6 @@ describe('ReportsComponent', () => {
       expect(document.getElementById).toHaveBeenCalledWith('embedPaginatedReport');
       expect(mockReset).toHaveBeenCalledTimes(0);
       expect(mockEmbed).toHaveBeenCalledTimes(0);
-     });
     });
+  });
 });
