@@ -71,7 +71,7 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.assemblyLibrarySearchService
-      .getRootFolders(this.categoryId, this.orderBy, this.estimatesApi.selectedEstimateId())
+      .getRootFolders([this.categoryId], this.orderBy, this.estimatesApi.selectedEstimateId())
       .pipe(
         map((folders) =>
           folders.map(
@@ -89,7 +89,7 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
 
   loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
     return this.assemblyLibrarySearchService
-      .getFoldersByParentId(categoryKey, this.categoryId, this.orderBy, this.estimatesApi.selectedEstimateId())
+      .getFoldersByParentId(categoryKey, [this.categoryId], this.orderBy, this.estimatesApi.selectedEstimateId())
       .pipe(
         map((folders) =>
           folders.map(
