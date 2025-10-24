@@ -161,7 +161,12 @@
     (onHidden)="onActionPopupHidden(action)"
     (onShowing)="onActionPopupShowing($event)"
   >
-    <dxo-position my="top left" at="left bottom" [of]="activeActionPopupTarget"></dxo-position>
+    <dxo-position
+      [my]="action.location === 'before' ? 'top left' : 'top right'"
+      [at]="action.location === 'before' ? 'left bottom' : 'right bottom'"
+      [of]="activeActionPopupTarget"
+    >
+    </dxo-position>
 
     <div *dxTemplate="let data of 'content'">
       <ng-container [ngTemplateOutlet]="action.popupTemplateRef"></ng-container>
@@ -222,21 +227,20 @@
     data-toggle="dropdown"
     data-dismiss="selected"
     lang="{{ browserLang }}"
-  >
-  </button>
+  ></button>
 
   <div id="AddDropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
-   <div *ngFor="let item of action.items">
-    <div class="dropdown-item" (click)="onItemClicked(item.text, item)">
-      @if (item.imageSrc) {
-        <svg-icon [src]="item.imageSrc" class="dropdown-menu-item-svg"></svg-icon>
-      }
-      @if (item.iconClass) {
-        <a class="dropdown-menu-item-icon" [ngClass]="item.iconClass"></a>
-      }
-      <a id="{{ item.id }}" class="dropdown-menu-item-text">{{ item.text }}</a>
+    <div *ngFor="let item of action.items">
+      <div class="dropdown-item" (click)="onItemClicked(item.text, item)">
+        @if (item.imageSrc) {
+          <svg-icon [src]="item.imageSrc" class="dropdown-menu-item-svg"></svg-icon>
+        }
+        @if (item.iconClass) {
+          <a class="dropdown-menu-item-icon" [ngClass]="item.iconClass"></a>
+        }
+        <a id="{{ item.id }}" class="dropdown-menu-item-text">{{ item.text }}</a>
+      </div>
     </div>
-   </div> 
   </div>
 </div>
 
@@ -275,6 +279,10 @@
   <span class="label" id="{{ action.id }}" [attr.data-product-id]="action.dataProductId" *ngIf="action.visible">{{
     action.text
   }}</span>
+</div>
+
+<div *dxTemplate="let action of 'toolbarSeparator'" class="toolbar-separator">
+  <div class="separator-line"></div>
 </div>
 
 <!-- HON-12952: Update all actions to use template -->

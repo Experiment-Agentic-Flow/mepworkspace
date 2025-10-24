@@ -119,3 +119,27 @@ Scenario: Retakeoff a Trade Service item after editing labor in Summary on a NEC
   Examples:
   | regionIndustry | MyContent                  | TypeOfItem |
   | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Replace Count based Trade Service item with Length based Trade Service item with company discount multiplier
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for discount multiplier for a length based Trade Service item
+  And the estimator creates an estimate and takes off in canvas a count Trade Service item
+  When the estimator choose to replace the Trade service item with company value discount multiplier Trade Service item
+  Then the count based Trade service item should be replaced with the company value net price length based Trade service item in the Audit Trail 
+
+  Examples:
+  | regionIndustry | MyContent                  | 
+  | USElec         | Item Library-Trade Service | 
+
+Scenario: Replace Length based Trade Service item with Length based Trade Service item with company value for labor in a NECA estimate
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a length based Trade Service
+  And the estimator creates an estimate with NECA labor and takes off in canvas a length based Trade Service item 
+  When the estimator choose to replace the Trade service item with company value labor Trade Service item
+  Then the Audit Trail Grid contains the Trade Service item with Neca Labor
+
+   Examples:
+  | regionIndustry | MyContent                  | 
+  | USElec         | Item Library-Trade Service | 

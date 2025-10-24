@@ -53,7 +53,7 @@ import {
 import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, ModalAdapterIds, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -447,7 +447,6 @@ describe('EstimateComponent', () => {
     expect(component).toBeTruthy();
     expect(component.editEstimateDialogStyle).toBeTruthy();
     expect(component.chooseModalStyle).toBeTruthy();
-    expect(component.estimateIsBatchAdding).toBeFalsy();
     component.onFocus(undefined);
   });
 
@@ -753,7 +752,7 @@ describe('EstimateComponent', () => {
     expect(spy4).toHaveBeenCalled();
     expect(spy5).toHaveBeenCalled();
 
-    expect(component.estimateIsLoading).toBeFalsy();
+    expect(component.spinnerLoading()).toBeFalsy();
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe(mepEstimateDto.id);
     expect(component.estimate.name).toBe('test');
@@ -1407,12 +1406,10 @@ describe('EstimateComponent', () => {
     const entity = undefined;
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-    component.takeoffCalculator.takeoffCalculatorState.values = [];
     component.takeoffCalculator.takeoffCalculatorState.variablesList = [];
     const setupTakeoffCalculatorOnEstimateItemSpy = spyOn(component, 'setTakeoffCalculatorEstimateItem');
     component.spreadSheetSelectedItemChanged(entity);
     expect(setupTakeoffCalculatorOnEstimateItemSpy).toHaveBeenCalledWith(undefined);
-    expect(component.takeoffCalculator.takeoffCalculatorState.values.length).toBe(0);
     expect(component.takeoffCalculator.takeoffCalculatorState.variablesList.length).toBe(0);
     expect(component.takeoffCalculatorValues.length).toBe(0);
   });
@@ -1631,6 +1628,26 @@ describe('EstimateComponent', () => {
     component.simplePopupOk();
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('updateFromLinkedMeasurementsConfirmOk', () => {
+    const spyHide = spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
+    const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    const spyConfirmClicked = spyOn(modalAdapter, 'confirmClicked');
+    component.updateFromLinkedMeasurementsConfirmOk();
+
+    expect(spyHide).toHaveBeenCalled();
+    expect(spyConfirmClicked).toHaveBeenCalled();
+  });
+
+  it('updateFromLinkedMeasurementsConfirmCancel', () => {
+    const spyHide = spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
+    const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+    const spyCancelClicked = spyOn(modalAdapter, 'cancelClicked');
+    component.updateFromLinkedMeasurementsConfirmCancel();
+
+    expect(spyHide).toHaveBeenCalled();
+    expect(spyCancelClicked).toHaveBeenCalled();
   });
 
   describe('takeoffCalculatorService', () => {
@@ -2060,7 +2077,7 @@ describe('EstimateComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.isCanvasTabOpening).toBeTruthy();
+    expect(component.spinnerLoading()).toBeTrue();
   });
 
   it('should hideItemExplorer', () => {

@@ -39,10 +39,10 @@ namespace hcui_e2e.Helpers.SearchReplace
 
     public void FirstCommonStepsBeforeReplace(string contentSource)
     {
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
+      _waitHelper.WaitUntilUrlContains("takeoff");
       _searchAndReplacePage.ClickLibraryLink();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
+      _waitHelper.WaitUntilUrlContains("takeoff");
       _searchAndReplacePage.ClickContentSourcesDropdownArrow();
       _searchAndReplacePage.SelectContentSource(contentSource);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
@@ -56,8 +56,14 @@ namespace hcui_e2e.Helpers.SearchReplace
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void NavigateToAuditTrailAndSelectAnItemToReplace(int itemToReplaceindex)
+    public void NavigateToAuditTrailAndSelectAnItemToReplace(int itemToReplaceindex, bool graphicalTakeoff = false)
     {
+      if (graphicalTakeoff)
+      {
+        _contentSearchPage.ClickAuditTrailLink();
+        _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+        _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      }
       _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
     }
 
@@ -69,9 +75,9 @@ namespace hcui_e2e.Helpers.SearchReplace
       ClickOnReplaceItemButton();
     }
 
-    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false, bool graphicalTakeoff = false)
     {
-      NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
+      NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex, graphicalTakeoff);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectTradeServiceItem(item);
       ClickOnReplaceItemButton();

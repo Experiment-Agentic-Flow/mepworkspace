@@ -1,0 +1,43 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.grid-container {
+  .status-data-row,
+  .document-type-data-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+  }
+
+  .uploaded {
+    color: $col_trimble_brand_blue_dark;
+  }
+
+  .processing {
+    color: $col_yellow_dark;
+  }
+
+  .completed {
+    color: $col_trimble_brand_neutral_green;
+  }
+
+  .failed {
+    color: $col_red_dark;
+  }
+}
+
+.files-count {
+  font-size: $font-size-12;
+  line-height: 18px;
+  font-weight: $font-weight-bold;
+  margin-bottom: 12px;
+}
+
+.delete-img {
+  cursor: pointer;
+}
+
+.hidden {
+  display: none;
+}
