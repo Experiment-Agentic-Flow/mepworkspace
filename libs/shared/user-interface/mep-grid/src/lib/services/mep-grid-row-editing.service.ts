@@ -56,7 +56,7 @@ export class MepGridRowEditingService {
   }
 
   onEditorPreparing(e: EditorPreparingEvent) {
-    if (e.parentType === 'dataRow') {
+    if (e.parentType === 'dataRow' && e.dataField) { // only apply to data rows with a dataField i.e. not filtering / selection editors
       const defaultKeyDownHandler = e.editorOptions.onKeyDown;
       e.editorOptions.onKeyDown = (e) => {
         this.isRowDirtySignal.set(true);

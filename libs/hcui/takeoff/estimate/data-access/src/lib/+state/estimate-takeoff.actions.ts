@@ -143,7 +143,7 @@ export const updateEstimateLineItemsWbs = createAction(
 );
 
 export const updateEstimateLineItemsWbsSuccess = createAction(
-  '[EstimateTakeoff] Update Estimate Line Items Wbs Success'
+  '[EstimateTakeoff] Update Estimate Line Items Wbs Success', props<{ lineIds: string[] }>()
 );
 
 export const resetIsUpdatedWbsSuccessfully = createAction('[EstimateTakeoff] Reset Is Updated Wbs Successfully');

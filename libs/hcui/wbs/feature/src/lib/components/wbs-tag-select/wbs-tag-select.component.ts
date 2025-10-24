@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   output,
   signal,
   ViewChild,
@@ -21,23 +22,24 @@ import { filter, Subject, withLatestFrom } from 'rxjs';
 import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
 
 @Component({
-    selector: 'mep-wbs-tag-select',
-    imports: [
-        FormsModule,
-        CommonModule,
-        NgSelectModule,
-        NgSelectComponent,
-        DxTooltipModule,
-        DxTemplateModule,
-        TranslocoModule,
-        CreateWbsTagComponent,
-    ],
-    templateUrl: './wbs-tag-select.component.html',
-    styleUrl: './wbs-tag-select.component.scss'
+  selector: 'mep-wbs-tag-select',
+  imports: [
+    FormsModule,
+    CommonModule,
+    NgSelectModule,
+    NgSelectComponent,
+    DxTooltipModule,
+    DxTemplateModule,
+    TranslocoModule,
+    CreateWbsTagComponent,
+  ],
+  templateUrl: './wbs-tag-select.component.html',
+  styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
   @ViewChild('ngSelect') ngSelect: NgSelectComponent;
   @ViewChild('txtSearch') txtSearch!: ElementRef;
+
   private wbsFacade = inject(WbsFacade);
 
   readonly MULTIPLE_VALUES = 'Multiple Values';
@@ -45,7 +47,9 @@ export class WbsTagSelectComponent {
   readonly wbsTree = input<Partial<WorkBreakdownTree>>({});
   readonly useSuggestedTags = input<boolean>(false);
   readonly isSimpleMode = input<boolean>(false); // used to determine whether is in edit mode from grid
+  readonly selectedNodeId = model<string | undefined>();
   readonly onWbsTagSelectionChanged = output<WbsNodeExtended>();
+  readonly onWbsTagSelectionCleared = output<void>();
 
   searchText: WritableSignal<string> = signal('');
   isCreateWbsPopupVisible = signal(false);
@@ -69,9 +73,16 @@ export class WbsTagSelectComponent {
   });
 
   readonly selectedTag = computed<WbsNodeExtended>(() => {
-    const tag = this.useSuggestedTags()
+    var tag = this.useSuggestedTags()
       ? this.wbsFacade.suggestedTags()?.find((tag) => tag.treeId === this.wbsTree().id)
       : this.wbsFacade.selectedTags()?.find((tag) => tag.treeId === this.wbsTree().id);
+
+    // Use the inputted selected nodeId when specified
+    var selectedNodeId = this.selectedNodeId();
+    if (!!selectedNodeId) {
+      tag = this.wbsTags().find((x) => x.id == selectedNodeId) as WbsNodeExtended;
+      return tag;
+    }
 
     return tag || ({ treeId: this.wbsTree().id, treeName: this.wbsTree().name } as WbsNodeExtended);
   });
@@ -99,8 +110,17 @@ export class WbsTagSelectComponent {
 
   onTagChanged(selectedWbsTag: WbsNode) {
     let newSelection: WbsNodeExtended;
+    // Once a selection (including clearing) is made, reset the selectedNodeId
+    // to revert back to using state only
+    this.selectedNodeId.set(null);
     if (!selectedWbsTag) {
-      newSelection = { treeId: this.wbsTree().id, treeName: this.wbsTree().name } as WbsNodeExtended;
+      // Updating to pass null values for the node id to indicate that tag has been cleared.
+      newSelection = {
+        treeId: this.wbsTree().id,
+        treeName: this.wbsTree().name,
+        id: null,
+        nodeName: null,
+      } as WbsNodeExtended;
     } else {
       if (selectedWbsTag.treeId === this.wbsTree().id) {
         newSelection = {
@@ -121,12 +141,11 @@ export class WbsTagSelectComponent {
     } else {
       updatedTags = [newSelection];
     }
-
     this.onWbsTagSelectionChanged.emit(newSelection);
 
     this.useSuggestedTags()
-        ? this.wbsFacade.setSuggestedTags(updatedTags)
-        : this.wbsFacade.setSelectedTags(updatedTags);
+      ? this.wbsFacade.setSuggestedTags(updatedTags)
+      : this.wbsFacade.setSelectedTags(updatedTags);
   }
 
   onCreateNewTagClick() {
