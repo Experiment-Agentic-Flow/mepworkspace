@@ -79,7 +79,7 @@ export class EstimateTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.updateEstimateLineItemsWbs.updateSuccess')
             );
-            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess();
+            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess({ lineIds: action.wbsUpdateRequest.lineIds});
           }),
           catchError(() => {
             this.toastService.error(
@@ -161,11 +161,11 @@ export class EstimateTakeoffEffects {
       ofType(EstimateTakeoffActions.getTypicalLineItemDetails),
       concatMap((action) =>
         this.typicalsApi.getTypicalRowDetails(action.estimateId, action.typicalLineItemId).pipe(
-          map((contents) => {
+          map((typicalDefinition) => {
             return EstimateTakeoffActions.expandedRowItemDetailsLoaded({
-              items: contents.items,
+              items: typicalDefinition.items,
               rowId: action.typicalLineItemId,
-              selectedWbsCategoryName: contents.categoryName,
+              selectedWbsCategoryName: typicalDefinition.categoryName,
             });
           }),
           catchError((error) => {

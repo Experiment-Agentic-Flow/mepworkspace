@@ -7,9 +7,8 @@ import {
   ViewChild,
   EventEmitter,
   Output,
-  SimpleChanges,
-  OnChanges,
   effect,
+  input,
 } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -25,10 +24,9 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { BehaviorSubject, map, take } from 'rxjs';
+import { BehaviorSubject, map } from 'rxjs';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -36,6 +34,7 @@ import { featureScopeFactory } from '../transloco.scope';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { ActivatedRoute } from '@angular/router';
 import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -59,20 +58,18 @@ import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeo
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() selectedWbsCategory: { id: string; name: string };
+export class TypicalItemsGridComponent implements OnInit, OnDestroy {
+  selectedWbsCategory = input<{ id: string; name: string } | undefined>();
   @Output() onItemRemoved: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   gridOptions: MEPGridOptions;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
-  estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
   itemsStorageKey = 'typicals-items';
   alive = true;
   dataSource: DataSource;
   hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
-  selectedWbsCategoryName: string;
   items: EstimateLineItem[];
   isEditTypical: boolean;
 
@@ -81,7 +78,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   constructor(
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
-    private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService,
     private estimateTakeoffApi: EstimateTakeoffApi,
     private route: ActivatedRoute
@@ -93,18 +89,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnInit() {
-    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
-      this.estimateWbsTrees = estimateTrees;
-    });
-
     this.isEditTypical = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedWbsCategory?.currentValue) {
-      const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
-      this.selectedWbsCategoryName = wbsCategoryName;
-    }
     this.configureGrid();
   }
 
@@ -136,13 +121,16 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const countLengthLookupExtensionMethods: CountLengthCellTemplateExtensionMethods = {
       loadCellLookupData: this.lengthAndCountCellLookupData.bind(this),
     };
-    const wbsLookupExtensionMethods: TypicalItemsGridExtensionMethods = {
-      loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
+    const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
+      isWbsCellHidden: (cell) => {
+        return cell.column.dataField.toLowerCase() == this.selectedWbsCategory()?.name.toLocaleLowerCase() },
+      isWbsCellReadOnly: (_) => true,
     };
     const combinedExtensionMethods = {
       ...countLengthLookupExtensionMethods,
-      ...wbsLookupExtensionMethods,
+      ...wbsCellTemplateExtensions
     };
+
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
     this.gridOptions.onContentReady = () => {
@@ -216,35 +204,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
 
     return [quantityToDisplay, showAnnotation];
-  }
-
-  loadWbsLookUpData = (cell) => {
-    const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
-    const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
-    const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
-    const wbsColumn = this.typicalItemsColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
-
-    if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
-      return {
-        isHidden: true,
-      };
-    }
-
-    if (cell.column.name === wbsColumn?.name) {
-      return {
-        wbsNodes: activeCategoryNodes,
-        color: categoryColor,
-      };
-    }
-  };
-
-  getWbsTreeNameFromDatafield(dataField: string) {
-    if (dataField === 'workBreakdown1') {
-      return 'Work Breakdown';
-    } else {
-      const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
-      return fieldName;
-    }
   }
 
   onSelectionChanged(e) {

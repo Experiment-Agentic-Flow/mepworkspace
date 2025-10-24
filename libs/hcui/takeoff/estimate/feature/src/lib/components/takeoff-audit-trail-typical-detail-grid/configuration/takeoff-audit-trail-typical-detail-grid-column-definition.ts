@@ -1,54 +1,60 @@
-import { Injectable } from '@angular/core';
-import {
-  createColumnOptions,
-  MEPColumnOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { inject, Injectable } from '@angular/core';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
-import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
+import { Subject, takeUntil } from 'rxjs';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 
 @Injectable()
-export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
+export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
   isAlive = true;
   wbsColumns: MEPColumnOptions[] = [];
   private readonly unsubscribe$ = new Subject<void>();
   drawings: Drawing[];
   physicalDrawings: PhysicalDrawing[];
-  
+
+  private readonly wbsColumnFactory = inject(WbsColumnFactory);
+
   constructor(
     private translocoService: TranslocoService,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private drawingsApi: DrawingsApi
   ) {
-    this.hcuiEstimatesApi.estimateWbsTreeList$
-      .pipe(
-        filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
-        takeWhile(() => this.isAlive)
-      )
-      .subscribe((wbsTrees) => {
-        this.wbsColumns = wbsTrees.map((tree) => {
-          return createColumnOptions({
-            name: this.formatWbsField(tree.name),
-            dataField: this.formatWbsField(tree.name),
-            caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
-            customCellTemplate: {
-              templateName: 'wbsAuditTrailExtendedCellTemplate',
-              component: WbsAuditTrailExtendedCellTemplateComponent,
-            },
-            allowEditing: false,
-            width: 100,
-            allowFiltering: true,
-          });
-        });
-      });
 
-      this.drawingsApi.allActiveDrawings$
+    this.wbsColumns = this.wbsColumnFactory.createColumns({
+      allowFiltering: true,
+      allowEditing: true,
+    });
+
+    // Add setCellValue handler to each WBS column to manage wbs + wbsMetadata updates
+    this.wbsColumns.forEach((column) => {
+      var wbsDataField = column.dataField;
+      const wbsMetadataField = 'wbsMetadata';
+      column.setCellValue = (newData, wbsNodeWithMetadata, currentData) => {
+        // Update or remove metadata on the line depending on if a tag was selected or cleared
+        const selectedTag = wbsNodeWithMetadata.value;
+        const updatedMetadata = { ...(currentData[wbsMetadataField] || {}) };
+        if (selectedTag) {
+          updatedMetadata[wbsDataField] = {
+            forestId: wbsNodeWithMetadata.forestId,
+            nodeId: wbsNodeWithMetadata.nodeId,
+            treeId: wbsNodeWithMetadata.treeId,
+            categoryName: wbsNodeWithMetadata.categoryName,
+          };
+        } else {
+          delete updatedMetadata[wbsDataField];
+        }
+        newData[wbsDataField] = selectedTag; // set the tag value
+        newData[wbsMetadataField] = updatedMetadata; // set new metadata
+      };
+    });
+
+    this.drawingsApi.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
 
@@ -56,7 +62,7 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((physicalDrawings) => (this.physicalDrawings = physicalDrawings));
   }
-  
+
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
@@ -127,7 +133,6 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
     allowSorting: false,
     width: 150,
-    
   });
 
   length = createColumnOptions({
@@ -138,7 +143,7 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     width: 95,
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
-    allowFiltering: false,     
+    allowFiltering: false,
     calculateDisplayValue: this.lengthCalculateDisplayValue.bind(this),
   });
 
@@ -150,34 +155,28 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     width: 95,
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
-    allowFiltering: false,     
+    allowFiltering: false,
     calculateDisplayValue: this.countCalculateDisplayValue.bind(this),
   });
 
   countCalculateDisplayValue(lineItem) {
-    if (
-      lineItem.assemblyType === AssemblyType.Count ||
-      lineItem.assemblyType === AssemblyType.LengthAndCount
-    ) {
-       return lineItem.assemblyCount;
+    if (lineItem.assemblyType === AssemblyType.Count || lineItem.assemblyType === AssemblyType.LengthAndCount) {
+      return lineItem.assemblyCount;
     } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Count) {
       return lineItem.quantity;
     } else {
-      return null
+      return null;
     }
   }
 
   lengthCalculateDisplayValue(lineItem) {
-    if (
-      lineItem.assemblyType === AssemblyType.Length ||
-      lineItem.assemblyType === AssemblyType.LengthAndCount
-    ) {
+    if (lineItem.assemblyType === AssemblyType.Length || lineItem.assemblyType === AssemblyType.LengthAndCount) {
       return lineItem.assemblyLength;
     } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Length) {
       return lineItem.quantity;
     } else {
-      return null
-    }    
+      return null;
+    }
   }
 
   drawingCalculateDisplayValue(lineItem) {
@@ -187,12 +186,5 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
       : drawing == null
         ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
         : drawing.name;
-  }
-  
-   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
-   formatWbsField(defaultTreeName: string) {
-    return defaultTreeName === 'Work Breakdown'
-      ? 'workBreakdown1'
-      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 }
