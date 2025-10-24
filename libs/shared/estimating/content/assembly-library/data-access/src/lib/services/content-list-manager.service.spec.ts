@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ContentListManagerService } from './content-list-manager.service';
-import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 
 describe('ContentListManagerService', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('ContentListManagerService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         ContentListManagerService,
-        { provide: LIST_MANAGER_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
+        { provide: LIST_MANAGEMENT_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
       ],
     });
   });
@@ -21,7 +21,7 @@ describe('ContentListManagerService', () => {
 
   describe('getItemsByIds', () => {
     it('should call the specified URI with selected items Ids', () => {
-      const listManagementURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
 
       const items = [
         {
