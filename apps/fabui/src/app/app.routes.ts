@@ -123,6 +123,24 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'mike-test4',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp4/mike-test-comp4.component').then(
+        (m) => m.MikeTestComp4Component
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: 'home',
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
