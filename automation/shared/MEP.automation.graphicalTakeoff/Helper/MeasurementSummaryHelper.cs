@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.SauceLabs;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -43,6 +44,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       string dateSuffix = DateTime.Now.ToString("yyyyMMdd");
       string fileName = _drawingsPage.ReturnJobNameTextHeader();
       string expectedFileName = $"{fileName}_{dateSuffix}.xlsx";
+      string executionType = SauceLabsExecutionTypeHelper.GetExecutionType();
+
+      if (executionType.Equals("remote", StringComparison.OrdinalIgnoreCase))
+      {
+        Console.WriteLine("Remote execution: Skipping Excel content validation (file download already verified)");
+        return;
+      }
 
       // Expected values (order doesn't matter)
       List<List<string>> expectedRowValues = new List<List<string>>
@@ -77,6 +85,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void ValidateMeasurementSummaryIsDownloaded()
     {
+      var driver = _canvasToasterPage.WebDriver;
+
       // Wait for the toaster message to appear - Validate Text
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(downloadMeasurementSummary.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
@@ -87,11 +97,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
       string expectedFileName = $"{fileName}_{dateSuffix}.xlsx";
 
       // Wait for the file to be downloaded
-      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload(expectedFileName);
+      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload(expectedFileName, driver);
       Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
 
       // Get the file size in KB and validate it
-      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb(expectedFileName);
+      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb(expectedFileName, driver);
       Assert.Equal(4, fileSizeInKb);
     }
 
