@@ -94,18 +94,34 @@ export class ReportsComponent implements OnDestroy {
         };
       });
 
+    // Handle Power BI token refresh
     this.reportFacade.refreshTokenSuccess$.pipe(takeUntilDestroyed()).subscribe((response) => {
       this.reportConfiguration = {
         ...this.reportConfiguration,
         accessToken: response.embedToken.token,
       };
-
-      const reportContainer = document.getElementById('embedPaginatedReport');
-      if (reportContainer) {
-        this.powerBi.reset(reportContainer);
-        this.powerBi.embed(reportContainer, this.reportConfiguration);
-      }
+      this.resetAndEmbedReport();
     });
+
+    // Handle authentication token refresh
+    this.mepAuthenticateApi.tokenRefreshSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      console.log('Authentication token refreshed in ReportsComponent');
+      if (this.reportConfiguration.parameterValues) {
+        this.reportConfiguration.parameterValues = this.reportConfiguration.parameterValues.map((param) =>
+          param.name === 'AccessToken' ? { ...param, value: this.mepAuthenticateApi.accessToken() } : param
+        );
+      }
+      this.resetAndEmbedReport();
+    });
+  }
+
+  //reset and embed report with updated configuration
+  private resetAndEmbedReport(): void {
+    const reportContainer = document.getElementById('embedPaginatedReport');
+    if (reportContainer) {
+      this.powerBi.reset(reportContainer);
+      this.powerBi.embed(reportContainer, this.reportConfiguration);
+    }
   }
 
   ngOnDestroy(): void {
