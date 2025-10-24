@@ -430,10 +430,10 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  saveSelectionRectangle(rectCoords, patternCoords) {
+  saveSelectionRectangle(rectCoords, patternCoords, rectangleId: string) {
     this.store.dispatch(
       SharedGraphicalTakeoffActions.saveSelectionRectangle({
-        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords },
+        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords, id: rectangleId},
       })
     );
   }

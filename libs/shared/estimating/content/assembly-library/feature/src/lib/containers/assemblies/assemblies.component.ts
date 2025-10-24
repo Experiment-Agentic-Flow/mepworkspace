@@ -140,6 +140,6 @@ export class AssembliesComponent {
   closePopUp() {
     this.aiDesignationsFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
-    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
+    this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
   }
 }

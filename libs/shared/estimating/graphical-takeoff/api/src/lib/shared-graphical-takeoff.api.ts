@@ -280,7 +280,9 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
 
-  abstract cancelSelectionRectangle(): void;
+  abstract cancelSelectionRectangle(rectangleId: string): void;
+
+  abstract cancelAllSelectionRectangles(): void;
 
   abstract setShowAddEndpointPopup(show: boolean): void;
 }
