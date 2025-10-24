@@ -17,22 +17,25 @@ export class SelectionRectangleButtonsManagerComponent {
   getAiSchedulesSuccess = input<boolean>(false);
   noResultsFound = input<boolean>(false);
   aiScheduleTitle = input<string>('');
+  selectionRectangleInProgress: SelectionRectangle = null;
+  currentDrawingId = null;
+  
 
   @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
   @Output() onCancel = new EventEmitter();
 
   constructor(
     private selectionRectangleService: SelectionRectangleService,
-    private aiDesignationsFacade: AiDesignationsFacade
   ) {
     effect(() => {
       const selectedDrawing = this.selectedDrawing();
 
-      if (selectedDrawing) {
+      //only update if the drawing has changed
+      if (selectedDrawing && this.currentDrawingId !== selectedDrawing.id) {
+        this.currentDrawingId = selectedDrawing.id;
         const rectanglesOnDrawing = this.selectionRectangleService.getSelectionRectanglesForDrawing(selectedDrawing.id);
 
         const newButtonsItems: SelectionRectangleButtonItem[] = [];
-
         rectanglesOnDrawing.forEach((r) => {
           newButtonsItems.push({
             selectionRectangle: r,
@@ -47,11 +50,12 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     effect(() => {
-      const currentSelectionRectangle = this.selectionRectangleService.currentSelectionRectangle();
-      if (currentSelectionRectangle) {
-       this.updateItem(
+      const selectionRectangleInProgress = this.selectionRectangleService.currentSelectionRectangle();
+      if (selectionRectangleInProgress) {
+        this.selectionRectangleInProgress = {...selectionRectangleInProgress};
+        this.updateItem(
           {
-            selectionRectangle: currentSelectionRectangle,
+            selectionRectangle: this.selectionRectangleInProgress,
             aiScheduleSuccess: false,
             noResultsFound: false,
             aiScheduleTitle: '',
@@ -61,17 +65,25 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     effect(() => {
+      const selectionRectangles = this.selectionRectangleService.selectionRectangles();
+      console.log('Selection Rectangles Updated:', selectionRectangles);
+     
+    });
+
+    effect(() => {
       const getAiSchedulesSuccess = this.getAiSchedulesSuccess();
       const noResultsFound = this.noResultsFound();
       const scheduleTitle = this.aiScheduleTitle();
-
-      this.updateItem({
-        selectionRectangle: this.selectionRectangleService.currentSelectionRectangle()!,
-        aiScheduleSuccess: getAiSchedulesSuccess,
-        noResultsFound: noResultsFound,
-        aiScheduleTitle: scheduleTitle,
-        drawingPngPath: this.selectedDrawing()?.pngPath,
-      });
+      
+      if (this.selectionRectangleInProgress) {
+        this.updateItem({
+          selectionRectangle: this.selectionRectangleInProgress,
+          aiScheduleSuccess: getAiSchedulesSuccess,
+          noResultsFound: noResultsFound,
+          aiScheduleTitle: scheduleTitle,
+          drawingPngPath: this.selectedDrawing()?.pngPath,
+        });
+      }
     });
 
     this.selectionRectangleService.cancelAllSelectionRectangles$.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -82,7 +94,7 @@ export class SelectionRectangleButtonsManagerComponent {
   updateItem(itemToUpdate: SelectionRectangleButtonItem) {
      this.buttonsItems.update((items) => {
         return [
-          ...items.filter((i) => i.selectionRectangle.id !== itemToUpdate.selectionRectangle.id),
+          ...items.filter((i) => i.selectionRectangle.id !== itemToUpdate.selectionRectangle?.id),
           { ...itemToUpdate },
         ];
       });
@@ -93,6 +105,8 @@ export class SelectionRectangleButtonsManagerComponent {
   }
 
   onSelectionRectangleCancel() {
+    this.buttonsItems.update(items => items.filter((i) => i.selectionRectangle.id !== this.selectionRectangleInProgress?.id));
+    this.selectionRectangleInProgress = null;
     this.onCancel.emit();
   }
 

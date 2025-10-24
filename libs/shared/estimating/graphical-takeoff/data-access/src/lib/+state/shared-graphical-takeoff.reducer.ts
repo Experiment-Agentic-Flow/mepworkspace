@@ -33,7 +33,6 @@ export interface SharedGraphicalTakeoffState {
   mergeMode: boolean;
   splitMode: boolean;
   selectionRectangles: SelectionRectangle[];
-  selectionRectangleInProgress: SelectionRectangle;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -59,7 +58,6 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   mergeMode: false,
   splitMode: false,
   selectionRectangles: [],
-  selectionRectangleInProgress: null,
 };
 
 const reducer = createReducer(
@@ -123,7 +121,6 @@ const reducer = createReducer(
     return {
       ...state, 
       selectionRectangles: [...filteredRectangles, {...action.rectangleToSave}],
-      selectionRectangleInProgress: {...action.rectangleToSave}
     };
   }),
   on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state, action) => {
@@ -131,7 +128,6 @@ const reducer = createReducer(
     return { 
       ...state, 
       selectionRectangles: [...filteredRectangles], 
-      selectionRectangleInProgress: action.rectangleId === state.selectionRectangleInProgress?.id ? null : state.selectionRectangleInProgress
     };
   }),
    on(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles, (state) => {   
@@ -141,8 +137,19 @@ const reducer = createReducer(
       selectionRectangleInProgress: null
     };
   }),
+  on(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus, (state, action) => {
+    const selectedRectangles = state.selectionRectangles.map(rect => {
+      if (rect.id === action.rectangleId) {
+        return { ...rect, inProgress: action.inProgress };
+      }
+      return rect;
+    });
 
-
+    return { 
+      ...state, 
+      selectionRectangles: [...selectedRectangles] 
+    };
+  }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {
       return state;

@@ -286,6 +286,8 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
+  abstract updateSelectionRectangleStatus(inProgress: boolean, rectangleId: string): void;
+
   abstract setShowAddEndpointPopup(show: boolean): void;
 }
 

@@ -194,6 +194,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.selectionRectangleService.cancelAllSelectionRectangles();
   }
 
+  updateSelectionRectangleStatus(inProgress: boolean, rectangleId: string): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(inProgress, rectangleId);
+  }
+
   setShowAddEndpointPopup(show: boolean): void {
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
   }

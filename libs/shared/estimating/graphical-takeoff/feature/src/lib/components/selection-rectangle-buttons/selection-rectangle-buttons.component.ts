@@ -46,6 +46,7 @@ export class SelectionRectangleButtonsComponent {
           StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE,
           this.buttonItem().selectionRectangle.id
         );
+         this.selectionRectangleService.updateSelectionRectangleStatus(false, this.buttonItem().selectionRectangle.id);
         this.isDesignationCreated = true;
       }
     });

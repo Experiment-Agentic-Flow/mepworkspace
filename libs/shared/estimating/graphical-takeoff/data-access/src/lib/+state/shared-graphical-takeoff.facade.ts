@@ -436,17 +436,21 @@ export class SharedGraphicalTakeoffFacade {
   saveSelectionRectangle(rectCoords, patternCoords, rectangleId: string, drawingId: string) {
     this.store.dispatch(
       SharedGraphicalTakeoffActions.saveSelectionRectangle({
-        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords, id: rectangleId, drawingId},
+        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords, id: rectangleId, drawingId, inProgress: true},
       })
     );
   }
 
-   cancelSelectionRectangle(rectangleId: string) {
+  cancelSelectionRectangle(rectangleId: string) {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle({rectangleId}));
   }
 
   cancelAllSelectionRectangles() {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
+  }
+
+  updateSelectionRectangleStatus(inProgress: boolean, rectangleId: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({inProgress, rectangleId}));
   }
 
   changeCanvasMode(mode: MODES) {

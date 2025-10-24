@@ -22,5 +22,6 @@ export interface SelectionRectangle {
   };
   id: string;  
   drawingId: string;
+  inProgress: boolean;
 }
 
