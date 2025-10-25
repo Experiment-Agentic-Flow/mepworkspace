@@ -18,7 +18,7 @@ import {
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, SpinnerComponent, TextInputLogic, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -108,18 +108,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       setCanvasTool: jasmine.createSpy('setCanvasTool'),
     });
 
-    const userAppSettingManagerStub = <any>{
-      getSettingByKeys(key) {
-        return of();
-      },
-
-      setSettingByKeys(value, key) {},
-
-      getSettings() {
-        return of({});
-      },
-    };
-
     snackbarService = jasmine.createSpyObj('SnackbarService', ['show']);
 
     const formulaRepositoryStub = <any>{
@@ -157,7 +145,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },        
         { provide: SnackbarService, useValue: snackbarService },
       ],
     }).compileComponents();
@@ -509,25 +496,5 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         SnackbarEntryActionType.None
       );
     });
-  });
-
-  it('should send message to parent when onAutoLinkEnabledChanged', () => {
-    component.autoLinkEnabled = false;
-    
-    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
-
-    component.onAutoLinkEnabledChanged(true);
-    expect(component.autoLinkEnabled).toBe(true);
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should send message to parent when onAutoUpdateEnabledChanged', () => {
-    component.autoUpdateEnabled = false;
-    
-    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
-
-    component.onAutoUpdateEnabledChanged(true);
-    expect(component.autoUpdateEnabled).toBe(true);
-    expect(emitSpy).toHaveBeenCalled();
   });
 });

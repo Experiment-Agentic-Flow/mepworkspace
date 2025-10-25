@@ -158,9 +158,9 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                     data.okText = this.translation.translate(isCut ? "cut" : "delete");
 
                     if (isCut)
-                        modalAdapter.confirmClicked = () => setTimeout(() => this.executeClipboardCut("noConfirm"));
+                        modalAdapter.confirmClicked = () => setTimeout(() => this.doExecuteClipboardCut(undefined, true));
                     else
-                        modalAdapter.confirmClicked = () => setTimeout(() => this.executeDelete("noConfirm"));
+                        modalAdapter.confirmClicked = () => setTimeout(() => this.doExecuteDelete(undefined, true));
                     
                     modalAdapter.init(data);
                     modalAdapter.show();
@@ -171,14 +171,17 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
 
         return false;
     }
-
     public executeDelete(arg?: any): boolean {
+        return this.doExecuteDelete(arg, false);
+    }
+
+    public doExecuteDelete(arg?: any, noConfirm?: boolean): boolean {
         //For multiselect, delete key is working when delete icon is in disabled state too
         //so checking condition in spreadsheet
         if (this.queryDelete(undefined, arg)) {
             const selection = this.viewState.getSelection();
 
-            if (arg !== "noConfirm") {
+            if (!noConfirm) {
                 if (this.showDeleteOrCutConfirmation(false, selection))
                     return;
             }
@@ -322,13 +325,18 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
     }
 
     public executeClipboardCut(arg?: any): boolean {
+        return this.doExecuteClipboardCut(arg, false);
+    }
+
+    public doExecuteClipboardCut(arg?: any, noConfirm?: boolean): boolean {
+
         let actionCompleted = false;
         // It must be set (to reduce UT setup)
         //if (this.viewState) 
         {
             const selection = this.viewState.getSelection();
 
-            if (arg != "noConfirm") {
+            if (!noConfirm) {
                 if (this.showDeleteOrCutConfirmation(true, selection))
                     return;
             }

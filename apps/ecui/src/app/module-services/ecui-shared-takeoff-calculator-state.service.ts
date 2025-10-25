@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -17,7 +18,7 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
   annotationGroups$: Observable<AnnotationGroup[]>;
   annotationsSaved$: Observable<{ annotationGroupIds: string[]; correlationId: string }>;
   currentAnnotation$: Observable<AnnotationGroup>;
-  annotationsMeasurementSystem$: Observable<MeasurementSystem>;
+  isMetricAnnotations = false;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -26,10 +27,13 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
   ) {
     super();
     
-    this.annotationsMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
     this.annotationGroups$ = annotationsFacade.annotationGroups$;
     this.annotationsSaved$ = annotationsFacade.annotationsSaved$;
     this.currentAnnotation$ = annotationsFacade.currentAnnotation$;
+
+    this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(takeUntilDestroyed()).subscribe((measurementSystem) => {
+      this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
+    });    
   }
 
   linkAnnotationGroup(groupId: string, takeoffId: string) {
@@ -71,4 +75,16 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
 
     return result;
   }
+
+  public getDrawingAreaUnit(): string {
+    return this.isMetricAnnotations ? "m2" : "sqft"; // this will do for now
+  }
+
+  public getDrawingLengthUnit(): string {
+    return this.isMetricAnnotations ? "m" : "ft"; // this will do for now
+  }
+
+  public getDrawingCountUnit(): string {
+    return "each";
+  }  
 }

@@ -12,6 +12,8 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { PassValue } from '../../../../data/pass';
 import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
 import { translate, TranslocoService } from '@jsverse/transloco';
+import { StateService } from '../../../../application-services/state.service';
+
 
 interface EvaluatedFormulaResultWithContext {
   result: EvaluatedFormulaResult,
@@ -36,8 +38,13 @@ export class LinkedMeasurementsService {
   private readonly formulaEngineManager = inject(FormulaEngineManager);
   private readonly unitRepository = inject(UnitRepository);
   private readonly translocoService = inject(TranslocoService);
+
   private formulaRetrievalConcurrencyLimit: number = 5; // Define how many formulas to retrieve concurrently. Note some of the formulas will actually be available in the repository
   private formulaEvaluationConcurrencyLimit: number = 5; // Define how many formulas to evaluate concurrently. Note some of the formulas will be evaluated locally.
+
+  constructor(private stateService: StateService) {
+
+  }
 
   // Return the updated pass values corresponding to the out of sync measurements linked to the input estimate items
   // No changes are done on the estimate items themselves
@@ -128,6 +135,82 @@ export class LinkedMeasurementsService {
     );
   }
   
+  public getUpdatedValuesFromOutOfSyncPassValues(estimateItemsWithOutOfSyncPasses: Map<string,EstimateItemWithOutOfSyncMeasurements>): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+    const operationResult: UpdateFromOutOfSyncMeasurementsResult = { 
+      itemsWithOutOfSyncMeasurements: []
+    };
+
+    if (estimateItemsWithOutOfSyncPasses.size === 0) {
+      return of(operationResult);
+    }
+
+    return this.unitRepository.getUnits().pipe(
+      switchMap((allUnitsWithCode) => {
+        const requiredFormulas$ = this.retrieveFormulasForOutOfSyncPasses(estimateItemsWithOutOfSyncPasses, this.formulaEngineManager, allUnitsWithCode, this.unitRepository.getRepositoryByKey());
+        return requiredFormulas$.pipe(
+          map(formulasWithContext => ({ formulasWithContext, estimateItemsWithOutOfSyncPasses }))
+        );
+      }),
+      switchMap(({formulasWithContext, estimateItemsWithOutOfSyncPasses}) => {
+        for (const formulaWithContext of formulasWithContext) {
+          const foundItem = estimateItemsWithOutOfSyncPasses.get(formulaWithContext.itemKey);
+          const foundPassWithOutOfSyncMeasurements = foundItem.passes.get(formulaWithContext.passNumber);
+          foundPassWithOutOfSyncMeasurements.formula = formulaWithContext.formula;
+          foundPassWithOutOfSyncMeasurements.failureReason = formulaWithContext.failureReason;
+        }
+
+        const formulaEvaluations$ = this.runFormulaEvaluations(estimateItemsWithOutOfSyncPasses, this.formulaEngineManager, this.unitRepository.getRepositoryByKey());
+        return formulaEvaluations$.pipe(
+          map(resultsWithContext => ({ resultsWithContext, estimateItemsWithOutOfSyncPasses }))
+        );
+      }),
+      map(({resultsWithContext, estimateItemsWithOutOfSyncPasses}) => {
+        for (const formulaEvaluationResultWithContext of resultsWithContext) {
+          const currentItem = estimateItemsWithOutOfSyncPasses.get(formulaEvaluationResultWithContext.itemKey);
+          const currentPass = currentItem.passes.get(formulaEvaluationResultWithContext.passNumber);
+          const formulaResult = formulaEvaluationResultWithContext.result;
+          if (formulaResult) {
+            if (formulaResult.errors?.length) {
+              currentPass.failureReason = this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationErrors') + ' ' + formulaResult.errors.map(e => e.message).join('; ');
+            }
+            if (formulaResult.userErrorMessages?.length) {
+              if (!currentPass.failureReason) {
+                currentPass.failureReason = '';
+              } else {
+                currentPass.failureReason += '. ';
+              }
+              currentPass.failureReason += this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUserErrorMessages') + ' ' + formulaResult.userErrorMessages.join('; ');
+            }
+            if (formulaResult.userWarningMessages?.length) {
+              if (!currentPass.failureReason) {
+                currentPass.failureReason = '';
+              } else {
+                currentPass.failureReason += '. ';
+              }
+              currentPass.failureReason += this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUserWarningMessages') + ' ' + formulaResult.userWarningMessages.join('; ');
+            }
+            if (!currentPass.failureReason) {
+              currentPass.updatedPassResult = new PassValue(
+                currentPass.originalPass.result?.name,
+                currentPass.originalPass.result?.unit, 
+                formulaResult.resultVariableValue?.value, 
+                currentPass.originalPass.result?.valueName,
+                currentPass.originalPass.result?.drawingId,
+                currentPass.originalPass.result?.annotationId,
+              );
+              currentPass.updatedPassValues = formulaEvaluationResultWithContext.usedPassValues;
+            }
+          } else {
+            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUnknownError')
+          }
+        }
+        operationResult.itemsWithOutOfSyncMeasurements = Array.from(estimateItemsWithOutOfSyncPasses.values());
+        return operationResult;
+      })
+    );
+  }
+
+
   private getEstimateItemsWithOutOfSyncMeasurements(
     estimateItems: Map<string, EstimateItem>, 
     measurementsByIds: Map<string, Measurement>, 
@@ -406,17 +489,17 @@ export class LinkedMeasurementsService {
     if (unitTypeDisplayName === UnitTypeTypeName.Length) {
       const length = measurement.length;
       if (length !== 0) {
-        measurementValue = unitRepository.doUnitConversion(length, this.getDrawingLengthUnit(), unit); 
+        measurementValue = unitRepository.doUnitConversion(length, this.stateService.getDrawingLengthUnit(), unit); 
       }
     } else if (unitTypeDisplayName === UnitTypeTypeName.Area) {
       const area = measurement.area;
       if (area !== 0) {
-        measurementValue = unitRepository.doUnitConversion(area, this.getDrawingAreaUnit(), unit);
+        measurementValue = unitRepository.doUnitConversion(area, this.stateService.getDrawingAreaUnit(), unit);
       }
     } else if (unitTypeDisplayName === UnitTypeTypeName.Count) {
       const count = measurement.count;
       if (count !== 0) {
-        measurementValue = unitRepository.doUnitConversion(count, this.getDrawingCountUnit(), unit);
+        measurementValue = unitRepository.doUnitConversion(count, this.stateService.getDrawingCountUnit(), unit);
       }
     }
     let failureReason: string = null;
@@ -425,20 +508,5 @@ export class LinkedMeasurementsService {
     }
 
     return {measurementValue, failureReason};
-  }
-
-  // TODOSS - These methods below are copied from takeoff-calculator.component
-  private getDrawingAreaUnit(): string {
-    // Since we only support imperial, we always have only 'sqft' from canvas.
-    return 'sqft';
-  }
-
-  private getDrawingLengthUnit(): string {
-    // Since we only support imperial, we always have only 'ft' from canvas.
-    return 'ft';
-  }
-
-  private getDrawingCountUnit(): string {
-    return 'each';
   }
 }

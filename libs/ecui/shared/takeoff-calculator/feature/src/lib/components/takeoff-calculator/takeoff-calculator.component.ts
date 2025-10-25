@@ -377,7 +377,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public takeoffQuantityLabel: string;
   public enteredValueLabel: string;
   public quantityResultLabel: string;
-  public isMetricAnnotations = false;
 
   private translationLanguageChanged: TranslationLanguageChanged;
   private unsubscribe = new Subject<void>();
@@ -390,6 +389,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
+
+  titleSeparator: string;  
 
   currentAnnotationGroupInProgress: AnnotationGroup;
   selectedAnnotationGroup: AnnotationGroup;
@@ -438,6 +439,16 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return this.isCombinedTotalEstimateItem;
   }
 
+  get itemTitle(): string {
+    let code = this.takeoffCalculatorEstimateItem?.code ?? "";
+    let description = this.takeoffCalculatorEstimateItem?.description ?? "";
+    if (code && description) {
+        return code + this.titleSeparator + description;
+    }
+
+    return code + description;
+  }
+
   constructor(
     private translation: TranslocoService,
     private readonly formulaRepository: FormulaRepository,
@@ -481,10 +492,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   setUpAnnotationObservables() {
-    this.stateService.annotationsMeasurementSystem$.pipe(takeUntil(this.unsubscribe)).subscribe((measurementSystem) => {
-      this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
-    });
-
     this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
       this.showTakeoffVariableOutOfSyncLinks();
@@ -587,6 +594,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   languageChanged() {
+    this.titleSeparator = this.translation.translate("codeAndDescriptionSeparator");
+
     this.passNumberTemplateText = this.translation.translate("passes.passNumberTitle");
     this.passNewText = this.translation.translate("passes.passNewTitle");
   
@@ -879,7 +888,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.showSnackBar(snackBarMessageKey, snackBarMessageArg);
 
       this.initializeTakeoffVariables(this.variablesList);
-      
+      this.clearAutoLinkFromAllVariables();
+
       this.calculationResultLogic.setValueDirect(0);
       this.passRemark = "";
       this.passRemarkLogic.setValueDirect(this.passRemark);
@@ -1297,9 +1307,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.useSelectedFormula = !Formula.isAutoFormulaId(formula.id);
     }
 
-    this.setFormula(formula);
-    const lastPass = this.passTable.passes.last();
-    lastPass.formulaId = Formula.isAutoFormulaId(formula.id) ? "" : formula.id;      
+    if (this.useSelectedFormula) {
+      this.setFormula(formula);
+      const lastPass = this.passTable.passes.last();
+      lastPass.formulaId = Formula.isAutoFormulaId(formula.id) ? "" : formula.id;      
+    }
   }
 
   onFormulaSelectSelected(selected: SuggestionSelection): void {
@@ -1319,18 +1331,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         }
       }
     } 
-  }
-
-  public getDrawingAreaUnit(): string {
-    return this.isMetricAnnotations ? "m2" : "sqft"; // this will do for now
-  }
-
-  public getDrawingLengthUnit(): string {
-    return this.isMetricAnnotations ? "m" : "ft"; // this will do for now
-  }
-
-  public getDrawingCountUnit(): string {
-    return "each";
   }
 
   trimAnnotationValue(value: number) {
@@ -1415,19 +1415,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       if (unitTypeDisplayName === UnitTypeTypeName.Length) {
         const length = this.stateService.getAnnotationGroupLength(annotationGroup);
         if (length != undefined)
-          value = this.unitRepository.doUnitConversion(length, this.getDrawingLengthUnit(), unit); 
+          value = this.unitRepository.doUnitConversion(length, this.stateService.getDrawingLengthUnit(), unit); 
 
         annotationUnitTypeName = UnitTypeTypeName.Length;
       } else if (unitTypeDisplayName === UnitTypeTypeName.Area) {
         const area = this.stateService.getAnnotationGroupArea(annotationGroup);
         if (area != undefined)
-          value = this.unitRepository.doUnitConversion(area, this.getDrawingAreaUnit(), unit); 
+          value = this.unitRepository.doUnitConversion(area, this.stateService.getDrawingAreaUnit(), unit); 
 
         annotationUnitTypeName = UnitTypeTypeName.Area;
       } else if (unitTypeDisplayName === UnitTypeTypeName.Count) {
         const count = this.stateService.getAnnotationGroupCount(annotationGroup);
         if (count != undefined)
-          value = this.unitRepository.doUnitConversion(count, this.getDrawingCountUnit(), unit);
+          value = this.unitRepository.doUnitConversion(count, this.stateService.getDrawingCountUnit(), unit);
 
         annotationUnitTypeName = UnitTypeTypeName.Count;
       }
@@ -1613,8 +1613,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tv.textInputLogic.setValueDirect(tv.variable.initialValue ?? 0); 
         tv.drawingId = undefined; 
         tv.annotationId = undefined;
-        tv.resetAutoLinkProgress();
-        tv.isCurrentAutoLink = false;
         this.takeoffCalculatorValues.push(Variable.toVariableValue(tv.variable));
       });
 
