@@ -12,6 +12,8 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
+import { StateService } from '../../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
 
 describe('LinkedMeasurementsService', () => {
   let service: LinkedMeasurementsService;
@@ -27,6 +29,12 @@ describe('LinkedMeasurementsService', () => {
     };
     evaluateFormula: jasmine.Spy;
   };
+
+  let stateService = MockService(StateService);
+
+  stateService.getDrawingAreaUnit = () => { return "sqft"; };
+  stateService.getDrawingLengthUnit = () => { return "ft"; };
+  stateService.getDrawingCountUnit = () => { return "each"; };
 
   beforeEach(() => {
     measurementsApiMock = jasmine.createSpyObj<MeasurementsApi>('MeasurementsApi', ['getMeasurementsByEstimateId']);
@@ -194,6 +202,7 @@ describe('LinkedMeasurementsService', () => {
       ],
       providers: [
         LinkedMeasurementsService,
+        { provide: StateService, useValue: stateService },
         { provide: MeasurementsApi, useValue: measurementsApiMock },
         { provide: FormulaEngineManager, useValue: formulaEngineManagerMock },
         // use the actual unit repository since it is easier to mock the units service (it actually returns copies of the real units)

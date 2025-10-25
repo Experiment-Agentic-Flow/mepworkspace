@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
@@ -87,6 +87,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
       clearSelectedAnnotationGroup: () => {},
       deleteAnnotationGroupById: (id: string) => {},
+      getDrawingAreaUnit: () => { return "sqft"; },
+      getDrawingLengthUnit: () => { return "ft"; },
+      getDrawingCountUnit: () => { return "each"; },
     });
 
     titleBarService = MockService(TitleBarService);
@@ -106,6 +109,19 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         return 'sqft';
       },
     };
+
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key) {
+        return of();
+      },
+
+      setSettingByKeys(value, key) {},
+
+      getSettings() {
+        return of({});
+      },
+    };
+
 
     annotationsApi = MockService(AnnotationsApi, {
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
@@ -144,6 +160,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: MultiWindowManager, useValue: multiWindowManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },        
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
       ],
@@ -283,6 +300,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   it('should call annotationQuantitiesChanged when currentAnnotation$ called with an annotation group that matches on of the one loaded here at the start', () => {
     let mockAnnotationGroup = {
       id: 'ag-123',
+      estimateLineItemId: 'itemid',
       annotations: [{ id: 'an-123' }],
     } as AnnotationGroup;      
     const stateService = TestBed.inject(StateService);
@@ -293,21 +311,26 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const spy = spyOn(component, 'annotationQuantitiesChanged');
+    const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
+    component.autoUpdateEnabled = false;
     component.annotationGroups = [];
     currentAnnotation$.next(mockAnnotationGroup);
-
     expect(spy).toHaveBeenCalledTimes(0);
 
     component.annotationGroups = [mockAnnotationGroup];
     currentAnnotation$.next(mockAnnotationGroup);
+    expect(spy).toHaveBeenCalledTimes(0);
 
+    component.autoUpdateEnabled = true;
+    component.annotationGroups = [mockAnnotationGroup];
+    currentAnnotation$.next(mockAnnotationGroup);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('should call annotationQuantitiesChanged when annotationsSaved$ called with an annotation group that matches on of the ones loaded here at the start', () => {
     let mockAnnotationGroup = {
       id: 'ag-123',
+      estimateLineItemId: 'itemid',
       annotations: [{ id: 'an-123' }],
     } as AnnotationGroup;            
     let mockAnnotationSaved = {
@@ -324,15 +347,18 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const spy = spyOn(component, 'annotationQuantitiesChanged');
+    const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
     component.annotationGroups = [];
     annotationsSaved$.next(mockAnnotationSaved);
-
     expect(spy).toHaveBeenCalledTimes(0);
 
+    component.autoUpdateEnabled = false;
     component.annotationGroups = [mockAnnotationGroup];
     annotationsSaved$.next(mockAnnotationSaved);
+    expect(spy).toHaveBeenCalledTimes(0);
 
+    component.autoUpdateEnabled = true;
+    annotationsSaved$.next(mockAnnotationSaved);
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
@@ -350,7 +376,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.annotationQuantitiesChanged(mockAnnotationGroup)
+    component.linkedAnnotationQuantitiesChanged(mockAnnotationGroup)
 
     expect(spy).toHaveBeenCalled();
     expect(multiWindowManager.sendMessageToParent).toHaveBeenCalled();
@@ -448,4 +474,24 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({ id: '', name: estimate.name });
   });
+
+  it('should send message to parent when onAutoLinkEnabledChanged', () => {
+    component.autoLinkEnabled = false;
+    
+    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+
+    component.onAutoLinkEnabledChanged(true);
+    expect(component.autoLinkEnabled).toBe(true);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should send message to parent when onAutoUpdateEnabledChanged', () => {
+    component.autoUpdateEnabled = false;
+    
+    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+
+    component.onAutoUpdateEnabledChanged(true);
+    expect(component.autoUpdateEnabled).toBe(true);
+    expect(emitSpy).toHaveBeenCalled();
+  });  
 });

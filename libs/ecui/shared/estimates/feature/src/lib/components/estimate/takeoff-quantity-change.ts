@@ -15,7 +15,9 @@ import {
   ViewState,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
-  SnackbarService
+  SnackbarService,
+  ConfirmModalData,
+  ModalAdapter
 } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -29,6 +31,12 @@ import {
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { CONVERSION_ERROR, EstimateItemPassModifier } from './estimate-item-pass-modifier';
+import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
+import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
+import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+
+const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
+const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
 
 interface LinkUnlinkStateService {
   linkAnnotationGroup: (groupId: string, takeoffId: string) => void; 
@@ -44,6 +52,7 @@ export class TakeoffQuantityChange {
     public viewState: ViewState,
     public translation: TranslocoService,
     public linkUnlinkStateService: LinkUnlinkStateService,
+    public linkedMeasurementsService: LinkedMeasurementsService,
     public takeoffCalculatorService: TakeoffCalculatorService,
     public unitRepository: UnitRepository,
     public snackbarService: SnackbarService,   
@@ -309,14 +318,14 @@ export class TakeoffQuantityChange {
     annotationId: string,
     countValueAndUnit: ValueAndUnit, 
     lengthValueAndUnit: ValueAndUnit, 
-    areaValueAndUnit: ValueAndUnit): { estimateItem: EstimateItem, changes: { passNumber: number, passValues: PassValue[]}[]}[] {
-    const estimateItemChanges: { estimateItem: EstimateItem, changes: { passNumber: number, passValues: PassValue[]}[]}[] = [];
+    areaValueAndUnit: ValueAndUnit): Map<string, EstimateItemWithOutOfSyncMeasurements> {
+    const estimateItemChanges = new Map<string, EstimateItemWithOutOfSyncMeasurements>();
     const repositoryByKey = this.unitRepository.getRepositoryByKey();
 
     estimateItems.forEach((estimateItem) => {
-      let changes: { passNumber: number, passValues: PassValue[]}[] = [];
+      let estItemChangedPasses = new Map<string, PassWithOutOfSyncMeasurements>();
       Object.values(estimateItem.passesByNumber).forEach((pass) => {
-        let change: { passNumber: number, passValues: PassValue[]} =  { passNumber: pass.passNumber, passValues: []};
+        let changedPass: PassWithOutOfSyncMeasurements = { originalPass: pass, outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>(), formula: null, updatedPassResult: null, updatedPassValues: [], failureReason: ""}; //{ passNumber: pass.passNumber, passValues: []};
         pass.values.forEach((passValue) => {
           if (passValue.annotationId === annotationId) {
             const unitByCode = repositoryByKey.getByKey(passValue.unit);
@@ -333,24 +342,108 @@ export class TakeoffQuantityChange {
               if (valueAndUnit) {
                 let value = this.unitRepository.doUnitConversion(valueAndUnit.value, valueAndUnit.unit, passValue.unit);         
                 if (Math.abs(passValue.value - value) > 0.0000001) {
-                  // create a new passValue with the new count or length or area
-                  change.passValues.push(new PassValue(passValue.name, passValue.unit, value, passValue.valueName, passValue.drawingId, passValue.annotationId));
+                  const outOfSyncPassValue: PassValueWithOutOfSyncMeasurement = { originalPassValue: passValue, updatedMeasurementValue: value, failureReason: "" };
+                  changedPass.outOfSyncPassValues.set(passValue.name, outOfSyncPassValue);
                 }
               }
             } 
           }
         });
 
-        if (change.passValues.length) {
-          changes.push(change);
+        if (changedPass.outOfSyncPassValues.size) {
+          estItemChangedPasses.set(pass.passNumber.toString(), changedPass);
         }
       });
   
-      if (changes.length) {
-        estimateItemChanges.push({ estimateItem: estimateItem, changes: changes})
+      if (estItemChangedPasses.size) {
+        estimateItemChanges.set(estimateItem.id, { estimateItem: estimateItem, passes: estItemChangedPasses});
       }
     });    
 
     return estimateItemChanges;
   }
+  
+  
+  processUpdateFromPassChangeOperation(
+    estimateItems: Map<string,EstimateItemWithOutOfSyncMeasurements>, 
+    spinnerController: EstimateCommandSpinnerController
+  ): void {
+    spinnerController.showSpinner();
+
+    this.linkedMeasurementsService.getUpdatedValuesFromOutOfSyncPassValues(estimateItems).subscribe({
+      next: (result) => {
+        try {
+          let estimateItemsWithOutOfSyncMeasurementsCount = 0;
+          let passesWithOutOfSyncMeasurementsCount = 0;
+          let successfullyUpdatedPasesCount = 0;
+          try {
+            this.estimateDataAccess.batchUpdateBegin();
+            this.undoRedoStack.startBlock(
+              this.uiContext,
+              ChangeType.Update,
+              ChangeMethod.ReplacePass
+            );
+            for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
+              estimateItemsWithOutOfSyncMeasurementsCount++;
+              for (const currentPass of currentItem.passes.values()) {
+                passesWithOutOfSyncMeasurementsCount++;
+                if (currentPass.failureReason) {
+                  continue;
+                }
+
+                try {
+                  const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
+                    currentItem.estimateItem,
+                    currentPass.updatedPassResult.value,
+                    currentPass.updatedPassResult.unit,
+                    currentPass.updatedPassValues,
+                    currentPass.originalPass.remark,
+                    currentPass.originalPass.passNumber,
+                    this.unitRepository,
+                    this.viewState,
+                    this.uiContext,
+                  );
+                  if (!failureReason) {
+                    successfullyUpdatedPasesCount++;
+                  }
+                } catch (e) {
+                  console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
+                }
+              }
+            }
+          } finally {
+            this.undoRedoStack.endBlock();
+            this.estimateDataAccess.batchUpdateEnd((count: number, typeId?: string) => {
+              console.log(`Successful operation to replace pass values on ${count} items`);
+            });
+          }
+        } finally {
+          spinnerController.hideSpinner();
+        }
+      },
+      error: (err) => {
+        this.snackbarService.show(
+          SNACKBAR_CALLER,
+          SnackbarEntryMessageType.Error,
+          this.translation.translate('updateFromLinkedMeasurements.exceptionEncounteredWhileUpdatingFromLinkedMeasurement') + ` ${err.message || err.toString()}`,
+          SnackbarEntryActionType.None
+        );
+
+        spinnerController.hideSpinner();
+      }
+    });
+  }
+
+  updateEstimateItemsFromAnnotationChange(
+    estimateItems: EstimateItem[],
+    annotationId: string,
+    countValueAndUnit: ValueAndUnit, 
+    lengthValueAndUnit: ValueAndUnit, 
+    areaValueAndUnit: ValueAndUnit,
+    spinnerController: EstimateCommandSpinnerController) {
+    const estimateItemsWithOutOfSyncPasses = this.getChangesFromAnnotationUpdate(estimateItems, annotationId, countValueAndUnit, lengthValueAndUnit, areaValueAndUnit);
+
+    this.processUpdateFromPassChangeOperation(estimateItemsWithOutOfSyncPasses, spinnerController);
+  }
 }
+

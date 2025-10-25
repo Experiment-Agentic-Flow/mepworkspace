@@ -1,8 +1,8 @@
 import { Component, inject, OnDestroy, OnInit, ViewChild, signal, WritableSignal } from '@angular/core';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
-import { MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { BaseModalData, BsSimpleModalComponent, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { FieldPath, MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -13,6 +13,7 @@ import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { UserAppSettingsGraphicalTakeoff, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -36,14 +37,23 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
   customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
+  public autoLinkEnabled = false;
+  public autoUpdateEnabled = false;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    public userAppSettingManager: UserAppSettingManager,
     private stateService: StateService,
     private titleBarService: TitleBarService,
     private translation: TranslocoService,
     public readonly unitRepository: UnitRepository,
   ) {
+    this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue: UserDataModelValue) => {
+      const appData = userDataModelValue?.graphicalTakeoff ?? {} as UserAppSettingsGraphicalTakeoff;
+      this.autoLinkEnabled = appData?.autoLinkEnabled ?? false;
+      this.autoUpdateEnabled = appData?.autoUpdateEnabled ?? false;
+    });
 
     this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
@@ -74,7 +84,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  annotationQuantitiesChanged(annotationGroup: AnnotationGroup) {
+  linkedAnnotationQuantitiesChanged(annotationGroup: AnnotationGroup) {
     const qtys = this.stateService.getAnnotationGroupQuantities(annotationGroup);
     const data = {} as { id: string, count: ValueAndUnit, length: ValueAndUnit,  area: ValueAndUnit };
     
@@ -84,6 +94,20 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     data.area = qtys.area;
 
     this.multiWindowManager.sendMessageToParent('graphicalTakeoffAnnotationChanged', data);
+  }
+
+  onAutoLinkEnabledChanged(newValue: boolean) {
+    if (this.autoLinkEnabled != newValue) {
+      this.autoLinkEnabled = newValue;
+      this.userAppSettingManager.setSettingByKeys(this.autoLinkEnabled, FieldPath.nameof<UserDataModelValue>("graphicalTakeoff"),  FieldPath.nameof<UserAppSettingsGraphicalTakeoff>("autoLinkEnabled"));
+    }
+  }
+
+  onAutoUpdateEnabledChanged(newValue: boolean) {
+    if (this.autoUpdateEnabled != newValue) {
+      this.autoUpdateEnabled = newValue;
+      this.userAppSettingManager.setSettingByKeys(this.autoUpdateEnabled, FieldPath.nameof<UserDataModelValue>("graphicalTakeoff"),  FieldPath.nameof<UserAppSettingsGraphicalTakeoff>("autoUpdateEnabled"));
+    }
   }
 
   ngOnInit(): void {
@@ -101,18 +125,18 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotation$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       if (annotationGroup) {
         const existingAnnotationGroup = this.annotationGroups.find((ag) => ag.id === annotationGroup.id);      
-        if (existingAnnotationGroup) {
-          this.annotationQuantitiesChanged(annotationGroup);
+        if (this.autoUpdateEnabled && existingAnnotationGroup && existingAnnotationGroup.estimateLineItemId) {
+          this.linkedAnnotationQuantitiesChanged(annotationGroup);
         }
       }
     });
 
     this.stateService.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
-      if (result?.annotationGroupIds) {
+      if (result?.annotationGroupIds?.length) {
         const annotationGroup = this.annotationGroups.find((annotationGroup) => annotationGroup.id === result.annotationGroupIds[0]);      
 
-        if (annotationGroup) {
-          this.annotationQuantitiesChanged(annotationGroup);
+        if (this.autoUpdateEnabled && annotationGroup && annotationGroup.estimateLineItemId) {
+          this.linkedAnnotationQuantitiesChanged(annotationGroup);
         }
       }
     });       

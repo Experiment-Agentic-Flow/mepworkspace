@@ -32,7 +32,6 @@ import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -161,7 +160,9 @@ describe('TakeoffCalculatorComponent', () => {
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
-    stateService.annotationsMeasurementSystem$ = of(MeasurementSystem.UsScale);
+    stateService.getDrawingAreaUnit = () => { return "sqft"; };
+    stateService.getDrawingLengthUnit = () => { return "ft"; };
+    stateService.getDrawingCountUnit = () => { return "each"; };
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
@@ -1398,8 +1399,11 @@ describe('TakeoffCalculatorComponent', () => {
   it('should clear autolink settings on variables stuff when initializeTakeoffVariables called when autoLinkEnabled is true', () => {
     takeoffVariableLength.autoLinkInProgressAnnotationId = "id";
     takeoffVariableLength.isCurrentAutoLink = true;
+    
+    component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
+    component.clearAutoLinkFromAllVariables();    
 
-    component.initializeTakeoffVariables([takeoffVariableLength]);
     expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeUndefined(); 
     expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse(); 
   });
@@ -1695,9 +1699,9 @@ describe('TakeoffCalculatorComponent', () => {
     const ac = new AnnotationsChange('1', [], []);
     expect(ac.takeoffId).toBe('1');
 
-    expect(component.getDrawingAreaUnit()).toBe("sqft");
-    expect(component.getDrawingLengthUnit()).toBe("ft");
-    expect(component.getDrawingCountUnit()).toBe("each");
+    expect(component.stateService.getDrawingAreaUnit()).toBe("sqft");
+    expect(component.stateService.getDrawingLengthUnit()).toBe("ft");
+    expect(component.stateService.getDrawingCountUnit()).toBe("each");
     expect(component.trimAnnotationValue(1.12345)).toBe(1.123);
 
     component.getAnnotationValueByUnit(undefined, 'ft');

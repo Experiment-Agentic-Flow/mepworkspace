@@ -363,8 +363,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: [] };
-      if (typeof arg !== 'number')
-        arg = -1;
 
       if (this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.firstOrDefault((mw) => mw.id === 'repriceModal');

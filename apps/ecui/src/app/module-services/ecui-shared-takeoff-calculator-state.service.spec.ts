@@ -32,9 +32,11 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     },
   };    
 
-  const estimatesFacadeStub = {
-    selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
-  };
+  const estimatesFacadeStub = <any> {
+      get selectedEstimateMeasurementSystem$() {
+        return of(MeasurementSystem.UsScale);
+      },      
+    };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -71,6 +73,27 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
       subject.unlinkTakeoffs([{ takeoffId: '1' }]);
 
       expect(facadeSpy).toHaveBeenCalledWith(<UnlinkTakeoffId[]>[{ takeoffId: '1' }]);
+    });
+  });
+
+  describe('EstimatesFacade', () => {
+    it('should set up isMetricAnnotations', () => {
+      let measurementSystem = MeasurementSystem.UsScale;
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      const facadeSpy = spyOnProperty(estimatesFacadeStub, 'selectedEstimateMeasurementSystem$', 'get').and.returnValue(of(measurementSystem));
+      const subject = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
+
+      expect(subject.isMetricAnnotations).toBe(false);
+
+      expect(subject.getDrawingAreaUnit()).toBe("sqft");
+      expect(subject.getDrawingLengthUnit()).toBe("ft");
+      expect(subject.getDrawingCountUnit()).toBe("each");
+
+      subject.isMetricAnnotations = true;
+
+      expect(subject.getDrawingAreaUnit()).toBe("m2");
+      expect(subject.getDrawingLengthUnit()).toBe("m");
+      expect(subject.getDrawingCountUnit()).toBe("each");
     });
   });
 

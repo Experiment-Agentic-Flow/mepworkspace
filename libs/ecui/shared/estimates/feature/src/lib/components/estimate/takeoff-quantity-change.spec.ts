@@ -31,6 +31,8 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { Pass, PassType, PassValue } from '../../data/pass';
 import { TakeoffQuantityChange } from './takeoff-quantity-change';
+import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
+import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 
   
 describe('TakeoffQuantityChange', () => {
@@ -58,6 +60,13 @@ describe('TakeoffQuantityChange', () => {
       get wbsItemIntersectsDeleted$() {return of(undefined)},
       get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
   };
+
+  const linkedMeasurementsService = <LinkedMeasurementsService> {
+    getUpdatedValuesFromOutOfSyncPassValues(items: Map<string,EstimateItemWithOutOfSyncMeasurements>) {
+      return of({ itemsWithOutOfSyncMeasurements: []});
+    }
+  }
+
   const ecNotifier = new EstimateChangeNotifier();
 
   let subject: TakeoffQuantityChange;
@@ -117,7 +126,7 @@ describe('TakeoffQuantityChange', () => {
     undoRedoStack = new UndoRedoStack();
     const snackbarService = TestBed.inject(SnackbarService);
 
-    subject = new TakeoffQuantityChange(viewState, translation, stateServiceStub, takeoffCalculatorService, unitRepository, snackbarService, estimateDataAccess, undoRedoStack, uiContext);
+    subject = new TakeoffQuantityChange(viewState, translation, stateServiceStub, linkedMeasurementsService, takeoffCalculatorService, unitRepository, snackbarService, estimateDataAccess, undoRedoStack, uiContext);
     subject.takeoffCalculatorEstimateItem = estimateItem;
   });
 

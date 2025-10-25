@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
@@ -36,9 +37,9 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   ) {
     super();
     
-    this.estimatesFacade.selectedEstimate$.subscribe((mepEstimateDto) => {
-      this.isMetricAnnotations = mepEstimateDto.measurementSystem === MeasurementSystem.MetricScale;
-    });
+    this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(takeUntilDestroyed()).subscribe((measurementSystem) => {
+      this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
+    });   
 
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
 

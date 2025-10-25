@@ -217,6 +217,7 @@ import { ModalAdapterIds } from './modal-adapter-ids';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
+import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -403,9 +404,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   ];
 
   // Helpers
-  readonly chipHelper: ChipHelper = new ChipHelper(this.viewState);
-  readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
-  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+  readonly chipHelper: ChipHelper;
+  readonly panelToolbarHelper: PanelToolbarHelper;
+  readonly toolbarHelper: ToolbarHelper;
 
   private _gridOptions: GridOptions;
   get gridOptions() {
@@ -484,6 +485,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private itemService: CostLibraryItemService,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
+    private linkedMeasurementsService: LinkedMeasurementsService,
     private stateService: StateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
@@ -506,6 +508,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     });
     
+    this.chipHelper = new ChipHelper(this.viewState);
+    this.panelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
+    this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+
     this.estimateCommands = new EstimateCommands(
         this.viewState,
         this.clipboard,
@@ -1060,8 +1066,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
 
-  executeCommand(cmdName: string): boolean {
-    return this.estimateCommands.executeCommand(cmdName);
+  executeCommand(cmdName: string, arg?: any): boolean {
+    return this.estimateCommands.executeCommand(cmdName, arg);
   }
 
   queryCommand(cmdName: string, reloadCommandState = false) {
@@ -1235,8 +1241,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.spreadSheetSelectedItemChanged(row, true);
       } else if (value.event === "graphicalTakeoffAnnotationChanged") {
         const data = value.data as { id: string, count: ValueAndUnit, length: ValueAndUnit, area: ValueAndUnit};
-        const changes = this.takeoffQuantityChange.getChangesFromAnnotationUpdate(this.estimate.estimateItems.getAll(), data.id, data.count, data.length, data.area);
-
+        const allEstimateItems = this.estimate.estimateItems.getAll();
+        this.takeoffQuantityChange.updateEstimateItemsFromAnnotationChange(allEstimateItems, data.id, data.count, data.length, data.area, this.spinnerController);
       } else if (value.event === "showLinkedItems") {
         const annotationId = value.data.annotationId;
         if (annotationId) {
@@ -1537,6 +1543,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.viewState,
       this.translation,
       this.stateService,
+      this.linkedMeasurementsService,
       this.takeoffCalculatorService,
       this.unitRepository,
       this.snackbarService,   
@@ -2293,7 +2300,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (sender) {
       const command = sender.selectedItem as ContextMenuCommand;
       if (command && !command.disabled) {
-        command.execute();
+        this.executeCommand(command.name, { spinnerController: this.spinnerController});
         if (
           command.name == SpreadsheetRowCellCommandNames.ClipboardCopy ||
           command.name == SpreadsheetRowCellCommandNames.ClipboardCut
@@ -3299,8 +3306,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem", estimateItemJson);
       }
     }
-    console.log("setTakeoffCalculatorEstimateItem", estimateItem);
-
+    
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (this.takeoffQuantityChange)
       this.takeoffQuantityChange.takeoffCalculatorEstimateItem = estimateItem;

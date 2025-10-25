@@ -9,10 +9,13 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EcuiSharedEstimatesStateService } from './ecui-shared-estimates-state.service';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EcuiSharedEstimatesStateService', () => {
   let service: EcuiSharedEstimatesStateService;
   let annotationsFacade: AnnotationsFacade;
+  let estimatesFacade: EstimatesFacade;
   let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
 
   const sharedUserSettingsFacadeStub = <any>{
@@ -40,12 +43,20 @@ describe('EcuiSharedEstimatesStateService', () => {
       graphicalTakeoffSettings$: of({} as any),
     });
 
+    estimatesFacade = MockService(EstimatesFacade, {
+      get selectedEstimateMeasurementSystem$() {
+        return of(MeasurementSystem.UsScale);
+      },      
+    });
+    
+
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
 
     TestBed.configureTestingModule({
       providers: [
         provideMockStore({}),
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedUserSettingsFacade, userFactory: () => sharedUserSettingsFacadeStub },
         {
@@ -74,4 +85,25 @@ describe('EcuiSharedEstimatesStateService', () => {
       expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith(<UnlinkTakeoffId[]>[{ takeoffId: '1' }]);
     });
   });
+
+  describe('EstimatesFacade', () => {
+    it('should set up isMetricAnnotations', () => {
+      let measurementSystem = MeasurementSystem.UsScale;
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      const facadeSpy = spyOnProperty(estimatesFacadeStub, 'selectedEstimateMeasurementSystem$', 'get').and.returnValue(of(measurementSystem));
+      const subject = TestBed.inject(EcuiSharedEstimatesStateService);
+
+      expect(subject.isMetricAnnotations).toBe(false);
+
+      expect(subject.getDrawingAreaUnit()).toBe("sqft");
+      expect(subject.getDrawingLengthUnit()).toBe("ft");
+      expect(subject.getDrawingCountUnit()).toBe("each");
+
+      subject.isMetricAnnotations = true;
+
+      expect(subject.getDrawingAreaUnit()).toBe("m2");
+      expect(subject.getDrawingLengthUnit()).toBe("m");
+      expect(subject.getDrawingCountUnit()).toBe("each");
+    });
+  });  
 });

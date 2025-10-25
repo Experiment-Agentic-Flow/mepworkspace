@@ -128,6 +128,8 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Message } from 'ngx-multi-window';
+import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
+import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -266,6 +268,16 @@ export async function estCompBeforeEachAsync() {
     clearAssemblyError() { }
   };
 
+  const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
+    getUpdatedValuesFromOutOfSyncPassValues(estimateItems: Map<string,EstimateItemWithOutOfSyncMeasurements>) {
+      return of({ itemsWithOutOfSyncMeasurements: []});
+    },
+
+    getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string, EstimateItem>) {
+      return of({ itemsWithOutOfSyncMeasurements: []});
+    }
+  }
+
   messageSubject = new Subject<Message>();
 
   const multiWindowManager = {
@@ -358,6 +370,7 @@ export async function estCompBeforeEachAsync() {
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
       { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+      { provide: LinkedMeasurementsService, useFactory: () => linkedMeasurementsServiceStub },
       //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
       LabEqDbsFacadeStub.provide(),
       AssemblyFormulaRepositoryStub.provide(),
@@ -523,7 +536,7 @@ describe('EstimateComponent', () => {
         // Setup
         const multiWindowManager = TestBed.inject(MultiWindowManager);        
         const estimateItem = new EstimateItem("1", "1");
-        const estimateItemChanges: { estimateItem: EstimateItem, changes: { passNumber: number, passValues: PassValue[]}[]}[] = [];        
+        const estimateItemChanges = new Map<string, EstimateItemWithOutOfSyncMeasurements>;        
         const message = {
           event: 'graphicalTakeoffAnnotationChanged',
           data: {}
@@ -2116,7 +2129,7 @@ describe('EstimateComponent', () => {
   it('should executeCommand', () => {
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
-    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh, undefined);
   });
 
   it('should queryCommand', () => {
@@ -2128,7 +2141,7 @@ describe('EstimateComponent', () => {
   it('should showChooseWbsItemDialog', () => {
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.showChooseWbsItemDialog();
-    expect(spy).toHaveBeenCalledWith(EstimateItemCommandNames.ChooseWbsItem);
+    expect(spy).toHaveBeenCalledWith(EstimateItemCommandNames.ChooseWbsItem, undefined);
   });
 
   it('should gridClipboardChanged', () => {
@@ -2148,14 +2161,14 @@ describe('EstimateComponent', () => {
     const event = { key: KeyboardEventKey.Enter, shiftKey: false, stopPropagation: () =>{} , preventDefault: () =>{}  } as KeyboardEvent
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.findTextOnKeyDown(event);
-    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindNext);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindNext, undefined);
   });
 
   it('should findTextOnKeyDown FindPrevious', () => {
     const event = { key: KeyboardEventKey.Enter, shiftKey: true, stopPropagation: () =>{} , preventDefault: () =>{} } as KeyboardEvent
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.findTextOnKeyDown(event);
-    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindPrevious);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindPrevious, undefined);
   });
 
   it('should findTextInputEscaped', () => {

@@ -6,11 +6,14 @@ export abstract class StateService {
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract annotationsSaved$: Observable<{ annotationGroupIds: string[]; correlationId: string }>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
-  abstract annotationsMeasurementSystem$: Observable<MeasurementSystem>;  
 
   abstract linkAnnotationGroup(groupId: string, takeoffId: string);
   abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);
   abstract getAnnotationGroupLength(annotationGroup: AnnotationGroup): number;
   abstract getAnnotationGroupCount(annotationGroup: AnnotationGroup): number;
   abstract getAnnotationGroupArea(annotationGroup: AnnotationGroup): number;
+
+  abstract getDrawingAreaUnit(): string;
+  abstract getDrawingLengthUnit(): string;
+  abstract getDrawingCountUnit(): string;
 }

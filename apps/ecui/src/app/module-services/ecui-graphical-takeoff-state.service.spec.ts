@@ -13,6 +13,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('GraphicalTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -32,6 +33,9 @@ describe('GraphicalTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
+      get selectedEstimateMeasurementSystem$() {
+        return of(MeasurementSystem.UsScale);
+      },          
     };
 
     const annotationQuantityProcessor = {
