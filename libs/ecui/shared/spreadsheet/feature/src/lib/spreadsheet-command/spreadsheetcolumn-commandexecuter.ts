@@ -120,11 +120,14 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
 
       columnToLeft = this._viewState.columns[columnIndex-1];
 
-
+      let canUnhide = false; 
       if (columnToLeft && columnToLeft.hidden)
-          return true;
+        canUnhide = true;
 
-      return false;
+      if (state)
+        state.isDisabled = !canUnhide;
+
+      return canUnhide;
   }
 
   public executeUnhideColumnRight(arg?: any): boolean {
@@ -144,10 +147,14 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
 
       columnToRight = this._viewState.columns[columnIndex+1];
 
+      let canUnhide = false; 
       if (columnToRight && columnToRight.hidden)
           return true;
 
-      return false;
+      if (state)
+        state.isDisabled = !canUnhide;
+  
+      return canUnhide;
   }
 
   public querySetFrozenColumn(commandState?: CommandState, arg?: any): boolean {

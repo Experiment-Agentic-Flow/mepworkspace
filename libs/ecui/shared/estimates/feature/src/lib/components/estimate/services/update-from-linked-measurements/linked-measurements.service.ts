@@ -38,13 +38,10 @@ export class LinkedMeasurementsService {
   private readonly formulaEngineManager = inject(FormulaEngineManager);
   private readonly unitRepository = inject(UnitRepository);
   private readonly translocoService = inject(TranslocoService);
+  private readonly stateService = inject(StateService);
 
   private formulaRetrievalConcurrencyLimit: number = 5; // Define how many formulas to retrieve concurrently. Note some of the formulas will actually be available in the repository
   private formulaEvaluationConcurrencyLimit: number = 5; // Define how many formulas to evaluate concurrently. Note some of the formulas will be evaluated locally.
-
-  constructor(private stateService: StateService) {
-
-  }
 
   // Return the updated pass values corresponding to the out of sync measurements linked to the input estimate items
   // No changes are done on the estimate items themselves
