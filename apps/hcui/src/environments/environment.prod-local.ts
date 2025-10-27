@@ -59,6 +59,6 @@ export const environment: IEnvironment = {
 
   requestSupplierFromAddress: 'noreply@trimble.com',
   requestSupplierFromName: 'Trade Service',
-  requestSupplierToAddress: 'tod_moore@trimble.com',
-  requestSupplierToName: 'Tod Moore',
+  requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-ug@trimble.com',
+  requestSupplierToName: 'Supplier Pricing New Distributor Requests UG',
 };

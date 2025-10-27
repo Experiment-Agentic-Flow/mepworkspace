@@ -803,19 +803,9 @@ describe('CustomItemGridComponent', () => {
   });
 
   describe('OnContentReady', () => {
-    it('should prepare no data text on content ready', () => {
+    it('should prepare no data text on content ready using requestAnimationFrame', () => {
+      jest.useFakeTimers();
       stateService.contentViewType$ = of(ContentViewType.UK);
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
-        switch (translationKey) {
-          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfoTitle':
-            return 'noEstimateCustomItemsInfoTitle';
-          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfo':
-            return 'noEstimateCustomItemsInfo';
-          default:
-            return '';
-        }
-      });
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
@@ -834,8 +824,12 @@ describe('CustomItemGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
+      // Execute requestAnimationFrame callback
+      jest.runAllTimers();
       fixture.detectChanges();
+
       expect(noDataDiv.innerHTML).toContain('<mep-no-data-placeholder></mep-no-data-placeholder>');
+      jest.useRealTimers();
     });
 
     it('should not show the no data text when the grid has items', () => {
@@ -865,6 +859,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should replace dx-datagrid-nodata with mep-no-data-placeholder when the datasource of grid is empty array', () => {
+      jest.useFakeTimers();
       const mockDataSource = {
         items: jest.fn().mockReturnValue([]),
         store: jest.fn().mockReturnValue({
@@ -897,9 +892,143 @@ describe('CustomItemGridComponent', () => {
       gridDataSource.items = () => [];
 
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      // Execute requestAnimationFrame callback
+      jest.runAllTimers();
       fixture.detectChanges();
 
-      expect(grid.innerHTML).toContain('dx-datagrid-nodata');
+      expect(grid.innerHTML).toContain('<mep-no-data-placeholder></mep-no-data-placeholder>');
+      jest.useRealTimers();
+    });
+
+    it('should use ViewContainerRef to create embedded view for no data text when datasource is empty', () => {
+      jest.useFakeTimers();
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      } as any;
+
+      fixture.detectChanges();
+
+      // Mock empty datasource
+      component.dataSource = {
+        items: () => [],
+      } as any;
+
+      const viewContainerRefClearSpy = jest.spyOn(component['viewContainerRef'], 'clear');
+      const viewContainerRefCreateSpy = jest.spyOn(component['viewContainerRef'], 'createEmbeddedView');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      jest.runAllTimers();
+
+      expect(viewContainerRefClearSpy).toHaveBeenCalled();
+      expect(viewContainerRefCreateSpy).toHaveBeenCalledWith(component.noDataTextTemplate);
+      jest.useRealTimers();
+    });
+  });
+
+  describe('Window Resize', () => {
+    it('should prepare no data text on window resize when datasource is empty', () => {
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      // Mock empty datasource
+      component.dataSource = {
+        items: () => [],
+      } as any;
+
+      window.dispatchEvent(new Event('resize'));
+
+      expect(noDataDiv.innerHTML).toContain('<mep-no-data-placeholder></mep-no-data-placeholder>');
+    });
+
+    it('should not show no data text on resize when datasource has items', () => {
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      // Mock datasource with items
+      component.dataSource = {
+        items: () => [{ id: '1', quantity: 10 }],
+      } as any;
+
+      window.dispatchEvent(new Event('resize'));
+
+      expect(noDataDiv.innerHTML).not.toContain('<mep-no-data-placeholder></mep-no-data-placeholder>');
+    });
+
+    it('should stop listening for resize events when component is destroyed', () => {
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      component.dataSource = {
+        items: () => [],
+      } as any;
+
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      fixture.destroy();
+
+      window.dispatchEvent(new Event('resize'));
+
+      expect(noDataDiv.innerHTML).not.toContain('<mep-no-data-placeholder></mep-no-data-placeholder>');
     });
   });
 });

@@ -2,10 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { CountLengthCellTemplateComponent } from './count-length-cell-template.component';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { DxTemplateHost } from 'devextreme-angular';
 import { of } from 'rxjs';
-import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('CountLengthCellTemplateComponent', () => {
   let fixture: ComponentFixture<CountLengthCellTemplateComponent>;
@@ -53,7 +52,7 @@ describe('CountLengthCellTemplateComponent', () => {
     const cell = {
       data: {
         annotationGroupId: 'test123',
-        measureType: MeasureType.Length,
+        measureType: ItemMeasureType.Length,
         quantity: 3,
       },
       column: { name: 'length' },
@@ -70,7 +69,7 @@ describe('CountLengthCellTemplateComponent', () => {
   it('should not display the annotation icon when there is no annotationGroupId', () => {
     const cell = {
       data: {
-        measureType: MeasureType.Count,
+        measureType: ItemMeasureType.Count,
         quantity: 3,
       },
       column: { name: 'count' },
@@ -88,7 +87,7 @@ describe('CountLengthCellTemplateComponent', () => {
     const cell = {
       data: {
         annotationGroupId: 'test123',
-        measureType: MeasureType.Count,
+        measureType: ItemMeasureType.Count,
         quantity: 3,
       },
       column: { name: 'count' },
@@ -136,7 +135,7 @@ describe('CountLengthCellTemplateComponent', () => {
   it('should handle length column for item with measure type length', () => {
     const cell = {
       data: {
-        measureType: MeasureType.Length,
+        measureType: ItemMeasureType.Length,
         quantity: 25,
       },
       column: { name: 'length' },
@@ -183,7 +182,7 @@ describe('CountLengthCellTemplateComponent', () => {
   it('should handle count column for item with measure type count', () => {
     const cell = {
       data: {
-        measureType: MeasureType.Count,
+        measureType: ItemMeasureType.Count,
         quantity: 5,
       },
       column: { name: 'count' },
