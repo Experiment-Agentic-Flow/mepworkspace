@@ -26,6 +26,27 @@ export class SelectionRectangleService {
     ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.repositionSelectionRectangleButtons();
     });
+
+    effect(() => {
+      this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+
+      //when drawing changes, clear all selection rectangles from canvas that are not for the current drawing
+      this.selectionRectangleAnnotations.forEach(rectangle => {
+        if (rectangle){
+          if (rectangle.drawingId !== this.sharedGraphicalTakeoffFacade.loadedDrawingId()) {
+            const canvas = rectangle?.canvas;
+            if (canvas) {
+              canvas.remove(rectangle);
+              canvas.requestRenderAll();
+            }
+          } else{
+            const canvas = rectangle?.canvas;
+            canvas?.add(rectangle);
+            canvas.requestRenderAll();
+          }
+        }
+      });
+    });
   }
 
   getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
