@@ -22,13 +22,12 @@
       (createEstimateEvent)="onCreateEstimate()"
       (copyEstimateEvent)="onCopyEstimate($event)"
       (editEstimateEvent)="onEditEstimate($event)"
-      (rowDoubleClickEvent)="onRowDblClick($event)"      
+      (rowDoubleClickEvent)="onRowDblClick($event)"
     >
       <mep-manage-job
         manageEstimateComponent
         (close)="onCloseCreateJobPopup()"
         [isPopUpVisible]="isCreateJobPopUpVisible"
-        [isProjectSelectionEnabled]="true"
         [projectId]="projectId"
         [selectedEstimate]="selectedEstimate"
         [isNewJob]="!isOnEditJob()"

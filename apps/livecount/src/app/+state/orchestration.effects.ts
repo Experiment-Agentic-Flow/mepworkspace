@@ -122,48 +122,41 @@ export class OrchestrationEffects {
     )
   );
 
-  createProjectFromJobCreation$ = createEffect(() =>
+  createProjectForJob$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LivecountJobsActions.manageJobWithNewProject, LivecountJobsActions.updateJobWithNewProject),
       map((action) => {
-        return LivecountProjectsActions.createProjectFromJobCreation(action.pendingJob.name);
+        return LivecountProjectsActions.createProjectForJob(action.pendingJob.name);
       })
     )
   );
 
-  createJobWhenNewProjectWasCreated$ = createEffect(() =>
+  handleJobAfterProjectCreation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
-      withLatestFrom(this.livecountJobsFacade.pendingJob$, this.livecountJobsFacade.pendingJobOperation$),
-      filter(([_, pendingJob, operation]) => !!pendingJob && operation === PendingJobOperation.Create),
-      mergeMap(([action, pendingJob, _operation]) => {
-        const newPendingJob = { ...pendingJob };
-        newPendingJob.projectId = action.payload.id;
-        return [
-          ProjectsActions.selectProject(action.payload.id),
-          EstimateActions.createEstimate({ estimate: newPendingJob }),
-        ];
+      ofType(LivecountProjectsActions.createProjectForJobSuccess),
+      withLatestFrom(
+        this.livecountJobsFacade.pendingJob$,
+        this.livecountJobsFacade.pendingJobOperation$
+      ),
+      filter(
+        ([_, pendingJob, operation]) =>
+          !!pendingJob &&
+          (operation === PendingJobOperation.Create || operation === PendingJobOperation.Update)
+      ),
+      mergeMap(([action, pendingJob, operation]) => {
+        const updatedJob = { ...pendingJob, projectId: action.payload.id };
+
+        const jobAction =
+          operation === PendingJobOperation.Create
+            ? EstimateActions.createEstimate({ estimate: updatedJob })
+            : EstimateActions.updateSelectedEstimate({ estimate: updatedJob });
+
+        return [ProjectsActions.selectProject(action.payload.id), jobAction];
       })
     )
   );
 
-  updateJobWhenNewProjectWasCreated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
-      withLatestFrom(this.livecountJobsFacade.pendingJob$, this.livecountJobsFacade.pendingJobOperation$),
-      filter(([_, pendingJob, operation]) => !!pendingJob && operation === PendingJobOperation.Update),
-      mergeMap(([action, pendingJob, _operation]) => {
-        const updatedJob = { ...pendingJob };
-        updatedJob.projectId = action.payload.id;
-        return [
-          ProjectsActions.selectProject(action.payload.id),
-          EstimateActions.updateSelectedEstimate({ estimate: updatedJob }),
-        ];
-      })
-    )
-  );
-
-  clearPendingJobOnUpdateSuccess$ = createEffect(() =>
+  clearPendingJobAfterJobSaved$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.updateSelectedEstimateSuccess, EstimateActions.createEstimateSuccess),
       map(() => LivecountJobsActions.clearPendingJob())

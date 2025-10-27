@@ -50,17 +50,17 @@ describe('LivecountProjectsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('createProjectFromJobCreation$', () => {
-    it('should call createProject() method and dispatch createProjectFromJobCreationSuccess action with the created project when service responds', () => {
+  describe('createProjectForJob$', () => {
+    it('should call createProject() method and dispatch createProjectForJobSuccess action with the created project when service responds', () => {
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.createProject = jest.fn(() => of(projectCreated));
 
-      actions$ = hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreation(projectCreated.name) });
+      actions$ = hot('-a', { a: LivecountProjectsActions.createProjectForJob(projectCreated.name) });
 
-      expect(effects.createProjectFromJobCreation$).toSatisfyOnFlush(() => {
-        expect(effects.createProjectFromJobCreation$).toBeObservable(
-          hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreationSuccess(<any>projectCreated) })
+      expect(effects.createProjectForJob$).toSatisfyOnFlush(() => {
+        expect(effects.createProjectForJob$).toBeObservable(
+          hot('-a', { a: LivecountProjectsActions.createProjectForJobSuccess(<any>projectCreated) })
         );
         expect(service.createProject).toHaveBeenCalledTimes(1);
       });
@@ -71,10 +71,10 @@ describe('LivecountProjectsEffects', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.createProject = jest.fn(() => throwError('error'));
 
-      actions$ = hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreation(projectCreated.name) });
+      actions$ = hot('-a', { a: LivecountProjectsActions.createProjectForJob(projectCreated.name) });
 
-      expect(effects.createProjectFromJobCreation$).toSatisfyOnFlush(() => {
-        expect(effects.createProjectFromJobCreation$).toBeObservable(
+      expect(effects.createProjectForJob$).toSatisfyOnFlush(() => {
+        expect(effects.createProjectForJob$).toBeObservable(
           hot('-a', { a: ProjectsActions.createProjectError() })
         );
         expect(service.createProject).toHaveBeenCalledTimes(1);

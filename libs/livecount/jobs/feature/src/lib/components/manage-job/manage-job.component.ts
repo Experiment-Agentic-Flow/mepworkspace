@@ -40,7 +40,6 @@ export class ManageJobComponent implements OnInit {
   @Input() selectedEstimate: Estimate;
   @Input() isNewJob: boolean;
   @Input() isOnAllJobsPage: boolean;
- 
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
