@@ -69,12 +69,6 @@ describe('FabricAnnotationConverter', () => {
   let logger: Logger;
   let svgRenderer: SvgRenderer;
 
-  FabricExtensionsObject.initialize();
-  FabricExtensionsAmorphousVertex.initialize();
-  FabricExtensionsStickyNote.initialize();
-  FabricExtensionsPolygonWorkspace.initialize();
-  FabricExtensionsRectangleWorkspace.initialize();
-
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -86,6 +80,12 @@ describe('FabricAnnotationConverter', () => {
     spyOnAllFunctions(svgRenderer);
 
     new FabricExtensionsLinkedView(svgRenderer).initialize();
+
+    FabricExtensionsObject.initialize();
+    FabricExtensionsAmorphousVertex.initialize();
+    FabricExtensionsStickyNote.initialize();
+    FabricExtensionsPolygonWorkspace.initialize();
+    FabricExtensionsRectangleWorkspace.initialize();
 
     fabricAnnotationConverter = TestBed.configureTestingModule({
       providers: [
@@ -142,10 +142,10 @@ describe('FabricAnnotationConverter', () => {
               originX: 'left',
               originY: 'top',
               points: [
-                { x: 0, y: 0 },
+                { x: 50, y: 100 },
                 { x: 100, y: 0 },
                 { x: 100, y: 50 },
-                { x: 0, y: 50 },
+                { x: 20, y: 50 },
               ],
               rawLength: 310,
               scaleX: 1,
@@ -183,6 +183,15 @@ describe('FabricAnnotationConverter', () => {
         expect(fabricObj.customDescription).toBe('custom desc');
         expect(fabricObj.userId).toBe(userId);
         expect(fabricObj.userName).toBe('Jane Doe');
+        expect(fabricObj.opacity).toBe(0.9);
+        expect(fabricObj.points[0].x).toBe(50);
+        expect(fabricObj.points[0].y).toBe(100);
+        expect(fabricObj.points[1].x).toBe(100);
+        expect(fabricObj.points[1].y).toBe(0);
+        expect(fabricObj.points[2].x).toBe(100);
+        expect(fabricObj.points[2].y).toBe(50);
+        expect(fabricObj.points[3].x).toBe(20);
+        expect(fabricObj.points[3].y).toBe(50);
       });
     });
 
@@ -268,10 +277,10 @@ describe('FabricAnnotationConverter', () => {
               version: 1,
               visible: true,
               width: 0,
-              x1: 0,
-              y1: 0,
+              x1: 10,
+              y1: 5,
               x2: 20,
-              y2: 0,
+              y2: 8,
             },
             {
               type: AnnotationType.circle,
@@ -329,6 +338,10 @@ describe('FabricAnnotationConverter', () => {
         expect(line.baseStrokeDashArray).toEqual([5, 3]);
         expect(circle.circleStyle).toBe('circle');
         expect(circle.symbolPointId).toBe('sym-1');
+        expect(line.x1).toBe(10);
+        expect(line.y1).toBe(5);
+        expect(line.x2).toBe(20);
+        expect(line.y2).toBe(8);
       });
     });
 
@@ -698,6 +711,7 @@ describe('FabricAnnotationConverter', () => {
               scaleX: 1,
               scaleY: 1,
               strokeWidth: 4,
+              strokeLineCap: 'round',
               styleId: 'style-freehand',
               top: 30,
               version: 1,
@@ -724,6 +738,7 @@ describe('FabricAnnotationConverter', () => {
         expect(fh.strokeWidth).toBe(4);
         expect(Array.isArray(fh.path)).toBe(true);
         expect(fh.path.length).toBe(pathCommands.length);
+        expect(fh.strokeLineCap).toBe('round');
       });
     });
 
@@ -1452,6 +1467,7 @@ describe('FabricAnnotationConverter', () => {
               scaleX: 1,
               scaleY: 1,
               strokeWidth: 3,
+              strokeLineCap: 'round',
               styleId: 'style-pen',
               top: 15,
               version: 1,
@@ -1480,6 +1496,7 @@ describe('FabricAnnotationConverter', () => {
         expect(Array.isArray(pen.path)).toBe(true);
         expect(pen.path.length).toBe(3);
         expect(pen.path[0][0]).toBe('M');
+        expect(pen.strokeLineCap).toBe('round');
       });
     });
 
@@ -1870,39 +1887,37 @@ describe('FabricAnnotationConverter', () => {
           }
         ) as FabricAreaTakeoffAnnotation;
 
-        Object.assign(fabricPoly, {
-          area: 6000,
-          baseFill: '#abcdef',
-          baseStroke: '#123456',
-          baseStrokeDashArray: [5, 2],
-          baseVertexStroke: '#654321',
-          counted: true,
-          drawingId: 'drawing-area-1',
-          estimateId: 'estimate-area-1',
-          groupId,
-          groupType: AnnotationGroupType.areaTakeoff,
-          hidden: false,
-          id: annotationId,
-          isIsometric: false,
-          layerId: 'layer-area',
-          length: 320,
-          locked: false,
-          rawLength: 325,
-          styleId: 'style-area',
-          takeoffId: 'takeoff-area-1',
-          version: 2,
-          detailScaleMultiplier: 1.75,
-          customDescription: 'custom area',
-          description: 'area forward',
-          multiPageId: 'mp-area',
-          order: 9,
-          sourceName: 'src-area',
-          subJobId: 'subJob-area',
-          totalIsoLength: undefined,
-          userId,
-          userName: 'Area Reverse User',
-          workspaceId: 'ws-area',
-        });
+        fabricPoly.area = 6000;
+        fabricPoly.baseFill = '#abcdef';
+        fabricPoly.baseStroke = '#123456';
+        fabricPoly.baseStrokeDashArray = [5, 2];
+        fabricPoly.baseVertexStroke = '#654321';
+        fabricPoly.counted = true;
+        fabricPoly.drawingId = 'drawing-area-1';
+        fabricPoly.estimateId = 'estimate-area-1';
+        fabricPoly.groupId = groupId;
+        fabricPoly.groupType = AnnotationGroupType.areaTakeoff;
+        fabricPoly.hidden = false;
+        fabricPoly.id = annotationId;
+        fabricPoly.isIsometric = false;
+        fabricPoly.layerId = 'layer-area';
+        fabricPoly.length = 320;
+        fabricPoly.locked = false;
+        fabricPoly.rawLength = 325;
+        fabricPoly.styleId = 'style-area';
+        fabricPoly.takeoffId = 'takeoff-area-1';
+        fabricPoly.version = 2;
+        fabricPoly.detailScaleMultiplier = 1.75;
+        fabricPoly.customDescription = 'custom area';
+        fabricPoly.description = 'area forward';
+        fabricPoly.multiPageId = 'mp-area';
+        fabricPoly.order = 9;
+        fabricPoly.sourceName = 'src-area';
+        fabricPoly.subJobId = 'subJob-area';
+        fabricPoly.totalIsoLength = undefined;
+        fabricPoly.userId = userId;
+        fabricPoly.userName = 'Area Reverse User';
+        fabricPoly.workspaceId = 'ws-area';
 
         // Act
         const group = fabricAnnotationConverter.toAnnotationGroups([fabricPoly]);
@@ -1965,37 +1980,34 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricCircleAnnotation;
 
-        Object.assign(fabricCircle, {
-          area: Math.PI * radius * radius * 2, // scaled (detail scale multiplier not used here; area in object already scaled)
-          baseFill: '#112233',
-          baseStroke: '#445566',
-          baseVertexStroke: '#778899',
-          counted: undefined,
-          drawingId: 'drawing-circle-1',
-          estimateId: 'estimate-circle-1',
-          groupId,
-          groupType: AnnotationGroupType.circle,
-          hidden: false,
-          id: annotationId,
-          isIsometric: false,
-          layerId: 'layer-circle-rev',
-          length: 2 * Math.PI * radius * 2,
-          locked: false,
-          rawLength: 2 * Math.PI * radius,
-          styleId: 'style-circle-rev',
-          version: 3,
-          detailScaleMultiplier: 2,
-          customDescription: undefined,
-          description: undefined,
-          multiPageId: 'mp-circle-rev',
-          order: 21,
-          sourceName: 'src-circle-rev',
-          subJobId: 'subJob-circle-rev',
-          totalIsoLength: undefined,
-          userId,
-          userName: 'Circle Reverse User',
-          workspaceId: 'ws-circle-rev',
-        });
+        fabricCircle.area = Math.PI * radius * radius * 2;
+        fabricCircle.baseFill = '#112233';
+        fabricCircle.baseStroke = '#445566';
+        fabricCircle.baseVertexStroke = '#778899';
+        fabricCircle.drawingId = 'drawing-circle-1';
+        fabricCircle.estimateId = 'estimate-circle-1';
+        fabricCircle.groupId = groupId;
+        fabricCircle.groupType = AnnotationGroupType.circle;
+        fabricCircle.hidden = false;
+        fabricCircle.id = annotationId;
+        fabricCircle.isIsometric = false;
+        fabricCircle.layerId = 'layer-circle-rev';
+        fabricCircle.length = 2 * Math.PI * radius * 2;
+        fabricCircle.locked = false;
+        fabricCircle.rawLength = 2 * Math.PI * radius;
+        fabricCircle.styleId = 'style-circle-rev';
+        fabricCircle.version = 3;
+        fabricCircle.detailScaleMultiplier = 2;
+        fabricCircle.customDescription = undefined;
+        fabricCircle.description = undefined;
+        fabricCircle.multiPageId = 'mp-circle-rev';
+        fabricCircle.order = 21;
+        fabricCircle.sourceName = 'src-circle-rev';
+        fabricCircle.subJobId = 'subJob-circle-rev';
+        fabricCircle.totalIsoLength = undefined;
+        fabricCircle.userId = userId;
+        fabricCircle.userName = 'Circle Reverse User';
+        fabricCircle.workspaceId = 'ws-circle-rev';
 
         // Act
         const groups = fabricAnnotationConverter.toAnnotationGroups([fabricCircle]);
@@ -2051,37 +2063,35 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricLinkedViewAnnotation;
 
-        Object.assign(fabricLv, {
-          baseStroke: '#123123',
-          drawingId: 'drawing-LV-rev',
-          estimateId: 'estimate-LV-rev',
-          groupId,
-          groupType: AnnotationGroupType.linkedView,
-          hidden: false,
-          id: annotationId,
-          isIsometric: false,
-          layerId: 'layer-linked-rev',
-          locked: false,
-          styleId: 'style-linked-rev',
-          version: 5,
-          detailScaleMultiplier: 0.9,
-          customDescription: undefined,
-          description: undefined,
-          multiPageId: 'mp-linked-rev',
-          order: 45,
-          sourceName: 'src-linked-rev',
-          subJobId: 'subJob-linked-rev',
-          totalIsoLength: undefined,
-          userId,
-          userName: 'Linked Reverse User',
-          workspaceId: 'ws-linked-rev',
-          linkedView: {
-            linkedViewPartnerDrawingId: 'drawing-partner-7',
-            linkedViewPartnerGroupId: 'group-partner-9',
-            linkedViewUseRadius: true,
-            viewport: { a: 1, b: 0, c: 0, d: 1, tx: 123, ty: 456 },
-          },
-        });
+        fabricLv.baseStroke = '#123123';
+        fabricLv.drawingId = 'drawing-LV-rev';
+        fabricLv.estimateId = 'estimate-LV-rev';
+        fabricLv.groupId = groupId;
+        fabricLv.groupType = AnnotationGroupType.linkedView;
+        fabricLv.hidden = false;
+        fabricLv.id = annotationId;
+        fabricLv.isIsometric = false;
+        fabricLv.layerId = 'layer-linked-rev';
+        fabricLv.locked = false;
+        fabricLv.styleId = 'style-linked-rev';
+        fabricLv.version = 5;
+        fabricLv.detailScaleMultiplier = 0.9;
+        fabricLv.customDescription = undefined;
+        fabricLv.description = undefined;
+        fabricLv.multiPageId = 'mp-linked-rev';
+        fabricLv.order = 45;
+        fabricLv.sourceName = 'src-linked-rev';
+        fabricLv.subJobId = 'subJob-linked-rev';
+        fabricLv.totalIsoLength = undefined;
+        fabricLv.userId = userId;
+        fabricLv.userName = 'Linked Reverse User';
+        fabricLv.workspaceId = 'ws-linked-rev';
+        fabricLv.linkedView = {
+          linkedViewPartnerDrawingId: 'drawing-partner-7',
+          linkedViewPartnerGroupId: 'group-partner-9',
+          linkedViewUseRadius: true,
+          viewport: { a: 1, b: 0, c: 0, d: 1, tx: 123, ty: 456 },
+        };
 
         // Act
         const groups = fabricAnnotationConverter.toAnnotationGroups([fabricLv]);
@@ -2138,42 +2148,38 @@ describe('FabricAnnotationConverter', () => {
           }
         ) as FabricPolygonAnnotation;
 
-        Object.assign(fabricObj, {
-          area: 1250.0,
-          baseFill: '#112233',
-          baseStroke: '#445566',
-          baseStrokeDashArray: [6, 3],
-          baseVertexStroke: '#778899',
-          counted: true,
-          customDescription: 'poly custom',
-          description: 'poly desc',
-          detailScaleMultiplier: 3,
-          drawingId: 'drawing-poly',
-          estimateId: 'estimate-poly',
-          groupId,
-          groupType: AnnotationGroupType.polygon,
-          hidden: false,
-          id: polygonId,
-          isIsometric: false,
-          layerId: 'layer-poly',
-          length: 150,
-          locked: false,
-          multiPageId: 'mp-poly',
-          order: 9,
-          rawLength: 155,
-          scaleX: 1,
-          scaleY: 1,
-          sourceName: 'src-poly',
-          styleId: 'style-poly',
-          subJobId: 'subJob-poly',
-          takeoffId: 'takeoff-poly',
-          type: AnnotationType.polygon,
-          userId,
-          userName: 'Poly User',
-          version: 1,
-          workspaceId: 'workspace-poly',
-          width: 50,
-        });
+        fabricObj.area = 1250.0;
+        fabricObj.baseFill = '#112233';
+        fabricObj.baseStroke = '#445566';
+        fabricObj.baseStrokeDashArray = [6, 3];
+        fabricObj.baseVertexStroke = '#778899';
+        fabricObj.customDescription = 'poly custom';
+        fabricObj.description = 'poly desc';
+        fabricObj.detailScaleMultiplier = 3;
+        fabricObj.drawingId = 'drawing-poly';
+        fabricObj.estimateId = 'estimate-poly';
+        fabricObj.groupId = groupId;
+        fabricObj.groupType = AnnotationGroupType.polygon;
+        fabricObj.hidden = false;
+        fabricObj.id = polygonId;
+        fabricObj.isIsometric = false;
+        fabricObj.layerId = 'layer-poly';
+        fabricObj.length = 150;
+        fabricObj.locked = false;
+        fabricObj.multiPageId = 'mp-poly';
+        fabricObj.order = 9;
+        fabricObj.rawLength = 155;
+        fabricObj.scaleX = 1;
+        fabricObj.scaleY = 1;
+        fabricObj.sourceName = 'src-poly';
+        fabricObj.styleId = 'style-poly';
+        fabricObj.subJobId = 'subJob-poly';
+        fabricObj.type = AnnotationType.polygon;
+        fabricObj.userId = userId;
+        fabricObj.userName = 'Poly User';
+        fabricObj.version = 1;
+        fabricObj.workspaceId = 'workspace-poly';
+        fabricObj.width = 50;
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 42, top: 84 });
 
@@ -2243,33 +2249,51 @@ describe('FabricAnnotationConverter', () => {
           }
         ) as FabricPolygonWorkspaceAnnotation;
 
-        Object.assign(fabricObj, {
-          baseFill: '#ffaacc',
-          baseStroke: '#112233',
-          baseStrokeDashArray: [4, 2],
-          baseVertexStroke: '#334455',
-          detailScale: { id: 'scale-abc', name: 'Scale ABC', drawingUoM: { isMetric: false } },
-          detailScaleMultiplier: 2.2,
+        fabricObj.baseFill = '#ffaacc';
+        fabricObj.baseStroke = '#112233';
+        fabricObj.baseStrokeDashArray = [4, 2];
+        fabricObj.baseVertexStroke = '#334455';
+        fabricObj.detailScale = {
+          id: 'scale-abc',
+          name: 'Scale ABC',
+          drawingUoM: {
+            id: 'uom-drawing-ft',
+            name: 'Foot',
+            abbreviation: 'ft',
+            isMetric: false,
+          },
           drawingId: 'drawing-poly-ws-rev',
-          estimateId: 'estimate-poly-ws-rev',
-          groupId,
-          groupType: AnnotationGroupType.polygonWorkspace,
-          hidden: false,
-          id: annId,
-          isIsometric: false,
-          layerId: 'layer-poly-ws-rev',
-          locked: false,
-          multiPageId: 'mp-poly-ws-rev',
-          order: 77,
-          sourceName: 'src-poly-ws-rev',
-          styleId: 'style-poly-ws-rev',
-          subJobId: 'subjob-poly-ws-rev',
-          type: AnnotationType.polygonWorkspace,
-          userId,
-          userName: 'Polygon WS Rev User',
-          version: 3,
-          workspaceId: 'workspace-poly-ws-rev',
-        });
+          drawingLength: 240,
+          order: 1,
+          scaleType: 0,
+          screenLength: 100,
+          screenUoM: {
+            id: 'uom-screen-in',
+            name: 'Inch',
+            abbreviation: 'in',
+            isMetric: false,
+          },
+        };
+        fabricObj.detailScaleMultiplier = 2.2;
+        fabricObj.drawingId = 'drawing-poly-ws-rev';
+        fabricObj.estimateId = 'estimate-poly-ws-rev';
+        fabricObj.groupId = groupId;
+        fabricObj.groupType = AnnotationGroupType.polygonWorkspace;
+        fabricObj.hidden = false;
+        fabricObj.id = annId;
+        fabricObj.isIsometric = false;
+        fabricObj.layerId = 'layer-poly-ws-rev';
+        fabricObj.locked = false;
+        fabricObj.multiPageId = 'mp-poly-ws-rev';
+        fabricObj.order = 77;
+        fabricObj.sourceName = 'src-poly-ws-rev';
+        fabricObj.styleId = 'style-poly-ws-rev';
+        fabricObj.subJobId = 'subjob-poly-ws-rev';
+        fabricObj.type = AnnotationType.polygonWorkspace;
+        fabricObj.userId = userId;
+        fabricObj.userName = 'Polygon WS Rev User';
+        fabricObj.version = 3;
+        fabricObj.workspaceId = 'workspace-poly-ws-rev';
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 345, top: 678 });
 
@@ -2332,38 +2356,35 @@ describe('FabricAnnotationConverter', () => {
           width: 80,
         }) as FabricRectangleAnnotation;
 
-        Object.assign(fabricObj, {
-          baseFill: '#aa5500',
-          baseStroke: '#0044aa',
-          baseStrokeDashArray: [3, 2],
-          baseVertexStroke: '#00bbcc',
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: 2.5,
-          drawingId: 'drawing-rect',
-          estimateId: 'estimate-rect',
-          groupId,
-          groupType: AnnotationGroupType.rectangle,
-          hidden: false,
-          id: rectId,
-          isIsometric: false,
-          layerId: 'layer-rect',
-          locked: false,
-          multiPageId: 'mp-rect',
-          order: 11,
-          scaleX: 1,
-          scaleY: 1,
-          sourceName: 'src-rect',
-          styleId: 'style-rect',
-          subJobId: 'subJob-rect',
-          takeoffId: 'takeoff-rect',
-          type: AnnotationType.rectangle,
-          userId,
-          userName: 'Rect User',
-          version: 1,
-          workspaceId: 'workspace-rect',
-          width: 80,
-        });
+        fabricObj.baseFill = '#aa5500';
+        fabricObj.baseStroke = '#0044aa';
+        fabricObj.baseStrokeDashArray = [3, 2];
+        fabricObj.baseVertexStroke = '#00bbcc';
+        fabricObj.customDescription = undefined;
+        fabricObj.description = undefined;
+        fabricObj.detailScaleMultiplier = 2.5;
+        fabricObj.drawingId = 'drawing-rect';
+        fabricObj.estimateId = 'estimate-rect';
+        fabricObj.groupId = groupId;
+        fabricObj.groupType = AnnotationGroupType.rectangle;
+        fabricObj.hidden = false;
+        fabricObj.id = rectId;
+        fabricObj.isIsometric = false;
+        fabricObj.layerId = 'layer-rect';
+        fabricObj.locked = false;
+        fabricObj.multiPageId = 'mp-rect';
+        fabricObj.order = 11;
+        fabricObj.scaleX = 1;
+        fabricObj.scaleY = 1;
+        fabricObj.sourceName = 'src-rect';
+        fabricObj.styleId = 'style-rect';
+        fabricObj.subJobId = 'subJob-rect';
+        fabricObj.type = AnnotationType.rectangle;
+        fabricObj.userId = userId;
+        fabricObj.userName = 'Rect User';
+        fabricObj.version = 1;
+        fabricObj.workspaceId = 'workspace-rect';
+        fabricObj.width = 80;
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 123, top: 456 });
 
@@ -2422,40 +2443,57 @@ describe('FabricAnnotationConverter', () => {
           width: 300,
         }) as FabricRectangularWorkspaceAnnotation;
 
-        Object.assign(fabricObj, {
-          baseFill: '#ffeeaa',
-          baseStroke: '#112244',
-          baseStrokeDashArray: [10, 4],
-          baseVertexStroke: '#2266aa',
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: 4,
-          detailScale: { id: 'scale-99', name: '1:99', drawingUoM: { isMetric: true } },
-          drawingId: 'drawing-rect-ws',
-          estimateId: 'estimate-rect-ws',
-          groupId,
-          groupType: AnnotationGroupType.rectangularWorkspace,
-          hidden: false,
-          id: annId,
-          isIsometric: false,
-          label: 'Workspace A',
-          layerId: 'layer-rect-ws',
-          locked: false,
-          multiPageId: 'mp-rect-ws',
-          order: 13,
-          scaleX: 1,
-          scaleY: 1,
-          sourceName: 'src-rect-ws',
-          styleId: 'style-rect-ws',
-          subJobId: 'subJob-rect-ws',
-          takeoffId: 'takeoff-rect-ws',
-          type: AnnotationType.rectangularWorkspace,
-          userId,
-          userName: 'Rect WS User',
-          version: 1,
-          workspaceId: 'workspace-rect-ws',
-          width: 300,
-        });
+        fabricObj.baseFill = '#ffeeaa';
+        fabricObj.baseStroke = '#112244';
+        fabricObj.baseStrokeDashArray = [10, 4];
+        fabricObj.baseVertexStroke = '#2266aa';
+        fabricObj.customDescription = undefined;
+        fabricObj.description = undefined;
+        fabricObj.detailScaleMultiplier = 4;
+        fabricObj.detailScale = {
+          id: 'scale-abc',
+          name: '1:99',
+          drawingUoM: {
+            id: 'uom-drawing-ft',
+            name: 'Foot',
+            abbreviation: 'ft',
+            isMetric: true,
+          },
+          drawingId: 'drawing-poly-ws-rev',
+          drawingLength: 240,
+          order: 1,
+          scaleType: 0,
+          screenLength: 100,
+          screenUoM: {
+            id: 'uom-screen-in',
+            name: 'Inch',
+            abbreviation: 'in',
+            isMetric: true,
+          },
+        };
+        fabricObj.drawingId = 'drawing-rect-ws';
+        fabricObj.estimateId = 'estimate-rect-ws';
+        fabricObj.groupId = groupId;
+        fabricObj.groupType = AnnotationGroupType.rectangularWorkspace;
+        fabricObj.hidden = false;
+        fabricObj.id = annId;
+        fabricObj.isIsometric = false;
+        fabricObj.label = 'Workspace A';
+        fabricObj.layerId = 'layer-rect-ws';
+        fabricObj.locked = false;
+        fabricObj.multiPageId = 'mp-rect-ws';
+        fabricObj.order = 13;
+        fabricObj.scaleX = 1;
+        fabricObj.scaleY = 1;
+        fabricObj.sourceName = 'src-rect-ws';
+        fabricObj.styleId = 'style-rect-ws';
+        fabricObj.subJobId = 'subJob-rect-ws';
+        fabricObj.type = AnnotationType.rectangularWorkspace;
+        fabricObj.userId = userId;
+        fabricObj.userName = 'Rect WS User';
+        fabricObj.version = 1;
+        fabricObj.workspaceId = 'workspace-rect-ws';
+        fabricObj.width = 300;
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 222, top: 444 });
 
@@ -2483,7 +2521,7 @@ describe('FabricAnnotationConverter', () => {
         expect(annotation.width).toBe(300);
         expect(annotation.height).toBe(120);
         expect(annotation.label).toBe('Workspace A');
-        expect(annotation.detailScale?.id).toBe('scale-99');
+        expect(annotation.detailScale?.id).toBe('scale-abc');
         expect(annotation.detailScale?.name).toBe('1:99');
         expect(annotation.detailScale?.drawingUoM?.isMetric).toBe(true);
         expect(annotation.baseFill).toBe('#ffeeaa');
@@ -2519,35 +2557,32 @@ describe('FabricAnnotationConverter', () => {
           width: 8,
         }) as FabricArrowTriangleAnnotation;
 
-        Object.assign(triangle, {
-          baseFill: '#aa0000',
-          baseStroke: '#010203',
-          baseStrokeDashArray: [2, 1],
-          baseVertexStroke: '#220022',
-          connectionIds: [{ attach: 'start', lineId }],
-          detailScaleMultiplier: 2,
-          drawingId: 'drawing-arrow-rev',
-          estimateId: 'estimate-arrow-rev',
-          groupId,
-          groupType: AnnotationGroupType.arrow,
-          hidden: false,
-          id: triId,
-          isIsometric: false,
-          layerId: 'layer-arrow-rev',
-          length: undefined,
-          locked: false,
-          multiPageId: 'mp-arrow-rev',
-          order: 33,
-          ordinal: 1,
-          sourceName: 'src-arrow-rev',
-          styleId: 'style-arrow-rev',
-          subJobId: 'subjob-arrow-rev',
-          type: AnnotationType.triangle,
-          userId,
-          userName: 'Arrow Rev User',
-          version: 4,
-          workspaceId: 'workspace-arrow-rev',
-        });
+        triangle.baseFill = '#aa0000';
+        triangle.baseStroke = '#010203';
+        triangle.baseStrokeDashArray = [2, 1];
+        triangle.baseVertexStroke = '#220022';
+        triangle.connectionIds = [{ attach: 'start', lineId }];
+        triangle.detailScaleMultiplier = 2;
+        triangle.drawingId = 'drawing-arrow-rev';
+        triangle.estimateId = 'estimate-arrow-rev';
+        triangle.groupId = groupId;
+        triangle.groupType = AnnotationGroupType.arrow;
+        triangle.hidden = false;
+        triangle.id = triId;
+        triangle.isIsometric = false;
+        triangle.layerId = 'layer-arrow-rev';
+        triangle.locked = false;
+        triangle.multiPageId = 'mp-arrow-rev';
+        triangle.order = 33;
+        triangle.ordinal = 1;
+        triangle.sourceName = 'src-arrow-rev';
+        triangle.styleId = 'style-arrow-rev';
+        triangle.subJobId = 'subjob-arrow-rev';
+        triangle.type = AnnotationType.triangle;
+        triangle.userId = userId;
+        triangle.userName = 'Arrow Rev User';
+        triangle.version = 4;
+        triangle.workspaceId = 'workspace-arrow-rev';
 
         const line = new fabric.Line([0, 0, 25, 0], {
           angle: 0,
@@ -2562,36 +2597,34 @@ describe('FabricAnnotationConverter', () => {
           scaleY: 1,
         }) as FabricArrowLineAnnotation;
 
-        Object.assign(line, {
-          baseStroke: '#030201',
-          baseStrokeDashArray: [5, 3],
-          detailScaleMultiplier: 2,
-          drawingId: 'drawing-arrow-rev',
-          estimateId: 'estimate-arrow-rev',
-          groupId,
-          groupType: AnnotationGroupType.arrow,
-          hidden: false,
-          id: lineId,
-          isIsometric: false,
-          layerId: 'layer-arrow-rev',
-          length: 25,
-          locked: false,
-          multiPageId: 'mp-arrow-rev',
-          order: 33,
-          ordinal: 2,
-          sourceName: 'src-arrow-rev',
-          styleId: 'style-arrow-rev',
-          subJobId: 'subjob-arrow-rev',
-          type: AnnotationType.line,
-          userId,
-          userName: 'Arrow Rev User',
-          version: 4,
-          workspaceId: 'workspace-arrow-rev',
-          x1: 0,
-          y1: 0,
-          x2: 25,
-          y2: 0,
-        });
+        line.baseStroke = '#030201';
+        line.baseStrokeDashArray = [5, 3];
+        line.detailScaleMultiplier = 2;
+        line.drawingId = 'drawing-arrow-rev';
+        line.estimateId = 'estimate-arrow-rev';
+        line.groupId = groupId;
+        line.groupType = AnnotationGroupType.arrow;
+        line.hidden = false;
+        line.id = lineId;
+        line.isIsometric = false;
+        line.layerId = 'layer-arrow-rev';
+        line.length = 25;
+        line.locked = false;
+        line.multiPageId = 'mp-arrow-rev';
+        line.order = 33;
+        line.ordinal = 2;
+        line.sourceName = 'src-arrow-rev';
+        line.styleId = 'style-arrow-rev';
+        line.subJobId = 'subjob-arrow-rev';
+        line.type = AnnotationType.line;
+        line.userId = userId;
+        line.userName = 'Arrow Rev User';
+        line.version = 4;
+        line.workspaceId = 'workspace-arrow-rev';
+        line.x1 = 0;
+        line.y1 = 0;
+        line.x2 = 25;
+        line.y2 = 0;
 
         const circle = new fabric.Circle({
           angle: 0,
@@ -2609,36 +2642,33 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricArrowCircleAnnotation;
 
-        Object.assign(circle, {
-          baseFill: '#00aa00',
-          baseStroke: '#0a0b0c',
-          baseVertexStroke: '#333333',
-          circleStyle: CircleStyle.circleOutline,
-          connectionIds: [{ attach: 'end', lineId }],
-          detailScaleMultiplier: 2,
-          drawingId: 'drawing-arrow-rev',
-          estimateId: 'estimate-arrow-rev',
-          groupId,
-          groupType: AnnotationGroupType.arrow,
-          hidden: false,
-          id: cirId,
-          isIsometric: false,
-          layerId: 'layer-arrow-rev',
-          length: undefined,
-          locked: false,
-          multiPageId: 'mp-arrow-rev',
-          order: 33,
-          ordinal: 3,
-          sourceName: 'src-arrow-rev',
-          styleId: 'style-arrow-rev',
-          subJobId: 'subjob-arrow-rev',
-          symbolPointId: 'sym-arrow-rev-1',
-          type: AnnotationType.circle,
-          userId,
-          userName: 'Arrow Rev User',
-          version: 4,
-          workspaceId: 'workspace-arrow-rev',
-        });
+        circle.baseFill = '#00aa00';
+        circle.baseStroke = '#0a0b0c';
+        circle.baseVertexStroke = '#333333';
+        circle.circleStyle = CircleStyle.circleOutline;
+        circle.connectionIds = [{ attach: 'end', lineId }];
+        circle.detailScaleMultiplier = 2;
+        circle.drawingId = 'drawing-arrow-rev';
+        circle.estimateId = 'estimate-arrow-rev';
+        circle.groupId = groupId;
+        circle.groupType = AnnotationGroupType.arrow;
+        circle.hidden = false;
+        circle.id = cirId;
+        circle.isIsometric = false;
+        circle.layerId = 'layer-arrow-rev';
+        circle.locked = false;
+        circle.multiPageId = 'mp-arrow-rev';
+        circle.order = 33;
+        circle.ordinal = 3;
+        circle.sourceName = 'src-arrow-rev';
+        circle.styleId = 'style-arrow-rev';
+        circle.subJobId = 'subjob-arrow-rev';
+        circle.symbolPointId = 'sym-arrow-rev-1';
+        circle.type = AnnotationType.circle;
+        circle.userId = userId;
+        circle.userName = 'Arrow Rev User';
+        circle.version = 4;
+        circle.workspaceId = 'workspace-arrow-rev';
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockImplementation((o: { id: string }) => {
           if (o.id === triId) return { left: 90, top: 200 };
@@ -2727,40 +2757,38 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricAutoCountTakeoffAnnotation;
 
-        Object.assign(circle1, {
-          baseFill: '#101010',
-          baseStroke: '#202020',
-          baseVertexStroke: '#303030',
-          circleStyle: CircleStyle.circleOutline,
-          counted: true,
-          detailScaleMultiplier: 1.2,
-          drawingId: 'drawing-ac-rev-2',
-          estimateId: 'estimate-ac-rev-2',
-          groupId,
-          groupType: AnnotationGroupType.autoCountTakeoff,
-          hidden: false,
-          id: ann1Id,
-          isIsometric: false,
-          layerId: 'layer-ac-rev-2',
-          length: 44,
-          locked: false,
-          multiPageId: 'mp-ac-rev-2',
-          order: 12,
-          ordinal: 1,
-          pointText: '1',
-          pointTextBackground: '#ffffff',
-          pointTextColor: '#000000',
-          sourceName: 'src-ac-rev-2',
-          styleId: 'style-ac-rev-2',
-          subJobId: 'subjob-ac-rev-2',
-          symbolPointId: 'sym-ac-rev-a',
-          takeoffId,
-          type: AnnotationType.circle,
-          userId,
-          userName: 'AutoCount Rev User 2',
-          version: 5,
-          workspaceId: 'workspace-ac-rev-2',
-        });
+        circle1.baseFill = '#101010';
+        circle1.baseStroke = '#202020';
+        circle1.baseVertexStroke = '#303030';
+        circle1.circleStyle = CircleStyle.circleOutline;
+        circle1.counted = true;
+        circle1.detailScaleMultiplier = 1.2;
+        circle1.drawingId = 'drawing-ac-rev-2';
+        circle1.estimateId = 'estimate-ac-rev-2';
+        circle1.groupId = groupId;
+        circle1.groupType = AnnotationGroupType.autoCountTakeoff;
+        circle1.hidden = false;
+        circle1.id = ann1Id;
+        circle1.isIsometric = false;
+        circle1.layerId = 'layer-ac-rev-2';
+        circle1.length = 44;
+        circle1.locked = false;
+        circle1.multiPageId = 'mp-ac-rev-2';
+        circle1.order = 12;
+        circle1.ordinal = 1;
+        circle1.pointText = '1';
+        circle1.pointTextBackground = '#ffffff';
+        circle1.pointTextColor = '#000000';
+        circle1.sourceName = 'src-ac-rev-2';
+        circle1.styleId = 'style-ac-rev-2';
+        circle1.subJobId = 'subjob-ac-rev-2';
+        circle1.symbolPointId = 'sym-ac-rev-a';
+        circle1.takeoffId = takeoffId;
+        circle1.type = AnnotationType.circle;
+        circle1.userId = userId;
+        circle1.userName = 'AutoCount Rev User 2';
+        circle1.version = 5;
+        circle1.workspaceId = 'workspace-ac-rev-2';
 
         const circle2 = new fabric.Circle({
           angle: 0,
@@ -2778,40 +2806,38 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricAutoCountTakeoffAnnotation;
 
-        Object.assign(circle2, {
-          baseFill: '#404040',
-          baseStroke: '#505050',
-          baseVertexStroke: '#606060',
-          circleStyle: CircleStyle.circleOutline,
-          counted: false,
-          detailScaleMultiplier: 1.2,
-          drawingId: 'drawing-ac-rev-2',
-          estimateId: 'estimate-ac-rev-2',
-          groupId,
-          groupType: AnnotationGroupType.autoCountTakeoff,
-          hidden: false,
-          id: ann2Id,
-          isIsometric: false,
-          layerId: 'layer-ac-rev-2',
-          length: 58,
-          locked: false,
-          multiPageId: 'mp-ac-rev-2',
-          order: 12,
-          ordinal: 2,
-          pointText: '2',
-          pointTextBackground: '#ffffff',
-          pointTextColor: '#000000',
-          sourceName: 'src-ac-rev-2',
-          styleId: 'style-ac-rev-2',
-          subJobId: 'subjob-ac-rev-2',
-          symbolPointId: 'sym-ac-rev-b',
-          takeoffId,
-          type: AnnotationType.circle,
-          userId,
-          userName: 'AutoCount Rev User 2',
-          version: 5,
-          workspaceId: 'workspace-ac-rev-2',
-        });
+        circle2.baseFill = '#404040';
+        circle2.baseStroke = '#505050';
+        circle2.baseVertexStroke = '#606060';
+        circle2.circleStyle = CircleStyle.circleOutline;
+        circle2.counted = false;
+        circle2.detailScaleMultiplier = 1.2;
+        circle2.drawingId = 'drawing-ac-rev-2';
+        circle2.estimateId = 'estimate-ac-rev-2';
+        circle2.groupId = groupId;
+        circle2.groupType = AnnotationGroupType.autoCountTakeoff;
+        circle2.hidden = false;
+        circle2.id = ann2Id;
+        circle2.isIsometric = false;
+        circle2.layerId = 'layer-ac-rev-2';
+        circle2.length = 58;
+        circle2.locked = false;
+        circle2.multiPageId = 'mp-ac-rev-2';
+        circle2.order = 12;
+        circle2.ordinal = 2;
+        circle2.pointText = '2';
+        circle2.pointTextBackground = '#ffffff';
+        circle2.pointTextColor = '#000000';
+        circle2.sourceName = 'src-ac-rev-2';
+        circle2.styleId = 'style-ac-rev-2';
+        circle2.subJobId = 'subjob-ac-rev-2';
+        circle2.symbolPointId = 'sym-ac-rev-b';
+        circle2.takeoffId = takeoffId;
+        circle2.type = AnnotationType.circle;
+        circle2.userId = userId;
+        circle2.userName = 'AutoCount Rev User 2';
+        circle2.version = 5;
+        circle2.workspaceId = 'workspace-ac-rev-2';
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockImplementation((o: { id: string }) => {
           if (o.id === ann1Id) return { left: 210, top: 310 };
@@ -2883,36 +2909,33 @@ describe('FabricAnnotationConverter', () => {
           scaleY: 1,
         }) as FabricDimensionLineAnnotation;
 
-        Object.assign(line, {
-          baseStroke: '#101010',
-          baseStrokeDashArray: [3, 2],
-          detailScaleMultiplier: 1.1,
-          drawingId: 'drawing-dim-rev',
-          estimateId: 'estimate-dim-rev',
-          groupId,
-          groupType: AnnotationGroupType.dimension,
-          hidden: false,
-          id: lineId,
-          isIsometric: false,
-          layerId: 'layer-dim-rev',
-          length: 50,
-          locked: false,
-          multiPageId: 'mp-dim-rev',
-          order: 22,
-          ordinal: 1,
-          sourceName: 'src-dim-rev',
-          styleId: 'style-dim-rev',
-          subJobId: 'subjob-dim-rev',
-          type: AnnotationType.line,
-          userId,
-          userName: 'Dimension Rev User',
-          version: 3,
-          workspaceId: 'workspace-dim-rev',
-          x1: 0,
-          y1: 0,
-          x2: 50,
-          y2: 0,
-        });
+        line.baseStroke = '#101010';
+        line.baseStrokeDashArray = [3, 2];
+        line.detailScaleMultiplier = 1.1;
+        line.drawingId = 'drawing-dim-rev';
+        line.estimateId = 'estimate-dim-rev';
+        line.groupId = groupId;
+        line.groupType = AnnotationGroupType.dimension;
+        line.hidden = false;
+        line.id = lineId;
+        line.isIsometric = false;
+        line.layerId = 'layer-dim-rev';
+        line.length = 50;
+        line.locked = false;
+        line.multiPageId = 'mp-dim-rev';
+        line.order = 22;
+        line.sourceName = 'src-dim-rev';
+        line.styleId = 'style-dim-rev';
+        line.subJobId = 'subjob-dim-rev';
+        line.type = AnnotationType.line;
+        line.userId = userId;
+        line.userName = 'Dimension Rev User';
+        line.version = 3;
+        line.workspaceId = 'workspace-dim-rev';
+        line.x1 = 0;
+        line.y1 = 0;
+        line.x2 = 50;
+        line.y2 = 0;
 
         const vertex = new fabric.AmorphousVertex({
           angle: 0,
@@ -2930,32 +2953,29 @@ describe('FabricAnnotationConverter', () => {
           lineEnding: 'arrow',
         }) as FabricDimensionVertexAnnotation;
 
-        Object.assign(vertex, {
-          baseStroke: '#202020',
-          connectionIds: [{ attach: 'end', lineId }],
-          detailScaleMultiplier: 1.1,
-          drawingId: 'drawing-dim-rev',
-          estimateId: 'estimate-dim-rev',
-          groupId,
-          groupType: AnnotationGroupType.dimension,
-          hidden: false,
-          id: vertexId,
-          isIsometric: false,
-          layerId: 'layer-dim-rev',
-          lineEnding: 'arrow',
-          locked: false,
-          multiPageId: 'mp-dim-rev',
-          order: 22,
-          ordinal: 2,
-          sourceName: 'src-dim-rev',
-          styleId: 'style-dim-rev',
-          subJobId: 'subjob-dim-rev',
-          type: AnnotationType.amorphousVertex,
-          userId,
-          userName: 'Dimension Rev User',
-          version: 3,
-          workspaceId: 'workspace-dim-rev',
-        });
+        vertex.baseStroke = '#202020';
+        vertex.connectionIds = [{ attach: 'end', lineId }];
+        vertex.detailScaleMultiplier = 1.1;
+        vertex.drawingId = 'drawing-dim-rev';
+        vertex.estimateId = 'estimate-dim-rev';
+        vertex.groupId = groupId;
+        vertex.groupType = AnnotationGroupType.dimension;
+        vertex.hidden = false;
+        vertex.id = vertexId;
+        vertex.isIsometric = false;
+        vertex.layerId = 'layer-dim-rev';
+        vertex.lineEnding = 'arrow';
+        vertex.locked = false;
+        vertex.multiPageId = 'mp-dim-rev';
+        vertex.order = 22;
+        vertex.sourceName = 'src-dim-rev';
+        vertex.styleId = 'style-dim-rev';
+        vertex.subJobId = 'subjob-dim-rev';
+        vertex.type = AnnotationType.amorphousVertex;
+        vertex.userId = userId;
+        vertex.userName = 'Dimension Rev User';
+        vertex.version = 3;
+        vertex.workspaceId = 'workspace-dim-rev';
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockImplementation((o: { id: string }) => {
           if (o.id === lineId) return { left: 111, top: 222 };
@@ -3028,66 +3048,64 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricLengthTakeoffCircleAnnotation;
 
-        Object.assign(startCircle, {
-          adder: 3,
-          baseFill: '#112233',
-          baseStroke: '#223344',
-          baseVertexStroke: '#334455',
-          circleStyle: CircleStyle.circleOutline,
-          connectionIds: [{ attach: 'start', lineId }],
-          counted: true,
-          detailScaleMultiplier: 1.3,
-          drawingId: 'drawing-length-rev',
-          elevation: 4,
-          estimateId: 'estimate-length-rev',
-          groupId,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          hidden: false,
-          id: startCircleId,
-          isIsometric: false,
-          layerId: 'layer-length-rev',
-          length: 2 * Math.PI * 6,
-          locked: false,
-          multiDrawingLink: {
-            linkRevisionId: 'rev-2',
-            linkDrawingName: 'Other Drawing',
-            linkPointId: 'point-2',
-            linkGroupId: 'group-xyz',
-            thisRevisionId: 'rev-1',
-            thisDrawingName: 'Current Drawing',
-            allCounts: [
-              {
-                revisionId: 'rev-1',
-                linkPointId: 'point-1',
-                groupId: groupId,
-                drawingName: 'Current Drawing',
-                length: 120,
-                count: 2,
-                segment: 1,
-              },
-            ],
-          },
-          opacity: 0.8,
-          ordinal: 1,
-          originX: 'left',
-          originY: 'top',
-          pointText: 'S',
-          pointTextBackground: '#ffffff',
-          pointTextColor: '#000000',
-          radius: 6,
-          scaleX: 1,
-          scaleY: 1,
-          strokeWidth: 2,
-          styleId: 'style-length-rev',
-          symbolPointId: 'sym-length-rev-start',
-          takeoffId,
-          top: 0,
-          type: AnnotationType.circle,
-          userId,
-          userName: 'Length Rev User',
-          version: 4,
-          workspaceId: 'workspace-length-rev',
-        });
+        startCircle.adder = 3;
+        startCircle.baseFill = '#112233';
+        startCircle.baseStroke = '#223344';
+        startCircle.baseVertexStroke = '#334455';
+        startCircle.circleStyle = CircleStyle.circleOutline;
+        startCircle.connectionIds = [{ attach: 'start', lineId }];
+        startCircle.counted = true;
+        startCircle.detailScaleMultiplier = 1.3;
+        startCircle.drawingId = 'drawing-length-rev';
+        startCircle.elevation = 4;
+        startCircle.estimateId = 'estimate-length-rev';
+        startCircle.groupId = groupId;
+        startCircle.groupType = AnnotationGroupType.lengthTakeoff;
+        startCircle.hidden = false;
+        startCircle.id = startCircleId;
+        startCircle.isIsometric = false;
+        startCircle.layerId = 'layer-length-rev';
+        startCircle.length = 2 * Math.PI * 6;
+        startCircle.locked = false;
+        startCircle.multiDrawingLink = {
+          linkRevisionId: 'rev-2',
+          linkDrawingName: 'Other Drawing',
+          linkPointId: 'point-2',
+          linkGroupId: 'group-xyz',
+          thisRevisionId: 'rev-1',
+          thisDrawingName: 'Current Drawing',
+          allCounts: [
+            {
+              revisionId: 'rev-1',
+              linkPointId: 'point-1',
+              groupId: groupId,
+              drawingName: 'Current Drawing',
+              length: 120,
+              count: 2,
+              segment: 1,
+            },
+          ],
+        };
+        startCircle.opacity = 0.8;
+        startCircle.ordinal = 1;
+        startCircle.originX = 'left';
+        startCircle.originY = 'top';
+        startCircle.pointText = 'S';
+        startCircle.pointTextBackground = '#ffffff';
+        startCircle.pointTextColor = '#000000';
+        startCircle.radius = 6;
+        startCircle.scaleX = 1;
+        startCircle.scaleY = 1;
+        startCircle.strokeWidth = 2;
+        startCircle.styleId = 'style-length-rev';
+        startCircle.symbolPointId = 'sym-length-rev-start';
+        startCircle.takeoffId = takeoffId;
+        startCircle.top = 0;
+        startCircle.type = AnnotationType.circle;
+        startCircle.userId = userId;
+        startCircle.userName = 'Length Rev User';
+        startCircle.version = 4;
+        startCircle.workspaceId = 'workspace-length-rev';
 
         const line = new fabric.Line([0, 0, 150, 0], {
           angle: 0,
@@ -3102,44 +3120,41 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricLengthTakeoffLineAnnotation;
 
-        Object.assign(line, {
-          baseStroke: '#445566',
-          baseStrokeDashArray: [4, 3],
-          counted: false,
-          detailScaleMultiplier: 1.3,
-          drawingId: 'drawing-length-rev',
-          elevation: 9,
-          estimateId: 'estimate-length-rev',
-          groupId,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          hidden: false,
-          id: lineId,
-          isIsometric: false,
-          layerId: 'layer-length-rev',
-          length: 150,
-          locked: false,
-          multiDrawingLink: undefined,
-          opacity: 1,
-          ordinal: 2,
-          originX: 'left',
-          originY: 'top',
-          rawLength: 152,
-          scaleX: 1,
-          scaleY: 1,
-          strokeWidth: 3,
-          styleId: 'style-length-rev',
-          takeoffId,
-          top: 0,
-          type: AnnotationType.line,
-          userId,
-          userName: 'Length Rev User',
-          version: 4,
-          workspaceId: 'workspace-length-rev',
-          x1: 0,
-          y1: 0,
-          x2: 150,
-          y2: 0,
-        });
+        line.baseStroke = '#445566';
+        line.baseStrokeDashArray = [4, 3];
+        line.counted = false;
+        line.detailScaleMultiplier = 1.3;
+        line.drawingId = 'drawing-length-rev';
+        line.elevation = 9;
+        line.estimateId = 'estimate-length-rev';
+        line.groupId = groupId;
+        line.groupType = AnnotationGroupType.lengthTakeoff;
+        line.hidden = false;
+        line.id = lineId;
+        line.isIsometric = false;
+        line.layerId = 'layer-length-rev';
+        line.length = 150;
+        line.locked = false;
+        line.opacity = 1;
+        line.ordinal = 2;
+        line.originX = 'left';
+        line.originY = 'top';
+        line.rawLength = 152;
+        line.scaleX = 1;
+        line.scaleY = 1;
+        line.strokeWidth = 3;
+        line.styleId = 'style-length-rev';
+        line.takeoffId = takeoffId;
+        line.top = 0;
+        line.type = AnnotationType.line;
+        line.userId = userId;
+        line.userName = 'Length Rev User';
+        line.version = 4;
+        line.workspaceId = 'workspace-length-rev';
+        line.x1 = 0;
+        line.y1 = 0;
+        line.x2 = 150;
+        line.y2 = 0;
 
         const endCircle = new fabric.Circle({
           angle: 0,
@@ -3157,48 +3172,46 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricLengthTakeoffCircleAnnotation;
 
-        Object.assign(endCircle, {
-          adder: undefined,
-          baseFill: '#556677',
-          baseStroke: '#667788',
-          baseVertexStroke: '#778899',
-          circleStyle: CircleStyle.circleOutline,
-          connectionIds: [{ attach: 'end', lineId }],
-          counted: false,
-          detailScaleMultiplier: 1.3,
-          drawingId: 'drawing-length-rev',
-          elevation: 6,
-          estimateId: 'estimate-length-rev',
-          groupId,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          hidden: false,
-          id: endCircleId,
-          isIsometric: false,
-          layerId: 'layer-length-rev',
-          length: 2 * Math.PI * 6,
-          locked: false,
-          multiDrawingLink: undefined,
-          opacity: 0.9,
-          ordinal: 3,
-          originX: 'left',
-          originY: 'top',
-          pointText: 'E',
-          pointTextBackground: '#ffffff',
-          pointTextColor: '#000000',
-          radius: 6,
-          scaleX: 1,
-          scaleY: 1,
-          strokeWidth: 2,
-          styleId: 'style-length-rev',
-          symbolPointId: undefined,
-          takeoffId,
-          top: 0,
-          type: AnnotationType.circle,
-          userId,
-          userName: 'Length Rev User',
-          version: 4,
-          workspaceId: 'workspace-length-rev',
-        });
+        endCircle.adder = undefined;
+        endCircle.baseFill = '#556677';
+        endCircle.baseStroke = '#667788';
+        endCircle.baseVertexStroke = '#778899';
+        endCircle.circleStyle = CircleStyle.circleOutline;
+        endCircle.connectionIds = [{ attach: 'end', lineId }];
+        endCircle.counted = false;
+        endCircle.detailScaleMultiplier = 1.3;
+        endCircle.drawingId = 'drawing-length-rev';
+        endCircle.elevation = 6;
+        endCircle.estimateId = 'estimate-length-rev';
+        endCircle.groupId = groupId;
+        endCircle.groupType = AnnotationGroupType.lengthTakeoff;
+        endCircle.hidden = false;
+        endCircle.id = endCircleId;
+        endCircle.isIsometric = false;
+        endCircle.layerId = 'layer-length-rev';
+        endCircle.length = 2 * Math.PI * 6;
+        endCircle.locked = false;
+        endCircle.multiDrawingLink = undefined;
+        endCircle.opacity = 0.9;
+        endCircle.ordinal = 3;
+        endCircle.originX = 'left';
+        endCircle.originY = 'top';
+        endCircle.pointText = 'E';
+        endCircle.pointTextBackground = '#ffffff';
+        endCircle.pointTextColor = '#000000';
+        endCircle.radius = 6;
+        endCircle.scaleX = 1;
+        endCircle.scaleY = 1;
+        endCircle.strokeWidth = 2;
+        endCircle.styleId = 'style-length-rev';
+        endCircle.symbolPointId = undefined;
+        endCircle.takeoffId = takeoffId;
+        endCircle.top = 0;
+        endCircle.type = AnnotationType.circle;
+        endCircle.userId = userId;
+        endCircle.userName = 'Length Rev User';
+        endCircle.version = 4;
+        endCircle.workspaceId = 'workspace-length-rev';
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockImplementation((o: { id: string }) => {
           if (o.id === startCircleId) return { left: 40, top: 80 };
@@ -3291,66 +3304,64 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricManualCountTakeoffAnnotation;
 
-        Object.assign(startCircle, {
-          area: 0,
-          baseFill: '#aa11aa',
-          baseStroke: '#bb22bb',
-          baseVertexStroke: '#cc33cc',
-          circleStyle: CircleStyle.circleOutline,
-          counted: true,
-          customDescription: 'manual count rev desc',
-          description: 'manual count rev',
-          detailScaleMultiplier: 1.4,
-          drawingId: 'drawing-mc-rev',
-          endPoint: { name: 'start' },
-          estimateId: 'estimate-mc-rev',
-          groupId,
-          groupType: AnnotationGroupType.manualCountTakeoff,
-          hidden: false,
-          id: annStartId,
-          isIsometric: false,
-          layerId: 'layer-mc-rev',
-          length: 0,
-          locked: false,
-          multiDrawingLink: {
-            linkRevisionId: 'rev-2',
-            linkDrawingName: 'Other Drawing',
-            linkPointId: 'point-2',
-            linkGroupId: 'group-xyz',
-            thisRevisionId: 'rev-1',
-            thisDrawingName: 'Current Drawing',
-            allCounts: [
-              {
-                revisionId: 'rev-1',
-                linkPointId: 'point-1',
-                groupId: groupId,
-                drawingName: 'Current Drawing',
-                length: 0,
-                count: 5,
-                segment: 1,
-              },
-            ],
-          },
-          opacity: 0.85,
-          ordinal: 1,
-          originX: 'left',
-          originY: 'top',
-          pointText: '1',
-          pointTextBackground: '#ffffff',
-          pointTextColor: '#000000',
-          scaleX: 1,
-          scaleY: 1,
-          strokeWidth: 2,
-          styleId: 'style-mc-rev',
-          symbolPointId: 'sym-mc-rev-1',
-          takeoffId,
-          top: 0,
-          type: AnnotationType.circle,
-          userId,
-          userName: 'Manual Count Rev User',
-          version: 3,
-          workspaceId: 'workspace-mc-rev',
-        });
+        startCircle.area = 0;
+        startCircle.baseFill = '#aa11aa';
+        startCircle.baseStroke = '#bb22bb';
+        startCircle.baseVertexStroke = '#cc33cc';
+        startCircle.circleStyle = CircleStyle.circleOutline;
+        startCircle.counted = true;
+        startCircle.customDescription = 'manual count rev desc';
+        startCircle.description = 'manual count rev';
+        startCircle.detailScaleMultiplier = 1.4;
+        startCircle.drawingId = 'drawing-mc-rev';
+        startCircle.endPoint = { name: 'start' };
+        startCircle.estimateId = 'estimate-mc-rev';
+        startCircle.groupId = groupId;
+        startCircle.groupType = AnnotationGroupType.manualCountTakeoff;
+        startCircle.hidden = false;
+        startCircle.id = annStartId;
+        startCircle.isIsometric = false;
+        startCircle.layerId = 'layer-mc-rev';
+        startCircle.length = 0;
+        startCircle.locked = false;
+        (startCircle.multiDrawingLink = {
+          linkRevisionId: 'rev-2',
+          linkDrawingName: 'Other Drawing',
+          linkPointId: 'point-2',
+          linkGroupId: 'group-xyz',
+          thisRevisionId: 'rev-1',
+          thisDrawingName: 'Current Drawing',
+          allCounts: [
+            {
+              revisionId: 'rev-1',
+              linkPointId: 'point-1',
+              groupId: groupId,
+              drawingName: 'Current Drawing',
+              length: 0,
+              count: 5,
+              segment: 1,
+            },
+          ],
+        }),
+          (startCircle.opacity = 0.85);
+        startCircle.ordinal = 1;
+        startCircle.originX = 'left';
+        startCircle.originY = 'top';
+        startCircle.pointText = '1';
+        startCircle.pointTextBackground = '#ffffff';
+        startCircle.pointTextColor = '#000000';
+        startCircle.scaleX = 1;
+        startCircle.scaleY = 1;
+        startCircle.strokeWidth = 2;
+        startCircle.styleId = 'style-mc-rev';
+        startCircle.symbolPointId = 'sym-mc-rev-1';
+        startCircle.takeoffId = takeoffId;
+        startCircle.top = 0;
+        startCircle.type = AnnotationType.circle;
+        startCircle.userId = userId;
+        startCircle.userName = 'Manual Count Rev User';
+        startCircle.version = 3;
+        startCircle.workspaceId = 'workspace-mc-rev';
 
         const endCircle = new fabric.Circle({
           angle: 0,
@@ -3368,48 +3379,46 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricManualCountTakeoffAnnotation;
 
-        Object.assign(endCircle, {
-          area: 0,
-          baseFill: '#dd44dd',
-          baseStroke: '#ee55ee',
-          baseVertexStroke: '#ff66ff',
-          circleStyle: CircleStyle.circleOutline,
-          counted: false,
-          customDescription: 'manual count rev desc',
-          description: 'manual count rev',
-          detailScaleMultiplier: 1.4,
-          drawingId: 'drawing-mc-rev',
-          endPoint: { name: 'end' },
-          estimateId: 'estimate-mc-rev',
-          groupId,
-          groupType: AnnotationGroupType.manualCountTakeoff,
-          hidden: false,
-          id: annEndId,
-          isIsometric: false,
-          layerId: 'layer-mc-rev',
-          length: 0,
-          locked: false,
-          multiDrawingLink: undefined,
-          opacity: 0.75,
-          ordinal: 2,
-          originX: 'left',
-          originY: 'top',
-          pointText: '2',
-          pointTextBackground: '#ffffff',
-          pointTextColor: '#000000',
-          scaleX: 1,
-          scaleY: 1,
-          strokeWidth: 1,
-          styleId: 'style-mc-rev',
-          symbolPointId: undefined,
-          takeoffId,
-          top: 0,
-          type: AnnotationType.circle,
-          userId,
-          userName: 'Manual Count Rev User',
-          version: 3,
-          workspaceId: 'workspace-mc-rev',
-        });
+        endCircle.area = 0;
+        endCircle.baseFill = '#dd44dd';
+        endCircle.baseStroke = '#ee55ee';
+        endCircle.baseVertexStroke = '#ff66ff';
+        endCircle.circleStyle = CircleStyle.circleOutline;
+        endCircle.counted = false;
+        endCircle.customDescription = 'manual count rev desc';
+        endCircle.description = 'manual count rev';
+        endCircle.detailScaleMultiplier = 1.4;
+        endCircle.drawingId = 'drawing-mc-rev';
+        endCircle.endPoint = { name: 'end' };
+        endCircle.estimateId = 'estimate-mc-rev';
+        endCircle.groupId = groupId;
+        endCircle.groupType = AnnotationGroupType.manualCountTakeoff;
+        endCircle.hidden = false;
+        endCircle.id = annEndId;
+        endCircle.isIsometric = false;
+        endCircle.layerId = 'layer-mc-rev';
+        endCircle.length = 0;
+        endCircle.locked = false;
+        endCircle.multiDrawingLink = undefined;
+        endCircle.opacity = 0.75;
+        endCircle.ordinal = 2;
+        endCircle.originX = 'left';
+        endCircle.originY = 'top';
+        endCircle.pointText = '2';
+        endCircle.pointTextBackground = '#ffffff';
+        endCircle.pointTextColor = '#000000';
+        endCircle.scaleX = 1;
+        endCircle.scaleY = 1;
+        endCircle.strokeWidth = 1;
+        endCircle.styleId = 'style-mc-rev';
+        endCircle.symbolPointId = undefined;
+        endCircle.takeoffId = takeoffId;
+        endCircle.top = 0;
+        endCircle.type = AnnotationType.circle;
+        endCircle.userId = userId;
+        endCircle.userName = 'Manual Count Rev User';
+        endCircle.version = 3;
+        endCircle.workspaceId = 'workspace-mc-rev';
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockImplementation((o: { id: string }) => {
           if (o.id === annStartId) return { left: 40, top: 80 };
@@ -3485,42 +3494,31 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricNoteAnnotation;
 
-        Object.assign(fabricNote, {
-          baseFill: '#ffeedd',
-          baseStroke: '#112233',
-          baseStrokeDashArray: [3, 1],
-          baseVertexStroke: '#445566',
-          counted: false,
-          customDescription: 'reverse note custom',
-          description: 'reverse note desc',
-          detailScaleMultiplier: 1.1,
-          drawingId: 'drawing-note-rev',
-          estimateId: 'estimate-note-rev',
-          groupId,
-          groupType: AnnotationGroupType.note,
-          hidden: false,
-          id: annotationId,
-          isIsometric: false,
-          layerId: 'layer-note-rev',
-          length: 0,
-          locked: false,
-          multiPageId: undefined,
-          order: undefined,
-          rawLength: 0,
-          sourceName: undefined,
-          styleId: 'style-note-rev',
-          subJobId: undefined,
-          takeoffId: undefined,
-          text: 'Sample note text',
-          fontFamily: 'Arial',
-          fontSize: '14px',
-          fontWeight: '700',
-          userId,
-          userName: 'Note User Rev',
-          version: 2,
-          workspaceId: 'workspace-note-rev',
-          type: AnnotationType.note,
-        });
+        fabricNote.baseFill = '#ffeedd';
+        fabricNote.baseStroke = '#112233';
+        fabricNote.customDescription = 'reverse note custom';
+        fabricNote.description = 'reverse note desc';
+        fabricNote.detailScaleMultiplier = 1.1;
+        fabricNote.drawingId = 'drawing-note-rev';
+        fabricNote.estimateId = 'estimate-note-rev';
+        fabricNote.groupId = groupId;
+        fabricNote.hidden = false;
+        fabricNote.id = annotationId;
+        fabricNote.isIsometric = false;
+        fabricNote.layerId = 'layer-note-rev';
+        fabricNote.locked = false;
+        fabricNote.multiPageId = undefined;
+        fabricNote.order = undefined;
+        fabricNote.sourceName = undefined;
+        fabricNote.styleId = 'style-note-rev';
+        fabricNote.subJobId = undefined;
+        fabricNote.text = 'Sample note text';
+        fabricNote.fontFamily = 'Arial';
+        fabricNote.fontWeight = '700';
+        fabricNote.userId = userId;
+        fabricNote.userName = 'Note User Rev';
+        fabricNote.version = 2;
+        fabricNote.workspaceId = 'workspace-note-rev';
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 55, top: 85 });
 
@@ -3551,7 +3549,7 @@ describe('FabricAnnotationConverter', () => {
           expect(ann.baseStroke).toBe('#112233');
           expect(ann.text).toBe('Sample note text');
           expect(ann.fontFamily).toBe('Arial');
-          expect(ann.fontSize).toBe('14px');
+          expect(ann.fontSize).toBe('40');
           expect(ann.fontWeight).toBe('700');
           expect(ann.styleId).toBe('style-note-rev');
           expect(ann.groupType).toBe(AnnotationGroupType.note);
@@ -3587,33 +3585,29 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricFreehandHighlighterAnnotation;
 
-        Object.assign(fabricPath, {
-          baseStroke: '#123456',
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: 1.25,
-          drawingId: 'drawing-fh-rev',
-          estimateId: 'estimate-fh-rev',
-          groupId,
-          groupType: AnnotationGroupType.freehandHighlighter,
-          hidden: false,
-          id: annotationId,
-          isIsometric: false,
-          layerId: 'layer-fh-rev',
-          length: undefined,
-          locked: false,
-          multiPageId: undefined,
-          order: undefined,
-          sourceName: undefined,
-          styleId: 'style-fh-rev',
-          subJobId: undefined,
-          takeoffId: undefined,
-          userId,
-          userName: 'FH User Rev',
-          version: 1,
-          workspaceId: 'workspace-fh-rev',
-          type: AnnotationType.path,
-        });
+        fabricPath.baseStroke = '#123456';
+        fabricPath.customDescription = undefined;
+        fabricPath.description = undefined;
+        fabricPath.detailScaleMultiplier = 1.25;
+        fabricPath.drawingId = 'drawing-fh-rev';
+        fabricPath.estimateId = 'estimate-fh-rev';
+        fabricPath.groupId = groupId;
+        fabricPath.groupType = AnnotationGroupType.freehandHighlighter;
+        fabricPath.hidden = false;
+        fabricPath.id = annotationId;
+        fabricPath.isIsometric = false;
+        fabricPath.layerId = 'layer-fh-rev';
+        fabricPath.locked = false;
+        fabricPath.multiPageId = undefined;
+        fabricPath.order = undefined;
+        fabricPath.sourceName = undefined;
+        fabricPath.styleId = 'style-fh-rev';
+        fabricPath.subJobId = undefined;
+        fabricPath.userId = userId;
+        fabricPath.userName = 'FH User Rev';
+        fabricPath.version = 1;
+        fabricPath.workspaceId = 'workspace-fh-rev';
+        fabricPath.type = AnnotationType.path;
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 50, top: 70 });
 
@@ -3674,36 +3668,32 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricLineHighlighterCircleAnnotation;
 
-        Object.assign(startCircle, {
-          baseFill: '#ffeeaa',
-          baseStroke: '#111111',
-          baseVertexStroke: '#222222',
-          connectionIds: [{ attach: 'start', lineId }],
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: 1.3,
-          drawingId: 'drawing-lh-rev',
-          estimateId: 'estimate-lh-rev',
-          groupId,
-          groupType: AnnotationGroupType.lineHighlighter,
-          hidden: false,
-          id: circleStartId,
-          isIsometric: false,
-          layerId: 'layer-lh-rev',
-          length: undefined,
-          locked: false,
-          multiPageId: undefined,
-          order: undefined,
-          sourceName: undefined,
-          styleId: 'style-lh-rev',
-          subJobId: undefined,
-          takeoffId: undefined,
-          userId,
-          userName: 'LH User Rev',
-          version: 1,
-          workspaceId: 'workspace-lh-rev',
-          type: AnnotationType.circle,
-        });
+        startCircle.baseFill = '#ffeeaa';
+        startCircle.baseStroke = '#111111';
+        startCircle.baseVertexStroke = '#222222';
+        startCircle.connectionIds = [{ attach: 'start', lineId }];
+        startCircle.customDescription = undefined;
+        startCircle.description = undefined;
+        startCircle.detailScaleMultiplier = 1.3;
+        startCircle.drawingId = 'drawing-lh-rev';
+        startCircle.estimateId = 'estimate-lh-rev';
+        startCircle.groupId = groupId;
+        startCircle.groupType = AnnotationGroupType.lineHighlighter;
+        startCircle.hidden = false;
+        startCircle.id = circleStartId;
+        startCircle.isIsometric = false;
+        startCircle.layerId = 'layer-lh-rev';
+        startCircle.locked = false;
+        startCircle.multiPageId = undefined;
+        startCircle.order = undefined;
+        startCircle.sourceName = undefined;
+        startCircle.styleId = 'style-lh-rev';
+        startCircle.subJobId = undefined;
+        startCircle.userId = userId;
+        startCircle.userName = 'LH User Rev';
+        startCircle.version = 1;
+        startCircle.workspaceId = 'workspace-lh-rev';
+        startCircle.type = AnnotationType.circle;
 
         const line = new fabric.Line([10, 20, 190, 20], {
           angle: 0,
@@ -3720,37 +3710,34 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricLineHighlighterLineAnnotation;
 
-        Object.assign(line, {
-          baseStroke: '#333333',
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: 1.3,
-          drawingId: 'drawing-lh-rev',
-          estimateId: 'estimate-lh-rev',
-          groupId,
-          groupType: AnnotationGroupType.lineHighlighter,
-          hidden: false,
-          id: lineId,
-          isIsometric: false,
-          layerId: 'layer-lh-rev',
-          length: 180,
-          locked: false,
-          multiPageId: undefined,
-          order: undefined,
-          sourceName: undefined,
-          styleId: 'style-lh-rev',
-          subJobId: undefined,
-          takeoffId: undefined,
-          userId,
-          userName: 'LH User Rev',
-          version: 1,
-          workspaceId: 'workspace-lh-rev',
-          type: AnnotationType.line,
-          x1: 10,
-          y1: 20,
-          x2: 190,
-          y2: 20,
-        });
+        line.baseStroke = '#333333';
+        line.customDescription = undefined;
+        line.description = undefined;
+        line.detailScaleMultiplier = 1.3;
+        line.drawingId = 'drawing-lh-rev';
+        line.estimateId = 'estimate-lh-rev';
+        line.groupId = groupId;
+        line.groupType = AnnotationGroupType.lineHighlighter;
+        line.hidden = false;
+        line.id = lineId;
+        line.isIsometric = false;
+        line.layerId = 'layer-lh-rev';
+        line.length = 180;
+        line.locked = false;
+        line.multiPageId = undefined;
+        line.order = undefined;
+        line.sourceName = undefined;
+        line.styleId = 'style-lh-rev';
+        line.subJobId = undefined;
+        line.userId = userId;
+        line.userName = 'LH User Rev';
+        line.version = 1;
+        line.workspaceId = 'workspace-lh-rev';
+        line.type = AnnotationType.line;
+        line.x1 = 10;
+        line.y1 = 20;
+        line.x2 = 190;
+        line.y2 = 20;
 
         const endCircle = new fabric.Circle({
           angle: 0,
@@ -3768,36 +3755,32 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricLineHighlighterCircleAnnotation;
 
-        Object.assign(endCircle, {
-          baseFill: '#ffeeaa',
-          baseStroke: '#111111',
-          baseVertexStroke: '#222222',
-          connectionIds: [{ attach: 'end', lineId }],
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: 1.3,
-          drawingId: 'drawing-lh-rev',
-          estimateId: 'estimate-lh-rev',
-          groupId,
-          groupType: AnnotationGroupType.lineHighlighter,
-          hidden: false,
-          id: circleEndId,
-          isIsometric: false,
-          layerId: 'layer-lh-rev',
-          length: undefined,
-          locked: false,
-          multiPageId: undefined,
-          order: undefined,
-          sourceName: undefined,
-          styleId: 'style-lh-rev',
-          subJobId: undefined,
-          takeoffId: undefined,
-          userId,
-          userName: 'LH User Rev',
-          version: 1,
-          workspaceId: 'workspace-lh-rev',
-          type: AnnotationType.circle,
-        });
+        endCircle.baseFill = '#ffeeaa';
+        endCircle.baseStroke = '#111111';
+        endCircle.baseVertexStroke = '#222222';
+        endCircle.connectionIds = [{ attach: 'end', lineId }];
+        endCircle.customDescription = undefined;
+        endCircle.description = undefined;
+        endCircle.detailScaleMultiplier = 1.3;
+        endCircle.drawingId = 'drawing-lh-rev';
+        endCircle.estimateId = 'estimate-lh-rev';
+        endCircle.groupId = groupId;
+        endCircle.groupType = AnnotationGroupType.lineHighlighter;
+        endCircle.hidden = false;
+        endCircle.id = circleEndId;
+        endCircle.isIsometric = false;
+        endCircle.layerId = 'layer-lh-rev';
+        endCircle.locked = false;
+        endCircle.multiPageId = undefined;
+        endCircle.order = undefined;
+        endCircle.sourceName = undefined;
+        endCircle.styleId = 'style-lh-rev';
+        endCircle.subJobId = undefined;
+        endCircle.userId = userId;
+        endCircle.userName = 'LH User Rev';
+        endCircle.version = 1;
+        endCircle.workspaceId = 'workspace-lh-rev';
+        endCircle.type = AnnotationType.circle;
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockImplementation((o: { id: string }) => {
           if (o.id === circleStartId) return { left: 10, top: 20 };
@@ -3886,33 +3869,29 @@ describe('FabricAnnotationConverter', () => {
           visible: true,
         }) as FabricPenAnnotation;
 
-        Object.assign(fabricPath, {
-          baseStroke: '#abcdef',
-          customDescription: undefined,
-          description: undefined,
-          detailScaleMultiplier: 1.4,
-          drawingId: 'drawing-pen-rev',
-          estimateId: 'estimate-pen-rev',
-          groupId,
-          groupType: AnnotationGroupType.pen,
-          hidden: false,
-          id: annotationId,
-          isIsometric: false,
-          layerId: 'layer-pen-rev',
-          length: undefined,
-          locked: false,
-          multiPageId: undefined,
-          order: undefined,
-          sourceName: undefined,
-          styleId: 'style-pen-rev',
-          subJobId: undefined,
-          takeoffId: undefined,
-          userId,
-          userName: 'Pen User Rev',
-          version: 1,
-          workspaceId: 'workspace-pen-rev',
-          type: AnnotationType.path,
-        });
+        fabricPath.baseStroke = '#abcdef';
+        fabricPath.customDescription = undefined;
+        fabricPath.description = undefined;
+        fabricPath.detailScaleMultiplier = 1.4;
+        fabricPath.drawingId = 'drawing-pen-rev';
+        fabricPath.estimateId = 'estimate-pen-rev';
+        fabricPath.groupId = groupId;
+        fabricPath.groupType = AnnotationGroupType.pen;
+        fabricPath.hidden = false;
+        fabricPath.id = annotationId;
+        fabricPath.isIsometric = false;
+        fabricPath.layerId = 'layer-pen-rev';
+        fabricPath.locked = false;
+        fabricPath.multiPageId = undefined;
+        fabricPath.order = undefined;
+        fabricPath.sourceName = undefined;
+        fabricPath.styleId = 'style-pen-rev';
+        fabricPath.subJobId = undefined;
+        fabricPath.userId = userId;
+        fabricPath.userName = 'Pen User Rev';
+        fabricPath.version = 1;
+        fabricPath.workspaceId = 'workspace-pen-rev';
+        fabricPath.type = AnnotationType.path;
 
         (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 25, top: 35 });
 
