@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
+import { DxAccordionModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep, isEqual } from 'lodash';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
@@ -26,6 +26,7 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
   imports: [
     CommonModule,
     DxPopupModule,
+    DxAccordionModule,
     TranslocoDirective,
     DxTooltipModule,
     FormsModule,
@@ -70,6 +71,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   wbsTagsList: WbsTagForTypical[];
   editTypicalRequest: TypicalDefinition;
   showTypicalPopUp = false;
+  accordionSelectedItems: any[] = [];
+
+  get isDisabledSaveButton(): boolean {
+    return this.wbsTags.length === 0 || this.estimateLineItemIds.length === 0;
+  }
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -100,6 +106,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
+
+    // Initialize accordion with both items open
+    this.initializeAccordion();
+
     this.typicalsFacade.isExistingTypical$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -300,6 +310,41 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onItemRemoved(estimateLineItemIds: string[]): void {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
+  }
+
+  initializeAccordion(): void {
+    // Load accordion state from localStorage
+    const wbsState = localStorage.getItem('typicals-accordion-wbs');
+    const itemsState = localStorage.getItem('typicals-accordion-items');
+
+    this.accordionSelectedItems = [];
+
+    // Default both open, unless explicitly closed
+    if (wbsState !== 'collapse') {
+      this.accordionSelectedItems.push(0); // Work Breakdown is index 0
+    }
+    if (itemsState !== 'collapse') {
+      this.accordionSelectedItems.push(1); // Items is index 1
+    }
+  }
+
+  onAccordionSelectionChanged(e: any): void {
+    // Save state to localStorage
+    const selectedIndices = e.component.option('selectedItems');
+
+    // Work Breakdown (index 0)
+    if (selectedIndices.includes(0)) {
+      localStorage.setItem('typicals-accordion-wbs', 'expand');
+    } else {
+      localStorage.setItem('typicals-accordion-wbs', 'collapse');
+    }
+
+    // Items (index 1)
+    if (selectedIndices.includes(1)) {
+      localStorage.setItem('typicals-accordion-items', 'expand');
+    } else {
+      localStorage.setItem('typicals-accordion-items', 'collapse');
+    }
   }
 
   ngOnDestroy(): void {

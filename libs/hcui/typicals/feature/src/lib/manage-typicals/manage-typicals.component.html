@@ -60,16 +60,37 @@
             {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
           </label>
         </div>
-        <mep-work-breakdown-quantity-grid
-          [selectedCategory]="selectedWbsCategory"
-          [wbsTagsList]="wbsTags"
-          (onCategoryChanged)="onCategoryChanged($event)"
-          (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
-        ></mep-work-breakdown-quantity-grid>
-        <mep-typical-items-grid
-          [selectedWbsCategory]="selectedWbsCategory"
-          (onItemRemoved)="onItemRemoved($event)"
-        ></mep-typical-items-grid>
+
+        <!-- Single unified accordion with two items -->
+        <dx-accordion
+          id="typicalsAccordion"
+          [collapsible]="true"
+          [multiple]="true"
+          [selectedItems]="accordionSelectedItems"
+          (onSelectionChanged)="onAccordionSelectionChanged($event)"
+        >
+          <!-- Work Breakdown Item -->
+          <dxi-item [title]="t('workBreakdown.workBreakdownQuantity')">
+            <div *dxTemplate="let item of 'item'">
+              <mep-work-breakdown-quantity-grid
+                [selectedCategory]="selectedWbsCategory"
+                [wbsTagsList]="wbsTags"
+                (onCategoryChanged)="onCategoryChanged($event)"
+                (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
+              ></mep-work-breakdown-quantity-grid>
+            </div>
+          </dxi-item>
+
+          <!-- Items Item -->
+          <dxi-item [title]="t('typicals.typicalItems.items')">
+            <div *dxTemplate="let item of 'item'">
+              <mep-typical-items-grid
+                [selectedWbsCategory]="selectedWbsCategory"
+                (onItemRemoved)="onItemRemoved($event)"
+              ></mep-typical-items-grid>
+            </div>
+          </dxi-item>
+        </dx-accordion>
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
