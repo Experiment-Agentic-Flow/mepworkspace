@@ -1,3 +1,0 @@
-[submodule "tools/mcp/bitbucket-server-mcp-server"]
-	path = tools/mcp/bitbucket-server-mcp-server
-	url = https://github.com/Trimble-Construction/bitbucket-mcp-server
