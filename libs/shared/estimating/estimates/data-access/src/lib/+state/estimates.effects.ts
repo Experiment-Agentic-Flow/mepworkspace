@@ -198,7 +198,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
     if (projectMap.has(estimate.projectId)) {
       newEstimate.projectName = projectMap.get(estimate.projectId);
-    } else if (estimate.projectId) {
+    } else if (estimate.projectId && estimate.projectId !== NO_PROJECT) {
       newEstimate.projectName = this.translocoService.translate('mepEstimates.notInvitedToProject');
       newEstimate.hasAccessToProject = false;
     }
