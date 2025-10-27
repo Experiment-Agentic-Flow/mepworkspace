@@ -84,7 +84,7 @@ export class CommandRouter {
     // Executes the command.  We return undefined here if we cannot find the command.  The individual
     // command executers should return true if the command was executed and false if it was not
     // (reason for not executing could be that the command is disabled).
-    public execute(name: string, arg?: any): boolean | undefined {
+    public execute(name: string, arg?: unknown): boolean | undefined {
 
         if (String.undefinedOrEmpty(name))
             return undefined;
@@ -110,7 +110,7 @@ export class CommandRouter {
     // a CommandState can be passed in to get more details about the state of the command.
     // If cannot find the command, and a commandState is passed in, we fill in the state
     // with disabled=true, checked=false, and hidded=true
-    public query(name: string, commandState?: CommandState, arg?: any): boolean | undefined {
+    public query(name: string, commandState?: CommandState, arg?: unknown): boolean | undefined {
 
         if (commandState)
             commandState.cmdName = name;

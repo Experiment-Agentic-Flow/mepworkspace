@@ -76,7 +76,6 @@ describe('TakeoffCalculatorState coverage', () => {
 
         [MockEngineModes.FirstHasError, MockEngineModes.Ok].forEach(mode => {
             engine.mode = mode;
-            state.values = [new VariableValue('v1', 1, 'sqft')];
             state.calculateQuantityResult(
                 [new Formula(), new Formula()], [new VariableValue('v1', 1, 'sqft'), new VariableValue('v2', 2, 'm')], 
                 [new FormulaResult('1', 'v1'), new FormulaResult('2', 'v2')], undefined

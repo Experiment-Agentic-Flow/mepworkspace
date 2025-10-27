@@ -8,7 +8,7 @@ import { QuickAddsAssistantUploadsFacade } from '@hcworkspace/quick-adds-assista
   standalone: false,
 })
 export class UploadCsvFileComponent {
-  @Input() isCsvUploading: boolean;
+  @Input() isFileUploading: boolean;
   @Input() allowMultiple: boolean;
   @ViewChild('fileInput') fileInput: ElementRef;
 
