@@ -233,13 +233,6 @@ describe('JobsComponent', () => {
         expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
       });
     });
-
-    it('should set hideEditEstimateButton initially to true', () => {
-      fixture = TestBed.createComponent(JobsComponent);
-      component = fixture.componentInstance;
-
-      expect(component.hideEditEstimateButton).toBe(true);
-    });
   });
 
   describe('ngOnInit', () => {
@@ -275,17 +268,6 @@ describe('JobsComponent', () => {
 
       expect(component.isCreateJobPopUpVisible).toBeFalse();
       expect(component.selectedEstimate).toEqual(undefined);
-    });
-
-    it('should set hideEditEstimateButton to false', () => {
-      fixture = TestBed.createComponent(JobsComponent);
-      component = fixture.componentInstance;
-
-      expect(component.hideEditEstimateButton).toBe(true);
-
-      component.ngOnInit();
-
-      expect(component.hideEditEstimateButton).toBe(false);
     });
   });
 
