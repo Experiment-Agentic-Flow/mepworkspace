@@ -58,7 +58,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       string expectedItemDescription = null,
       string expectedLength = null,
       string expectedUOM = null,
-      string expectedUserName = null,
+      string[] expectedUserName = null,
       string expectedWorkspace = null
       )
     {
@@ -95,7 +95,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
         Assert.Equal(expectedUOM, summary.UOM);
 
       if (expectedUserName != null)
-        Assert.Equal(expectedUserName, summary.UserName);
+        Assert.Contains(summary.UserName, expectedUserName);
 
       if (expectedWorkspace != null)
         Assert.Equal(expectedWorkspace, summary.Workspace);

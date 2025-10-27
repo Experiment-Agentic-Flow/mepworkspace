@@ -323,18 +323,6 @@ export class FormulaEngineManager {
         return result;
     }
 
-    // static evaluateWithEval(definition: string, evalStateIn: object): { result: number, error: string} {
-
-    //     let evalState = evalStateIn;
-    //     try {
-    //         let returnValue = { result: eval(definition), error: "" };
-    //         return returnValue;
-    //     }
-    //     catch (error) {
-    //         return { result: undefined, error: "evalError" };
-    //     }
-    // }
-
     static evaluationStateObjectName = "evaluationStateObject";
 
     static evaluateWithFunction(func: Function, evalState: object): { result: number, error: string } {
@@ -480,71 +468,4 @@ export class FormulaEngineManager {
 
         return  canEvaluate;
     }
-
-
-  // future code
-  /*
-    evaluate2(formulaEngineIdLookups: FormulaEngineIdLookup[], values: { name: string, unit: string, value: number }[]): Observable<EvaluatedFormulaResult[]> {
-        const feValues = values.map(v => new FormulaEngineVariableValue(v.name, v.unit, v.value));
-
-        const results: EvaluatedFormulaResult[] = [];
-
-            const getFormulas$: Observable<Formula>[] = [];
-
-            formulaEngineIdLookups.forEach(lookup => {
-                let getFormula$ = this.getFormulaFromLookup(lookup);
-                getFormulas$.push(getFormula$);
-            });
-
-            const allFormulas$ = forkJoin(getFormulas$);
-
-            const allResults$ = allFormulas$.pipe(
-              switchMap(formulas =>
-                forkJoin(formulas.map(formula =>
-                    formula.formulaDefinition ?
-                    this.formulaEngineService.evaluateFormula(
-                    this.convertToEvaluatableFormula(
-                      new FormulaEngineFormula(
-                        formula.id,
-                        formula.name,
-                        formula.unit,
-                        formula.formulaDefinition,
-                        formula.variables.map(v => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum))
-                      ),
-                      feValues
-                    )
-                  ) : of(this.emptyFormulaEvaluateResult(formula))
-                )
-              )
-              )
-            );
-
-            return allResults$;
-    }
-
-    getFormulaFromLookup(formulaEngineIdLookup: FormulaEngineIdLookup): Observable<Formula> {
-        let result: Observable<Formula>;
-
-        if (formulaEngineIdLookup.formulaId) {
-            result = this.formulaRepository.getById(formulaEngineIdLookup.formulaId);
-        } else if (formulaEngineIdLookup.assemblyMemberId) {
-            result = this.assemblyFormulaRepository.getAssemblyMemberFormulaById(formulaEngineIdLookup.assemblyId, formulaEngineIdLookup.assemblyMemberId);
-        } else if (formulaEngineIdLookup.assemblyId) {
-            result = this.assemblyFormulaRepository.getAssemblyFormulaById(formulaEngineIdLookup.assemblyId);
-        } else {
-            let formula = this.unitWithCodeToAutoFormula(formulaEngineIdLookup.unitWithCode);
-            result = of(formula);
-        }
-
-        return result;
-    }
-    */
 }
-/* future code
-export class FormulaEngineIdLookup {
-    public unitWithCode: UnitWithCode;
-    public formulaId: string;
-    public assemblyId: string;
-    public assemblyMemberId: string;
-}
-*/

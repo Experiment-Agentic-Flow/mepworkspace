@@ -8,19 +8,25 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { homePageRoutes } from '@hcworkspace/materials-gpt/home-page/feature';
+import { feedmeRoutes } from '@hcworkspace/materials-gpt/feedme/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectComponent },
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
-  { path: '', redirectTo: 'homepage', pathMatch: 'full' },
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
   },
   {
-    path: 'homepage',
+    path: 'home',
     children: [...homePageRoutes],
+    canActivate: [canActivateWithValidAuthentication],
+  },
+  {
+    path: 'feedme',
+    children: [...feedmeRoutes],
     canActivate: [canActivateWithValidAuthentication],
   },
 ];

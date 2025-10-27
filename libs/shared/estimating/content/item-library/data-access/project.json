@@ -1,0 +1,27 @@
+{
+  "name": "shared-estimating-content-item-library-data-access",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/content/item-library/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:estimating", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-item-library-data-access"],
+      "options": {
+        "jestConfig": "libs/shared/estimating/content/item-library/data-access/jest.config.ts"
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content/item-library/data-access/**/*.ts",
+          "libs/shared/estimating/content/item-library/data-access/**/*.html"
+        ]
+      }
+    }
+  }
+}
