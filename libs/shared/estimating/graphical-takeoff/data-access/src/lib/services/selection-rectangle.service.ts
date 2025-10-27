@@ -5,9 +5,7 @@ import ActiveCanvas from '../framework/+state/active-canvas';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import Calculate from '../framework/core/calculate';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
-import { th } from 'date-fns/locale';
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +17,6 @@ export class SelectionRectangleService {
   readonly selectionRectangles: Signal<SelectionRectangle[]> = this.sharedGraphicalTakeoffFacade.selectionRectangles;
   readonly currentSelectionRectangle: Signal<SelectionRectangle | null> = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
   readonly cancelAllSelectionRectangles$ = this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles$;
-  selectionRectanglesForCurrentDrawing = signal<SelectionRectangle[]>([]);
-  
   
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
@@ -30,12 +26,6 @@ export class SelectionRectangleService {
     ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.repositionSelectionRectangleButtons();
     });
-
-    effect(() => {
-      this.selectionRectangles();
-      this.selectionRectanglesForCurrentDrawing.set(this.getSelectionRectanglesForDrawing(this.sharedGraphicalTakeoffFacade.loadedDrawingId()));
-    });
-
   }
 
   getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
