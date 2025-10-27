@@ -12,6 +12,7 @@ export const getFileUploads = createSelector(getUploadsState, (state) => state.f
 export const getReloadFileUploadsGrid = createSelector(getUploadsState, (state) => state.reloadFileUploadsGrid);
 export const getFailedToLoadUploads = createSelector(getUploadsState, (state) => state.failedToLoadUploads);
 export const getFailedToUploadFile = createSelector(getUploadsState, (state) => state.failedToUploadFile);
+export const getIsDeleted = createSelector(getUploadsState, (state) => state.isDeleted);
 
 export const uploadsQuery = {
   getIsFileUploading,
@@ -22,4 +23,5 @@ export const uploadsQuery = {
   getReloadFileUploadsGrid,
   getFailedToLoadUploads,
   getFailedToUploadFile,
+  getIsDeleted,
 };
