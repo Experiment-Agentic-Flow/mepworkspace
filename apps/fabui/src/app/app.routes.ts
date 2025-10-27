@@ -5,6 +5,7 @@ import {
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { menuType } from './menu/menu-type';
 
 export const appRoutes: Route[] = [
   {
@@ -83,7 +84,7 @@ export const appRoutes: Route[] = [
         isUserSettingsHidden: false,
       },
       isSidebarShown: true,
-      menuType: 'home',
+      menuType: menuType.home,
     },
   },
   {
@@ -101,7 +102,7 @@ export const appRoutes: Route[] = [
         isUserSettingsHidden: false,
       },
       isSidebarShown: true,
-      menuType: 'home',
+      menuType: menuType.home,
     },
   },
   {
@@ -119,7 +120,7 @@ export const appRoutes: Route[] = [
         isUserSettingsHidden: false,
       },
       isSidebarShown: true,
-      menuType: 'home',
+      menuType: menuType.home,
     },
   },
   {
@@ -137,7 +138,7 @@ export const appRoutes: Route[] = [
         isUserSettingsHidden: false,
       },
       isSidebarShown: true,
-      menuType: 'home',
+      menuType: menuType.home,
     },
   },
   {
@@ -166,7 +167,7 @@ export const appRoutes: Route[] = [
         isUserSettingsHidden: false,
       },
       isSidebarShown: true,
-      menuType: 'home',
+      menuType: menuType.home,
     },
   },
 ];
