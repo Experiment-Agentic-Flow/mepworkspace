@@ -1,8 +1,5 @@
 # ai-support-assistant-app
-
-In order to run the app on your local machine:
-Run `npx nx run ai-support-assistant-app:serve`.
-
-## Running unit tests
-
-Run `npx nx run ai-support-assistant-app:test` to execute the unit tests.
+This will be an "AI Support Assistant" Angular application based on MEP Workspace (monorepo) standards.
+We want to reuse the application with Accubid Classic, Accubid Anywhere and CMS desktop products.
+The app will receive Product display name and Product code (ex, accubidclassic_help_agent) as the parameters.
+This README file will be updated if more details are availabe.
