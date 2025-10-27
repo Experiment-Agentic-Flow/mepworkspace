@@ -3,9 +3,11 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MockService } from 'ng-mocks';
 import { MeasurementsFacade } from '../+state/measurements.facade';
 import { MeasurementsApiService } from './measurements-api.service';
+import { MeasurementService } from '../services/measurement.service';
 
 describe('MeasurementsApiService', () => {
   let measurementsFacade: MeasurementsFacade;
+  let measurementService: MeasurementService;
 
   beforeEach(() => {
     measurementsFacade = MockService(MeasurementsFacade, {
@@ -15,8 +17,14 @@ describe('MeasurementsApiService', () => {
     });
     spyOnAllFunctions(measurementsFacade);
 
+    measurementService = MockService(MeasurementService);
+    spyOnAllFunctions(measurementService);
+
     TestBed.configureTestingModule({
-      providers: [{ provide: MeasurementsFacade, useValue: measurementsFacade }],
+      providers: [
+        { provide: MeasurementsFacade, useValue: measurementsFacade },
+        { provide: MeasurementService, useValue: measurementService }
+      ],
     });
   });
 
@@ -33,5 +41,10 @@ describe('MeasurementsApiService', () => {
   it('should find in summary', () => {
     TestBed.inject(MeasurementsApiService).findInSummary('id');
     expect(measurementsFacade.findInSummary).toHaveBeenCalledWith('id');
+  });
+
+  it('getMeasurementsByEstimateId should call measurementService', () => {
+    TestBed.inject(MeasurementsApiService).getMeasurementsByEstimateId('estimateId');
+    expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('estimateId');
   });
 });

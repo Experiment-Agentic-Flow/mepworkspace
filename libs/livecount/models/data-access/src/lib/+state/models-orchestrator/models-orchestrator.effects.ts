@@ -19,12 +19,14 @@ import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { of, merge } from 'rxjs';
 import { ModelsFacade } from '../models.facade';
 import { ModelConversionResponse } from '@hcworkspace/livecount/models/model';
+import * as ModelsActions from '../models.actions';
 
 const ngrxSignalr = {
   switchMapHubToAction,
   startSignalRHub,
   signalrConnected,
   signalrHubUnstarted,
+  signalrError,
 };
 
 @Injectable()
@@ -66,16 +68,16 @@ export class ModelsOrchestratorEffects {
           .on<ModelConversionResponse>('ModelConversionCompleted')
           .pipe(
             map((message) => {
-              this.modelsFacade.updateJobModelFileDownloadUrl(message.jobModelId, message.modelFileDownloadUrl);
-              return ModelsOrchestratorActions.modelConversionCompleted({ message });
+              return ModelsActions.updateJobModelFileDownloadUrl({
+                jobModelId: message.jobModelId,
+                downloadUrl: message.modelFileDownloadUrl
+              });
             })
           );
         const onModelConversionFailure$ = hub.on<any>('ModelConversionFailed').pipe(
           map((message) => {
-            // Extract the jobModelId from the message and handle the failure
             const jobModelId = message.jobModelId;
-            this.modelsFacade.handleModelConversionFailure(jobModelId);
-            return ModelsOrchestratorActions.modelConversionFailed({ message });
+            return ModelsActions.handleModelConversionFailure({ jobModelId });
           })
         );
         return merge(
@@ -110,14 +112,17 @@ export class ModelsOrchestratorEffects {
       })
     )
   );
-
+  
+  // Non-dispatching effect for logging SignalR errors
   hubError$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrError),
       filter((action) => action.hubName == this.modelSagaHubURI.hubName),
       map((status) => {
-        return ModelsOrchestratorActions.hubError({ error: status.error });
+        // Log the error but don't dispatch an action
+        console.error('SignalR Hub Error:', status.error);
       })
-    )
+    ),
+    { dispatch: false } // Set to non-dispatching
   );
 }

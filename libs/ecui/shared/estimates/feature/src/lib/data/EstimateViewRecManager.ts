@@ -64,7 +64,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public viewGroupRecFactory: GroupRowFactory;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
-  public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
+  public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow, rowData: object) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
@@ -81,6 +81,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   private totalsPageEngineSub: Subscription;
 
   combinedTotalItemStringCostItemFields: string[] = [
+    CostItem.nameof("unit"),
     CostItem.nameof("conversionUnit"),
     CostItem.nameof("code"),
   ];  
@@ -97,6 +98,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     CostItem.nameof("conversionByUnit"), 
     CostItem.nameof("conversion"), 
     CostItem.nameof("conversionAdjusted"), 
+    CostItem.nameof("quantity"), 
+    CostItem.nameof("quantityAdjustment"), 
+    CostItem.nameof("quantityAdjusted"), 
     CostItem.nameof("rate"), 
     CostItem.nameof("unitCost"), 
     CostItem.nameof("unitCostAdjusted"),
@@ -176,6 +180,10 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   // we only display certain string fields for combined total items
   private isCombinedTotalItemDisplayedString(fieldName: string) {
     if (this.combinedTotalItemStringCostItemFields.any((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
+      return true;
+    }
+
+    if (EstimateItem.isWbsItemFieldName(fieldName, WbsItem.nameof("code")) || EstimateItem.isWbsItemFieldName(fieldName, WbsItem.nameof("name"))) {
       return true;
     }
 
@@ -427,6 +435,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   loadCombineItemsGrossTotals(estimate: Estimate, viewState: ViewState, grossFieldNames: string[]) {
     const count = viewState.getRowCount();
     const temp = new EstimateItemGroupRow(estimate, "");
+    temp.groupType = ViewRecGroupType.CombinedTotal;
 
     // find all any combinedTotal items and sum up the grossTotals fields of the child items
     for (let ix = 0; ix < count; ++ix) {
@@ -499,6 +508,26 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     return true;
   }
 
+  private getWbsTypeCode(fieldName: string, estimateItem: EstimateItem, wbsItem: WbsItem | undefined): string | undefined {
+      let wbsTypeCode: string | undefined;
+
+      if (wbsItem) {
+        if (wbsItem instanceof WbsItem) 
+            wbsTypeCode = wbsItem.wbsType.code;
+        else 
+            return undefined;
+      } else {
+        const wifn = estimateItem.getWbsItemAndFieldName(fieldName);
+        let wbsType = wifn?.wbsItem?.wbsType;
+        if (wbsType?.wbsHierarchy.wbsTypes) {
+          wbsType = wbsType.wbsHierarchy.wbsTypes.last();
+          wbsTypeCode = wbsType?.code;
+        }
+      }
+      
+      return wbsTypeCode;
+  }
+
   // One source is the grid
   public fieldWasChanged(
     entity: EstimatingEntity,
@@ -513,34 +542,62 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     if (entity instanceof EstimateItemGroupRow) {
       saveChanges = false;
       
-      const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");
-      const unitField = fieldName === EstimateItem.nameof("takeoffUnit"); 
-      const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
-      if (quantityField || unitField || keyQuantityTypeField) {
-        if (entity.groupType === ViewRecGroupType.GrandTotal) {
-          // for now the grandtotal row is a readonly wijmo footer row
-        } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
-          const wbsItem = entity.getSortWbsItem();  
-          if (wbsItem) {
-            const rowId = entity.id;
-            const rowIndex = this.viewState.viewTable.getRowIndexFromId(rowId).toString();
-            entity = wbsItem;
-            if (quantityField) {
-              fieldName = WbsItem.nameof("quantity");
-            } else if (unitField) {
-              fieldName = WbsItem.nameof("unit");
-            } else if (keyQuantityTypeField) {
-              fieldName = WbsItem.nameof("keyQuantityType");
+      if (entity.isCombinedTotalItem) {
+        if (entity.childItems) {
+          try {
+            this.batchChangeBegin(ChangeType.Update, changeMethod);
+            entity.childItems?.forEach((childItem) => {
+              this.fieldWasChanged(childItem, fieldName, newValue, changeMethod);
+            });
+          } finally {
+            this.batchChangeEnd(ChangeType.Update, changeMethod);
+
+            if ( ! EstimateItem.isWbsItemFieldName(fieldName)) {
+              entity.setFieldValue(fieldName, newValue);
+            } else {
+              // we allow the user to assign a WBS to the Combined Total Item, to reflect the children
+              const estimateItem = entity as EstimateItem;
+              const wbsItem = newValue as WbsItem;
+              let wbsTypeCode = this.getWbsTypeCode(fieldName, estimateItem, wbsItem);
+      
+              if (wbsTypeCode) {
+                estimateItem.assignWbsItemByWbsTypeCode(wbsTypeCode, wbsItem);
+              }
             }
 
-            const oldValue = wbsItem.getFieldValue(fieldName);
-            saveChanges = oldValue != newValue;
-            if (saveChanges)  {         
-              wbsItem.setFieldValue(fieldName, newValue);
-              trackableChangeUpdate = new TrackableChangeUpdate(rowIndex, wbsItem.id, wbsItem.typeId, fieldName);
-              trackableChangeUpdate.changeMethod = changeMethod;
-        
-              trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
+            this.viewState.totalizeViewRecs(entity, entity.childItems, this.totalingFieldNames);
+          }
+        }
+      } else {
+        const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");
+        const unitField = fieldName === EstimateItem.nameof("takeoffUnit"); 
+        const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
+        if (quantityField || unitField || keyQuantityTypeField) {
+          if (entity.groupType === ViewRecGroupType.GrandTotal) {
+            // for now the grandtotal row is a readonly wijmo footer row
+          } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
+            const wbsItem = entity.getSortWbsItem();  
+            if (wbsItem) {
+              const rowId = entity.id;
+              const rowIndex = this.viewState.viewTable.getRowIndexFromId(rowId).toString();
+              entity = wbsItem;
+              if (quantityField) {
+                fieldName = WbsItem.nameof("quantity");
+              } else if (unitField) {
+                fieldName = WbsItem.nameof("unit");
+              } else if (keyQuantityTypeField) {
+                fieldName = WbsItem.nameof("keyQuantityType");
+              }
+
+              const oldValue = wbsItem.getFieldValue(fieldName);
+              saveChanges = oldValue != newValue;
+              if (saveChanges)  {         
+                wbsItem.setFieldValue(fieldName, newValue);
+                trackableChangeUpdate = new TrackableChangeUpdate(rowIndex, wbsItem.id, wbsItem.typeId, fieldName);
+                trackableChangeUpdate.changeMethod = changeMethod;
+          
+                trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
+              }
             }
           }
         }
@@ -551,20 +608,10 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       if (EstimateItem.isWbsItemFieldName(fieldName)) {
         const item = entity as EstimateItem;
         const wbsItem = newValue as WbsItem;
-        let wbsTypeCode: string;
+        let wbsTypeCode = this.getWbsTypeCode(fieldName, item, wbsItem);
 
-        if (wbsItem) {
-          if (wbsItem instanceof WbsItem) 
-              wbsTypeCode = wbsItem.wbsType.code;
-          else 
-              return false; // not sure if we could do better here
-        } else {
-          const wifn = entity.getWbsItemAndFieldName(fieldName);
-          let wbsType = wifn.wbsItem.wbsType;
-          if (wbsType && wbsType.wbsHierarchy) {
-            wbsType = wbsType.wbsHierarchy.wbsTypes.last();
-            wbsTypeCode = wbsType.code;
-          }
+        if ( ! wbsTypeCode) {
+          return false;
         }
 
         trackableChangeUpdate = item.assignWbsItemByWbsTypeCode(wbsTypeCode, wbsItem);
@@ -613,7 +660,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
             const fieldNamesFromChangesTo = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.toValues);
             FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
 
-            changedFieldNames.push(fieldName);
+            if (!changedFieldNames.includes(fieldName)) {
+              changedFieldNames.push(fieldName);
+            }
 
             const newTotal = entity.total ?? 0;            
             if (oldTotal != newTotal) {
@@ -699,52 +748,69 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     const changeMethod = trackableChangeUpdate.changeMethod;
     const newValue = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName);
 
-    if (entity instanceof EstimateItem) {
-      const changedFieldNames: string[] = [];
-      if (EstimateItem.isWbsItemFieldName(fieldName)) {
-        const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues, 2);
-        fieldNamesFromChanges.forEach(fieldName => changedFieldNames.push(fieldName));
-      } else {
-        const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
-        fieldNamesFromChanges.forEach(elem => changedFieldNames.push(elem));
+    if (entity instanceof EstimateItemGroupRow && entity.isCombinedTotalItem) {
+      if (entity.childItems) {
+        try {
+          this.batchChangeBegin(ChangeType.Update, changeMethod);
+          entity.childItems?.forEach((childItem) => {
+            this.fieldWasChangedTrackableChange(childItem, trackableChangeUpdate, uiContext);
+          });
+        } finally {
+          this.batchChangeEnd(ChangeType.Update, changeMethod);
 
-        changedFieldNames.push(fieldName);
+          this.viewState.totalizeViewRecs(entity, entity.childItems, this.totalingFieldNames);
+        }
       }
+    } else {
+      if (entity instanceof EstimateItem) {
+        const changedFieldNames: string[] = [];
+        if (EstimateItem.isWbsItemFieldName(fieldName)) {
+          const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues, 2);
+          fieldNamesFromChanges.forEach(fieldName => changedFieldNames.push(fieldName));
+        } else {
+          const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
+          fieldNamesFromChanges.forEach(elem => changedFieldNames.push(elem));
 
-      calculateTotalsPage = this.estimateItemFieldChangesEffectTotalsPage(entity, changedFieldNames);
-    } else if (entity instanceof TotalsPageItem || entity instanceof TotalsPageRowItem) {
-      entity.setFieldValue(fieldName, newValue);
-      if (entity instanceof TotalsPageRowItem) {
-        entity = entity.totalsPageItem;
+          if (!changedFieldNames.includes(fieldName)) {
+            changedFieldNames.push(fieldName);
+          }
+        }
+
+        calculateTotalsPage = this.estimateItemFieldChangesEffectTotalsPage(entity, changedFieldNames);
+      } else if (entity instanceof TotalsPageItem || entity instanceof TotalsPageRowItem) {
         entity.setFieldValue(fieldName, newValue);
+        if (entity instanceof TotalsPageRowItem) {
+          entity = entity.totalsPageItem;
+          entity.setFieldValue(fieldName, newValue);
+        }
+
+        if (fieldName === TotalsPageItem.nameof("name") || fieldName === TotalsPageItem.nameof("tag"))
+          calculateTotalsPage = false;
       }
 
-      if (fieldName === TotalsPageItem.nameof("name") || fieldName === TotalsPageItem.nameof("tag"))
-        calculateTotalsPage = false;
-    }
-
-    if (this.estimateDataAccess) {
-      this.estimateDataAccess.updateItem(
-        entity.typeId,
-        entity,
-        fieldName,
-        trackableChangeUpdate,
-        changeMethod
-      );
-    }
-
-    if (trackableChangeUpdate) {
-      this.trackableChangeHappened(trackableChangeUpdate);
-      if (!(changeMethod == ChangeMethod.Undo || changeMethod == ChangeMethod.Redo)) {
-        this.undoRedoStack.addChange(trackableChangeUpdate, uiContext ?? this.uiContext);
+      if (this.estimateDataAccess) {
+        this.estimateDataAccess.updateItem(
+          entity.typeId,
+          entity,
+          fieldName,
+          trackableChangeUpdate,
+          changeMethod
+        );
       }
-    }
 
-    if (calculateTotalsPage)  {
-      if (this.batchLevel)
-        this.calculateTotalsPageOnBatchEnd = true;
-      else
-        this.calculateTotalsPage();
+      if (trackableChangeUpdate) {
+        this.trackableChangeHappened(trackableChangeUpdate);
+        if (!(changeMethod == ChangeMethod.Undo || changeMethod == ChangeMethod.Redo)) {
+          this.undoRedoStack.addChange(trackableChangeUpdate, uiContext ?? this.uiContext);
+        }
+      }
+
+      if (calculateTotalsPage)  {
+        if (this.batchLevel)
+          this.calculateTotalsPageOnBatchEnd = true;
+        else
+          this.calculateTotalsPage();
+      }
     }
 
     return true;

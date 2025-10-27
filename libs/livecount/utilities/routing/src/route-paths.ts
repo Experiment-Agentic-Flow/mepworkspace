@@ -22,4 +22,14 @@ export const ROUTE_PATHS = {
   ATTACHMENTS: 'attachments',
   MANAGE_PROJECT: 'manage-project',
   QUANTITY_TAKEOFF: 'quantity-takeoff',
+  LOGIN: 'login',
+  HOME_LOGIN: 'home/login',
+  HOME_LOGIN2: 'home/login2',
+  EMBED_LOGIN: 'embed/login',
 };
+
+export function windowLocationIsLogin() {
+  return [ROUTE_PATHS.LOGIN, ROUTE_PATHS.HOME_LOGIN, ROUTE_PATHS.HOME_LOGIN2, ROUTE_PATHS.EMBED_LOGIN].includes(
+    window.location.pathname.slice(1) // slice to remove leading slash (e.g. "/login" becomes "login")
+  );
+}

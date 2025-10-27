@@ -1,6 +1,6 @@
 import { EstimatingEntity } from './TwineRec';
 import { Estimate, LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn, LabEqRateTableMember } from './Estimate';
-import { EstimateItem } from './EstimateItem';
+import { EstimateItem, EstimateItemGroupRow } from './EstimateItem';
 import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
 import { CostCenter } from './CostCenter';
@@ -574,7 +574,6 @@ export class CostItem extends CostItemBase {
         costItem.grossUnitCost = toNaN ? NaN : costItem.unitCostAdjusted;
     }
 
-    
     public recalcGroupRowOnFieldNameChange(estimateItem: EstimateItem, fieldName: string, changeMethod: ChangeMethod): TrackableChangeUpdate {
         // TODO when we support this kind of thing
         // this is the case where a user types directly into a heading row (or changes a droplist or combobox).
@@ -583,16 +582,17 @@ export class CostItem extends CostItemBase {
     }
 
     public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
-        switch (fieldName) {
-            case CostItem.nameof("grossTotal"):
-            case CostItem.nameof("grossUnitCost"):
-            {
-                return false; //not allowed, these are cacluated by the totals page
-            }
+        return CostItem.fieldChangeAllowed(this, this.costType, fieldName, changeMethod);
+    }
 
+    // This static method can be called even when we don't have a live costItem record, because an estimate item might have, for example, no Labor costItem yet and the
+    // user wants to type into a labor field, for example Labor Producttivity to make the estimateItem now include Labor.  So having a costType 
+    // in that case is enough.
+    public static fieldChangeAllowed(costItem: CostItem | undefined, costType: CostType | undefined, fieldName: string, changeMethod: ChangeMethod) {
+        switch (fieldName) {
             case CostItem.nameof("costAdjustment"):
             {
-                if (this.costAdjustmentMethod === AdjustmentMethod.MarginPercent && this.costAdjustment >= 100) {
+                if (costItem && costItem.costAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
                     return false; //not allowed
                 }
 
@@ -601,37 +601,42 @@ export class CostItem extends CostItemBase {
 
             case CostItem.nameof("quantityAdjustment"):
             {
-                if (this.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && this.quantityAdjustment >= 100)
+                if (costItem && costItem.quantityAdjustmentMethod === AdjustmentMethod.MarginPercent && costItem.quantityAdjustment >= 100)
                     return false; //not allowed
 
                 break;
             }
-            case CostItem.nameof("conversionUnit"):
+
+            case CostItem.nameof("conversionUnit"): 
             {
-                if ( ! this.costType.hasHours || ! this.conversion)
+                if (!costType?.hasHours || !costItem?.conversion) {
                     return false; //not allowed
+                }
 
                 break;
             }            
-            /* TODO: Uncomment if needed
-            case CostItem.nameof("quantityAdjusted"):
-            case CostItem.nameof("quantity"):
-            case CostItem.nameof("total"):
-            case CostItem.nameof("totalAdjusted"):
-            {
-                // TODO: we will allow this and set takeoffQuantityAdjusted to 1 where appropriate
-                //if (this.estimateItem && this.estimateItem.takeoffQuantityAdjusted == 0)
-                //    return false;
+
+            case CostItem.nameof("conversion"):
+            case CostItem.nameof("conversionAdjusted"):
+            case CostItem.nameof("conversionByUnit"): {
+                if (!(costType?.hasHours || costType.isMaterialCostType)) {
+                    return false; //not allowed
+                }
 
                 break;
-            }*/
+            } 
+            
+            case CostItem.nameof("grossUnitCost"):
+            case CostItem.nameof("grossTotal"):
+            case CostItem.nameof("isCostItemPopulated"): {
+                return false; // not allowed
+            }
         }
 
         return true;
     }
 
     public recalcFromParentOnFieldChange(estimateItem: EstimateItem, fieldName: string, changeMethod: ChangeMethod, isGroupRow: boolean, oldValue? : any): TrackableChangeUpdate {
-
         if (isGroupRow)
             return this.recalcGroupRowOnFieldNameChange(estimateItem, fieldName, changeMethod);
 
@@ -660,7 +665,6 @@ export class CostItem extends CostItemBase {
         fieldName === CostItem.nameof("labEqRateTableName") || 
         fieldName === CostItem.nameof("labEqRateTableColumnName");
     }    
-
 
     recalcOnLabEqChange(fieldName: string, oldValue: string): boolean {
         let costItem = this;

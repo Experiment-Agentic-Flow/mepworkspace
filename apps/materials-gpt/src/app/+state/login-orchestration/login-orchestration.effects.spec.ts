@@ -49,7 +49,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('-a-', { a: MepAuthenticateActionTypes.SetToken });
 
     effects.setToken$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['homepage']);
+      expect(routerSpy).toHaveBeenCalledWith(['home']);
     });
   });
 
@@ -62,7 +62,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.setToken$).toSatisfyOnFlush(() => {
       expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);
-      expect(routerSpy).toHaveBeenCalledWith(['homepage']);
+      expect(routerSpy).toHaveBeenCalledWith(['home']);
     });
   });
 

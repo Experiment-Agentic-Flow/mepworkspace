@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { StateService as StateServiceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
+import { StateService as StateServiceOld } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 import { Observable } from 'rxjs';
 

@@ -3109,5 +3109,28 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.pathway.isDisabled$)).toBeFalse();
     });
+
+    it('should toggle pathway mode when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pathway.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalledWith({
+        name: AnnotationGroupType.pathway,
+      });
+    });
+
+    it('should be active when pathway mode is enabled', async () => {
+      sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: AnnotationGroupType.pathway });
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.isActive$)).toBeTrue();
+    });
+
+    it('should not be active when canvas tool is not pathway', async () => {
+      sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: 'not' + AnnotationGroupType.pathway } as CanvasTool);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.lengthTakeoff.isActive$)).toBeFalse();
+    });
   });
 });

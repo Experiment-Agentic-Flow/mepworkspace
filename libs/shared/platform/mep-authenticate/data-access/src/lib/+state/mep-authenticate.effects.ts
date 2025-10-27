@@ -27,6 +27,7 @@ import {
   TokenRefreshDelegatedSuccess,
   UpdateAccessToken,
   TokenRefreshDelegated,
+  Logout,
 } from './mep-authenticate.actions';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { SessionToken } from '../models/session-token.model';
@@ -51,8 +52,8 @@ export class MepAuthenticateEffects {
   navigateToLogout$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.Logout),
-      tap(() => {
-        this.router.navigate(['logout']);
+      tap((action: Logout) => {
+        this.router.navigate([action.logoutUrl]);
       }),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
       mergeMap(([_, sessionToken]) => of(new LogoutProcessing(sessionToken.uuid)))
