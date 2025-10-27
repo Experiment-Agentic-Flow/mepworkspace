@@ -1,6 +1,6 @@
-import { Injectable, Signal, signal } from '@angular/core';
+import { effect, Injectable, Signal, signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { FabricSelectionRectangle, SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricSelectionRectangle, SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import Calculate from '../framework/core/calculate';
@@ -19,6 +19,8 @@ export class SelectionRectangleService {
   readonly selectionRectangles: Signal<SelectionRectangle[]> = this.sharedGraphicalTakeoffFacade.selectionRectangles;
   readonly currentSelectionRectangle: Signal<SelectionRectangle | null> = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
   readonly cancelAllSelectionRectangles$ = this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles$;
+  selectionRectanglesForCurrentDrawing = signal<SelectionRectangle[]>([]);
+  
   
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
@@ -29,18 +31,41 @@ export class SelectionRectangleService {
       this.repositionSelectionRectangleButtons();
     });
 
+    effect(() => {
+      this.selectionRectangles();
+      this.selectionRectanglesForCurrentDrawing.set(this.getSelectionRectanglesForDrawing(this.sharedGraphicalTakeoffFacade.loadedDrawingId()));
+    });
+
   }
 
   getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
     return this.selectionRectangles().filter(r => r.drawingId === drawingId);
   }
   
-  saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
-    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(
-      rectangleToSave.oCoords, rectangleToSave.aCoords, rectangleToSave.id, this.sharedGraphicalTakeoffFacade.loadedDrawingId());
+  saveSelectionRectangle(annotationRectangle: FabricSelectionRectangle) {
+    const savedRectangle = this.selectionRectangles().find(r => r.id === annotationRectangle.id);
+    let rectangleToSave: SelectionRectangle;
+    if (savedRectangle) {
+      //update existing
+      rectangleToSave = {
+        ...savedRectangle,
+        rectCoords: annotationRectangle.oCoords,
+        patternCoords: annotationRectangle.aCoords,
+      }
+    } else {
+      //new
+      rectangleToSave = {
+        rectCoords: annotationRectangle.oCoords,
+        patternCoords: annotationRectangle.aCoords,
+        id: annotationRectangle.id,
+        drawingId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+        status: SelectionRectangleStatus.InProgress,
+      }
+    }
 
+    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(rectangleToSave);
     this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleToSave.id);
-    this.selectionRectangleAnnotations.push(rectangleToSave);
+    this.selectionRectangleAnnotations.push(annotationRectangle);
   }
   
   cancelSelectionRectangle(rectangleId: string) {
@@ -55,7 +80,6 @@ export class SelectionRectangleService {
         this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleId);
       }
     }
-   
   }
 
   cancelAllSelectionRectangles() {
@@ -70,22 +94,24 @@ export class SelectionRectangleService {
     this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles();
   }
 
-  repositionSelectionRectangleButtons() {
+  repositionSelectionRectangleButtons(): void {
     this.selectionRectangleAnnotations.forEach(rectangle => {
       if (rectangle) {
         rectangle.setCoords();
+        
         this.saveSelectionRectangle(rectangle);
       }
     });
     
   }
 
-  updateSelectionRectangleStatus(inProgress: boolean, rectangleId: string): void {
-    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(inProgress, rectangleId);
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text);
   }
 
   updateSelectionRectangleStyle(
-    styles: Partial<{ fill: string, stroke: string, opacity: number, strokeDashArray: number[], strokeWidth: number }>, rectangleId): void {
+    styles: Partial<{ fill: string, stroke: string, opacity: number, strokeDashArray: number[], strokeWidth: number }>, 
+    rectangleId: string): void {
     const selectionRectangleToUpdate = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
 
     if (selectionRectangleToUpdate) {

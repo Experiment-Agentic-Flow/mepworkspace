@@ -1,6 +1,6 @@
 import { Component, effect, EventEmitter, input, Output, signal } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -39,9 +39,9 @@ export class SelectionRectangleButtonsManagerComponent {
         rectanglesOnDrawing.forEach((r) => {
           newButtonsItems.push({
             selectionRectangle: r,
-            aiScheduleSuccess: false,
-            noResultsFound: false,
-            aiScheduleTitle: '',
+            aiScheduleSuccess: r.status === SelectionRectangleStatus.Success,
+            noResultsFound: r.status === SelectionRectangleStatus.NoResultsFound,
+            aiScheduleTitle: r.text || '',
             drawingPngPath: this.selectedDrawing().pngPath,
           });
         });
@@ -58,16 +58,29 @@ export class SelectionRectangleButtonsManagerComponent {
             selectionRectangle: this.selectionRectangleInProgress,
             aiScheduleSuccess: false,
             noResultsFound: false,
-            aiScheduleTitle: '',
+            aiScheduleTitle: this.selectionRectangleInProgress.text || '',
             drawingPngPath: this.selectedDrawing()?.pngPath,
           });
       }
     });
 
     effect(() => {
-      const selectionRectangles = this.selectionRectangleService.selectionRectangles();
-      console.log('Selection Rectangles Updated:', selectionRectangles);
+      const selectionRectangles = this.selectionRectangleService.selectionRectanglesForCurrentDrawing();
+      
+      //recreate buttons for current drawing using status from selection rectangles
+      const newButtonsItems: SelectionRectangleButtonItem[] = [];
+      selectionRectangles.forEach((r) => {
+        newButtonsItems.push({
+          selectionRectangle: r,
+          aiScheduleSuccess: r.status === SelectionRectangleStatus.Success,
+          noResultsFound: r.status === SelectionRectangleStatus.NoResultsFound,
+          aiScheduleTitle: r.text || '',
+          drawingPngPath: this.selectedDrawing()?.pngPath,
+        });
+      });
      
+      this.buttonsItems.set(newButtonsItems);
+
     });
 
     effect(() => {
@@ -77,12 +90,17 @@ export class SelectionRectangleButtonsManagerComponent {
       
       if (this.selectionRectangleInProgress) {
         this.updateItem({
-          selectionRectangle: this.selectionRectangleInProgress,
+          selectionRectangle: {...this.selectionRectangleInProgress},
           aiScheduleSuccess: getAiSchedulesSuccess,
           noResultsFound: noResultsFound,
           aiScheduleTitle: scheduleTitle,
           drawingPngPath: this.selectedDrawing()?.pngPath,
         });
+
+        const status = getAiSchedulesSuccess ? SelectionRectangleStatus.Success : noResultsFound ? SelectionRectangleStatus.None
+            : SelectionRectangleStatus.InProgress;
+
+        this.selectionRectangleService.updateSelectionRectangleStatus(status, this.selectionRectangleInProgress.id, scheduleTitle);
       }
     });
 

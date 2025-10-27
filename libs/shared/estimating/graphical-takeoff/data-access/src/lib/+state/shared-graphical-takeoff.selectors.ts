@@ -1,5 +1,5 @@
 import { getDefaultScale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CMMULTIPLIER, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CMMULTIPLIER, scaleCalibrationToolName, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY, SharedGraphicalTakeoffState } from './shared-graphical-takeoff.reducer';
 
@@ -36,7 +36,8 @@ export const getPendingCalibration = createSelector(getCanvasTool, (canvasTool) 
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
 export const getSelectionRectangles = createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangles);
-export const getSelectionRectangleInProgress = createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangles.find(r => r.inProgress));
+export const getSelectionRectangleInProgress = 
+  createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangles.find(r => r.status === SelectionRectangleStatus.InProgress) || null);
 
 export const getLoadedDrawingName = createSelector(
   getSharedGraphicalTakeoffState,

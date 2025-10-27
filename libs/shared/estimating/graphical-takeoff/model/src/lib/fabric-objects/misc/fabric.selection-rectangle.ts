@@ -22,6 +22,13 @@ export interface SelectionRectangle {
   };
   id: string;  
   drawingId: string;
-  inProgress: boolean;
+  status: SelectionRectangleStatus;
+  text?: string;
 }
 
+export enum SelectionRectangleStatus {
+  InProgress = 'In Progress',
+  Success = 'Success',
+  None = 'None',
+  NoResultsFound = 'No Results Found'
+}

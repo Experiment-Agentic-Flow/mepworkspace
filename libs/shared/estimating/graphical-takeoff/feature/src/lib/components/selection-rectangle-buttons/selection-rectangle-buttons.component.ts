@@ -46,9 +46,10 @@ export class SelectionRectangleButtonsComponent {
           StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE,
           this.buttonItem().selectionRectangle.id
         );
-         this.selectionRectangleService.updateSelectionRectangleStatus(false, this.buttonItem().selectionRectangle.id);
+         
         this.isDesignationCreated = true;
       }
+      this.showButtonPanel(this.buttonItem().selectionRectangle);
     });
 
     effect(() => {
@@ -106,7 +107,7 @@ export class SelectionRectangleButtonsComponent {
     if (this.isDesignationCreated) {
       leftPosition = selectionRectangle.rectCoords.bl.x;
     } else {
-      leftPosition = selectionRectangle.rectCoords.bl.x + halfWidth - 28;
+      leftPosition = (selectionRectangle.rectCoords.bl.x + halfWidth) - 28;
     }
 
     const topPosition = selectionRectangle.rectCoords.bl.y;

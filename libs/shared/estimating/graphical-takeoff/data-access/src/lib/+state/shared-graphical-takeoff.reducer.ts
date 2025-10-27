@@ -140,7 +140,11 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus, (state, action) => {
     const selectedRectangles = state.selectionRectangles.map(rect => {
       if (rect.id === action.rectangleId) {
-        return { ...rect, inProgress: action.inProgress };
+        return { 
+          ...rect, 
+          status: action.status,
+          text: action.text 
+        };
       }
       return rect;
     });
