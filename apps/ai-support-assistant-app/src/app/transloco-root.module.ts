@@ -26,17 +26,13 @@ export class TranslocoHttpLoader implements TranslocoLoader {
 let browserLang = getBrowserCultureLang();
 
 switch (browserLang) {
-  case 'de-CH':
-  case 'de-DE':
-    browserLang = 'de';
-    break;
-  case 'fr-CH':
+  case 'fr-CA':
   case 'fr-FR':
     browserLang = 'fr';
     break;
 }
 
-const availableLanguages = ['en-US', 'en-GB', 'de', 'fr'];
+const availableLanguages = ['en-US', 'en-GB','fr'];
 
 export function getTranslocoConfig()
 {

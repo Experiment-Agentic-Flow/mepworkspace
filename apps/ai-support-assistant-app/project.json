@@ -7,13 +7,12 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
+      "executor": "@angular-devkit/build-angular:application",
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/ai-support-assistant-app",
         "index": "apps/ai-support-assistant-app/src/index.html",
-        "main": "apps/ai-support-assistant-app/src/main.ts",
-        "polyfills": "apps/ai-support-assistant-app/src/polyfills.ts",
+        "polyfills": [],
         "tsConfig": "apps/ai-support-assistant-app/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": ["apps/ai-support-assistant-app/src/favicon.ico", "apps/ai-support-assistant-app/src/assets"],
@@ -47,10 +46,8 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
+          
+          "extractLicenses": true
         },
         "prod-eu": {
           "budgets": [
@@ -78,10 +75,8 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
+          
+          "extractLicenses": true
         },
         "stg": {
           "budgets": [
@@ -104,10 +99,8 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
+          
+          "extractLicenses": true
         },
         "dev": {
           "fileReplacements": [
@@ -120,11 +113,11 @@
             "input": "apps/ai-support-assistant-app/src/index/dev/index.dev.html",
             "output": "index.html"
           },
-          "buildOptimizer": false,
+
           "optimization": false,
-          "vendorChunk": true,
+          
           "extractLicenses": false,
-          "sourceMap": true,
+         
           "namedChunks": true
         }
       },
