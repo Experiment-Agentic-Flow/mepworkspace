@@ -5,6 +5,7 @@ export type FabricSelectionRectangle = fabric.Rect & {
   groupId: string;
   id: string;
   type: 'rect';
+  drawingId: string;
 };
 
 export interface SelectionRectangle {

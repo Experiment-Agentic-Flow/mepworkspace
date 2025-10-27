@@ -4,6 +4,7 @@ import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/share
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { select } from '@ngrx/store';
 
 @Component({
   selector: 'mep-selection-rectangle-buttons-manager',
@@ -43,6 +44,7 @@ export class SelectionRectangleButtonsManagerComponent {
             noResultsFound: r.status === SelectionRectangleStatus.NoResultsFound,
             aiScheduleTitle: r.text || '',
             drawingPngPath: this.selectedDrawing().pngPath,
+            id: r.id
           });
         });
         this.buttonsItems.set(newButtonsItems);
@@ -60,6 +62,7 @@ export class SelectionRectangleButtonsManagerComponent {
             noResultsFound: false,
             aiScheduleTitle: this.selectionRectangleInProgress.text || '',
             drawingPngPath: this.selectedDrawing()?.pngPath,
+            id: this.selectionRectangleInProgress.id
           });
       }
     });
@@ -77,6 +80,7 @@ export class SelectionRectangleButtonsManagerComponent {
           noResultsFound: r.status === SelectionRectangleStatus.NoResultsFound,
           aiScheduleTitle: r.text || '',
           drawingPngPath: this.selectedDrawing()?.pngPath,
+          id: r.id
         });
       });
      
@@ -96,6 +100,7 @@ export class SelectionRectangleButtonsManagerComponent {
           noResultsFound: noResultsFound,
           aiScheduleTitle: scheduleTitle,
           drawingPngPath: this.selectedDrawing()?.pngPath,
+          id: this.selectionRectangleInProgress.id
         });
 
         const status = getAiSchedulesSuccess ? SelectionRectangleStatus.Success : noResultsFound ? SelectionRectangleStatus.None
@@ -140,4 +145,5 @@ export interface SelectionRectangleButtonItem {
   noResultsFound: boolean;
   aiScheduleTitle: string;
   drawingPngPath: string;
+  id: string;
 }
