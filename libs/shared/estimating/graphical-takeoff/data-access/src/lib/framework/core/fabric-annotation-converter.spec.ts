@@ -55,16 +55,19 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsAmorphousVertex } from '../extensions/fabric.extensions.amorphous-vertex';
+import { FabricExtensionsLinkedView } from '../extensions/fabric.extensions.linked-view';
 import { FabricExtensionsObject } from '../extensions/fabric.extensions.object';
 import { FabricExtensionsPolygonWorkspace } from '../extensions/fabric.extensions.polygon-workspace';
 import { FabricExtensionsRectangleWorkspace } from '../extensions/fabric.extensions.rectangle-workspace';
 import { FabricExtensionsStickyNote } from '../extensions/fabric.extensions.sticky-note';
+import { SvgRenderer } from '../renderers/svg-renderer';
 import { FabricAnnotationConverter } from './fabric-annotation-converter';
 
 describe('FabricAnnotationConverter', () => {
   let fabricAnnotationConverter: FabricAnnotationConverter;
   let annotationObjectInfo: AnnotationObjectInfo;
   let logger: Logger;
+  let svgRenderer: SvgRenderer;
 
   FabricExtensionsObject.initialize();
   FabricExtensionsAmorphousVertex.initialize();
@@ -79,11 +82,17 @@ describe('FabricAnnotationConverter', () => {
     logger = MockService(Logger);
     spyOnAllFunctions(logger);
 
+    svgRenderer = MockService(SvgRenderer);
+    spyOnAllFunctions(svgRenderer);
+
+    new FabricExtensionsLinkedView(svgRenderer).initialize();
+
     fabricAnnotationConverter = TestBed.configureTestingModule({
       providers: [
         FabricAnnotationConverter,
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: Logger, useValue: logger },
+        { provide: SvgRenderer, useValue: svgRenderer },
       ],
     }).inject(FabricAnnotationConverter);
   });
@@ -1080,7 +1089,7 @@ describe('FabricAnnotationConverter', () => {
     });
 
     describe('linked view', () => {
-      xit('should convert to fabric linked view annotation correctly', () => {
+      it('should convert to fabric linked view annotation correctly', () => {
         const groupId = 'lv-group-1';
         const annotationId = 'lv-ann-1';
         const userId = 'user-linked-view';
@@ -2019,7 +2028,7 @@ describe('FabricAnnotationConverter', () => {
     });
 
     describe('fabric linked view', () => {
-      xit('should convert to linked view annotations correctly', () => {
+      it('should convert to linked view annotations correctly', () => {
         // Arrange
         const groupId = 'grp-linked-1';
         const annotationId = 'linked-1';
