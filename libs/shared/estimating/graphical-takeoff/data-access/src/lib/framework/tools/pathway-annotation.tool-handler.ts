@@ -110,10 +110,10 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     lastCircle.removeConnection(line.id);
     this.canvas.remove(line);
 
-    const snapshot = [...this.objectsToSave];
-    this.utilities.moveObjectsToMainCanvas(snapshot);
+    const objectsToSave = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(objectsToSave);
 
-    this.annotationSaveProcessor.saveAnnotationObjects(snapshot, {
+    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
       isNew: true,
       notify: false,
       actionType: ActionType.createGroup,
