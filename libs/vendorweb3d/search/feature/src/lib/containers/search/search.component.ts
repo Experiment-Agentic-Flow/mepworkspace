@@ -9,7 +9,6 @@ import {
   ViewChildren,
 } from '@angular/core';
 import {
-   SearchSuggestionService,
    Vendorweb3dSearchFacade
 } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
@@ -120,7 +119,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     private fileDownloadService: DownloadFilesService,
     private downloadNotificationsService: DownloadNotificationsService,
     private toastControlService: ToastControlService,
-    private searchSuggestionService: SearchSuggestionService,
   ) {}
 
   ngOnInit() {
@@ -387,15 +385,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.queryParamsService.setFilterQuery('searchKey', searchKey || null);
   }
 
-  handleSuggestions(event: { suggestion: string, filters: Filters, filtersState: FiltersState }) {
-    this.searchSuggestionService.handleSuggestionSelected(
-      event.suggestion,
-      event.filters,
-      event.filtersState,
-      (state) => this.searchFacade.setFiltersState(state),
-      (key, value) => this.queryParamsService.setFilterQuery(key, value),
-      (query) => this.startSearchProcess(query)
-    );
+  handleSuggestions(event: { suggestion: string }): void {
+    this.startSearchProcess(event.suggestion);
   }
 
   setDefaultFilters(): void {

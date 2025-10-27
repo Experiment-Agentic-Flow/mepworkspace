@@ -7,7 +7,7 @@ import { BrowserModule } from "@angular/platform-browser";
 import { AppRoutingModule } from "./app-routing.module";
 import { RouterModule } from "@angular/router";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AdminAssistPortalLoginFeatureModule } from '@hcworkspace/admin-assist-portal/login/feature';
+import { AdminAssistPortalLoginFeatureModule, LoginOrchestrationStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
 import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
@@ -18,7 +18,6 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { EffectsModule } from "@ngrx/effects";
 import { StoreModule } from "@ngrx/store";
@@ -27,6 +26,9 @@ import { metaReducers, reducers } from "./+state/app.reducer";
 import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
 import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
+import { AppEndpointModule } from "./app-endpoint.module";
+import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
+import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
 
 @NgModule({
   declarations: [AppComponent],
@@ -50,11 +52,12 @@ import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-or
     }),
     provideTranslocoLocale(),
     { 
-      provide: SharedLoginOrchestrationStateServiceInterface, 
+      provide: LoginOrchestrationStateServiceInterface, 
       useExisting: LoginOrchestrationStateService 
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,
@@ -69,6 +72,7 @@ import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-or
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
     EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),

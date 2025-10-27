@@ -1,13 +1,22 @@
 import { Injectable } from '@angular/core';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
+import { UserProfile } from '../models/user-profile.model';
+import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as env from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService {
-  customer$: Observable<Customer>;
+  userProfile$: Observable<UserProfile>;
+  isAuthenticated$: Observable<boolean>;
+  tradeServiceLink: string;
 
-  constructor(private customerFacade: CustomerFacade) {
-    this.customer$ = this.customerFacade.customer$;
+  constructor(
+    private loginFacade: LoginOrchestrationFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade
+  ) {
+    this.userProfile$ = this.loginFacade.userProfile$;
+    this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.tradeServiceLink = env.environment.tradeServiceLink;
   }
 }

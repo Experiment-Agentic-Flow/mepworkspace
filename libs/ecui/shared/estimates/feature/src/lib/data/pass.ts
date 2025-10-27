@@ -219,11 +219,12 @@ export class PassTable {
         return existing ? true : false;
     }
 
-    public replacePass(passNumber: number, passType: PassType, passRemark: string, values: {name: string, unit: string, value: number, valueName?: string, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
+    public replacePass(passNumber: number, passType: PassType, passRemark: string, formulaId: string, values: {name: string, unit: string, value: number, valueName?: string, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
       const pass = new Pass(passType, passNumber);
       pass.remark = passRemark;
       pass.values = values.map(v => new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId));
       pass.result = new PassValue(result.name, result.unit, result.value);
+      pass.formulaId = formulaId;
       let existing = this.passes.firstOrDefault(p => p.passNumber === passNumber); 
       if (existing) {
         this.passes.replace(existing, pass);

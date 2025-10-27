@@ -34,7 +34,7 @@
   }
 }
 
-:host ::ng-deep #auditTrailGrid .dx-datagrid-rowsview .dx-master-detail-row>.dx-master-detail-cell{
+:host ::ng-deep #auditTrailGrid .dx-datagrid-rowsview .dx-master-detail-row > .dx-master-detail-cell {
   padding-right: 0px;
   padding-top: 24px;
   padding-bottom: 24px;
@@ -49,5 +49,19 @@
 ::ng-deep .delete-items-dialog {
   #modalSubmit {
     background-color: $col_red;
+  }
+}
+
+::ng-deep #deleteButton {
+  color: $col_neutral_gray_8;
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+::ng-deep #editAssemblyDesignationOrTypical {
+  font-size: $font-size-24;
+  color: $col_neutral_gray_8;
+  &:disabled {
+    opacity: 0.5;
   }
 }
