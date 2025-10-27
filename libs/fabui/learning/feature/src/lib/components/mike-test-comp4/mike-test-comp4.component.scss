@@ -12,10 +12,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  padding-top: 10px;
 
   .tag-badge {
     margin-right: 4px;
     margin-bottom: 2px;
+    height: 15px;
   }
 }
 

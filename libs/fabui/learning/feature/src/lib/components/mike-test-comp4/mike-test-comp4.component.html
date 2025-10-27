@@ -111,13 +111,14 @@
   
     <!-- Tags Template -->
     <div *dxTemplate="let data of 'tagsTemplate'" class="tags-container">
-      <modus-badge
+      <span
         *ngFor="let tag of data.value"
-        color="warning"
         size="small"
-        class="tag-badge">
+        class="badge tag-badge"
+        [style.background-color]="getTagColor(tag)"
+      >
         {{ tag }}
-      </modus-badge>
+      </span>
     </div>
   
     <!-- Workers Template -->

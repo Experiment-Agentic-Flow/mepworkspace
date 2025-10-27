@@ -28,11 +28,11 @@ export class MikeTestComp4Component {
   dataSource = signal<ProjectData[]>([
     {
       id: 1,
-      name: 'Task Alpha',
+      name: 'WP-055',
       project: 'Building A Construction',
       status: 'In Progress',
       progress: 75,
-      assy: 12345,
+      assy: 123,
       startDate: new Date('2024-01-15'),
       dueDate: new Date('2024-03-15'),
       tags: ['High Priority', 'Electrical'],
@@ -43,11 +43,11 @@ export class MikeTestComp4Component {
     },
     {
       id: 2,
-      name: 'Task Beta',
+      name: 'WP-033',
       project: 'Office Complex B',
       status: 'Completed',
       progress: 100,
-      assy: 67890,
+      assy: 678,
       startDate: new Date('2024-02-01'),
       dueDate: new Date('2024-04-01'),
       tags: ['Completed', 'HVAC'],
@@ -55,11 +55,11 @@ export class MikeTestComp4Component {
     },
     {
       id: 3,
-      name: 'Task Gamma',
+      name: 'WP-056',
       project: 'Warehouse C',
       status: 'Pending',
       progress: 25,
-      assy: 11111,
+      assy: 111,
       startDate: new Date('2024-03-01'),
       dueDate: new Date('2024-05-01'),
       tags: ['Low Priority', 'Plumbing', 'Review'],
@@ -71,11 +71,11 @@ export class MikeTestComp4Component {
     },
     {
       id: 4,
-      name: 'Task Delta',
-      project: 'Retail Store D',
+      name: 'WP-057',
+      project: 'Warehouse C',
       status: 'On Hold',
       progress: 50,
-      assy: 22222,
+      assy: 222,
       startDate: new Date('2024-01-20'),
       dueDate: new Date('2024-04-20'),
       tags: ['On Hold', 'Electrical', 'Urgent'],
@@ -104,5 +104,15 @@ export class MikeTestComp4Component {
     if (progress >= 50) return 'primary';
     if (progress >= 25) return 'warning';
     return 'danger';
+  }
+
+  getTagColor(tag: string): string {
+    switch (tag.toLowerCase()) {
+      case 'high priority':
+      case 'urgent':
+        return 'lightsalmon';
+      default:
+        return 'powderblue';
+    }
   }
 }
