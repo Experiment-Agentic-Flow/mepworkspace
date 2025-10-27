@@ -138,20 +138,13 @@ const reducer = createReducer(
     };
   }),
   on(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus, (state, action) => {
-    const selectedRectangles = state.selectionRectangles.map(rect => {
-      if (rect.id === action.rectangleId) {
-        return { 
-          ...rect, 
-          status: action.status,
-          text: action.text 
-        };
-      }
-      return rect;
-    });
-
-    return { 
-      ...state, 
-      selectionRectangles: [...selectedRectangles] 
+    return {
+      ...state,
+      selectionRectangles: state.selectionRectangles.map(
+        rect => rect.id === action.rectangleId
+          ? { ...rect, status: action.status, text: action.text }
+          : rect
+      )
     };
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {

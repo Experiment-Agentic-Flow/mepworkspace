@@ -65,7 +65,8 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     effect(() => {
-      const selectionRectangles = this.selectionRectangleService.selectionRectanglesForCurrentDrawing();
+     this.selectionRectangleService.selectionRectangles();
+      const selectionRectangles = this.selectionRectangleService.getSelectionRectanglesForDrawing(this.selectedDrawing()?.id);
       
       //recreate buttons for current drawing using status from selection rectangles
       const newButtonsItems: SelectionRectangleButtonItem[] = [];
