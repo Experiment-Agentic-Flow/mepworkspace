@@ -217,31 +217,30 @@ describe('ManageJobComponent', () => {
         isTrimbleConnectProjectsFeatureEnabled: true,
         projectId: NO_PROJECT,
         isOnAllJobsPage: false,
-        expectedStatus: true,
+        expectedShowDropdown: true,
       },
       {
         isTrimbleConnectProjectsFeatureEnabled: false,
         projectId: 'testProjectId',
         isOnAllJobsPage: true,
-        expectedStatus: false,
+        expectedShowDropdown: false,
       },
       {
         isTrimbleConnectProjectsFeatureEnabled: true,
         projectId: NO_PROJECT,
         isOnAllJobsPage: true,
-        expectedStatus: true,
+        expectedShowDropdown: true,
       },
     ].forEach((testData) => {
-      it('should set project dropdown visibility correctly, depending on the isNoProjectSelected', () => {
+      it('should set project dropdown visibility correctly, depending on the feature flag', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(testData.isTrimbleConnectProjectsFeatureEnabled);
         component.isOnAllJobsPage = testData.isOnAllJobsPage;
         component.projectId = testData.projectId;
-        component.isProjectSelectionEnabled = true;
 
         component.ngOnInit();
 
-        expect(component.showProjectDropdown).toEqual(testData.expectedStatus);
+        expect(component.showProjectDropdown).toEqual(testData.expectedShowDropdown);
       });
     });
 
@@ -316,7 +315,6 @@ describe('ManageJobComponent', () => {
         industry: Industry.Mechanical,
         status: 'InProgress',
       } as Estimate;
-      component.isProjectSelectionEnabled = true;
 
       component.onShowing();
 
@@ -336,7 +334,6 @@ describe('ManageJobComponent', () => {
         industry: Industry.Mechanical,
         status: 'Draft',
       } as Estimate;
-      component.isProjectSelectionEnabled = false;
 
       component.onShowing();
 
@@ -397,36 +394,16 @@ describe('ManageJobComponent', () => {
           component = createComponent();
         });
 
-        it('should hide dropdown when feature is enabled but selection is not enabled', () => {
-          stateService.hasProjectsFeatureOnLC$ = of(true);
-          component.isProjectSelectionEnabled = false;
-
-          component.ngOnInit();
-
-          expect(component.showProjectDropdown).toBe(false);
-        });
-
-        it('should hide dropdown when feature is not enabled but selection is enabled', () => {
+        it('should hide dropdown when feature is not enabled', () => {
           stateService.hasProjectsFeatureOnLC$ = of(false);
-          component.isProjectSelectionEnabled = true;
 
           component.ngOnInit();
 
           expect(component.showProjectDropdown).toBe(false);
         });
 
-        it('should hide dropdown when both feature and selection are not enabled', () => {
-          stateService.hasProjectsFeatureOnLC$ = of(false);
-          component.isProjectSelectionEnabled = false;
-
-          component.ngOnInit();
-
-          expect(component.showProjectDropdown).toBe(false);
-        });
-
-        it('should show dropdown when both feature and selection are enabled', () => {
+        it('should show dropdown when feature is enabled', () => {
           stateService.hasProjectsFeatureOnLC$ = of(true);
-          component.isProjectSelectionEnabled = true;
 
           component.ngOnInit();
 
@@ -437,7 +414,6 @@ describe('ManageJobComponent', () => {
       it('should initialize project from user projects list when project exists in user projects', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = true;
         component.isNewJob = false;
         component.selectedEstimate = {
           name: 'test',
@@ -457,7 +433,6 @@ describe('ManageJobComponent', () => {
       it('should show "not invited to project" message when project is not in user projects', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = true;
         component.isNewJob = false;
         component.selectedEstimate = {
           name: 'test',
@@ -482,7 +457,6 @@ describe('ManageJobComponent', () => {
       it('should set project as create new project option when projectId is NO_PROJECT', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = true;
         component.isNewJob = false;
         component.selectedEstimate = {
           name: 'test',
@@ -500,8 +474,7 @@ describe('ManageJobComponent', () => {
 
       it('should set the project to undefined when project dropdown is not shown', () => {
         const component = createComponent();
-        stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = false;
+        stateService.hasProjectsFeatureOnLC$ = of(false);
         component.isNewJob = false;
         component.selectedEstimate = {
           name: 'test',
@@ -522,7 +495,6 @@ describe('ManageJobComponent', () => {
         const component = createComponent();
 
         stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = true;
         component.isNewJob = false;
         component.selectedEstimate = {
           name: 'test',
@@ -542,7 +514,6 @@ describe('ManageJobComponent', () => {
       it('should set selectedProject to createNewProjectOption when creating a new job with no project selected', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = true;
         component.isNewJob = true;
         component.projectId = NO_PROJECT;
         component.isOnAllJobsPage = false;
@@ -556,7 +527,6 @@ describe('ManageJobComponent', () => {
       it('should set selectedProject to createNewProjectOption when creating a new job on all jobs page', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = true;
         component.isNewJob = true;
         component.projectId = 'some-project-id';
         component.isOnAllJobsPage = true;
@@ -570,7 +540,6 @@ describe('ManageJobComponent', () => {
       it('should set selectedProject from projects list when creating a new job with an existing project', () => {
         const component = createComponent();
         stateService.hasProjectsFeatureOnLC$ = of(true);
-        component.isProjectSelectionEnabled = true;
         component.isNewJob = true;
         component.projectId = 'project-id';
         component.isOnAllJobsPage = false;

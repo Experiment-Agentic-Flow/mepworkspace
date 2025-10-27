@@ -40,7 +40,7 @@ export class ManageJobComponent implements OnInit {
   @Input() selectedEstimate: Estimate;
   @Input() isNewJob: boolean;
   @Input() isOnAllJobsPage: boolean;
-  @Input() isProjectSelectionEnabled = false;
+ 
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
@@ -71,7 +71,7 @@ export class ManageJobComponent implements OnInit {
   private isNoProjectSelected: boolean;
   private isTrimbleConnectProjectsFeatureEnabled = false;
   get showProjectDropdown(): boolean {
-    return this.isTrimbleConnectProjectsFeatureEnabled && this.isProjectSelectionEnabled;
+    return this.isTrimbleConnectProjectsFeatureEnabled;
   }
 
   private readonly destroy: DestroyRef = inject(DestroyRef);
