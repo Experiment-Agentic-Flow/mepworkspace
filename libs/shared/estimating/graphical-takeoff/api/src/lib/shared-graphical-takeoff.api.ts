@@ -10,6 +10,7 @@ import {
   MultiPageRunInfo,
   RightCanvasPanelData,
   SelectionRectangle,
+  SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
@@ -286,7 +287,7 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
-  abstract updateSelectionRectangleStatus(inProgress: boolean, rectangleId: string): void;
+  abstract updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void;
 
   abstract setShowAddEndpointPopup(show: boolean): void;
 }

@@ -16,6 +16,7 @@ import {
   MultiPageRunInfo,
   PendingCalibrationScale,
   SelectionRectangle,
+  SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
@@ -91,6 +92,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle}>(),
     'Cancel selection rectangle': props<{ rectangleId: string}>(),
     'Cancel all selection rectangles': emptyProps(),
-    'Update selection rectangle status': props<{ inProgress: boolean; rectangleId: string}>(),
+    'Update selection rectangle status': props<{ status: SelectionRectangleStatus; rectangleId: string, text?: string}>(),
   },
 });

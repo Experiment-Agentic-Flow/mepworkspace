@@ -37,6 +37,8 @@ import {
   PendingCalibrationScale,
   RightCanvasPanelData,
   SelectionInfo,
+  SelectionRectangle,
+  SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -433,10 +435,10 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  saveSelectionRectangle(rectCoords, patternCoords, rectangleId: string, drawingId: string) {
+  saveSelectionRectangle(selectionRectangle: SelectionRectangle) {
     this.store.dispatch(
       SharedGraphicalTakeoffActions.saveSelectionRectangle({
-        rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords, id: rectangleId, drawingId, inProgress: true},
+        rectangleToSave: selectionRectangle,
       })
     );
   }
@@ -449,8 +451,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
   }
 
-  updateSelectionRectangleStatus(inProgress: boolean, rectangleId: string) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({inProgress, rectangleId}));
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({status, rectangleId, text}));
   }
 
   changeCanvasMode(mode: MODES) {
