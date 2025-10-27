@@ -62,4 +62,5 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'suppliertoaddress_stg@mailinator.com',
   requestSupplierToName: 'Supplier To Name',
+  featureCompanyDetails: true,
 };
