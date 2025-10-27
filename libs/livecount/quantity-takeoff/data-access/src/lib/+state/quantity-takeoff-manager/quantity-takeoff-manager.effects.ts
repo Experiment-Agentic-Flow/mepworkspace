@@ -45,7 +45,7 @@ export class QuantityTakeoffManagerEffects {
         }
 
         if (row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)) {
-          return this.quantityTakeoffService.getModel3DIndicesAssociatedWithTakeoffItem(row.estimateId, row.id).pipe(
+          return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
             map((value) => QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value })),
             catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
           );

@@ -2050,6 +2050,55 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
   });
+
+  describe('getModel3DIndicesAssociatedWithTakeoffItem$', () => {
+    it('should convert numeric and numeric-string idx values to numbers', (done) => {
+      const elements: any[] = [
+        { id: 'e1', model3DItemIdIndex: { idx: 1 } },
+        { id: 'e2', model3DItemIdIndex: { idx: '2' } },
+      ];
+
+      jest
+        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
+        .mockReturnValue(of(elements));
+
+      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-1').subscribe((result) => {
+        expect(result).toEqual([1, 2]);
+        done();
+      });
+    });
+
+    it('should emit NaN for missing or non-numeric idx values', (done) => {
+      const elements: any[] = [
+        { id: 'e1' }, // missing model3DItemIdIndex
+        { id: 'e2', model3DItemIdIndex: { idx: 'abc' } }, // non-numeric string
+        { id: 'e3', model3DItemIdIndex: { idx: undefined } }, // undefined
+      ];
+
+      jest
+        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
+        .mockReturnValue(of(elements));
+
+      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-2').subscribe((result) => {
+        expect(result.length).toBe(3);
+        expect(Number.isNaN(result[0])).toBe(true);
+        expect(Number.isNaN(result[1])).toBe(true);
+        expect(Number.isNaN(result[2])).toBe(true);
+        done();
+      });
+    });
+
+    it('should return an empty array when there are no child elements', (done) => {
+      jest
+        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
+        .mockReturnValue(of([]));
+
+      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-empty').subscribe((result) => {
+        expect(result).toEqual([]);
+        done();
+      });
+    });
+  });
 });
 // Helper to create a mock Signal that satisfies Angular's interface requirements
 function createMockSignal<T>(value: T): Signal<T> {
