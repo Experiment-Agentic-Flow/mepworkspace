@@ -762,6 +762,18 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       })
     );
   }
+  /**
+   * Return the model3D idx values for a parent as an Observable<number[]>
+   * - Emits the array of indices (may include NaN if source idx is not numeric)
+   */
+  getModel3DIndicesAssociatedWithTakeoffItem$(parentId: string): Observable<number[]> {
+  return this.loadEstimateElementsByParentId(parentId).pipe(
+    map((elements) =>
+      // Minimal conversion to numbers (keeps positional mapping; may contain NaN)
+      elements.map((el) => el.model3DItemIdIndex?.idx)
+    )
+  );
+  }
 
   /**
    * Clean up when service is destroyed
