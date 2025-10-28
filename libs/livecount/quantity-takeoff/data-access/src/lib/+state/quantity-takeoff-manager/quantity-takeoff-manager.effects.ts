@@ -4,7 +4,7 @@ import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.action
 import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -41,32 +41,19 @@ export class QuantityTakeoffManagerEffects {
       switchMap((action) => {
         const row = action.value;
 
+        // Clear highlights for manual origin or missing row
         if (!row || row.origin === OriginType.manual) {
           return of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
         }
-
-        if (row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)) {
-          return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
-            map((modelIndices) =>
-              QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-                value: {
-                  referenceId: row.referenceId,
-                  modelIndices,
-                },
-              })
-            ),
-            catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
-          );
+        const isParentWith3DModelOrigin =
+          row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies);
+        // For parent items (no parentId) with 3D origin, load all child element indices
+        if (isParentWith3DModelOrigin) {
+          return this.load3DIndicesForParent(row);
         }
 
-        return of(
-          QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-            value: {
-              referenceId: row.referenceId,
-              modelIndices: [row.model3DItemIdIndex?.idx],
-            },
-          })
-        );
+        // For child elements, highlight single item
+        return this.highlight3DElement(row);
       })
     )
   );
@@ -184,4 +171,22 @@ export class QuantityTakeoffManagerEffects {
       )
     )
   );
+
+  private load3DIndicesForParent(row: QuantityTakeoffItem) {
+    return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
+      map((modelIndices) => this.createHighlightAction(row.referenceId, modelIndices)),
+      catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
+    );
+  }
+
+  private highlight3DElement(row: QuantityTakeoffItem) {
+    const modelIndices = [row.model3DItemIdIndex?.idx];
+    return of(this.createHighlightAction(row.referenceId, modelIndices));
+  }
+
+  private createHighlightAction(referenceId: string, modelIndices: number[]) {
+    return QuantityTakeoffManagerAction.set3DObjectsToHighlight({
+      value: { referenceId, modelIndices },
+    });
+  }
 }

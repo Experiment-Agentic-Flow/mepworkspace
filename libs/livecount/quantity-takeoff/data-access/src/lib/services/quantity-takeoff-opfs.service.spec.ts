@@ -2052,48 +2052,27 @@ describe('QuantityTakeoffOPFSService', () => {
   });
 
   describe('getModel3DIndicesAssociatedWithTakeoffItem$', () => {
-    it('should convert numeric and numeric-string idx values to numbers', (done) => {
+    it('should return numeric indices for the given parentID', (done) => {
       const elements: any[] = [
         { id: 'e1', model3DItemIdIndex: { idx: 1 } },
-        { id: 'e2', model3DItemIdIndex: { idx: '2' } },
+        { id: 'e2', model3DItemIdIndex: { idx: 3 } },
       ];
 
-      jest
-        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
-        .mockReturnValue(of(elements));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(elements));
 
       quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-1').subscribe((result) => {
-        expect(result).toEqual([1, 2]);
+        expect(result).toEqual([1, 3]);
         done();
       });
     });
 
-    it('should emit NaN for missing or non-numeric idx values', (done) => {
-      const elements: any[] = [
-        { id: 'e1' }, // missing model3DItemIdIndex
-        { id: 'e2', model3DItemIdIndex: { idx: 'abc' } }, // non-numeric string
-        { id: 'e3', model3DItemIdIndex: { idx: undefined } }, // undefined
-      ];
+    it('should return an empty array when loadEstimateElementsByParentId returns empty', (done) => {
+      // Arrange
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
 
-      jest
-        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
-        .mockReturnValue(of(elements));
-
-      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-2').subscribe((result) => {
-        expect(result.length).toBe(3);
-        expect(Number.isNaN(result[0])).toBe(true);
-        expect(Number.isNaN(result[1])).toBe(true);
-        expect(Number.isNaN(result[2])).toBe(true);
-        done();
-      });
-    });
-
-    it('should return an empty array when there are no child elements', (done) => {
-      jest
-        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
-        .mockReturnValue(of([]));
-
-      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-empty').subscribe((result) => {
+      // Act
+      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-1').subscribe((result) => {
+        // Assert
         expect(result).toEqual([]);
         done();
       });

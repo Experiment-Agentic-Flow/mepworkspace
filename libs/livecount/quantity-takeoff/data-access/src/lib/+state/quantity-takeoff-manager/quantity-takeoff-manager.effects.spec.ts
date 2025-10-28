@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  OriginType,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -66,6 +67,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       loadEstimateItems: jest.fn(),
       ngOnDestroy: jest.fn(),
       addTakeoffEntries: jest.fn(),
+      getModel3DIndicesAssociatedWithTakeoffItem$: jest.fn()
     } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
 
     featureFlagsApiMock = {
@@ -166,22 +168,30 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
-        origin: '3D Model',
+        origin: OriginType.model3D,
+        referenceId: 'ref-123',
         parentId: null,
       } as QuantityTakeoffItem;
       jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
-          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+          return of(row);
         }
       });
 
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').mockReturnValue(of([1, 2, 3]));
+      const opfsService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(opfsService, 'getModel3DIndicesAssociatedWithTakeoffItem$').mockReturnValue(of([1, 2, 3]));
 
       effect.highlight3DObjects$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1, 2, 3] }));
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.set3DObjectsToHighlight({
+          value: {
+            referenceId: 'ref-123',
+            modelIndices: [1, 2, 3],
+          },
+        })
+      );
     });
 
     it('should make a service call to fetch the 3D model indices and to highlight the corresponding 3D objects for varies origin', () => {
@@ -194,20 +204,28 @@ describe('QuantityTakeoffManagerEffects', () => {
         itemType: QuantityTakeoffItemType.other,
         origin: 'Varies',
         parentId: null,
+        referenceId: 'ref-456',
       } as QuantityTakeoffItem;
       jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
-          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+          return of(row); // Return the full row object
         }
       });
 
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').mockReturnValue(of([1, 2, 3]));
+      const opfsService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(opfsService, 'getModel3DIndicesAssociatedWithTakeoffItem$').mockReturnValue(of([1, 2, 3]));
 
       effect.highlight3DObjects$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1, 2, 3] }));
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.set3DObjectsToHighlight({
+          value: {
+            referenceId: 'ref-456',
+            modelIndices: [1, 2, 3],
+          },
+        })
+      );
     });
 
     it('should emit error on failure', () => {
@@ -218,17 +236,18 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
-        origin: '3D Model',
+        origin: OriginType.model3D,
         parentId: null,
+        referenceId: 'ref-123',
       } as QuantityTakeoffItem;
       jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
-          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+          return of(row);
         }
       });
 
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').mockReturnValue(throwError('error'));
+      const opfsService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(opfsService, 'getModel3DIndicesAssociatedWithTakeoffItem$').mockReturnValue(throwError('error'));
 
       effect.highlight3DObjects$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
@@ -248,20 +267,28 @@ describe('QuantityTakeoffManagerEffects', () => {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
-        origin: '3D Model',
+        origin: OriginType.model3D,
         parentId: 'id',
         model3DItemIdIndex: { idx: 1 },
+        referenceId: 'ref-child',
       } as QuantityTakeoffItem;
       jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
-          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+          return of(row);
         }
       });
 
       effect.highlight3DObjects$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1] }));
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.set3DObjectsToHighlight({
+          value: {
+            referenceId: 'ref-child',
+            modelIndices: [1],
+          },
+        })
+      );
     });
 
     it('should clear the 3D objects to highlight if the row is undefined', () => {
