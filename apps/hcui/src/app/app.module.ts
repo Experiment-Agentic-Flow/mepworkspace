@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { EnvironmentProviders, NgModule, Provider, computed, inject } from '@angular/core';
+import { EnvironmentProviders, NgModule, Provider, computed, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
@@ -353,11 +353,7 @@ const providers: EnvironmentProviders | Provider = [
 
   provideGraphicalTakeoffSettingsConfig(() => {
     return {
-      feature_companyDetails: computed(() => {
-        const feature = env.environment.licenseFeatures.map((f) => f.coreFeature).indexOf('FEA-MEP-CORE');
-
-        return feature !== -1;
-      }),
+      feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
   }),
   {
