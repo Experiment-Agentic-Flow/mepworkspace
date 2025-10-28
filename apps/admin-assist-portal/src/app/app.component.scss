@@ -1,5 +1,40 @@
-.main-container {
-    display: flex;
-    flex-direction: row;
-    padding: 10px;
+.layout-with-navbar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.main-content-row {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.modus-wc-menu-item-labels {
+  padding: 0 16px;
+}
+
+.navbar {
+  box-shadow: none;
+}
+
+.panel-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4rem;
+  padding: 10px;
+}
+
+.side-navigation {
+  align-self: flex-start;
+  position: relative;
+}
+
+:host::ng-deep {
+  .modus-wc-menu-item {
+    width: 65px;
+  }
 }
