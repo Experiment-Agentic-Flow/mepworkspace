@@ -4,6 +4,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   FreehandHighlighterAnnotation,
+  PenAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
@@ -252,6 +253,22 @@ describe('AnnotationSerializer', () => {
 
       const annotation = result.annotations[0] as FreehandHighlighterAnnotation;
       expect(annotation.highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
+    });
+
+    it('should set the penPath property for pen annotation', () => {
+      jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 0, top: 0 });
+      const { rawShape } = annotationSerializer.serializeObject({
+        id: 1,
+        groupType: AnnotationGroupType.pen,
+        path: [
+          ['M', 15.267, 45.785],
+          ['L', 742.359, 754.324, 985.759],
+        ],
+      });
+      const result = annotationSerializer.groupRawShapes<PenAnnotation>([rawShape]);
+
+      const annotation = result.annotations[0] as PenAnnotation;
+      expect(annotation.penPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
     });
 
     ['baseStrokeDashArray'].forEach((property) => {
