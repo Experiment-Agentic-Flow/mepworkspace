@@ -9,6 +9,7 @@ import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livec
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
+import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -126,7 +127,10 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should dispatch set3DObjectsToHighlight action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const value = [1, 2, 3];
+      const value: Objects3DIdentifier = {
+        referenceId: 'test-reference-id',
+        modelIndices: [1, 2, 3],
+      };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.set3DObjectsToHighlight(value);

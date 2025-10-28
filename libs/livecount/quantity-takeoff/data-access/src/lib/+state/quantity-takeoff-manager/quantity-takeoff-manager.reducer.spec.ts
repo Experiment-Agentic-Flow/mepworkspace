@@ -11,6 +11,7 @@ import {
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffManagerState;
@@ -106,7 +107,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('set3DObjectsToHighlight', () => {
     it('should set 3D objects to highlight', () => {
-      const value = [1, 2, 3];
+      const value: Objects3DIdentifier = {
+        referenceId: 'test-reference-id',
+        modelIndices: [1, 2, 3],
+      };
       const result = quantityTakeoffManagerReducer(
         state,
         quantityTakeoffManagerAction.set3DObjectsToHighlight({ value })
