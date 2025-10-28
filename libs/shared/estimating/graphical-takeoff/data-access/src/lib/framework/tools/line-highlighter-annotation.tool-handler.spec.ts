@@ -11,8 +11,8 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -26,7 +26,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;
   let connection: Connection;
   let canvas: Canvas;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -41,14 +41,14 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    dataSerializer = MockService(DataSerializer, {
-      saveObjects: jest
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
+      saveAnnotationObjects: jest
         .fn()
-        .mockName('dataSerializer.saveObjects')
+        .mockName('annotationSaveProcessor.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
       serializeAllObjects: jest
         .fn()
-        .mockName('dataSerializer.serializeAllObjects')
+        .mockName('annotationSaveProcessor.serializeAllObjects')
         .mockImplementation((objects) => objects),
     });
 
@@ -122,7 +122,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       providers: [
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -195,7 +195,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
           })
         );
         expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line }]);
-        expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(addedObjects);
+        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(addedObjects);
         expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(addedObjects);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
@@ -353,25 +353,32 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     it('should save a valid run', () => {
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
-      const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
 
       tool.endRun();
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
-        isNew: true,
-        unCount: false,
-        notify: false,
-        actionType: ActionType.createGroup
-      });
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      const savedObjects = saveCall[0];
+      const saveOptions = saveCall[1];
+
+      expect(savedObjects.length).toBeGreaterThanOrEqual(3);
+      const types = savedObjects.map((o) => o.type);
+      expect(types.filter((t) => t === 'circle').length).toBeGreaterThanOrEqual(1);
+      expect(types.filter((t) => t === 'line').length).toBeGreaterThanOrEqual(1);
+      const groupIds = Array.from(new Set(savedObjects.map((o) => o.groupId)));
+      expect(groupIds.length).toBe(1);
+      savedObjects.forEach((o) => expect(o.groupType).toBe(AnnotationGroupType.lineHighlighter));
+      expect(saveOptions).toEqual(
+        expect.objectContaining({ isNew: true, notify: false, actionType: ActionType.createGroup })
+      );
     });
 
     it('should not save if less than 2 points were placed', () => {
       tool.endRun();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
 
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.endRun();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
   });
 

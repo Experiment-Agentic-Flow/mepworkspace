@@ -5,5 +5,4 @@ export type UngroupedAnnotation<TAnnotation extends Annotation = Annotation> = T
   AnnotationGroupProps & {
     userName?: string;
     userId?: string;
-    path?: any[];
   };
