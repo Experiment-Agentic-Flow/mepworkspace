@@ -1,1 +1,35 @@
-<router-outlet></router-outlet>
+<ng-container *ngIf="showSideMenu; else onlyOutlet">
+  <div class="layout-with-navbar" *transloco="let t">
+    <div class="main-content-row">
+      <modus-wc-side-navigation class="side-navigation" collapse-on-click-outside="true" expanded="false" max-width="256px" mode="overlay" target-content=".panel-content">
+        <modus-wc-menu size="lg">
+          <modus-wc-tooltip [content]="t('home')" position="right">
+            <modus-wc-menu-item 
+              label="home" 
+              [selected]="selectedMenu === adminAssistPortalRoutes.Home" 
+              (itemSelect)="selectMenu(adminAssistPortalRoutes.Home)">
+                <modus-wc-icon slot="start-icon" name="home"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
+
+          <modus-wc-tooltip [content]="t('distributorBranches')" position="right">
+            <modus-wc-menu-item 
+              label="profile" 
+              [selected]="selectedMenu === adminAssistPortalRoutes.DistributorBranches" 
+              (itemSelect)="selectMenu(adminAssistPortalRoutes.DistributorBranches)">
+                <modus-wc-icon slot="start-icon" name="tree_structure"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
+        </modus-wc-menu>
+      </modus-wc-side-navigation>
+
+      <div class="panel-content">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #onlyOutlet>
+  <router-outlet></router-outlet>
+</ng-template>
