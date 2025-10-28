@@ -134,7 +134,6 @@ const reducer = createReducer(
     return {
       ...state, 
       selectionRectangles: [],
-      selectionRectangleInProgress: null
     };
   }),
   on(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus, (state, action) => {
