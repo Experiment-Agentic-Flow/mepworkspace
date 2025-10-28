@@ -106,6 +106,7 @@ describe(TakeoffItemGridComponent.name, () => {
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
+      clearRowSelection: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
@@ -2271,14 +2272,43 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.loaderEnabled).toBeFalse();
         });
 
-        // pure coverage test
         describe('ngOnDestroy', () => {
-          it('should call the trigger to unsubscribe subscriptions', () => {
-            const spy = jest.spyOn(component[`unsubscribe$`], 'next');
+          it('should call clearRowSelection and trigger unsubscribe', () => {
+            // Arrange
+            component.selectedRow = { id: '1' } as QuantityTakeoffItem;
+            const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
 
+            // Act
             component.ngOnDestroy();
 
-            expect(spy).toHaveBeenCalled();
+            // Assert
+            expect(quantityTakeoffManagerFacade.clearRowSelection).toHaveBeenCalled();
+            expect(component.selectedRow).toBeUndefined();
+            expect(unsubscribeSpy).toHaveBeenCalled();
+          });
+
+          it('should not call clearRowSelection when no row is selected', () => {
+            // Arrange
+            component.selectedRow = undefined;
+            const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
+
+            // Act
+            component.ngOnDestroy();
+
+            // Assert
+            expect(quantityTakeoffManagerFacade.clearRowSelection).not.toHaveBeenCalled();
+            expect(unsubscribeSpy).toHaveBeenCalled();
+          });
+
+          it('should complete the unsubscribe$ subject', () => {
+            // Arrange
+            const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
+
+            // Act
+            component.ngOnDestroy();
+
+            // Assert
+            expect(unsubscribeSpy).toHaveBeenCalledWith();
           });
         });
 
