@@ -77,6 +77,5 @@ export default class Constants {
     undoInRun: 'custom:undoInRun',
     setElevation: 'custom:setElevation',
     calculateCalibration: 'custom:calculateCalibration',
-    newObjectAdded: 'custom:newObjectAdded',
   };
 }

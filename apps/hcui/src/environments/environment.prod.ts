@@ -59,4 +59,5 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-ug@trimble.com',
   requestSupplierToName: 'Supplier Pricing New Distributor Requests UG',
+  featureCompanyDetails: true,
 };

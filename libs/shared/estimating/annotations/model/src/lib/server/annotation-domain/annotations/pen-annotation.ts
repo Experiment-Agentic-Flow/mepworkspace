@@ -6,4 +6,5 @@ export type PenAnnotation = CommonAnnotationProps & {
   groupType: AnnotationGroupType.pen;
   type: AnnotationType.path;
   penPath: string;
+  strokeLineCap: string;
 };
