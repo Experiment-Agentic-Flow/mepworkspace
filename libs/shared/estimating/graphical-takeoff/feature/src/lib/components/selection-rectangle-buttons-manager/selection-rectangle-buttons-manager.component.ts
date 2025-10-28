@@ -33,6 +33,9 @@ export class SelectionRectangleButtonsManagerComponent {
 
       //only update if the drawing has changed
       if (selectedDrawing && this.currentDrawingId !== selectedDrawing.id) {
+        //reset the manager state before continuing
+        this.resetManager();
+
         this.currentDrawingId = selectedDrawing.id;
         const rectanglesOnDrawing = this.selectionRectangleService.getSelectionRectanglesForDrawing(selectedDrawing.id);
 
@@ -113,6 +116,11 @@ export class SelectionRectangleButtonsManagerComponent {
     this.selectionRectangleService.cancelAllSelectionRectangles$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.clearAllButtons();
     });
+  }
+
+  resetManager(){
+    this.buttonsItems.set([]);
+    this.selectionRectangleInProgress = null;
   }
 
   updateItem(itemToUpdate: SelectionRectangleButtonItem) {
