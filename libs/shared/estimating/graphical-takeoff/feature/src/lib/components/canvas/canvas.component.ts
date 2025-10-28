@@ -42,7 +42,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
     userId: string;
     userName: string;
   };
-  readonly annotationGroups = input<AnnotationGroup[]>();
+  readonly annotationGroups = input<AnnotationGroup[]>([]);
   readonly activeDrawing = input<Drawing>();
   @Input() detachedMode = false;
 
