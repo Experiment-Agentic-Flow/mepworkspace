@@ -29,6 +29,7 @@ export class SelectionRectangleButtonsComponent {
   constructor(private selectionRectangleService: SelectionRectangleService) {
     effect(() => {
       const selectionRectangleButtonsItem = this.buttonItem();
+      this.isDesignationCreated = selectionRectangleButtonsItem?.aiScheduleSuccess || false;
 
       if (!!selectionRectangleButtonsItem.selectionRectangle) {
         this.showButtonPanel(selectionRectangleButtonsItem.selectionRectangle);

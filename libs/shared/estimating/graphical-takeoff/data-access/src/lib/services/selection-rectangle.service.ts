@@ -12,11 +12,13 @@ import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/mode
 })
 export class SelectionRectangleService {
 
+  private canvas;
   private selectionRectangleAnnotations: FabricSelectionRectangle[] = [];
 
   readonly selectionRectangles: Signal<SelectionRectangle[]> = this.sharedGraphicalTakeoffFacade.selectionRectangles;
   readonly currentSelectionRectangle: Signal<SelectionRectangle | null> = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
   readonly cancelAllSelectionRectangles$ = this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles$;
+  private currentDrawingId: string = null;
   
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
@@ -28,24 +30,28 @@ export class SelectionRectangleService {
     });
 
     effect(() => {
-      this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+      const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
 
-      //when drawing changes, clear all selection rectangles from canvas that are not for the current drawing
-      this.selectionRectangleAnnotations.forEach(rectangle => {
-        if (rectangle){
-          if (rectangle.drawingId !== this.sharedGraphicalTakeoffFacade.loadedDrawingId()) {
-            const canvas = rectangle?.canvas;
-            if (canvas) {
-              canvas.remove(rectangle);
-              canvas.requestRenderAll();
+      //when drawing changes, clear all selection rectangles from the canvas that are not for the current drawing and add the ones that are
+      if (loadedDrawing !== this.currentDrawingId) {
+        this.currentDrawingId = loadedDrawing;
+        this.selectionRectangleAnnotations.forEach(rectangle => {
+          if (rectangle){
+            if (rectangle.drawingId !== this.sharedGraphicalTakeoffFacade.loadedDrawingId()) {
+              if (this.canvas) {
+                this.canvas.remove(rectangle);
+                this.canvas.requestRenderAll();
+              }
+            } else{
+              if (this.canvas) {
+                this.canvas.add(rectangle);
+                this.canvas.requestRenderAll();
+              }
             }
-          } else{
-            const canvas = rectangle?.canvas;
-            canvas?.add(rectangle);
-            canvas.requestRenderAll();
           }
-        }
-      });
+        });
+        this.repositionSelectionRectangleButtons();
+      }
     });
   }
 
@@ -54,6 +60,11 @@ export class SelectionRectangleService {
   }
   
   saveSelectionRectangle(annotationRectangle: FabricSelectionRectangle) {
+    //save a reference to the canvas if not already set
+    if (!this.canvas) {
+      this.canvas = annotationRectangle.canvas;
+    }
+
     const savedRectangle = this.selectionRectangles().find(r => r.id === annotationRectangle.id);
     let rectangleToSave: SelectionRectangle;
     if (savedRectangle) {
