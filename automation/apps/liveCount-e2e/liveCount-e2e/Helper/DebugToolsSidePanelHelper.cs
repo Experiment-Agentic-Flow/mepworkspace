@@ -128,5 +128,58 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.ClickDrawNewButton();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
     }
+
+    public void DrawLinkedLengthWithMultipleAdders
+      (
+      PointCoords[] DrawCoords1,
+      PointCoords[] DrawCoords2,
+      PointCoords[] DrawCoords3,
+      PointCoords[] DrawCoords4,
+      PointCoords[] DrawCoords5
+      )
+    {
+      DrawBasicLinkedAnnotation("Length", DrawCoords1);
+      ActivateVerticalTakeoffModeSetValue("adders", "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      ActivateVerticalTakeoffModeSetValue("adders", "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      ActivateVerticalTakeoffModeSetValue("adders", "25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords4);
+      ActivateVerticalTakeoffModeSetValue("adders", "25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords5);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void ActivateVerticalTakeoffModeSetValue(string elevationType, string elevationValue)
+    {
+      if (elevationType == "adders")
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "adders");
+        _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
+        _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(elevationValue);
+      }
+      else
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "elevation");
+        SendKeysToVerticalField(elevationValue);
+      }
+    }
+    public void SendKeysToVerticalField(string verticalLengthValue)
+    {
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
+      _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
+    }
+
+    public void DrawLinkedLengthWithElevationChange(string elevationType, PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3)
+    {
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
+      ActivateVerticalTakeoffModeSetValue(elevationType, "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      SendKeysToVerticalField("25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
   }
 }

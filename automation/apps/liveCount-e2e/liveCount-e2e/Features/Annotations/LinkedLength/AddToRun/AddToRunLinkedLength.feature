@@ -1,29 +1,6 @@
 @AddToRunLinkedLengthAnnotation
 Feature: Add To Run Linked Length Annotation
 
-@addToRun
-Scenario: Draw linked length annotation by Add to Run using context menu
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator draws three segment linked length annotation on default layer with default style 
-  And the estimator activates add to run by context menu
-  And the estimator draws additional segment
-  Then the estimator validates the Annotation Properties Side Panel for linked length increased by add to run 
-
-       Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-
-@addToRun
-Scenario: Draw linked length annotation by Add to Run using shortcut key
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator draws three segment linked length annotation on default layer with default style 
-  And the estimator activates add to run by shortcut key
-  Then the estimator validates the Annotation Properties Side Panel for linked length increased by add to run 
-
-       Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-
 @addToRunCancel
 Scenario: Cancel Add to Run linked length draw by undo
   Given the estimator for <regionIndustry> has logged in

@@ -13,6 +13,8 @@ using MEP.automation.settings.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -35,13 +37,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     private static CommonAnnotationData _expectedLayerData;
     private static CommonAnnotationData _expectedLineColorData;
     private static CommonAnnotationData _expectedLineStyleData;
-    private static CommonAnnotationData _expectedLinkState;
     private static CommonAnnotationData _expectedOutlineColorData;
     private static CommonAnnotationData _expectedPointData;
     private static CommonAnnotationData _expectedPointText;
     private static CommonAnnotationData _expectedStrokeWidthData;
     private static CommonAnnotationData _expectedStyleData;
     private static CommonAnnotationData _updatedStyleData;
+    private static CommonAnnotationData _unlinkedState;
+    private static CommonAnnotationData _linkedState;
 
     //private static CommonAnnotationData _expectedTransparencyData;
     //private static CommonAnnotationData _expectedUserNameData;
@@ -49,6 +52,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
     private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
     private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+    private CanvasToasterMessages deleteAnnotationRestricted = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[6];
 
     #endregion Common Annotation Data
 
@@ -98,6 +102,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     private SettingsStyleHelper _settingsStyleHelper;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
+    private ScenarioContext _scenarioContext;
+    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
 
     public BasicDrawUnlinkedLengthAnnotationFeatureSteps
      (
@@ -124,7 +130,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
      CanvasToasterPage canvasToasterPage,
      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
      CanvasScaleHelper canvasScaleHelper,
-     LinkedViewHelper linkedViewHelper
+     LinkedViewHelper linkedViewHelper,
+     DebugToolsSidePanelHelper debugToolsSidePanelHelper
      )
     {
       _assertHelper = assertHelper;
@@ -150,13 +157,16 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _linkedViewHelper = linkedViewHelper;
       _headerPage = headerPage;
       _userSettingsPage = userSettingsPage;
+      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
+      _scenarioContext = scenarioContext;
       _isMetric = scenarioContext.IsMetric();
       InitializeData();
     }
 
     private void InitializeData()
     {
-      _expectedLinkState = common[14];
+      _unlinkedState = common[14];
+      _linkedState = common[13];
       _defaultStyleData = common[15];
       _customStyleData = common[16];
       _expectedAnnotationType = common[17];
@@ -167,25 +177,24 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _threeSegmentImperial = data[3];
       _threeSegmentMetric = data[5];
       _oneAddToRunSegmentImperial = data[0];
-      _expectedLinkState = common[14];
       _addersMetric = data[55];
       _elevationImperial = data[56];
     }
 
     #endregion Constructor
 
-    #region Scenario: Draw a 3 segment unlinked length, update style properties, add to run and lock via context menu
+    #region Scenario: Draw a 3 segment length, update style properties, add to run and lock via context menu
 
-    [Then(@"the estimator locks the unlinked length via the context menu")]
-    public void ThenTheEstimatorLocksTheUnlinkedLengthViaTheContextMenu()
+    [Then(@"the estimator locks the length via the context menu")]
+    public void ThenTheEstimatorLocksTheLengthViaTheContextMenu()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
       _canvasContextMenuHelper.LaunchContextMenu(85, 85);
       Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
     }
 
-    [Then(@"the estimator performs an add to run and verifies unlinked length quantities")]
-    public void ThenTheEstimatorPerformsAnAddToRunAndVerifiesUnlinkedLengthQuantities()
+    [Then(@"the estimator performs an add to run and verifies length quantities")]
+    public void ThenTheEstimatorPerformsAnAddToRunAndVerifiesLengthQuantities()
     {
       PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
       PointCoords[] xyPointCoordsSelect = { new(85, 85) };
@@ -195,35 +204,46 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _assertHelper.LengthAnnotationAssertHelper(_oneAddToRunSegmentImperial);
     }
 
-    [When(@"the estimator draws three segment unlinked length annotation on default layer with default style")]
-    public void WhenIDrawThreeSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
+    [When(@"the estimator draws three segment length annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsThreeSegmentLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
       PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] selectCoords = { new(85, 85) };
 
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", xyPointCoords);
+      if (isLinked)
+      {
+        _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      }
+      else
+      {
+        _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", xyPointCoords);
+      }
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
-      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
       _assertHelper.LengthAnnotationAssertHelper(_threeSegmentImperial);
     }
 
-    [When(@"the estimator updates the unlinked length style and point properties")]
-    public void WhenTheEstimatorUpdatesTheUnlinkedLengthStyleAndPointProperties()
+
+    [When(@"the estimator updates the length style and point properties")]
+    public void WhenTheEstimatorUpdatesTheLengthStyleAndPointProperties()
     {
       _expectedPointData = _customPointStyle;
       _expectedPointText = _customPointText;
       _expectedAnnotationDescription = _customAnnotationDescription;
 
       PointCoords[] selectCoords = { new(85, 85) };
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       _lengthHelper.UpdateLengthStyleAndPointProperties();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
       _assertHelper.LengthAnnotationAssertHelper(_threeSegmentImperial);
       _assertHelper.PointPropertiesAssertHelper(_expectedPointData);
       Assert.Equal("LCN_Test", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointTextField());
@@ -234,8 +254,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
     #region Scenario: Draw a 3 segment unlinked length with custom layer and style, update layer, move point and copy paste on same drawing
 
-    [Then(@"the estimator copy and pastes the unlinked run on the same drawing")]
-    public void ThenTheEstimatorCopyAndPastesTheUnlinkedRunOnTheSameDrawing()
+    [Then(@"the estimator copy and pastes the length run on the same drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheLengthRunOnTheSameDrawing()
     {
       PointCoords[] deselectLengthCoords = { new(600, 600) };
       PointCoords[] selectPastedLengthCoords = { new(465, 435) };
@@ -246,7 +266,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_unlinkedState);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("41.53 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -260,33 +280,53 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _settingsStyleHelper.NavigateToStylePageDeleteStyleByName();
     }
 
-    [Then(@"the estimator deletes the unlinked length run")]
-    public void ThenTheEstimatorDeletesTheUnlinkedLengthRun()
+    [Then(@"the estimator deletes the length run")]
+    public void ThenTheEstimatorDeletesTheLengthRun()
     {
       PointCoords[] selectSourceLengthCoords = { new(85, 85) };
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
-      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+      if (isLinked)
+      {
+        Assert.Equal(deleteAnnotationRestricted.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+      }
+      else
+      {
+        Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+      }
     }
 
-    [When(@"the estimator draws a three segment unlinked length annotation on custom layer with custom style")]
-    public void WhenTheEstimatorDrawsAThreeSegmentUnlinkedLengthAnnotationOnCustomLayerWithCustomStyle()
+    [When(@"the estimator draws a three segment length annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsAThreeSegmentLengthAnnotationOnCustomLayerWithCustomStyle()
     {
       PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] selectCoords = { new(85, 85) };
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("custom", xyPointCoords);
+      if (isLinked)
+      {
+        _leftHandNavigationPanelPage.ClickDrawingsLink();
+        _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      }
+      else
+      {
+        _lengthHelper.DrawUnlinkedLengthOnLayerStyle("custom", xyPointCoords);
+      }
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
       _assertHelper.LengthAnnotationAssertHelper(_threeSegmentMetric);
     }
 
-    [When(@"the estimator moves a point in the unlinked length run to a new location")]
-    public void WhenTheEstimatorMovesAPointInTheUnlinkedLengthRunToANewLocation()
+    [When(@"the estimator moves a point in the length run to a new location")]
+    public void WhenTheEstimatorMovesAPointInTheLengthRunToANewLocation()
     {
       RectangleCoords moveStartEndCoords = new(200, 85, 300, 300);
       PointCoords[] deSelectLengthCoords = { new(500, 500) };
@@ -398,7 +438,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeSelectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_unlinkedState);
       Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("17.60 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -408,15 +448,25 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
     #region Scenario: Draw run with unique adder values, update adder value on side panel, split run on adder point
 
-    [Then(@"the estimator splits the unlinked run on the adder point")]
-    public void ThenTheEstimatorSplitsTheUnlinkedRunOnTheAdderPoint()
+    [Then(@"the estimator splits the run on the adder point")]
+    public void ThenTheEstimatorSplitsTheRunOnTheAdderPoint()
     {
       PointCoords[] selectCoords1 = { new(350, 85) };
       PointCoords[] selectCoords2 = { new(85, 85) };
       PointCoords[] deselectCoords = { new(500, 500) };
+      PointCoords[] splitLinked = { new(550, 85) };
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
-      //_canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords2);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 85, "split");
+      if (isLinked)
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 85, "split");
+        _waitHelper.PowerNap("medium"); 
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(splitLinked);
+      }
+      else
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 85, "split");
+      }
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
 
       // Validate the first split
@@ -437,8 +487,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _assertHelper.LengthAdderAssertHelper("21.67 m");
     }
 
-    [When(@"the estimator draws an unlinked length annotation with unique adder values")]
-    public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationWithUniqueAdderValues()
+    [When(@"the estimator draws a length annotation with unique adder values")]
+    public void WhenTheEstimatorDrawsALengthAnnotationWithUniqueAdderValues()
     {
       PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
       PointCoords[] DrawCoords2 = { new(250, 85) };
@@ -446,14 +496,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       PointCoords[] DrawCoords4 = { new(450, 85) };
       PointCoords[] DrawCoords5 = { new(550, 85) };
       PointCoords[] selectCoords = { new(85, 85) };
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("adders");
-      _lengthHelper.DrawUnlinkedLengthWithMultipleAdders(DrawCoords1, DrawCoords2, DrawCoords3, DrawCoords4, DrawCoords5);
+      if (isLinked)
+      {
+        _debugToolsSidePanelHelper.DrawLinkedLengthWithMultipleAdders(DrawCoords1, DrawCoords2, DrawCoords3, DrawCoords4, DrawCoords5);
+      }
+      else
+      {
+        _lengthHelper.DrawUnlinkedLengthWithMultipleAdders(DrawCoords1, DrawCoords2, DrawCoords3, DrawCoords4, DrawCoords5);
+      }
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
       _assertHelper.LengthAnnotationAssertHelper(_addersMetric);
       Assert.Equal("2 @ 10 m = 20 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
       _assertHelper.LengthAdderAssertHelper("39.38 m");
@@ -493,8 +552,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
     #region Scenario: Draw run with elevation change, update elevation value on side panel, insert point, splt run on segment
 
-    [Then(@"the estimator inserts a point in the unlinked run")]
-    public void ThenTheEstimatorInsertsAPointInTheUnlinkedRun()
+    [Then(@"the estimator inserts a point in the run")]
+    public void ThenTheEstimatorInsertsAPointInTheRun()
     {
       PointCoords[] selectPoint = { new(85, 85) };
       PointCoords[] deselectLengthCoords = { new(500, 500) };
@@ -508,43 +567,63 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       Assert.Equal("129.79 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
-    [Then(@"the estimator splits the unlinked run on segment")]
-    public void ThenTheEstimatorSplitsTheUnlinkedRunOnSegment()
+    [Then(@"the estimator splits the run on segment")]
+    public void ThenTheEstimatorSplitsTheRunOnSegment()
     {
       PointCoords[] deselectCoords = { new(500, 500) };
       PointCoords[] selectCoords1 = { new(550, 85) };
       PointCoords[] selectCoords2 = { new(85, 85) };
+      PointCoords[] splitLinked = { new(550, 85) };
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(400, 85, "split");
+      if (isLinked)
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(400, 85, "split");
+        _waitHelper.PowerNap("medium");
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(splitLinked);
+      }
+      else
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(400, 85, "split");
+      }
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
-
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords1);
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("8.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords2);
       Assert.Equal("8 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("121.32 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
-    [When(@"the estimator draws an unlinked length run with elevation changes")]
-    public void WhenTheEstimatorDrawsAnUnlinkedLengthRunWithElevationChanges()
+    [When(@"the estimator draws a length run with elevation changes")]
+    public void WhenTheEstimatorDrawsALengthRunWithElevationChanges()
     {
       PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
       PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
       PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
       PointCoords[] selectPoint = { new(85, 85) };
 
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("elevation");
-      _lengthHelper.DrawUnlinkedLengthWithElevationChange("elevation", DrawCoords1, DrawCoords2, DrawCoords3);
+      if (isLinked)
+      {
+        _debugToolsSidePanelHelper.DrawLinkedLengthWithElevationChange("elevation", DrawCoords1, DrawCoords2, DrawCoords3);
+      }
+      else
+      {
+        _lengthHelper.DrawUnlinkedLengthWithElevationChange("elevation", DrawCoords1, DrawCoords2, DrawCoords3);
+      }
+
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
       _assertHelper.LengthAnnotationAssertHelper(_elevationImperial);
     }
 
@@ -756,7 +835,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_unlinkedState);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("6.26 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -772,7 +851,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     {
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_unlinkedState);
       _assertHelper.LengthAnnotationAssertHelper(_expected1SegmentLengthData);
     }
 

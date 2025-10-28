@@ -1,6 +1,6 @@
 {
   "RunSettings": {
-    "ExecutionType": "remote",
+    "ExecutionType": "local",
     "Browser": "Chrome",
     "BrowserVersion": "latest",
     "PlatformName": "Windows 11",
