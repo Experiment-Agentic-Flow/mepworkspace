@@ -15,6 +15,9 @@ import {
 } from './mep-authenticate.actions';
 import { MepAuthenticateState } from './mep-authenticate.reducer';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
+import { Actions, ofType } from '@ngrx/effects';
+import * as MepAuthenticateActions from './mep-authenticate.actions';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -36,8 +39,13 @@ export class MepAuthenticateFacade {
 
   expiration$ = this.store.select(mepAuthenticateQuery.expiration);
   validAuthentication$ = this.store.select(mepAuthenticateQuery.validAuthentication);
+  tokenRefreshSuccess$: Observable<void>;
 
-  constructor(private store: Store<{ auth: MepAuthenticateState }>) {}
+  constructor(private store: Store<{ auth: MepAuthenticateState }>, private actions$: Actions) {
+    this.tokenRefreshSuccess$ = this.actions$.pipe(
+      ofType(MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshSuccess)
+    );
+  }
 
   logout(logoutUrl: string = 'logout') {
     this.store.dispatch(new Logout(logoutUrl));
