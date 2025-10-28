@@ -20,10 +20,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 export class DesignationsDrawingThumbnailsListComponent {
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
 
-   readonly designationsAutoCreateMultiRectEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_Designations_AutoCreate_MR
-  );
-
   selectedDrawings: Drawing[] = [];
 
   drawings: any[] = [];
@@ -31,7 +27,6 @@ export class DesignationsDrawingThumbnailsListComponent {
     private drawingsFacade: DrawingsFacade,
     private aiDesignationsFacade: AiDesignationsFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private featureFlagsApi: FeatureFlagsApi,
   ) {
     effect(() => {
       const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
@@ -43,17 +38,14 @@ export class DesignationsDrawingThumbnailsListComponent {
     });
 
     effect(() => {
-      const selectionRectangleInProgress = this.sharedGraphicalTakeoffApi.selectionRectangleInProgress();
       const selectionRectangles = this.sharedGraphicalTakeoffApi.selectionRectangles();
 
       //Rectangle selection in progress
-      if (this.designationsAutoCreateMultiRectEnabled() === true) {
-        if (selectionRectangleInProgress) {
+      if (selectionRectangles.length > 0) {
           this.disableUnselectedDrawings();
-        } else if (selectionRectangles.length === 0) {
+      } else {
           this.enableAllDrawings();
         }
-      }
     });
 
     combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$])
