@@ -28,31 +28,35 @@ export class SelectionRectangleService {
     ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.repositionSelectionRectangleButtons();
     });
+    
+    //This is the code required to keep selection rectangles in sync with drawing changes
+    //Sorry did more code than I realised for the task I was on
+    //Just comment out when required
+    // effect(() => {
+   
+    //   const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
 
-    effect(() => {
-      const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
-
-      //when drawing changes, clear all selection rectangles from the canvas that are not for the current drawing and add the ones that are
-      if (loadedDrawing !== this.currentDrawingId) {
-        this.currentDrawingId = loadedDrawing;
-        this.selectionRectangleAnnotations.forEach(rectangle => {
-          if (rectangle){
-            if (rectangle.drawingId !== this.sharedGraphicalTakeoffFacade.loadedDrawingId()) {
-              if (this.canvas) {
-                this.canvas.remove(rectangle);
-                this.canvas.requestRenderAll();
-              }
-            } else{
-              if (this.canvas) {
-                this.canvas.add(rectangle);
-                this.canvas.requestRenderAll();
-              }
-            }
-          }
-        });
-        this.repositionSelectionRectangleButtons();
-      }
-    });
+    //   //when drawing changes, clear all selection rectangles from the canvas that are not for the current drawing and add the ones that are
+    //   if (loadedDrawing !== this.currentDrawingId) {
+    //     this.currentDrawingId = loadedDrawing;
+    //     this.selectionRectangleAnnotations.forEach(rectangle => {
+    //       if (rectangle){
+    //         if (rectangle.drawingId !== this.sharedGraphicalTakeoffFacade.loadedDrawingId()) {
+    //           if (this.canvas) {
+    //             this.canvas.remove(rectangle);
+    //             this.canvas.requestRenderAll();
+    //           }
+    //         } else{
+    //           if (this.canvas) {
+    //             this.canvas.add(rectangle);
+    //             this.canvas.requestRenderAll();
+    //           }
+    //         }
+    //       }
+    //     });
+    //     this.repositionSelectionRectangleButtons();
+    //   }
+    // });
   }
 
   getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
