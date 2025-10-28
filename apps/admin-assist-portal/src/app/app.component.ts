@@ -14,7 +14,7 @@ export class AppComponent {
   title = 'Admin Assist Portal';
   showNavbar: boolean = false;
   showSideMenu: boolean = false;
-  selectedMenu: string = AdminAssistPortalRoutes.Home;
+  selectedPath: string = undefined;
   adminAssistPortalRoutes = AdminAssistPortalRoutes;
 
   constructor(
@@ -29,6 +29,7 @@ export class AppComponent {
 
     combineLatest([navigationEnd$, this.stateService.isAuthenticated$])
       .pipe(map(([_, isAuthenticated]) => {
+          this.selectedPath = this.router.url.split('/')[1] || undefined;
           const isLayoutElementsHidden = this.isLayoutElementsHidden(this.route);
           return isAuthenticated && !isLayoutElementsHidden;
         })
@@ -38,8 +39,9 @@ export class AppComponent {
       });
   }
 
-  selectMenu(selectedMenu: string) {
-    this.selectedMenu = selectedMenu;
+  onSelectMenu(selectedPath: string) {
+    this.selectedPath = selectedPath;
+    this.router.navigate(['/', selectedPath]);
   }
 
   private isLayoutElementsHidden(route: ActivatedRoute): boolean {
