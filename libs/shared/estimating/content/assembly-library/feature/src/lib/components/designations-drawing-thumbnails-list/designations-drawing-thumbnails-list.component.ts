@@ -7,8 +7,6 @@ import { CommonModule } from '@angular/common';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FeatureFlags } from '../../../../../custom-assemblies-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-designations-drawing-thumbnails-list',

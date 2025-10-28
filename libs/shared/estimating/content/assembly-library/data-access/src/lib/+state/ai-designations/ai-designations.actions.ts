@@ -60,3 +60,5 @@ export const createAiDesignationsCancelled = createAction(
   '[AI Designations] Create AI Designations Cancelled',
   props<{ drawingId: string }>()
 );
+
+export const deleteAllSchedules = createAction('[AI Designations] Delete All Schedules');

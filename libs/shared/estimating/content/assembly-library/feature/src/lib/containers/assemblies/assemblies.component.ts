@@ -141,5 +141,6 @@ export class AssembliesComponent {
     this.aiDesignationsFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
+    this.aiDesignationsFacade.deleteAllSchedules();
   }
 }
