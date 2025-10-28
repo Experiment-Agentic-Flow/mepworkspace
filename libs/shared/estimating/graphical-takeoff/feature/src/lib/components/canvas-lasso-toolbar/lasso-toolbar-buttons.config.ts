@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, map, of, take } from 'rxjs';
@@ -6,17 +6,28 @@ import { TranslocoService } from '@jsverse/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LassoToolbarButtonsConfig {
+
+  readonly designationsAutoCreateMultiRectEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+      FeatureFlags.TruEst_DEV_Designations_AutoCreate_MR
+    );
+  
+
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private customAssembliesApi: CustomAssembliesApi,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi,
+  ) {
+
+  }
  
    readonly showHidePreviewPanel: ToolbarButtonData = {
     onClick: () => {
@@ -43,26 +54,43 @@ export class LassoToolbarButtonsConfig {
     ),
     isDisabled$: combineLatest([
       this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
-      this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$
+      this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$,
+      this.sharedGraphicalTakeoffFacade.selectionRectangles$
     ]).pipe(
-      map(([drawing, selectionRectangleInProgress]) => {
-        return !drawing || !!selectionRectangleInProgress;
+      map(([drawing, selectionRectangleInProgress, selectionRectangles]) => {
+        if (this.designationsAutoCreateMultiRectEnabled() === true) {
+          return !drawing || !!selectionRectangleInProgress;
+        }else{
+          return !drawing || (!!selectionRectangleInProgress && selectionRectangles.length > 0);
+        }
+
       })
     ),
     tooltipText$: combineLatest(
       [
         this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
         this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$, 
-        this.sharedGraphicalTakeoffFacade.canvasTool$
+        this.sharedGraphicalTakeoffFacade.canvasTool$,
+        this.sharedGraphicalTakeoffFacade.selectionRectangles$
       ]).pipe(
-      map(([drawing, selectionRectangleInProgress, canvasTool]) => {
-        if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangleInProgress)) {
-          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+      map(([drawing, selectionRectangleInProgress, canvasTool, selectionRectangles]) => {
+        if (this.designationsAutoCreateMultiRectEnabled() === true) {
+          if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangleInProgress)) {
+            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+          }
+          else{
+            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip')
+          }
         }
-        else{
-          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip')
+        else if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) 
+          || (!!drawing && !!selectionRectangleInProgress && selectionRectangles.length > 0)) {
+            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+          }
+          else{
+            return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip')
+          }
         }
-      })
+      )
     ),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     dataTestId: 'canvasToolLasso',

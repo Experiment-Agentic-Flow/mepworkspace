@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, Output } from '@angular/core';
+import { Component, effect, EventEmitter, Output, Signal } from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -7,6 +7,8 @@ import { CommonModule } from '@angular/common';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlags } from '../../../../../custom-assemblies-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-designations-drawing-thumbnails-list',
@@ -18,13 +20,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class DesignationsDrawingThumbnailsListComponent {
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
 
+   readonly designationsAutoCreateMultiRectEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_Designations_AutoCreate_MR
+  );
+
   selectedDrawings: Drawing[] = [];
 
   drawings: any[] = [];
   constructor(
     private drawingsFacade: DrawingsFacade,
     private aiDesignationsFacade: AiDesignationsFacade,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
     effect(() => {
       const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
@@ -37,12 +44,15 @@ export class DesignationsDrawingThumbnailsListComponent {
 
     effect(() => {
       const selectionRectangleInProgress = this.sharedGraphicalTakeoffApi.selectionRectangleInProgress();
+      const selectionRectangles = this.sharedGraphicalTakeoffApi.selectionRectangles();
 
       //Rectangle selection in progress
-      if (selectionRectangleInProgress) {
-        this.disableUnselectedDrawings();
-      } else {
-        this.enableAllDrawings();
+      if (this.designationsAutoCreateMultiRectEnabled() === true) {
+        if (selectionRectangleInProgress) {
+          this.disableUnselectedDrawings();
+        } else if (selectionRectangles.length === 0) {
+          this.enableAllDrawings();
+        }
       }
     });
 

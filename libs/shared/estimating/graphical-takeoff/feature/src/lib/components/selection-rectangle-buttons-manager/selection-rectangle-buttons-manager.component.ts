@@ -119,7 +119,7 @@ export class SelectionRectangleButtonsManagerComponent {
   }
 
   resetManager(){
-    this.buttonsItems.set([]);
+    this.clearAllButtons();
     this.selectionRectangleInProgress = null;
   }
 
