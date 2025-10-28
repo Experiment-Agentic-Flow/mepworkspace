@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -15,7 +15,9 @@ export class AppComponent {
   showNavbar: boolean = false;
   showSideMenu: boolean = false;
   selectedPath: string = undefined;
+  expanded: boolean = false;
   adminAssistPortalRoutes = AdminAssistPortalRoutes;
+  navBarItems = { mainMenu: true, user: true };
 
   constructor(
     private router: Router,
@@ -42,6 +44,14 @@ export class AppComponent {
   onSelectMenu(selectedPath: string) {
     this.selectedPath = selectedPath;
     this.router.navigate(['/', selectedPath]);
+  }
+
+  mainMenuOpenChange(isOpen: any) {
+    this.expanded = isOpen.detail;
+  }
+
+  onExpandedChange(isExpanded: any) {
+    this.expanded = isExpanded.detail;
   }
 
   private isLayoutElementsHidden(route: ActivatedRoute): boolean {
