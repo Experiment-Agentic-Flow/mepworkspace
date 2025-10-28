@@ -1,7 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import {
-  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -29,6 +28,7 @@ export const broadcastLinkLineItemAnnotation = createAction(
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
+      annotationGroupToSave?: AnnotationGroup;
     };
   }) => ({ payload })
 );
@@ -94,13 +94,13 @@ export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
   (payload: {
     batchToSend: {
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[],
+    }[];
   }) => ({ payload })
 );
 
 export const broadcastUpdateTakeoffWithSaga = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff With Saga',
-  (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest; }) => ({ payload })
+  (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest }) => ({ payload })
 );
 
 export const broadcastUpdateAnnotationGroupsSuccess = createAction(
@@ -158,6 +158,11 @@ export const broadcastSetIsWindowDrawingLoaded = createAction(
 
 export const broadcastTakeoffCreated = createAction(
   '[Split Window Drawing Broadcast] Takeoff Created',
+  props<{ annotationGroups: AnnotationGroup[] }>()
+);
+
+export const broadcastSyncSavedAnnotationGroups = createAction(
+  '[Split Window Drawing Broadcast] Sync Saved Annotation Groups',
   props<{ annotationGroups: AnnotationGroup[] }>()
 );
 
@@ -234,6 +239,7 @@ export const SplitWindowBroadcastActions = {
   broadcastSetIsWindowDrawingDisabled,
   broadcastSetIsWindowDrawingLoaded,
   broadcastTakeoffCreated,
+  broadcastSyncSavedAnnotationGroups,
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,

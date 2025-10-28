@@ -664,7 +664,7 @@ describe('CanvasManager', () => {
         takeoffId: 'test-takeoff-id',
         itemDescription: undefined,
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
-        canDraw: true,
+        presentation: 'primary',
       });
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.cancelLinkToEstimatingStep();
@@ -678,7 +678,7 @@ describe('CanvasManager', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: true,
+        presentation: 'primary',
       });
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.cancelLinkToEstimatingStep();
@@ -688,7 +688,7 @@ describe('CanvasManager', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: true,
+        presentation: 'primary',
       });
     });
   });

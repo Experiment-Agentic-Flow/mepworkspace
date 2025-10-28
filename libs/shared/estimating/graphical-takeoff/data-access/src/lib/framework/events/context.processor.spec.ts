@@ -222,7 +222,6 @@ describe('ContextProcessor', () => {
           const takeoffInProgress = {
             isLinkToEstimatingStep: false,
             annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-            canDraw: true,
           } as TakeoffInProgress;
           jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(takeoffInProgress);
 

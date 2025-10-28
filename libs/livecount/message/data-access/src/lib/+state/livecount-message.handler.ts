@@ -302,7 +302,6 @@ export class LiveCountMessageHandler {
       itemDescription: undefined,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      canDraw: true,
       presentation: 'primary',
     });
   }
