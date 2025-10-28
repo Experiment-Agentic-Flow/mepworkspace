@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { SymbolPointRenderer } from '../renderers/symbol-point.renderer';
 import { AnnotationObjectStyler } from './annotation.object.styler';
+import { FabricAnnotationConverter } from './fabric-annotation-converter';
 
 @Injectable({
   providedIn: 'root',
@@ -12,8 +12,8 @@ import { AnnotationObjectStyler } from './annotation.object.styler';
 export class AnnotationObjectLoader {
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
-    private annotationSerializer: AnnotationSerializer,
-    private symbolPointRenderer: SymbolPointRenderer
+    private symbolPointRenderer: SymbolPointRenderer,
+    private fabricAnnotationConverter: FabricAnnotationConverter
   ) {}
 
   /**
@@ -42,44 +42,10 @@ export class AnnotationObjectLoader {
       options.canvas?.clear();
     }
 
-    const deserialized: UngroupedAnnotation[] = [];
-    serializedAnnotations.forEach((serializedAnnotation) => {
-      try {
-        deserialized.push(...this.annotationSerializer.ungroup(serializedAnnotation));
-      } catch (err) {
-        console.error('Failed to deserialize annotation document.', err);
-      }
-      return deserialized;
-    });
-
-    const enlivenedObjects: FabricAnnotation[] = [];
-    deserialized.forEach((obj) => {
-      try {
-        if (!obj || !obj.type) {
-          throw new Error('The type of the object to be enlivened is falsy.');
-        }
-
-        const klass = fabric.util.getKlass(obj.type, undefined);
-        klass.fromObject(obj, function (enlivened, error) {
-          if (error) {
-            throw error;
-          }
-          if (!enlivened) {
-            throw new Error('Enlivened object is falsy.');
-          }
-
-          enlivenedObjects.push(enlivened);
-        });
-      } catch (err) {
-        console.error('Failed to enliven deserialized annotation object.', err);
-      }
-    });
-
+    const result = this.fabricAnnotationConverter.fromAnnotationGroups(serializedAnnotations);
     const symbolPointIdsToLoad = new Set<string>();
 
-    const result: FabricAnnotation[] = [];
-
-    enlivenedObjects.forEach((obj) => {
+    result.forEach((obj) => {
       try {
         if ('symbolPointId' in obj && obj.symbolPointId) {
           symbolPointIdsToLoad.add(obj.symbolPointId);

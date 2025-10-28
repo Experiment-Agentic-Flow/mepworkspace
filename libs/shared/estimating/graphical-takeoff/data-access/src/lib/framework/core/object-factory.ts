@@ -108,6 +108,7 @@ export class ObjectFactory {
       userName: ActiveUser.user.name,
       drawingId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
       isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
+      estimateId: this.estimatesApi.selectedEstimateId(),
       subJobId: this.estimatesApi.selectedSubJob()?.id,
     };
   }
