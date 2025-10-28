@@ -66,13 +66,10 @@ export class ManageJobComponent implements OnInit {
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
   user: string;
+  isTrimbleConnectProjectsFeatureEnabled = false;
 
   private isNoProjectSelected: boolean;
-  private isTrimbleConnectProjectsFeatureEnabled = false;
-  get showProjectDropdown(): boolean {
-    return this.isTrimbleConnectProjectsFeatureEnabled;
-  }
-
+ 
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
   constructor(
@@ -167,7 +164,7 @@ export class ManageJobComponent implements OnInit {
     this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None;
     this.selectedProjectId = this.selectedEstimate.projectId;
 
-    if (this.showProjectDropdown) {
+    if (this.isTrimbleConnectProjectsFeatureEnabled) {
       this.initializeSelectedProjectForEdit();
     }
   }

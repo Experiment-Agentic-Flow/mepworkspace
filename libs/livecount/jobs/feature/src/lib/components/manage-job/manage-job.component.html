@@ -126,7 +126,7 @@
           </div>
         }
 
-        @if (showProjectDropdown) {
+        @if (isTrimbleConnectProjectsFeatureEnabled) {
           <div class="form-group">
             <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
             <mep-select-project
