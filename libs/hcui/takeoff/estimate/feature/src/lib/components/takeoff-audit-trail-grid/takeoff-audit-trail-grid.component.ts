@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  ComponentRef,
   EnvironmentInjector,
   EventEmitter,
   HostListener,
@@ -74,7 +75,10 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
-import { TakeoffAuditTrailGridContextMenuDefinition } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
+import {
+  ContextMenuAction,
+  TakeoffAuditTrailGridContextMenuDefinition,
+} from './configuration/takeoff-audit-trail-grid-context-menu-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
@@ -137,6 +141,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
   private drawingsApi = inject(DrawingsApi);
   private environmentInjector = inject(EnvironmentInjector);
+  private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent>;
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -368,24 +373,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
-
-          if (selectedItem.catalog === Catalog.Typical) {
-            this.openEditTypicalsDialog(selectedItem);
-          } else {
-            if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
-              this.showEditAssembly(selectedItem);
-              return;
-            }
-
-            this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
-              if (canEdit) {
-                this.showEditAssembly(selectedItem);
-              } else {
-                this.showCannotEditAssemblyMessage.next(true);
-              }
-            });
-          }
+          this.handleEditAction();
         },
         visible: true,
       }),
@@ -1126,6 +1114,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    // Destroy previous instance if exists
+    if (this.contextMenuComponentRef) {
+      this.contextMenuComponentRef.destroy();
+    }
+
     if (e.row.rowType !== 'data') {
       return;
     }
@@ -1142,10 +1135,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
       // Set input properties
       componentRef.instance.rowData = e.row.data;
-      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition();
+      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
+        this.mepGrid.dxGrid.instance.getSelectedRowsData()
+      );
 
       // Subscribe to output events
-      componentRef.instance.menuItemClicked.subscribe(({ action, rowData }) => {
+      componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action, rowData }) => {
         this.handleContextMenuAction(action, rowData);
       });
 
@@ -1164,14 +1159,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  private handleContextMenuAction(action: string, rowData: any): void {
-    switch (action) {
-      case 'delete':
-        this.deleteItemFunctionality();
-        break;
+  private readonly contextMenuActions: Record<ContextMenuAction, () => void> = {
+    delete: () => this.deleteItemFunctionality(),
+    edit: () => this.handleEditAction(),
+  };
 
-      default:
-        console.log(`Menu action: ${action} for row:`, rowData);
+  private handleContextMenuAction(action: string, rowData: any): void {
+    const handler = this.contextMenuActions[action as ContextMenuAction];
+    if (handler) {
+      handler();
+    } else {
+      console.warn(`Unknown context menu action: ${action}`);
     }
   }
 
@@ -1195,9 +1193,31 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
+  private handleEditAction() {
+    const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
+
+    if (selectedItem.catalog === Catalog.Typical) {
+      this.openEditTypicalsDialog(selectedItem);
+    } else {
+      if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
+        this.showEditAssembly(selectedItem);
+        return;
+      }
+
+      this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
+        if (canEdit) {
+          this.showEditAssembly(selectedItem);
+        } else {
+          this.showCannotEditAssemblyMessage.next(true);
+        }
+      });
+    }
+  }
+
   ngOnDestroy() {
     this.selectedItemsSignalService.setSelectedItems([]);
     this.isAlive = false;
     this.unsubscribe$.next();
+    this.contextMenuComponentRef?.destroy();
   }
 }

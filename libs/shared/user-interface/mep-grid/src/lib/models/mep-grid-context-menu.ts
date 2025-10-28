@@ -3,4 +3,5 @@ export interface MepGridContextMenu {
     text: string;
     action: string;
     items: MepGridContextMenu[];
+    disabled?: boolean;
 }
