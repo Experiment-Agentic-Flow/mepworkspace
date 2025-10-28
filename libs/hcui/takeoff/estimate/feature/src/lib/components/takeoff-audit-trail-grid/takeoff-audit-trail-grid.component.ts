@@ -76,8 +76,8 @@ import { ContentViewTypeService } from '../../services/content-view-type.service
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import {
-  ContextMenuAction,
   TakeoffAuditTrailGridContextMenuDefinition,
+  TakeoffContextMenuAction,
 } from './configuration/takeoff-audit-trail-grid-context-menu-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
@@ -141,7 +141,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
   private drawingsApi = inject(DrawingsApi);
   private environmentInjector = inject(EnvironmentInjector);
-  private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent>;
+  private contextMenuComponentRef?: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>;
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -1129,19 +1129,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     runInInjectionContext(this.environmentInjector, () => {
       // Use the modern Angular API to create the standalone component
-      const componentRef = createComponent(MepGridContextMenuComponent, {
+      const componentRef = createComponent(MepGridContextMenuComponent<TakeoffContextMenuAction>, {
         environmentInjector: this.environmentInjector,
       });
 
       // Set input properties
-      componentRef.instance.rowData = e.row.data;
       componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
         this.mepGrid.dxGrid.instance.getSelectedRowsData()
       );
 
       // Subscribe to output events
-      componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action, rowData }) => {
-        this.handleContextMenuAction(action, rowData);
+      componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action }) => {
+        this.handleContextMenuAction(action);
       });
 
       // Detect changes to ensure the component renders correctly
@@ -1159,17 +1158,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  private readonly contextMenuActions: Record<ContextMenuAction, () => void> = {
-    delete: () => this.deleteItemFunctionality(),
-    edit: () => this.handleEditAction(),
-  };
-
-  private handleContextMenuAction(action: string, rowData: any): void {
-    const handler = this.contextMenuActions[action as ContextMenuAction];
-    if (handler) {
-      handler();
-    } else {
-      console.warn(`Unknown context menu action: ${action}`);
+  private handleContextMenuAction(action: TakeoffContextMenuAction): void {
+    switch (action) {
+      case 'delete':
+        this.deleteItemFunctionality();
+        break;
+      case 'edit':
+        this.handleEditAction();
+        break;
+      default:
+        console.error(`Unhandled context menu action: ${action}`);
     }
   }
 
