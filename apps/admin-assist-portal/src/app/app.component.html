@@ -1,11 +1,21 @@
 <ng-container *ngIf="showNavbar && showSideMenu; else onlyOutlet">
   <div class="layout-with-navbar" *transloco="let t">
+    <modus-wc-navbar [visibility]="navBarItems" logo="/assets/logo.svg" (mainMenuOpenChange)="mainMenuOpenChange($event)"></modus-wc-navbar>
+
     <div class="main-content-row">
-      <modus-wc-side-navigation class="side-navigation" collapse-on-click-outside="true" expanded="false" max-width="256px" mode="overlay" target-content=".panel-content">
+      <modus-wc-side-navigation 
+        class="side-navigation" 
+        collapse-on-click-outside="true" 
+        max-width="256px" 
+        mode="overlay" 
+        target-content=".panel-content"
+        [expanded]="expanded"
+        (expandedChange)="onExpandedChange($event)">
+
         <modus-wc-menu size="lg">
           <modus-wc-tooltip [content]="t('home')" position="right">
             <modus-wc-menu-item 
-              label="home" 
+              [label]="t('home')" 
               [selected]="selectedPath === adminAssistPortalRoutes.Home" 
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.Home)">
                 <modus-wc-icon slot="start-icon" name="home"></modus-wc-icon>
@@ -14,7 +24,7 @@
 
           <modus-wc-tooltip [content]="t('distributorBranches')" position="right">
             <modus-wc-menu-item 
-              label="profile" 
+              [label]="t('distributorBranches')" 
               [selected]="selectedPath === adminAssistPortalRoutes.DistributorBranches" 
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.DistributorBranches)">
                 <modus-wc-icon slot="start-icon" name="tree_structure"></modus-wc-icon>
