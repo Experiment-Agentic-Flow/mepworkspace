@@ -20,3 +20,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Integrate the GET internal user endpoint to UI App [CONHI-62490](https://jira.trimble.tools/browse/CONHI-62490)
 - Update Application URLs for Admin Assist Portal [CONHI-63258](https://jira.trimble.tools/browse/CONHI-63258)
 - Implementation Add LogIn Page Error Modal [CONHI-62442](https://jira.trimble.tools/browse/CONHI-62442)
+
+## [2025.5.0] [10/27/2025]
+- Replace AI Placeholder Image on Admin Assist Login Page [CONHI-63676](https://jira.trimble.tools/browse/CONHI-63676)

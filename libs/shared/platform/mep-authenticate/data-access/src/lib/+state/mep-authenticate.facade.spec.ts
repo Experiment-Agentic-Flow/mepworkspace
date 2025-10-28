@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import {
   AuthenticatedLogin,
   Authorize,
@@ -16,9 +16,14 @@ import {
 } from './mep-authenticate.actions';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { mepAuthenticateQuery } from './mep-authenticate.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
+import * as MepAuthenticateActions from './mep-authenticate.actions';
+import { SessionToken } from '../models/session-token.model';
 
 describe('MepAuthenticateFacade', () => {
+  let actions$: ReplaySubject<any>;
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     const storeStub = {
       select: () => EMPTY,
       selectSignal: () => '',
@@ -26,7 +31,7 @@ describe('MepAuthenticateFacade', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      providers: [MepAuthenticateFacade, { provide: Store, useValue: storeStub }],
+      providers: [MepAuthenticateFacade, { provide: Store, useValue: storeStub }, provideMockActions(() => actions$)],
     });
   });
 
@@ -127,7 +132,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.clearSession();
 
       const action = dispatchSpy.mock.calls[0][0];
@@ -141,7 +146,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.getSession();
 
       const action = dispatchSpy.mock.calls[0][0];
@@ -155,7 +160,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.deleteSession();
 
       const action = dispatchSpy.mock.calls[0][0];
@@ -169,7 +174,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.setToken({} as any);
 
       const action = dispatchSpy.mock.calls[0][0];
@@ -185,7 +190,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.authorize(accessToken);
 
       const action = dispatchSpy.mock.calls[0][0] as unknown as Authorize;
@@ -202,7 +207,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.updateAccessToken(accessToken);
 
       const action = dispatchSpy.mock.calls[0][0] as unknown as UpdateAccessToken;
@@ -217,7 +222,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.login({} as any, {} as any);
 
       const action = dispatchSpy.mock.calls[0][0];
@@ -231,7 +236,7 @@ describe('MepAuthenticateFacade', () => {
 
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      const facade = new MepAuthenticateFacade(storeStub);
+      const facade = new MepAuthenticateFacade(storeStub, actions$);
       facade.sessionToken$ = of({} as any);
       facade.authenticatedLogin();
 
@@ -252,6 +257,25 @@ describe('MepAuthenticateFacade', () => {
       const result = mepAuthenticateFacade.userEmail();
       expect(spy).toHaveBeenCalled();
       expect(result).toEqual('user@email.mail');
+    });
+  });
+
+  describe('tokenRefreshSuccess$', () => {
+    it('should emit when the TokenRefreshSuccess action is dispatched', () => {
+      const subject = TestBed.inject(MepAuthenticateFacade);
+      const emits = [];
+
+      subject.tokenRefreshSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(
+        new MepAuthenticateActions.TokenRefreshSuccess({
+          refreshedToken: {} as SessionToken,
+          expiredToken: {} as SessionToken,
+        })
+      );
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[MepAuthenticate] Token Refresh Success');
     });
   });
 });

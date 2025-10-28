@@ -13,7 +13,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import { CursorEventsProcessor } from './cursor-events.processor';
@@ -21,7 +21,7 @@ import { CursorEventsProcessor } from './cursor-events.processor';
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let utilities: Utilities;
   let annotationObjectInfo: AnnotationObjectInfo;
 
@@ -49,8 +49,8 @@ describe('CursorEventsProcessor', () => {
       offsetY: 555,
     } as MouseEvent;
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -63,7 +63,7 @@ describe('CursorEventsProcessor', () => {
     subject = TestBed.configureTestingModule({
       providers: [
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Utilities, useValue: utilities },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
       ],
@@ -82,7 +82,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should call setObjectSpecialStyle and saveGroupByObject if isUncountActive is true and isTakeoffType is true', () => {
       jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
-      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationSaveProcessor, 'saveGroupByObject').mockImplementation();
       jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
 
       target = { counted: false };
@@ -92,9 +92,8 @@ describe('CursorEventsProcessor', () => {
 
       expect(target.counted).toBe(true);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(target);
-      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledWith(target, {
+      expect(annotationSaveProcessor.saveGroupByObject).toHaveBeenCalledWith(target, {
         isNew: false,
-        unCount: false,
         notify: true,
         context: null,
         runEnded: false,
@@ -104,7 +103,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should not call setObjectSpecialStyle and saveGroupByObject if isUncountActive is false and isTakeoffType is true', () => {
       jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
-      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationSaveProcessor, 'saveGroupByObject').mockImplementation();
       jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
 
       target = { counted: false };
@@ -114,12 +113,12 @@ describe('CursorEventsProcessor', () => {
 
       expect(target.counted).toBe(false);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(0);
-      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledTimes(0);
+      expect(annotationSaveProcessor.saveGroupByObject).toHaveBeenCalledTimes(0);
     });
 
     it('should not call setObjectSpecialStyle and saveGroupByObject if isUncountActive is true and isTakeoffType is false', () => {
       jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
-      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationSaveProcessor, 'saveGroupByObject').mockImplementation();
       jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(false);
 
       target = { counted: false };
@@ -129,7 +128,7 @@ describe('CursorEventsProcessor', () => {
 
       expect(target.counted).toBe(false);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(0);
-      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledTimes(0);
+      expect(annotationSaveProcessor.saveGroupByObject).toHaveBeenCalledTimes(0);
     });
   });
 

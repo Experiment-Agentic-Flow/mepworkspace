@@ -173,6 +173,9 @@ export interface LoadTypeOptions {
 
   // Specify whether AFDD is required or may not be required.
   isAfddRequired: boolean | null;
+
+  //The preferred design current for the load type.
+  preferredLoadCurrent: number | null;
 }
 
 export interface LoadTypeSelectionOptions {

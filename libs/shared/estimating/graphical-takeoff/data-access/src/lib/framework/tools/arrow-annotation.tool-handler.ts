@@ -11,10 +11,11 @@ import {
 import { IEvent } from 'fabric/fabric-impl';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -30,9 +31,10 @@ export class ArrowAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private connection: Connection,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private utilities: Utilities
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
@@ -50,9 +52,10 @@ export class ArrowAnnotationToolHandler extends CanvasToolHandler {
 
   onMouseUp(ev: IEvent): void {
     if (this.runStarted) {
-      this.dataSerializer.saveObjects(this.objectsToSave, {
+      this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+
+      this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
         isNew: true,
-        unCount: false,
         notify: false,
         context: null,
         actionType: ActionType.createGroup,
