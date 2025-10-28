@@ -207,7 +207,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.endCustomLoading();
         }
       });
-       
+
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
@@ -367,26 +367,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.beginCustomLoading();
       });
 
- combineLatest([
-  this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$,
-  this.quantityTakeoffManagerFacade.isElementResetting$
-])
-.pipe(
-  takeUntil(this.unsubscribe$),
-  filter(([isPropertyChangesetRemoved, isElementResetting]) => {
-    return isPropertyChangesetRemoved && !isElementResetting;
-  })
-)
-.subscribe(() => {
-  requestAnimationFrame(() => {
-    this.endCustomLoading();
-    if (this.takeoffItems) {
-      this.takeoffItems.reload().then(() => {
-        this.mepGrid.dxGrid?.instance.refresh();
+    combineLatest([
+      this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$,
+      this.quantityTakeoffManagerFacade.isElementResetting$,
+    ])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([isPropertyChangesetRemoved, isElementResetting]) => {
+          return isPropertyChangesetRemoved && !isElementResetting;
+        })
+      )
+      .subscribe(() => {
+        requestAnimationFrame(() => {
+          this.endCustomLoading();
+          if (this.takeoffItems) {
+            this.takeoffItems.reload().then(() => {
+              this.mepGrid.dxGrid?.instance.refresh();
+            });
+          }
+        });
       });
-    }
-  });
-});
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
 
@@ -442,6 +442,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.clearRowSelection();
     this.unsubscribe$.next();
   }
 
@@ -613,7 +614,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
-      shouldDisplayAnnotationLinkIcon: this.gridConfig.shouldDisplayAnnotationLinkIcon
+      shouldDisplayAnnotationLinkIcon: this.gridConfig.shouldDisplayAnnotationLinkIcon,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
@@ -1481,6 +1482,23 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   resetGridRowSelectionData() {
     this.selectedRow = null;
     this.selectedRows.next([]);
+  }
+
+  /**
+   * Clears the row selection by immediately clearing local state and dispatching action to NgRx store
+   *
+   * NOTE: When reloading data, use reloadDataSource() instead which automatically
+   * clears selection before reload. Only call this directly when clearing selection
+   * without reloading data (e.g., canceling add operation, component cleanup).
+   */
+  private clearRowSelection(): void {
+    // Only dispatch if there's an active selection to clear
+    if (this.selectedRow) {
+      // Clear local state immediately (synchronously) to prevent race conditions
+      this.selectedRow = undefined;
+
+      this.quantityTakeoffManagerFacade.clearRowSelection();
+    }
   }
 }
 
