@@ -9,6 +9,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -82,7 +83,7 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setGridEdited({ edited }));
   }
 
-  set3DObjectsToHighlight(value: number[]) {
+  set3DObjectsToHighlight(value: Objects3DIdentifier) {
     this.store.dispatch(quantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
   }
 

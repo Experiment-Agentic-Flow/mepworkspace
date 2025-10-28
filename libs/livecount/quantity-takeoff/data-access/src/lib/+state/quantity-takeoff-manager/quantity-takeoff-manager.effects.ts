@@ -8,6 +8,7 @@ import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -46,12 +47,26 @@ export class QuantityTakeoffManagerEffects {
 
         if (row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)) {
           return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
-            map((value) => QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value })),
+            map((modelIndices) =>
+              QuantityTakeoffManagerAction.set3DObjectsToHighlight({
+                value: {
+                  referenceId: row.referenceId,
+                  modelIndices,
+                },
+              })
+            ),
             catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
           );
         }
 
-        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex?.idx] }));
+        return of(
+          QuantityTakeoffManagerAction.set3DObjectsToHighlight({
+            value: {
+              referenceId: row.referenceId,
+              modelIndices: [row.model3DItemIdIndex?.idx],
+            },
+          })
+        );
       })
     )
   );
