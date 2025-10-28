@@ -90,8 +90,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     );
   }
 
-  constructor(private readonly translation: TranslocoService, /*private readonly filteringService: FilteringService*/
-    ) {
+  constructor(private readonly translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();  
     }

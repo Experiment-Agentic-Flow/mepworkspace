@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  HostListener,
   Input,
   OnDestroy,
   OnInit,
@@ -63,6 +64,13 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       columns: this.getGridColumns(),
     });
     this.setUpGridOptions();
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.addNoDataText({
+      component: this.mepGrid.dxGrid.instance,
+    });
   }
 
   ngOnInit() {
@@ -136,7 +144,11 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.trimValues = true;
 
     this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
+      // Using requestAnimationFrame to ensure DOM is stable after grid dimension updates
+      // This aligns with mep-grid's internal requestAnimationFrame for updateDimensions()
+      requestAnimationFrame(() => {
+        this.addNoDataText(event);
+      });
     };
   }
 

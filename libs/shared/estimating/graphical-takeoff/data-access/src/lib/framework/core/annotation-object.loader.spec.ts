@@ -1,23 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { SymbolPointRenderer } from '../renderers/symbol-point.renderer';
 import { AnnotationObjectLoader } from './annotation-object.loader';
 import { AnnotationObjectStyler } from './annotation.object.styler';
-
+import { FabricAnnotationConverter } from './fabric-annotation-converter';
 
 describe('AnnotationReverter', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationSerializer: AnnotationSerializer;
   let symbolPointRenderer: SymbolPointRenderer;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
 
-  let spies;
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
@@ -25,35 +23,19 @@ describe('AnnotationReverter', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
 
-    annotationSerializer.ungroup = jest.fn().mockImplementation((group: AnnotationGroup) =>
-      group.annotations.map((annotation) => ({ deserialized: true, ...annotation }))
-    );
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter);
+    spyOnAllFunctions(fabricAnnotationConverter);
+
+    annotationSerializer.ungroup = jest
+      .fn()
+      .mockImplementation((group: AnnotationGroup) =>
+        group.annotations.map((annotation) => ({ deserialized: true, ...annotation }))
+      );
 
     symbolPointRenderer = MockService(SymbolPointRenderer);
     spyOnAllFunctions(symbolPointRenderer);
 
     jest.spyOn(console, 'error');
-
-    spies = {
-      fabric: {
-        util: {
-          getKlass: {},
-        },
-      },
-    };
-
-    jest.spyOn(fabric.util, 'getKlass').mockImplementation((type) => {
-      if (!spies.fabric.util.getKlass[type]) {
-        spies.fabric.util.getKlass[type] = {};
-      }
-      if (!spies.fabric.util.getKlass[type].fromObject) {
-        spies.fabric.util.getKlass[type].fromObject = jest.fn()
-          .mockName(`[${type}]fromObject`)
-          .mockImplementation((o, cb) => cb(Object.assign({ type, enlivened: true }, o)));
-      }
-
-      return { fromObject: spies.fabric.util.getKlass[type].fromObject };
-    });
 
     jest.spyOn(ObjectValidator, 'objectEnsureIsValid').mockImplementation();
 
@@ -71,6 +53,10 @@ describe('AnnotationReverter', () => {
           provide: SymbolPointRenderer,
           useValue: symbolPointRenderer,
         },
+        {
+          provide: FabricAnnotationConverter,
+          useValue: fabricAnnotationConverter,
+        },
       ],
     }).inject(AnnotationObjectLoader);
   });
@@ -87,7 +73,7 @@ describe('AnnotationReverter', () => {
       (annotation) =>
         ({
           annotations: [annotation],
-        } as AnnotationGroup)
+        }) as AnnotationGroup
     );
     if (length) {
       annotationDocuments.length = length;
@@ -104,48 +90,35 @@ describe('AnnotationReverter', () => {
       expect(result).toEqual([]);
     });
 
-    it('should deserialize and enliven objects', async () => {
-      const result = await annotationObjectLoader.load(buildDocs(2));
-      
-      expect(console.error).not.toHaveBeenCalled();
-      
-      const deserializeCalls = jest.spyOn(annotationSerializer, 'ungroup').mock.calls;
-      expect(deserializeCalls.length).toBe(2);
-      expect(deserializeCalls[0][0]).toEqual(buildDocs(2)[0]);
-      expect(deserializeCalls[1][0]).toEqual(buildDocs(2)[1]);
-      //jest.restoreAllMocks();
-
-      const fromObject0 = spies.fabric.util.getKlass[buildDocs(2)[0].annotations[0].type].fromObject.mock.calls;
-      expect(
-        fromObject0.some((call) => {
-          return call[0].id === buildDocs(2)[0].annotations[0].id && call[0].deserialized === true;
-        })
-      ).toBe(true);
-
-      const expected = buildDocs(2).map((x) => ({
-        deserialized: true,
-        enlivened: true,
-        ...x.annotations[0],
-      })) as any as FabricAnnotation[];
-      expect(result).toEqual(expected);
-    });
-
     it('should add results to canvas if given a canvas', async () => {
       const canvas = FabricCanvasMock.getCanvas();
 
-      const result = await annotationObjectLoader.load(buildDocs(2), {
+      jest.spyOn(fabricAnnotationConverter, 'fromAnnotationGroups').mockImplementation((docs) => {
+        return docs.map((doc) => ({ ...doc.annotations[0], enlivened: true })) as any;
+      });
+
+      const docs = buildDocs(2);
+
+      const result = await annotationObjectLoader.load(docs, {
         canvas,
       });
 
       expect(console.error).not.toHaveBeenCalled();
 
+      expect(fabricAnnotationConverter.fromAnnotationGroups).toHaveBeenCalledWith(docs);
       expect(jest.spyOn(canvas, 'add').mock.calls.length).toBe(2);
       expect(canvas.add).toHaveBeenCalledWith(result[0]);
       expect(canvas.add).toHaveBeenCalledWith(result[1]);
     });
 
     it('should ensure each result is valid', async () => {
-      const result = await annotationObjectLoader.load(buildDocs(2));
+      const docs = buildDocs(2);
+
+      jest.spyOn(fabricAnnotationConverter, 'fromAnnotationGroups').mockImplementation((docs) => {
+        return docs.map((doc) => ({ ...doc.annotations[0], enlivened: true })) as any;
+      });
+
+      const result = await annotationObjectLoader.load(docs);
 
       expect(console.error).not.toHaveBeenCalled();
 
@@ -156,8 +129,13 @@ describe('AnnotationReverter', () => {
 
     it('should clear canvas if given a canvas and no clearCanvas option', async () => {
       const canvas = FabricCanvasMock.getCanvas();
+      const docs = buildDocs(2);
 
-      await annotationObjectLoader.load(buildDocs(2), {
+      jest.spyOn(fabricAnnotationConverter, 'fromAnnotationGroups').mockImplementation((docs) => {
+        return docs.map((doc) => ({ ...doc.annotations[0], enlivened: true })) as any;
+      });
+
+      await annotationObjectLoader.load(docs, {
         canvas,
       });
 
@@ -168,8 +146,13 @@ describe('AnnotationReverter', () => {
 
     it('should clear canvas if given a canvas and clearCanvas option = true', async () => {
       const canvas = FabricCanvasMock.getCanvas();
+      const docs = buildDocs(2);
 
-      await annotationObjectLoader.load(buildDocs(2), {
+      jest.spyOn(fabricAnnotationConverter, 'fromAnnotationGroups').mockImplementation((docs) => {
+        return docs.map((doc) => ({ ...doc.annotations[0], enlivened: true })) as any;
+      });
+
+      await annotationObjectLoader.load(docs, {
         canvas,
         clearCanvas: true,
       });
@@ -180,8 +163,13 @@ describe('AnnotationReverter', () => {
 
     it('should NOT clear canvas if given a canvas and clearCanvas option = false', async () => {
       const canvas = FabricCanvasMock.getCanvas();
+      const docs = buildDocs(2);
 
-      await annotationObjectLoader.load(buildDocs(2), {
+      jest.spyOn(fabricAnnotationConverter, 'fromAnnotationGroups').mockImplementation((docs) => {
+        return docs.map((doc) => ({ ...doc.annotations[0], enlivened: true })) as any;
+      });
+
+      await annotationObjectLoader.load(docs, {
         canvas,
         clearCanvas: false,
       });
@@ -204,6 +192,10 @@ describe('AnnotationReverter', () => {
       const docs = buildDocs(3);
       docs[0].annotations[0].id = obj1.id;
       docs[1].annotations[0].id = obj2.id;
+
+      jest.spyOn(fabricAnnotationConverter, 'fromAnnotationGroups').mockImplementation((docs) => {
+        return docs.map((doc) => ({ ...doc.annotations[0], enlivened: true })) as any;
+      });
 
       await annotationObjectLoader.load(docs, {
         canvas,

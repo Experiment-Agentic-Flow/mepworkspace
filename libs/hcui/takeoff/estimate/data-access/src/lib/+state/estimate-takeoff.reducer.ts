@@ -254,6 +254,7 @@ export function estimatesTakeoffReducer(
 
       state = {
         ...state,
+        isAuditTrailLoaded: false,
         isLineItemsQuantitiesUpdated: true,
         auditTrailExpandedRowDetails: auditTrailExpandedDetails,
       };

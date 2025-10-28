@@ -24,7 +24,7 @@ import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -35,7 +35,6 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { ActivatedRoute } from '@angular/router';
-import { CountLengthCellTemplateExtensionMethods } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -133,14 +132,10 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     });
     this.gridOptions.selection.showRowSelector = true;
 
-    const countLengthLookupExtensionMethods: CountLengthCellTemplateExtensionMethods = {
-      loadCellLookupData: this.lengthAndCountCellLookupData.bind(this),
-    };
     const wbsLookupExtensionMethods: TypicalItemsGridExtensionMethods = {
       loadWbsLookUpData: this.loadWbsLookUpData.bind(this),
     };
     const combinedExtensionMethods = {
-      ...countLengthLookupExtensionMethods,
       ...wbsLookupExtensionMethods,
     };
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
@@ -156,66 +151,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.prepareGridToolBar();
-  }
-
-  lengthAndCountCellLookupData = (cell) => {
-    const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
-    const countColumn = this.typicalItemsColumnDefinition.count.dataField;
-    let quantityToDisplay = null;
-    let showAnnotation = false;
-
-    switch (cell.column.name) {
-      case lengthColumn:
-      case countColumn: {
-        [quantityToDisplay, showAnnotation] = this.getCountLengthInfo(cell);
-        return {
-          cellText: quantityToDisplay,
-          showAnnotationIcon: showAnnotation,
-        };
-      }
-    }
-  };
-
-  getCountLengthInfo(cellData) {
-    let quantityToDisplay = null;
-    let shouldDisplayAnnotationIcon = true;
-
-    const currentLineItem: EstimateLineItem = cellData.data;
-    const columnName = cellData.column.name;
-    const isWithAnnotation = !!currentLineItem.annotationGroupId;
-
-    switch (columnName) {
-      case 'count': {
-        if (
-          AssemblyType.Count === currentLineItem.assemblyType ||
-          AssemblyType.LengthAndCount === currentLineItem.assemblyType
-        ) {
-          quantityToDisplay = currentLineItem.assemblyCount;
-        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
-          quantityToDisplay = currentLineItem.quantity;
-        } else {
-          shouldDisplayAnnotationIcon = false;
-        }
-        break;
-      }
-      case 'length': {
-        if (
-          AssemblyType.Length === currentLineItem.assemblyType ||
-          AssemblyType.LengthAndCount === currentLineItem.assemblyType
-        ) {
-          quantityToDisplay = currentLineItem.assemblyLength;
-        } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-          quantityToDisplay = currentLineItem.quantity;
-        } else {
-          shouldDisplayAnnotationIcon = false;
-        }
-        break;
-      }
-    }
-
-    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
-
-    return [quantityToDisplay, showAnnotation];
   }
 
   loadWbsLookUpData = (cell) => {

@@ -149,13 +149,13 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onDeleteTakeoffError$ = hub
-          .on<{ errorMessage: string; annotationGroupIdList: string[] }>('DeleteTakeoffError')
+          .on<{ errorMessage: string; annotationGroupIds: string[] }>('DeleteTakeoffError')
           .pipe(
             map((deleteErrorInformation) => {
               return TakeoffOrchestratorActions.deleteTakeoffFailed({
                 deleteErrorInformation: {
                   errorMessage: deleteErrorInformation.errorMessage,
-                  annotationGroupIdList: deleteErrorInformation.annotationGroupIdList,
+                  annotationGroupIds: deleteErrorInformation.annotationGroupIds,
                 },
               });
             })
@@ -424,7 +424,7 @@ export class TakeoffOrchestratorEffects {
                 TakeoffOrchestratorActions.deleteTakeoffFailed({
                   deleteErrorInformation: {
                     errorMessage: error,
-                    annotationGroupIdList: action.deleteItems.annotationGroupIdList,
+                    annotationGroupIds: action.deleteItems.annotationGroupIdList,
                   },
                 })
               );
@@ -440,7 +440,7 @@ export class TakeoffOrchestratorEffects {
       map((action) => {
         this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
         return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-          groupId: action.deleteErrorInformation.annotationGroupIdList[0],
+          groupId: action.deleteErrorInformation.annotationGroupIds[0],
         });
       })
     )
