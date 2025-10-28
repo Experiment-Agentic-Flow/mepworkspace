@@ -283,7 +283,7 @@ describe(EstimateDataAccess.name, () => {
 
         spyOn(totalSvc, 'createEstimateTotals').and.returnValue(throwError('error') as any);
         subject.addItem(TypeId.TotalsPageItem, totalsPageItem, ChangeMethod.RowPaste);
-        expect(subject.isBusyAdding).toBeFalsy();
+        expect(subject.isBusyAdding()).toBeFalsy();
     });
 
     it('should update TotalsPageItem', () => {

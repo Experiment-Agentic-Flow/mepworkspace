@@ -6,8 +6,8 @@ import {
   FabricLengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AttachPoint } from '../models/attach-point';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import Connection from './connection';
-import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 
 @Injectable({
@@ -15,7 +15,7 @@ import Utilities from './utilities';
 })
 export class AnnotationAddPointProcessor {
   constructor(
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private utilities: Utilities
   ) {}
 
@@ -108,9 +108,8 @@ export class AnnotationAddPointProcessor {
 
     selectedObject.canvas?.requestRenderAll();
 
-    this.dataSerializer.saveObjects(updatedGroup, {
+    this.annotationSaveProcessor.saveAnnotationObjects(updatedGroup, {
       isNew: false,
-      unCount: false,
       notify: true,
       context: null,
       actionType: ActionType.addPoint,

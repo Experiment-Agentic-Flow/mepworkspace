@@ -2,5 +2,10 @@
   "welcome": "Welcome to",
   "applicationName": "Admin Assist Portal",
   "subtitle": "Sign in to access your account",
-  "signInBtn": "Sign in"
+  "signInBtn": "Sign in",
+  "loginErrorModal": {
+    "title": "Login Error",
+    "message": "It appears that you have reached the incorrect login page. If you are a Distributor or Contractor, please log in to {{link}}.",
+    "closeBtn": "Ok"
+  }
 }
