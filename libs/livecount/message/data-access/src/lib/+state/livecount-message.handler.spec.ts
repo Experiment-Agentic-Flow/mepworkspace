@@ -166,7 +166,6 @@ describe('LiveCountMessageHandler', () => {
           itemDescription: undefined,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'primary',
         } as TakeoffInProgress);
       });
@@ -188,7 +187,6 @@ describe('LiveCountMessageHandler', () => {
           itemDescription: undefined,
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'primary',
         } as TakeoffInProgress);
       });
@@ -210,7 +208,6 @@ describe('LiveCountMessageHandler', () => {
           itemDescription: undefined,
           annotationGroupType: AnnotationGroupType.areaTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'primary',
         } as TakeoffInProgress);
       });

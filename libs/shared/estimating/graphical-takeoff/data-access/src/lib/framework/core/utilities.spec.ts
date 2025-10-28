@@ -1435,7 +1435,6 @@ describe('Utilities', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
         } as TakeoffInProgress);
 
         const utilities = TestBed.inject(Utilities);
@@ -1456,7 +1455,6 @@ describe('Utilities', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
-          canDraw: true,
         } as TakeoffInProgress);
 
         const utilities = TestBed.inject(Utilities);

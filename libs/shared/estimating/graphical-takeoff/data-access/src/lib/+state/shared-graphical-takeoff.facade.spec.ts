@@ -846,7 +846,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
@@ -881,7 +880,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
