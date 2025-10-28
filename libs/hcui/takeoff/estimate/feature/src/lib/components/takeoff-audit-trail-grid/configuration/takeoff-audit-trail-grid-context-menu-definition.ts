@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { MepGridContextMenu } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepGridContextMenu, MepGridContextMenuBaseAction } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 
-export type ContextMenuAction = 'delete' | 'edit';
+export type TakeoffContextMenuAction = MepGridContextMenuBaseAction;
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
@@ -13,11 +13,11 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService
   ) {}
 
-  getContextMenuDefinition(selectedRows: EstimateLineItem[]): MepGridContextMenu[] {
+  getContextMenuDefinition(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction>[] {
     return [this.edit(selectedRows), this.delete(selectedRows)];
   }
 
-  private edit(selectedRows: EstimateLineItem[]): MepGridContextMenu {
+  private edit(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
     return {
       id: 'menuEdit',
       text: this.translocoService.translate('edit'),
@@ -27,7 +27,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     };
   }
 
-  private delete(selectedRows: EstimateLineItem[]): MepGridContextMenu {
+  private delete(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
     return {
       id: 'menuDelete',
       text: this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip'),
