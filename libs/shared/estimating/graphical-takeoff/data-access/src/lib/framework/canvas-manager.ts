@@ -6,7 +6,6 @@ import {
   AnnotationGroupType,
   CalibrationKnownLength,
   CountTakeoffAnnotation,
-  CrudOperation,
   DrawingCompareConfig,
   ImageName,
   LATEST_ANNOTATION_VERSION,
@@ -15,7 +14,7 @@ import {
   UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
   MatchExtended,
@@ -30,7 +29,7 @@ import {
   CanvasToolSource,
   DrawingViewport,
   FabricAnnotation,
-  FabricObjectWith,
+  FabricNoteAnnotation,
   FabricReviewCircle,
   MODES,
   MiscFabricGroupType,
@@ -50,12 +49,13 @@ import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
+import AnnotationSaveProcessor from './core/annotation-save-processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import { FabricAnnotationConverter } from './core/fabric-annotation-converter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -106,6 +106,8 @@ export class CanvasManager {
     fabricExtensionsService: FabricExtensionsService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
+    private annotationsApi: AnnotationsApi,
+    private annotationSerializer: AnnotationSerializer,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -113,11 +115,12 @@ export class CanvasManager {
     private canvasToolsHandler: CanvasToolsHandler,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private decoration: Decoration,
     private dialogService: MepDialogService,
     private drawingCompareProcessor: DrawingCompareProcessor,
     private drawingsApi: DrawingsApi,
+    private fabricAnnotationConverter: FabricAnnotationConverter,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private logger: Logger,
     private objectEventsHandler: ObjectEventsHandler,
@@ -129,8 +132,7 @@ export class CanvasManager {
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    private annotationsApi: AnnotationsApi
+    private workspaceUtil: WorkspaceUtil
   ) {
     fabricExtensionsService.initialize();
 
@@ -204,44 +206,6 @@ export class CanvasManager {
       ActiveCanvas.canvas.getObjects(),
       this.sharedGraphicalTakeoffFacade.loadedDrawingScale()
     );
-  }
-
-  updateAnnotationVersion() {
-    const _this = this;
-
-    const objects = ActiveCanvas.canvas.getObjects() as any;
-    const objectsToUpdate = [];
-    for (const objIdx in objects) {
-      if (objects.hasOwnProperty(objIdx)) {
-        if (!objects[objIdx].version || objects[objIdx].version < LATEST_ANNOTATION_VERSION) {
-          //if object does not have a version or that version is less than the global we need to update it to the latest
-          //TODO: this should be factorizied with passed in functions so we can update objects if something changes in the model.
-          //Version null to version 1 requires any non linked takeoff object to have it's counted property switched to true.  after updating to version 1 we no longer want to update those objects
-
-          objectsToUpdate.push(updateToCurrentVersion(objects[objIdx]));
-        }
-      }
-    }
-
-    if (objectsToUpdate.length > 0)
-      this.dataSerializer.saveObjects(objectsToUpdate, {
-        isNew: false,
-        unCount: false,
-        notify: false,
-        actionType: ActionType.updateAnnotationVersion,
-      });
-
-    function updateToCurrentVersion(object: any) {
-      //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
-      if (!object.takeoffId && !object.counted) {
-        object.counted = true;
-        _this.utilities.setObjectSpecialStyle(object); // required to normalize all the active styles
-      }
-      //TODO add logic to update line1id/line2id to follow new connection model
-
-      object.version = LATEST_ANNOTATION_VERSION;
-      return object;
-    }
   }
 
   init(options: {
@@ -580,8 +544,8 @@ export class CanvasManager {
     }
   }
 
-  async loadAnnotations(annotations: UngroupedAnnotation[]) {
-    if (!annotations) {
+  async loadAnnotations(annotationGroups: AnnotationGroup[]) {
+    if (!annotationGroups) {
       return;
     }
 
@@ -609,15 +573,15 @@ export class CanvasManager {
     ActiveCanvas.requestRenderAll();
 
     // waiting for drawing to be loaded to ensure that the scale is set correctly
-    const drawingLoaded = await this.sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations(annotations);
+    const drawingLoaded = await this.sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations(annotationGroups);
     if (!drawingLoaded) {
       return;
     }
 
-    const enlivenedObjects = this.enlivenObjects(annotations);
-    ActiveCanvas.canvas.add(...enlivenedObjects);
+    const fabricObjects = this.fabricAnnotationConverter.fromAnnotationGroups(annotationGroups);
 
-    this.updateAnnotationVersion();
+    ActiveCanvas.canvas.add(...fabricObjects);
+
     ActiveCanvas.processEvent.select = true;
     ActiveCanvas.activeSelectionGroupId = null;
     this.bindConnectedObjects();
@@ -627,7 +591,8 @@ export class CanvasManager {
     this.selectObjectsByIds(defaultSelectedIds);
 
     if (editingStickyId) {
-      const editingSticky = enlivenedObjects.find((obj) => obj.id === editingStickyId);
+      const editingSticky = fabricObjects.find((obj) => obj.id === editingStickyId) as FabricNoteAnnotation;
+
       if (editingSticky) {
         editingSticky.enterEditing();
         editingSticky.selectAll();
@@ -642,16 +607,20 @@ export class CanvasManager {
       this.disableAllTakeoffSelection();
     }
 
-    enlivenedObjects.forEach((obj) => {
+    fabricObjects.forEach((obj) => {
       if (
         obj.groupType === AnnotationGroupType.rectangularWorkspace ||
         obj.groupType === AnnotationGroupType.polygonWorkspace
       ) {
-        (obj as fabric.Object).sendToBack();
+        obj.sendToBack();
       }
     });
 
-    this.sharedGraphicalTakeoffFacade.annotationsLoaded(annotations);
+    const ungroupedAnnotations: UngroupedAnnotation[] = annotationGroups
+      .map((group) => this.annotationSerializer.ungroup(group))
+      .reduce((prev, current) => [...prev, ...current], []);
+
+    this.sharedGraphicalTakeoffFacade.annotationsLoaded(ungroupedAnnotations);
   }
 
   private getActiveObjectIds(): string[] {
@@ -828,9 +797,8 @@ export class CanvasManager {
 
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, {
+      this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
         isNew: false,
-        unCount: false,
         notify: true,
         context: null,
         actionType: ActionType.updateWorkspaceScale,
@@ -860,9 +828,8 @@ export class CanvasManager {
   private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, {
+    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
       isNew: false,
-      unCount: false,
       notify: true,
       context: null,
       actionType: ActionType.updateWorkspaceScale,
@@ -1097,7 +1064,10 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) {
-      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, actionType: ActionType.createGroup });
+      this.annotationSaveProcessor.saveAnnotationObjects(resultsToSave, {
+        isNew: true,
+        actionType: ActionType.createGroup,
+      });
     }
 
     resultsToSave.length = 0;
@@ -1194,28 +1164,6 @@ export class CanvasManager {
     });
 
     return counts;
-  }
-
-  updateLockAndSaveGroups(groupsToLock: FabricObjectWith<'groupId'>[][], locked: boolean) {
-    const saveObjects: AnnotationGroupSaveData[] = [];
-
-    groupsToLock.forEach((group) => {
-      if (!this.annotationObjectInfo.supportsLock(group[0])) {
-        return;
-      }
-
-      group.forEach((obj: FabricObjectWith<'locked'>) => {
-        obj.locked = locked;
-        this.utilities.setObjectSelectionBehavior(obj);
-      });
-
-      saveObjects.push({
-        group,
-        crudOperation: CrudOperation.save,
-      });
-    });
-
-    this.dataSerializer.saveAnnotationGroups(saveObjects, { actionType: locked ? ActionType.lock : ActionType.unlock });
   }
 
   getViewportTransform() {

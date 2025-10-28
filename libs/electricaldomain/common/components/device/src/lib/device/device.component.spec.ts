@@ -5,7 +5,6 @@ import { getDeviceName } from '../../../../../data-access/src/lib/common.functio
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DeviceComponent } from './device.component';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
@@ -347,5 +346,29 @@ describe('DeviceComponent', () => {
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.changeDevice();
     expect(navigationService.deviceType).toBe(component.deviceType);
+  });
+
+  describe('device input setter/getter', () => {
+    it('should set deviceValue and isDeviceAdded correctly when device is set to null', () => {
+      component.device = null;
+      expect((component as any).deviceValue).toBeNull();
+      expect((component as any).isDeviceAdded()).toBe(false);
+    });
+
+    it('should set deviceValue and isDeviceAdded correctly when device is set to a ProtectiveDevice', () => {
+      const mockDevice = {} as ProtectiveDevice;
+      component.device = mockDevice;
+      expect((component as any).deviceValue).toBe(mockDevice);
+      expect((component as any).isDeviceAdded()).toBe(true);
+    });
+
+    it('should get deviceValue via device getter', () => {
+      const mockDevice = {} as ProtectiveDevice;
+      component.device = mockDevice;
+      expect(component.device).toBe(mockDevice);
+
+      component.device = null;
+      expect(component.device).toBeNull();
+    });
   });
 });
