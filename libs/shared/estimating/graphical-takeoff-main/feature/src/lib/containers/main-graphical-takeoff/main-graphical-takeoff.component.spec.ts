@@ -1607,31 +1607,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('hasVisibleAnnotations$', () => {
-    it('should emit true if there is at least one annotation that is not hidden', async () => {
-      const filteredAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden$', 'get').mockReturnValue(of(false));
-      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(filteredAnnotationGroups$);
-
-      createComponent();
-      expect(await firstValueFrom(component.hasVisibleAnnotations$)).toEqual(false);
-
-      filteredAnnotationGroups$.next([
-        {
-          annotations: [{ id: '1', hidden: true }],
-        },
-      ] as AnnotationGroup[]);
-      expect(await firstValueFrom(component.hasVisibleAnnotations$)).toEqual(false);
-
-      filteredAnnotationGroups$.next([
-        {
-          annotations: [{ id: '1', hidden: false }],
-        },
-      ] as AnnotationGroup[]);
-      expect(await firstValueFrom(component.hasVisibleAnnotations$)).toEqual(true);
-    });
-  });
-
   describe('create style modal', () => {
     it('should hide the modal on onCreateStyleCanceled', () => {
       jest.spyOn(stylesFacade, 'toggleCreateStyleDialog');

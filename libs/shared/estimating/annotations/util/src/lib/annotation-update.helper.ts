@@ -68,8 +68,8 @@ export class AnnotationUpdateHelper {
           }
           if ('radius' in props) {
             annotation.radius = props.radius;
-            delete annotation.width;
-            delete annotation.height;
+            annotation.width = props.radius * 2;
+            annotation.height = props.radius * 2;
           }
 
           if (
