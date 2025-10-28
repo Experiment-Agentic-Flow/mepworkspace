@@ -407,7 +407,7 @@ describe('LivecountJobsFacade', () => {
     it('should dispatch an action to manage a job with new project', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
 
-      livecountJobsFacade.manageJobWithNewProject({ name: 'Test 1', id: '1', projectId: '1234' } as any);
+      livecountJobsFacade.manageJobWithNewProject({ name: 'Test 1', id: '1', projectId: '1234' } as Estimate);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         LivecountJobsActions.manageJobWithNewProject({
@@ -422,7 +422,7 @@ describe('LivecountJobsFacade', () => {
     it('should dispatch an action to update a job with new project', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
 
-      livecountJobsFacade.updateJobWithNewProject({ name: 'Test 1', id: '1', projectId: '1234' } as any);
+      livecountJobsFacade.updateJobWithNewProject({ name: 'Test 1', id: '1', projectId: '1234' } as Estimate);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         LivecountJobsActions.updateJobWithNewProject({

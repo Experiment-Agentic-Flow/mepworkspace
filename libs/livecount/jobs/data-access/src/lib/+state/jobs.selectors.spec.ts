@@ -1,6 +1,7 @@
 import { initialState, JOBS_FEATURE_KEY, LivecountJobsPartialState } from './jobs.reducer';
 import { getCopyJobError, getCopyJobResult, getIsOnEditJob, getPendingJob, getPendingJobOperation } from './jobs.selectors';
 import { PendingJobOperation } from '../models/pending-job-operation';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Livecount Jobs Selectors', () => {
   let state: LivecountJobsPartialState;
@@ -37,7 +38,7 @@ describe('Livecount Jobs Selectors', () => {
 
   describe('getPendingJob', () => {
     it('should return pending job', () => {
-      const pendingJob = { name: 'Test 1', id: '1', projectId: '1234' } as any;
+      const pendingJob = { name: 'Test 1', id: '1', projectId: '1234' } as Estimate;
       state[JOBS_FEATURE_KEY].pendingJob = pendingJob;
 
       const result = getPendingJob(state);

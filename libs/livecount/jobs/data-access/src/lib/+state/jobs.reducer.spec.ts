@@ -1,6 +1,8 @@
 import { LivecountJobsActions } from './jobs.actions';
 import { jobsReducer, LivecountJobsState, initialState } from './jobs.reducer';
 import { PendingJobOperation } from '../models/pending-job-operation';
+import { CopyJobResult } from '../models/copy-job-result';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('LivecountJobsReducer', () => {
   describe('copyJobSuccess', () => {
@@ -12,7 +14,7 @@ describe('LivecountJobsReducer', () => {
 
       const result = jobsReducer(
         state,
-        LivecountJobsActions.copyJobSuccess({ payload: <any>{ job: { newJobId: '1234' } } })
+        LivecountJobsActions.copyJobSuccess({ payload: <CopyJobResult>{ job: { newJobId: '1234' } } })
       );
 
       expect(result.copyJobResult).toEqual({ job: { newJobId: '1234' } });
@@ -40,7 +42,7 @@ describe('LivecountJobsReducer', () => {
         pendingJobOperation: null,
       } as LivecountJobsState;
 
-      const mockJob = { name: 'Test 1', id: '1', projectId: '1234' } as any;
+      const mockJob = { name: 'Test 1', id: '1', projectId: '1234' } as Estimate;
 
       const result = jobsReducer(
         state,
@@ -63,7 +65,7 @@ describe('LivecountJobsReducer', () => {
         pendingJobOperation: null,
       } as LivecountJobsState;
 
-      const mockJob = { name: 'Test 2', id: '2', projectId: '5678' } as any;
+      const mockJob = { name: 'Test 2', id: '2', projectId: '5678' } as Estimate;
 
       const result = jobsReducer(
         state,
@@ -82,7 +84,7 @@ describe('LivecountJobsReducer', () => {
     it('should clear the pendingJob and pendingJobOperation', () => {
       const state = {
         ...initialState,
-        pendingJob: { name: 'Test', id: '1' } as any,
+        pendingJob: { name: 'Test', id: '1' } as Estimate,
         pendingJobOperation: PendingJobOperation.Create,
       } as LivecountJobsState;
 

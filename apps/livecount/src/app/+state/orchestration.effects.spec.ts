@@ -285,7 +285,7 @@ describe('OrchestrationEffects', () => {
     it('should dispatch a createProjectForJob action when manageJobWithNewProject is dispatched', () => {
       actions$ = hot('a', {
         a: LivecountJobsActions.manageJobWithNewProject({
-          pendingJob: <any>{ name: 'test' },
+          pendingJob: <Estimate>{ name: 'test' },
           operation: PendingJobOperation.Create,
         }),
       });
@@ -302,7 +302,7 @@ describe('OrchestrationEffects', () => {
     it('should dispatch a createProjectForJob action when updateJobWithNewProject is dispatched', () => {
       actions$ = hot('a', {
         a: LivecountJobsActions.updateJobWithNewProject({
-          pendingJob: <any>{ name: 'test' },
+          pendingJob: <Estimate>{ name: 'test' },
           operation: PendingJobOperation.Update,
         }),
       });
@@ -320,7 +320,7 @@ describe('OrchestrationEffects', () => {
   describe('handleJobAfterProjectCreation$', () => {
     it('should dispatch actions to selectProject and createEstimate when createProjectForJobSuccess is dispatched with Create operation', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.pendingJob$ = of(<any>{ projectId: 'test' });
+      livecountJobsFacade.pendingJob$ = of(<Estimate>{ projectId: 'test' });
       livecountJobsFacade.pendingJobOperation$ = of(PendingJobOperation.Create);
 
       actions$ = hot('a', {
@@ -332,14 +332,14 @@ describe('OrchestrationEffects', () => {
       expect(subject.handleJobAfterProjectCreation$).toBeObservable(
         hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
-          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+          b: EstimateActions.createEstimate({ estimate: <Estimate>{ projectId: 'test' } }),
         })
       );
     });
 
     it('should dispatch actions to selectProject and updateSelectedEstimate when createProjectForJobSuccess is dispatched with Update operation', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.pendingJob$ = of(<any>{ projectId: 'test' });
+      livecountJobsFacade.pendingJob$ = of(<Estimate>{ projectId: 'test' });
       livecountJobsFacade.pendingJobOperation$ = of(PendingJobOperation.Update);
 
       actions$ = hot('a', {
@@ -351,7 +351,7 @@ describe('OrchestrationEffects', () => {
       expect(subject.handleJobAfterProjectCreation$).toBeObservable(
         hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
-          b: EstimateActions.updateSelectedEstimate({ estimate: <any>{ projectId: 'test' } }),
+          b: EstimateActions.updateSelectedEstimate({ estimate: <Estimate>{ projectId: 'test' } }),
         })
       );
     });

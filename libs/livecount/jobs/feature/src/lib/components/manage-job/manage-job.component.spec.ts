@@ -61,7 +61,7 @@ describe('ManageJobComponent', () => {
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      updateSelectedEstimate: jest.fn() as any
+      updateSelectedEstimate: jest.fn() as any,
     });
 
     authenticateApi = MockService(AuthenticateApi, {
@@ -240,7 +240,7 @@ describe('ManageJobComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.showProjectDropdown).toEqual(testData.expectedShowDropdown);
+        expect(component.isTrimbleConnectProjectsFeatureEnabled).toEqual(testData.expectedShowDropdown);
       });
     });
 
@@ -379,7 +379,7 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
     });
 
-    describe('when showProjectDropdown is true', () => {
+    describe('when isTrimbleConnectProjectsFeatureEnabled is true', () => {
       beforeEach(() => {
         stateService.allUserProjects$ = of([
           { id: 'project-id', name: 'project-name' },
@@ -387,7 +387,7 @@ describe('ManageJobComponent', () => {
         ] as ProjectResponse[]);
       });
 
-      describe('showProjectDropdown property', () => {
+      describe('isTrimbleConnectProjectsFeatureEnabled property', () => {
         let component: ManageJobComponent;
 
         beforeEach(() => {
@@ -399,7 +399,7 @@ describe('ManageJobComponent', () => {
 
           component.ngOnInit();
 
-          expect(component.showProjectDropdown).toBe(false);
+          expect(component.isTrimbleConnectProjectsFeatureEnabled).toBe(false);
         });
 
         it('should show dropdown when feature is enabled', () => {
@@ -407,7 +407,7 @@ describe('ManageJobComponent', () => {
 
           component.ngOnInit();
 
-          expect(component.showProjectDropdown).toBe(true);
+          expect(component.isTrimbleConnectProjectsFeatureEnabled).toBe(true);
         });
       });
 
@@ -883,7 +883,7 @@ describe('ManageJobComponent', () => {
       expect(component.selectedProject).toEqual({
         name: 'createNewProject',
         isCreateNewProjectOption: true,
-      } as any);
+      });
       expect(component.selectedProjectId).toBeUndefined();
       expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
     });
@@ -901,7 +901,7 @@ describe('ManageJobComponent', () => {
       expect(component.selectedProject).toEqual({
         id: 'test',
         isCreateNewProjectOption: true,
-      } as any);
+      });
       expect(component.selectedProjectId).toBeUndefined();
       expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith({ invalidCharactersInName: true });
     });
