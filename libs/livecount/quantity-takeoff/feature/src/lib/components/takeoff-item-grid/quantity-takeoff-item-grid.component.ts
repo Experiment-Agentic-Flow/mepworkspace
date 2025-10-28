@@ -1486,15 +1486,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   /**
    * Clears the row selection by immediately clearing local state and dispatching action to NgRx store
-   *
-   * NOTE: When reloading data, use reloadDataSource() instead which automatically
-   * clears selection before reload. Only call this directly when clearing selection
-   * without reloading data (e.g., canceling add operation, component cleanup).
    */
   private clearRowSelection(): void {
     // Only dispatch if there's an active selection to clear
     if (this.selectedRow) {
-      // Clear local state immediately (synchronously) to prevent race conditions
       this.selectedRow = undefined;
 
       this.quantityTakeoffManagerFacade.clearRowSelection();
