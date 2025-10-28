@@ -61,7 +61,7 @@ export class LassoToolbarButtonsConfig {
         if (this.designationsAutoCreateMultiRectEnabled() === true) {
           return !drawing || !!selectionRectangleInProgress;
         }else{
-          return !drawing || (!!selectionRectangleInProgress && selectionRectangles.length > 0);
+          return !drawing || selectionRectangles.length > 0;
         }
 
       })
