@@ -361,7 +361,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
                 : null,
               transparency: this.opacityToTransparency(this.selectedAnnotation.opacity),
               fontFamily: 'fontFamily' in this.selectedAnnotation ? this.selectedAnnotation.fontFamily : null,
-              fontSize: 'fontSize' in this.selectedAnnotation ? this.selectedAnnotation.fontSize : null,
+              fontSize: 'fontSize' in this.selectedAnnotation ? String(this.selectedAnnotation.fontSize) : null,
               fontWeight: 'fontWeight' in this.selectedAnnotation ? this.selectedAnnotation.fontWeight : null,
             },
             { emitEvent: false }

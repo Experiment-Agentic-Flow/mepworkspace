@@ -100,9 +100,10 @@ export const environment: IEnvironment = {
     return 'Trade Service';
   },
   get requestSupplierToAddress() {
-    return 'suppliertoaddress_local@mailinator.com';
+    return 'supplier-pricing-new-distributor-requests-test-ug@trimble.com';
   },
   get requestSupplierToName() {
     return 'Supplier To Name';
   },
+ featureCompanyDetails: true,
 };

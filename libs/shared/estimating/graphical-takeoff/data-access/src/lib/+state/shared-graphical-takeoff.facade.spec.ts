@@ -1570,7 +1570,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
   describe('waitDrawingLoadedForAnnotations', () => {
     it('should return true if there are NO annotations', async () => {
-      const annotations = [] as UngroupedAnnotation[];
+      const annotations = [] as AnnotationGroup[];
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.loadedDrawingId$ = EMPTY;
       const drawingLoaded = await facade.waitDrawingLoadedForAnnotations(annotations);
@@ -1592,7 +1592,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           id: 'circle-id-2',
           drawingId: 'drawing-id',
         },
-      ] as UngroupedAnnotation[];
+      ] as AnnotationGroup[];
 
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       facade.loadedDrawingId$ = of('drawing-id');
@@ -1616,7 +1616,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           id: 'circle-id-2',
           drawingId: 'drawing-a',
         },
-      ] as UngroupedAnnotation[];
+      ] as AnnotationGroup[];
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1656,7 +1656,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
           id: 'circle-id-2',
           drawingId: 'drawing-id',
         },
-      ] as UngroupedAnnotation[];
+      ] as AnnotationGroup[];
 
       const loadedDrawingIdSubject = new Subject<string>();
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);

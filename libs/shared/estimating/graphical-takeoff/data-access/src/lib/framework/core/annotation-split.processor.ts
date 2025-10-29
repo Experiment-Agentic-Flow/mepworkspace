@@ -1,10 +1,5 @@
 import { Injectable, OnDestroy, effect } from '@angular/core';
-import {
-  ActionType,
-  AnnotationGroupType,
-  AnnotationType,
-  CrudOperation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricCountTakeoffAnnotation,
@@ -23,8 +18,8 @@ import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import Connection from './connection';
-import DataSerializer from './data-serializer';
 import { PendingSelectionManager } from './pending-selection.manager';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
@@ -39,7 +34,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
   unsubscribe = new Subject<void>();
 
   constructor(
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private utilities: Utilities,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
@@ -214,16 +209,10 @@ export class AnnotationSplitProcessor implements OnDestroy {
     //disconnect existing circle from line
     Connection.disconnect(circleToSplitFrom, line.id);
 
-    const saveObjects = [
-      { group: selectedAnnotationGroup, crudOperation: CrudOperation.save },
-      { group: newGroup, crudOperation: CrudOperation.save },
-    ];
-
     //change that lines length to handle the point that was added
     if (newGroup.length > 0) {
-      this.dataSerializer.saveAnnotationGroups([...saveObjects], {
+      this.annotationSaveProcessor.saveAnnotationObjects([...newGroup, ...selectedAnnotationGroup], {
         isNew: false,
-        unCount: false,
         notify: true,
         context: null,
         actionType: ActionType.split,
@@ -231,7 +220,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
     }
   }
 
-  splitPointGroup(objectsToSplit, selectedAnnotationGroup) {
+  splitPointGroup(objectsToSplit: FabricObject[], selectedAnnotationGroup: FabricObject[]) {
     const newGroupId = ObjectUtils.generateGuid();
     const newGroup = [];
 
@@ -245,17 +234,10 @@ export class AnnotationSplitProcessor implements OnDestroy {
         newGroup.push(obj);
       }
     });
-
-    const saveObjects = [
-      { group: objectsToSplit, crudOperation: CrudOperation.save },
-      { group: newGroup, crudOperation: CrudOperation.save },
-    ];
-
     // only save if there is both an original group that was split and a new group that denotes what annotations were split
     if (newGroup.length > 0) {
-      this.dataSerializer.saveAnnotationGroups([...saveObjects], {
+      this.annotationSaveProcessor.saveAnnotationObjects([...objectsToSplit, ...newGroup], {
         isNew: false,
-        unCount: false,
         notify: true,
         context: null,
         actionType: ActionType.split,
@@ -318,14 +300,8 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.updateOrdinalValues(groupOne);
     this.updateOrdinalValues(groupTwo);
 
-    const saveObjects = [
-      { group: groupOne, crudOperation: CrudOperation.save },
-      { group: groupTwo, crudOperation: CrudOperation.save },
-    ];
-
-    this.dataSerializer.saveAnnotationGroups([...saveObjects], {
+    this.annotationSaveProcessor.saveAnnotationObjects([...groupOne, ...groupTwo], {
       isNew: false,
-      unCount: false,
       notify: true,
       context: null,
       actionType: ActionType.split,
