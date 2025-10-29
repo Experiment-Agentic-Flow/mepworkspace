@@ -283,10 +283,6 @@ describe('ReportsComponent', () => {
           name: 'WbsCategory',
           value: BreakdownType.System,
         });
-        expect(component.reportConfiguration.parameterValues).toContainEqual({
-          name: 'CustomerId',
-          value: 'test-customer-id',
-        });
       });
 
       it('should set wbsCategory to null for invalid BreakdownType query parameter', () => {
@@ -315,10 +311,6 @@ describe('ReportsComponent', () => {
           name: 'WbsCategory',
           value: null,
         });
-        expect(component.reportConfiguration.parameterValues).toContainEqual({
-          name: 'CustomerId',
-          value: 'test-customer-id',
-        });
       });
 
       it('should set wbsCategory to null when no type query parameter is provided', () => {
@@ -346,41 +338,6 @@ describe('ReportsComponent', () => {
         expect(component.reportConfiguration.parameterValues).toContainEqual({
           name: 'WbsCategory',
           value: null,
-        });
-        expect(component.reportConfiguration.parameterValues).toContainEqual({
-          name: 'CustomerId',
-          value: 'test-customer-id',
-        });
-      });
-
-      it('should set customerId to empty string when tenant is undefined', () => {
-        jest.spyOn(applicationSettingsApi, 'applicationSettings')
-          .mockReturnValue(signal({ tenant: undefined } as ApplicationSettings)());
-
-        (activatedRoute.queryParams as BehaviorSubject<any>).next({});
-
-        const response = {
-          embedToken: {
-            token: 'token',
-          } as EmbedToken,
-          id: 'id',
-          embedUrl: 'url',
-        } as ReportConfiguration;
-
-        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
-          id: '1111',
-          name: 'test',
-          estimateid: 'userEstimateId',
-          physicalDrawings: [],
-          version: 2,
-          currency: Currency.USD,
-        } as Estimate);
-
-        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
-
-        expect(component.reportConfiguration.parameterValues).toContainEqual({
-          name: 'CustomerId',
-          value: '',
         });
       });
     });

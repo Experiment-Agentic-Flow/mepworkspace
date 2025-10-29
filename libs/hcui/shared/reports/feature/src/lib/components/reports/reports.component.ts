@@ -69,7 +69,7 @@ export class ReportsComponent implements OnDestroy {
           .find((part) => part.type === 'currency').value;
 
         const accessToken = this.mepAuthenticateApi.accessToken();
-        const customerId = this.applicationSettingsApi.applicationSettings()?.tenant ?? '';
+        const customerId = this.applicationSettingsApi.applicationSettings().tenant;
 
         let wbsCategory = null;
         this.route.queryParams.pipe(take(1)).subscribe((params) => {
