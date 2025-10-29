@@ -26,7 +26,6 @@ export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
   private language: string;
   private mepAuthenticateApi = inject(AuthenticateApi);
-  private customerId: string;
   private applicationSettingsApi = inject(ApplicationSettingsApi);
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
@@ -52,7 +51,6 @@ export class ReportsComponent implements OnDestroy {
   ) {
     this.language = this.translocoService.getActiveLang();
     this.reportFacade.getQuotationEmbedConfig();
-    this.customerId = this.applicationSettingsApi.applicationSettings().tenant;
 
     this.reportFacade.reportConfiguration$
       .pipe(
@@ -71,6 +69,7 @@ export class ReportsComponent implements OnDestroy {
           .find((part) => part.type === 'currency').value;
 
         const accessToken = this.mepAuthenticateApi.accessToken();
+        const customerId = this.applicationSettingsApi.applicationSettings()?.tenant ?? '';
 
         let wbsCategory = null;
         this.route.queryParams.pipe(take(1)).subscribe((params) => {
@@ -94,7 +93,7 @@ export class ReportsComponent implements OnDestroy {
             { name: 'TotalPrice', value: closeoutFinalPrice.toString() },
             { name: 'EstimateName', value: selectedEstimate.name },
             { name: 'WbsCategory', value: wbsCategory },
-            { name: 'CustomerId', value: this.customerId },
+            { name: 'CustomerId', value: customerId },
           ],
         };
       });
