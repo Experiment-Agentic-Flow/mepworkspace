@@ -126,7 +126,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(LivecountJobsActions.manageJobWithNewProject, LivecountJobsActions.updateJobWithNewProject),
       map((action) => {
-        return LivecountProjectsActions.createProjectForJob(action.pendingJob.name);
+        return LivecountProjectsActions.createProjectForJob(action.pendingJobToSave.name);
       })
     )
   );
@@ -135,16 +135,16 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(LivecountProjectsActions.createProjectForJobSuccess),
       withLatestFrom(
-        this.livecountJobsFacade.pendingJob$,
+        this.livecountJobsFacade.pendingJobToSave$,
         this.livecountJobsFacade.pendingJobOperation$
       ),
       filter(
-        ([_, pendingJob, operation]) =>
-          !!pendingJob &&
+        ([_, pendingJobToSave, operation]) =>
+          !!pendingJobToSave &&
           (operation === PendingJobOperation.Create || operation === PendingJobOperation.Update)
       ),
-      mergeMap(([action, pendingJob, operation]) => {
-        const updatedJob = { ...pendingJob, projectId: action.payload.id };
+      mergeMap(([action, pendingJobToSave, operation]) => {
+        const updatedJob = { ...pendingJobToSave, projectId: action.payload.id };
 
         const jobAction =
           operation === PendingJobOperation.Create
@@ -159,7 +159,7 @@ export class OrchestrationEffects {
   clearPendingJobAfterJobSaved$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.updateSelectedEstimateSuccess, EstimateActions.createEstimateSuccess),
-      map(() => LivecountJobsActions.clearPendingJob())
+      map(() => LivecountJobsActions.clearPendingJobToSave())
     )
   );
 

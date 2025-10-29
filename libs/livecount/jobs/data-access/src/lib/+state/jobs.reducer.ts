@@ -8,7 +8,7 @@ export const JOBS_FEATURE_KEY = 'jobs';
 export interface LivecountJobsState {
   copyJobResult?: any;
   copyJobError?: any;
-  pendingJob?: Estimate;
+  pendingJobToSave?: Estimate;
   pendingJobOperation?: PendingJobOperation;
   isOnEditJob: boolean;
 }
@@ -42,7 +42,7 @@ on(
   LivecountJobsActions.updateJobWithNewProject,
   (state, action) => ({
     ...state,
-    pendingJob: action.pendingJob,
+    pendingJobToSave: action.pendingJobToSave,
     pendingJobOperation: action.operation,
   })
 ),
@@ -50,9 +50,9 @@ on(
     ...state,
     isOnEditJob: action.isOnEditJob,
   })),
-  on(LivecountJobsActions.clearPendingJob, (state) => ({
+  on(LivecountJobsActions.clearPendingJobToSave, (state) => ({
     ...state,
-    pendingJob: null,
+    pendingJobToSave: null,
     pendingJobOperation: null,
   }))
 );

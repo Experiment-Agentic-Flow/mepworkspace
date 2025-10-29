@@ -411,7 +411,7 @@ describe('LivecountJobsFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(
         LivecountJobsActions.manageJobWithNewProject({
-          pendingJob: { name: 'Test 1', id: '1', projectId: '1234' },
+          pendingJobToSave: { name: 'Test 1', id: '1', projectId: '1234' },
           operation: PendingJobOperation.Create,
         } as any)
       );
@@ -426,7 +426,7 @@ describe('LivecountJobsFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(
         LivecountJobsActions.updateJobWithNewProject({
-          pendingJob: { name: 'Test 1', id: '1', projectId: '1234' },
+          pendingJobToSave: { name: 'Test 1', id: '1', projectId: '1234' },
           operation: PendingJobOperation.Update,
         } as any)
       );
@@ -443,12 +443,12 @@ describe('LivecountJobsFacade', () => {
     });
   });
 
-  describe('pendingJob$', () => {
-    it('should return a pendingJob', (done) => {
-      fakeSelector(LivecountJobsSelectors.getPendingJob, of({ id: 'id' }));
+  describe('pendingJobToSave$', () => {
+    it('should return a pendingJobToSave', (done) => {
+      fakeSelector(LivecountJobsSelectors.getPendingJobToSave, of({ id: 'id' }));
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
 
-      livecountJobsFacade.pendingJob$.subscribe((result) => {
+      livecountJobsFacade.pendingJobToSave$.subscribe((result) => {
         expect(result).toEqual({ id: 'id' });
         done();
       });
@@ -468,7 +468,7 @@ describe('LivecountJobsFacade', () => {
   });
 
   describe('isOnEditJob$', () => {
-    it('should return a pendingJob', (done) => {
+    it('should return isOnEditJob', (done) => {
       fakeSelector(LivecountJobsSelectors.getIsOnEditJob, of(true));
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
 
@@ -480,7 +480,7 @@ describe('LivecountJobsFacade', () => {
   });
 
   describe('isOnEditJob', () => {
-    it('should return a pendingJob', () => {
+    it('should return isOnEditJob', () => {
       fakeSelector(LivecountJobsSelectors.getIsOnEditJob, of(true));
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
 

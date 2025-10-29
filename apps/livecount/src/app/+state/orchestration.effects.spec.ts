@@ -57,7 +57,7 @@ describe('OrchestrationEffects', () => {
       license$: of(undefined),
     });
     livecountJobsFacade = MockService(LivecountJobsFacade, {
-      pendingJob$: EMPTY,
+      pendingJobToSave$: EMPTY,
       pendingJobOperation$: EMPTY,
     });
 
@@ -285,7 +285,7 @@ describe('OrchestrationEffects', () => {
     it('should dispatch a createProjectForJob action when manageJobWithNewProject is dispatched', () => {
       actions$ = hot('a', {
         a: LivecountJobsActions.manageJobWithNewProject({
-          pendingJob: <Estimate>{ name: 'test' },
+          pendingJobToSave: <Estimate>{ name: 'test' },
           operation: PendingJobOperation.Create,
         }),
       });
@@ -302,7 +302,7 @@ describe('OrchestrationEffects', () => {
     it('should dispatch a createProjectForJob action when updateJobWithNewProject is dispatched', () => {
       actions$ = hot('a', {
         a: LivecountJobsActions.updateJobWithNewProject({
-          pendingJob: <Estimate>{ name: 'test' },
+          pendingJobToSave: <Estimate>{ name: 'test' },
           operation: PendingJobOperation.Update,
         }),
       });
@@ -320,7 +320,7 @@ describe('OrchestrationEffects', () => {
   describe('handleJobAfterProjectCreation$', () => {
     it('should dispatch actions to selectProject and createEstimate when createProjectForJobSuccess is dispatched with Create operation', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.pendingJob$ = of(<Estimate>{ projectId: 'test' });
+      livecountJobsFacade.pendingJobToSave$ = of(<Estimate>{ projectId: 'test' });
       livecountJobsFacade.pendingJobOperation$ = of(PendingJobOperation.Create);
 
       actions$ = hot('a', {
@@ -339,7 +339,7 @@ describe('OrchestrationEffects', () => {
 
     it('should dispatch actions to selectProject and updateSelectedEstimate when createProjectForJobSuccess is dispatched with Update operation', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.pendingJob$ = of(<Estimate>{ projectId: 'test' });
+      livecountJobsFacade.pendingJobToSave$ = of(<Estimate>{ projectId: 'test' });
       livecountJobsFacade.pendingJobOperation$ = of(PendingJobOperation.Update);
 
       actions$ = hot('a', {
@@ -358,7 +358,7 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('clearPendingJobAfterJobSaved$', () => {
-    it('should dispatch clearPendingJob action on updateSelectedEstimateSuccess', () => {
+    it('should dispatch clearPendingJobToSave action on updateSelectedEstimateSuccess', () => {
       actions$ = hot('a', {
         a: EstimateActions.updateSelectedEstimateSuccess({ estimate: { id: 'some-id' } as Estimate, showSuccessToast: true}),
       });
@@ -367,12 +367,12 @@ describe('OrchestrationEffects', () => {
 
       expect(subject.clearPendingJobAfterJobSaved$).toBeObservable(
         hot('a', {
-          a: LivecountJobsActions.clearPendingJob(),
+          a: LivecountJobsActions.clearPendingJobToSave(),
         })
       );
     });
 
-    it('should dispatch clearPendingJob action on createEstimateSuccess', () => {
+    it('should dispatch clearPendingJobToSave action on createEstimateSuccess', () => {
       actions$ = hot('a', {
         a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }),
       });
@@ -381,7 +381,7 @@ describe('OrchestrationEffects', () => {
 
       expect(subject.clearPendingJobAfterJobSaved$).toBeObservable(
         hot('a', {
-          a: LivecountJobsActions.clearPendingJob(),
+          a: LivecountJobsActions.clearPendingJobToSave(),
         })
       );
     });
