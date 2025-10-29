@@ -8,6 +8,7 @@
   "duplicateButtonTooltip": "Dupliquer",
   "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
+  "replace": "Remplacer",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
   "disabledReplaceAssemblyTooltip": "Les assemblages ne peuvent pas être remplacés",
