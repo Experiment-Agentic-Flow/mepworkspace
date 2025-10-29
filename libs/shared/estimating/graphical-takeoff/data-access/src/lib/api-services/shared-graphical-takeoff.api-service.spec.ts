@@ -12,6 +12,7 @@ import {
   DrawingViewport,
   LeftCanvasPanelType,
   RightCanvasPanelData,
+  SelectionRectangleStatus,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
@@ -80,6 +81,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     selectionRectangleService = MockService(SelectionRectangleService, {
       cancelSelectionRectangle: jest.fn().mockName('cancelSelectionRectangle'),
+      cancelAllSelectionRectangles: jest.fn().mockName('cancelAllSelectionRectangles'),
     });
 
     exportService = MockService(ExportService, {
@@ -516,11 +518,32 @@ describe('SharedGraphicalTakeoffApiService', () => {
     it('should call cancelSelectionRectangle from the selection rectangle service', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-      api.cancelSelectionRectangle();
+      api.cancelSelectionRectangle("test-id");
 
-      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith("test-id");
     });
   });
+
+  describe('cancelAllSelectionRectangles()', () => {
+    it('should call cancelAllSelectionRectangles from the selection rectangle service', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      api.cancelAllSelectionRectangles();
+
+      expect(selectionRectangleService.cancelAllSelectionRectangles).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateSelectionRectangleStatus()', () => {
+    it('should call updateSelectionRectangleStatus from the shared graphical takeoff facade ', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      api.updateSelectionRectangleStatus(SelectionRectangleStatus.InProgress, "test-id", "Some Text");
+
+      expect(sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus).toHaveBeenCalledWith(SelectionRectangleStatus.InProgress, "test-id", "Some Text");
+    });
+  });
+
 
   describe('commitTakeoff', () => {
     it('should commit', () => {

@@ -178,6 +178,15 @@ describe('AiDesignationsFacade', () => {
     );
   });
 
+  describe('deleteAllSchedules', () => {
+    it('should dispatch deleteAllSchedules action', () => {
+      const subject = TestBed.inject(AiDesignationsFacade);
+      subject.deleteAllSchedules();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.deleteAllSchedules());
+    });
+  });
+
   it('on createAiDesignations should dispatch createAiDesignations action', () => {
     const subject = TestBed.inject(AiDesignationsFacade);
 
