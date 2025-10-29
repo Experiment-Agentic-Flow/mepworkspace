@@ -184,30 +184,6 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('deleteEstimateLineItem', () => {
-    it('should set the isEstimateItemDeleted and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.deleteLineItem({ itemId: '4151' });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isEstimateItemDeleted).toBe(false);
-      expect(result.isEstimateItemError).toBe(false);
-      expect(result.isAuditTrailLoaded).toBe(false);
-    });
-  });
-
-  describe('deleteEstimateLineItemSuccess', () => {
-    it('should set the isEstimateItemDeleted to true', () => {
-      const action = EstimateTakeoffActions.deleteLineItemSuccess();
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isEstimateItemDeleted).toBe(true);
-      expect(result.isEstimateItemError).toBe(false);
-      expect(result.isAuditTrailLoaded).toBe(false);
-    });
-  });
-
   describe('line item create failed', () => {
     it('should clear the quantity values for the currently selected item and set the isEstimateItemError on true', () => {
       const action = EstimateTakeoffActions.estimateTakeoffError();
@@ -632,6 +608,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.isLineItemsQuantitiesUpdated).toBe(true);
+      expect(result.isAuditTrailLoaded).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
     });
 

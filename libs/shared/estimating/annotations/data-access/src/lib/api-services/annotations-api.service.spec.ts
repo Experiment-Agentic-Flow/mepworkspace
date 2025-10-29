@@ -1,13 +1,17 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationCommands, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Actions } from '@ngrx/effects';
+import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
+import { Store } from '@ngrx/store';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -29,7 +33,11 @@ describe('AnnotationsApiService', () => {
       get selectedAnnotationGroups$() {
         return of([]);
       },
+      get selectedAnnotationGroups() {
+        return signal([]);
+      },
     });
+    spyOnAllFunctions(annotationsFacade);
 
     actions$ = new Subject();
 
@@ -38,6 +46,7 @@ describe('AnnotationsApiService', () => {
         AnnotationsApiService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: Actions, useValue: actions$ },
+        provideMockStore(),
       ],
     });
   });
@@ -182,11 +191,10 @@ describe('AnnotationsApiService', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.merge,
       };
       actions$.next(
@@ -225,6 +233,17 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('reloadAnnotationGroups', () => {
+    it('should dispatch the reloadAnnotationGroups action', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const dispatchSpy = jest.spyOn(TestBed.inject(Store), 'dispatch');
+
+      api.reloadAnnotationGroups();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AnnotationCommands.reloadAnnotationGroups());
+    });
+  });
+
   describe('updateAnnotationsScale', () => {
     it('should call updateAnnotationsScale on the annotationsFacade', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -233,6 +252,27 @@ describe('AnnotationsApiService', () => {
       api.updateAnnotationsScale('123', 1.234);
 
       expect(annotationsFacade.updateAnnotationsScale).toHaveBeenCalledWith('123', 1.234);
+    });
+  });
+
+  describe('scheduleAnnotationGroupUpdate', () => {
+    it('should schedule annotation group update', () => {
+      const update = () => {};
+
+      TestBed.inject(AnnotationsApiService).scheduleAnnotationGroupUpdate('test-group-id', update);
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('test-group-id', update);
+    });
+  });
+
+  describe('scheduleAnnotationGroupsUpdate', () => {
+    it('should schedule annotation groups update', () => {
+      const groups = [{ id: 'test-group-id' }] as AnnotationGroup[];
+      const update = () => {};
+
+      TestBed.inject(AnnotationsApiService).scheduleAnnotationGroupsUpdate(groups, update);
+
+      expect(annotationsFacade.scheduleAnnotationGroupsUpdate).toHaveBeenCalledWith(groups, update);
     });
   });
 
@@ -246,11 +286,10 @@ describe('AnnotationsApiService', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.merge,
       };
 
@@ -270,11 +309,10 @@ describe('AnnotationsApiService', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
+      const annotationGroupPersistenceData: AnnotationGroupPersistenceData = {
+        groupsToSave: [annotationGroup],
         groupIdsToDelete: [],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.merge,
       };
 
@@ -324,6 +362,19 @@ describe('AnnotationsApiService', () => {
 
       expect(emits).toBeDefined();
       expect(emits).toEqual([{ id: '123' }]);
+    });
+  });
+
+  describe('selectedAnnotationGroups', () => {
+    it('should return selectedAnnotationGroups from annotationsFacade', () => {
+      jest
+        .spyOn(annotationsFacade, 'selectedAnnotationGroups')
+        .mockImplementation(signal([{ id: '123' } as AnnotationGroup]));
+
+      const api = TestBed.inject(AnnotationsApiService);
+
+      expect(api.selectedAnnotationGroups()).toBeDefined();
+      expect(api.selectedAnnotationGroups()).toEqual([{ id: '123' }]);
     });
   });
 
@@ -446,6 +497,16 @@ describe('AnnotationsApiService', () => {
       annotationsApi.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
 
       expect(discardPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
+    });
+  });
+
+  describe('linkAnnotationGroup', () => {
+    it('should link the annotation group based on group id and takeoff id', () => {
+      jest.spyOn(annotationsFacade, 'linkAnnotationGroup').mockImplementation();
+
+      TestBed.inject(AnnotationsApiService).linkAnnotationGroup('annotation-group-id', 'takeoff-id');
+
+      expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('annotation-group-id', 'takeoff-id');
     });
   });
 });

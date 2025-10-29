@@ -1448,6 +1448,66 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('customizeExcelCell', () => {
+    describe('quantityCount', () => {
+      it('should have null value (blank) when value is 0', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        const exportArgs = {
+          gridCell: { rowType: 'data', column: { dataField: 'quantityCount' }, data: { quantityCount: 0 } },
+          excelCell: {
+            value: 0,
+          },
+        };
+        component.customizeExcelCell(exportArgs);
+
+        expect(exportArgs.excelCell.value).toBeNull();
+      });
+
+      it('should have current value when NOT 0', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        const exportArgs = {
+          gridCell: { rowType: 'data', column: { dataField: 'quantityCount' }, data: { quantityCount: 10 } },
+          excelCell: {
+            value: 10,
+          },
+        };
+        component.customizeExcelCell(exportArgs);
+
+        expect(exportArgs.excelCell.value).toEqual(10);
+      });
+    });
+
+    describe('quantityLength', () => {
+      it('should have null value (blank) when value is 0', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        const exportArgs = {
+          gridCell: { rowType: 'data', column: { dataField: 'quantityLength' }, data: { quantityLength: 0 } },
+          excelCell: {
+            value: 0,
+          },
+        };
+        component.customizeExcelCell(exportArgs);
+
+        expect(exportArgs.excelCell.value).toBeNull();
+      });
+
+      it('should have current value when NOT 0', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        const exportArgs = {
+          gridCell: { rowType: 'data', column: { dataField: 'quantityLength' }, data: { quantityLength: 20 } },
+          excelCell: {
+            value: 20,
+          },
+        };
+        component.customizeExcelCell(exportArgs);
+
+        expect(exportArgs.excelCell.value).toEqual(20);
+      });
+    });
+
     describe('- on gridCell rowType - ', () => {
       it('should not change anything if it is not an existing customized type', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -2053,8 +2113,12 @@ describe('SummaryGridComponent', () => {
             expected: { itemDescription: 'description' },
           },
           {
-            item: { id: ['1', '2'], quantity: 10 },
+            item: { id: ['1', '2'], quantityCount: 10 },
             expected: { quantity: 10 },
+          },
+          {
+            item: { id: ['1', '2'], quantityLenth: 20 },
+            expected: { quantity: 20 },
           },
           {
             item: { id: ['1', '2'], sizeString: '1x1x1' },

@@ -51,8 +51,15 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     if (this.sharedGraphicalTakeoffFeatures.areaTool()) {
       data.push(this.toolbarButtonsConfig.areaTakeoff);
     }
+
     data.push(this.toolbarButtonsConfig.lengthTakeoff);
+
+    if (this.sharedGraphicalTakeoffFeatures.autoBranching()) {
+      data.push(this.toolbarButtonsConfig.pathway);
+    }
+
     data.push(this.toolbarButtonsConfig.manualCountTakeoff);
+
     if (this.enableAutoCountTool()) {
       data.push(this.toolbarButtonsConfig.autoCount);
     }
@@ -143,7 +150,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   setActiveLayerAndStyle(layer: LayerNode) {
     this.stateService.setActiveLayer(layer.id);
 
-    if (layer.metadata.styleReferenceId) {
+    if (layer.metadata?.styleReferenceId) {
       this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }

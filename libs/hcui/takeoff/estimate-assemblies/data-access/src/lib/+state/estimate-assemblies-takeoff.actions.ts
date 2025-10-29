@@ -1,7 +1,7 @@
 import { AnnotationGroup } from "@hcworkspace/shared/estimating/annotations/model";
 import { EstimateLineItem } from "@hcworkspace/takeoff/estimate/model";
 import { createAction, props } from "@ngrx/store";
-import { RecommendedItemViewModel } from '@hcworkspace/hcui/content-providers/feature';
+import { RecommendedItemViewModel } from "../models/recommended-item-view.model";
 
 export const refreshEstimateAssemblies = createAction('[Estimate Assemblies Takeoff] Refresh Estimate Assemblies');
 

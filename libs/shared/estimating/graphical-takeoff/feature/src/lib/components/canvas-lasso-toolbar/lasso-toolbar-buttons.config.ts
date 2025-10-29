@@ -5,7 +5,7 @@ import { combineLatest, map, of, take } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 
 @Injectable({
   providedIn: 'root',

@@ -6,19 +6,18 @@
     [attr.data-test-field]="cell.column.dataField"
     [title]="cell.data[cell.column.name]?.value ? cell.data[cell.column.name]?.value : ''"
     [ngClass]="{
-      'cell-value-manually-changed': isCellManuallyChanged(cell),
+      'cell-value-manually-changed': cell.data[cell.column.name]?.isManuallyEdited === true,
       'read-only-cell': cell.data[cell.column.name]?.hasAnnotation,
       'highlight-text': cell.row.isExpanded,
     }"
   >
-    <ng-container
+  <ng-container
       *ngIf="
-        cell.data[cell.column.name]?.hasAnnotation ||
-          (cell.data[cell.column.name]?.isManuallyEdited &&
-            (cell.data.origin === '3D Model' || cell.data.origin === 'Varies'));
+        cell.data[cell.column.name]?.hasAnnotation || (cell.data[cell.column.name]?.isManuallyEdited && 
+         cell.data.origin !== 'Manual');
         else unlinkedCellContent
       "
-    >
+    > 
       <div
         [ngClass]="{
           row: cell.data[cell.column.name]?.hasAnnotation,
@@ -53,54 +52,68 @@
               | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
           }}
         </div>
-        <div class="model-based-edited-quantity-cell" *ngIf="cell.data[cell.column.name]?.isManuallyEdited">
+        <!-- Manually edited cell with undo button -->
+        <div 
+          class="model-based-edited-quantity-cell" 
+          *ngIf="cell.data[cell.column.name]?.isManuallyEdited"
+          [ngClass]="{
+            'align-right': cell.column.alignment === 'right',
+            'align-left': cell.column.alignment === 'left'
+          }"
+        >
           <div
-            #restoreIconContainer
-            id="restoreIconContainer"
-            class="restore-icon-container"
-            *ngIf="
-              cell.data[cell.column.name]?.isManuallyEdited &&
-              (cell.data.origin === '3D Model' || cell.data.origin === 'Varies')
-            "
+            #undoIconContainer
+            id="undoIconContainer"
+            class="undo-icon-container"
+            *ngIf="cell.data[cell.column.name]?.isManuallyEdited"
           >
             <button
               type="button"
-              id="restore-button-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
-              class="col-auto btn btn-icon-only restore-button"
-              aria-label="Settings"
-              (click)="onRestoreClick(cell)"
+              id="undo-button-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
+              class="col-auto btn btn-icon-only undo-button"
+              aria-label="Undo"
+              (click)="onRestoreButtonClick(cell)"
+              #undoButton
             >
               <i class="modus-icons undo-icon" aria-hidden="true">undo</i>
-              <dx-tooltip
-                id="restoreButtonTooltip"
-                [target]="'#restore-button-' + cell.data[cell.column.name]?.quantityTakeoffId"
-                position="top"
-                showEvent="dxhoverstart"
-                hideEvent="dxhoverend"
-              >
-                <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
-                  {{ cell.data.parentId ? t('restoreQuantities') : t('recalculateQuantities') }}
-                </div>
-              </dx-tooltip>
             </button>
+            <dx-tooltip
+              id="undoButtonTooltip"
+              [target]="undoButton"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+            >
+              <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
+                 {{ cell.data.parentId ? t('restoreQuantities') : t('recalculateQuantities') }}
+              </div>
+            </dx-tooltip>
           </div>
           <div class="model-based-edited-quantity-value-container">
             <span
               id="editedQuantityValue-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
               class="edited-quantityValue"
+              #editedValueSpan
             >
               <span class="asterik-symbol">*</span>
               <span>
-                {{
-                  cell.data[cell.column.name]?.value
-                    | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                }}
+                <ng-container [ngSwitch]="cell.column.dataType">
+                  <ng-container *ngSwitchCase="'number'">
+                    {{
+                      cell.data[cell.column.name]?.value
+                        | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                    }}
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ extensionMethods.customCellDisplayValue(cell) }}
+                  </ng-container>
+                </ng-container>
               </span>
             </span>
             <dx-tooltip
               *ngIf="cell.data[cell.column.name]?.isManuallyEdited && !cell.data[cell.column.name]?.hasAnnotation"
               id="manualQuantityValueTooltip"
-              [target]="'#editedQuantityValue-' + cell.data[cell.column.name]?.quantityTakeoffId"
+              [target]="editedValueSpan"
               position="top"
               showEvent="dxhoverstart"
               hideEvent="dxhoverend"
@@ -112,21 +125,36 @@
           </div>
         </div>
       </div>
-    </ng-container>
-   <ng-template #unlinkedCellContent>
-      <div *ngIf="cell.column.dataType === 'number'">
-        <span id="unlinkedCellText"
-          >{{
-            cell.data[cell.column.name]?.value
-              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          }}</span
-        >
+  </ng-container>
+  <ng-template #unlinkedCellContent>
+    <div 
+      *ngIf="cell.column.dataType === 'number'" 
+      class="number-cell-container"
+      [ngClass]="{
+        'align-right': cell.column.alignment === 'right',
+        'align-left': cell.column.alignment === 'left'
+      }"
+    >
+      <div class="annotation-icon-container" *ngIf="!cell.data?.id && extensionMethods.shouldDisplayAnnotationLinkIcon?.(cell)">
+        <svg-icon [id]="'annotation-link-' + cell.rowIndex + '-' + cell.columnIndex" class="annotation-link-icon"
+          src="/assets/images/annotation-link.svg" [svgStyle]="{'height': '18px', 'width': '18px'}">
+        </svg-icon>
+        <dx-tooltip [target]="'#annotation-link-' + cell.rowIndex + '-' + cell.columnIndex" position="top"
+          showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
+            {{ t('linkToAnnotation') }}
+          </div>
+        </dx-tooltip>
       </div>
-      <div *ngIf="cell.column.dataType === 'string'">
-        <span id="unlinkedCellText"
-          > {{ extensionMethods.customCellDisplayValue(cell) }}</span
-        >
-      </div>
-    </ng-template>
+  
+      <span id="unlinkedCellText">{{
+        cell.data[cell.column.name]?.value
+        | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        }}</span>
+    </div>
+    <div *ngIf="cell.column.dataType === 'string'">
+      <span id="unlinkedCellText"> {{ extensionMethods.customCellDisplayValue(cell) }}</span>
+    </div>
+  </ng-template>
   </div>
 </div>

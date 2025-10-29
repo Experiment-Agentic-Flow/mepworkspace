@@ -2,6 +2,7 @@ using hcui_e2e.Helpers.AssemblyBuilder;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.TestData;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -173,6 +174,12 @@ namespace hcui_e2e.Hooks
     {
       var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
       var typeOfItem = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(2).Value?.ToString();
+
+      if (_scenarioContext.TryGetValue("InitialItemDetails", out EstimateLineItemData initialItemDetails))
+      {
+        _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
+        _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeServiceDynamic(initialItemDetails);
+      }
 
       if (myContent == "Item Library-Trade Service" && typeOfItem == "Trade Service")
       {

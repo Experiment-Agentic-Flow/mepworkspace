@@ -1,6 +1,10 @@
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ConnectFilePsetDefinition, PropertyDetail, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+  PropertyDetail,
+  PsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from './change-set-details';
 
 export enum DataProcessorMessageType {
@@ -46,11 +50,10 @@ export type ModelProcessingConfigMap = Record<string, ModelProcessingConfig>;
 
 // Request Payloads
 export interface ProcessConnectFileDataRequest {
-  connectFilesData: ConnectFileDataMap;
-  modelsList: Model3D[]; // Replace metadataMap with the full models list
-  isMetricJob: boolean;
-  psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[];
-  changeSetDetails: ChangeSetDetails[]; // Array of change set details to process
+  connectFileIds: string[]; // IDs of connect files to process
+  modelsList: Model3D[]; // Model metadata with grouping configuration
+  estimateId: string; // Current estimate ID for OPFS access
+  isMetricJob: boolean; // Whether the job uses metric units
 }
 
 // Project Fields Request
@@ -76,8 +79,8 @@ export interface RecomputeItemPropertiesResponse {
 
 // Response Payloads
 export interface ProcessConnectFileDataResponse {
-  parentItems: ConnectFileItem[];
-  childItems: ConnectFileItem[];
+  success: boolean; // Whether the operation succeeded
+  errorMessage?: string; // Optional error message if operation failed
 }
 
 export interface InitResponse {
@@ -121,4 +124,18 @@ export interface ConnectFileProcessingRequest {
   isMetricJob: boolean;
   psetDefinitions: PsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
+}
+
+/**
+ * Interface specifically for data processing in the worker.
+ * Contains only the data fields needed for the actual processing,
+ * excluding metadata like IDs that aren't used in the processing logic.
+ */
+export interface ConnectFileDataProcessingRequest {
+  modelsList: Model3D[]; // Model metadata with grouping configuration
+  isMetricJob: boolean; // Whether the job uses metric units
+  connectFilesData: Record<string, ConnectFileItem[]>; // Connect files data mapped by connect file ID
+  psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]; // PSet definitions for all connect files
+  changeSetDetails: ChangeSetDetails[]; // Change set details for the estimate
+  manualTakeoffData: ConnectFileItem[]; // Manual takeoff data for the estimate
 }

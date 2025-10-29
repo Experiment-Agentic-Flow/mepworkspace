@@ -4,9 +4,12 @@ import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { SharedDrawingsUiModule, DrawingFullNamePipe, DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
+import {
+  DrawingFullNameCellTemplateComponent,
+  DrawingFullNamePipe,
+  SharedDrawingsUiModule,
+} from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -23,8 +26,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxButtonModule,
@@ -55,6 +58,8 @@ import { ScaleSelectComponent } from './components/drawing-grid/templates/scale-
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
+import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
+import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
 import { FoundScaleAiNotificationComponent } from './components/found-ai-scale/found-scale-ai-notification.component';
 import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
@@ -75,8 +80,7 @@ import { VersionDrawingsSelectionGridComponent } from './components/version-draw
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
-import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
+import { AddDrawingsAutoRenameCheckboxComponent } from './components/add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -85,7 +89,6 @@ export const drawingRoutes: Route[] = [
   imports: [
     RouterModule,
     FeatureToggleModule,
-    HcuiSharedLegacyUiModule,
     CommonModule,
     TranslocoModule,
     FormsModule,
@@ -133,6 +136,7 @@ export const drawingRoutes: Route[] = [
     ScaleSelectComponent,
     DrawingFullNamePipe,
     DrawingFullNameCellTemplateComponent,
+    AddDrawingsAutoRenameCheckboxComponent,
   ],
   declarations: [
     AddDrawingsComponent,

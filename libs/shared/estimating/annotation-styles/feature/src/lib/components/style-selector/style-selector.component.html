@@ -3,19 +3,55 @@
   id="style-selector"
   [clearable]="false"
   [searchable]="false"
-  [items]="filteredStyles"
-  [ngModel]="selectedStyleId"
-  (change)="onStyleSelectionChanged($event)"
+  [items]="filteredStyles()"
+  [ngModel]="selectedStyle"
+  (ngModelChange)="styleSelectionChanged.emit($event)"
   (close)="onStyleClosed()"
   bindLabel="name"
   bindValue="id"
   [closeOnSelect]="true"
   [dropdownPosition]="dropdownPosition"
   *transloco="let t; read: 'stylesFeature.styleSelector'"
+  notFoundText="{{ t('noItemsFound') }}"
 >
   <ng-template ng-loadingspinner-tmp>
     <span></span>
   </ng-template>
+
+  <ng-template ng-label-tmp let-item="item">
+    <div class="option-container">
+      <mep-point-style-viewer
+        [circleStyle]="item.pointStyle"
+        [symbolPointId]="item.symbolPointId"
+        [fill]="item.fillColor"
+        [strokeColor]="item.pointColor"
+        [strokeWidth]="item.strokeWidth"
+        [radius]="item.pointSize"
+        [height]="19"
+        [width]="19"
+      />
+      <mep-line-style-viewer [color]="item.lineColor" [pattern]="item.linePattern" [size]="15" />
+      <span>{{ item.name }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template ng-option-tmp let-data="item">
+    <div class="option-container">
+      <mep-point-style-viewer
+        [circleStyle]="data.pointStyle"
+        [symbolPointId]="data.symbolPointId"
+        [fill]="data.fillColor"
+        [strokeColor]="data.pointColor"
+        [strokeWidth]="data.strokeWidth"
+        [radius]="data.pointSize"
+        [height]="22"
+        [width]="22"
+      />
+      <mep-line-style-viewer [color]="data.lineColor" [pattern]="data.linePattern" [size]="18"></mep-line-style-viewer>
+      <span>{{ data.name }}</span>
+    </div>
+  </ng-template>
+
   <ng-template ng-header-tmp>
     <div class="style-select-filter" *transloco="let tc">
       <div class="theme-input-icon ticons ticons-filter"></div>
@@ -24,9 +60,8 @@
         type="text"
         class="theme-input input-with-icon"
         placeholder="{{ t('filterStyles') }}"
-        [ngModel]="searchValue"
-        (ngModelChange)="filterStyles($event)"
-        (change)="changeFilter($event)"
+        [(ngModel)]="searchValue"
+        (change)="$event.stopPropagation()"
         autocomplete="off"
       />
       <button
@@ -49,9 +84,11 @@
       </button>
     </div>
   </ng-template>
+
   <ng-template ng-footer-tmp>
     <div id="manage-styles" data-product-id="manageStylesDropdownButton" (click)="onManageStyleClicked()">
-      {{ t('manageStyles') }}
+      <i class="modus-icons">pencil</i>
+      <span>{{ t('manageStyles') }}</span>
     </div>
   </ng-template>
 </ng-select>

@@ -90,7 +90,12 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.initialize();
 
     this.action = PdSelectorAction.Initialization;
-    this.navigationService.action = NavigationServiceAction.Cancel;
+
+    // If the action is not 'Reload', set it to 'Cancel' to avoid reloading unnecessarily.
+    if (this.navigationService.action !== NavigationServiceAction.Reload) {
+      this.navigationService.action = NavigationServiceAction.Cancel;
+    }
+
     this.deviceUseCase = this.navigationService.deviceUseCase;
     this.navigationService.deviceUseCase = null;
 

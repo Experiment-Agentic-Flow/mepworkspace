@@ -4,9 +4,6 @@ import {
   SummaryNotificationError,
   PriceUpdateEstimateLineItemsLoaded,
   CheckingPriceUpdateForEstimateLineItems,
-  ApplyPricingUpdateforEstimateLineItems,
-  ApplyPricingUpdateforEstimateLineItemsSuccess,
-  ApplyPricingUpdateforEstimateLineItemsError,
   FilterSummaryPricingUpdateItems,
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
@@ -170,61 +167,6 @@ describe('Summary Reducer', () => {
     });
   });
 
-  describe('PricingUpdateforEstimateLineItems Actions', () => {
-    it('should set priceUpdateEstimateLineItemsInProgress status as true when update started', () => {
-      const previousState = <any>{
-        priceUpdateEstimateLineItemsInProgress: false,
-      };
-      const action = new ApplyPricingUpdateforEstimateLineItems();
-      const result = summaryReducer(previousState, action);
-
-      expect(result.priceUpdateEstimateLineItemsInProgress).toBeTruthy();
-    });
-
-    it('should set priceUpdateEstimateLineItemsInProgress status as false once update done', () => {
-      const previousState = <any>{
-        priceUpdateEstimateLineItemsInProgress: true,
-        priceUpdateEstimateLineItemsCompleted: false,
-      };
-      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
-      const result = summaryReducer(previousState, action);
-
-      expect(result.priceUpdateEstimateLineItemsInProgress).toBeFalsy();
-    });
-
-    it('should set priceUpdateEstimateLineItemsCompleted status as true once update done', () => {
-      const previousState = <any>{
-        priceUpdateEstimateLineItemsInProgress: true,
-        priceUpdateEstimateLineItemsCompleted: false,
-      };
-      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
-      const result = summaryReducer(previousState, action);
-
-      expect(result.priceUpdateEstimateLineItemsCompleted).toBeTruthy();
-    });
-
-    it('should set priceUpdateEstimateLineItemsInProgress status as false once update has error', () => {
-      const previousState = <any>{
-        priceUpdateEstimateLineItemsInProgress: true,
-        priceUpdateEstimateLineItemsCompleted: false,
-      };
-      const action = new ApplyPricingUpdateforEstimateLineItemsError('failed');
-      const result = summaryReducer(previousState, action);
-
-      expect(result.priceUpdateEstimateLineItemsInProgress).toBeFalsy();
-    });
-
-    it('should disable filterPricingUpdateItems after apply pricing update success', () => {
-      const previousState = <any>{
-        filterPricingUpdateItems: true,
-      };
-      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
-      const result = summaryReducer(previousState, action);
-
-      expect(result.filterPricingUpdateItems).toBeFalsy();
-    });
-  });
-
   describe('Summary items filters', () => {
     it('should set appropriate filter flags when applying the Pricing Update filter', () => {
       const previousState = <any>{
@@ -320,16 +262,6 @@ describe('Summary Reducer', () => {
       const result = summaryReducer(previousState, action);
 
       expect(result.summaryGridLoaded).toEqual(true);
-    });
-
-    it('should update the summary grid as no longer loaded after apply pricing update success', () => {
-      const previousState = <any>{
-        summaryGridLoaded: true,
-      };
-      const action = new ApplyPricingUpdateforEstimateLineItemsSuccess('success');
-      const result = summaryReducer(previousState, action);
-
-      expect(result.summaryGridLoaded).toBeFalsy();
     });
   });
 

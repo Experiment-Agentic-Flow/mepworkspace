@@ -20,7 +20,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-
+import { PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -29,6 +29,8 @@ export class TakeoffItemDataSourceConfig {
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
+  private cellDataToRestore: PropertyResetRequest = null;
+  private selectedRowItem: ConnectFileItem | null = null;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
@@ -50,15 +52,44 @@ export class TakeoffItemDataSourceConfig {
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       this.modelsList = models || [];
     });
-    
-    this.estimatesApi.selectedEstimate$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(selectedEstimate => {
-        if (selectedEstimate) {
-          this.selectedEstimateId = selectedEstimate.id;
-          this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
-        }
+
+    this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimate) => {
+      if (selectedEstimate) {
+        this.selectedEstimateId = selectedEstimate.id;
+        this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
+      }
+    });
+
+    this.quantityTakeoffManagerFacade.getPropertyCellDataToReset$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((cellData) => !!cellData) // Only proceed if cellData is truthy
+      )
+      .subscribe((cellData) => {
+        this.cellDataToRestore = cellData;
+        this.removePropertyChangeset(cellData);
       });
+
+    this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isResetted) => {
+        if (isResetted && this.cellDataToRestore) {
+          this.resetCellDataInOPFS(this.cellDataToRestore);
+          this.cellDataToRestore = null; //clear after use
+        } else {
+          console.error('Failed to reset the data for field');
+          return;
+        }
+    });
+
+    this.quantityTakeoffManagerFacade.selectedRowItem$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(item => !!item)
+      )
+      .subscribe(item => {
+        this.selectedRowItem = item;
+        });
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -161,9 +192,14 @@ export class TakeoffItemDataSourceConfig {
    * @returns Promise that resolves when the deletion process is complete
    */
   private async handleGridDelete(key: string): Promise<void> {
-    try {
-      // Fetch the item or element to delete from OPFS
-      const item = (await this.getItemFromOPFS(key)) || (await this.getElementFromOPFS(key));
+    try {// Use selectedRowItem to determine if this is an element and get its parentId
+      const isSelectedItem = this.selectedRowItem?.id === key;
+      const parentId = isSelectedItem ? this.selectedRowItem?.parentId : undefined;
+      
+      // Try to get the item first - if parentId is provided, we can efficiently look up elements directly
+      let item = parentId 
+        ? await this.getElementFromOPFS(key, parentId)
+        : await this.getItemFromOPFS(key);
 
       if (!item) {
         console.warn(`Item with key ${key} not found for deletion`);
@@ -200,18 +236,21 @@ export class TakeoffItemDataSourceConfig {
     try {
       // Get the parent ID for potential parent updates
       const parentId = element.parentId;
+      
+      if (!parentId) {
+        console.error(`Cannot delete element with ID: ${element.id} - missing parentId`);
+        return false;
+      }
 
       // Delete the element first
-      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id);
+      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id, parentId);
       if (!success) {
         console.error(`Failed to delete element with ID: ${element.id}`);
         return false;
       }
 
       // Always update the parent item after element deletion if a parentId exists
-      if (parentId) {
-        await this.updateParentAfterElementDeletion(parentId);
-      }
+      await this.updateParentAfterElementDeletion(parentId);
 
       return true;
     } catch (error) {
@@ -248,13 +287,13 @@ export class TakeoffItemDataSourceConfig {
         console.warn('No recomputed values available for updating parent item');
         return;
       }
-      
+
       // Apply the recomputed values to the parent
       this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
 
       // Replace the parent item with updated properties
       const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
-      
+
       if (!replaceSuccess) {
         console.error(`Failed to replace parent item ${parentId} during update after element deletion`);
       }
@@ -276,8 +315,10 @@ export class TakeoffItemDataSourceConfig {
     }
 
     // Delete all child elements associated with this item
-    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElement(itemId, true);
+    // Use the deleteElementsByParentId method which will remove the entire elements file
+    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteElementsByParentId(itemId);
     if (!elementsDeleted) {
+      console.warn(`Failed to delete elements for parent ${itemId}, but parent was deleted successfully`);
       return false;
     }
 
@@ -325,7 +366,9 @@ export class TakeoffItemDataSourceConfig {
     values: Record<string, { value: any } | string>
   ): Promise<boolean> {
     // Find the item to update
-    const item = parentId ? await this.getElementFromOPFS(key) : await this.getItemFromOPFS(key);
+    const item = parentId 
+      ? await this.getElementFromOPFS(key, parentId) 
+      : await this.getItemFromOPFS(key);
     if (!item) {
       return false;
     }
@@ -379,10 +422,14 @@ export class TakeoffItemDataSourceConfig {
   /**
    * Retrieves an estimate element by its unique key from OPFS
    * @param key The ID of the item to find
+   * @param parentId Parent ID for element retrieval
    * @returns The found item or undefined if not found
    */
-  private async getElementFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
-    return await this.quantityTakeoffOPFSService.getEstimateElementById(key);
+  private async getElementFromOPFS(key: string, parentId: string): Promise<ConnectFileItem | undefined> {
+    if (!parentId) {
+      throw new Error(`ParentId is required when fetching element ${key}`);
+    }
+    return await this.quantityTakeoffOPFSService.getEstimateElementById(key, parentId);
   }
 
   /**
@@ -503,17 +550,39 @@ export class TakeoffItemDataSourceConfig {
 
   private getPropertyTypeForItemProperty(item: ConnectFileItem, propKey: string): PropertyType | undefined {
     // Find the ActivePropertiesInfo for the parent item's jobModelId
-    const activePropsInfo = this.modelsList.find((info) => info.id === item.jobModelId);
+    const activePropsInfo = this.modelsList.find((info) => info.id === item?.jobModelId);
     if (!activePropsInfo) return undefined;
 
+    // Handle potential suffix in propKey based on jobModelId
+    const suffix = `_${item?.jobModelId}`;
+
+    // Strip suffix if present
+    const strippedPropKey = propKey.endsWith(suffix) ? propKey.split(suffix)[0] : propKey;
+
     // Try to match by propertyName,pSetName format if prop contains a comma
-    if (propKey.includes(',')) {
-      const [propertyName, pSetName] = propKey.split(',');
+    if (strippedPropKey.includes(',')) {
+      const [propertyName, pSetName] = strippedPropKey.split(',');
       const psetDef = activePropsInfo.activeProperties.find(
         (def) => def.propertyName === propertyName && def.pSetName === pSetName
       );
       return psetDef?.propertyType;
     }
+  }
+
+  /**
+   * Determines if a property is quantitative (numeric) based on its type
+   * @param propertyType The property type to check
+   * @param propertyName The name of the property
+   * @returns True if the property is quantitative, false otherwise
+   */
+  isQuantitativeProperty(propertyType: PropertyType, propertyName: string): boolean {
+    // Check the property type
+    return (
+      propertyType === PropertyType.LengthMeasure ||
+      propertyType === PropertyType.AreaMeasure ||
+      propertyType === PropertyType.VolumeMeasure ||
+      propertyName === 'count'
+    );
   }
   /**
    * Updates the parent item when an element is updated
@@ -529,11 +598,7 @@ export class TakeoffItemDataSourceConfig {
     prevValue: number | string
   ): Promise<void> {
     const propertyType = this.getPropertyTypeForItemProperty(parentItem, prop);
-    const isQuantitative =
-      propertyType === PropertyType.LengthMeasure ||
-      propertyType === PropertyType.AreaMeasure ||
-      propertyType === PropertyType.VolumeMeasure ||
-      prop === 'count';
+    const isQuantitative = this.isQuantitativeProperty(propertyType, prop);
 
     // Branch 1: Property does not exist
     if (!parentItem[prop]) {
@@ -573,27 +638,36 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
-    const fieldsToLoad = this.fieldsToProject;
+    const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
+      parentItem,
+      prop
+    );
+    if (newParentValue === undefined) {
+      // No change needed if undefined
+      return;
+    }
+    parentItem[prop].originalValue = parentItem[prop].value;
+    // Ensure the value is a string, defaulting to empty if newParentValue is null/undefined
+    parentItem[prop].value = newParentValue ?? '';
+  }
 
+  private async resolveDescriptiveParentPropertyValueFromChildren(
+    parentItem: ConnectFileItem,
+    prop: string
+  ): Promise<string | null | undefined> {
     const childElementsOfParent = await firstValueFrom(
-      this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentItem.id, fieldsToLoad)
+      this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentItem.id, this.fieldsToProject)
     );
     if (!childElementsOfParent.length) {
       // No children to aggregate, do not update parent
       return;
     }
-
-    parentItem[prop].originalValue = parentItem[prop].value;
-
     const childPropertyValues = childElementsOfParent.map((child) => child[prop]?.value);
     // Determine the new value for the parent property.
     const firstVal = childPropertyValues[0];
     const allSame = childPropertyValues.every((v) => v === firstVal);
 
-    let newParentValue: string | null | undefined = allSame ? firstVal : this.varies;
-
-    // Ensure the value is a string, defaulting to empty if newParentValue is null/undefined
-    parentItem[prop].value = newParentValue ?? '';
+    return allSame ? firstVal : this.varies;
   }
 
   /**
@@ -611,8 +685,14 @@ export class TakeoffItemDataSourceConfig {
   ): Promise<boolean> {
     // Persist the update
     if (isElementUpdate) {
+      // When updating an element, we need the parentId
+      if (!item.parentId) {
+        console.error(`Cannot update element with ID: ${item.id} - missing parentId`);
+        return false;
+      }
       return await this.quantityTakeoffOPFSService.updateEstimateElement(
         item.id,
+        item.parentId,
         propertyUpdated,
         item[propertyUpdated]
       );
@@ -639,30 +719,25 @@ export class TakeoffItemDataSourceConfig {
     }
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
-  }
-
   /**
    * Updates parent item properties with recomputed values from child elements
    * @param parentItem The parent item to update
    * @param recomputedValues The recomputed property values from child elements
    */
   private updateParentPropertiesWithRecomputedValues(
-    parentItem: ConnectFileItem, 
+    parentItem: ConnectFileItem,
     recomputedValues: { [key: string]: string | number }
   ): void {
     // Create a Map for constant-time property lookups
     const keys = Object.keys(recomputedValues);
-    
+
     // Process only keys that exist in the parent item
     for (const key of keys) {
       if (!(key in parentItem)) continue;
-      
+
       const parentProp = parentItem[key];
       const recomputedValue = recomputedValues[key];
-      
+
       // Handle PropertyDetail objects
       if (this.isPropertyDetail(parentProp)) {
         if (parentProp.isManuallyEdited) {
@@ -677,5 +752,120 @@ export class TakeoffItemDataSourceConfig {
         parentItem[key] = recomputedValue;
       }
     }
+  }
+
+  private removePropertyChangeset(propertyResetRequest: PropertyResetRequest): void {
+    const takeoffEntry = propertyResetRequest.takeoffData;
+
+    const removeChangesetRequest: ChangeSetUpdateRequest = {
+      id: takeoffEntry.id,
+      estimateId: this.selectedEstimateId,
+      parentId: takeoffEntry.parentId ?? null,
+      changeset: {
+        fieldName: propertyResetRequest.fieldName,
+        value: null,
+      },
+    };
+
+    // Dispatch the action to reset the quantity
+    this.quantityTakeoffManagerFacade.removePropertyChangeset(removeChangesetRequest);
+  }
+
+  private async resetCellDataInOPFS(propertyCellDataToReset: PropertyResetRequest): Promise<void> {
+    const fieldName = propertyCellDataToReset.fieldName;
+    const takeoffEntry = { ...propertyCellDataToReset.takeoffData };
+    const manuallyEditedValue = takeoffEntry[fieldName].value;
+    const originalModelValue = takeoffEntry[fieldName].originalValue;
+    // Now reset the property
+    takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
+    const resetSuccess = await this.updateEstimateItemOrElementOnOPFS(takeoffEntry, fieldName, !!takeoffEntry.parentId);
+    if (!resetSuccess) {
+      console.error(`Failed to reset the data for ${takeoffEntry.parentId ? 'element' : 'item'} field: ${fieldName}`);
+      return;
+    }
+
+    // If it's an element, update its parent
+    if (takeoffEntry.parentId) {
+      await this.updateItemAfterElementReset(
+        takeoffEntry.parentId,
+        fieldName,
+        originalModelValue,
+        manuallyEditedValue
+      );
+    }
+
+    return;
+  }
+
+  /**
+   * Updates a parent item after an element property has been reset.
+   * This function now correctly handles all edge cases by reusing the main update logic.
+   * @param parentId The ID of the parent item
+   * @param fieldName The name of the field that was reset
+   * @param originalModelValue The new (restored) value of the element property
+   * @param manuallyEditedValue The previous (manually edited) value of the element property
+   */
+  private async updateItemAfterElementReset(
+    parentId: string,
+    fieldName: string,
+    originalModelValue: number | string,
+    manuallyEditedValue: number | string
+  ): Promise<void> {
+    try {
+      const parentItem = await this.getItemFromOPFS(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found during element reset.`);
+        return;
+      }
+      await this.updateParentItemOnElementUpdate(
+        parentItem,
+        fieldName,
+        originalModelValue,
+        manuallyEditedValue
+      );
+
+      await this.updateEstimateItemOrElementOnOPFS(
+        parentItem,
+        fieldName,
+        false
+      );
+    } finally {
+      this.quantityTakeoffManagerFacade.elementResetCompleted();
+    }
+  }
+
+  private async resetTakeoffPropertyValue(takeoffEntry, fieldName) {
+    const propertyDetail: PropertyDetail = { ...takeoffEntry[fieldName] };
+    const isQuantitative = this.isQuantitativeProperty(propertyDetail.propertyType, fieldName);
+
+    if (isQuantitative) {
+      // For both items and elements, reset to original value for quantitative properties
+      propertyDetail.value = propertyDetail.originalValue;
+    } else {
+      // Non-quantitative (descriptive) properties
+      if (!takeoffEntry.parentId) {
+        // For parent items only, recalculate descriptive properties from child elements
+        const newParentValue: string | null | undefined = await this.resolveDescriptiveParentPropertyValueFromChildren(
+          takeoffEntry,
+          fieldName
+        );
+        if (newParentValue === undefined) {
+          // No change needed if undefined
+          return propertyDetail;
+        }
+        propertyDetail.value = newParentValue;
+      } else {
+        // For elements with descriptive properties, reset to original value
+        propertyDetail.value = propertyDetail.originalValue;
+      }
+    }
+    propertyDetail.originalValue = null;
+    propertyDetail.isManuallyEdited = false;
+    return propertyDetail;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 }

@@ -2,11 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
   ApplicationSettings,
+  CompanyDetails,
   Region,
   RegionalSettings,
 } from '@hcworkspace/shared/application-settings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
@@ -27,7 +28,7 @@ describe('ApplicationSettingsEffects', () => {
   let toastServiceStub: ToastService;
   let mepToastServiceStub: MepToastService;
   let router: Router;
-  let applicationSettingsFacadestub: ApplicationSettingsFacade
+  let applicationSettingsFacadestub: ApplicationSettingsFacade;
 
   beforeEach(() => {
     applicationSettingsServiceStub = MockService(ApplicationSettingsService);
@@ -63,14 +64,15 @@ describe('ApplicationSettingsEffects', () => {
       providers: [
         ApplicationSettingsEffects,
         {
-          provide: ApplicationSettingsFacade, useValue: applicationSettingsFacadestub
+          provide: ApplicationSettingsFacade,
+          useValue: applicationSettingsFacadestub,
         },
         { provide: ApplicationSettingsService, useValue: applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useValue: regionalSettingsServiceStub },
         { provide: ToastService, useValue: toastServiceStub },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: Router, useValue: router },
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
       ],
     });
 
@@ -108,10 +110,7 @@ describe('ApplicationSettingsEffects', () => {
       );
     });
 
-    [
-      { region: null },
-      { region: undefined },
-    ].forEach((testCase) => {
+    [{ region: null }, { region: undefined }].forEach((testCase) => {
       it(`should call getApplicationSettings and return selectRegionForApplicationSettings action when region is NOT configured`, (done) => {
         actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
         const appSettings: ApplicationSettings = {
@@ -255,7 +254,7 @@ describe('ApplicationSettingsEffects', () => {
           hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
         );
         expect(toastServiceSpy).toHaveBeenCalledTimes(1);
-      })
+      });
     });
   });
 
@@ -313,7 +312,127 @@ describe('ApplicationSettingsEffects', () => {
         );
 
         expect(mepToastServiceSpy).toHaveBeenCalled();
-      })
+      });
+    });
+  });
+  describe('loadCompanyDetails$', () => {
+    it('should call getCompanyDetails and return loadCompanyDetailsSuccess', () => {
+      actions$ = of(ApplicationSettingsActions.loadCompanyDetails);
+
+      const companyDetails: CompanyDetails = {
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: 'Suite 100',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'Test Country',
+        tenant: 'tenant123',
+      };
+
+      const serviceSpy = jest
+        .spyOn(applicationSettingsServiceStub, 'getCompanyDetails')
+        .mockReturnValue(of(companyDetails));
+
+      const resultData: any = [];
+      subject.loadCompanyDetails$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(resultData.length).toEqual(1);
+      expect(resultData[0]).toEqual(
+        ApplicationSettingsActions.loadCompanyDetailsSuccess({
+          companyDetails,
+        })
+      );
+    });
+
+    it('should emit loadCompanyDetailsFailure when an error happens', () => {
+      actions$ = of(ApplicationSettingsActions.loadCompanyDetails);
+
+      const error = 'failed to load company details';
+      jest.spyOn(applicationSettingsServiceStub, 'getCompanyDetails').mockReturnValue(throwError(error));
+
+      const resultData: any = [];
+      subject.loadCompanyDetails$.subscribe((result) => resultData.push(result));
+
+      expect(resultData[0]).toEqual(ApplicationSettingsActions.loadCompanyDetailsFailure({ error }));
+    });
+
+    it('should return loadCompanyDetailsSuccess with empty object when companyDetails is null', () => {
+      const customerId = 'customer123';
+      actions$ = of(ApplicationSettingsActions.loadCompanyDetails({ customerId }));
+
+      const serviceSpy = jest.spyOn(applicationSettingsServiceStub, 'getCompanyDetails').mockReturnValue(of(null));
+
+      const resultData: any = [];
+      subject.loadCompanyDetails$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(customerId);
+      expect(resultData.length).toEqual(1);
+      expect(resultData[0]).toEqual(
+        ApplicationSettingsActions.loadCompanyDetailsSuccess({
+          companyDetails: {} as CompanyDetails,
+        })
+      );
+    });
+  });
+  describe('saveCompanyDetails$', () => {
+    it('should call saveCompanyDetails from service and return saveCompanyDetailsSuccess action', () => {
+      const companyDetails = {
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: 'Suite 100',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'Test Country',
+        tenant: 'tenant123',
+      };
+
+      actions$ = of(ApplicationSettingsActions.saveCompanyDetails({ companyDetails }));
+
+      const serviceSpy = jest
+        .spyOn(applicationSettingsServiceStub, 'saveCompanyDetails')
+        .mockReturnValue(of(companyDetails));
+
+      const resultActions = [];
+      subject.saveCompanyDetails$.subscribe((d) => resultActions.push(d));
+
+      expect(resultActions.length).toEqual(1);
+      expect(resultActions[0]).toEqual(ApplicationSettingsActions.saveCompanyDetailsSuccess({ companyDetails }));
+      expect(serviceSpy).toHaveBeenCalledWith(companyDetails);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit saveCompanyDetailsFailure and show toast when an error happens', () => {
+      const companyDetails = {
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'Test Country',
+        tenant: 'tenant123',
+      };
+
+      actions$ = hot('a', { a: ApplicationSettingsActions.saveCompanyDetails({ companyDetails }) });
+      const error = 'error saving company details';
+      jest.spyOn(applicationSettingsServiceStub, 'saveCompanyDetails').mockReturnValue(cold('#', {}, error));
+
+      const mepToastServiceSpy = jest.spyOn(mepToastServiceStub, 'error');
+      const translocoServiceSpy = jest
+        .spyOn(TestBed.inject(TranslocoService), 'translate')
+        .mockReturnValue('failedSaveCompanyDetails');
+
+      expect(subject.saveCompanyDetails$).toSatisfyOnFlush(() => {
+        expect(subject.saveCompanyDetails$).toBeObservable(
+          hot('a', { a: ApplicationSettingsActions.saveCompanyDetailsFailure({ error }) })
+        );
+        expect(mepToastServiceSpy).toHaveBeenCalledTimes(1);
+        expect(mepToastServiceSpy).toHaveBeenCalledWith('failedSaveCompanyDetails');
+        expect(translocoServiceSpy).toHaveBeenCalledWith('failedSaveCompanyDetails');
+      });
     });
   });
 });

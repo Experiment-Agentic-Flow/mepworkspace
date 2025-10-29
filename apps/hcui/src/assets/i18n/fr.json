@@ -108,6 +108,8 @@
       "supplier": "Fournisseur",
       "quoteRequest": "Demande d'offre",
       "quantity": "Quantité",
+      "quantityCount": "Compte",
+      "quantityLength": "Longueur",
       "price": "Prix",
       "discount": "Rabais",
       "net": "Net",
@@ -375,6 +377,7 @@
       "rentalEquipment": "Matériel de location",
       "generalExpenses": "Frais généraux",
       "subContractors": "Sous-traitants",
+      "quotes": "Citations",
       "finalPricing": "Prix final"
     },
     "laborTab": {
@@ -741,7 +744,7 @@
     "title": "Contacts",
     "createNew": "Créer",
     "person": "Personne",
-    "company": "Entreprise",
+    "company": "Nom de l'entreprise",
     "name": "Nom",
     "email": "E-mail",
     "phoneNumber": "Numéro de téléphone",
@@ -755,7 +758,7 @@
     "lastNamePlaceholder": "Entrer le nom",
     "emailPlaceholder": "Entrer l'e-mail",
     "phoneNumberPlaceholder": "Entrer le numéro de téléphone",
-    "companyPlaceholder": "Entrer la raison sociale",
+    "companyPlaceholder": "Entrez le nom de l'entreprise",
     "create": "Créer",
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -834,22 +837,27 @@
   },
   "address": {
     "address": "Adresse",
-    "addressLine1": "Ligne d'adresse 1",
-    "addressLine2": "Ligne d'adresse 2",
-    "city": "Ville",
-    "stateProvince": "État / Province / Région",
-    "postalCode": "CP / Code postal",
+    "addressLine1": "Adresse Ligne 1",
+    "addressLine2": "Adresse Ligne 2",
+    "city": "Ville/village",
+    "stateProvince": "État/Province/Comté",
+    "postalCode": "Code postal",
     "country": "Pays",
-    "addressLine1Placeholder": "Entrer une adresse ligne 1",
-    "addressLine2Placeholder": "Entrer une adresse ligne 2",
-    "cityPlaceholder": "Entrer une ville",
-    "stateProvincePlaceholder": "Entrer un état / canton / région",
-    "postalCodePlaceholder": "Entrer un CP / code postal",
-    "countryPlaceholder": "Entrer un pays",
-    "noCountriesFound": "Aucun pays trouvé"
+    "addressLine1Placeholder": "Entrez la ligne d'adresse 1",
+    "addressLine2Placeholder": "Entrez la ligne d'adresse 2",
+    "cityPlaceholder": "Entrez la ville/commune",
+    "stateProvincePlaceholder": "Entrez l'état/la province/le comté",
+    "postalCodePlaceholder": "Entrez le code postal",
+    "countryPlaceholder": "Sélectionnez un pays",
+    "noCountriesFound": "Aucun pays trouvé",
+    "addressLine1Invalid": "La ligne d'adresse 1 est invalide",
+    "addressLine2Invalid": "La ligne d'adresse 2 est invalide",
+    "cityInvalid": "La ville est invalide",
+    "stateProvinceInvalid": "L'état/la province/le comté est invalide",
+    "postalCodeInvalid": "Le code postal est invalide"
   },
   "country-select": {
-    "countryPlaceholder": "Entrer un pays",
+    "countryPlaceholder": "Sélectionnez un pays",
     "noCountriesFound": "Aucun pays trouvé"
   },
   "itemCatalogDescription": {
@@ -1231,5 +1239,6 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
-  }
+  },
+    "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer."
 }

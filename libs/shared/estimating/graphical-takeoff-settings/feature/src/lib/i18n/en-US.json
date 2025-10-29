@@ -1,6 +1,12 @@
 {
   "settings": "Settings",
   "scales": "Scales",
+  "companyDetails": "Details",
+  "companyDetailsSettings": {
+    "companyName": "Company Name",
+    "companyNamePlaceholder": "Enter company name",
+     "companyNameInvalid": "Company Name is invalid"
+  },
   "goBack": "Go Back",
   "performance": "Performance",
   "canvasSettings": {

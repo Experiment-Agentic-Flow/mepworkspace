@@ -2,44 +2,31 @@ import { Injectable } from '@angular/core';
 import { PrimaryDrawingStateService } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
-
-  selectedAnnotationGroup$: Observable<AnnotationGroup>;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  currentAnnotation$: Observable<AnnotationGroup>;
-  currentAnnotationLinkedQty$: Observable<Quantities>;
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
-    private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
-    this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
-      map((selectedAnnotationGroups) => (selectedAnnotationGroups.length > 0 ? selectedAnnotationGroups[0] : undefined))
-    );
+
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
-
   }
 }

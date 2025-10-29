@@ -1,38 +1,42 @@
 <form [formGroup]="updateAnnotationStyleForm" *transloco="let t; read: 'stylesFeature.style'">
-  <div class="properties-container" *ngIf="canApplyPointSize$ | async">
-    <div class="form-group">
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
-      <mep-symbol-point-selector
-        [selectedAnnotations]="selectedAnnotations$ | async"
-        (onPointStyleChanged)="onPointStyleChanged($event)"
-      ></mep-symbol-point-selector>
-    </div>
+  <div class="properties-container">
+    @if (canApplyPointStyle$ | async) {
+      <div class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
+        <mep-symbol-point-selector
+          [selectedAnnotations]="selectedAnnotations$ | async"
+          (onPointStyleChanged)="onPointStyleChanged($event)"
+        ></mep-symbol-point-selector>
+      </div>
+    }
 
-    <div class="form-group">
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('pointSize') }}</label>
-      <input
-        id="point-size-input"
-        type="number"
-        class="theme-input"
-        formControlName="radius"
-        placeholder="{{ differentValues.areDifferentValuesForRadius ? t('multipleValues') : '' }}"
-        min="1"
-        max="200"
-        onkeydown="return event.keyCode !== 190"
-      />
-      <label
-        class="theme-input-error-message"
-        *ngIf="this.formControls.radius.dirty && this.formControls.radius.errors?.required"
-      >
-        {{ t('pointSizeRequired') }}
-      </label>
-      <label
-        class="theme-input-error-message"
-        *ngIf="this.formControls.radius.errors?.min || this.formControls.radius.errors?.max"
-      >
-        {{ t('pointSizeValidation') }}
-      </label>
-    </div>
+    @if (canApplyPointSize$ | async) {
+      <div class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('pointSize') }}</label>
+        <input
+          id="point-size-input"
+          type="number"
+          class="theme-input"
+          formControlName="radius"
+          placeholder="{{ differentValues.areDifferentValuesForRadius ? t('multipleValues') : '' }}"
+          min="1"
+          max="200"
+          onkeydown="return event.keyCode !== 190"
+        />
+        <label
+          class="theme-input-error-message"
+          *ngIf="this.formControls.radius.dirty && this.formControls.radius.errors?.required"
+        >
+          {{ t('pointSizeRequired') }}
+        </label>
+        <label
+          class="theme-input-error-message"
+          *ngIf="this.formControls.radius.errors?.min || this.formControls.radius.errors?.max"
+        >
+          {{ t('pointSizeValidation') }}
+        </label>
+      </div>
+    }
   </div>
 
   <div class="properties-container" *ngIf="canApplyFontFamily$ | async">
@@ -133,7 +137,9 @@
       <label class="theme-input-label">{{ t('transparency') }}</label>
       <input type="range" class="theme-input p-0" formControlName="transparency" min="0" max="80" />
     </div>
-    <div class="label-font" data-test-id="annotationStyleTransparencyValue">{{ this.formControls.transparency.value }}%</div>
+    <div class="label-font" data-test-id="annotationStyleTransparencyValue">
+      {{ this.formControls.transparency.value }}%
+    </div>
   </div>
 
   <div *ngIf="canApplyPointLabel$ | async">

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, withLatestFrom, tap, distinctUntilChanged } from 'rxjs/operators';
+import { take } from 'rxjs';
 
 import { EMPTY, of } from 'rxjs';
 import * as LoadActions from './load.actions';
@@ -10,6 +11,9 @@ import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
 import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { createAction } from '@ngrx/store';
+
 
 @Injectable()
 export class LoadEffects {
@@ -17,6 +21,7 @@ export class LoadEffects {
   private loadService$ = inject(LoadService);
   private loadFacade$ = inject(LoadFacade);
   private webViewService = inject(WebViewService);
+  private applyService = inject(ApplyStateService);
 
   getLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
@@ -178,8 +183,12 @@ export class LoadEffects {
   calculateTruePower$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(LoadActions.calculateTruePower),
-      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$),
-      switchMap(([, load, truePowerOptions]) => {
+      withLatestFrom(
+        this.loadFacade$.fetchedProjectId$,
+        this.loadFacade$.fetchedLoadId$,
+        this.loadFacade$.fetchedLoad$,
+        this.loadFacade$.truePowerOptions$),
+      switchMap(([, projectId, loadId, load, truePowerOptions]) => {
         let calculateTruePowerRequest = {} as CalculateTruePowerRequest;
 
         calculateTruePowerRequest = {
@@ -190,9 +199,29 @@ export class LoadEffects {
         };
 
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
-          map((response: number | undefined) => {
+          mergeMap((response: number | undefined) => {
             //console.log('New true power will be ' + response);
-            return LoadActions.calculateTruePowerSuccess({ truePower: response! });
+            if(this.applyService.applyAfterChangeState)
+            {
+              this.applyService.applyAfterChangeState = false;
+            return [
+              LoadActions.calculateTruePowerSuccess({ truePower: response! }),
+              LoadActions.applyLoadChanges({
+                projectId: projectId!,
+                loadId: loadId!,
+                load: {
+                  ...load,
+                  loading: {
+                    ...load?.loading,
+                    current: calculateTruePowerRequest.current,
+                    powerFactor: calculateTruePowerRequest.powerFactor,
+                    thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
+                  }
+                }
+              })
+            ];
+            }
+            return [LoadActions.calculateTruePowerSuccess({ truePower: response! })];
           }),
           catchError((error) => {
             console.log(error.error.errors);
@@ -234,8 +263,8 @@ export class LoadEffects {
   calculateCurrent$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(LoadActions.calculateCurrent),
-      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$),
-      switchMap(([, load, truePowerOpts]) => {
+      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$,this.loadFacade$.fetchedProjectId$, this.loadFacade$.fetchedLoadId$, ),
+      switchMap(([, load, truePowerOpts, projectId, loadId, ]) => {
         let calculateCurrentRequest = {} as CalculateCurrentRequest;
 
         calculateCurrentRequest = {
@@ -250,9 +279,28 @@ export class LoadEffects {
         //console.log('calculate current power factor' + calculateCurrentRequest.powerFactor);
         //console.log('calculate current true power' + calculateCurrentRequest.truePower);
         return this.loadService$.calculateCurrent(calculateCurrentRequest).pipe(
-          map((response: number | undefined) => {
+          mergeMap((response: number | undefined) => {
             //console.log('New current will be ' + response);
-            return LoadActions.calculateCurrentSuccess({ current: response! });
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
+              return [
+                LoadActions.calculateCurrentSuccess({ current: response! }),
+                LoadActions.applyLoadChanges({
+                  projectId: projectId!,
+                  loadId: loadId!,
+                  load: {
+                    ...load,
+                    loading: {
+                      ...load?.loading,
+                      current: response!,
+                      powerFactor: calculateCurrentRequest.powerFactor,
+                      thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
+                    }
+                  }
+                })
+              ];
+            }
+            return [LoadActions.calculateCurrentSuccess({ current: response! })];
           }),
           catchError((error) => {
             console.log(error.error.errors);
@@ -301,6 +349,27 @@ export class LoadEffects {
           })
         );
       })
+    )
+  );
+
+  // Set design current after load type id changes (waits for updateLoadOptionsSuccess and uses its payload)
+    preferredDesignCurrentOnLoadTypeChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.setLoadTypeId),
+      map(a => a.id),
+      filter((id): id is number => id != null),
+      switchMap(expectedId =>
+        this.actions$.pipe(
+          ofType(LoadActions.updateLoadOptionsSuccess),
+          filter(a => a.load.currentState?.loadType?.id === expectedId),
+          map(a => a.load.options?.loadType?.preferredLoadCurrent),
+          filter((preferredLoadCurrent): preferredLoadCurrent is number => preferredLoadCurrent != null),
+          withLatestFrom(this.loadFacade$.fetchedLoad$),
+          filter(([preferredLoadCurrent, load]) => load?.loading?.current !== preferredLoadCurrent),
+          map(([preferredLoadCurrent]) => LoadActions.setCurrent({ current: preferredLoadCurrent })),
+          take(1)
+        )
+      )
     )
   );
 }

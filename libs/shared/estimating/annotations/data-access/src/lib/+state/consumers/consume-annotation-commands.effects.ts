@@ -56,7 +56,8 @@ export class ConsumeAnnotationCommandsEffects {
       ofType(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical),
       map((action) => {
         return AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(
-          action.deletedLineItemIdsWithLinkedAnnotations
+          action.deletedLineItemIdsWithLinkedAnnotations,
+          action.typicalHeaderId
         );
       })
     );
@@ -75,7 +76,9 @@ export class ConsumeAnnotationCommandsEffects {
     this.actions$.pipe(
       ofType(AnnotationCommands.reloadAnnotationGroups),
       withLatestFrom(this.annotationsFacade.drawingId$),
-      map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
+      map(([_, drawingId]) => {
+        return AnnotationActions.loadDrawingAnnotations(drawingId);
+      })
     )
   );
 

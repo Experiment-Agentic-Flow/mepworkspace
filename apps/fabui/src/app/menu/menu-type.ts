@@ -1,7 +1,7 @@
 export interface IMenuType {
-  home: string
+  home: string;
 }
 
 export const menuType: IMenuType = {
-  home: 'Home'
-}
+  home: 'Home',
+};

@@ -89,7 +89,7 @@
           </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled"
+            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
@@ -122,7 +122,7 @@
             ></text-input>
           </div>
             <icon-button *ngFor="let item of findState.toolbarItems" 
-                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.isDisabled"
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
                 (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
             </icon-button>
         </ng-container>
@@ -216,7 +216,7 @@
                   #sidePanel
                   id="sidePanel"
                   class="drop-shadow-left"
-                  width="400"
+                  [width]="432"
                   [title]="sidePanelTitle"
                   style="top: 0px; right: 0;"
                   backgroundColor="#FFFFFF"
@@ -309,6 +309,7 @@
                       (removePass)="takeoffQuantityChange.onRemovePass($event)"
                       (updateQuantity)="takeoffQuantityChange.onUpdateQuantity($event)"                      
                       (showPassReview)="onShowPassReview($event)"
+                      (moveToNextPrevItem)="onMoveSelectionToNextPrevItem($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
@@ -456,7 +457,7 @@
     </div>
   </div>
 </div>
-<twineworkspace-spinner [loading]="estimateIsLoading || estimateIsBatchAdding || isCanvasTabOpening"></twineworkspace-spinner>
+<twineworkspace-spinner [loading]="spinnerLoading()"></twineworkspace-spinner>
 <bs-confirm-modal
   #confirmModal
   [id]="'bs-confirm'"
@@ -475,6 +476,15 @@
   (cancelClicked)="totalsPageConfirmCancel()"
 >
 </bs-confirm-modal>
+
+<bs-confirm-modal
+  #updateFromLinkedMeasurementsConfirmModal
+  [id]="'updateFromLinkedMeasurementsConfirmModal'"
+  [isBubbleErrorToolTip]="true"
+  [showInput]="false"
+  (okClicked)="updateFromLinkedMeasurementsConfirmOk()"
+  (cancelClicked)="updateFromLinkedMeasurementsConfirmCancel()"
+></bs-confirm-modal>
 
 <!-- Can't be inside 2nd div or UT will have null ref -->
 <twineworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">

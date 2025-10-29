@@ -26,8 +26,8 @@ export class ContentListFacade {
     ofType(ContentListActions.listAddedDuplicateNameFailure, ContentListActions.listRenamedDuplicateNameFailure)
   );
 
-  loadLists(categories: string[]) {
-    this.store.dispatch(ContentListActions.loadLists({ categories }));
+  loadLists(categories: string[], entityId?: string) {
+    this.store.dispatch(ContentListActions.loadLists({ categories, entityId }));
   }
 
   listSelected(selectedList: ContentList) {
@@ -51,9 +51,7 @@ export class ContentListFacade {
   }
 
   listMoved(sourceListId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string) {
-    this.store.dispatch(
-      ContentListActions.listMoved({ sourceListId, lowerBoundId, upperBoundId, destinationListId })
-    );
+    this.store.dispatch(ContentListActions.listMoved({ sourceListId, lowerBoundId, upperBoundId, destinationListId }));
   }
 
   listRenamed(listId: string, newName: string) {

@@ -1,0 +1,19 @@
+<dx-drop-down-button
+  icon="/assets/images/icons/upload-white-icon.svg"
+  [items]="uploadOptions"
+  [text]="'Upload documents'"
+  [disabled]="isFileUploading"
+  (onItemClick)="onUploadOptionSelected($event)"
+  itemTemplate="dataItems"
+  class="btn-primary upload-documents-button"
+>
+  <div *dxTemplate="let item of 'dataItems'">
+    <div class="item-container" title="">
+      <div class="item-icon">
+        <img [src]="item.icon" />
+      </div>
+      <div class="item-name">{{ item.name }}</div>
+    </div>
+  </div>
+</dx-drop-down-button>
+<input #fileInput id="input" type="file" hidden="hidden" (change)="onFileSelected($event)" />

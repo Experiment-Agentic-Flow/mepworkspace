@@ -1,25 +1,21 @@
 import { TranslocoService } from '@jsverse/transloco';
-
 import {
   CommandRouter,
   KeyboardEventKey,
   ViewColumnInfo,
   ViewState
   } from '@hcworkspace/ecui/ui-common';
-
 import {
   FindCommandNames,
   SpreadsheetClipboard
 } from '@hcworkspace/ecui/ui-common';
-
-import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { EstimateItemCommandNames, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateCommands } from './estimate-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-
-  
+ 
 describe('EstimateCommands', () => {
   let subject: EstimateCommands;
   let translation = { translate: (key) => { return key; } } as TranslocoService;
@@ -30,7 +26,6 @@ describe('EstimateCommands', () => {
   let undoRedoStack: UndoRedoStack;
   
   beforeEach(() => {
-
     clipboard = new SpreadsheetClipboard();
     undoRedoStack = new UndoRedoStack();
 
@@ -45,7 +40,6 @@ describe('EstimateCommands', () => {
   it("should create", () => {
     expect(subject).toBeDefined();
   });
-
 
   it('should gridCommandKeyPressed ', () => {
     let all: {keyboardkey: string, shiftKey: boolean, command: string}[] = [
@@ -62,16 +56,16 @@ describe('EstimateCommands', () => {
     ];
 
     let spy = spyOn(subject.commandRouter, "execute");
-    let spyQ =  spyOn(subject.commandRouter, "query").and.returnValue(true);
+    
+    spyOn(subject.commandRouter, "query").and.returnValue(true);
     all.forEach((spydataEntry) => {
       let event = { key: spydataEntry.keyboardkey, shiftKey: spydataEntry.shiftKey, preventDefault: () => {} } as KeyboardEvent;
       subject.gridCommandKeyPressed(event);
-      expect(spy).toHaveBeenCalledWith(spydataEntry.command);
+      expect(spy).toHaveBeenCalledWith(spydataEntry.command, undefined);
       spy.calls.reset();
     })
 
   });
-
 
   it('should onToolbarButton ', () => {
     let all: {buttonId: string, command: string}[] = [
@@ -83,22 +77,24 @@ describe('EstimateCommands', () => {
       {  buttonId: "delete", command: SpreadsheetRowCellCommandNames.Delete },
       {  buttonId: "filldown", command: SpreadsheetRowCellCommandNames.Filldown },
       {  buttonId: "modifyCells", command: SpreadsheetRowCellCommandNames.ModifyCells },
+      {  buttonId: "combineLikeItems", command: SpreadsheetRowCellCommandNames.CombineLikeItems },
       {  buttonId: "undo", command: SpreadsheetRowCellCommandNames.Undo },
       {  buttonId: "redo", command: SpreadsheetRowCellCommandNames.Redo },
       {  buttonId: "reprice", command: EstimateItemCommandNames.RepriceEstimateItem },
+      {  buttonId: "updateEstimateItemsFromLinkedMeasurements", command: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements },
       {  buttonId: "expandAllRows", command: SpreadsheetRowCellCommandNames.ExpandAllRows },
       {  buttonId: "collapseAllRows", command: SpreadsheetRowCellCommandNames.CollapseAllRows },
       {  buttonId: "expandRow", command: SpreadsheetRowCellCommandNames.ExpandRow },
       {  buttonId: "collapseRow", command: SpreadsheetRowCellCommandNames.CollapseRow },
     ];
 
+    spyOnProperty(subject.toolbarHelper, "items").and.returnValue([new ToolbarItem("combineLikeItems", "icon", SpreadsheetRowCellCommandNames.CombineLikeItems, false, true)]);
+    
     let spy = spyOn(subject.commandRouter, "execute");
-    let spyQ =  spyOn(subject.commandRouter, "query").and.returnValue(true);
     all.forEach((spydataEntry) => {
-      subject.onToolbarButton(spydataEntry.buttonId);
-      expect(spy).toHaveBeenCalledWith(spydataEntry.command);
+      subject.onToolbarButton(spydataEntry.buttonId, undefined);
+      expect(spy).toHaveBeenCalledWith(spydataEntry.command, { spinnerController: undefined });
       spy.calls.reset();
     })
-
   });
 });

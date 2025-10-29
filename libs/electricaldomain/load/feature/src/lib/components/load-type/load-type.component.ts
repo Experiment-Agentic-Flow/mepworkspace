@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, effect } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
-import { MatSelectModule } from '@angular/material/select';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import {
   LoadEntity, LoadFacade, LoadType, LoadTypeOptions,
   setLoadTypeId,
@@ -101,10 +101,8 @@ export class LoadTypeComponent implements OnInit {
   // Id of the load type
   //
 
-  onUpdateLoadTypeId(): void {
-    //console.log("Entered the \"onUpdateLoadType\" function");
-    //console.log("Called the \"setLoadType\" action");
-    this.store.dispatch(setLoadTypeId({ id: this.loadType!.id }));
+  onUpdateLoadTypeId(event: MatSelectChange): void {
+    this.store.dispatch(setLoadTypeId({ id: event.value }));
   }
 
   // 

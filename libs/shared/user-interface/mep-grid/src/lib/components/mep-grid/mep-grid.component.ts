@@ -329,6 +329,13 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
+
+    // Using requestAnimationFrame to ensure grid dimensions are updated after the DOM is fully rendered
+    // This avoids race conditions between UI rendering and dimension updates, eliminating the need for setTimeout
+    // RequestAnimationFrame is the preferred approach for DOM-dependent operations as it naturally aligns with the browser's rendering cycle
+    requestAnimationFrame(() => {
+      event.component.updateDimensions();
+    });
   };
 
   private prepareToolbar() {
@@ -446,9 +453,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
 
+    const pickerLocation = this.gridOptions.toolbarOptions.columnPickerLocation || 'left';
+    const location = pickerLocation === 'left' ? 'before' : 'after';
     gridToolbarItems.unshift({
       ...defaultCustomButtonToolbarItem,
-      location: 'before',
+      location: location,
       id: columnPickerId,
       imageSrc: 'assets/shared/images/column-picker.svg',
       tooltipText: this.translocoService.translate('mepGrid.toolbar.showHideColumns'),
@@ -691,7 +700,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    gridToolbarItems.unshift({
+    gridToolbarItems.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.SELECTED_ITEMS_COUNT_ID,

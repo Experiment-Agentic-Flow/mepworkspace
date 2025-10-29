@@ -9,7 +9,7 @@ import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateAssembliesTakeoffContainerAction from './containers/estimate-assemblies-takeoff-container/estimate-assemblies-takeoff-container.actions';
 import * as EstimateAssembliesTakeoffActions from './estimate-assemblies-takeoff.actions';
 import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyAction, AssemblyTakeoffDataAccessStateServiceInterface, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyAction, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MockService } from 'ng-mocks';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
@@ -32,17 +32,11 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       mapEstimateLineItemToAssembly: () => {return ({} as any)},
     });
 
-    let mockStateService = {
-      assembliesContentProviders$: [],
-      libraryContentProviders$: [],
-    };
-
     TestBed.configureTestingModule({
       providers: [
         EstimateAssembliesTakeoffEffects, provideMockActions(() => actions$), provideMockStore({ initialState }),
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffService },
         { provide: AssemblyMapperService, useValue: assemblyMapperService },
-        { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
       ],
     });
   });
