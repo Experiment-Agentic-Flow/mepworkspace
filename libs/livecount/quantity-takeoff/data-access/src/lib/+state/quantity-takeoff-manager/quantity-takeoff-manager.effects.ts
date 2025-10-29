@@ -8,7 +8,7 @@ import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -45,10 +45,10 @@ export class QuantityTakeoffManagerEffects {
         if (!row || row.origin === OriginType.manual) {
           return of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
         }
-        const isParentWith3DModelOrigin =
+        const isParentWith3DModelOrVariedOrigin =
           row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies);
-        // For parent items (no parentId) with 3D origin, load all child element indices
-        if (isParentWith3DModelOrigin) {
+        // For parent items (no parentId) with Model3D or Varies origin, load all child element indices
+        if (isParentWith3DModelOrVariedOrigin) {
           return this.load3DIndicesForParent(row);
         }
 

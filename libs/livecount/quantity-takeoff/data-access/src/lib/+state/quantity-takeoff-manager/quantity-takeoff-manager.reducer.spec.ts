@@ -11,7 +11,7 @@ import {
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffManagerState;
