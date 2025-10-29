@@ -142,6 +142,24 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'mike-test5',
+    loadComponent: () =>
+      import('libs/fabui/learning/feature/src/lib/components/mike-test-comp5/mike-test-comp5.component').then(
+        (m) => m.MikeTestComp5Component
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),

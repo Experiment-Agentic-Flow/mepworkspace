@@ -62,6 +62,7 @@ export class NavigationStateService implements StateService {
         this.mikeTest2(),
         this.mikeTest3(),
         this.mikeTest4(),
+        this.mikeTest5(),
         // {
         //   id: 'projects',
         //   text: 'Projects',
@@ -79,7 +80,7 @@ export class NavigationStateService implements StateService {
     const menu = this.getFeatureFlagStatus('C2F_Repair')
       ? {
           id: 'mikeTest1',
-          text: 'Mike Test 1',
+          text: 'Simple Component',
           link: '/mike-test1',
           icon: 'icon-project.svg',
           items: [],
@@ -92,7 +93,7 @@ export class NavigationStateService implements StateService {
   private mikeTest2(): Menu {
     return {
       id: 'mikeTest2',
-      text: 'Mike Test 2',
+      text: 'NgRx Service',
       link: '/mike-test2',
       icon: 'icon-project.svg',
       items: [],
@@ -103,7 +104,7 @@ export class NavigationStateService implements StateService {
   private mikeTest3(): Menu {
     return {
       id: 'mikeTest3',
-      text: 'Mike Test 3',
+      text: 'Sample Pie Chart',
       link: '/mike-test3',
       icon: 'icon-project.svg',
       items: [],
@@ -114,11 +115,22 @@ export class NavigationStateService implements StateService {
   private mikeTest4(): Menu {
     return {
       id: 'mikeTest4',
-      text: 'Mike Test 4',
+      text: 'Sample Data Grid',
       link: '/mike-test4',
       icon: 'icon-project.svg',
       items: [],
       dataProductId: 'mikeTest4',
+    };
+  }
+
+  private mikeTest5(): Menu {
+    return {
+      id: 'mikeTest5',
+      text: 'Sample Dashboard',
+      link: '/mike-test5',
+      icon: 'icon-project.svg',
+      items: [],
+      dataProductId: 'mikeTest5',
     };
   }
 
