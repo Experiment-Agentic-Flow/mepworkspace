@@ -35,10 +35,10 @@ describe('LivecountJobsReducer', () => {
   });
 
   describe('manageJobWithNewProject', () => {
-    it('should set the pendingJob and pendingJobOperation', () => {
+    it('should set the pendingJobToSave and pendingJobOperation', () => {
       const state = {
         ...initialState,
-        pendingJob: null,
+        pendingJobToSave: null,
         pendingJobOperation: null,
       } as LivecountJobsState;
 
@@ -47,21 +47,21 @@ describe('LivecountJobsReducer', () => {
       const result = jobsReducer(
         state,
         LivecountJobsActions.manageJobWithNewProject({
-          pendingJob: mockJob,
+          pendingJobToSave: mockJob,
           operation: PendingJobOperation.Create,
         })
       );
 
-      expect(result.pendingJob).toEqual(mockJob);
+      expect(result.pendingJobToSave).toEqual(mockJob);
       expect(result.pendingJobOperation).toEqual(PendingJobOperation.Create);
     });
   });
 
   describe('updateJobWithNewProject', () => {
-    it('should set the pendingJob and pendingJobOperation', () => {
+    it('should set the pendingJobToSave and pendingJobOperation', () => {
       const state = {
         ...initialState,
-        pendingJob: null,
+        pendingJobToSave: null,
         pendingJobOperation: null,
       } as LivecountJobsState;
 
@@ -70,27 +70,27 @@ describe('LivecountJobsReducer', () => {
       const result = jobsReducer(
         state,
         LivecountJobsActions.updateJobWithNewProject({
-          pendingJob: mockJob,
+          pendingJobToSave: mockJob,
           operation: PendingJobOperation.Update,
         })
       );
 
-      expect(result.pendingJob).toEqual(mockJob);
+      expect(result.pendingJobToSave).toEqual(mockJob);
       expect(result.pendingJobOperation).toEqual(PendingJobOperation.Update);
     });
   });
 
-  describe('clearPendingJob', () => {
-    it('should clear the pendingJob and pendingJobOperation', () => {
+  describe('clearPendingJobToSave', () => {
+    it('should clear the pendingJobToSave and pendingJobOperation', () => {
       const state = {
         ...initialState,
-        pendingJob: { name: 'Test', id: '1' } as Estimate,
+        pendingJobToSave: { name: 'Test', id: '1' } as Estimate,
         pendingJobOperation: PendingJobOperation.Create,
       } as LivecountJobsState;
 
-      const result = jobsReducer(state, LivecountJobsActions.clearPendingJob());
+      const result = jobsReducer(state, LivecountJobsActions.clearPendingJobToSave());
 
-      expect(result.pendingJob).toBeNull();
+      expect(result.pendingJobToSave).toBeNull();
       expect(result.pendingJobOperation).toBeNull();
     });
   });

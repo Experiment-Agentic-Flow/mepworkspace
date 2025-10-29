@@ -35,7 +35,7 @@ export class LivecountJobsFacade {
 
   copyJobError$ = this.store.select(JobsSelectors.getCopyJobError);
 
-  pendingJob$ = this.store.select(JobsSelectors.getPendingJob);
+  pendingJobToSave$ = this.store.select(JobsSelectors.getPendingJobToSave);
   pendingJobOperation$ = this.store.select(JobsSelectors.getPendingJobOperation);
 
   isOnEditJob$ = this.store.select(JobsSelectors.getIsOnEditJob);
@@ -151,12 +151,12 @@ export class LivecountJobsFacade {
     this.store.dispatch(LivecountJobsActions.copyJob({ payload: copyJobRequest }));
   }
 
-  manageJobWithNewProject(pendingJob: Estimate) {
-    this.store.dispatch(LivecountJobsActions.manageJobWithNewProject({ pendingJob, operation: PendingJobOperation.Create }));
+  manageJobWithNewProject(pendingJobToSave: Estimate) {
+    this.store.dispatch(LivecountJobsActions.manageJobWithNewProject({ pendingJobToSave, operation: PendingJobOperation.Create }));
   }
 
-  updateJobWithNewProject(pendingJob: Estimate) {
-    this.store.dispatch(LivecountJobsActions.updateJobWithNewProject({ pendingJob, operation: PendingJobOperation.Update }));
+  updateJobWithNewProject(pendingJobToSave: Estimate) {
+    this.store.dispatch(LivecountJobsActions.updateJobWithNewProject({ pendingJobToSave, operation: PendingJobOperation.Update }));
   }
 
   setIsOnEditJob(isOnEditJob: boolean) {

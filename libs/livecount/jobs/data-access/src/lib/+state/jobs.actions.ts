@@ -14,8 +14,8 @@ export const LivecountJobsActions = createActionGroup({
     'Copy Job Success': props<{ payload: CopyJobResult }>(),
     'Copy Job Failure': props<{ error: any }>(),
     'Set Is On Edit Job': props<{ isOnEditJob: boolean }>(),
-    'Manage Job With New Project': props<{ pendingJob: Estimate; operation: PendingJobOperation }>(),
-    'Update Job With New Project': props<{ pendingJob: Estimate; operation: PendingJobOperation }>(),
-    'Clear Pending Job': emptyProps(),
+    'Manage Job With New Project': props<{ pendingJobToSave: Estimate; operation: PendingJobOperation }>(),
+    'Update Job With New Project': props<{ pendingJobToSave: Estimate; operation: PendingJobOperation }>(),
+    'Clear Pending Job To Save': emptyProps(),
   },
 });
