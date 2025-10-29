@@ -1180,10 +1180,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private onEditingStart(e) {
     // Prevent editing of quantity cells if there are existing or pending annotations
-    if (
-      e.column.dataType === 'number' &&
-      (!!e.data?.[e.column.name]?.hasAnnotation || !!e.data?.[e.column.name]?.pendingAnnotation)
-    ) {
+    if (!!e.data?.[e.column.name]?.hasAnnotation || !!e.data?.[e.column.name]?.pendingAnnotation) {
       e.cancel = true;
     }
   }

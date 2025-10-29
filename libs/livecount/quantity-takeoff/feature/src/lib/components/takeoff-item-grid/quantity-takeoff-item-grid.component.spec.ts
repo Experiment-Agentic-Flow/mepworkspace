@@ -3767,23 +3767,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
       expect(event.cancel).toBe(false);
     });
-
-    it('should allow editing when editing non-numeric column', () => {
-      const event = {
-        column: {
-          dataType: 'string',
-          name: 'itemDescription',
-        },
-        data: {
-          itemDescription: 'Test item',
-        },
-        cancel: false,
-      };
-
-      component.gridOptions.onEditingStart(event as any);
-
-      expect(event.cancel).toBe(false);
-    });
   });
 
   describe('onEditorPreparing', () => {

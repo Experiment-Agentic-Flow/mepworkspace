@@ -552,13 +552,12 @@ describe('TakeoffElementGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
-    it('should cancel editing when cell has annotation and data type is number', () => {
+    it('should cancel editing when cell has annotation', () => {
       createComponent();
       fixture.detectChanges();
 
       const mockEvent = {
         data: {
-          dataType: 'number',
           count: { hasAnnotation: true, value: 10 },
         },
         column: { name: 'count' },
@@ -580,24 +579,6 @@ describe('TakeoffElementGridComponent', () => {
           count: { hasAnnotation: false, value: 10 },
         },
         column: { name: 'count' },
-        cancel: false,
-      } as EditingStartEvent;
-
-      component.gridOptions.onEditingStart(mockEvent);
-
-      expect(mockEvent.cancel).toBe(false);
-    });
-
-    it('should not cancel editing when data type is not number', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      const mockEvent = {
-        data: {
-          dataType: 'string',
-          itemDescription: { value: 'Test' },
-        },
-        column: { name: 'itemDescription' },
         cancel: false,
       } as EditingStartEvent;
 
