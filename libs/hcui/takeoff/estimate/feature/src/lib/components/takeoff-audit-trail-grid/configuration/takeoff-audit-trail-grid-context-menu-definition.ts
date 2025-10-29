@@ -18,6 +18,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       this.edit(selectedRows),
       this.duplicate(selectedRows),
       this.replace(selectedRows),
+      this.separator('separator1'),
       this.delete(selectedRows),
     ];
   }
@@ -59,6 +60,16 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       action: 'delete',
       items: [],
       disabled: selectedRows.length <= 0,
+    };
+  }
+
+  private separator(id: string): MepGridContextMenu<TakeoffContextMenuAction> {
+    return {
+      id,
+      text: '',
+      action: null as TakeoffContextMenuAction,
+      items: [],
+      isSeparator: true,
     };
   }
 }

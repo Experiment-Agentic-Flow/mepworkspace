@@ -6,4 +6,5 @@ export interface MepGridContextMenu<T> {
   action: T;
   items: MepGridContextMenu<T>[];
   disabled?: boolean;
+  isSeparator?: boolean;
 }

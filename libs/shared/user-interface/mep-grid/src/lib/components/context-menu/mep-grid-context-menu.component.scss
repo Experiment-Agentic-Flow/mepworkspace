@@ -27,6 +27,16 @@
       margin-bottom: 0;
     }
 
+    &.separator {
+      padding: $spacing-01 0;
+      &:hover {
+        background-color: transparent;
+      }
+      hr {
+        margin: 0;
+      }
+    }
+
     &.disabled {
       opacity: 0.5;
       a {
