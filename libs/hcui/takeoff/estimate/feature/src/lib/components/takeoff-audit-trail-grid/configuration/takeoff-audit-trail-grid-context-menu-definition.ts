@@ -14,7 +14,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
   ) {}
 
   getContextMenuDefinition(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction>[] {
-    return [this.edit(selectedRows), this.delete(selectedRows)];
+    return [this.edit(selectedRows), this.duplicate(selectedRows), this.delete(selectedRows)];
   }
 
   private edit(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
@@ -24,6 +24,16 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       action: 'edit',
       items: [],
       disabled: this.toolbarHelper.isEditButtonDisabled(selectedRows),
+    };
+  }
+
+  private duplicate(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+    return {
+      id: 'menuDuplicate',
+      text: this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip'),
+      action: 'duplicate',
+      items: [],
+      disabled: this.toolbarHelper.allowDuplicate(selectedRows) !== 'ValidSelectionForDuplicate',
     };
   }
 

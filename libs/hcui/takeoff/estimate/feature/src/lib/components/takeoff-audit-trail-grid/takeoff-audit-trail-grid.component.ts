@@ -381,12 +381,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
+            return this.toolbarHelper.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            const allowDuplicate = this.allowDuplicate(rows);
+            const allowDuplicate = this.toolbarHelper.allowDuplicate(rows);
             switch (allowDuplicate) {
               case 'DissableDuplicateButton':
                 return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
@@ -532,20 +532,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       }),
       getToolbarSeparator(),
     ];
-  }
-
-  private allowDuplicate(
-    rows: EstimateLineItem[]
-  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
-    if (rows.length === 0) {
-      return 'DissableDuplicateButton';
-    }
-
-    if (rows.some((row) => row.catalog === Catalog.Typical)) {
-      return 'InvalidSelectionForDuplicate';
-    }
-
-    return 'ValidSelectionForDuplicate';
   }
 
   private allowChangeWorkBreakdown(
@@ -1165,6 +1151,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         break;
       case 'edit':
         this.handleEditAction();
+        break;
+      case 'duplicate':
+        this.duplicateMultipleItems();
         break;
       default:
         console.error(`Unhandled context menu action: ${action}`);
