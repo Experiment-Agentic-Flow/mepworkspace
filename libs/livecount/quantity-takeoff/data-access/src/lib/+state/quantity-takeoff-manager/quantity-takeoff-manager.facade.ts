@@ -126,6 +126,10 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
   }
 
+  deleteManualTakeoff(id: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.deleteManualTakeoff({ id }));
+  }
+
   elementResetCompleted() {
     this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
   }

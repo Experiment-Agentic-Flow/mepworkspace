@@ -428,4 +428,19 @@ describe('QuantityTakeoffManagerFacade', () => {
       });
     });
   });
+
+  describe('deleteManualTakeoff', () => {
+    it('should dispatch deleteManualTakeoff action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      const manualTakeoffId = 'manual-takeoff-123';
+      subject.deleteManualTakeoff(manualTakeoffId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.deleteManualTakeoff({ id: manualTakeoffId })
+      );
+    });
+  });
 });
