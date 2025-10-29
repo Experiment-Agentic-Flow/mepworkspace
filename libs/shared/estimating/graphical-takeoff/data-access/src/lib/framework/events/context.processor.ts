@@ -4,7 +4,12 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FabricObjectWith, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricObject,
+  FabricObjectWith,
+  MiscFabricGroupType,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -45,7 +50,7 @@ export class ContextProcessor {
         this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
 
-    const objects = [];
+    const objects: FabricObject[] = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];
     let selectedObject;
 
@@ -58,7 +63,7 @@ export class ContextProcessor {
 
         objects.push(...this.getObjectWithActiveSelection(selectedObject));
 
-        const uniqueGroupIds = new Set<string>(objects.map((x) => x.groupId));
+        const uniqueGroupIds = new Set<string>(objects.map((obj) => 'groupId' in obj && obj.groupId));
         uniqueGroupIds.forEach((groupId) => {
           const group = Selector.getObjectGroup(groupId);
           groups.push(group);
@@ -371,7 +376,7 @@ export class ContextProcessor {
   /**
    * @returns array including the given object and, if the given object is among actively selected objects, the other objects in the active selection.
    */
-  private getObjectWithActiveSelection(object) {
+  private getObjectWithActiveSelection(object: FabricObjectWith<'groupId'>) {
     if (!object.groupId) {
       return [];
     }
@@ -386,9 +391,9 @@ export class ContextProcessor {
       return [object];
     }
 
-    const objects = [];
+    const objects: FabricObject[] = [];
 
-    activeObjects.forEach((activeObject: any) => {
+    activeObjects.forEach((activeObject) => {
       objects.push(activeObject);
     });
 

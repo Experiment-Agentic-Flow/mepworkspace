@@ -1,30 +1,28 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter, Directive, Input }    from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { Mock, MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasComponent,
   CanvasLassoToolbarComponent,
   CanvasLayoutComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { CommonModule } from '@angular/common';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { EMPTY, of, BehaviorSubject, Subject } from 'rxjs';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { fi } from 'date-fns/locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
+import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -154,7 +152,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       });
     });
 
-     describe('load job styles ', () => {
+    describe('load job styles ', () => {
       it('should load job styles when they are not loaded', () => {
         const annotationStylesApi = TestBed.inject(AnnotationStylesApi);
 
@@ -226,7 +224,6 @@ describe('DesignationsAutoCreateComponent ', () => {
         expect(annotationStylesApi.loadJobStyles).not.toHaveBeenCalled();
       });
     });
-
 
     it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes and is for the current drawing', () => {
       const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
