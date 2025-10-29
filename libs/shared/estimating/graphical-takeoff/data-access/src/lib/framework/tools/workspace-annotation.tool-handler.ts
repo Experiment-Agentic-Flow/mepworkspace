@@ -1,16 +1,21 @@
-import { SCALE_TO_BE_CALIBRATED_ID, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  SCALE_TO_BE_CALIBRATED_ID,
+  WorkspaceAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricWorkspaceAnnotation,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { CanvasToolHandler } from './tool.handler';
 
 export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
   constructor(
+    protected annotationSaveProcessor: AnnotationSaveProcessor,
     protected utilities: Utilities,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -42,7 +47,12 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
         false
       );
     } else {
-      this.canvas.fire(Constants.EVENTS.newObjectAdded, workspace);
+      this.annotationSaveProcessor.saveAnnotationObjects([workspace], {
+        isNew: true,
+        notify: true,
+        context: null,
+        actionType: ActionType.createGroup,
+      });
     }
     this.canvas.requestRenderAll();
   }

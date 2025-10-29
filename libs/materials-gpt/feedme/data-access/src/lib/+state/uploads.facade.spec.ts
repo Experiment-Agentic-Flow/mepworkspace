@@ -6,7 +6,7 @@ import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { UploadsPartialState } from './uploads.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as UploadsActions from './uploads.actions';
-import { DocumentType } from '@hcworkspace/materials-gpt/feedme/model';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 describe('MaterialsGptUploadsFacade', () => {
   let actions$: ReplaySubject<any>;

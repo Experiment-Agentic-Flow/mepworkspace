@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
@@ -9,7 +9,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -26,6 +26,7 @@ describe('RectangleTool', () => {
   let tool: RectangleAnnotationToolHandler;
   let canvas: fabric.Canvas;
   let calculate: Calculate;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
 
   beforeEach(() => {
     canvas = FabricCanvasMock.getCanvas();
@@ -43,6 +44,9 @@ describe('RectangleTool', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     workspaceUtil = MockService(WorkspaceUtil);
     jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({} as any);
@@ -82,6 +86,7 @@ describe('RectangleTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
       ],
     }).inject(RectangleAnnotationToolHandler);
     tool.initialize(canvas);
@@ -146,7 +151,7 @@ describe('RectangleTool', () => {
       expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly
     });
 
-    it('if drawn rectangle size is valid, it should fire "newObjectAdded" with the object scaled', () => {
+    it('if drawn rectangle size is valid, it should save the rectangle with createGroup action', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
 
       spyResult.ObjectFactory.buildRectangle.isValidSize = jest.fn().mockReturnValue(true);
@@ -155,7 +160,18 @@ describe('RectangleTool', () => {
       const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
 
       expect(rectangle.setCoords).toHaveBeenCalled();
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, rectangle);
+      expect(utilities.moveToMainCanvas).toHaveBeenCalledWith(rectangle);
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(saveCall[0][0]).toBe(rectangle);
+      expect(saveCall[1]).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: true,
+          context: null,
+          actionType: ActionType.createGroup,
+        })
+      );
     });
   });
 
