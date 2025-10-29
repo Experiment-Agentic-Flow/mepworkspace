@@ -1155,6 +1155,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       case 'duplicate':
         this.duplicateMultipleItems();
         break;
+      case 'replace':
+        this.replaceSelectedRow();
+        break;
       default:
         console.error(`Unhandled context menu action: ${action}`);
     }
