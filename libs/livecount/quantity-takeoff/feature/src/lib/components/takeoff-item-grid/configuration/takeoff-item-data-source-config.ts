@@ -11,6 +11,7 @@ import {
   QuantityTakeoffService,
   DEFAULT_CONNECT_FILE_ITEM_FIELDS,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
@@ -192,34 +193,32 @@ export class TakeoffItemDataSourceConfig {
    * @returns Promise that resolves when the deletion process is complete
    */
   private async handleGridDelete(key: string): Promise<void> {
-    try {// Use selectedRowItem to determine if this is an element and get its parentId
+    try {
+      // Use selectedRowItem to determine if this is an element and get its parentId
       const isSelectedItem = this.selectedRowItem?.id === key;
       const parentId = isSelectedItem ? this.selectedRowItem?.parentId : undefined;
       
-      // Try to get the item first - if parentId is provided, we can efficiently look up elements directly
-      let item = parentId 
-        ? await this.getElementFromOPFS(key, parentId)
-        : await this.getItemFromOPFS(key);
-
-      if (!item) {
-        console.warn(`Item with key ${key} not found for deletion`);
-        return;
-      }
-
-      // If the item has a parentId, deletes the element; otherwise, deletes the item
-      const deleteSuccessful = item.parentId
-        ? await this.deleteTakeoffElement(item)
-        : await this.deleteTakeoffItem(item.id);
+      // If we have a parentId, this is an element deletion; otherwise, it's an item deletion
+      const deleteSuccessful = parentId
+        ? await this.deleteTakeoffElement(key, parentId)
+        : await this.deleteTakeoffItem(key);
 
       if (deleteSuccessful) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem({
-          id: item.id,
-          estimateId: this.selectedEstimateId,
-          parentId: item.parentId,
-          isDeleted: true,
-        });
+        // Check the origin type to determine which deletion action to dispatch
+        if (this.selectedRowItem?.origin === OriginType.manual) {
+          // For manual takeoff entries, dispatch the manual deletion action
+          this.quantityTakeoffManagerFacade.deleteManualTakeoff(key);
+        } else if (this.selectedRowItem?.origin === OriginType.model3D) {
+          // For 3D model-based entries, dispatch the standard deletion action
+          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem({
+            id: key,
+            estimateId: this.selectedEstimateId,
+            parentId: parentId,
+            isDeleted: true,
+          });
+        }
       } else {
-        console.error(`Failed to delete item/element with ID: ${item.id}`);
+        console.error(`Failed to delete item/element with ID: ${key}`);
       }
     } catch (error) {
       console.error('Error during grid item deletion:', error);
@@ -229,27 +228,20 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Deletes a takeoff element by its ID
-   * @param element The element to delete
+   * @param elementId The ID of the element to delete
+   * @param parentId The ID of the parent item
    * @returns Promise resolving to deletion success
    */
-  private async deleteTakeoffElement(element: ConnectFileItem): Promise<boolean> {
+  private async deleteTakeoffElement(elementId: string, parentId: string): Promise<boolean> {
     try {
-      // Get the parent ID for potential parent updates
-      const parentId = element.parentId;
-      
-      if (!parentId) {
-        console.error(`Cannot delete element with ID: ${element.id} - missing parentId`);
-        return false;
-      }
-
       // Delete the element first
-      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id, parentId);
+      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(elementId, parentId);
       if (!success) {
-        console.error(`Failed to delete element with ID: ${element.id}`);
+        console.error(`Failed to delete element with ID: ${elementId}`);
         return false;
       }
 
-      // Always update the parent item after element deletion if a parentId exists
+      // Always update the parent item after element deletion
       await this.updateParentAfterElementDeletion(parentId);
 
       return true;

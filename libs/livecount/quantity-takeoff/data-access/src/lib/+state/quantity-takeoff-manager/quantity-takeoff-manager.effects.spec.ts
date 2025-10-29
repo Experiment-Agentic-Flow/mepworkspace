@@ -128,10 +128,10 @@ describe('QuantityTakeoffManagerEffects', () => {
         }
       });
 
-      effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
+      effect.delete3DTakeoffEntry$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete({ deleteRequest: request }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ quantityTakeoffIds: ['1'] }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined }));
     });
 
     it('should emit error on failure', () => {
@@ -145,13 +145,13 @@ describe('QuantityTakeoffManagerEffects', () => {
       });
       let service = TestBed.inject(QuantityTakeoffService);
       let spy = jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError('error'));
-      effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
+      effect.delete3DTakeoffEntry$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
       expect(spy).toHaveBeenCalled();
-      expect(effect.deleteTakeoffItem$).toBeObservable(
+      expect(effect.delete3DTakeoffEntry$).toBeObservable(
         hot('a', {
-          a: QuantityTakeoffAction.itemDeleteFailed(),
+          a: QuantityTakeoffAction.takeoffEntryDeleteFailure({ error: 'error' }),
         })
       );
     });
@@ -784,6 +784,74 @@ describe('QuantityTakeoffManagerEffects', () => {
       expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
       expect(quantityTakeoffOPFSService.addTakeoffEntries).not.toHaveBeenCalled();
       done();
+    });
+  });
+
+  describe('deleteManualTakeoff$', () => {
+    it('should delete manual takeoff entry and return takeoffEntryDeleteSuccess', (done) => {
+      // Arrange
+      const manualTakeoffId = 'manual-takeoff-123';
+      const action = QuantityTakeoffAction.deleteManualTakeoff({ id: manualTakeoffId });
+      
+      // Mock service call using jest.spyOn
+      jest.spyOn(quantityTakeoffService, 'deleteManualTakeoffEntry').mockReturnValue(of(true));
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.deleteManualTakeoff$.pipe(take(1)).subscribe(resultAction => {
+        expect(resultAction).toEqual(
+          QuantityTakeoffAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined })
+        );
+        expect(quantityTakeoffService.deleteManualTakeoffEntry).toHaveBeenCalledWith(manualTakeoffId);
+        done();
+      });
+    });
+
+    it('should return takeoffEntryDeleteFailure when service returns false', (done) => {
+      // Arrange
+      const manualTakeoffId = 'manual-takeoff-123';
+      const action = QuantityTakeoffAction.deleteManualTakeoff({ id: manualTakeoffId });
+      
+      // Mock service call to return false
+      jest.spyOn(quantityTakeoffService, 'deleteManualTakeoffEntry').mockReturnValue(of(false));
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.deleteManualTakeoff$.pipe(take(1)).subscribe(resultAction => {
+        expect(resultAction).toEqual(
+          QuantityTakeoffAction.takeoffEntryDeleteFailure({ 
+            error: new Error('Failed to delete manual takeoff entry') 
+          })
+        );
+        expect(quantityTakeoffService.deleteManualTakeoffEntry).toHaveBeenCalledWith(manualTakeoffId);
+        done();
+      });
+    });
+
+    it('should return takeoffEntryDeleteFailure when service throws error', (done) => {
+      // Arrange
+      const manualTakeoffId = 'manual-takeoff-123';
+      const action = QuantityTakeoffAction.deleteManualTakeoff({ id: manualTakeoffId });
+      const error = new Error('Service error');
+      
+      // Mock service call to throw error
+      jest.spyOn(quantityTakeoffService, 'deleteManualTakeoffEntry').mockReturnValue(throwError(() => error));
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.deleteManualTakeoff$.pipe(take(1)).subscribe(resultAction => {
+        expect(resultAction).toEqual(
+          QuantityTakeoffAction.takeoffEntryDeleteFailure({ error })
+        );
+        expect(quantityTakeoffService.deleteManualTakeoffEntry).toHaveBeenCalledWith(manualTakeoffId);
+        done();
+      });
     });
   });
 });
