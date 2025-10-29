@@ -1471,6 +1471,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       estimateId: this.selectedEstimateId,
     };
 
+    Object.keys(takeoffItem).forEach((key) => {
+      if (typeof takeoffItem[key] === 'object' && !!takeoffItem[key]) {
+        takeoffItem[key] = { value: takeoffItem[key].value };
+      }
+    });
+
     // Create the element with relation to the parent
     const takeoffElement: ConnectFileItem = {
       // Preserve specific properties from rowData, except itemDescription

@@ -4177,6 +4177,13 @@ describe(TakeoffItemGridComponent.name, () => {
                         itemDescription: 'Test Item',
                         itemType: 'other',
                         origin: OriginType.manual,
+                        count: {
+                          value: 10,
+                          hasAnnotation: true,
+                          annotationId: 'annotation-123',
+                          quantityTakeoffId: 'takeoff-123',
+                          drawingId: 'drawing-123',
+                        },
                       },
                     },
                   ],
@@ -4223,6 +4230,36 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(addTakeoffCall[0]).toHaveProperty('id');
       expect(addTakeoffCall[0]).toHaveProperty('estimateId', estimate.id);
       expect(addTakeoffCall[1]).toHaveProperty('parentId', addTakeoffCall[0].id);
+    });
+
+    it('should build takeoff item without annotation info when commit button is clicked', () => {
+      mockDxGridInstance();
+
+      const commitButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'commitAddTakeoffButton'
+      );
+      commitButton.itemClicked({});
+
+      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+      expect(addTakeoffCall[0]).toHaveProperty('count', { value: 10 });
+    });
+
+    it('should build takeoff element with annotation info when commit button is clicked', () => {
+      mockDxGridInstance();
+
+      const commitButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'commitAddTakeoffButton'
+      );
+      commitButton.itemClicked({});
+
+      const addTakeoffCall = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+      expect(addTakeoffCall[1]).toHaveProperty('count', {
+        value: 10,
+        hasAnnotation: true,
+        quantityTakeoffId: 'takeoff-123',
+        drawingId: 'drawing-123',
+        annotationId: 'annotation-123',
+      });
     });
 
     it('should create parent item and child element when commit button is clicked', () => {
