@@ -35,7 +35,7 @@ export class AppComponent implements OnInit {
 
     combineLatest([navigationEnd$, this.stateService.isAuthenticated$])
       .pipe(map(([_, isAuthenticated]) => {
-          this.selectedPath = this.router.url.split('/')[1] || undefined;
+          this.selectedPath = this.router.url.split('/')[1];
 
           const isLayoutElementsHidden = this.isLayoutElementsHidden(this.route);
           return isAuthenticated && !isLayoutElementsHidden;

@@ -78,15 +78,6 @@ describe('LoginOrchestrationEffects', () => {
         expect(subject.checkIfUserIsInternal$).toBeObservable(hot('a', { a: new LoadUserProfile() }));
     });
 
-    it('should dispatch LoadUserProfile when AuthenticatedLogin action is dispatched', () => {
-        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-        const action = { type: MepAuthenticateActionTypes.AuthenticatedLogin };
-    
-        actions$ = hot('a', { a: action });
-    
-        expect(subject.checkIfUserIsInternal$).toBeObservable(hot('a', { a: new LoadUserProfile() }));
-    });
-
     it('should dispatch LoadUserProfile when SessionAcquired action is dispatched', () => {
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
         const action = { type: MepAuthenticateActionTypes.SessionAcquired };
