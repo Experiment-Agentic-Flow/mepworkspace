@@ -67,6 +67,7 @@ export type CommonPolygonAnnotationProps = CommonAnnotationProps & {
   baseVertexStroke: string;
   baseFill: string;
   baseStrokeDashArray: number[];
+  points: { x: number; y: number }[];
 };
 
 export type CommonTakeoffAnnotationProps = CommonAnnotationProps & {

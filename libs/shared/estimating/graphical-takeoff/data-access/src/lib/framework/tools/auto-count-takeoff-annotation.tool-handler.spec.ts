@@ -15,7 +15,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
-import DataSerializer from '../core/data-serializer';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -28,7 +28,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
   let tool: AutoCountTakeoffAnnotationToolHandler;
   let spyResults: any;
 
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -38,10 +38,10 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
   let event: any;
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
-    dataSerializer.serializeAllObjects = jest.fn().mockImplementation((objects) => {
+    annotationSaveProcessor.serializeAllObjects = jest.fn().mockImplementation((objects) => {
       objects.forEach((obj) => {
         obj.rawShape = JSON.stringify(obj);
       });
@@ -77,7 +77,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -240,7 +240,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
       const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0])[0];
 
-      const serializeAllObjectsMock = dataSerializer.serializeAllObjects as jest.Mock;
+      const serializeAllObjectsMock = annotationSaveProcessor.serializeAllObjects as jest.Mock;
       const points = [...serializeAllObjectsMock.mock.lastCall[0]];
 
       expect(points.length).toEqual(2);
@@ -251,7 +251,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(points);
     });
 
@@ -279,9 +279,9 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
       expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
 
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalled();
 
-      const points = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0];
+      const points = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0];
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(points);
     });
 
@@ -303,8 +303,8 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       expect(decoration.attach).not.toHaveBeenCalled();
       expect(addedCircle.showDecorations).not.toHaveBeenCalled();
 
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
-      const points = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0];
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalled();
+      const points = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0];
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(points);
     });
 
@@ -344,21 +344,37 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
 
   describe('endRun', () => {
     it('should end run and save the object', () => {
+      let capturedAnnotations = [] as any[];
+      let capturedOptions: any;
+      (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mockImplementation((ann, opts) => {
+        capturedAnnotations = [...ann];
+        capturedOptions = { ...opts };
+      });
       tool.onMouseUp({ e: event });
       tool.onMouseUp({ e: event });
       const objectsToSave = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
       tool.endRun();
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledTimes(1);
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(
-        [...spyResults.Selector.getObjectGroup, ...objectsToSave],
-        {
+      expect(Array.isArray(capturedAnnotations)).toBe(true);
+      expect(capturedAnnotations).toHaveLength(spyResults.Selector.getObjectGroup.length + objectsToSave.length);
+      capturedAnnotations.forEach((ann) => {
+        expect(ann).toEqual(
+          expect.objectContaining({
+            id: expect.any(String),
+            type: 'circle',
+            groupType: AnnotationGroupType.autoCountTakeoff,
+          })
+        );
+      });
+      expect(capturedOptions).toEqual(
+        expect.objectContaining({
           isNew: false,
-          unCount: false,
           notify: true,
           context: null,
           runEnded: true,
           actionType: ActionType.addToRun,
-        }
+        })
       );
     });
   });
