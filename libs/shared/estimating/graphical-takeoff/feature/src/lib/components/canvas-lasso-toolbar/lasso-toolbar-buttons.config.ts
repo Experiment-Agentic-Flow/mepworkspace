@@ -83,7 +83,7 @@ export class LassoToolbarButtonsConfig {
           }
         }
         else if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) 
-          || (!!drawing && !!selectionRectangleInProgress && selectionRectangles.length > 0)) {
+          || (!!drawing && !!selectionRectangleInProgress) || !!drawing && selectionRectangles.length > 0) {
             return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
           }
           else{
