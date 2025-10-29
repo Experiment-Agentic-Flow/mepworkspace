@@ -3,6 +3,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
+  AreaTakeoffAnnotation,
   DrawingCount,
   MultiDrawingLink,
   UngroupedAnnotation,
@@ -382,6 +383,21 @@ describe('AnnotationQuantityProcessor', () => {
         countedLength: 0,
         totalArea: 0,
       });
+    });
+
+    it('should calculate totalArea and totalLength for area annotations', () => {
+      const annotations = [
+        {
+          type: AnnotationType.polygon,
+          area: 20,
+          length: 15,
+          groupType: AnnotationGroupType.areaTakeoff,
+        },
+      ] as UngroupedAnnotation<AreaTakeoffAnnotation>[];
+
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.totalArea).toEqual(20);
+      expect(result.totalLength).toEqual(15);
     });
 
     describe('adder', () => {

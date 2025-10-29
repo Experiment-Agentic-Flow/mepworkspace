@@ -1435,5 +1435,16 @@ describe('ContextProcessor', () => {
 
       expect(result).toBe(false);
     });
+
+    it('should return false if selected object is undefined', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
   });
 });
