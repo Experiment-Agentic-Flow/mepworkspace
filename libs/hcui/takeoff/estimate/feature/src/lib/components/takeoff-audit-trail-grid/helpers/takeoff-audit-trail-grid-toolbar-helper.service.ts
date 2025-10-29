@@ -147,4 +147,21 @@ export class TakeoffAuditTrailGridToolbarHelperService {
 
     return 'ValidSelectionForDuplicate';
   }
+
+  allowChangeWorkBreakdown(
+    rows: EstimateLineItem[]
+  ):
+    | 'DissableChangeWorkBreakdownButton'
+    | 'ValidSelectionForChangeWorkBreakdown'
+    | 'InvalidSelectionForChangeWorkBreakdown' {
+    if (rows.length === 0) {
+      return 'DissableChangeWorkBreakdownButton';
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return 'InvalidSelectionForChangeWorkBreakdown';
+    }
+
+    return 'ValidSelectionForChangeWorkBreakdown';
+  }
 }

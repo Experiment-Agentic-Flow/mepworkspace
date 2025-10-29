@@ -422,12 +422,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'changeWorkBreakdowns',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowChangeWorkBreakdown(rows) !== 'ValidSelectionForChangeWorkBreakdown';
+            return this.toolbarHelper.allowChangeWorkBreakdown(rows) !== 'ValidSelectionForChangeWorkBreakdown';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            const allowChangeWorkBreakdown = this.allowChangeWorkBreakdown(rows);
+            const allowChangeWorkBreakdown = this.toolbarHelper.allowChangeWorkBreakdown(rows);
             switch (allowChangeWorkBreakdown) {
               case 'DissableChangeWorkBreakdownButton':
                 return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
@@ -532,23 +532,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       }),
       getToolbarSeparator(),
     ];
-  }
-
-  private allowChangeWorkBreakdown(
-    rows: EstimateLineItem[]
-  ):
-    | 'DissableChangeWorkBreakdownButton'
-    | 'ValidSelectionForChangeWorkBreakdown'
-    | 'InvalidSelectionForChangeWorkBreakdown' {
-    if (rows.length === 0) {
-      return 'DissableChangeWorkBreakdownButton';
-    }
-
-    if (rows.some((row) => row.catalog === Catalog.Typical)) {
-      return 'InvalidSelectionForChangeWorkBreakdown';
-    }
-
-    return 'ValidSelectionForChangeWorkBreakdown';
   }
 
   onUnableToEditPopupClosed() {
@@ -1157,6 +1140,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         break;
       case 'replace':
         this.replaceSelectedRow();
+        break;
+      case 'changeBreakdowns':
+        this.changeWorkBreakdowns();
         break;
       default:
         console.error(`Unhandled context menu action: ${action}`);
