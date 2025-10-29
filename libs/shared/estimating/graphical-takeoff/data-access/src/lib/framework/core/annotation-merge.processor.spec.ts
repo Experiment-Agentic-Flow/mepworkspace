@@ -780,5 +780,36 @@ describe('AnnotationMergeProcessor', () => {
         expect(obj.takeoffId).toBe('takeoffId-1');
       });
     });
+
+    it('should keep customDescription from the source group if present', () => {
+      const obj1 = {
+        id: 'id-1',
+        groupId: 'gid-1',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        customDescription: 'Custom Desc 1',
+        set: function (args) {
+          Object.assign(this, args);
+          return this;
+        },
+      };
+      const obj2 = {
+        id: 'id-2',
+        groupId: 'gid-2',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        customDescription: undefined,
+        set: function (args) {
+          Object.assign(this, args);
+          return this;
+        },
+      };
+
+      annotationMergeProcessor.mergeGroups([obj1], [obj2]);
+
+      const saveObjects = jest.spyOn(annotationSaveProcessor, 'persistAnnotationObjects').mock.lastCall[0] as any;
+
+      [saveObjects[0], saveObjects[1]].forEach((obj) => {
+        expect(obj.customDescription).toBe('Custom Desc 1');
+      });
+    });
   });
 });
