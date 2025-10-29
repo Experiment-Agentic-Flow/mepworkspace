@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import ActiveCanvas from '../+state/active-canvas';
-import Constants from '../config/constants';
 import { ObjectEventsProcessor } from './object-events.processor';
 
 @Injectable({
@@ -12,12 +11,6 @@ export default class ObjectEventsHandler {
   bindObjectEvents() {
     const processor = this.processor;
 
-    ActiveCanvas.canvas.on(Constants.EVENTS.newObjectAdded, function (object) {
-      processor.onNewObjectAdded(object);
-    });
-    ActiveCanvas.foregroundCanvas.on(Constants.EVENTS.newObjectAdded, function (object) {
-      processor.onNewObjectAdded(object);
-    });
     ActiveCanvas.canvas.on('object:moving', function (e) {
       processor.onObjectsMoving(e);
     });

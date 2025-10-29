@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -11,7 +11,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -28,6 +28,7 @@ describe('CircleAnnotationToolHandler', () => {
   let tool: CircleAnnotationToolHandler;
   let canvas: fabric.Canvas;
   let calculate: Calculate;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -39,6 +40,9 @@ describe('CircleAnnotationToolHandler', () => {
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
+
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -84,6 +88,7 @@ describe('CircleAnnotationToolHandler', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
       ],
     }).inject(CircleAnnotationToolHandler);
     tool.initialize(canvas);
@@ -194,9 +199,21 @@ describe('CircleAnnotationToolHandler', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
       const circle = jest.spyOn(canvas, 'add').mock.lastCall[0];
-
       expect(circle.setCoords).toHaveBeenCalled();
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, circle);
+
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const [saved, options] = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(saved).toHaveLength(1);
+      expect(saved[0]).toBe(circle);
+      expect(options).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: true,
+          context: null,
+          actionType: ActionType.createGroup,
+        })
+      );
+      expect(options.actionType).toBeDefined();
     });
 
     it('should do nothing if run has not started', () => {

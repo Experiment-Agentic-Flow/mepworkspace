@@ -1,5 +1,5 @@
 import { Injectable, effect } from '@angular/core';
-import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLengthTakeoffCircleAnnotation,
@@ -11,7 +11,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { AttachPoint } from '../models/attach-point';
-import DataSerializer from './data-serializer';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import { ObjectFactory } from './object-factory';
 import { PendingSelectionManager } from './pending-selection.manager';
 import Selector from './selector';
@@ -27,7 +27,7 @@ export class AnnotationMergeProcessor {
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private objectFactory: ObjectFactory,
     private pendingSelectionManager: PendingSelectionManager,
     private toastService: ToastService,
@@ -201,13 +201,8 @@ export class AnnotationMergeProcessor {
       mergedObjectGroup.push(endObj);
     });
 
-    const saveObjects = [
-      { group: mergedObjectGroup, crudOperation: CrudOperation.save },
-      { group: [{ groupId: groupToDeleteId }], crudOperation: CrudOperation.delete },
-    ];
-    this.dataSerializer.saveAnnotationGroups(saveObjects, {
+    this.annotationSaveProcessor.persistAnnotationObjects(mergedObjectGroup, [groupToDeleteId], {
       isNew: false,
-      unCount: false,
       notify: true,
       context: null,
       actionType: ActionType.merge,
