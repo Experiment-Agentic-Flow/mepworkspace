@@ -20,9 +20,12 @@
   padding: 10px;
   background-color: #F1F1F6;
 }
-
 :host ::ng-deep {
   .modus-wc-side-navigation {
     box-shadow: none;
+  }
+
+  .modus-wc-card {
+    background-color: white;
   }
 }
