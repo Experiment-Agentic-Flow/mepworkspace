@@ -151,7 +151,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private onEditingStart(e): void {
-    if (e.data.dataType === 'number' && !!e.data?.[e.column.name]?.hasAnnotation) {
+    if (!!e.data?.[e.column.name]?.hasAnnotation) {
       e.cancel = true;
     }
   }
