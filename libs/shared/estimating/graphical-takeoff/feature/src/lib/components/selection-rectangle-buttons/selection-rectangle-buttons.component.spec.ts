@@ -1,31 +1,41 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MockService } from 'ng-mocks';
-import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons.component';
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import {
+  SelectionRectangleService,
+  StyleConstants,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockDirective, MockService } from 'ng-mocks';
+import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons.component';
 
 describe('SelectionRectangleButtonsComponent', () => {
   let component: SelectionRectangleButtonsComponent;
   let fixture: ComponentFixture<SelectionRectangleButtonsComponent>;
-  let selectionRectangleService: SelectionRectangleService
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(async () => {
     selectionRectangleService = MockService(SelectionRectangleService, {
-       get selectionRectangle() {
+      get selectionRectangle() {
         return signal(null);
       },
     });
 
     await TestBed.configureTestingModule({
-      declarations: [SelectionRectangleButtonsComponent],
-      providers: [
-        { provide: SelectionRectangleService, useValue: selectionRectangleService },
+      declarations: [SelectionRectangleButtonsComponent, MockDirective(SpinnerDirective)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
-      schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
+      providers: [{ provide: SelectionRectangleService, useValue: selectionRectangleService }],
     }).compileComponents();
   });
-
 
   function initComponent() {
     fixture = TestBed.createComponent(SelectionRectangleButtonsComponent);
@@ -34,14 +44,13 @@ describe('SelectionRectangleButtonsComponent', () => {
   }
 
   describe('Initialization', () => {
-
     it('should create', () => {
       initComponent();
 
       expect(component).toBeTruthy();
     });
 
-    it ('should show the buttons if the selectionRectangle is not null', () => {
+    it('should show the buttons if the selectionRectangle is not null', () => {
       const testRectangle = {
         id: 'test-id',
         groupId: 'test-group-id',
@@ -50,8 +59,8 @@ describe('SelectionRectangleButtonsComponent', () => {
           tr: { x: 300, y: 100 },
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        }
+          br: { x: 300, y: 300 },
+        },
       };
 
       const mockSelectionRectangleSignal = signal(testRectangle).asReadonly();
@@ -66,8 +75,8 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(component.showButtonPanel).toHaveBeenCalledWith(testRectangle);
     });
 
-    it ('should hide the buttons if selectionRectangle is falsy', () => {
-      const testRectangle = null
+    it('should hide the buttons if selectionRectangle is falsy', () => {
+      const testRectangle = null;
 
       const mockSelectionRectangleSignal = signal(testRectangle).asReadonly();
       Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
@@ -90,9 +99,9 @@ describe('SelectionRectangleButtonsComponent', () => {
       fixture.detectChanges();
       jest.spyOn(selectionRectangleService, 'cancelSelectionRectangle');
       jest.spyOn(component.onCancel, 'emit');
-     
+
       component.onCancelButtonClicked(new MouseEvent('click'));
-      
+
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
       expect(component.onCancel.emit).toHaveBeenCalled();
@@ -106,15 +115,16 @@ describe('SelectionRectangleButtonsComponent', () => {
       fixture.detectChanges();
       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
       jest.spyOn(component.onCancel, 'emit');
-     
+
       component.onCancelButtonClicked(new MouseEvent('click'));
-      
-      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
+
+      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(
+        StyleConstants.SELECTION_RECTANGLE_STYLE
+      );
       expect(component.isDesignationCreated).toBe(false);
       expect(component.onCancel.emit).toHaveBeenCalled();
       expect(component.isLoading).toBe(false);
     });
-
   });
 
   describe('onOkButtonClicked', () => {
@@ -141,7 +151,7 @@ describe('SelectionRectangleButtonsComponent', () => {
 
     it('should not emit the base 64 url of the selection if the selection url is invalid', async () => {
       const event = new MouseEvent('click');
-      const consoleSpy = jest.spyOn(console, 'error');
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       jest.spyOn(event, 'stopPropagation');
       jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve(null));
       const updateSelectionSpy = jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
@@ -171,8 +181,8 @@ describe('SelectionRectangleButtonsComponent', () => {
           tr: { x: 300, y: 100 },
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        }
+          br: { x: 300, y: 300 },
+        },
       };
       initComponent();
       component.displayButtonPanel = false; // Ensure the panel is hidden initially
@@ -191,8 +201,8 @@ describe('SelectionRectangleButtonsComponent', () => {
           tr: { x: 300, y: 100 },
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        }
+          br: { x: 300, y: 300 },
+        },
       };
       initComponent();
       component.displayButtonPanel = false;
@@ -225,7 +235,9 @@ describe('SelectionRectangleButtonsComponent', () => {
 
       component.resetSelectionRectangleColor();
 
-      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
+      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(
+        StyleConstants.SELECTION_RECTANGLE_STYLE
+      );
     });
   });
 
@@ -242,8 +254,8 @@ describe('SelectionRectangleButtonsComponent', () => {
             currentValue: true,
             previousValue: false,
             firstChange: false,
-            isFirstChange: () => false
-          }
+            isFirstChange: () => false,
+          },
         };
 
         // Act
@@ -251,7 +263,9 @@ describe('SelectionRectangleButtonsComponent', () => {
 
         // Assert
         expect(component.isLoading).toBe(false);
-        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
+        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(
+          StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE
+        );
         expect(component.isDesignationCreated).toBe(true);
       });
 
@@ -266,8 +280,8 @@ describe('SelectionRectangleButtonsComponent', () => {
             currentValue: true,
             previousValue: false,
             firstChange: false,
-            isFirstChange: () => false
-          }
+            isFirstChange: () => false,
+          },
         };
 
         // Act
@@ -292,8 +306,8 @@ describe('SelectionRectangleButtonsComponent', () => {
             currentValue: true,
             previousValue: false,
             firstChange: false,
-            isFirstChange: () => false
-          }
+            isFirstChange: () => false,
+          },
         };
 
         // Act
@@ -301,8 +315,10 @@ describe('SelectionRectangleButtonsComponent', () => {
 
         // Assert
         expect(component.isLoading).toBe(false);
-        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
-         expect(component.isDesignationCreated).toBe(false);
+        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(
+          StyleConstants.SELECTION_RECTANGLE_STYLE
+        );
+        expect(component.isDesignationCreated).toBe(false);
       });
 
       it('should not update component state when noResultsFound is true but isLoading is false', () => {
@@ -317,8 +333,8 @@ describe('SelectionRectangleButtonsComponent', () => {
             currentValue: true,
             previousValue: false,
             firstChange: false,
-            isFirstChange: () => false
-          }
+            isFirstChange: () => false,
+          },
         };
 
         // Act
@@ -341,8 +357,8 @@ describe('SelectionRectangleButtonsComponent', () => {
           currentValue: true,
           previousValue: false,
           firstChange: false,
-          isFirstChange: () => false
-        }
+          isFirstChange: () => false,
+        },
       };
 
       // Act
