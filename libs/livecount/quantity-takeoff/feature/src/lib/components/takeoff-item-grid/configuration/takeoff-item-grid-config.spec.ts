@@ -27,6 +27,7 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffItemGridConfig', () => {
   let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
@@ -67,7 +68,7 @@ describe('TakeoffItemGridConfig', () => {
       translation: 'Manual',
     },
     {
-      key: '3D Model',
+      key: 'Model3D',
       translation: '3D Model',
     },
   ];

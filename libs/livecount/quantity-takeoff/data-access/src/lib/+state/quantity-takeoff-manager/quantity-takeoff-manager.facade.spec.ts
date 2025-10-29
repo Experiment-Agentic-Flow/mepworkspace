@@ -9,7 +9,7 @@ import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livec
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
-import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
