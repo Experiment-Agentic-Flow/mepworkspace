@@ -6,6 +6,7 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
+  OriginType,
   PropertyResetRequest,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
@@ -289,6 +290,25 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       state.isElementResetting = true;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.elementResetCompleted());
       expect(result.isElementResetting).toBe(false);
+    });
+  });
+
+  describe('addManualElementToItem', () => {
+    it('should set addManualElementToItem with parentData', () => {
+      const parentData: QuantityTakeoffItem = {
+        id: 'parent-123',
+        itemDescription: 'Parent Item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: 'est-456',
+      };
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.addManualElementToItem({ parentData })
+      );
+
+      expect(result.addManualElementToItem).toEqual({ parentData });
     });
   });
 

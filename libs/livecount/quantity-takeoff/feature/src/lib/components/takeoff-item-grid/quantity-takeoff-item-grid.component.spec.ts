@@ -116,6 +116,7 @@ describe(TakeoffItemGridComponent.name, () => {
       isGridEdited$: new Subject<boolean>(),
       isPropertyChangesetRemoved$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
+      addManualElementToItem$: new Subject<{ parentData: QuantityTakeoffItem } | null>(),
       publishTakeoffDataResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
@@ -130,6 +131,7 @@ describe(TakeoffItemGridComponent.name, () => {
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
       setCurrentGridState: jest.fn(),
+      addManualElementToItem: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
       set3DView: jest.fn(),
@@ -4220,6 +4222,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should build takeoff item with elements when commit button is clicked', () => {
       mockDxGridInstance();
 
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4234,7 +4238,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should build takeoff item without annotation info when commit button is clicked', () => {
       mockDxGridInstance();
-
+       component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4246,7 +4250,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should build takeoff element with annotation info when commit button is clicked', () => {
       mockDxGridInstance();
-
+       component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4265,6 +4269,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should create parent item and child element when commit button is clicked', () => {
       mockDxGridInstance();
 
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4282,6 +4288,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should call cancelRun when commit button is clicked', () => {
       mockDxGridInstance();
 
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4292,6 +4300,8 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should begin custom loading when commit button is clicked', () => {
       mockDxGridInstance();
+
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       const beginLoadingSpy = jest.spyOn(component.mepGrid.dxGrid.instance.instance(), 'beginCustomLoading');
 
       const commitButton = component.gridOptions.toolbarOptions.items.find(
@@ -4303,6 +4313,7 @@ describe(TakeoffItemGridComponent.name, () => {
     });
 
     it('should not save annotation groups if array is empty', () => {
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       mockDxGridInstance();
       component.annotationGroups = [];
 
@@ -4322,6 +4333,8 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'annotation-3', estimateLineItemId: 'takeoff-3', annotations: [] } as AnnotationGroup<any>,
       ];
       mockDxGridInstance();
+
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
 
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
@@ -4344,6 +4357,8 @@ describe(TakeoffItemGridComponent.name, () => {
       component.mepGrid.dxGrid.instance.option = jest.fn().mockReturnValue({ changes: [] });
       const endLoadingSpy = jest.spyOn(component.mepGrid.dxGrid.instance.instance(), 'endCustomLoading');
 
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4359,7 +4374,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should generate unique IDs for parent and child items', () => {
       mockDxGridInstance();
-
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4377,6 +4392,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should not proceed if grid instance is invalid', () => {
       component.mepGrid = null;
 
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
       );
@@ -4388,6 +4405,8 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should assign correct estimate ID to both items', () => {
       mockDxGridInstance();
+
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
 
       const commitButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'commitAddTakeoffButton'
@@ -4430,6 +4449,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should cancel edit data when cancel button is clicked', () => {
       mockDxGridInstance();
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       const cancelButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'cancelAddTakeoffButton'
       );
@@ -4441,6 +4461,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should discard annotation groups when Escape is pressed via grid keydown', () => {
       mockDxGridInstance();
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       component.onGridApiReady({ isNewRowActive: signal(true) } as any);
       component.annotationGroups = [
         { id: 'annotation-1', estimateLineItemId: 'takeoff-1', annotations: [] } as AnnotationGroup<any>,
@@ -4459,6 +4480,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should not discard annotation groups when Escape is pressed via grid keydown and isNewRowActive is false', () => {
       mockDxGridInstance();
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       component.onGridApiReady({ isNewRowActive: signal(false) } as any);
       component.annotationGroups = [
         { id: 'annotation-1', estimateLineItemId: 'takeoff-1', annotations: [] } as AnnotationGroup<any>,
@@ -4531,6 +4553,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should clear annotation groups array when cancel button is clicked', () => {
       mockDxGridInstance();
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       component.annotationGroups = [
         { id: 'annotation-1', estimateLineItemId: 'takeoff-1', annotations: [] } as AnnotationGroup<any>,
         { id: 'annotation-2', estimateLineItemId: 'takeoff-2', annotations: [] } as AnnotationGroup<any>,
@@ -4559,6 +4582,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should call cancelRun when cancel button is clicked', () => {
       mockDxGridInstance();
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
       const cancelButton = component.gridOptions.toolbarOptions.items.find(
         (item) => item.id === 'cancelAddTakeoffButton'
       );
@@ -5445,6 +5469,292 @@ describe(TakeoffItemGridComponent.name, () => {
 
       expect(newRowData.count.value).toBe(10);
     });
+  });
+
+  describe('onAddTakeoffElementClick', () => {
+    let mockGridInstance;
+    let isAddNewElementRowVisibleSubjectSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      // Create a mock grid instance with the new methods
+      mockGridInstance = {
+        navigateToRow: jest.fn().mockResolvedValue(undefined), // Mock the promise
+        isRowExpanded: jest.fn(),
+        expandRow: jest.fn(),
+      };
+
+      // Attach the mock instance to the component
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any;
+
+      // Spy on the subject's 'next' method
+      isAddNewElementRowVisibleSubjectSpy = jest.spyOn(component['isAddNewElementRowVisibleSubject'], 'next');
+    });
+
+    it('should do nothing if selectedRow is null', () => {
+      // Arrange
+      component.selectedRow = null;
+
+      // Act
+      component['onAddTakeoffElementClick'](); // Call private method directly
+
+      // Assert
+      expect(mockGridInstance.navigateToRow).not.toHaveBeenCalled();
+      expect(isAddNewElementRowVisibleSubjectSpy).not.toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.addManualElementToItem).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing if gridInstance is not available', () => {
+      // Arrange
+      component.selectedRow = { id: 'row-1' } as QuantityTakeoffItem;
+      component.mepGrid.dxGrid.instance = null; // Simulate no instance
+
+      // Act
+      component['onAddTakeoffElementClick']();
+
+      // Assert
+      // The guard clause fails before any other calls
+      expect(mockGridInstance.navigateToRow).not.toHaveBeenCalled();
+      expect(isAddNewElementRowVisibleSubjectSpy).not.toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.addManualElementToItem).not.toHaveBeenCalled();
+    });
+
+    it('should navigate to row, expand it, and dispatch action if not already expanded', fakeAsync(() => {
+      // Arrange
+      const selectedRow = { id: 'row-123' } as QuantityTakeoffItem;
+      component.selectedRow = selectedRow;
+      mockGridInstance.isRowExpanded.mockReturnValue(false); // Row is NOT expanded
+
+      // Act
+      component['onAddTakeoffElementClick']();
+      flush(); // Resolve the promise from navigateToRow
+
+      // Assert
+      expect(mockGridInstance.navigateToRow).toHaveBeenCalledWith('row-123');
+      expect(isAddNewElementRowVisibleSubjectSpy).toHaveBeenCalledWith(true);
+      expect(mockGridInstance.isRowExpanded).toHaveBeenCalledWith('row-123');
+      expect(mockGridInstance.expandRow).toHaveBeenCalledWith('row-123'); // <-- Key assertion
+      expect(quantityTakeoffManagerFacade.addManualElementToItem).toHaveBeenCalledWith(selectedRow);
+    }));
+
+    it('should navigate to row and dispatch action, but NOT expand if already expanded', fakeAsync(() => {
+      // Arrange
+      const selectedRow = { id: 'row-456' } as QuantityTakeoffItem;
+      component.selectedRow = selectedRow;
+      mockGridInstance.isRowExpanded.mockReturnValue(true); // Row IS expanded
+
+      // Act
+      component['onAddTakeoffElementClick']();
+      flush(); // Resolve the promise
+
+      // Assert
+      expect(mockGridInstance.navigateToRow).toHaveBeenCalledWith('row-456');
+      expect(isAddNewElementRowVisibleSubjectSpy).toHaveBeenCalledWith(true);
+      expect(mockGridInstance.isRowExpanded).toHaveBeenCalledWith('row-456');
+      expect(mockGridInstance.expandRow).not.toHaveBeenCalled(); // <-- Key assertion
+      expect(quantityTakeoffManagerFacade.addManualElementToItem).toHaveBeenCalledWith(selectedRow);
+    }));
+  });
+
+  describe('onAddElementCancelOrCommit', () => {
+    let mockGridInstance;
+    let isAddNewElementRowVisibleSubjectSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      // Setup required data and mocks BEFORE component initialization
+      const estimate = { id: 'estimate-123' } as Estimate;
+      const dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockImplementation(() => []),
+      } as unknown as DataSource;
+
+      estimatesApi.selectedEstimate$ = of(estimate);
+      drawingsApi.selectedDrawing$ = of({ id: 'drawing-123', connectFileId: 'connect-file-123' } as Drawing);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+      // Initialize the component to set up gridOptions
+      fixture.detectChanges();
+
+      // Create a mock grid instance
+      mockGridInstance = {
+        cancelEditData: jest.fn(),
+      };
+
+      // Attach the mock instance to the component
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any;
+
+      // Spy on the subject's 'next' method
+      isAddNewElementRowVisibleSubjectSpy = jest.spyOn(component['isAddNewElementRowVisibleSubject'], 'next');
+    });
+
+    // it('should call cancelEditData when cancel button is clicked', () => {
+    //   // Arrange
+    //   component['isAddNewElementRowVisibleSubject'].next(true);
+    //   const cancelButton = component.gridOptions.toolbarOptions.items.find(
+    //     (item) => item.id === 'cancelAddTakeoffButton'
+    //   );
+
+    //   // Act
+    //   cancelButton.itemClicked({});
+
+    //   // Assert
+    //   expect(mockGridInstance.cancelEditData).toHaveBeenCalled();
+    // });
+
+    // it('should call cancelEditData when commit button is clicked', () => {
+    //   // Arrange
+    //   component['isAddNewElementRowVisibleSubject'].next(true);
+    //   const commitButton = component.gridOptions.toolbarOptions.items.find(
+    //     (item) => item.id === 'commitAddTakeoffButton'
+    //   );
+
+    //   // Act
+    //   commitButton.itemClicked({});
+
+    //   // Assert
+    //   expect(mockGridInstance.cancelEditData).toHaveBeenCalled();
+    // });
+
+    it('should set isAddNewElementRowVisibleSubject to false when cancel is clicked', () => {
+      // Arrange
+      component['isAddNewElementRowVisibleSubject'].next(true);
+      const cancelButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'cancelAddTakeoffButton'
+      );
+
+      // Act
+      cancelButton.itemClicked({});
+
+      // Assert
+      expect(isAddNewElementRowVisibleSubjectSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should set isAddNewElementRowVisibleSubject to false when commit is clicked', () => {
+      // Arrange
+      component['isAddNewElementRowVisibleSubject'].next(true);
+      const commitButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'commitAddTakeoffButton'
+      );
+
+      // Act
+      commitButton.itemClicked({});
+
+      // Assert
+      expect(isAddNewElementRowVisibleSubjectSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should hide cancel and commit buttons after cancel is clicked', (done) => {
+      // Arrange
+      component['isAddNewElementRowVisibleSubject'].next(true);
+      const cancelButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'cancelAddTakeoffButton'
+      );
+
+      // Act
+      cancelButton.itemClicked({});
+
+      // Assert - verify buttons are hidden
+      cancelButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
+        expect(hidden).toBe(true);
+        done();
+      });
+    });
+
+    it('should hide cancel and commit buttons after commit is clicked', (done) => {
+      // Arrange
+      component['isAddNewElementRowVisibleSubject'].next(true);
+      const commitButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'commitAddTakeoffButton'
+      );
+
+      // Act
+      commitButton.itemClicked({});
+
+      // Assert - verify buttons are hidden
+      commitButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
+        expect(hidden).toBe(true);
+        done();
+      });
+    });
+
+    it('should restore default toolbar buttons visibility after cancel', (done) => {
+      // Arrange
+      component['isAddNewElementRowVisibleSubject'].next(true);
+      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'addTakeoffButton'
+      );
+      const cancelButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'cancelAddTakeoffButton'
+      );
+
+      // Act
+      cancelButton.itemClicked({});
+
+      // Assert - default buttons should be visible again
+      addTakeoffButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
+        expect(hidden).toBe(false);
+        done();
+      });
+    });
+
+    it('should restore default toolbar buttons visibility after commit', (done) => {
+      // Arrange
+      component['isAddNewElementRowVisibleSubject'].next(true);
+      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'addTakeoffButton'
+      );
+      const commitButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'commitAddTakeoffButton'
+      );
+
+      // Act
+      commitButton.itemClicked({});
+
+      // Assert - default buttons should be visible again
+      addTakeoffButton.hideItem$.pipe(take(1)).subscribe((hidden) => {
+        expect(hidden).toBe(false);
+        done();
+      });
+    });
+
+    // it('should clear the added element row from grid when cancel is clicked', () => {
+    //   // Arrange
+    //   component['isAddNewElementRowVisibleSubject'].next(true);
+    //   const cancelButton = component.gridOptions.toolbarOptions.items.find(
+    //     (item) => item.id === 'cancelAddTakeoffButton'
+    //   );
+
+    //   // Act
+    //   cancelButton.itemClicked({});
+
+    //   // Assert
+    //   expect(mockGridInstance.cancelEditData).toHaveBeenCalled();
+    //   expect(isAddNewElementRowVisibleSubjectSpy).toHaveBeenCalledWith(false);
+    // });
+
+    // it('should clear the added element row from grid when commit is clicked', () => {
+    //   // Arrange
+    //   component['isAddNewElementRowVisibleSubject'].next(true);
+    //   const commitButton = component.gridOptions.toolbarOptions.items.find(
+    //     (item) => item.id === 'commitAddTakeoffButton'
+    //   );
+
+    //   // Act
+    //   commitButton.itemClicked({});
+
+    //   // Assert
+    //   expect(mockGridInstance.cancelEditData).toHaveBeenCalled();
+    //   expect(isAddNewElementRowVisibleSubjectSpy).toHaveBeenCalledWith(false);
+    // });
   });
 
   describe('removeCommittedAnnotationGroup$', () => {

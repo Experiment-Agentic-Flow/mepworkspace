@@ -87,3 +87,8 @@ export const getIsQuantityTakeoffLoading = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isQuantityTakeoffLoading
 );
+
+export const getAddManualElementToItem = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.addManualElementToItem
+);

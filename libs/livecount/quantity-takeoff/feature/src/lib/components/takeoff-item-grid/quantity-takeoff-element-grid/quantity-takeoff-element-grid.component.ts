@@ -9,6 +9,8 @@ import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { clearSelectedAnnotation } from '../../../constants/constants';
@@ -49,6 +51,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   ngOnInit(): void {
     this.setUpGridOptions();
+    this.quantityTakeoffManagerFacade.addManualElementToItem$ 
+      .pipe(
+        filter((request) => !!request && request.parentData.id === this.id),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((request) => {
+        this.handleAddManualElementToItem(request.parentData);
+      })
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
       this.isItemRowSelected = false;
@@ -210,4 +220,25 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       }
     }
   };
+
+  private async handleAddManualElementToItem(parentItem: any): Promise<void> {
+    const gridInstance = this.elementGrid?.dxGrid?.instance;
+    if (!gridInstance) return;
+
+    const dataSource = gridInstance.getDataSource();
+    try {
+      await dataSource.load();
+    } catch (error) {
+      console.error('Failed to load element data source before adding row', error);
+      return;
+    }
+    const totalElements = dataSource.totalCount ? dataSource.totalCount() : dataSource.items().length;
+    const newElementNumber = totalElements + 1;
+
+    gridInstance.addRow();
+    gridInstance.cellValue(0, 'itemDescription', `${parentItem.itemDescription} (${newElementNumber})`);
+    gridInstance.cellValue(0, 'itemType', parentItem.itemType || '');
+    gridInstance.cellValue(0, 'origin', OriginType.manual);
+    gridInstance.repaint();
+  }
 }

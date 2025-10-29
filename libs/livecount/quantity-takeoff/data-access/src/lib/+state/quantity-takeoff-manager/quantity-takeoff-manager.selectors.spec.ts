@@ -16,6 +16,7 @@ import {
   PropertyResetRequest,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
+  OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
@@ -183,6 +184,23 @@ describe('Takeoff Labor Selectors', () => {
         const result = quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading(storeState);
         expect(result).toBe(isLoading);
       });
+    });
+  });
+
+  describe('getAddManualElementToItem', () => {
+    it('should return addManualElementToItem from state', () => {
+      const parentData: QuantityTakeoffItem = {
+        id: 'parent-123',
+        itemDescription: 'Parent Item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: 'est-456',
+      };
+      quantityTakeoffManagerState.addManualElementToItem = { parentData };
+
+      const result = quantityTakeoffManagerQuery.getAddManualElementToItem(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.addManualElementToItem);
     });
   });
 
