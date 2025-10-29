@@ -2,77 +2,54 @@
 
 #typicalItemsSection {
   width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 
   .items-container {
+    flex: 1;
     margin: 10px;
     width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
 
     ::ng-deep tr.dx-data-row td div.dx-template-wrapper.cell-value-manually-changed {
-      font-weight:100;
+      font-weight: 100;
     }
   }
 }
 
 .typical-items-grid-container {
+  flex: 1;
   height: 100%;
-
-  ::ng-deep .dx-scrollable-container {
-    max-height: 165px;
-  }
-}
-
-#itemsAccordion ::ng-deep {
-  .dx-accordion-item-body {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  .dx-item.dx-accordion-item {
-    border-top: 0px;
-
-    #sectionHeading {
-      font-size: 16px;
-      line-height: 21px;
-      padding: 10px 16px 10px 16px;
-      height: 65px;
-    }
-
-    #sectionContentsTemplate {
-      padding: 0px 16px 8px 0px !important;
-    }
-  }
-
-  .dx-accordion-item:last-child {
-    border-left: 0px;
-    border-right: 0px;
-  }
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .no-items {
-  ::ng-deep #sectionContentsTemplate {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-height: 100%;
-    min-height: 70px;
-    font-size: 14px;
-    color: $col_gray_10;
-    padding-left: -18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 70px;
+  font-size: 14px;
+  color: $col_gray_10;
 
-    .noitems-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-      height: 100%;
-      background-color: $col_gray_light;
-      border-radius: 25px;
-      margin: 10px;
-      padding: 10px;
-      p {
-        margin: 0;
-        text-align: center;
-      }
+  .noitems-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    background-color: $col_gray_light;
+    border-radius: 25px;
+    margin: 10px;
+    padding: 10px;
+
+    p {
+      margin: 0;
+      text-align: center;
     }
   }
 }
