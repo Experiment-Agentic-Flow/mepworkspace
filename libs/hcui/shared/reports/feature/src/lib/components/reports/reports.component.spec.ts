@@ -6,6 +6,7 @@ import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -17,7 +18,6 @@ import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
@@ -350,6 +350,37 @@ describe('ReportsComponent', () => {
         expect(component.reportConfiguration.parameterValues).toContainEqual({
           name: 'CustomerId',
           value: 'test-customer-id',
+        });
+      });
+
+      it('should set customerId to empty string when tenant is undefined', () => {
+        jest.spyOn(applicationSettingsApi, 'applicationSettings')
+          .mockReturnValue(signal({ tenant: undefined } as ApplicationSettings)());
+
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'CustomerId',
+          value: '',
         });
       });
     });
