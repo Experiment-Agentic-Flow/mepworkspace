@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CanvasTool, MiscFabricType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,8 +10,8 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
-import DataSerializer from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -32,7 +32,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
   let event: any;
   let localizationUtilities: LocalizationUtilities;
   let cursorEventsProcessor: CursorEventsProcessor;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
 
   let points: { x: number; y: number }[];
 
@@ -43,8 +43,8 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       { x: 5, y: 20 },
       { x: 15, y: 20 },
     ];
-    dataSerializer = MockService(DataSerializer, {
-      saveObjects: jest
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
+      saveAnnotationObjects: jest
         .fn()
         .mockName('saveObjects')
         .mockImplementation((objects) => objects),
@@ -135,7 +135,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
       ],
     }).inject(PolygonWorkspaceAnnotationToolHandler);
@@ -416,7 +416,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
         {
           detailScaleMultiplier: undefined,
           fontFamily: 'Helvetica',
-          fontSize: 20,
+          fontSize: '20',
           fontWeight: 'normal',
           groupId: 'newTestGuid',
           groupType: AnnotationGroupType.polygonWorkspace,
@@ -432,14 +432,20 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
           type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points: points,
-
           detailScaleMultiplier: undefined,
           fontFamily: 'Helvetica',
-          fontSize: 20,
+          fontSize: '20', // actual default option is a string
           fontWeight: 'normal',
           groupId: 'newTestGuid',
           strokeDashArray: [0, 0],
           workspaceId: undefined,
+        })
+      );
+      expect(polygonWorkspace.detailScale).toEqual(
+        expect.objectContaining({
+          drawingLength: 1,
+          screenUoM: expect.objectContaining({ abbreviation: 'ft' }),
+          drawingUoM: expect.objectContaining({ abbreviation: 'ft' }),
         })
       );
 
@@ -494,7 +500,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       const expectedRemainingObjects = [addedCalls[0][0], addedCalls[1][0]];
-      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
+      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedRemainingObjects);
     });
 
