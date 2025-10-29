@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { AddDrawingsAutoRenameCheckboxComponent } from './add-drawings-auto-rename-checkbox.component';
 import { signal } from '@angular/core';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -19,21 +18,6 @@ describe('AddDrawingsAutoRenameCheckboxComponent', () => {
       setDrawingsAutoRenameCheckbox: jest.fn(),
     });
 
-    const translocoServiceStub: TranslocoService = <any>{
-      translate(value: any) {
-        return value;
-      },
-      getActiveLang() {
-        return '';
-      },
-      config: {
-        availableLangs: ['en'],
-        defaultLang: 'en',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -46,10 +30,7 @@ describe('AddDrawingsAutoRenameCheckboxComponent', () => {
         DxTooltipModule,
         AngularSvgIconModule.forRoot(),
       ],
-      providers: [
-        { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-      ],
+      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade }],
     })
       .overrideComponent(AddDrawingsAutoRenameCheckboxComponent, {
         set: { imports: [TranslocoModule, DxTooltipModule, AngularSvgIconModule] },
