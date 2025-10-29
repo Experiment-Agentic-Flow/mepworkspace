@@ -70,7 +70,7 @@
           (onSelectionChanged)="onAccordionSelectionChanged($event)"
         >
           <!-- Work Breakdown Item -->
-          <dxi-item [title]="t('workBreakdown.workBreakdownQuantity')">
+          <dxi-item [title]="t('typicals.workBreakdown.workBreakdownQuantity')"  class="typicalWbsSection">
             <div *dxTemplate="let item of 'item'">
               <mep-work-breakdown-quantity-grid
                 [selectedCategory]="selectedWbsCategory"
@@ -82,7 +82,7 @@
           </dxi-item>
 
           <!-- Items Item -->
-          <dxi-item [title]="t('typicals.typicalItems.items')">
+          <dxi-item [title]="t('typicals.typicalItems.items')" class="typicalItemsSection">
             <div *dxTemplate="let item of 'item'">
               <mep-typical-items-grid
                 [selectedWbsCategory]="selectedWbsCategory"
