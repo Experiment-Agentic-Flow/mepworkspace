@@ -3,11 +3,14 @@
     <modus-wc-navbar 
       [visibility]="navBarItems" 
       [userCard]="userCard" 
-      logo="/assets/logo.svg"
       custom-class="test" 
       (mainMenuOpenChange)="mainMenuOpenChange($event)"
       (myTrimbleClick)="onMyTrimbleClick()"
       (signOutClick)="onSignOutClick()">
+
+      <div slot="start">
+        <img src="assets/images/navbar-logo.svg" alt="Admin Assist Logo" class="logo" />
+      </div>
     </modus-wc-navbar>
 
     <div class="main-content-row">
@@ -23,7 +26,8 @@
         <modus-wc-menu size="lg">
           <modus-wc-tooltip [content]="t('home')" position="right">
             <modus-wc-menu-item 
-              [label]="t('home')" 
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('home') : ''" 
               [selected]="selectedPath === adminAssistPortalRoutes.Home" 
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.Home)">
                 <modus-wc-icon slot="start-icon" name="home"></modus-wc-icon>
@@ -32,7 +36,8 @@
 
           <modus-wc-tooltip [content]="t('distributorBranches')" position="right">
             <modus-wc-menu-item 
-              [label]="t('distributorBranches')" 
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('distributorBranches') : ''" 
               [selected]="selectedPath === adminAssistPortalRoutes.DistributorBranches" 
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.DistributorBranches)">
                 <modus-wc-icon slot="start-icon" name="tree_structure"></modus-wc-icon>

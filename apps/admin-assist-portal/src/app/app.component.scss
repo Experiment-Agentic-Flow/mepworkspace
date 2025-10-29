@@ -20,6 +20,17 @@
   padding: 10px;
   background-color: #F1F1F6;
 }
+
+.logo {
+  right: 10px;
+  position: relative;
+}
+
+.custom-width {
+  display: block;
+  width: 65px;
+}
+
 :host ::ng-deep {
   .modus-wc-side-navigation {
     box-shadow: none;
