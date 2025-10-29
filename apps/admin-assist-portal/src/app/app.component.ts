@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -17,9 +17,11 @@ export class AppComponent implements OnInit {
   showLayout: boolean = false;
   selectedPath: string = undefined;
   expanded: boolean = false;
+  isProfileMenuOpen: boolean = false;
   adminAssistPortalRoutes = AdminAssistPortalRoutes;
-  navBarItems = { mainMenu: true, user: true };
+  navBarItems = { mainMenu: true, user: false };
   userCard: UserCard = new UserCard();
+  copyrightCurrentYear = new Date().getFullYear();
 
   constructor(
     private router: Router,
@@ -66,6 +68,10 @@ export class AppComponent implements OnInit {
     this.expanded = isExpanded.detail;
   }
 
+  toggleProfileUserMenu() {
+    this.isProfileMenuOpen = !this.isProfileMenuOpen;
+  }
+
   onMyTrimbleClick() {
     window.open(this.stateService.myProfileUrl, '_blank');
   }
@@ -75,10 +81,20 @@ export class AppComponent implements OnInit {
     localStorage.removeItem('isInternalUser');
   }
 
+  @HostListener('document:click', ['$event.target'])
+  onClickOutside(targetElement: any) {
+    const clickedInside = targetElement.closest('#custom-user-menu') || targetElement.closest('.custom-user-icon');
+    
+    if (!clickedInside) {
+      this.isProfileMenuOpen = false;
+    }
+  }
+
   private setUserCard(picture: string, email: string, name: string) {
     this.userCard.name = name;
     this.userCard.email = email;
     this.userCard.avatarSrc = picture.includes('default_profile') ? undefined : picture;
+    this.userCard.placeholder = name.split(' ').map(word => word[0]).join('').toUpperCase();
   }
 
   private isLayoutElementsHidden(route: ActivatedRoute): boolean {
