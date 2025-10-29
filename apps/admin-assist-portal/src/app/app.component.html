@@ -1,15 +1,52 @@
 <ng-container *ngIf="showLayout; else onlyOutlet">
   <div class="layout-with-navbar" *transloco="let t">
-    <modus-wc-navbar 
-      [visibility]="navBarItems" 
-      [userCard]="userCard" 
-      custom-class="test" 
-      (mainMenuOpenChange)="mainMenuOpenChange($event)"
-      (myTrimbleClick)="onMyTrimbleClick()"
-      (signOutClick)="onSignOutClick()">
-
+    <modus-wc-navbar [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
       <div slot="start">
         <img src="assets/images/navbar-logo.svg" alt="Admin Assist Logo" class="logo" />
+      </div>
+
+      <div slot="end">
+        <div class="custom-user-icon" (click)="toggleProfileUserMenu()">
+          <modus-wc-avatar
+            alt="{{ userCard.avatarAlt }}"
+            img-src="{{ userCard.avatarSrc }}"
+            size="xs"
+            shape="circle">
+          </modus-wc-avatar>
+        </div>
+
+        <modus-wc-card
+          id="custom-user-menu"
+          bordered="true"
+          [class.hidden]="!isProfileMenuOpen">
+
+          <div class="avatar-container">
+            <modus-wc-avatar
+              alt="{{ userCard.avatarAlt }}"
+              img-src="{{ userCard.avatarSrc }}"
+              size="md"
+              shape="circle">
+            </modus-wc-avatar>
+          </div>
+
+          <div class="custom-user-menu-header">
+            <label class="user-name">{{ userCard.name }}</label>
+            <label class="user-email">{{ userCard.email }}</label>
+
+            <label class="link" (click)="onMyTrimbleClick()">{{ t('manageMyTrimble') }}</label>
+          </div>
+          
+          <div class="menu-item">
+            <span class="menu-item-icon">
+              <modus-wc-icon name="sign_out" size="16px"></modus-wc-icon>
+            </span>
+            <label class="underline" (click)="onSignOutClick()">{{ t('signOut') }}</label>
+          </div>
+
+          <div class="footer-container">
+            <label class="copyright">{{ t('copyright', { currentYear: copyrightCurrentYear }) }}</label>
+          </div>
+        </modus-wc-card>
       </div>
     </modus-wc-navbar>
 
