@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
-  createEditingOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -205,7 +204,7 @@ export class TakeoffItemGridConfig {
     return [...new Set(drawingIds)]
       .map((drawingId) => {
         const document = documentNames.find((doc) => doc.id === drawingId);
-        return document.name;
+        return document?.name;
       })
       .filter((name) => !!name)
       .join(', ');
