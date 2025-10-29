@@ -5,7 +5,6 @@ import { summaryQuery } from './summary.selectors';
 import {
   LoadContacts,
   LoadSummaryNotification,
-  ApplyPricingUpdateforEstimateLineItems,
   FilterSummaryPricingUpdateItems,
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
@@ -53,10 +52,6 @@ export class SummaryFacade {
 
   priceUpdateEstimateLineItemsLoaded(lineItems: EstimateLineItemPriceUpdate[]) {
     this.store.dispatch(new PriceUpdateEstimateLineItemsLoaded(lineItems));
-  }
-
-  applyEstimateLineItemsPricingUpdate() {
-    this.store.dispatch(new ApplyPricingUpdateforEstimateLineItems());
   }
 
   filterSummaryPricingUpdateItems(filterActive: boolean) {

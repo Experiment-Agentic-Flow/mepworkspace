@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 
 import { of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as CableActions from './cable.actions';
 
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
@@ -10,8 +10,10 @@ import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.
 import { CableService } from '../services/cable.services';
 import { CableFacade } from './cable.facade';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';
-import { convertRegulationToRegAuth } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { convertRegulationToRegAuth, getClientApplicationName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Injectable()
 export class CableEffects {
@@ -20,6 +22,8 @@ export class CableEffects {
   private cableFacade$ = inject(CableFacade);
   private webViewService = inject(WebViewService);
   private aptrinsicService = inject(AptrinsicService);
+  private applyService = inject(ApplyStateService);
+  private uiConfigReaderService = inject(UiConfigReaderService);
 
 getCableOptions$ = createEffect(() =>
 this.actions$.pipe(
@@ -42,20 +46,31 @@ this.actions$.pipe(
 );
 
 getCableOptionsWithCurrentState$ = createEffect(() =>
-this.actions$.pipe(
-  ofType(CableActions.updateCableOptions),
-  switchMap(
-    action => {
-      return this.cableService$.getCableOptionsWithCurrentState(action.projectId, action.cableId, action.cable).pipe(
-        map(
-          (response: CableEntity) => CableActions.updateCableOptionsSuccess({cable: response})
-        ),
-        catchError((error) => of(CableActions.updateCableOptionsFailure({error}))
-      )
-      )
-    }
+  this.actions$.pipe(
+    ofType(CableActions.updateCableOptions),
+    switchMap(
+      action => {
+        return this.cableService$.getCableOptionsWithCurrentState(action.projectId, action.cableId, action.cable).pipe(
+          mergeMap((response: CableEntity) => {
+            const updateCableOptionsAction = CableActions.updateCableOptionsSuccess({ cable: response });
+
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
+              const applyChangesAction = CableActions.applyCableChanges({
+                projectId: action.projectId,
+                cableId: action.cableId,
+                cable: action.cable
+              });
+              return [updateCableOptionsAction, applyChangesAction];
+            }
+
+            return [updateCableOptionsAction];
+          }),
+          catchError((error) => of(CableActions.updateCableOptionsFailure({ error })))
+        )
+      }
+    )
   )
-)
 );
 
 applyCableChanges$ = createEffect(() =>
@@ -66,7 +81,13 @@ this.actions$.pipe(
       return this.cableService$.applyCableChanges(action.projectId, action.cableId, action.cable).pipe(
         map(
           (response: ApplyResponse) => {
-            this.aptrinsicService.aptrinsicTrack("ED_Cable_Changes_Applied", { "Activity": "Cable", "Level": "Item", "Id": action.cableId } );
+            const aptrinsicParams = {
+              AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+              Activity: "Cable",
+              Level: "Item",
+              Id: action.cableId,
+            };
+            this.aptrinsicService.aptrinsicTrack("ED_Cable_Changes_Applied", aptrinsicParams);
             return CableActions.applyCableChangesSuccess({applyResponse: response});
           }  
         ),
@@ -151,15 +172,17 @@ this.actions$.pipe(
 );
 
 getCalculatedCd$ = createEffect(() =>
-this.actions$.pipe(
-  ofType(CableActions.getCalculatedCd),
-  withLatestFrom(this.cableFacade$.fetchedCable$),
-  withLatestFrom(this.cableFacade$.regulation$),
-  switchMap(
-    ([[action, cable],reg]) => {
-      let cdCalculationRequest = {} as CdCalculationRequest;
+  this.actions$.pipe(
+    ofType(CableActions.getCalculatedCd),
+    withLatestFrom(
+      this.cableFacade$.fetchedCable$,
+      this.cableFacade$.regulation$,
+      this.cableFacade$.fetchedProjectId$,
+      this.cableFacade$.fetchedCableId$,
+    ),
+    switchMap(([,cable, reg, projectId, cableId]) => {
 
-      cdCalculationRequest = {
+      let cdCalculationRequest: CdCalculationRequest = {
         depthOfLay: cable?.inGroundProperties?.depthOfLay!,
         regulatoryAuthority: convertRegulationToRegAuth(reg), //TODO: Replace with Regulation?
         cableTypeId: cable?.cableType?.id!,
@@ -170,21 +193,35 @@ this.actions$.pipe(
       };
 
       return this.cableService$.getCalculatedCd(cdCalculationRequest!).pipe(
-        map(
-          (response: number | undefined) => {
-            return CableActions.getCalculatedCdSuccess({calculatedCd: response})
+        mergeMap((response: number | undefined) => {
+          const calculatedCdAction = CableActions.getCalculatedCdSuccess({ calculatedCd: response });
+
+          if (this.applyService.applyAfterChangeState) {
+            this.applyService.applyAfterChangeState = false;
+            const applyChangesAction = CableActions.applyCableChanges({
+              projectId: projectId,
+              cableId: cableId,
+              cable: {
+                ...cable,
+                inGroundProperties: {
+                  ...cable?.inGroundProperties,
+                  depthOfLay: cdCalculationRequest.depthOfLay,
+                }
+              }
+            });
+            return [calculatedCdAction, applyChangesAction];
           }
-        ),
+
+          return [calculatedCdAction];
+        }),
         catchError((error) => {
           console.log(error.error.errors);
           alert(error.message);
-          return of(CableActions.getCalculatedCdFailure({error}));
-        }
-        )
-      )
-    }
+          return of(CableActions.getCalculatedCdFailure({ error }));
+        })
+      );
+    })
   )
-)
 );
 
 callCableActionsGetCalculatedCs$ = createEffect(() =>
@@ -299,13 +336,15 @@ callCableActionsGetCalculatedCa$ = createEffect(() =>
 getCalculatedCa$ = createEffect(() =>
   this.actions$.pipe(
     ofType(CableActions.getCalculatedCa),
-    withLatestFrom(this.cableFacade$.fetchedCable$),
-    withLatestFrom(this.cableFacade$.fetchedCableThermalSettingsOptions$),
-    withLatestFrom(this.cableFacade$.regulation$),
+    withLatestFrom(
+      this.cableFacade$.fetchedCable$,
+      this.cableFacade$.fetchedProjectId$,
+      this.cableFacade$.fetchedCableThermalSettingsOptions$,
+      this.cableFacade$.regulation$
+    ),
     switchMap(
-      ([[[action, cable], options], reg]) => {
+      ([, cable, projectId, options, reg]) => {
         let request: any;
-       
         request =
         {
           regulatoryAuthority: convertRegulationToRegAuth(reg),
@@ -317,11 +356,27 @@ getCalculatedCa$ = createEffect(() =>
         
         if(options?.isInGround) {
           return this.cableService$.getCalculatedCtg(request).pipe(
-            map(
-              (response: number | undefined) => {
-                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
-              }
-            ),
+          mergeMap((response: number | undefined) => {
+            const calculatedCaAction = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
+
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
+              const applyChangesAction = CableActions.applyCableChanges({
+                projectId: projectId,
+                cableId: cable.id,
+                cable: {
+                  ...cable,
+                  cableThermalSettings: {
+                    ...cable?.cableThermalSettings,
+                    temperature: request.temperature,
+                  }
+                }
+              });
+              return [calculatedCaAction, applyChangesAction];
+            }
+          
+            return [calculatedCaAction];
+          }),
             catchError((error) => {
               console.log(error.error.errors);
               alert(error.message);
@@ -330,12 +385,27 @@ getCalculatedCa$ = createEffect(() =>
           )
         } else {
           return this.cableService$.getCalculatedCa(request).pipe(
-            map(
-              (response: number | undefined) => {
+          mergeMap((response: number | undefined) => {
+            const calculatedCaAction = CableActions.getCalculatedCaSuccess({ calculatedCa: response });
 
-                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
-              }
-            ),
+            if (this.applyService.applyAfterChangeState) {
+              this.applyService.applyAfterChangeState = false;
+              const applyChangesAction = CableActions.applyCableChanges({
+                projectId: projectId,
+                cableId: cable.id,
+                cable: {
+                  ...cable,
+                  cableThermalSettings: {
+                    ...cable?.cableThermalSettings,
+                    temperature: request.temperature,
+                  }
+                }
+              });
+              return [calculatedCaAction, applyChangesAction];
+            }
+          
+            return [calculatedCaAction];
+          }),
             catchError((error) => {
               console.log(error.error.errors);
               alert(error.message);
@@ -347,5 +417,4 @@ getCalculatedCa$ = createEffect(() =>
     )
   )
 );
-
 }

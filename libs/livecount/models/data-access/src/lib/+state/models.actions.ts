@@ -19,6 +19,7 @@ export enum ModelsActionTypes {
   updateModelsError = '[Models] Update Models Error',
   selectedModel = '[Models] Selected Model',
   resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
+  handleModelConversionFailure = '[Models] Handle Model Conversion Failure',
   deleteModel = '[Models] Delete Model',
   deleteModelSuccess = '[Models] Delete Model Success',
   deleteModelError = '[Models] Delete Model Error',
@@ -33,6 +34,7 @@ export enum ModelsActionTypes {
   updateTemplateFailure = '[Models] Update Template Failure',
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
+  updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -40,7 +42,7 @@ export const modelsLoadError = createAction(ModelsActionTypes.ModelsLoadError, p
 export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: AddModelDetails }>());
 export const addModelSuccess = createAction(
   ModelsActionTypes.addModelSuccess,
-  props<{ isSuccess: boolean; model: AddModelDetails }>()
+  props<{ isSuccess: boolean; model: Model3D }>()
 );
 export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
 export const updateModels = createAction(
@@ -50,6 +52,10 @@ export const updateModels = createAction(
 export const updateModelsSuccess = createAction(
   ModelsActionTypes.updateModelsSuccess,
   props<{ update3DModelsRequest: Update3DModelRequest[] }>()
+);
+export const updateJobModelFileDownloadUrl = createAction(
+  ModelsActionTypes.updateJobModelFileDownloadUrl,
+  props<{ jobModelId: string; downloadUrl: string }>()
 );
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
@@ -82,4 +88,9 @@ export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);
 export const getAllTemplatesSuccess = createAction(
   ModelsActionTypes.getAllTemplatesSuccess,
   props<{ templates: Template[] }>()
+);
+
+export const handleModelConversionFailure = createAction(
+  ModelsActionTypes.handleModelConversionFailure, 
+  props<{ jobModelId: string }>()
 );

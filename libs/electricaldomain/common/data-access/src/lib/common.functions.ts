@@ -2,8 +2,7 @@ import { NgModel, ValidationErrors } from '@angular/forms';
 import { TranslocoService, isNumber } from "@jsverse/transloco";
 import { Observable, throwError } from "rxjs";
 import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
-import { supportedClientCfgs, UICONFIG_TOKEN } from './common.constants';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { UICONFIG_TOKEN } from './common.constants';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -431,7 +430,7 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
  * @param auto The string that represents that the device has an auto rating.
  * @returns Returns the name of the device.
  */
-export const getDeviceName = (device: ProtectiveDevice | null, auto: string): string => {
+export const getDeviceName = (device: ProtectiveDevice | null, auto: string, calculatedNominalRating?: number): string => {
   if (device == null) {
     return "";
   }
@@ -452,7 +451,6 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
     if (!manufacturerIsFalsy) {
       pdName += " ";
     }
-
     pdName += device.family;
   }
 
@@ -460,7 +458,6 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
     if (!familyIsFalsy) {
       pdName += " ";
     }
-
     pdName += device.type;
   }
 
@@ -468,7 +465,6 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
     if (!typeIsFalsy) {
       pdName += " ";
     }
-
     pdName += device.protection;
   }
 
@@ -477,12 +473,22 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   }
 
   if (!namesAreFalsy && !ratingIsFalsy) {
-    pdName += device.isAutoRating
-      ? auto
-      : (device.rating.toLocaleString(undefined, { useGrouping: true }) + " A");
+    pdName += formatDeviceRating(device, auto, calculatedNominalRating);
   }
-
   return pdName;
+}
+
+function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNominalRating?: number): string {
+  const AMPERE_UNIT = 'A';
+  if (device.isAutoRating) {
+    if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {
+      return `${auto} (${calculatedNominalRating.toLocaleString(undefined, { useGrouping: true })} ${AMPERE_UNIT})`;
+    } else {
+      return auto;
+    }
+  } else {
+    return device.rating.toLocaleString(undefined, { useGrouping: true }) + ` ${AMPERE_UNIT}`;
+  }
 }
 
 //Temporary solution
@@ -526,4 +532,18 @@ export function provideUiConfig( ...provider: ProviderUiConfig[]) {
     useValue: prov,
     multi: true,
   }));    
+}
+
+/**
+ * Returns the display name of the client application based on its configuration key.
+ * @param clientConfiguration The configuration key for the client application.
+ * @returns The display name if the configuration key is recognized; otherwise, returns the original configuration key.
+ */
+export function getClientApplicationName(clientConfiguration: string): string {
+  const configMap: Record<string, string> = {
+    nova: "Nova"
+    // Add other mappings here
+  };
+
+  return configMap[clientConfiguration] ?? clientConfiguration;
 }

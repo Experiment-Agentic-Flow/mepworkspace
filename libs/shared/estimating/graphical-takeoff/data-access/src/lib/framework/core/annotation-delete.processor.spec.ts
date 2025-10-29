@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationToDeleteInfo,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   MiscFabricGroupType,
@@ -16,6 +17,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { AnnotationReverter } from './annotation.reverter';
@@ -26,7 +28,6 @@ import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
-import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -230,9 +231,9 @@ describe('AnnotationDeleteProcessor', () => {
         groupId: '123',
         groupType: MiscFabricGroupType.selectionRectangle,
       };
-     
+
       const objectDeleted = annotationDeleteProcessor.deleteObjects([selectionRectangle]);
-      
+
       expect(objectDeleted).toBe(false);
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
     });
@@ -249,8 +250,6 @@ describe('AnnotationDeleteProcessor', () => {
 
         expect(annotationDeleteProcessor.deleteLinkedView).toHaveBeenCalledWith([linkedViewObject]);
       });
-
-    
 
       it('should not call saveObjects if the groupType is linkedView', () => {
         const linkedViewObject = {
@@ -866,6 +865,41 @@ describe('AnnotationDeleteProcessor', () => {
           { attach: 'end', line: previousCircleEndLine },
         ]);
       });
+
+      it('should call saveObjects with annotationIdentifierToDeleteList populated', () => {
+        // Arrange a connected line where deleting a middle circle triggers saveObjects
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
+
+        // pick a middle circle to delete so the group remains and saveObjects is invoked
+        const objectToDelete = connectedLine[4];
+        const previousLine = connectedLine[3];
+        previousLine.counted = true; // any mix that allows deletion
+        const nextLine = connectedLine[5];
+        nextLine.counted = false;
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        // Act
+        annotationDeleteProcessor.deleteObject(objectToDelete);
+
+        // Assert
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const lastCall = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
+        const options = lastCall[1] as {
+          annotationsToDeleteInfo: AnnotationToDeleteInfo[];
+          actionType: ActionType;
+        };
+        const targets = options.annotationsToDeleteInfo as AnnotationToDeleteInfo[];
+        expect(Array.isArray(targets)).toBe(true);
+        expect(targets.length).toBe(1);
+        expect(targets).toEqual([
+          {
+            measurementId: objectToDelete.multiPageId ?? objectToDelete.groupId,
+            annotationId: objectToDelete.id,
+          },
+        ]);
+        expect(options.actionType).toBe(ActionType.deleteAnnotations);
+      });
     });
 
     describe('delete legend', () => {
@@ -898,7 +932,10 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
-        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalledWith(expect.anything(), ActionType.deleteWorkspace);
+        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalledWith(
+          expect.anything(),
+          ActionType.deleteWorkspace
+        );
       });
 
       it('should NOT update the objects inside annotation if annotation is NOT workspace', () => {
@@ -925,10 +962,9 @@ describe('AnnotationDeleteProcessor', () => {
         },
       };
       const annotationsPersistenceGroup = {
-        groupsToCreate: [],
-        groupsToUpdate: [],
+        groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.deleteLinkedView,
       };
 
@@ -960,10 +996,9 @@ describe('AnnotationDeleteProcessor', () => {
       };
       spyResults.Selector.getObjectGroup = [linkViewPartner];
       const annotationsPersistenceGroup = {
-        groupsToCreate: [],
-        groupsToUpdate: [],
+        groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.deleteLinkedView,
       };
 
@@ -996,10 +1031,9 @@ describe('AnnotationDeleteProcessor', () => {
       };
       spyResults.Selector.getObjectGroup = [linkViewPartner];
       const annotationsPersistenceGroup = {
-        groupsToCreate: [],
-        groupsToUpdate: [],
+        groupsToSave: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
-        takeoffIdsToDelete: [],
+        annotationsToDeleteInfo: [],
         actionType: ActionType.deleteLinkedView,
       };
 

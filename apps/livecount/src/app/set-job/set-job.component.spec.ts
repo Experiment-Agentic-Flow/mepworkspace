@@ -10,8 +10,8 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject, throwError } from 'rxjs';
-import { ROUTE_PATHS } from '../app.constants';
 import { SetJobComponent } from './set-job.component';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 
 describe('SetJobComponent', () => {
   let component: SetJobComponent;

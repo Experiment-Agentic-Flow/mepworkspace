@@ -15,5 +15,6 @@ export * from './lib/+state/closeout.reducer';
 export * from './lib/+state/closeout-quotes/closeout-quotes.actions';
 export * from './lib/+state/closeout-quotes/closeout-quotes.effects';
 export * from './lib/+state/closeout-quotes/closeout-quotes.facade';
+export * from './lib/services/closeout-quotes.service';
 
 export * from './lib/utils/signed-decimal.pipe';

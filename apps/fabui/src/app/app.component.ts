@@ -1,16 +1,17 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
-import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Subject, Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { filter, take, takeUntil, map } from 'rxjs/operators';
-import { environment } from '../environments/environment';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { Observable, Subject } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { AppState, Storage } from './+state/app.reducer';
 
+validateDevExtremeLicense();
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',

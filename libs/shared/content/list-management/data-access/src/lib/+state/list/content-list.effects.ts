@@ -8,13 +8,15 @@ import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { Store } from '@ngrx/store';
 import { ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
+import { ListDeletionHandlerProvider } from '../../services/list-deletion-handler-provider.service';
 
 @Injectable()
 export class ContentListEffects {
   constructor(
     private readonly actions$: Actions,
     private store: Store,
-    private contentListManagementService: ContentListManagementService
+    private contentListManagementService: ContentListManagementService,
+    private listDeletionHandlerProvider: ListDeletionHandlerProvider
   ) {}
 
   loadLists$ = createEffect(() =>
@@ -24,24 +26,27 @@ export class ContentListEffects {
         this.store.select(ContentListSelectors.getContentListTreeStatesByCategory),
         this.store.select(ContentListSelectors.getCategories),
         this.store.select(ContentListSelectors.getExpandedListIds),
-        this.store.select(ContextSelectors.getIsOrderedContentShown)
+        this.store.select(ContextSelectors.getIsOrderedContentShown),
+        this.store.select(ContentListSelectors.getEntityId)
       ),
-      switchMap(([action, contentListTreeStatesByCategory, categories, expandedListIds, isOrderedContentShown]) => {
-        const orderBy = isOrderedContentShown ? 'orderKey' : null;
-        const loadListsCalls: Observable<any>[] = [];
-        loadListsCalls.push(this.contentListManagementService.loadLists(categories, null, orderBy));
-        //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
-        const expandedLists =
-          expandedListIds?.length > 0
-            ? expandedListIds
-            : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
-        if (expandedLists) {
-          expandedLists.forEach((id) =>
-            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id, orderBy))
-          );
+      switchMap(
+        ([action, contentListTreeStatesByCategory, categories, expandedListIds, isOrderedContentShown, entityId]) => {
+          const orderBy = isOrderedContentShown ? 'orderKey' : null;
+          const loadListsCalls: Observable<any>[] = [];
+          loadListsCalls.push(this.contentListManagementService.loadLists(categories, entityId, null, orderBy));
+          //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
+          const expandedLists =
+            expandedListIds?.length > 0
+              ? expandedListIds
+              : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
+          if (expandedLists) {
+            expandedLists.forEach((id) =>
+              loadListsCalls.push(this.contentListManagementService.loadLists(categories, entityId, id, orderBy))
+            );
+          }
+          return forkJoin(loadListsCalls);
         }
-        return forkJoin(loadListsCalls);
-      }),
+      ),
       map((resultsArray) => {
         return ContentListActions.expandedListsLoadedSuccess({
           loadedLists: [].concat(...resultsArray),
@@ -65,13 +70,14 @@ export class ContentListEffects {
       ofType(ContentListActions.listExpanded),
       withLatestFrom(
         this.store.select(ContentListSelectors.getCategories),
-        this.store.select(ContextSelectors.getIsOrderedContentShown)
+        this.store.select(ContextSelectors.getIsOrderedContentShown),
+        this.store.select(ContentListSelectors.getEntityId)
       ),
-      switchMap(([action, categories, isOrderedContentShown]) =>
+      switchMap(([action, categories, isOrderedContentShown, entityId]) =>
         race(
           this.existingCategoryEffectsCancelled$,
           this.contentListManagementService
-            .loadLists(categories, action.listId, isOrderedContentShown ? 'orderKey' : null)
+            .loadLists(categories, entityId, action.listId, isOrderedContentShown ? 'orderKey' : null)
             .pipe(
               map((lists) => {
                 return ContentListActions.listExpandedSuccess({
@@ -117,16 +123,24 @@ export class ContentListEffects {
       switchMap((action) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.deleteList(action.listId).pipe(
-            map(() => {
-              return ContentListActions.listDeletedSuccess({
-                listId: action.listId,
-              });
-            }),
-            catchError(() => {
-              return of(ContentListActions.listDeletedFailure());
-            })
-          )
+          this.listDeletionHandlerProvider.getCurrentHandler()
+            ? this.contentListManagementService.getDescendantsListIds(action.listId).pipe(
+                switchMap((descendantListIds) =>
+                  this.listDeletionHandlerProvider
+                    .getCurrentHandler()
+                    .canDelete([action.listId, ...descendantListIds])
+                    .pipe(
+                      switchMap((canDelete) => {
+                        if (canDelete) {
+                          return this.deleteList(action.listId);
+                        } else {
+                          return of(ContentListActions.listDeletedRejected());
+                        }
+                      })
+                    )
+                )
+              )
+            : this.deleteList(action.listId)
         )
       )
     )
@@ -182,4 +196,27 @@ export class ContentListEffects {
       )
     )
   );
+
+  checkListExists$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.checkListExists),
+      switchMap((action) =>
+        this.contentListManagementService.checkListExists(action.description, action.categories, action.parentId, action.entityId).pipe(
+          map((exists) => {
+            return ContentListActions.checkListExistsComplete(
+              { exists, description: action.description, categories: action.categories, parentId: action.parentId, entityId: action.entityId }
+            );
+          }),
+          catchError(() => of(ContentListActions.checkListExistsFailure({ description: action.description, categories: action.categories, parentId: action.parentId })))
+        )
+      )
+    )
+  );
+
+  private deleteList(listId: string): Observable<any> {
+    return this.contentListManagementService.deleteList(listId).pipe(
+      map(() => ContentListActions.listDeletedSuccess({ listId })),
+      catchError(() => of(ContentListActions.listDeletedFailure()))
+    );
+  }
 }

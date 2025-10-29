@@ -4,7 +4,10 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffFeatures,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricAnnotation, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -24,9 +27,10 @@ describe('ContextProcessor', () => {
 
   let annotationClipboard: AnnotationClipboard;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationsApi: AnnotationsApi;
   let clipboardRulesService: ClipboardRulesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let annotationsApi: AnnotationsApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   let currentAnnotationSubject: BehaviorSubject<AnnotationGroup | null>;
 
@@ -36,6 +40,9 @@ describe('ContextProcessor', () => {
     currentAnnotationSubject = new BehaviorSubject(null);
     annotationsApi = MockService(AnnotationsApi, {
       currentAnnotation$: currentAnnotationSubject.asObservable(),
+      get selectedAnnotationIds() {
+        return signal([]);
+      },
     });
 
     annotationClipboard = MockService(AnnotationClipboard);
@@ -63,6 +70,12 @@ describe('ContextProcessor', () => {
       },
     });
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      get autoBranching() {
+        return signal(true);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -71,6 +84,7 @@ describe('ContextProcessor', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
       ],
     });
     contextProcessor = TestBed.inject(ContextProcessor);
@@ -189,8 +203,8 @@ describe('ContextProcessor', () => {
         });
       });
 
-      describe('estimatingGroupType', () => {
-        it('should not be defined if there is no takeoff in progress', () => {
+      describe('takeoffInProgress', () => {
+        it('should not be set if takeoff is not in progress', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
@@ -198,103 +212,33 @@ describe('ContextProcessor', () => {
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.estimatingGroupType).not.toBeDefined();
+          expect(contextInfo.takeoffInProgress).toBe(undefined);
         });
 
-        it('should be command tool name if there is a takeoff in progress', () => {
+        it('should be set if takeoff is in progress', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
-            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-            canDraw: true,
-          } as TakeoffInProgress);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.estimatingGroupType).toBe(AnnotationGroupType.manualCountTakeoff);
-        });
-      });
-
-      describe('isLinkToEstimatingStep', () => {
-        it('should be false if there is no takeoff in progress', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(undefined);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.isLinkToEstimatingStep).toBe(false);
-        });
-
-        it('should be false if takeoff in progress is NOT in link to estimating step', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
+          const takeoffInProgress = {
             isLinkToEstimatingStep: false,
             annotationGroupType: AnnotationGroupType.manualCountTakeoff,
             canDraw: true,
-          } as TakeoffInProgress);
+          } as TakeoffInProgress;
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(takeoffInProgress);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
-          expect(contextInfo.isLinkToEstimatingStep).toBe(false);
-        });
-
-        it('should be true if takeoff in progress is in link to estimating step', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
-            isLinkToEstimatingStep: true,
-            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-            canDraw: true,
-          } as TakeoffInProgress);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.isLinkToEstimatingStep).toBe(true);
-        });
-      });
-
-      describe('canDraw', () => {
-        it('should be false if there is no takeoff in progress', () => {
-          jest
-            .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-            .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(undefined);
-
-          const contextInfo = contextProcessor.buildContextInfo(null);
-
-          expect(contextInfo.canDrawTakeoffInProgress).toBe(false);
-        });
-
-        [true, false].forEach((canDrawCase) => {
-          it('should have the same value as takeoffInProgress.canDraw', () => {
-            jest
-              .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-              .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
-              isLinkToEstimatingStep: false,
-              annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-              canDraw: canDrawCase,
-            } as TakeoffInProgress);
-
-            const contextInfo = contextProcessor.buildContextInfo(pointer);
-
-            expect(contextInfo.canDrawTakeoffInProgress).toBe(canDrawCase);
-          });
+          expect(contextInfo.takeoffInProgress).toBe(takeoffInProgress);
         });
       });
     });
   });
 
-  describe('canEndRun', () => {
-    it('should return false if a run is not active', () => {
-      const result = contextProcessor.canEndRun({
+  describe('canCommit', () => {
+    it('should return false if a run is not active and takeoff is not in progress', () => {
+      const result = contextProcessor.canCommit({
         activeRun: false,
+        takeoffInProgress: undefined,
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -302,8 +246,10 @@ describe('ContextProcessor', () => {
     [
       { groupType: AnnotationGroupType.lengthTakeoff, runLength: 3, expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, runLength: 3, expected: true },
+      { groupType: AnnotationGroupType.pathway, runLength: 3, expected: true },
       { groupType: AnnotationGroupType.lengthTakeoff, runLength: 2, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, runLength: 2, expected: false },
+      { groupType: AnnotationGroupType.pathway, runLength: 2, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 0, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.pen, runLength: 1, expected: true },
@@ -326,14 +272,49 @@ describe('ContextProcessor', () => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}" ${
         testCase.runLength ? `and has ${testCase.runLength} objects` : ''
       }`, () => {
-        const result = contextProcessor.canEndRun({
+        const result = contextProcessor.canCommit({
           activeRun: true,
           runType: testCase.groupType,
           runLength: testCase.runLength,
         } as ContextInfo);
         expect(result).toBe(testCase.expected);
       });
-    });      
+    });
+
+    it('should return true if takeoff is in progress, selecting existing and presentation is set to secondary', () => {
+      // happy
+      {
+        const result = contextProcessor.canCommit({
+          takeoffInProgress: {
+            isLinkToEstimatingStep: true,
+            presentation: 'secondary',
+          },
+        } as ContextInfo);
+        expect(result).toBe(true);
+      }
+
+      // presentation is primary => no context menu
+      {
+        const result = contextProcessor.canCommit({
+          takeoffInProgress: {
+            isLinkToEstimatingStep: true,
+            presentation: 'primary',
+          },
+        } as ContextInfo);
+        expect(result).toBe(false);
+      }
+
+      // "draw new" => cannot commit if no active run
+      {
+        const result = contextProcessor.canCommit({
+          takeoffInProgress: {
+            isLinkToEstimatingStep: false,
+            presentation: 'secondary',
+          },
+        } as ContextInfo);
+        expect(result).toBe(false);
+      }
+    });
   });
 
   describe('canToggleAddersAndElevations', () => {
@@ -477,42 +458,19 @@ describe('ContextProcessor', () => {
     );
   });
 
-  describe('canCancelRun', () => {
+  describe('canCancel', () => {
     it('should return false if run is not active', () => {
-      const result = contextProcessor.canCancelRun({
+      const result = contextProcessor.canCancel({
         activeRun: false,
-        runType: AnnotationGroupType.lengthTakeoff,
       } as ContextInfo);
       expect(result).toBe(false);
     });
 
-    [
-      { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
-      { groupType: AnnotationGroupType.lineHighlighter, expected: true },
-      { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
-      { groupType: AnnotationGroupType.pen, expected: true },
-      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
-      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: true },
-      { groupType: AnnotationGroupType.polygon, expected: true },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: true },
-      { groupType: AnnotationGroupType.arrow, expected: false },
-      { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
-      { groupType: AnnotationGroupType.circle, expected: false },
-      { groupType: AnnotationGroupType.dimension, expected: false },
-      { groupType: AnnotationGroupType.linkedView, expected: false },
-      { groupType: AnnotationGroupType.rectangle, expected: false },
-      { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
-      { groupType: AnnotationGroupType.note, expected: false },
-      { groupType: MiscFabricGroupType.manualDrawingAlign, expected: true },
-    ].forEach((testCase) => {
-      it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
-        const result = contextProcessor.canCancelRun({
-          activeRun: true,
-          runType: testCase.groupType,
-        } as ContextInfo);
-        expect(result).toBe(testCase.expected);
-      });
+    it('should return true if run is active', () => {
+      const result = contextProcessor.canCancel({
+        activeRun: true,
+      } as ContextInfo);
+      expect(result).toBe(true);
     });
   });
 
@@ -729,7 +687,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canToggleLock({
         selectedObject,
         groups: [[selectedObject]],
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
       } as ContextInfo);
 
       expect(result).toBe(false);
@@ -766,7 +724,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: true,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -781,7 +740,7 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -796,7 +755,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject], [{}]],
       } as ContextInfo;
@@ -811,7 +771,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -827,7 +788,8 @@ describe('ContextProcessor', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
         activeRun: false,
-        isLinkToEstimatingStep: false,
+
+        takeoffInProgress: undefined,
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo;
@@ -890,7 +852,7 @@ describe('ContextProcessor', () => {
 
     it('should return false if is linking to estimating', () => {
       annotationObjectInfo.supportSplit = jest.fn().mockReturnValue(true);
-      const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
+      const contextInfo = { takeoffInProgress: {}, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
 
@@ -930,7 +892,7 @@ describe('ContextProcessor', () => {
 
     it('should return false if is linking to estimating', () => {
       annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
-      const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
+      const contextInfo = { takeoffInProgress: {}, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
 
@@ -973,7 +935,7 @@ describe('ContextProcessor', () => {
     it('should return false if linking with estimating', () => {
       const selectedObject = {} as FabricAnnotation;
       const result = contextProcessor.canDelete({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
@@ -1015,7 +977,7 @@ describe('ContextProcessor', () => {
       jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canCopy({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
@@ -1093,7 +1055,7 @@ describe('ContextProcessor', () => {
     it('should return false if linking with estimating', () => {
       jest.spyOn(annotationClipboard, 'canPaste').mockReturnValue(true);
       const result = contextProcessor.canPaste({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -1132,10 +1094,10 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return false if is linking to estimating', () => {
+    it('should return false if takeoff is in progress', () => {
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canChangeZOrder({
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         selectedObject,
         groups: [[selectedObject]],
       } as ContextInfo);
@@ -1180,124 +1142,11 @@ describe('ContextProcessor', () => {
     );
   });
 
-  describe('canLinkToEstimating()', () => {
-    it('should return true if selected object can be linked to estimating and can draw takeoff in progress', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.areaTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' } as Annotation,
-        AnnotationGroupType.areaTakeoff
-      );
-      expect(result).toBe(true);
-    });
-
-    it('should return false if selected object CANNOT be linked to estimating', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(false);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.areaTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' } as Annotation,
-        AnnotationGroupType.areaTakeoff
-      );
-      expect(result).toBe(false);
-    });
-
-    it('should return false if not linking to estimating', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: false,
-        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false if multiple groups are selected', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.areaTakeoff,
-        selectedObject,
-        groups: [[selectedObject], [{}]],
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false if CANNOT draw takeoff in progress', () => {
-      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockReturnValue(true);
-      const selectedObject = { id: 'test-selected-object-id' };
-      const contextInfo = {
-        isLinkToEstimatingStep: true,
-        estimatingGroupType: AnnotationGroupType.manualCountTakeoff,
-        selectedObject,
-        groups: [[selectedObject]],
-        canDrawTakeoffInProgress: false,
-      } as ContextInfo;
-
-      const result = contextProcessor.canLinkToEstimating(contextInfo);
-
-      expect(result).toBe(false);
-      expect(annotationObjectInfo.canBeLinkedWithEstimating).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('canCancelLinkToEstimating()', () => {
-    it('should return true if can draw and is linking to estimating', () => {
-      const result = contextProcessor.canCancelLinkToEstimating({
-        isLinkToEstimatingStep: true,
-        canDrawTakeoffInProgress: true,
-      } as ContextInfo);
-      expect(result).toBe(true);
-    });
-
-    [
-      { canDraw: true, isLinkToEstimating: false },
-      { canDraw: false, isLinkToEstimating: true },
-    ].forEach((testCase) => {
-      it(`should return false if canDraw is ${testCase.canDraw} and isLinkToEstimatingStep is ${testCase.isLinkToEstimating} `, () => {
-        const result = contextProcessor.canCancelLinkToEstimating({
-          isLinkToEstimatingStep: testCase.isLinkToEstimating,
-          canDrawTakeoffInProgress: testCase.canDraw,
-        } as ContextInfo);
-        expect(result).toBe(false);
-      });
-    });
-  });
-
   describe('canToggleIncludeInCount', () => {
     it('should return true if can include in / exclude from count', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: false,
         selectedObject,
         groups: [[selectedObject]],
@@ -1312,7 +1161,7 @@ describe('ContextProcessor', () => {
     it('should return false if linking to estimating', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: true,
+        takeoffInProgress: {},
         activeRun: false,
         selectedObject,
         groups: [[selectedObject]],
@@ -1327,7 +1176,7 @@ describe('ContextProcessor', () => {
     it('should return false if multiple groups are selected', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: false,
         selectedObject,
         groups: [[selectedObject], [{}]],
@@ -1342,7 +1191,7 @@ describe('ContextProcessor', () => {
     it('should return false if is in active run', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: true,
         selectedObject,
         groups: [[selectedObject]],
@@ -1357,7 +1206,7 @@ describe('ContextProcessor', () => {
     it('should return false if cannot support include in count', () => {
       const selectedObject = { id: 'test-selected-object-id' };
       const contextInfo = {
-        isLinkToEstimatingStep: false,
+        takeoffInProgress: undefined,
         activeRun: false,
         selectedObject,
         groups: [[selectedObject]],
@@ -1434,6 +1283,155 @@ describe('ContextProcessor', () => {
       } as ContextInfo;
 
       const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('canConnectToEndpoint', () => {
+    it('should return false if autoBranching is not enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: true, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if active run is in progress', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: true, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const contextInfo = { activeRun: false, groups: [] } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but multiple groups are selected', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: false, groups: [[selectedObject], []], selectedObject } as ContextInfo;
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and the selected object supports connect to endpoint', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: false, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValue(true);
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(true);
+      expect(annotationObjectInfo.supportConnectToEndpoint).toHaveBeenCalledWith(selectedObject);
+    });
+
+    it('should return false if not active run and the selected object does not support connect to endpoint', () => {
+      const selectedObject = {} as FabricAnnotation;
+      const contextInfo = { activeRun: false, groups: [[selectedObject]], selectedObject } as ContextInfo;
+      jest.spyOn(annotationObjectInfo, 'supportConnectToEndpoint').mockReturnValue(false);
+      const result = contextProcessor.canConnectToEndpoint(contextInfo);
+      expect(result).toBe(false);
+      expect(annotationObjectInfo.supportConnectToEndpoint).toHaveBeenCalledWith(selectedObject);
+    });
+  });
+
+  describe('canSetAsEndpoint', () => {
+    it('happy', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if autoBranching is not enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(false));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if activeRun is in progress', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: true,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if multiple annotations are selected', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if endPoint property is no defined', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: undefined } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if endPoint name is defined', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(true);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: 'endpoint-name' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object does not support being an endpoint', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest
+        .spyOn(annotationsApi, 'selectedAnnotationIds')
+        .mockImplementation(signal(['selected-annotation-id-1', 'selected-annotation-id-2']));
+      jest.spyOn(annotationObjectInfo, 'supportSetEndpoint').mockReturnValue(false);
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
+        selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
 
       expect(result).toBe(false);
     });

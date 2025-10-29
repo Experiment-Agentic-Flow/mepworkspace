@@ -134,6 +134,16 @@ describe('Typicals Reducer', () => {
     });
   });
 
+  describe('TakeoffOrchestratorEvents.editTypicalFailed', () => {
+    it('should set isErrorOnTypical to true and isExistingTypical to undefined', () => {
+      const action = TakeoffOrchestratorEvents.editTypicalFailed();
+      const state = typicalsReducer(initialState, action);
+
+      expect(state.isErrorOnTypical).toBe(true);
+      expect(state.isExistingTypical).toBe(undefined);
+    });
+  });
+
   it('should set itemsSuccesfullyAddedToTypical to undefined on addItemsToTypical action', () => {
     const action = TypicalsActions.addItemsToTypical({
       typicalInfo: { typicalHeaderId: '111', typicalDefinitionIds: ['222'] },

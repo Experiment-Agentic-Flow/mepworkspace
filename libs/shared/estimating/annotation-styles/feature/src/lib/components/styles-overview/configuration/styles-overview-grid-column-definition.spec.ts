@@ -41,7 +41,7 @@ describe('StylesOverviewGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '10%',
+          width: '20%',
         },
       },
       {
@@ -56,31 +56,27 @@ describe('StylesOverviewGridColumnDefinition', () => {
       },
       {
         propertyName: 'pointStyle',
-        expected: { dataField: 'pointStyle', alignment: 'left', cssClass: 'read-only-cell', width: '7%' },
+        expected: { dataField: 'pointStyle', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
         propertyName: 'pointSize',
-        expected: { dataField: 'pointSize', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
+        expected: { dataField: 'pointSize', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
         propertyName: 'strokeWidth',
-        expected: { dataField: 'strokeWidth', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
+        expected: { dataField: 'strokeWidth', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
-        propertyName: 'lineColor',
-        expected: { dataField: 'lineColor', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
-      },
-      {
-        propertyName: 'linePattern',
-        expected: { dataField: 'linePattern', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
+        propertyName: 'lineStyle',
+        expected: { dataField: 'lineColor', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
         propertyName: 'highlighterColor',
-        expected: { dataField: 'highlighterColor', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+        expected: { dataField: 'highlighterColor', alignment: 'left', cssClass: 'read-only-cell' },
       },
       {
         propertyName: 'highlighterWidth',
-        expected: { dataField: 'highlighterWidth', alignment: 'left', cssClass: 'read-only-cell', width: '12%' },
+        expected: { dataField: 'highlighterWidth', alignment: 'left', cssClass: 'read-only-cell' },
       },
     ];
     cases.forEach((testData) => {
@@ -99,23 +95,6 @@ describe('StylesOverviewGridColumnDefinition', () => {
   });
 
   describe('calculateCellValue', () => {
-    [
-      { linePattern: LinePatternType.Solid, translation: 'Solid' },
-      { linePattern: LinePatternType.Dashed, translation: 'Dashed' },
-      { linePattern: LinePatternType.Dotted, translation: 'Dotted' },
-      { linePattern: LinePatternType.DashDot, translation: 'Dash Dot' },
-    ].forEach(({ linePattern, translation }) => {
-      it(`should set the linePattern name based on the rowsdata ${translation} enum value`, () => {
-        const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
-        const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = <T>() => {
-          return <any>`${translation}`;
-        };
-
-        expect(definitions['linePattern'].calculateCellValue({ linePattern: linePattern })).toEqual(`${translation}`);
-      });
-    });
-
     it(`should set translated and joined with commas industries`, () => {
       const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
 

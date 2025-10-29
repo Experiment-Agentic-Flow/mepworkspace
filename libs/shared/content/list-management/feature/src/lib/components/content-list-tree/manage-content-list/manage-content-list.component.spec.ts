@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject } from 'rxjs';
@@ -245,6 +245,58 @@ describe('ManageContentListComponent', () => {
       component.onShown();
 
       expect(component.listDescriptionInput.nativeElement.focus).toHaveBeenCalled();
+    });
+  });
+
+  describe('getListLocation', () => {
+    it('should return "selectedListName/" when selectedList is top level (parentId = null)', () => {
+      initializeComponent();
+      component.selectedList = {
+        id: '1',
+        description: 'ParentList',
+        hasChildren: true,
+        parentId: null,
+      } as ContentList;
+      component.manageListForm.controls.addTopLevelList.setValue(false);
+      component.ngOnInit();
+
+      expect(component.getListLocation()).toBe('ParentList/');
+    });
+    it('should return "../selectedListName/" when selectedList is a child and addTopLevelList is false', () => {
+      initializeComponent();
+      component.selectedList = {
+        id: '1',
+        description: 'ParentList',
+        hasChildren: true,
+        parentId: '123123',
+      } as ContentList;
+      component.manageListForm.controls.addTopLevelList.setValue(false);
+      component.ngOnInit();
+
+      expect(component.getListLocation()).toBe('../ParentList/');
+    });
+
+    it('should return "<Top Level>" when selectedList is undefined', () => {
+      initializeComponent();
+      component.selectedList = {} as ContentList;
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Top Level');
+      component.ngOnInit();
+
+      expect(component.getListLocation()).toBe('Top Level');
+      expect(translocoService.translate).toHaveBeenCalledWith('listManagement.contentListManagement.topLevel');
+    });
+
+    it('should return "<Top Level>" when addTopLevelList is true', () => {
+      initializeComponent();
+      component.selectedList = {} as ContentList;
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Top Level');
+      component.manageListForm.controls.addTopLevelList.setValue(true);
+      component.ngOnInit();
+      
+      expect(component.getListLocation()).toBe('Top Level');
+      expect(translocoService.translate).toHaveBeenCalledWith('listManagement.contentListManagement.topLevel');
     });
   });
 });

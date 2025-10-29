@@ -21,6 +21,9 @@ export class RequestStatusPopupGridComponent implements OnChanges {
   searchQuery: string;
   visibleCount: number;
   tableHeight: number = 710;
+  manufacturerToolTips: Map<number, boolean> = new Map();
+  userEmailToolTips: Map<number, boolean> = new Map();
+  descriptionTooltips: Map<number, boolean> = new Map();
 
   ngOnChanges({ selectedStatus }: SimpleChanges): void {
     if (selectedStatus?.currentValue && this.dataGrid) {
@@ -109,4 +112,28 @@ export class RequestStatusPopupGridComponent implements OnChanges {
 
     return ['issueTypes', 'contains', normalizedIssueTypes];
   };
+
+  addToTooltipMaps(isTruncated: boolean, id: number, type: string): void {
+    if (type === 'manufacturer') {
+      this.manufacturerToolTips.set(id, isTruncated);
+    }
+    else if(type === 'userEmail') {
+      this.userEmailToolTips.set(id, isTruncated);
+    }
+    else if(type === 'description') {
+      this.descriptionTooltips.set(id, isTruncated);
+    }
+  }
+
+  isTooltipVisible(id: number, type: string): boolean {
+    if (type === 'manufacturer') {
+      return this.manufacturerToolTips.get(id) || false;
+    }
+    else if(type === 'userEmail') {
+      return this.userEmailToolTips.get(id) || false;
+    }
+    else if(type === 'description') {
+      return this.descriptionTooltips.get(id) || false;
+    }
+  }
 }

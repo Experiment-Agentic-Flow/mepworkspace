@@ -118,7 +118,7 @@ describe('MEPGridComponent', () => {
         MockComponent(ToolbarTemplatesComponent),
         MockComponent(MepInfographicComponent),
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
@@ -513,6 +513,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -542,6 +543,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -569,6 +571,7 @@ describe('MEPGridComponent', () => {
           totalCount() {
             return 10;
           },
+          updateDimensions: jest.fn(),
         },
       };
 
@@ -1036,6 +1039,7 @@ describe('MEPGridComponent', () => {
           element: { offsetHeight: 500 },
           component: {
             getTotalSummaryValue: jest.fn().mockReturnValue(10),
+            updateDimensions: jest.fn(),
           },
         };
         component.onGridContentReady(contentReadyEvent);
@@ -1767,13 +1771,33 @@ describe('MEPGridComponent', () => {
         );
       });
 
-      it('should be positioned in the left side of the toolbar', () => {
+      it('should be positioned in the left side of the toolbar by default', () => {
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'before' }));
+      });
+
+      it('should be positioned in the left side of the toolbar when columnPickerLocation is "left"', () => {
+        component.gridOptions.toolbarOptions.columnPickerLocation = 'left';
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'before' }));
+      });
+
+      it('should be positioned in the right side of the toolbar when columnPickerLocation is "right"', () => {
+        component.gridOptions.toolbarOptions.columnPickerLocation = 'right';
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'after' }));
       });
 
       it('should display the column picker image', () => {
@@ -1847,6 +1871,7 @@ describe('MEPGridComponent', () => {
             totalCount() {
               return 10;
             },
+            updateDimensions: jest.fn(),
           },
         });
 
@@ -1877,6 +1902,7 @@ describe('MEPGridComponent', () => {
             totalCount() {
               return 10;
             },
+            updateDimensions: jest.fn(),
           },
         });
         component.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 };
@@ -2762,7 +2788,8 @@ describe('MEPGridComponent', () => {
     it('should not be added as a toolbar item if it already exists', () => {
       fixture.detectChanges();
 
-      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];const transloco = TestBed.inject(TranslocoService);
+      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];
+      const transloco = TestBed.inject(TranslocoService);
       transloco.translate = jest
         .fn()
         .mockName('translate')
@@ -2816,8 +2843,8 @@ describe('MEPGridComponent', () => {
         instance: {
           clearSelection: jest.fn().mockImplementation(() => {
             component.onSelectionChanged({} as any);
-          })
-        }
+          }),
+        },
       } as any;
       jest.spyOn(component.dxGrid.instance, 'clearSelection');
       component.onClearGridSelection();

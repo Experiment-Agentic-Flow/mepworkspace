@@ -15,6 +15,7 @@ import {
   LivecountMepGridViewsFeatureModule,
   StateService as LivecountMepGridViewsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import {
   LivecountModelsFeatureModule,
@@ -27,7 +28,6 @@ import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
-import { SignalREffects } from '@hcworkspace/livecount/signalr/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -73,6 +73,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -101,9 +102,9 @@ import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -115,9 +116,6 @@ import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import * as env from '../environments/environment';
 import { metaReducers } from './+state/app.reducer';
 import { LoginEffects } from './+state/login/login.effects';
-import { NotificationEffects } from './+state/notifications/notifications.effects';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { notificationReducer } from './+state/notifications/notifications.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
@@ -175,15 +173,18 @@ import { TranslocoHttpLoader } from './transloco.loader';
     CommonModule,
     NgSelectModule,
     HttpClientModule,
-    StoreModule.forRoot(notificationReducer, {
-      metaReducers,
-      runtimeChecks: {
-        strictStateImmutability: env.environment.type === 'dev',
-        strictActionImmutability: false,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
-      },
-    }),
+    StoreModule.forRoot(
+      {},
+      {
+        metaReducers,
+        runtimeChecks: {
+          strictStateImmutability: env.environment.type === 'dev',
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false,
+        },
+      }
+    ),
     SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     LivecountJobsFeatureModule,
@@ -215,6 +216,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedApplicationNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
+    LiveCountMessageDataAccessModule,
     LivecountProjectsFeatureModule,
     LivecountProjectsDataAccessModule,
     MultiWindowModule.forRoot({
@@ -225,13 +227,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    EffectsModule.forRoot([
-      LoginEffects,
-      SignalREffects,
-      NotificationEffects,
-      OrchestrationEffects,
-      MepAuthenticateEffects,
-    ]),
+    EffectsModule.forRoot([LoginEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
@@ -346,6 +342,18 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_ai_symbol_suggestion: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
         ),
+        feature_ai_rename: computed(
+          () =>
+            !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
+        ),
+        feature_autoBranching: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
+        ),
+      };
+    }),
+    provideGraphicalTakeoffSettingsConfig(() => {
+      return {
+        feature_companyDetails: signal(false),
       };
     }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
@@ -376,7 +384,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
-    NotificationsFacade,
+    LiveCountMessageFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,

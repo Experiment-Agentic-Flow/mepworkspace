@@ -110,10 +110,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public unassignedWbsItemName: "";
     public alternateWbsTypeCodes: string[] = [];
 
-    
-    // temp
-    public currentEstimateItem: EstimateItem | undefined;
-
     // TODO remove, have for demo
     public tempHideWbsItemEditRows: boolean;
 
@@ -764,20 +760,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     deleteEstimateItem(estimateItem: EstimateItem) {
         estimateItem.isDeleted = true;
-    }
-
-    deleteCostItem(costItem: CostItem) {
-        costItem.isDeleted = true;
-        if (costItem.costType !== undefined) {
-            costItem.costType.costItems.removeById(costItem.id);
-            const code = costItem.costType.code;
-            if (code) {
-                if (costItem.estimateItem !== undefined &&
-                    costItem.estimateItem.costItemsByCode[code] !== undefined) {
-                    delete costItem.estimateItem.costItemsByCode[code];
-                }
-            }
-        }
     }
 
     deleteWbsItem(wbsItem: WbsItem) {

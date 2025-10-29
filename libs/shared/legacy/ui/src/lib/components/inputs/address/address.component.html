@@ -10,6 +10,11 @@
         [placeholder]="t('addressLine1Placeholder')"
         mepClearButton
       />
+      @if (showWarningForInvalidField('addressLine1')) {
+        <label class="theme-input-error-message">
+          {{ t('addressLine1Invalid') }}
+        </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
@@ -21,6 +26,11 @@
         [placeholder]="t('addressLine2Placeholder')"
         mepClearButton
       />
+      @if (showWarningForInvalidField('addressLine2')) {
+        <label class="theme-input-error-message">
+          {{ t('addressLine2Invalid') }}
+        </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
@@ -32,6 +42,11 @@
         [placeholder]="t('cityPlaceholder')"
         mepClearButton
       />
+      @if (showWarningForInvalidField('city')) {
+        <label class="theme-input-error-message">
+          {{ t('cityInvalid') }}
+        </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
@@ -43,6 +58,12 @@
         [placeholder]="t('stateProvincePlaceholder')"
         mepClearButton
       />
+
+      @if (showWarningForInvalidField('stateProvince')) {
+        <label class="theme-input-error-message">
+          {{ t('stateProvinceInvalid') }}
+        </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">
@@ -54,6 +75,11 @@
         [placeholder]="t('postalCodePlaceholder')"
         mepClearButton
       />
+      @if (showWarningForInvalidField('postalCode')) {
+        <label class="theme-input-error-message">
+          {{ t('postalCodeInvalid') }}
+        </label>
+      }
     </div>
 
     <div class="form-group" [formGroup]="form">

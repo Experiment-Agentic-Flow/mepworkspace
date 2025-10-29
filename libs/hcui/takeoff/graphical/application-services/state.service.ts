@@ -3,14 +3,11 @@ import {
   AnnotationGroupType,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract currentAnnotation$: Observable<AnnotationGroup>;
-  abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
@@ -21,11 +18,10 @@ export abstract class StateService {
   abstract linkSuccessResult$: Observable<{
     success: boolean;
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     itemDescription: string;
   }>;
   abstract linkErrorInformation$: Observable<{ errorMessage?: string }>;
-  abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
@@ -45,12 +41,13 @@ export abstract class StateService {
   }>;
   abstract linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    measurementId: string;
     estimateId: string;
     count: number;
     length: number;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
 }

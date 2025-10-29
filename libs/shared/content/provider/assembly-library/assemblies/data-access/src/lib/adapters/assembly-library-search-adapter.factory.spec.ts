@@ -80,4 +80,55 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
       new DesignationsSearchAdapter(searchServiceNew, toastService, translocoService, estimatesApi)
     );
   });
+
+  it('should provide a search adapter with root folder path for designations with orderBy', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+    const estimatesApi = TestBed.inject(EstimatesApi);
+    const orderKey = 'orderKey';
+
+    const adapter = subject.createDesignationsAdapter(orderKey);
+
+    expect(adapter).toEqual(
+      new DesignationsSearchAdapter(searchServiceNew, toastService, translocoService, estimatesApi, orderKey)
+    );
+  });
+
+  it('should provide a Trimble adapter for a region', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+
+    const region = 'EMEA';
+    const adapter = subject.createTrimbleAssemblyAdapter(region);
+
+    expect(adapter).toEqual(new (require('./trimble-assembly-search.adapter').TrimbleAssemblySearchAdapter)(
+      searchServiceNew,
+      toastService,
+      translocoService,
+      region
+    ));
+  });
+
+  it('should provide a Trimble adapter for a region with orderBy', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+
+    const region = 'APAC';
+    const orderKey = 'orderKey';
+    const adapter = subject.createTrimbleAssemblyAdapter(region, orderKey);
+
+    expect(adapter).toEqual(new (require('./trimble-assembly-search.adapter').TrimbleAssemblySearchAdapter)(
+      searchServiceNew,
+      toastService,
+      translocoService,
+      region,
+      orderKey
+    ));
+  });
 });

@@ -1,22 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  Annotation,
-  AnnotationGroup,
-  LinkedView,
-  MeasurementReportRequest,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DrawingsFacade,
   getDrawingsWithAnnotations,
@@ -25,11 +17,11 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   SharedGraphicalTakeoffCommands,
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -65,6 +57,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       annotationsSaved$: NEVER,
       annotationsDeleted$: NEVER,
       annotationGroups$: NEVER,
+      selectedAnnotationGroups: signal([]),
     });
     spyOnAllFunctions(annotationsFacade);
 
@@ -565,98 +558,26 @@ describe('SharedGraphicalTakeoffEffects', () => {
   });
 
   describe('selectedAnnotationJobStyleChanged$', () => {
-    it('should dispatch annotationJobStyleChanged action', () => {
+    it('should dispatch annotationJobStyleChanged action', (done) => {
       const selectedStyleId = 'style-id';
 
-      actions = hot('a', {
-        a: StyleActions.createJobStyleSuccess({ style: { id: selectedStyleId } as Style }),
+      const selectedAnnotationGroups = signal([
+        { id: 'group-id-1', annotations: [{ styleId: 'old-style-id' }] } as AnnotationGroup,
+      ]);
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedAnnotationGroups);
+
+      jest.spyOn(annotationsFacade, 'scheduleAnnotationGroupsUpdate').mockImplementationOnce((groups, update) => {
+        expect(groups).toEqual(selectedAnnotationGroups());
+
+        update(groups[0]);
+        expect(groups[0].annotations[0].styleId).toBe(selectedStyleId);
+
+        done();
       });
 
+      actions = of(StyleActions.createJobStyleSuccess({ style: { id: selectedStyleId } as Style }));
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-
-      expect(effects.selectedAnnotationJobStyleChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationActions.annotationJobStyleChanged(selectedStyleId),
-        })
-      );
-    });
-  });
-
-  describe('annotationNoteTextChanged$', () => {
-    it('should update note text on selected annotations groups', () => {
-      const selectedAnnotationGroups: AnnotationGroup[] = [
-        { id: 'group-id-1' } as AnnotationGroup,
-        { id: 'group-id-2' } as AnnotationGroup,
-      ];
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
-
-      const text = 'test';
-      actions = hot('a', { a: AnnotationActions.annotationNoteTextChanged(text) });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-
-      expect(effects.annotationNoteTextChanged$).toSatisfyOnFlush(() => {
-        expect(canvasManager.updateObjectsNoteText).toHaveBeenCalledWith(
-          selectedAnnotationGroups.map((group) => {
-            return {
-              groupId: group.id,
-              text,
-            };
-          })
-        );
-      });
-    });
-
-    it('should not update note text on selected annotations groups when selectedAnnotationGroups is null', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroups$ = of(null);
-
-      const text = 'test';
-      actions = hot('a', { a: AnnotationActions.annotationNoteTextChanged(text) });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      expect(effects.annotationNoteTextChanged$).toSatisfyOnFlush(() => {
-        expect(canvasManager.updateObjectsNoteText).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('updateAnnotationProperties$', () => {
-    it('should update properties on selected annotations groups', () => {
-      const properties = {
-        groupId: 'test-group-id',
-        radius: 7,
-      };
-
-      actions = hot('a', { a: AnnotationActions.updateAnnotationProperties(properties) });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      expect(effects.updateAnnotationProperties$).toSatisfyOnFlush(() => {
-        expect(canvasManager.updateAnnotationProperties).toHaveBeenCalledWith(properties);
-      });
-    });
-  });
-
-  describe('annotationWorkspaceLabelChanged$', () => {
-    it('should update label on selected annotations groups', () => {
-      const selectedAnnotationGroups: AnnotationGroup[] = [
-        { id: 'group-id-1' } as AnnotationGroup,
-        { id: 'group-id-2' } as AnnotationGroup,
-      ];
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
-
-      const label = 'workspace test';
-      actions = hot('a', { a: AnnotationActions.annotationWorkspaceLabelChanged(label) });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      expect(effects.annotationWorkspaceLabelChanged$).toSatisfyOnFlush(() => {
-        expect(canvasManager.updateObjectLabel).toHaveBeenCalledWith({
-          groupId: 'group-id-1',
-          label,
-        });
-      });
+      effects.selectedAnnotationJobStyleChanged$.subscribe();
     });
   });
 
@@ -669,7 +590,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
 
-      const detailScale = { id: '1', name: '1: 100' } as Scale;
+      const detailScale = { id: '1', name: '1: 100' } as WorkspaceDetailScale;
       actions = hot('a', { a: AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
@@ -677,138 +598,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
         expect(canvasManager.updateObjectDetailScale).toHaveBeenCalledWith({
           groupId: 'group-id-1',
           detailScale,
-        });
-      });
-    });
-  });
-
-  describe('includeInCountChanged$', () => {
-    [true, false].forEach((counted) => {
-      it(`should update the counted=${counted} property on selected ManualCount annotation`, () => {
-        const selectedAnnotationGroups: AnnotationGroup[] = [
-          { id: 'group-id-1' } as AnnotationGroup,
-          { id: 'group-id-2' } as AnnotationGroup,
-        ];
-        const annotationFacade = TestBed.inject(AnnotationsFacade);
-        annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
-        annotationFacade.selectedAnnotationId$ = of('annotation-id-1');
-
-        actions = hot('a', { a: AnnotationActions.includeInCount(counted) });
-
-        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-        expect(effects.includeInCountChanged$).toSatisfyOnFlush(() => {
-          expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
-            groupId: 'group-id-1',
-            id: 'annotation-id-1',
-            counted,
-          });
-        });
-      });
-    });
-  });
-
-  describe('includeInLengthChanged$', () => {
-    [true, false].forEach((counted) => {
-      it(`should update the counted=${counted} property on selected Length annotation`, () => {
-        const selectedAnnotationGroups: AnnotationGroup[] = [
-          { id: 'group-id-1' } as AnnotationGroup,
-          { id: 'group-id-2' } as AnnotationGroup,
-        ];
-        const annotationFacade = TestBed.inject(AnnotationsFacade);
-        annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
-        annotationFacade.selectedAnnotationId$ = of('annotation-id-1');
-
-        actions = hot('a', { a: AnnotationActions.includeInLength(counted) });
-
-        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-
-        expect(effects.includeInLengthChanged$).toSatisfyOnFlush(() => {
-          expect(canvasManager.updateObjectLengthById).toHaveBeenCalledWith({
-            groupId: 'group-id-1',
-            id: 'annotation-id-1',
-            counted,
-          });
-        });
-      });
-    });
-  });
-
-  describe('annotationLayerChanged$', () => {
-    it('should update layerId on selected annotation group', () => {
-      const linkedView: LinkedView = {
-        linkedViewPartnerDrawingId: 'drawing-id',
-        linkedViewPartnerGroupId: 'group-id',
-        viewport: {
-          a: 1,
-          b: 2,
-          c: 3,
-          d: 4,
-          tx: 5,
-          ty: 6,
-        },
-        linkedViewUseRadius: true,
-      };
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroups$ = of([
-        { id: 'group-id', annotations: [{ linkedView: linkedView }] } as AnnotationGroup,
-      ]);
-
-      actions = hot('a', { a: AnnotationActions.annotationLayerChanged('new_layer_id') });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      expect(effects.annotationLayerChanged$).toSatisfyOnFlush(() => {
-        expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
-          groupId: 'group-id',
-          layerId: 'new_layer_id',
-          linkedView,
-        });
-      });
-    });
-
-    it('should set linkedView to undefined if annotations is empty', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroups$ = of([{ id: 'group-id', annotations: [] } as AnnotationGroup]);
-
-      actions = hot('a', { a: AnnotationActions.annotationLayerChanged('new_layer_id') });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-      expect(effects.annotationLayerChanged$).toSatisfyOnFlush(() => {
-        expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
-          groupId: 'group-id',
-          layerId: 'new_layer_id',
-          linkedView: undefined,
-        });
-      });
-    });
-  });
-
-  describe('annotationAdderElevationValueChanged$', () => {
-    [
-      { value: 12, adderOrElevation: 'adder' },
-      { value: 15, adderOrElevation: 'elevation' },
-    ].forEach((change) => {
-      it(`should set ${change.adderOrElevation} on selected annotations`, () => {
-        const selectedAnnotationGroups: AnnotationGroup[] = [
-          { id: 'group-id-1' } as AnnotationGroup,
-          { id: 'group-id-2' } as AnnotationGroup,
-        ];
-        const annotationFacade = TestBed.inject(AnnotationsFacade);
-        annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
-        const selectedAnnotationIds = ['annotation-id-1', 'annotation-id-2'];
-        annotationFacade.selectedAnnotationIds$ = of(selectedAnnotationIds);
-
-        actions = hot('a', {
-          a: AnnotationActions.annotationAdderElevationValueChanged(change.value, change.adderOrElevation),
-        });
-
-        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-        expect(effects.annotationAdderElevationValueChanged$).toSatisfyOnFlush(() => {
-          expect(canvasManager.updateObjectAdderElevationValue).toHaveBeenCalledWith({
-            groupId: 'group-id-1',
-            selectedAnnotationIds,
-            adderElevationValue: change.value,
-            adderOrElevation: change.adderOrElevation,
-          });
         });
       });
     });

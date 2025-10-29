@@ -205,12 +205,37 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get quantity(): MEPColumnOptions {
+  quantityCountLength = createColumnOptions({
+    alignment: 'center',
+    dataField: undefined,
+    name: 'countlength',
+    isBand: true,
+    caption: this.translocoService.translate('summary.grid.quantity'),
+    columns: [this.quantityCount, this.quantityLength]
+  });
+
+  get quantityCount(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
-      dataField: 'quantity',
-      caption: this.translocoService.translate('summary.grid.quantity'),
+      dataField: 'quantityCount',
+      caption: this.translocoService.translate('summary.grid.quantityCount'),
       cellTemplate: 'precisionTwoCell',
+      calculateCellValue(rowData) {
+        return rowData.quantityCount == 0 ? null :rowData.quantityCount;
+      },
+      allowFiltering: true,
+    });
+  }
+
+  get quantityLength(): MEPColumnOptions {
+    return createColumnOptions({
+      alignment: 'right',
+      dataField: 'quantityLength',
+      caption: this.translocoService.translate('summary.grid.quantityLength'),
+      cellTemplate: 'precisionTwoCell',
+      calculateCellValue(rowData) {
+        return rowData.quantityLength == 0 ? null :rowData.quantityLength;
+      },
       allowFiltering: true,
     });
   }

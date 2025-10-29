@@ -26,8 +26,7 @@ describe('PointStyleViewerComponent', () => {
     jest.spyOn(window, 'requestAnimationFrame').mockImplementation((func) => func(undefined) as any);
 
     await TestBed.configureTestingModule({
-      declarations: [PointStyleViewerComponent],
-
+      imports: [PointStyleViewerComponent],
       providers: [
         { provide: PointStyleRenderer, useValue: pointStyleRenderer },
         { provide: SvgRenderer, useValue: svgRenderer },

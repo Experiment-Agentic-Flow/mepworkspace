@@ -10,6 +10,11 @@
       "keyboardShortcuts": "Keyboard Shortcuts"
     }
   },
+  "sharedGraphicalTakeoffFeature": {
+    "takeoff": {
+      "keyboardShortcuts": "Keyboard Shortcuts"
+    }
+  },
   "settingsMenu": {
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
@@ -29,7 +34,8 @@
       "help": "Help",
       "profile": "Profile",
       "mcaaTokenExpired": "MCAA token expired"
-    }
+    },
+    "userSettings": "User Settings"
   },
   "calendar": {
     "today": "Today"

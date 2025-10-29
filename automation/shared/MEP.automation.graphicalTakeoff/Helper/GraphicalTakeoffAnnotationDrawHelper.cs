@@ -14,6 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
@@ -24,6 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
       _canvasContextMenuHelper = new CanvasContextMenuHelper(_webDriverManager);
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(_webDriverManager);
+      _graphicalTakeoffAnnotationSidePanelPage = new GraphicalTakeoffAnnotationSidePanelPage(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 
@@ -121,6 +123,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SelectEditStyleByNameFromDropdown()
     {
       _graphicalTakeoffAnnotationPage.ClickStyleDropdownToolbar();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleFilter();
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStyleFilter("_EditNameStyle");
       _graphicalTakeoffAnnotationPage.ClickSpecificRecordStyleComboBox("_EditNameStyle");
     }
   }

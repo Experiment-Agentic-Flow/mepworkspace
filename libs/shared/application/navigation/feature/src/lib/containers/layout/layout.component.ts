@@ -78,7 +78,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
           else{
             return this.defaultDataConfiguration;
           }
-
         })
       )
       .subscribe((data: any) => {

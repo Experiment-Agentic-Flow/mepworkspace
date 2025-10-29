@@ -96,7 +96,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemsQuantities),
       switchMap((action) => {
-        const updateObservables = action.estimateLineItemsDataBatch.map((item) =>
+        const updateObservables = action.quantityUpdates.map((item) =>
           this.estimateItemService.updateLineItemQuantities(item.itemId, item.count, item.length).pipe(
             // Return the item ID for each successful update
             map(() => item.itemId),
@@ -133,62 +133,6 @@ export class EstimateTakeoffEffects {
           })
         );
       })
-    )
-  );
-
-  deleteEstimateLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItem),
-      concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems([action.itemId]).pipe(
-          map((item) => {
-            return EstimateTakeoffActions.deleteLineItemSuccess();
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
-  deleteLineItemsByAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotations),
-      concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
-          map(() => {
-            return EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-              annotationDetails: action.annotationDetails,
-            });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
-  deleteLineItemsByAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup),
-      concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
-          map(() => {
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDeleteGeneric')
-            );
-            return EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: action.fittingId });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
     )
   );
 
@@ -302,7 +246,10 @@ export class EstimateTakeoffEffects {
 
         if (validAnnotationGroupIds.length > 0) {
           const estimateId = action.selectedItems[0].estimateId;
-          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds, estimateId });
+          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({
+            annotationGroupIds: validAnnotationGroupIds,
+            estimateId,
+          });
         }
         return EstimateTakeoffActions.typicalItemsLoadedSuccess();
       }),

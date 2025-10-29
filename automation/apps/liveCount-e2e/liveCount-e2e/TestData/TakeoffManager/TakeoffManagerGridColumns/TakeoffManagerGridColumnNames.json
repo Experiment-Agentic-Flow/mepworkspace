@@ -15,7 +15,6 @@
   ],
   "ActiveColumnsAfterHiding": [
     "Item Description",
-    "Origin",
-    "Product Name"
+    "Origin"
   ]
 }

@@ -1,4 +1,6 @@
-export const environment = {
+import { IEnvironment } from "./ienvironment";
+
+export const environment: IEnvironment = {
   production: true,
   tpaasUrl: 'https://id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
   redirectUrl: 'https://your-production-domain.com/login',
@@ -7,4 +9,6 @@ export const environment = {
   productId: 'NEW_CORSA_UI_PROD_PRODUCT_ID',
   logoutUrl: 'https://id.trimblecloud.com/oauth/logout',
   type: 'prod',
+  region: 'NA',
+  featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
 };

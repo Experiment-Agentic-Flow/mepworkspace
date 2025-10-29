@@ -4,7 +4,6 @@
     "pointStyle": "Punkt-Stil",
     "pointSize": "Punktgrösse",
     "strokeWidth": "Strichstärke",
-    "lineColor": "Linienfarbe",
     "linePattern": "Linienstil",
     "highlighterColor": "Textmarker-Farbe",
     "highlighterWidth": "Textmarker-Breite",
@@ -87,6 +86,7 @@
   },
   "styleSelector": {
     "manageStyles": "Verwalten von Stile",
-    "filterStyles": "Stile filtern"
+    "filterStyles": "Stile filtern",
+    "noItemsFound": "Keine Artikel gefunden"
   }
 }
