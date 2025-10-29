@@ -1,6 +1,14 @@
-<ng-container *ngIf="showNavbar && showSideMenu; else onlyOutlet">
+<ng-container *ngIf="showLayout; else onlyOutlet">
   <div class="layout-with-navbar" *transloco="let t">
-    <modus-wc-navbar [visibility]="navBarItems" logo="/assets/logo.svg" (mainMenuOpenChange)="mainMenuOpenChange($event)"></modus-wc-navbar>
+    <modus-wc-navbar 
+      [visibility]="navBarItems" 
+      [userCard]="userCard" 
+      logo="/assets/logo.svg"
+      custom-class="test" 
+      (mainMenuOpenChange)="mainMenuOpenChange($event)"
+      (myTrimbleClick)="onMyTrimbleClick()"
+      (signOutClick)="onSignOutClick()">
+    </modus-wc-navbar>
 
     <div class="main-content-row">
       <modus-wc-side-navigation 
