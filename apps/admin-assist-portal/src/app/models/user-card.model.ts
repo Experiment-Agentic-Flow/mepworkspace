@@ -2,6 +2,6 @@ export class UserCard {
   name: string;
   email : string;
   avatarSrc: string;
-  placeholder: string;
+  initials: string;
   avatarAlt: string = "User Avatar";
 }
