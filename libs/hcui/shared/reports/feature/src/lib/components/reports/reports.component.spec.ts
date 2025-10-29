@@ -1,6 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -12,10 +17,7 @@ import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
@@ -23,6 +25,7 @@ describe('ReportsComponent', () => {
   let estimatesApi: EstimatesApi;
   let activatedRoute: ActivatedRoute;
   let authenticateApi: AuthenticateApi;
+  let applicationSettingsApi: ApplicationSettingsApi;
   let tokenRefreshSubject: Subject<void>;
 
   beforeEach(() => {
@@ -45,6 +48,10 @@ describe('ReportsComponent', () => {
     });
     authenticateApi.tokenRefreshSuccess$ = tokenRefreshSubject.asObservable();
 
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+    });
+
     activatedRoute = {
       queryParams: new BehaviorSubject({}),
     } as any;
@@ -65,6 +72,7 @@ describe('ReportsComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -132,6 +140,7 @@ describe('ReportsComponent', () => {
         { name: 'TotalPrice', value: '100' },
         { name: 'EstimateName', value: 'test' },
         { name: 'WbsCategory', value: null },
+        { name: 'CustomerId', value: 'test-customer-id' },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -145,6 +154,10 @@ describe('ReportsComponent', () => {
             accessToken: signal('mock-access-token'),
           });
           authenticateApi.tokenRefreshSuccess$ = new Subject<void>();
+
+          applicationSettingsApi = MockService(ApplicationSettingsApi, {
+            applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+          });
 
           TestBed.configureTestingModule({
             imports: [
@@ -162,6 +175,7 @@ describe('ReportsComponent', () => {
               { provide: EstimatesApi, useValue: estimatesApi },
               { provide: AuthenticateApi, useValue: authenticateApi },
               { provide: ActivatedRoute, useValue: activatedRoute },
+              { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
             ],
           }).compileComponents();
         });
@@ -196,6 +210,7 @@ describe('ReportsComponent', () => {
             { name: 'TotalPrice', value: '100' },
             { name: 'EstimateName', value: 'test' },
             { name: 'WbsCategory', value: null },
+            { name: 'CustomerId', value: 'test-customer-id' },
           ]);
         });
       });
@@ -268,6 +283,10 @@ describe('ReportsComponent', () => {
           name: 'WbsCategory',
           value: BreakdownType.System,
         });
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'CustomerId',
+          value: 'test-customer-id',
+        });
       });
 
       it('should set wbsCategory to null for invalid BreakdownType query parameter', () => {
@@ -296,6 +315,10 @@ describe('ReportsComponent', () => {
           name: 'WbsCategory',
           value: null,
         });
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'CustomerId',
+          value: 'test-customer-id',
+        });
       });
 
       it('should set wbsCategory to null when no type query parameter is provided', () => {
@@ -323,6 +346,10 @@ describe('ReportsComponent', () => {
         expect(component.reportConfiguration.parameterValues).toContainEqual({
           name: 'WbsCategory',
           value: null,
+        });
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'CustomerId',
+          value: 'test-customer-id',
         });
       });
     });
