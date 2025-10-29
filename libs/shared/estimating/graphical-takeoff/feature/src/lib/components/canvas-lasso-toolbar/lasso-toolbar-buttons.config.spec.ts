@@ -190,8 +190,6 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(await firstValueFrom(lasso.isActive$)).toBe(false);
     });
 
-   
-
     describe('when multi rectangle feature flag is false', () => {
       beforeEach(() => {
         featureFlagsApi.getFlagStatus = () => signal(false);
@@ -205,9 +203,9 @@ describe('LassoToolbarButtonsConfig', () => {
         const { lasso } = config();
         expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
       });
-      it('should be disabled if a drawing has been selected but a selection rectangle has already being drawn and the featureflag is false', async () => {
+      it('should be disabled if a drawing has been selected but a selection rectangle has already being drawn', async () => {
         customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
-        sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({groupId: '123456'} as any);
+        sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{id: 'rect1'} as any]);
         const { lasso } = config();
         expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
@@ -220,6 +218,64 @@ describe('LassoToolbarButtonsConfig', () => {
         const { lasso } = config();
 
         expect(await firstValueFrom(lasso.isDisabled$)).toBe(false);
+      });
+
+      it('should be disabled if the ai selected drawing is not null and a selection rectangle is in progress', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({id: 'rect1'} as any);
+        sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
+      });
+
+      it('should have the correct icon', async () => {
+        const { lasso } = config();
+        
+        const icon = await firstValueFrom(lasso.icon$);
+
+        expect(icon.svgSrc).toBe('/assets/estimation/images/box-select.svg');
+      });
+    });
+
+    describe('when multi rectangle feature flag is true', () => {
+      beforeEach(() => {
+        featureFlagsApi.getFlagStatus = () => signal(true);
+      });
+      
+       it('should be disabled if the ai selected drawing is null', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+        
+        const { lasso } = config();
+        expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
+      });
+
+      it('should be enabled if a drawing has been selected and a selection rectangle has already being drawn', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{id: 'rect1'} as any]);
+        const { lasso } = config();
+        expect(await firstValueFrom(lasso.isDisabled$)).toBe(false);
+      });
+
+      it('should be enabled if the ai selected drawing is not null and a selection rectangle has not already been drawn', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.isDisabled$)).toBe(false);
+      });
+
+      it('should be disabled if the ai selected drawing is not null and a selection rectangle is in progress', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({id: 'rect1'} as any);
+        sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
       });
 
       it('should have the correct icon', async () => {
@@ -237,9 +293,9 @@ describe('LassoToolbarButtonsConfig', () => {
         });
         it('should set the tooltip to lasso is active if a drawing is selected and a selection rectangle has been drawn', async () => {
           customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
-          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({groupId: '123456'} as any);
-          sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
-          sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+          sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
+          sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{groupId: '123456'} as any]);
           
           const { lasso } = config();
 
@@ -247,6 +303,78 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
         it('should set the tooltip to lasso is active if a the selection tool is in use', async () => {
+          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+          sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
+          sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+          
+          const { lasso } = config();
+
+          expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+        });
+
+        it('should set the tooltip to lasso is active if a rectangle is in progress', async () => {
+          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({groupId: '123456'} as any);
+          sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
+          sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+          
+          const { lasso } = config();
+
+          expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+        });
+
+
+        it('should set the tooltip to lasso is not active if a drawing is selected and the selection tool is not in use', async () => {
+          customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+          sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+          sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+          
+          const { lasso } = config();
+
+          expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+        });
+
+          it('should set the tooltip to lasso is not active if the drawing tool is not active and a drawing is not selected', async () => {
+          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+          sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+          
+          const { lasso } = config();
+
+          expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+        });
+
+          it('should set the tooltip to lasso is not active if a selection rectangle has been drawn but no drawing is active', async () => {
+          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({groupId: '123456'} as any);
+          sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
+          
+          const { lasso } = config();
+
+          expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+        });
+      });
+
+      describe('when multi rectangle feature flag is enabled', () => {
+        beforeEach(() => {
+          featureFlagsApi.getFlagStatus = () => signal(true);
+        });
+        it('should set the tooltip to lasso not active if a drawing is selected and a selection rectangle has been drawn', async () => {
+          customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+          sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
+          sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+          sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{groupId: '123456'} as any]);
+          
+          const { lasso } = config();
+
+          expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+        });
+
+        it('should set the tooltip to lasso is active if the selection tool is in use', async () => {
           customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
