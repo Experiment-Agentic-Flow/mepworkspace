@@ -4,7 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 
-export type TakeoffContextMenuAction = MepGridContextMenuBaseAction;
+export type TakeoffContextMenuAction = MepGridContextMenuBaseAction | 'replace' | 'changeBreakdowns';
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
@@ -18,7 +18,9 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       this.edit(selectedRows),
       this.duplicate(selectedRows),
       this.replace(selectedRows),
-      this.separator('separator1'),
+      this.separator(),
+      this.changeBreakdowns(selectedRows),
+      this.separator(),
       this.delete(selectedRows),
     ];
   }
@@ -53,6 +55,16 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     };
   }
 
+  private changeBreakdowns(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+    return {
+      id: 'menuChangeBreakdowns',
+      text: this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.contextMenuText'),
+      action: 'changeBreakdowns',
+      items: [],
+      disabled: this.toolbarHelper.allowChangeWorkBreakdown(selectedRows) !== 'ValidSelectionForChangeWorkBreakdown',
+    };
+  }
+
   private delete(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
     return {
       id: 'menuDelete',
@@ -63,9 +75,9 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     };
   }
 
-  private separator(id: string): MepGridContextMenu<TakeoffContextMenuAction> {
+  private separator(): MepGridContextMenu<TakeoffContextMenuAction> {
     return {
-      id,
+      id: 'separator',
       text: '',
       action: null as TakeoffContextMenuAction,
       items: [],
