@@ -35,25 +35,65 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  highlight3DObjects$ = createEffect(() =>
+  // clear highlights when the selected row is missing or has Manual origin
+  clear3DHighlightsOnManualOrDeselecting$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.rowSelected),
-      switchMap((action) => {
+      filter((action) => {
         const row = action.value;
+        return !row || row.origin === OriginType.manual;
+      }),
+      map(() => QuantityTakeoffManagerAction.clear3DObjectsToHighlight())
+    )
+  );
 
-        // Clear highlights for manual origin or missing row
-        if (!row || row.origin === OriginType.manual) {
-          return of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
-        }
-        const isParentWith3DModelOrVariedOrigin =
-          row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies);
-        // For parent items (no parentId) with Model3D or Varies origin, load all child element indices
-        if (isParentWith3DModelOrVariedOrigin) {
-          return this.load3DIndicesForParent(row);
-        }
+  // parent rows with Model3D or Varies origin -> load child indices and dispatch highlight action
+  highlightParentElements$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.rowSelected),
+      filter((action) => {
+        const row = action.value;
+        return (
+          !!row && row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)
+        );
+      }),
+      switchMap((action) => {
+        const row: QuantityTakeoffItem = action.value;
+        return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
+          map((modelIndices) => {
+            // If service returned nothing, clear highlights
+            if (!modelIndices || modelIndices.length === 0) {
+              return QuantityTakeoffManagerAction.clear3DObjectsToHighlight();
+            }
+            const referenceId = row.referenceId;
+            return QuantityTakeoffManagerAction.set3DObjectsToHighlight({
+              value: { referenceId, modelIndices },
+            });
+          }),
+          catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
+        );
+      })
+    )
+  );
 
-        // For child elements, highlight single item
-        return this.highlight3DElement(row);
+  // child elements -> highlight the single model index 
+  highlightChildElement$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.rowSelected),
+      filter((action) => {
+        const row = action.value;
+        // ensure it's a child row and not manual origin
+        return !!row && row.parentId !== null && row.origin !== OriginType.manual;
+      }),
+      switchMap((action) => {
+        const row: QuantityTakeoffItem = action.value;
+        const modelIndices = [row.model3DItemIdIndex?.idx];
+        const referenceId = row.referenceId;
+        return of(
+          QuantityTakeoffManagerAction.set3DObjectsToHighlight({
+            value: { referenceId, modelIndices },
+          })
+        );
       })
     )
   );
@@ -171,22 +211,4 @@ export class QuantityTakeoffManagerEffects {
       )
     )
   );
-
-  private load3DIndicesForParent(row: QuantityTakeoffItem) {
-    return this.quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$(row.id).pipe(
-      map((modelIndices) => this.createHighlightAction(row.referenceId, modelIndices)),
-      catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
-    );
-  }
-
-  private highlight3DElement(row: QuantityTakeoffItem) {
-    const modelIndices = [row.model3DItemIdIndex?.idx];
-    return of(this.createHighlightAction(row.referenceId, modelIndices));
-  }
-
-  private createHighlightAction(referenceId: string, modelIndices: number[]) {
-    return QuantityTakeoffManagerAction.set3DObjectsToHighlight({
-      value: { referenceId, modelIndices },
-    });
-  }
 }
