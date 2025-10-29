@@ -2,7 +2,7 @@
   "name": "ai-support-assistant-app",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "sourceRoot": "apps/ai-support-assistant-app/src",
+  "sourceRoot": "apps/ai-support-assistant/src",
   "prefix": "mep",
   "tags": [],
   "targets": {
@@ -10,13 +10,13 @@
       "executor": "@angular-devkit/build-angular:application",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/apps/ai-support-assistant-app",
-        "index": "apps/ai-support-assistant-app/src/index.html",
+        "outputPath": "dist/apps/ai-support-assistant",
+        "index": "apps/ai-support-assistant/src/index.html",
         "polyfills": [],
-        "tsConfig": "apps/ai-support-assistant-app/tsconfig.app.json",
+        "tsConfig": "apps/ai-support-assistant/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "assets": ["apps/ai-support-assistant-app/src/favicon.ico", "apps/ai-support-assistant-app/src/assets"],
-        "styles": ["apps/ai-support-assistant-app/src/styles.scss"],
+        "assets": ["apps/ai-support-assistant/src/favicon.ico", "apps/ai-support-assistant/src/assets"],
+        "styles": ["apps/ai-support-assistant/src/styles.scss"],
         "scripts": []
       },
       "configurations": {
@@ -34,13 +34,13 @@
             }
           ],
           "index": {
-            "input": "apps/ai-support-assistant-app/src/index/prod/index.prod.html",
+            "input": "apps/ai-support-assistant/src/index/prod/index.prod.html",
             "output": "index.html"
           },
           "fileReplacements": [
             {
-              "replace": "apps/ai-support-assistant-app/src/environments/environment.ts",
-              "with": "apps/ai-support-assistant-app/src/environments/environment.prod.ts"
+              "replace": "apps/ai-support-assistant/src/environments/environment.ts",
+              "with": "apps/ai-support-assistant/src/environments/environment.prod.ts"
             }
           ],
           "optimization": true,
@@ -63,13 +63,13 @@
             }
           ],
           "index": {
-            "input": "apps/ai-support-assistant-app/src/index/prod-eu/index.prod-eu.html",
+            "input": "apps/ai-support-assistant/src/index/prod-eu/index.prod-eu.html",
             "output": "index.html"
           },
           "fileReplacements": [
             {
-              "replace": "apps/ai-support-assistant-app/src/environments/environment.ts",
-              "with": "apps/ai-support-assistant-app/src/environments/environment.prod-eu.ts"
+              "replace": "apps/ai-support-assistant/src/environments/environment.ts",
+              "with": "apps/ai-support-assistant/src/environments/environment.prod-eu.ts"
             }
           ],
           "optimization": true,
@@ -87,13 +87,13 @@
             }
           ],
           "index": {
-            "input": "apps/ai-support-assistant-app/src/index/stg/index.stg.html",
+            "input": "apps/ai-support-assistant/src/index/stg/index.stg.html",
             "output": "index.html"
           },
           "fileReplacements": [
             {
-              "replace": "apps/ai-support-assistant-app/src/environments/environment.ts",
-              "with": "apps/ai-support-assistant-app/src/environments/environment.stg.ts"
+              "replace": "apps/ai-support-assistant/src/environments/environment.ts",
+              "with": "apps/ai-support-assistant/src/environments/environment.stg.ts"
             }
           ],
           "optimization": true,
@@ -105,12 +105,12 @@
         "dev": {
           "fileReplacements": [
             {
-              "replace": "apps/ai-support-assistant-app/src/environments/environment.ts",
-              "with": "apps/ai-support-assistant-app/src/environments/environment.dev.ts"
+              "replace": "apps/ai-support-assistant/src/environments/environment.ts",
+              "with": "apps/ai-support-assistant/src/environments/environment.dev.ts"
             }
           ],
           "index": {
-            "input": "apps/ai-support-assistant-app/src/index/dev/index.dev.html",
+            "input": "apps/ai-support-assistant/src/index/dev/index.dev.html",
             "output": "index.html"
           },
 
@@ -145,20 +145,20 @@
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "buildTarget": "ai-support-assistant-app:build"
+        "buildTarget": "ai-support-assistant:build"
       }
     },
     "test": {
-      "outputs": ["{workspaceRoot}/testreports/ai-support-assistant-app"],
+      "outputs": ["{workspaceRoot}/testreports/ai-support-assistant"],
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/ai-support-assistant-app/jest.config.ts"
+        "jestConfig": "apps/ai-support-assistant/jest.config.ts"
       }
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["apps/ai-support-assistant-app/**/*.ts", "apps/ai-support-assistant-app/**/*.html"]
+        "lintFilePatterns": ["apps/ai-support-assistant/**/*.ts", "apps/ai-support-assistant/**/*.html"]
       }
     }
   }
