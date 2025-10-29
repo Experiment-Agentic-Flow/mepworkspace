@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -107,6 +107,7 @@ export class SplitWindowDrawingFacade {
     itemDescription: string;
     annotationSourceName: string;
     drawingId: string;
+    annotationGroupToSave?: AnnotationGroup;
   }) {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }
