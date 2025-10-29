@@ -5,7 +5,7 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
@@ -413,6 +413,30 @@ describe('QuantityTakeoffManagerFacade', () => {
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.elementResetCompleted());
     });
+  });
+
+  describe('addManualElementToItem', () => {
+  it('should dispatch addManualElementToItem action with parentData', () => {
+    // Arrange
+    const storeMock = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+    const parentData: QuantityTakeoffItem = {
+      id: 'parent-123',
+      itemDescription: 'YinYin',
+      itemType: QuantityTakeoffItemType.other,
+      origin: OriginType.manual,
+      estimateId: 'est-456',
+    };
+
+    const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+
+    // Act
+    subject.addManualElementToItem(parentData);
+
+    // Assert
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      QuantityTakeoffManagerAction.addManualElementToItem({ parentData })
+    );
   });
 
   describe('isQuantityTakeoffLoading', () => {
