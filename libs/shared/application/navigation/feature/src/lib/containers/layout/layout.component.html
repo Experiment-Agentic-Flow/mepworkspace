@@ -9,6 +9,8 @@
     <mep-top-navigation
       class="top-navigation"
       [navSettingsIconsVisible]="navSettingsIconsVisible"
+      (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
+      (homeButtonClicked)="onHomeButtonClicked()"
     ></mep-top-navigation>
   </div>
 

@@ -88,7 +88,7 @@ export class BreadcrumbService {
 
   private getRootBreadcrumb(): Breadcrumb | void {
     const rootConfig = this.router.config.find((config) => config.path === '');
-    const rootBreadcrumb = this.extractObject(rootConfig?.data?.['breadcrumb']);
+    const rootBreadcrumb = this.extractObject(rootConfig?.data?.breadcrumb);
     const storeItem = this.getFromStore(rootBreadcrumb.alias, '/');
 
     if (isNonEmpty(rootBreadcrumb) || isNonEmpty(storeItem)) {
@@ -141,7 +141,7 @@ export class BreadcrumbService {
     activatedRouteSnapshot: ActivatedRouteSnapshot,
     routeLinkPrefix: string
   ): Breadcrumb[] | void {
-    if (activatedRouteSnapshot.routeConfig?.path || activatedRouteSnapshot.routeConfig?.data?.['breadcrumb']?.showBreadcrumb === true ) {
+    if (activatedRouteSnapshot.routeConfig?.path || activatedRouteSnapshot.routeConfig?.data?.breadcrumb?.showBreadcrumb === true ) {
       const breadcrumbItem = this.prepareBreadcrumbItem(
         activatedRouteSnapshot,
         routeLinkPrefix
@@ -250,7 +250,7 @@ export class BreadcrumbService {
     const { path, data } = routeConfig;
     const breadcrumb = this.mergeWithBaseChildData(
       routeConfig,
-      data?.['breadcrumb']
+      data?.breadcrumb
     );
 
     return { path, breadcrumb };
@@ -277,7 +277,7 @@ export class BreadcrumbService {
       baseChild = routeConfig.children.find((route) => route.path === '');
     }
 
-    const childConfig = baseChild?.data?.['breadcrumb'];
+    const childConfig = baseChild?.data?.breadcrumb;
     return childConfig
       ? this.mergeWithBaseChildData(baseChild, {
           ...this.extractObject(config),

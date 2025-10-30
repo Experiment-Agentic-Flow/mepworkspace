@@ -1,16 +1,16 @@
-import { Injectable } from '@angular/core';
+import { Injectable } from "@angular/core";
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, forkJoin, map, of, take } from 'rxjs';
-import { MepFeatureService } from '../../services/feature-flags.service';
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import { catchError, concatMap, forkJoin, map, of } from "rxjs";
+import { MepFeatureService } from "../../services/feature-flags.service";
 import * as FeatureFlagsActions from './feature-flags.actions';
 
 @Injectable()
 export class FeatureFlagsEffects {
   constructor(
     private actions$: Actions,
-    private featureFlagsService: MepFeatureService
-  ) {}
+    private featureFlagsService: MepFeatureService,
+  ) { }
 
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
@@ -20,12 +20,14 @@ export class FeatureFlagsEffects {
           map((data) => {
             let featureFlags;
             //seperate existing feature flag code from new application Specific Feature Flags
-            if (!action.applicationSpecificFeatureFlags) {
+            if (!action.applicationSpecificFeatureFlags){
               featureFlags = { ...FeatureFlagsData.initialFeatureData };
               data.forEach((item) => {
                 featureFlags[item] = true;
               });
-            } else {
+            }
+            else 
+            {
               featureFlags = { ...FeatureFlagsData.FeatureToggleData };
               data.forEach((item) => {
                 if (action.applicationSpecificFeatureFlags.includes(item)) {
@@ -49,12 +51,14 @@ export class FeatureFlagsEffects {
           map((data) => {
             let featureFlags;
             //seperate existing feature flag code from new application Specific Feature Flags
-            if (!action.applicationSpecificFeatureFlags) {
+            if (!action.applicationSpecificFeatureFlags){
               featureFlags = { ...FeatureFlagsData.initialFeatureData };
               data.forEach((item) => {
                 featureFlags[item] = true;
               });
-            } else {
+            }
+            else 
+            {
               featureFlags = { ...FeatureFlagsData.FeatureToggleData };
               data.forEach((item) => {
                 if (action.applicationSpecificFeatureFlags.includes(item)) {
@@ -80,14 +84,15 @@ export class FeatureFlagsEffects {
           map((flagsArrays) => {
             let featureFlags;
             //seperate existing feature flag code from new application Specific Feature Flags
-            if (!action.applicationSpecificFeatureFlags) {
+            if (!action.applicationSpecificFeatureFlags){
               featureFlags = { ...FeatureFlagsData.initialFeatureData };
               flagsArrays.forEach((flags) => {
                 flags.forEach((flag) => {
                   featureFlags[flag] = true;
                 });
               });
-            } else {
+            }
+            else{
               featureFlags = { ...FeatureFlagsData.FeatureToggleData };
               flagsArrays.forEach((flags) => {
                 flags.forEach((flag) => {
