@@ -22,6 +22,8 @@ namespace liveCount_e2e.Helper
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
 
     public DebugToolsSidePanelHelper(WebDriverManager webDriverManager)
     {
@@ -33,6 +35,8 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage = new DebugToolsSidePanelPage(webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
       _graphicalTakeoffAnnotationDrawHelper = new GraphicalTakeoffAnnotationDrawHelper(webDriverManager);
+      _canvasDrawingDropdownPage = new CanvasDrawingDropdownPage(webDriverManager);
+      _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
     }
@@ -173,11 +177,33 @@ namespace liveCount_e2e.Helper
 
     public void DrawLinkedLengthWithElevationChange(string elevationType, PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3)
     {
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
+      DrawBasicLinkedAnnotation("Length", DrawCoords1);
       ActivateVerticalTakeoffModeSetValue(elevationType, "10");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
       SendKeysToVerticalField("25");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void DrawLinkedMultiPageRunAcross2Drawings(PointCoords[] drawing1Coords, PointCoords[] drawing2Coords)
+    {
+      DrawBasicLinkedAnnotation("Length", drawing1Coords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 85, "multiPage");
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawing2Coords);
+    }
+
+    public void DrawBasicLinkedIsometricLength()
+    {
+      PointCoords[] xyPointCoords = {
+            new(85, 85),
+            new(100, 85),
+            new(200, 85),
+            new(250, 85),
+          };
+
+      DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
