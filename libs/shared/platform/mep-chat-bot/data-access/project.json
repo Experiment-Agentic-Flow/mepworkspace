@@ -4,7 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/mep-chat-bot/data-access/src",
   "prefix": "mep",
-  "tags": ["scope:hcui", "type:data-access"],
+  "tags": ["scope:shared", "type:data-access"],
   "generators": {
     "@nx/angular:component": {
       "styleext": "scss"

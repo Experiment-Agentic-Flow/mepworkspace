@@ -1,6 +1,5 @@
-<modus-wc-button color="primary" shape="rectangle" size="md" type="button" variant="filled" (click)="openPanel()">
-  Open Bot
-</modus-wc-button>
+
+<button class="btn btn-primary" (click)="openPanel()">Add New</button>
 
 <ng-container *transloco="let t; read: translationBaseSelector">
   <mep-slider-panel
@@ -18,26 +17,14 @@
     mepBusySize="medium"
     (close)="onPanelCloseClicked()"
   >
-  <ng-template #headerTitleTemplate>
-    <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
-  </ng-template>
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
+    </ng-template>
 
-  <ng-template #panelContent *ngIf="isPanelOpen">
-    <div class="panel-container">
-      <div id="webchat" role="main"></div>
-    </div>
-  </ng-template>
-
-  <ng-template #panelFooter>
-    <button
-      id="cancelButton"
-      type="submit"
-      data-test-button="cancel"
-      class="theme-button-primary submit-button"
-      (click)="onCancelButtonClicked()"
-    >
-      {{ t('cancel') }}
-    </button>
-  </ng-template>
+    <ng-template #panelContent *ngIf="isPanelOpen">
+      <div class="panel-container">
+        <div id="webchat" role="main"></div>
+      </div>
+    </ng-template>
   </mep-slider-panel>  
 </ng-container>

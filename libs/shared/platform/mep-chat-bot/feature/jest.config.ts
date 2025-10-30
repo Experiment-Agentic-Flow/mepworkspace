@@ -1,3 +1,3 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/user-interface/mep-chat-bot');
+export default jestConfigBuilder('shared/platform/mep-chat-bot/feature', {});

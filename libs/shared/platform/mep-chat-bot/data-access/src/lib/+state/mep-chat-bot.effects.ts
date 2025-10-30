@@ -23,7 +23,11 @@ export class MepChatBotEffects {
       switchMap((agentName) => {
         return this.cmsAuthService.initializeChatBotSession(agentName).pipe(
           map((sessionResponse) => {
-            return new InitializeChatBotSessionSuccess(sessionResponse);
+            if(sessionResponse) {
+              return new InitializeChatBotSessionSuccess(sessionResponse);
+            } else {
+              return new InitializeChatBotSessionFailure('No session response received');
+            }
           }),
           catchError((error) => {
             console.error('Chat Bot Session Initialization Error:', error);
