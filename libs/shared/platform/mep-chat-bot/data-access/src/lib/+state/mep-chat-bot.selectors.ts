@@ -1,0 +1,9 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { MEP_CHAT_BOT_FEATURE_KEY, MepChatBotState } from './mep-chat-bot.reducer';
+
+const getMepChatBotState = createFeatureSelector<MepChatBotState>(MEP_CHAT_BOT_FEATURE_KEY);
+const getSessionResponse = createSelector(getMepChatBotState, (state: MepChatBotState) => state.sessionResponse);
+
+export const mepChatBotQuery = {
+  getSessionResponse
+};
