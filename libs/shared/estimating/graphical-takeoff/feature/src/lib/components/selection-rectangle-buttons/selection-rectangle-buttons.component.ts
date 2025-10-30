@@ -1,8 +1,8 @@
-import { Component, effect, EventEmitter, input, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, effect, EventEmitter, input, Output } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SelectionRectangleButtonItem } from '../selection-rectangle-buttons-manager/selection-rectangle-buttons-manager.component';
+import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 @Component({
   selector: 'mep-selection-rectangle-buttons',
   templateUrl: './selection-rectangle-buttons.component.html',
