@@ -59,7 +59,6 @@ jest.mock('jquery', () => {
 
 let fixture: ComponentFixture<TakeoffItemGridComponent>;
 let component: TakeoffItemGridComponent;
-let fixture: any;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
@@ -5286,7 +5285,6 @@ describe(TakeoffItemGridComponent.name, () => {
         itemDescription: undefined,
         annotationGroupType: AnnotationGroupType.manualCountTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: false,
         presentation: 'primary',
       });
     });
