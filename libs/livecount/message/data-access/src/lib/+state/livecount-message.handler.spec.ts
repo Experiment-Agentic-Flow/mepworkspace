@@ -1043,7 +1043,7 @@ describe('LiveCountMessageHandler', () => {
           actionParams,
         });
 
-        expect(drawingsFacade.restoreDrawing).toHaveBeenCalledWith(actionParams.drawingId);
+        expect(drawingsFacade.restoreDrawing).toHaveBeenCalledWith(actionParams.drawingId, actionParams.message);
       });
     });
 
