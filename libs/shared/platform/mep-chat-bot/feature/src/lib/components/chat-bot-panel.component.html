@@ -1,5 +1,7 @@
 
-<button class="btn btn-primary" (click)="openPanel()">Add New</button>
+<button *ngIf="!isPanelOpen" class="round-button" (click)="openPanel()">
+  <img src="assets/mep-chat-bot/bot-avatar.svg" alt="Chat" width="30" height="30">
+</button>
 
 <ng-container *transloco="let t; read: translationBaseSelector">
   <mep-slider-panel
@@ -18,7 +20,7 @@
     (close)="onPanelCloseClicked()"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
+      <h2 class="title" id="headerTitle">{{ panelTitle ?? t('title') }}</h2>
     </ng-template>
 
     <ng-template #panelContent *ngIf="isPanelOpen">
