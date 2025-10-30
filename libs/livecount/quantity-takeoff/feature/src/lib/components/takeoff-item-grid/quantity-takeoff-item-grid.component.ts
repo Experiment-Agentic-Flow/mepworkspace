@@ -241,12 +241,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(
         filter(
           ([isTakeoffItemDeleted, quantityTakeoffIds]) =>
-            isTakeoffItemDeleted === true && quantityTakeoffIds != undefined
+            isTakeoffItemDeleted === true
         ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([isTakeoffItemDeleted, quantityTakeoffIds]) => {
-        this.hasQuantityTakeoffIds = quantityTakeoffIds.length > 0;
+        this.hasQuantityTakeoffIds = quantityTakeoffIds?.length > 0;
         if (this.hasQuantityTakeoffIds) {
           this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
         }
