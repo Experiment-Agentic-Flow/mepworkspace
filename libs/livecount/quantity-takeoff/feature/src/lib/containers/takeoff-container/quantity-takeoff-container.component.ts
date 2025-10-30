@@ -207,7 +207,6 @@ export class TakeoffContainerComponent implements OnInit {
       itemDescription: undefined,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      canDraw: true,
       presentation: 'primary',
     });
   }

@@ -430,7 +430,6 @@ describe('TakeoffContainerComponent', () => {
       itemDescription: undefined,
       annotationGroupType: AnnotationGroupType.manualCountTakeoff,
       isLinkToEstimatingStep: false,
-      canDraw: true,
       presentation: 'primary',
     } as TakeoffInProgress);
   }));
