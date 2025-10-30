@@ -330,8 +330,6 @@
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
-    <Folder Include="Features\Annotations\LinkedLength\Move\" />
-    <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\AutomatedTakeoff\" />
     <Folder Include="Features\Annotations\VisibilitySettings\" />

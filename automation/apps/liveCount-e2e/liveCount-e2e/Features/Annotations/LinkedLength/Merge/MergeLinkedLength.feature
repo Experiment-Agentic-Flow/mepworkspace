@@ -1,28 +1,6 @@
 @MergeLinkedLengthAnnotation
 Feature: Merge Linked Length Annotation
 
-@mergeLength 
-Scenario: Merge existing linked length into existing unlinked length
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator draws a linked run and an unlinked run on default layer with default style 
-  Then the estimator merges the linked length into the unlinked length
-  And the estimator validates the merged linked length Annotation Properties Side Panel  
-
-       Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-
-@mergeLength 
-Scenario: Merge existing unlinked length into existing linked length
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator draws a linked run and an unlinked run on default layer with default style 
-  Then the estimator merges the unlinked length into the linked length
-  And the estimator validates the merged linked length Annotation Properties Side Panel   
-
-       Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-
 @mergeLength @invalidMerge
 Scenario: Merge placed linked length annotation to unlinked manual counted point
   Given the estimator for <regionIndustry> has logged in
