@@ -57,12 +57,9 @@
   #add-drawings-buttons-container,
   .upload-drawings-buttons-container {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     margin-top: $spacing-03;
-  }
-
-  .add-drawings-modal-buttons {
-    margin-left: auto;
+    gap: $spacing-02;
   }
 
   #hideAddedFilesToggle {
@@ -111,6 +108,7 @@
     justify-content: flex-end;
     align-items: center;
     gap: $spacing-02;
+    margin-left: auto;
   }
 
   #selected-drawings-counter {

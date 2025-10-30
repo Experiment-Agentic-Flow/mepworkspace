@@ -17,6 +17,7 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -53,7 +54,6 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -348,7 +348,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         itemDescription: this.itemDescription,
         annotationGroupType,
         isLinkToEstimatingStep: true,
-        canDraw: false,
         presentation: 'primary',
       });
     });
@@ -587,13 +586,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
     if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
-      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0]);
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
     } else {
       this.coreTakeoffFacade.commitTakeoff(data.groupsToSave);
     }
   }
 
-  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup) {
+  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup, isLinkToEstimatingStep: boolean) {
     this.onToggleSpinner(true);
 
     const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
@@ -613,6 +612,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       itemDescription: this.itemDescription,
       annotationSourceName: annotationGroup.sourceName,
       drawingId: drawingId,
+      annotationGroupToSave: isLinkToEstimatingStep ? null : annotationGroup,
     });
   }
 
@@ -744,7 +744,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       itemDescription,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      canDraw: true,
       presentation: 'secondary',
     });
   }

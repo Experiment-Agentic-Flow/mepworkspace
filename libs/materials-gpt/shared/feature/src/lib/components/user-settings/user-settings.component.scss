@@ -26,10 +26,12 @@
 
 .user-profile-name {
   margin-left: 12px;
+  overflow: hidden;
   white-space: nowrap;
   font-size: $font-size-14;
   line-height: 16px;
   font-weight: $font-weight-semi_bold;
+  text-overflow: ellipsis;
 }
 
 .user-profile-content {

@@ -121,7 +121,8 @@ export class SharedGraphicalTakeoffFacade {
       .map((annotation) =>
         'endPoint' in annotation && annotation.endPoint ? { annotationId: annotation.id, ...annotation.endPoint } : null
       )
-      .filter((ep) => ep !== null);
+      .filter((ep) => ep !== null)
+      .sort((a, b) => a.name.localeCompare(b.name));
   });
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
@@ -581,14 +582,14 @@ export class SharedGraphicalTakeoffFacade {
 
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
 
-  async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
+  async waitDrawingLoadedForAnnotations(annotationGroups: AnnotationGroup[]) {
     this.waitDrawingLoadedForAnnotationsRequested.next();
-    if (annotations.length < 1) {
+    if (annotationGroups.length < 1) {
       // no particular drawing needed, the loaded one is ok
       return true;
     }
 
-    const drawingId = annotations[0].drawingId;
+    const drawingId = annotationGroups[0].drawingId;
 
     const loadedDrawingId = await firstValueFrom(
       race(

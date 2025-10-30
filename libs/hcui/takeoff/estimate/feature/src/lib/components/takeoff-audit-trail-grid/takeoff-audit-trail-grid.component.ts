@@ -55,10 +55,11 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
-  defaultCustomButtonToolbarItem,
-  defaultCustomHtmlToolbarItem,
-  defaultDeleteToolbarItem,
-  defaultEditToolbarItem,
+  getLeftCustomButtonToolbarItem,
+  getLeftCustomHtmlToolbarItem,
+  getLeftDeleteToolbarItem,
+  getLeftEditToolbarItem,
+  getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
@@ -333,6 +334,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' };
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.columnPickerLocation = 'right';
   }
 
   onRowPrepared(e) {
@@ -353,8 +355,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultEditToolbarItem,
+      getLeftEditToolbarItem({
         id: 'editAssemblyDesignationOrTypical',
         disableItem$: this.selectedRows
           .asObservable()
@@ -387,9 +388,49 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           }
         },
         visible: true,
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
+      }),
+      getLeftCustomButtonToolbarItem({
+        id: 'duplicate',
+        disableItem$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            return this.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
+          })
+        ),
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            const allowDuplicate = this.allowDuplicate(rows);
+            switch (allowDuplicate) {
+              case 'DissableDuplicateButton':
+                return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
+              case 'InvalidSelectionForDuplicate':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
+              case 'ValidSelectionForDuplicate':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
+            }
+          })
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.duplicateMultipleItems();
+        },
+        visible: true,
+        imageSrc: 'assets/estimation/images/icon-duplicate.svg',
+      }),
+      getLeftCustomButtonToolbarItem({
+        id: 'replace',
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => this.toolbarHelper.isReplaceButtonDisabled(rows))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => this.toolbarHelper.getReplaceButtonTooltip(rows))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.replaceSelectedRow();
+        },
+        visible: true,
+        imageSrc: 'assets/estimation/images/icon-replace.svg',
+      }),
+      getToolbarSeparator(),
+      getLeftCustomButtonToolbarItem({
         id: 'changeWorkBreakdowns',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
@@ -415,10 +456,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.changeWorkBreakdowns();
         },
-        imageSrc: 'assets//images/menu/icon-filter-list.svg',
-      },
-      {
-        ...defaultCustomHtmlToolbarItem,
+        imageSrc: 'assets/estimation/images/icon-wbs-filter-list.svg',
+      }),
+      getLeftCustomHtmlToolbarItem({
         id: 'typicals',
         htmlTemplateRef: this.typicalDropDownComponent,
         tooltipText$: this.selectedRows
@@ -431,9 +471,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         visible: this.isTypicalsEnabled(),
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
+      }),
+      getToolbarSeparator(),
+      getLeftCustomButtonToolbarItem({
         id: 'link',
         dataProductId: 'linkItemToAnnotationButton',
         disableItem$: this.selectedRows
@@ -458,9 +498,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         },
         visible: this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link.svg',
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
+      }),
+      getLeftCustomButtonToolbarItem({
         id: 'unlink',
         disableItem$: this.selectedRows
           .asObservable()
@@ -489,51 +528,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         },
         visible: this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link-off.svg',
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'replace',
-        disableItem$: this.selectedRows
-          .asObservable()
-          .pipe(map((rows) => this.toolbarHelper.isReplaceButtonDisabled(rows))),
-        tooltipText$: this.selectedRows
-          .asObservable()
-          .pipe(map((rows) => this.toolbarHelper.getReplaceButtonTooltip(rows))),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.replaceSelectedRow();
-        },
-        visible: true,
-        imageSrc: 'assets/estimation/images/icon-replace.svg',
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'duplicate',
-        disableItem$: this.selectedRows.asObservable().pipe(
-          map((rows) => {
-            return this.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
-          })
-        ),
-        tooltipText$: this.selectedRows.asObservable().pipe(
-          map((rows) => {
-            const allowDuplicate = this.allowDuplicate(rows);
-            switch (allowDuplicate) {
-              case 'DissableDuplicateButton':
-                return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
-              case 'InvalidSelectionForDuplicate':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
-              case 'ValidSelectionForDuplicate':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
-            }
-          })
-        ),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateMultipleItems();
-        },
-        visible: true,
-        templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
-      },
-      {
-        ...defaultDeleteToolbarItem,
+      }),
+      getLeftDeleteToolbarItem({
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
@@ -545,7 +541,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteItemFunctionality();
         },
-      },
+      }),
+      getToolbarSeparator(),
     ];
   }
 

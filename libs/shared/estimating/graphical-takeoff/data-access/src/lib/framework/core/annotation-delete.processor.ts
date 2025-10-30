@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationToDeleteInfo,
+  FabricAnnotation,
   FabricObject,
   FabricObjectWith,
   FabricPolygonCircle,
@@ -22,9 +23,9 @@ import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
+import AnnotationSaveProcessor from './annotation-save-processor';
 import { AnnotationReverter } from './annotation.reverter';
 import Connection from './connection';
-import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
@@ -37,7 +38,7 @@ export class AnnotationDeleteProcessor {
     private annotationReverter: AnnotationReverter,
     private annotationsApi: AnnotationsApi,
     private connection: Connection,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
@@ -142,23 +143,25 @@ export class AnnotationDeleteProcessor {
       return true;
     }
 
-    const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
-    let annotationsToDeleteInfo: AnnotationToDeleteInfo[] = [];
+    const updatedGroup = Selector.getObjectGroup(objects[0].groupId) as FabricAnnotation[];
+    const annotationsToDeleteInfo: AnnotationToDeleteInfo[] = [];
     objects.forEach((object) =>
       annotationsToDeleteInfo.push({
         measurementId: object.multiPageId ?? object.groupId,
         annotationId: object.id,
-      } as AnnotationToDeleteInfo)
+      })
     );
 
     if (updatedGroup.length > 0) {
-      this.dataSerializer.saveObjects(updatedGroup, {
+      updatedGroup.forEach((obj, i) => {
+        (obj as FabricObjectWith<'ordinal'>).ordinal = i + 1;
+      });
+
+      this.annotationSaveProcessor.saveAnnotationObjects(updatedGroup, {
         isNew: false,
-        unCount: false,
         notify: true,
         context: null,
-        recalcOrdinal: true,
-        annotationsToDeleteInfo: annotationsToDeleteInfo,
+        annotationsToDeleteInfo,
         actionType: ActionType.deleteAnnotations,
       });
     } else {
@@ -172,7 +175,7 @@ export class AnnotationDeleteProcessor {
       objects[0].groupType === AnnotationGroupType.rectangularWorkspace ||
       objects[0].groupType === AnnotationGroupType.polygonWorkspace;
     if (isWorkspace) {
-      this.dataSerializer.updateAndSaveCollidingObjects(objects[0], ActionType.deleteWorkspace);
+      this.annotationSaveProcessor.updateAndSaveCollidingObjects(objects[0], ActionType.deleteWorkspace);
     }
 
     this.annotationReverter.clearObjectsToRevert();

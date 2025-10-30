@@ -8,7 +8,6 @@ import { getDeviceName, provideUiConfig } from '../../../../../data-access/src/l
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { componentSpecificLoader, providerUiConfig } from '../../../../transloco.scope';
-import { UiConfigReaderService } from '../../../../../directives/src/lib/services/uiconfigreader.services';
 
 @Component({
     selector: 'mep-electricaldomain-device',
@@ -31,7 +30,14 @@ export class DeviceComponent implements OnInit {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
   @Input({ required: true }) deviceType!: CircuitProtectionDeviceType;
   @Input({ required: true }) isDeviceMandatory!: boolean;
-  @Input({ required: true }) device!: ProtectiveDevice | null;
+  @Input({ required: true })
+  set device(value: ProtectiveDevice | null) {
+    this.deviceValue = value;
+    this.isDeviceAdded.set(value !== null);
+  }
+  get device(): ProtectiveDevice | null {
+    return this.deviceValue;
+  }
   @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
   @Input({ required: false }) ocpdHasRcd: boolean | undefined;
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
@@ -43,6 +49,7 @@ export class DeviceComponent implements OnInit {
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
 
+  private deviceValue!: ProtectiveDevice | null;
   private isDeviceAdded: WritableSignal<boolean> = signal(false);
 
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
@@ -51,7 +58,7 @@ export class DeviceComponent implements OnInit {
   showSpinner: boolean = false;
 
   constructor(private router: Router, private translocoService: TranslocoService,
-    private navigationService: ProtectivedeviceSelectorNavigationService, private uiConfigReaderService: UiConfigReaderService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService) {
 
     effect(() => {
       this.isDeviceAdded();
@@ -62,15 +69,13 @@ export class DeviceComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.isDeviceAdded.set(this.device !== null);
-
     if (this.regulation === undefined) {
       this.regulation = DefaultRegulation;
     }
   }
 
   showDevice(): boolean {
-    return this.isDeviceMandatory !== undefined && this.device !== undefined;
+    return this.isDeviceMandatory !== undefined && this.deviceValue !== undefined;
   }
 
   switchClickOnOff(onOff: boolean): void {
@@ -137,14 +142,14 @@ export class DeviceComponent implements OnInit {
   }
 
   getDeviceName(): string {
-    return getDeviceName(this.device, this.translocoService.translate("common.device.auto"), this.calculatedNominalRating);
+    return getDeviceName(this.deviceValue, this.translocoService.translate("common.device.auto"), this.calculatedNominalRating);
   }
 
   changeDevice(): void {
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
     this.router.navigate(['/pd/selector'], { queryParams: { reg: this.regulation }, queryParamsHandling: 'merge' });
-    this.navigationService.selectedDevice = this.device;
+    this.navigationService.selectedDevice = this.deviceValue;
   }
 
   showMsgWhenCheckHidden(): boolean {

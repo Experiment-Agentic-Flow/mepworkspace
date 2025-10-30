@@ -9,14 +9,13 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import Constants from '../config/constants';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { SelectionRectangleToolHandler } from './selection-rectangle.tool-handler';
-import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('SelectionRectangleToolHandler', () => {
   let spyResult: any;
@@ -43,12 +42,9 @@ describe('SelectionRectangleToolHandler', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
-    selectionRectangleService = MockService(SelectionRectangleService,
-      {
-        hideSelectionRectangleButtons: jest.fn(),
-        saveSelectionRectangle: jest.fn(),
-      }
-    );
+    selectionRectangleService = MockService(SelectionRectangleService, {
+      saveSelectionRectangle: jest.fn(),
+    });
     spyOnAllFunctions(selectionRectangleService);
 
     utilities = MockService(Utilities);
@@ -116,8 +112,9 @@ describe('SelectionRectangleToolHandler', () => {
     });
 
     it('should return true if tool name is selectionRectangle and mode name is not MODES.pan', () => {
-       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: MiscFabricGroupType.selectionRectangle } as CanvasTool));
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: MiscFabricGroupType.selectionRectangle } as CanvasTool));
       const result = tool.isActive();
 
       expect(result).toBe(true);
