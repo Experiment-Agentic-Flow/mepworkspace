@@ -338,6 +338,7 @@ export class ContextProcessor {
       this.sharedGraphicalTakeoffFeatures.autoBranching() &&
       !activeRun &&
       this.annotationsApi.selectedAnnotationIds().length === 1 &&
+      Boolean(selectedObject) &&
       !selectedObject.endPoint?.name &&
       this.annotationObjectInfo.supportSetEndpoint(selectedObject)
     );
