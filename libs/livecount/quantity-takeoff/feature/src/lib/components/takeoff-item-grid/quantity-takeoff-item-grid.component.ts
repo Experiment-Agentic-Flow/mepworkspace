@@ -7,11 +7,16 @@ import {
   OnDestroy,
   TemplateRef,
   ChangeDetectorRef,
+  effect,
+  runInInjectionContext,
+  EnvironmentInjector,
+  inject,
 } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
+  MepGridApi,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
@@ -21,6 +26,7 @@ import {
   ConnectFilePsetDefinition,
   PsetDefinition,
   OriginType,
+  QuantityAnnotationType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -32,17 +38,18 @@ import {
 import {
   ConnectFileItem,
   QuantityTakeoffFacade,
+  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
-import { BehaviorSubject, combineLatest, firstValueFrom, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CellClickEvent, DataChange, FocusedCellChangingEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
@@ -65,6 +72,13 @@ import {
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffDataPublishRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/takeoff-publish-data-request';
 import { Guid } from 'guid-typescript';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActiveQuantityAnnotationInfo } from '../../models/active-quantity-annotation-info.model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -132,6 +146,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activePropertiesList: ActivePropertiesInfo[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
+  activeQuantity: { name: string; annotationType: QuantityAnnotationType };
+  activeQuantityTakeoffId: string;
+  minCountValue = 0;
+  // Store all annotation groups in an array to accumulate them
+  annotationGroups: AnnotationGroup<any>[] = [];
+  selectedDrawing = null;
+
+  private mepGridApi: MepGridApi;
+  private environmentInjector = inject(EnvironmentInjector);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -147,12 +170,521 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private modelsApi: ModelsApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
-    private quantityTakeoffService: QuantityTakeoffService
-  ) {}
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private annotationsApi: AnnotationsApi,
+    private drawingsApi: DrawingsApi
+  ) {
+    this.initializeAnnotationPersistence();
+    this.handleCancelRunSuccess();
+    this.setupQuantityUpdateEffect();
+    this.setUpEscapeKeyHandler();
+  }
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
+    this.initializeAnnotationWorkflowSubscriptions();
     this.initializeGridWithEstimateData();
+  }
+
+  onGridApiReady(mepGridApi: MepGridApi): void {
+    this.mepGridApi = mepGridApi;
+
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        if (!this.mepGridApi.isNewRowActive()) {
+          this.mepGrid.dxGrid.instance.option('editing.mode', 'cell');
+        }
+      });
+    });
+  }
+
+  /* This method is specifically designed to initialize the Quantity takeoff manager on isTakeoffManagerLoaded subscription.
+ It is crucial that this method is not invoked from any other part of the codebase.
+ Calling this method from elsewhere could lead to unintended behavior or system instability.
+ Ensure that all initialization logic on isTakeoffManagerLoaded subscription is contained within this method. */
+  initializeOnTakeoffManagerLoaded() {
+    this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
+      .pipe(
+        filter((loaded) => loaded),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        // When columns are added/removed/reordered through the Manage Properties feature,
+        // this flag is set to true, and we need to apply those changes before continuing
+        if (this.areManagePropertyChangesPending) {
+          this.handleManagePropertiesChanges();
+          this.viewInactiveColumnInfo.emit({
+            inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
+          });
+          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+        } else if (this.loaderEnabled) {
+          this.endCustomLoading();
+          this.loaderEnabled = false;
+        } else {
+          // rowselector column needs to be fixed in order to show up as a first column
+          this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
+          //on grid setup, all collumns are not available so do this after populating columns
+          this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
+          this.hasQuantityTakeoffIds = false;
+          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+          this.isGridLoaded = true;
+          this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+        }
+      });
+  }
+
+  onElementGridUpdating(e: string) {
+    this.beginCustomLoading();
+  }
+
+  onElementUpdated(e: string) {
+    this.endCustomLoading();
+    (this.mepGrid.dxGrid.dataSource as DataSource).reload();
+  }
+
+  //No changes in the grid state when row selector/expand column is clicked
+  validGridStateUpdate(): boolean {
+    let isValidGridStateUpdate = true;
+    if (this.isRowSelected || this.elementRowSelected) {
+      this.isRowSelected = false;
+      this.elementRowSelected = false;
+      isValidGridStateUpdate = false;
+    }
+    return isValidGridStateUpdate;
+  }
+
+  async publishTakeoffData() {
+    this.beginCustomLoading();
+
+    const publishTakeoffDataRequest: TakeoffDataPublishRequest = this.buildPublishTakeoffDataRequest();
+
+    this.quantityTakeoffManagerFacade.publishTakeoffData(publishTakeoffDataRequest);
+
+    const response = await firstValueFrom(this.quantityTakeoffManagerFacade.publishTakeoffDataResponse$);
+
+    this.endCustomLoading();
+
+    this.handlePublishResponse(response);
+  }
+
+  downloadTakeoffItems() {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet();
+
+    this.excelExporter
+      .exportDataGrid({
+        component: this.mepGrid.dxGrid.instance,
+        worksheet,
+        customizeCell: (options: any) => {
+          this.customizeExcelCell(options);
+        },
+        selectedRowsOnly: false,
+      })
+      .then(() => {
+        worksheet.spliceRows(1, 0, [this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')]);
+        worksheet.getCell('A1').alignment = { horizontal: 'center' };
+        worksheet.getCell('A1').font = { italic: true, bold: true };
+        worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
+        worksheet.views = [{ state: 'frozen', ySplit: 2 }];
+
+        let fileName = `${this.translocoService.translate(
+          featureScopeName + '.downloadTakeoffData.label'
+        )} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}.xlsx`;
+
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+        });
+      });
+  }
+
+  customizeExcelCell(options: any): any {
+    if (options.gridCell.rowType === 'data') {
+      switch (options.gridCell.column.dataField) {
+        case 'itemType':
+        case 'jobModelId':
+          options.excelCell.value = this.gridConfig.getCustomCellDisplayValue(options.gridCell);
+          break;
+      }
+    }
+  }
+
+  onAddTakeoffItemCancel() {
+    // Cancel the editing state in the grid
+    this.mepGrid?.dxGrid?.instance?.cancelEditData();
+    this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+
+    // Hide all annotations by gathering all takeoff IDs from annotation groups
+    if (this.annotationGroups.length > 0) {
+      this.annotationsApi.discardPendingAnnotationGroups(this.annotationGroups.map((group) => group.id));
+      // Reload annotations for drawing to remove the unsaved annotations
+      this.annotationsApi.loadAnnotationsForDrawing(this.selectedDrawing.id);
+      // Clear the annotation groups array since we're canceling
+      this.annotationGroups = [];
+    }
+
+    this.sharedGraphicalTakeoffApi.cancelRun(true);
+  }
+
+  onAddTakeoffItemCommit() {
+    // Save the editing state in the grid
+    if (this.hasValidGridInstance()) {
+      this.beginCustomLoading();
+      // Get the grid instance
+      const insertedRow = this.extractInsertedRowData();
+      if (!insertedRow) {
+        this.handleAddTakeoffEntryFailure();
+        this.endCustomLoading();
+        return;
+      }
+
+      this.removeNewRowPendingAnnotationCellData();
+
+      this.saveAnnotationGroups();
+      this.sharedGraphicalTakeoffApi.cancelRun(true);
+
+      const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
+      this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
+    }
+  }
+
+  saveAnnotationGroups(): void {
+    if (this.annotationGroups.length > 0) {
+      this.annotationsApi.discardPendingAnnotationGroups(this.annotationGroups.map((group) => group.id));
+      this.annotationsApi.persistGroups({
+        groupsToSave: this.annotationGroups,
+        groupIdsToDelete: [],
+      } as AnnotationGroupPersistenceData);
+    }
+  }
+
+  handleAddTakeoffEntryFailure() {
+    this.mepGrid?.dxGrid?.instance?.cancelEditData();
+    this.toastService.error(
+      this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
+    );
+  }
+
+  selectedElementTakeoffId(takeoffId: string) {
+    this.selectedTakeoffId.emit(takeoffId);
+  }
+
+  onCellClick = (event: CellClickEvent) => {
+    if (event) {
+      let data = event.data;
+      let column = event.column?.name;
+      this.isRowSelected = column === this.gridConfig.rowSelector;
+
+      if (data) {
+        let cellData = data[column];
+        //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
+      }
+    }
+  };
+
+  updateGridState() {
+    const gridState = this.selectedView.gridConfig;
+    this.currentGridStateInfo = gridState;
+    this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
+    this.mepGrid?.dxGrid?.instance.state(gridState);
+    this.loadActiveColumnsDetails();
+    this.viewInactiveColumnInfo.emit({
+      inactiveColumnInfo: this.selectedView.inactiveColumnsInfo,
+    });
+  }
+
+  saveCurrentGridState() {
+    this.mepGridViewsApiService.updateMepGridView(this.selectedView.id, 'Value', {
+      gridConfig: this.currentGridStateInfo,
+      inactiveColumnsInfo: this.inactiveColumnsList?.map((col) => col.id),
+    });
+    this.quantityTakeoffManagerFacade.setGridEdited(false);
+  }
+
+  onColumnConfigurationApplied(updatedActiveColumns: PropertyInfo[]) {
+    // Update the active columns list with the new active columns
+    this.activeColumnsList = updatedActiveColumns.slice();
+
+    // Update the visible active column IDs based on the updated active columns
+    this.visibleActiveColumnIds = this.activeColumnsList.filter((col) => !col.isHidden).map((col) => col.id);
+
+    // Get the list of active 3D properties from the updated active columns
+    const active3DProperties = this.activeColumnsList.filter((column) => is3DProperty(column.id));
+
+    if (active3DProperties.length > 0) {
+      const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
+      // Since the model update is in progress, update the grid config with the most recent active properties.
+      // Do not use this method to update the models in other scenarios
+      this.gridConfig.updateActivePropertiesInModelsList(pSetsByModel);
+      // Create the update request array
+      const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
+
+      // Dispatch action to update models with the new active properties
+      this.modelsApi.updateModels(update3DModelRequests);
+    }
+
+    if (this.isManagePropertyChangesValid()) {
+      this.updatePreviousActiveColumnsList(this.activeColumnsList);
+      this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
+      this.areManagePropertyChangesPending = true;
+      this.activeColumnsListChange$.next(this.activeColumnsList);
+    }
+  }
+
+  onManagePropertiesDialogClosed() {
+    // Restore previous active columns list
+    this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
+
+    // Restore previous inactive columns list
+    this.inactiveColumnsList = JSON.parse(JSON.stringify(this.previousInactiveColumnsList));
+  }
+
+  getDefaultViewColumns(): MEPColumnOptions[] {
+    const currentVisibleColumns = [...this.gridConfig.quantityTakeoffItemDetailColumns];
+
+    let visibilityStartIndex = 1;
+    return this.gridOptions.columns.map((column) => {
+      const newColumn: MEPColumnOptions = {
+        dataField: column.dataField,
+        name: column.name,
+        dataType: column.dataType,
+        width: column.width,
+        fixed: column.fixed,
+        visible: currentVisibleColumns.includes(column.name),
+      };
+      if (newColumn.visible) {
+        newColumn.visibleIndex = visibilityStartIndex;
+        visibilityStartIndex++;
+      }
+      return newColumn;
+    });
+  }
+
+  getCurrentApplicableVisibleGridColumns() {
+    //filter row selector
+    return this.mepGrid.dxGrid?.instance
+      .getVisibleColumns()
+      .filter((column) => column.name !== this.gridConfig.rowSelector && column.type !== this.gridConfig.detailExpand);
+  }
+
+  deleteTakeoffItem() {
+    if (!this.selectedRow) return;
+
+    const selectedItemIdToDelete =
+      this.isOnlyRemainingElement && this.selectedRow.parentId ? this.selectedRow.parentId : this.selectedRow.id;
+
+    const dialogOptions = this.createDeleteDialogOptions();
+    const deleteDialog = this.dialogService.customDialog(dialogOptions);
+
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.deleteRowFromGrid(selectedItemIdToDelete);
+      }
+    });
+  }
+
+  /**
+   * Deletes rows from the grid by their IDs
+   * @param takeoffItemId item ID to delete
+   */
+  deleteRowFromGrid(takeoffItemId: string) {
+    if (!this.hasValidGridInstance()) {
+      console.warn('No valid IDs provided for deletion or grid not initialized');
+      return;
+    }
+
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const dataSource = gridInstance.getDataSource();
+    const store = dataSource.store();
+
+    try {
+      this.beginCustomLoading();
+      store.remove(takeoffItemId);
+    } catch (error) {
+      console.log('Failed to Delete Item', error);
+      this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+      this.endCustomLoading();
+    }
+  }
+
+  handleDeleteSuccess() {
+    this.toastService.success(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'));
+    this.endCustomLoading();
+    this.resetGridRowSelectionData();
+  }
+
+  updateIsOnlyRemainingElement(event) {
+    this.isOnlyRemainingElement = event;
+  }
+
+  convertModelPSetDefinitionsToPropertyInfos(
+    psetDefinitionsResponse: ConnectFilePsetDefinition[],
+    model: Model3D
+  ): PropertyInfo[] {
+    if (!psetDefinitionsResponse?.length || !model) {
+      return [];
+    }
+    const connectFileId = String(model.connectFileId);
+    const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
+
+    if (!psetDefinitionsForModel?.pSetDefinitions?.length) {
+      return [];
+    }
+
+    return psetDefinitionsForModel.pSetDefinitions.map((definition) =>
+      this.createPropertyInfoFromDefinition(definition, model)
+    );
+  }
+
+  createPropertyInfoFromDefinition(definition: PsetDefinition, model?: Model3D): PropertyInfo {
+    const id = `${definition.propertyName},${definition.pSetName}${model?.id ? `_${model.id}` : ''}`;
+    return {
+      id: id,
+      name: definition.propertyName,
+      setName: definition.pSetName,
+      type: definition.propertyType,
+      modelName: model?.name ?? undefined,
+      modelId: model?.id ?? undefined,
+    };
+  }
+
+  getViewToggleButtonImage(): string {
+    return this.show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
+  }
+
+  viewToggleButtonClicked() {
+    this.show3DView = !this.show3DView;
+    this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
+    this.setUpdtatedImageinToolbar();
+  }
+
+  setViewToggleButtonImage() {
+    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.quantityTakeoffManagerFacade.set3DView(!isDrawingSelected);
+      this.show3DView = !isDrawingSelected;
+      this.setUpdtatedImageinToolbar();
+    });
+  }
+
+  setUpdtatedImageinToolbar() {
+    const toggleButton = this.gridOptions.toolbarOptions.items.find((item) => item.id === 'toggle3DViewButton');
+    if (toggleButton) {
+      toggleButton.imageSrc = this.getViewToggleButtonImage();
+    }
+    this.repaintGrid();
+  }
+
+  repaintGrid() {
+    if (this.mepGrid && this.mepGrid.dxGrid) {
+      this.mepGrid.dxGrid.instance.repaint();
+    }
+  }
+
+  onGroupingDefinitionUpdated() {
+    this.groupingDefinitionsChanged = true;
+    this.beginCustomLoading();
+  }
+
+  beginCustomLoading() {
+    this.mepGrid?.dxGrid?.instance?.instance().beginCustomLoading('');
+    this.loaderEnabled = true;
+  }
+
+  endCustomLoading() {
+    this.mepGrid?.dxGrid?.instance?.instance().endCustomLoading();
+    this.loaderEnabled = false;
+  }
+
+  /**
+   * Finds and removes an annotation group by its ID from the local annotation groups array
+   * @param annotationGroupId The ID of the annotation group to remove
+   * @returns true if an annotation group was found and removed, false otherwise
+   */
+  removeAnnotationGroupById(annotationGroupId: string): boolean {
+    // Find the annotation group to remove
+    const groupToRemove = this.annotationGroups.find((group) => group.estimateLineItemId === annotationGroupId);
+
+    if (!groupToRemove) {
+      return false;
+    }
+
+    // Store the initial length for return value calculation
+    const initialLength = this.annotationGroups.length;
+
+    // Remove the annotation group from the array
+    this.annotationGroups = this.annotationGroups.filter((group) => group.estimateLineItemId !== annotationGroupId);
+
+    // Hide the annotations on the canvas
+    this.annotationsApi.discardPendingAnnotationGroups([groupToRemove.id]);
+
+    // If needed, update any UI elements or refresh affected components
+    this.updateUIAfterAnnotationRemoval(groupToRemove.estimateLineItemId);
+
+    // Return true if something was removed
+    return this.annotationGroups.length < initialLength;
+  }
+
+  resetGridRowSelectionData() {
+    this.selectedRow = null;
+    this.selectedRows.next([]);
+  }
+
+  private onAddTakeoffItemClick() {
+    this.addNewRowToGrid();
+    this.isAddNewTakeoffItemRowVisibleSubject.next(true);
+  }
+
+  private setUpEscapeKeyHandler(): void {
+    fromEvent<KeyboardEvent>(document, 'keydown')
+      .pipe(
+        filter((event) => event.key === 'Escape' && !!this.mepGridApi?.isNewRowActive()),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.onAddTakeoffItemCancel();
+      });
+  }
+
+  private initializeAnnotationWorkflowSubscriptions() {
+    this.drawingsApi.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawing) => {
+      this.selectedDrawing = drawing;
+
+      if (this.isAddNewTakeoffItemRowVisibleSubject.getValue()) {
+        this.removeNewRowPendingAnnotationCellData();
+      }
+    });
+  }
+
+  private setupQuantityUpdateEffect(): void {
+    effect(() => {
+      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+
+      // Determine which quantity value to update based on annotation type
+      const quantity = this.getQuantityUpdateFromProgress(qty);
+
+      if (quantity) {
+        this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', { value: quantity });
+      }
+    });
+  }
+
+  private getQuantityUpdateFromProgress(qty: Quantities): number | null {
+    if (!qty) {
+      return null;
+    }
+
+    switch (this.activeQuantity.annotationType) {
+      case QuantityAnnotationType.count:
+        return qty.countedCount ?? null;
+
+      case QuantityAnnotationType.length:
+        return qty.countedLength ?? null;
+
+      default:
+        return null;
+    }
   }
 
   private async initializeGridWithEstimateData(): Promise<void> {
@@ -439,46 +971,43 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
         this.endCustomLoading();
       });
-  }
 
-  ngOnDestroy() {
-    this.clearRowSelection();
-    this.unsubscribe$.next();
-  }
-
-  /* This method is specifically designed to initialize the Quantity takeoff manager on isTakeoffManagerLoaded subscription.
- It is crucial that this method is not invoked from any other part of the codebase.
- Calling this method from elsewhere could lead to unintended behavior or system instability.
- Ensure that all initialization logic on isTakeoffManagerLoaded subscription is contained within this method. */
-  initializeOnTakeoffManagerLoaded() {
-    this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
+    // Listen for grid actions from the manager facade
+    this.quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup$
       .pipe(
-        filter((loaded) => loaded),
+        filter((action) => !!action),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
-        // When columns are added/removed/reordered through the Manage Properties feature,
-        // this flag is set to true, and we need to apply those changes before continuing
-        if (this.areManagePropertyChangesPending) {
-          this.handleManagePropertiesChanges();
-          this.viewInactiveColumnInfo.emit({
-            inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
-          });
-          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
-        } else if (this.loaderEnabled) {
-          this.endCustomLoading();
-          this.loaderEnabled = false;
-        } else {
-          // rowselector column needs to be fixed in order to show up as a first column
-          this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
-          //on grid setup, all collumns are not available so do this after populating columns
-          this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
-          this.hasQuantityTakeoffIds = false;
-          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
-          this.isGridLoaded = true;
-          this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+      .subscribe((action) => {
+        if (action.annotationGroupId) {
+          this.removeAnnotationGroupById(action.annotationGroupId);
         }
       });
+
+    this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
+      .pipe(
+        filter((activeQuantity) => !!activeQuantity),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((activeQuantity) => {
+        this.removeNewRowPendingAnnotationCellData();
+        this.initializeNewRowActiveQuantityCellForAnnotation(activeQuantity);
+        this.setTakeoffTool();
+      });
+  }
+
+  private initializeNewRowActiveQuantityCellForAnnotation(activeQuantity: {
+    name: string;
+    annotationType: QuantityAnnotationType;
+  }) {
+    this.activeQuantity = activeQuantity;
+    this.activeQuantityTakeoffId = Guid.create().toString();
+
+    this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', {
+      quantityTakeoffId: this.activeQuantityTakeoffId,
+      pendingAnnotation: true,
+      value: null,
+    });
   }
 
   /**
@@ -614,22 +1143,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
-      shouldDisplayAnnotationLinkIcon: this.gridConfig.shouldDisplayAnnotationLinkIcon,
+      getQuantityCellPropertyType: this.gridConfig.getQuantityCellPropertyType,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
     this.gridOptions.onInitNewRow = (e) => {
       e.data.itemType = 'other';
       e.data.origin = OriginType.manual;
     };
-    this.gridOptions.onFocusedCellChanging = (e) => {
-      if (this.isAddNewTakeoffItemRowVisibleSubject.getValue()) {
-        this.validateAddRow(e);
-      }
-    };
-
+    this.gridOptions.onRowPrepared = (e) => this.onRowPrepared(e);
+    this.gridOptions.onKeyDown = (e) => this.onGridKeyDown(e);
+    this.gridOptions.onEditorPreparing = (e) => this.onEditorPreparing(e);
     this.setUpToolbarOptions();
   }
 
@@ -638,6 +1165,44 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.isOnlyRemainingElement = false;
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
       this.selectedRows.next(e.selectedRowsData || []);
+    }
+  }
+
+  private onGridKeyDown(e) {
+    if (e.event.key === 'Escape' && this.mepGridApi.isNewRowActive()) {
+      e.event.stopPropagation();
+      this.onAddTakeoffItemCancel();
+    }
+  }
+
+  private onEditingStart(e) {
+    // Prevent editing of quantity cells if there are existing or pending annotations
+    if (!!e.data?.[e.column.name]?.hasAnnotation || !!e.data?.[e.column.name]?.pendingAnnotation) {
+      e.cancel = true;
+    }
+  }
+
+  private onEditorPreparing(e: EditorPreparingEvent) {
+    if (e.parentType === 'dataRow' && !e.row.data.id) {
+      const defaultValueChangeHandler = e.editorOptions.onValueChanged;
+      e.editorOptions.onValueChanged = (args) => {
+        defaultValueChangeHandler(args);
+
+        this.validateAddRow(e.row.data);
+      };
+    }
+  }
+
+  private onRowPrepared(e) {
+    // Prevent editing existing rows when a new row is active.
+    // When adding a new takeoff item, users should only be allowed to edit the new row,
+    // not any existing rows in the grid.
+    if ((e.rowType === 'data' || e.rowType === 'detail') && !!e.data.id) {
+      if (this.mepGridApi.isNewRowActive()) {
+        e.rowElement.classList.add('row-disabled');
+      } else {
+        e.rowElement.classList.remove('row-disabled');
+      }
     }
   }
 
@@ -667,11 +1232,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     }
-    //this logic is to handle the case when the user drags and drops the column to change the order of the columns
-    //Must reimplment based on new requirements
-    //else if (event.fullName.includes(ValidEditOperations.orderChange)) {
-    //this.getDefaultActiveColumnsList();
-    //}
   };
 
   private onCellPrepared(e: any) {
@@ -683,15 +1243,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.updatedCurrentGridStateInfo();
       }, 2000);
     }
-  }
 
-  onElementGridUpdating(e: string) {
-    this.beginCustomLoading();
-  }
-
-  onElementUpdated(e: string) {
-    this.endCustomLoading();
-    (this.mepGrid.dxGrid.dataSource as DataSource).reload();
+    if (!!e.data?.[e.column.name]?.hasAnnotation || !!e.data?.[e.column.name]?.pendingAnnotation) {
+      e.cellElement.classList.add('read-only-cell');
+    }
   }
 
   private currentGridState(gridState: any) {
@@ -722,17 +1277,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       girdState.columns = modifiedColumns;
       this.currentGridStateInfo = girdState;
     }
-  }
-
-  //No changes in the grid state when row selector/expand column is clicked
-  validGridStateUpdate(): boolean {
-    let isValidGridStateUpdate = true;
-    if (this.isRowSelected || this.elementRowSelected) {
-      this.isRowSelected = false;
-      this.elementRowSelected = false;
-      isValidGridStateUpdate = false;
-    }
-    return isValidGridStateUpdate;
   }
 
   private setUpToolbarOptions() {
@@ -803,7 +1347,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         tooltipText: this.translocoService.translate(
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
-        itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
         hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
@@ -832,7 +1375,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         id: 'addTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffButtonText'),
-        itemClicked: (_) => this.onAddTakeoffItemOrElementClick(),
+        itemClicked: (_) => this.onAddTakeoffItemClick(),
         hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
@@ -853,20 +1396,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
     ];
-  }
-
-  async publishTakeoffData() {
-    this.beginCustomLoading();
-
-    const publishTakeoffDataRequest: TakeoffDataPublishRequest = this.buildPublishTakeoffDataRequest();
-
-    this.quantityTakeoffManagerFacade.publishTakeoffData(publishTakeoffDataRequest);
-
-    const response = await firstValueFrom(this.quantityTakeoffManagerFacade.publishTakeoffDataResponse$);
-
-    this.endCustomLoading();
-
-    this.handlePublishResponse(response);
   }
 
   private buildPublishTakeoffDataRequest(): TakeoffDataPublishRequest {
@@ -892,62 +1421,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  downloadTakeoffItems() {
-    const workbook = new Workbook();
-    const worksheet = workbook.addWorksheet();
-
-    this.excelExporter
-      .exportDataGrid({
-        component: this.mepGrid.dxGrid.instance,
-        worksheet,
-        customizeCell: (options: any) => {
-          this.customizeExcelCell(options);
-        },
-        selectedRowsOnly: false,
-      })
-      .then(() => {
-        worksheet.spliceRows(1, 0, [this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')]);
-        worksheet.getCell('A1').alignment = { horizontal: 'center' };
-        worksheet.getCell('A1').font = { italic: true, bold: true };
-        worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
-        worksheet.views = [{ state: 'frozen', ySplit: 2 }];
-
-        let fileName = `${this.translocoService.translate(
-          featureScopeName + '.downloadTakeoffData.label'
-        )} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}.xlsx`;
-
-        workbook.xlsx.writeBuffer().then((buffer) => {
-          this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
-        });
-      });
-  }
-
-  customizeExcelCell(options: any): any {
-    if (options.gridCell.rowType === 'data') {
-      switch (options.gridCell.column.dataField) {
-        case 'itemType':
-        case 'jobModelId':
-          options.excelCell.value = this.gridConfig.getCustomCellDisplayValue(options.gridCell);
-          break;
-      }
-    }
-  }
-
-  onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
-    //on Add Item Click, deselect the annotation selected
-    this.selectedTakeoffId.emit(clearSelectedAnnotation);
-    if (isTakeoffElementButtonClick) {
-      //this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
-    } else {
-      this.addNewRowToGrid();
-      this.isAddNewTakeoffItemRowVisibleSubject.next(true);
-    }
-  }
-
   private addNewRowToGrid(): void {
-    if (!this.hasValidGridInstance()) return;
-
     const gridInstance = this.mepGrid.dxGrid.instance;
+    // Temporarily change editing mode to 'batch' from 'cell' (initial setting).
+    // This is necessary because when annotating via canvas for quantitative fields,
+    // 'cell' mode keeps focusing on the new row, which restricts other activities.
+    // Once the new row becomes inactive, the mode is changed back to 'cell' (see onGridApiReady effect).
+    gridInstance.option('editing.mode', 'batch');
+
     const scrollable = gridInstance.getScrollable();
 
     // Scroll to top of grid
@@ -959,33 +1440,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     gridInstance.repaint();
 
     // Use Angular's zone.run to handle the timeout properly
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       gridInstance.addRow();
-      gridInstance.refresh();
+      gridInstance.repaint();
       this.isAddRowInvalidSubject.next(true);
-    }, 100);
-  }
-
-  onAddTakeoffItemCancel() {
-    // Cancel the editing state in the grid
-    this.mepGrid?.dxGrid?.instance?.cancelEditData();
-    this.isAddNewTakeoffItemRowVisibleSubject.next(false);
-  }
-
-  onAddTakeoffItemCommit() {
-    // Save the editing state in the grid
-    if (this.hasValidGridInstance()) {
-      this.beginCustomLoading();
-      // Get the grid instance
-      const insertedRow = this.extractInsertedRowData();
-      if (!insertedRow) {
-        this.handleAddTakeoffEntryFailure();
-        this.endCustomLoading();
-        return;
-      }
-      const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
-      this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
-    }
+    });
   }
 
   private extractInsertedRowData(): Partial<ConnectFileItem> | null {
@@ -995,24 +1454,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     return insertedRow?.data ? insertedRow.data : null;
   }
 
-  handleAddTakeoffEntryFailure() {
-    this.mepGrid?.dxGrid?.instance?.cancelEditData();
-    this.toastService.error(
-      this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
-    );
-  }
-
-  private validateAddRow(event: FocusedCellChangingEvent<any, any>) {
-    if (!event) return;
-    const focusedOutColumn = event.columns[event.prevColumnIndex] as any;
-    const isItemDescriptionCell = focusedOutColumn?.dataField === 'itemDescription';
-    if (isItemDescriptionCell) {
-      setTimeout(() => {
-        const data = this.extractInsertedRowData();
-        const hasError = !data || !data.itemDescription || data.itemDescription.trim() === '';
-        this.isAddRowInvalidSubject.next(hasError);
-      }, 100);
-    }
+  private validateAddRow(newRowData: ConnectFileItem) {
+    this.isAddRowInvalidSubject.next(!newRowData?.itemDescription || newRowData.itemDescription.trim().length === 0);
   }
 
   private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
@@ -1025,6 +1468,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       estimateId: this.selectedEstimateId,
     };
 
+    Object.keys(takeoffItem).forEach((key) => {
+      if (typeof takeoffItem[key] === 'object' && !!takeoffItem[key]) {
+        takeoffItem[key] = { value: takeoffItem[key].value };
+      }
+    });
+
     // Create the element with relation to the parent
     const takeoffElement: ConnectFileItem = {
       // Preserve specific properties from rowData, except itemDescription
@@ -1033,47 +1482,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       id: Guid.create().toString(),
       parentId: takeoffItem.id,
       estimateId: this.selectedEstimateId,
-      itemDescription: rowData.itemDescription ? `${rowData.itemDescription} (1)` : '',
+      itemDescription: `${rowData.itemDescription} (1)`,
     };
 
     return [takeoffItem, takeoffElement];
-  }
-
-  selectedElementTakeoffId(takeoffId: string) {
-    this.selectedTakeoffId.emit(takeoffId);
-  }
-
-  onCellClick = (event: CellClickEvent) => {
-    if (event) {
-      let data = event.data;
-      let column = event.column?.name;
-      this.isRowSelected = column === this.gridConfig.rowSelector;
-
-      if (data) {
-        let cellData = data[column];
-        //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
-      }
-    }
-  };
-
-  updateGridState() {
-    const gridState = this.selectedView.gridConfig;
-    this.currentGridStateInfo = gridState;
-    this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
-    this.mepGrid?.dxGrid?.instance.state(gridState);
-    this.loadActiveColumnsDetails();
-    this.viewInactiveColumnInfo.emit({
-      inactiveColumnInfo: this.selectedView.inactiveColumnsInfo,
-    });
-  }
-
-  saveCurrentGridState() {
-    this.mepGridViewsApiService.updateMepGridView(this.selectedView.id, 'Value', {
-      gridConfig: this.currentGridStateInfo,
-      inactiveColumnsInfo: this.inactiveColumnsList?.map((col) => col.id),
-    });
-    this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
   /**
@@ -1129,36 +1541,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }));
   }
 
-  onColumnConfigurationApplied(updatedActiveColumns: PropertyInfo[]) {
-    // Update the active columns list with the new active columns
-    this.activeColumnsList = updatedActiveColumns.slice();
-
-    // Update the visible active column IDs based on the updated active columns
-    this.visibleActiveColumnIds = this.activeColumnsList.filter((col) => !col.isHidden).map((col) => col.id);
-
-    // Get the list of active 3D properties from the updated active columns
-    const active3DProperties = this.activeColumnsList.filter((column) => is3DProperty(column.id));
-
-    if (active3DProperties.length > 0) {
-      const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
-      // Since the model update is in progress, update the grid config with the most recent active properties.
-      // Do not use this method to update the models in other scenarios
-      this.gridConfig.updateActivePropertiesInModelsList(pSetsByModel);
-      // Create the update request array
-      const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
-
-      // Dispatch action to update models with the new active properties
-      this.modelsApi.updateModels(update3DModelRequests);
-    }
-
-    if (this.isManagePropertyChangesValid()) {
-      this.updatePreviousActiveColumnsList(this.activeColumnsList);
-      this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
-      this.areManagePropertyChangesPending = true;
-      this.activeColumnsListChange$.next(this.activeColumnsList);
-    }
-  }
-
   private getCurrentApplicableVisibleGridColumnNames(): string[] {
     return this.getCurrentApplicableVisibleGridColumns().map((col) => col.name);
   }
@@ -1170,14 +1552,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       currentVisibleColumns.length === this.visibleActiveColumnIds.length &&
       currentVisibleColumns.every((column, index) => column === this.visibleActiveColumnIds[index])
     );
-  }
-
-  onManagePropertiesDialogClosed() {
-    // Restore previous active columns list
-    this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
-
-    // Restore previous inactive columns list
-    this.inactiveColumnsList = JSON.parse(JSON.stringify(this.previousInactiveColumnsList));
   }
 
   private updatePreviousActiveColumnsList(activeColumnsList: PropertyInfo[]) {
@@ -1195,27 +1569,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
     this.areManagePropertyChangesPending = false;
-  }
-
-  getDefaultViewColumns(): MEPColumnOptions[] {
-    const currentVisibleColumns = [...this.gridConfig.quantityTakeoffItemDetailColumns];
-
-    let visibilityStartIndex = 1;
-    return this.gridOptions.columns.map((column) => {
-      const newColumn: MEPColumnOptions = {
-        dataField: column.dataField,
-        name: column.name,
-        dataType: column.dataType,
-        width: column.width,
-        fixed: column.fixed,
-        visible: currentVisibleColumns.includes(column.name),
-      };
-      if (newColumn.visible) {
-        newColumn.visibleIndex = visibilityStartIndex;
-        visibilityStartIndex++;
-      }
-      return newColumn;
-    });
   }
 
   private handlePropertiesColumnConfigurations(
@@ -1322,29 +1675,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     return { name, id, type };
   }
 
-  getCurrentApplicableVisibleGridColumns() {
-    //filter row selector
-    return this.mepGrid.dxGrid?.instance
-      .getVisibleColumns()
-      .filter((column) => column.name !== this.gridConfig.rowSelector && column.type !== this.gridConfig.detailExpand);
-  }
-
-  deleteTakeoffItem() {
-    if (!this.selectedRow) return;
-
-    const selectedItemIdToDelete =
-      this.isOnlyRemainingElement && this.selectedRow.parentId ? this.selectedRow.parentId : this.selectedRow.id;
-
-    const dialogOptions = this.createDeleteDialogOptions();
-    const deleteDialog = this.dialogService.customDialog(dialogOptions);
-
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.deleteRowFromGrid(selectedItemIdToDelete);
-      }
-    });
-  }
-
   private createDeleteDialogOptions() {
     const hasParent = Boolean(this.selectedRow?.parentId);
     const messageKey = !hasParent
@@ -1363,125 +1693,163 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
+  private handleCancelRunSuccess() {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$
+      .pipe(
+        filter((data) => data.isExternal === false || (data.isExternal === undefined && !!data.groupId)),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        if (this.isAddNewTakeoffItemRowVisibleSubject.getValue()) {
+          this.removeNewRowPendingAnnotationCellData();
+        }
+      });
+  }
+
   /**
-   * Deletes rows from the grid by their IDs
-   * @param takeoffItemId item ID to delete
+   * Updates any UI elements that need to be refreshed after an annotation is removed
+   * @param removedGroup The annotation group that was removed
    */
-  deleteRowFromGrid(takeoffItemId: string) {
-    if (!this.hasValidGridInstance()) {
-      console.warn('No valid IDs provided for deletion or grid not initialized');
-      return;
-    }
+  private updateUIAfterAnnotationRemoval(quantityTakeoffId: string): void {
+    if (this.hasValidGridInstance()) {
+      const gridInstance = this.mepGrid.dxGrid.instance;
 
-    const gridInstance = this.mepGrid.dxGrid.instance;
-    const dataSource = gridInstance.getDataSource();
-    const store = dataSource.store();
+      // First check if there are any editing changes (newly added rows)
+      const editingChanges = gridInstance.option('editing')?.changes;
+      const insertedRow = editingChanges?.find((e) => e.type === 'insert');
 
-    try {
-      this.beginCustomLoading();
-      store.remove(takeoffItemId);
-    } catch (error) {
-      console.log('Failed to Delete Item', error);
-      this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
-      this.endCustomLoading();
+      // Determine field to update based on active quantity
+      const targetField = this.findFieldByQuantityTakeoffId(insertedRow.data, quantityTakeoffId);
+
+      if (targetField) {
+        // Reset the identified cell
+        this.updateOrRemoveNewRowQuantityCellAnnotationInfo(targetField, 'remove');
+      }
     }
   }
 
-  handleDeleteSuccess() {
-    this.toastService.success(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'));
-    this.endCustomLoading();
-    this.resetGridRowSelectionData();
-  }
-
-  updateIsOnlyRemainingElement(event) {
-    this.isOnlyRemainingElement = event;
-  }
-
-  convertModelPSetDefinitionsToPropertyInfos(
-    psetDefinitionsResponse: ConnectFilePsetDefinition[],
-    model: Model3D
-  ): PropertyInfo[] {
-    if (!psetDefinitionsResponse?.length || !model) {
-      return [];
-    }
-    const connectFileId = String(model.connectFileId);
-    const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
-
-    if (!psetDefinitionsForModel?.pSetDefinitions?.length) {
-      return [];
+  private findFieldByQuantityTakeoffId(rowData: any, quantityTakeoffId: string): string | undefined {
+    if (!rowData || !quantityTakeoffId) {
+      return undefined;
     }
 
-    return psetDefinitionsForModel.pSetDefinitions.map((definition) =>
-      this.createPropertyInfoFromDefinition(definition, model)
-    );
-  }
-
-  createPropertyInfoFromDefinition(definition: PsetDefinition, model?: Model3D): PropertyInfo {
-    const id = `${definition.propertyName},${definition.pSetName}${model?.id ? `_${model.id}` : ''}`;
-    return {
-      id: id,
-      name: definition.propertyName,
-      setName: definition.pSetName,
-      type: definition.propertyType,
-      modelName: model?.name ?? undefined,
-      modelId: model?.id ?? undefined,
-    };
-  }
-
-  getViewToggleButtonImage(): string {
-    return this.show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
-  }
-
-  viewToggleButtonClicked() {
-    this.show3DView = !this.show3DView;
-    this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
-    this.setUpdtatedImageinToolbar();
-  }
-
-  setViewToggleButtonImage() {
-    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
-      this.quantityTakeoffManagerFacade.set3DView(!isDrawingSelected);
-      this.show3DView = !isDrawingSelected;
-      this.setUpdtatedImageinToolbar();
+    return Object.keys(rowData).find((field) => {
+      const cellData = rowData[field];
+      return cellData && typeof cellData === 'object' && cellData.quantityTakeoffId === quantityTakeoffId;
     });
-  }
-
-  setUpdtatedImageinToolbar() {
-    const toggleButton = this.gridOptions.toolbarOptions.items.find((item) => item.id === 'toggle3DViewButton');
-    if (toggleButton) {
-      toggleButton.imageSrc = this.getViewToggleButtonImage();
-    }
-    this.repaintGrid();
-  }
-
-  repaintGrid() {
-    if (this.mepGrid && this.mepGrid.dxGrid) {
-      this.mepGrid.dxGrid.instance.repaint();
-    }
-  }
-
-  onGroupingDefinitionUpdated() {
-    this.groupingDefinitionsChanged = true;
-    this.beginCustomLoading();
-  }
-
-  beginCustomLoading() {
-    this.mepGrid.dxGrid?.instance?.instance().beginCustomLoading('');
-    this.loaderEnabled = true;
-  }
-
-  endCustomLoading() {
-    this.mepGrid.dxGrid?.instance?.instance().endCustomLoading();
-    this.loaderEnabled = false;
   }
 
   private hasValidGridInstance(): boolean {
     return !!this.mepGrid?.dxGrid?.instance;
   }
 
-  resetGridRowSelectionData() {
-    this.selectedRow = null;
-    this.selectedRows.next([]);
+  private setTakeoffTool() {
+    const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
+      this.activeQuantity.annotationType
+    );
+
+    if (annotationGroupType) {
+      this.sharedGraphicalTakeoffApi.startTakeoff({
+        takeoffId: this.activeQuantityTakeoffId,
+        itemDescription: undefined,
+        annotationGroupType,
+        isLinkToEstimatingStep: false,
+        presentation: 'primary',
+      });
+    }
+  }
+
+  private updateOrRemoveNewRowQuantityCellAnnotationInfo(
+    fieldName,
+    operation: 'update' | 'remove',
+    annotationInfo: Partial<ActiveQuantityAnnotationInfo> = {}
+  ): void {
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const newRowData = this.extractInsertedRowData();
+
+    if (newRowData) {
+      if (operation === 'remove') {
+        delete newRowData[fieldName];
+      } else {
+        const activeQuantityCellData = newRowData[fieldName] || {};
+
+        newRowData[fieldName] = {
+          ...activeQuantityCellData,
+          ...annotationInfo,
+        };
+
+        if (!!newRowData[fieldName].annotationId) {
+          newRowData[fieldName].hasAnnotation = true;
+        }
+      }
+
+      gridInstance.repaintRows([0]); // Repaint only the new row
+    }
+  }
+
+  private removeNewRowPendingAnnotationCellData() {
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const newRowData = this.extractInsertedRowData();
+
+    Object.keys(newRowData).forEach((fieldName) => {
+      const cellData = newRowData[fieldName];
+
+      if (!!cellData?.pendingAnnotation) {
+        delete newRowData[fieldName];
+      }
+    });
+
+    gridInstance.repaintRows([0]); // Repaint only the new row
+  }
+
+  private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
+    switch (annotationType) {
+      case 'count': {
+        return AnnotationGroupType.manualCountTakeoff;
+      }
+      case 'length': {
+        return AnnotationGroupType.lengthTakeoff;
+      }
+      case 'area': {
+        return AnnotationGroupType.areaTakeoff;
+      }
+    }
+  }
+
+  private initializeAnnotationPersistence() {
+    this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((data) => {
+        if (this.isAddNewTakeoffItemRowVisibleSubject.getValue()) {
+          const groupToSave = data.groupsToSave[0];
+
+          // Add the annotation group to our array to accumulate all groups
+          this.annotationGroups.push(groupToSave);
+          this.annotationsApi.setPendingAnnotationGroups([groupToSave]);
+
+          const annotationInfo = {
+            annotationId: groupToSave.id,
+            pendingAnnotation: false,
+            drawingId: groupToSave.drawingId,
+          } as ActiveQuantityAnnotationInfo;
+
+          if (this.activeQuantity.annotationType === 'area') {
+            annotationInfo.value = groupToSave.annotations[0][this.activeQuantity.annotationType];
+          }
+
+          this.updateOrRemoveNewRowQuantityCellAnnotationInfo(this.activeQuantity.name, 'update', annotationInfo);
+          // Reset the current annotation group in the annotations API
+          this.annotationsApi.resetCurrentAnnotationGroup();
+          this.sharedGraphicalTakeoffApi.cancelRun(true);
+          this.activeQuantity = null;
+          this.activeQuantityTakeoffId = null;
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    this.clearRowSelection();
+    this.unsubscribe$.next();
   }
 
   /**
