@@ -13,9 +13,10 @@ import { groupBy } from 'lodash';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { CanvasToolHandler } from './tool.handler';
@@ -29,12 +30,13 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   private readonly objectsToSave: FabricPathwayAnnotation[] = [];
 
   constructor(
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private annotationStylesApi: AnnotationStylesApi,
     private connection: Connection,
-    private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private utilities: Utilities
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
@@ -70,7 +72,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.push(line);
     this.canvas.add(line);
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
     this.canvas.requestRenderAll();
@@ -108,9 +110,11 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     lastCircle.removeConnection(line.id);
     this.canvas.remove(line);
 
-    this.dataSerializer.saveObjects([...this.objectsToSave], {
+    const objectsToSave = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(objectsToSave);
+
+    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
       isNew: true,
-      unCount: false,
       notify: false,
       actionType: ActionType.createGroup,
     });

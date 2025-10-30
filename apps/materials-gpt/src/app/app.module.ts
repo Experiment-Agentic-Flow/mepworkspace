@@ -40,6 +40,9 @@ import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
+import { MaterialsGptFeedmeDataAccessModule } from '@hcworkspace/materials-gpt/feedme/data-access';
+import { MaterialsGptFeedmeFeatureModule } from '@hcworkspace/materials-gpt/feedme/feature';
+import { MaterialsGptSharedFeatureModule } from '@hcworkspace/materials-gpt/shared/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -71,6 +74,9 @@ import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepSpinnerModule,
+    MaterialsGptFeedmeDataAccessModule,
+    MaterialsGptFeedmeFeatureModule,
+    MaterialsGptSharedFeatureModule
   ],
   providers: [
     {

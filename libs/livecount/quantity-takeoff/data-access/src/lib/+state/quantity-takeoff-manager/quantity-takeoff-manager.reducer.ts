@@ -45,6 +45,10 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     selectedRowTakeoffItem: action.value,
   })),
+  on(quantityTakeoffManagerAction.clearRowSelection, (state) => ({
+    ...state,
+    selectedRowTakeoffItem: undefined,
+  })),
   on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
     ...state,
     isTakeoffManagerLoaded: true,

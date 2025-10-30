@@ -14,8 +14,8 @@
 #existingTypicalList {
   max-height: 152px;
   overflow-y: hidden;
-  &:hover{
-    overflow-y:auto;
+  &:hover {
+    overflow-y: auto;
   }
 
   ::ng-deep .dx-scrollable-container {
@@ -23,7 +23,7 @@
 
     .dx-scrollbar-vertical.dx-scrollbar-hoverable {
       &.dx-scrollable-scrollbar-active,
-       &.dx-state-hover {
+      &.dx-state-hover {
         &,
         & .dx-scrollable-scroll {
           width: 8px !important;
@@ -31,7 +31,7 @@
       }
     }
   }
-  
+
   &::-webkit-scrollbar {
     width: 5px;
   }
@@ -84,6 +84,18 @@
     pointer-events: none;
     color: $col_gray_2;
     --fill: #{$col_gray_2};
+  }
+
+  ::ng-deep .dx-button-content {
+    width: 100%;
+    &:hover {
+      background-color: $col_neutral_gray_0;
+    }
+
+    img.dx-icon {
+      width: $font-size-22;
+      height: $font-size-22;
+    }
   }
 }
 

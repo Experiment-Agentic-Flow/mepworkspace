@@ -167,7 +167,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   describe('deleteTakeoffFailed$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when have isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-      const deleteErrorInformation = { errorMessage: 'error message', annotationGroupIdList: ['id'] };
+      const deleteErrorInformation = { errorMessage: 'error message', annotationGroupIds: ['id'] };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({
           deleteErrorInformation,
@@ -178,7 +178,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({
-            annotationGroupIdList: deleteErrorInformation.annotationGroupIdList,
+            annotationGroupIdList: deleteErrorInformation.annotationGroupIds,
           })
         );
       });
@@ -186,7 +186,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
 
     it(`should NOT publish SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
-      const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
+      const deleteErrorInformation = { errorMessage: 'error message', annotationGroupIds: ['id'] };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({
           deleteErrorInformation,

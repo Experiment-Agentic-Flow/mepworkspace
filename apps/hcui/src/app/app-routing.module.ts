@@ -42,7 +42,10 @@ import {
   drawingRoutes,
   drawingsResolver,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  AllEstimatesResolverService,
+  EstimateLandingPageComponent,
+} from '@hcworkspace/shared/estimating/estimates/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/content/favorites/feature';
 import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
@@ -592,6 +595,15 @@ const appRoutes: Routes = [
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
     ],
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
+      menuType: menuType.estimates,
+    },
+  },
+  {
+    path: 'estimate-landing-page',
+    component: EstimateLandingPageComponent,
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },

@@ -286,7 +286,6 @@ describe('SplitWindowDrawingComponent', () => {
         itemDescription: 'description',
         annotationGroupType: AnnotationGroupType.manualCountTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: false,
         presentation: 'primary',
       } as TakeoffInProgress);
     });
@@ -317,7 +316,6 @@ describe('SplitWindowDrawingComponent', () => {
         itemDescription: 'description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: false,
         presentation: 'primary',
       } as TakeoffInProgress);
     });
@@ -374,7 +372,6 @@ describe('SplitWindowDrawingComponent', () => {
           itemDescription: 'test',
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
       });
@@ -412,7 +409,6 @@ describe('SplitWindowDrawingComponent', () => {
           itemDescription: 'test',
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
       });
@@ -629,7 +625,6 @@ describe('SplitWindowDrawingComponent', () => {
           itemDescription: 'test',
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
       });
@@ -667,7 +662,6 @@ describe('SplitWindowDrawingComponent', () => {
           itemDescription: 'test',
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
       });
@@ -705,7 +699,6 @@ describe('SplitWindowDrawingComponent', () => {
           itemDescription: 'test',
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
       });
@@ -1039,6 +1032,7 @@ describe('SplitWindowDrawingComponent', () => {
             length: groupQuantities.countedLength,
             itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
             annotationSourceName: annotationGroup.sourceName,
+            annotationGroupToSave: annotationGroup,
           });
         });
 
@@ -1094,6 +1088,7 @@ describe('SplitWindowDrawingComponent', () => {
             itemDescription: 'description',
             annotationSourceName: annotationGroup.sourceName,
             drawingId: 'first-drawing-id',
+            annotationGroupToSave: annotationGroup,
           });
         });
 
@@ -1159,6 +1154,7 @@ describe('SplitWindowDrawingComponent', () => {
             itemDescription: 'itemDescription',
             annotationSourceName: 'recepticle',
             drawingId: 'revision-1',
+            annotationGroupToSave: selectedAnnotationGroup,
           });
         });
 
@@ -1217,6 +1213,7 @@ describe('SplitWindowDrawingComponent', () => {
             itemDescription: 'itemDescription',
             annotationSourceName: 'recepticle',
             drawingId: 'drawing-1',
+            annotationGroupToSave: selectedAnnotationGroup,
           });
         });
 
@@ -1265,6 +1262,67 @@ describe('SplitWindowDrawingComponent', () => {
           ).next({ groupsToSave: [selectedAnnotationGroup] } as AnnotationGroupPersistenceData);
 
           expect(component.isSpinnerVisible).toBe(true);
+        });
+
+        it('should not save annotation group when only link existing takeoff', () => {
+          const annotationGroup = {
+            id: 'annotationGroupId',
+            estimateId: 'estimateId',
+            estimateLineItemId: 'estimateLineItemId',
+            drawingId: 'drawingId',
+          } as AnnotationGroup;
+
+          const groupQuantities = {
+            countedCount: 3,
+            countedLength: 3.5,
+          } as Quantities;
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+          const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+            annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+          jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
+            takeoffId: 'estimateLineItemId',
+            isLinkToEstimatingStep: true,
+          } as TakeoffInProgress);
+
+          const selectedLineItemToBeLinked = {
+            payload: {
+              selectedLineItemId: 'estimateLineItemId',
+              itemDescription: 'description',
+              lineItemType: AnnotationGroupType.manualCountTakeoff,
+            },
+          };
+          (
+            splitWindowDrawingFacade.selectedLineItemToBeLinked$ as BehaviorSubject<{
+              payload: {
+                selectedLineItemId: string;
+                itemDescription: string;
+                lineItemType: AnnotationGroupType;
+              };
+            }>
+          ).next(selectedLineItemToBeLinked);
+
+          initComponent();
+
+          linkedAnnotationGroupsPersistenceRequiresHandling$.next({
+            groupsToSave: [annotationGroup],
+            groupIdsToDelete: [],
+          } as AnnotationGroupPersistenceData);
+
+          expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
+          expect(splitWindowDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledWith({
+            estimateLineItemId: annotationGroup.estimateLineItemId,
+            measurementId: annotationGroup.id,
+            estimateId: annotationGroup.estimateId,
+            count: groupQuantities.countedCount,
+            length: groupQuantities.countedLength,
+            itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+            annotationSourceName: annotationGroup.sourceName,
+            drawingId: annotationGroup.drawingId,
+            annotationGroupToSave: null,
+          });
         });
       });
     });
