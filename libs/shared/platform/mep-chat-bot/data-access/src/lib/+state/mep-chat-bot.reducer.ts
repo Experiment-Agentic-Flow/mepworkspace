@@ -16,7 +16,7 @@ export function mepChatBotReducer(
   action: MepChatBotActions.MepChatBotActionsUnion
 ): MepChatBotState {
   switch (action.type) {
-    case MepChatBotActions.MepChatBotActionTypes.InitializeChatBotSessionSuccess: {
+    case MepChatBotActions.MepChatBotActionTypes.InitializeSessionSuccess: {
       const result = {
         ...state,
         sessionResponse: action.sessionResponse
@@ -24,7 +24,23 @@ export function mepChatBotReducer(
       return result;
     }
 
-    case MepChatBotActions.MepChatBotActionTypes.InitializeChatBotSessionFailure: {
+    case MepChatBotActions.MepChatBotActionTypes.InitializeSessionFailure: {
+      const result = {
+        ...state,
+        sessionResponse: null
+      };
+      return result;
+    }
+
+    case MepChatBotActions.MepChatBotActionTypes.RefreshSessionSuccess: {
+      const result = {
+        ...state,
+        sessionResponse: action.sessionResponse
+      };
+      return result;
+    }
+
+    case MepChatBotActions.MepChatBotActionTypes.RefreshSessionFailure: {
       const result = {
         ...state,
         sessionResponse: null

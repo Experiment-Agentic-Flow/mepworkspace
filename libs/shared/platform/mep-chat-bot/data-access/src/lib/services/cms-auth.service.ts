@@ -16,7 +16,11 @@ export class CmsAuthService {
     this.applicationName = env.applicationName;
   }
 
-  initializeChatBotSession(agentName: string): Observable<SessionResponse> {
+  initializeSession(agentName: string): Observable<SessionResponse> {
     return this.httpClient.post<SessionResponse>(`${this.cmsAuthUrl}/v1/tokens`, { agentName });
+  }
+
+  refreshSession(token: string): Observable<SessionResponse> {
+    return this.httpClient.post<SessionResponse>(`${this.cmsAuthUrl}/v1/tokens/refresh`, { token });
   }
 }

@@ -6,5 +6,5 @@ import { SessionResponse } from '../../data-access/src/lib/models/session-respon
 export abstract class ChatBotApi {
     abstract sessionResponse$: Observable<SessionResponse>;
 
-    abstract initializeChatBotSession(agentName: string): void;
+    abstract initializeSession(agentName: string): void;
 }

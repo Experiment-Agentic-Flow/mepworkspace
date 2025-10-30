@@ -73,7 +73,7 @@ export class ChatBotPanelComponent implements OnDestroy {
     this.isPanelOpen = true;
     this.setPanelBusy(true);
 
-    this.mepChatBotFacade.initializeChatBotSession(this.cmsAuthService.applicationName);
+    this.mepChatBotFacade.initializeSession(this.cmsAuthService.applicationName);
 
     this.combineLatestSubscription = combineLatest([
       this.mepAuthenticationFacade.userEmail$,
@@ -91,19 +91,19 @@ export class ChatBotPanelComponent implements OnDestroy {
   }
 
   private createDirectLine(email: string, name: string, sessionResponse: any): void {
-    this.directLine = window.WebChat.createDirectLine({ token: sessionResponse.token });
+      this.directLine = window.WebChat.createDirectLine({ token: sessionResponse.token });
 
-    this.directLine.connectionStatus$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
-        error: (err) => {
-          console.error('DirectLine connection error:', err);
-          this.setPanelBusy(false);
-        }
-      });
+      this.directLine.connectionStatus$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe({
+          next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
+          error: (err) => {
+            console.error('DirectLine connection error:', err);
+            this.setPanelBusy(false);
+          }
+        });
 
-    this.renderWebChat(this.directLine);
+      this.renderWebChat(this.directLine);
   }
 
   private handleConnectionStatus(status: number, directLine: any, email: string, name: string): void {

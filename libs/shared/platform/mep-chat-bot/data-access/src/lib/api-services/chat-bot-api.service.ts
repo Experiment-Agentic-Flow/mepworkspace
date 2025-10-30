@@ -15,7 +15,7 @@ export class ChatBotApiService implements ChatBotApi {
 
   sessionResponse$ = this.store.select(mepChatBotQuery.getSessionResponse);
 
-  initializeChatBotSession(agentName: string): void {
-    this.mepChatBotFacade.initializeChatBotSession(agentName);
+  initializeSession(agentName: string): void {
+    this.mepChatBotFacade.initializeSession(agentName);
   }
 }

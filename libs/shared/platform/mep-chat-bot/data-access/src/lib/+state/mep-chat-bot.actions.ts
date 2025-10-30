@@ -2,27 +2,48 @@ import { Action } from '@ngrx/store';
 import { SessionResponse } from '../models/session-response.model';
 
 export enum MepChatBotActionTypes {
-  InitializeChatBotSession  = '[ChatBot] Initialize ChatBot Session',
-  InitializeChatBotSessionSuccess  = '[ChatBot] Initialize ChatBot Session Success',
-  InitializeChatBotSessionFailure  = '[ChatBot] Initialize ChatBot Session Failure'
+  InitializeSession = '[ChatBot] Initialize Session',
+  InitializeSessionSuccess = '[ChatBot] Initialize Session Success',
+  InitializeSessionFailure = '[ChatBot] Initialize Session Failure',
+  RefreshSession = '[ChatBot] Refresh Session',
+  RefreshSessionSuccess = '[ChatBot] Refresh Session Success',
+  RefreshSessionFailure = '[ChatBot] Refresh Session Failure',
 }
 
-export class InitializeChatBotSession implements Action {
-  readonly type = MepChatBotActionTypes.InitializeChatBotSession;
+export class InitializeSession implements Action {
+  readonly type = MepChatBotActionTypes.InitializeSession;
   constructor(public agentName: string) {}
 }
 
-export class InitializeChatBotSessionSuccess implements Action {
-  readonly type = MepChatBotActionTypes.InitializeChatBotSessionSuccess;
+export class InitializeSessionSuccess implements Action {
+  readonly type = MepChatBotActionTypes.InitializeSessionSuccess;
   constructor(public sessionResponse: SessionResponse ) {}
 }
 
-export class InitializeChatBotSessionFailure implements Action {
-  readonly type = MepChatBotActionTypes.InitializeChatBotSessionFailure;
+export class InitializeSessionFailure implements Action {
+  readonly type = MepChatBotActionTypes.InitializeSessionFailure;
+  constructor(public error: any) {}
+}
+
+export class RefreshSession implements Action {
+  readonly type = MepChatBotActionTypes.RefreshSession;
+  constructor(public token: string) {}
+}
+
+export class RefreshSessionSuccess implements Action {
+  readonly type = MepChatBotActionTypes.RefreshSessionSuccess;
+  constructor(public sessionResponse: SessionResponse ) {}
+}
+
+export class RefreshSessionFailure implements Action {
+  readonly type = MepChatBotActionTypes.RefreshSessionFailure;
   constructor(public error: any) {}
 }
 
 export type MepChatBotActionsUnion =
-  | InitializeChatBotSession
-  | InitializeChatBotSessionSuccess
-  | InitializeChatBotSessionFailure;
+  | InitializeSession
+  | InitializeSessionSuccess
+  | InitializeSessionFailure
+  | RefreshSession
+  | RefreshSessionSuccess
+  | RefreshSessionFailure;
