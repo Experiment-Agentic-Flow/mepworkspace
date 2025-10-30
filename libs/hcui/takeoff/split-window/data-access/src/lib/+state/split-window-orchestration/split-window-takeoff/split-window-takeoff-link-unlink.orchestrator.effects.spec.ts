@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -50,7 +50,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
-        annotationSourceName: 'recepticle',
+        annotationSourceName: 'receptacle',
         drawingId: 'drawingId',
       };
 
@@ -304,7 +304,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       const linkInformation = {
         success: true,
         estimateLineItemId: 'lineItem_id1',
-        annotationGroupId: 'annotationGroup_id1',
+        measurementId: 'measurementId1',
         itemDescription: 'itemDescription',
       };
       actions$ = hot('a', {
@@ -326,7 +326,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       const linkInformation = {
         success: true,
         estimateLineItemId: 'lineItem_id1',
-        annotationGroupId: 'annotationGroup_id1',
+        measurementId: 'measurementId1',
         itemDescription: 'itemDescription',
       };
       actions$ = hot('a', {
@@ -337,6 +337,28 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       effects.enableTakeoff$.subscribe((emit) => emits.push(emit));
 
       expect(emits.length).toEqual(0);
+    });
+  });
+
+  describe('syncSavedAnnotationGroups$', () => {
+    it('should publish broadcast syncSavedAnnotationGroups via broadcastService when isWindowDrawingDetached', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'annotationGroupId1',
+          annotations: [{ id: 'annotationId1' } as Annotation],
+        } as AnnotationGroup,
+      ];
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.syncSavedAnnotationGroups({ annotationGroups }),
+      });
+
+      expect(effects.syncSavedAnnotationGroups$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastSyncSavedAnnotationGroups({ annotationGroups })
+        );
+      });
     });
   });
 });
