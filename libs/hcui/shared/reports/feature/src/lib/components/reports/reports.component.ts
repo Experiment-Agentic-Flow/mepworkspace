@@ -2,7 +2,10 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService } from '@jsverse/transloco';
@@ -10,8 +13,6 @@ import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-reports',
@@ -25,6 +26,7 @@ export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
   private language: string;
   private mepAuthenticateApi = inject(AuthenticateApi);
+  private applicationSettingsApi = inject(ApplicationSettingsApi);
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -45,7 +47,7 @@ export class ReportsComponent implements OnDestroy {
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
     private translocoService: TranslocoService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
   ) {
     this.language = this.translocoService.getActiveLang();
     this.reportFacade.getQuotationEmbedConfig();
@@ -67,6 +69,7 @@ export class ReportsComponent implements OnDestroy {
           .find((part) => part.type === 'currency').value;
 
         const accessToken = this.mepAuthenticateApi.accessToken();
+        const customerId = this.applicationSettingsApi.applicationSettings().tenant;
 
         let wbsCategory = null;
         this.route.queryParams.pipe(take(1)).subscribe((params) => {
@@ -90,6 +93,7 @@ export class ReportsComponent implements OnDestroy {
             { name: 'TotalPrice', value: closeoutFinalPrice.toString() },
             { name: 'EstimateName', value: selectedEstimate.name },
             { name: 'WbsCategory', value: wbsCategory },
+            { name: 'CustomerId', value: customerId },
           ],
         };
       });
