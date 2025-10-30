@@ -38,11 +38,9 @@ import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
@@ -81,6 +79,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -137,6 +136,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
   private drawingsApi = inject(DrawingsApi);
   private environmentInjector = inject(EnvironmentInjector);
+  private userSettingsApi = inject(UserSettingsApi);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -165,8 +165,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private viewContainerRef: ViewContainerRef,
     private featureFlagsApi: FeatureFlagsApi,
     private dialogService: MepDialogService,
-    private authenticateApi: AuthenticateApi,
-    private estimatesApi: EstimatesApi,
     private hcuiWbsApi: HcuiWbsApi,
     private takeoffWbsBuilderService: TakeoffWbsBuilderService,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
@@ -228,14 +226,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private customLoad(gridStoreKey: string): any {
-    return JSON.parse(localStorage.getItem(gridStoreKey));
+    return this.userSettingsApi.userSettings()?.[gridStoreKey];
   }
 
   private customSave(state: any, gridStoreKey: string) {
-    state.selectedRowKeys = []; // Empties selected row keys before state is saved
-    localStorage.setItem(gridStoreKey, JSON.stringify(state));
+    // Store only column settings and exclude estimate-specific data
+    const settingsToStore = {
+      columns: state.columns, // Stores visibility, width and order
+      filterValues: state.filterValues,
+      filterPanel: state.filterPanel,
+    };
+    this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
   }
-
   private createGridOptions() {
     this.gridOptions.masterDetail = {
       enabled: true,
@@ -262,15 +264,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.filterRow.showOperationChooser = true;
 
-    const gridStoreKey = `audit-trail-grid-user-state-${this.authenticateApi.userId()}-estimateId-${this.estimatesApi.selectedEstimateId()}`;
+    const gridStoreKey = `audit-trail-grid-user-state`;
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
       customSave: (state) => {
-        this.customSave(state, gridStoreKey);
+        // Store only column settings and exclude estimate-specific data
+        const settingsToStore = {
+          columns: state.columns, // Stores visibility, width and order
+          filterValues: state.filterValues,
+          filterPanel: state.filterPanel,
+        };
+        this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
       },
       customLoad: () => {
-        return this.customLoad(gridStoreKey);
+        return this.userSettingsApi.userSettings()?.[gridStoreKey];
       },
     };
 
