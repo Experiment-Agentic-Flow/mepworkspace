@@ -79,23 +79,10 @@ export class TakeoffWorkflowsOrchestrationEffects {
     )
   );
 
-  linkAnnotation$ = createEffect(() =>
+  linkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
       map((action) => {
-        return AnnotationsActions.linkAnnotationSuccess(
-          action.linkInformation.estimateLineItemId,
-          action.linkInformation.measurementId,
-          action.linkInformation.itemDescription
-        );
-      })
-    )
-  );
-
-  linkLineItemAnnotationCompleted$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationsActions.linkAnnotationSuccess),
-      map(() => {
         return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
       })
     )

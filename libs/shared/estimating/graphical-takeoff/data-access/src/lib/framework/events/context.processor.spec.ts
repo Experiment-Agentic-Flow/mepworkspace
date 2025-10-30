@@ -222,7 +222,6 @@ describe('ContextProcessor', () => {
           const takeoffInProgress = {
             isLinkToEstimatingStep: false,
             annotationGroupType: AnnotationGroupType.manualCountTakeoff,
-            canDraw: true,
           } as TakeoffInProgress;
           jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(takeoffInProgress);
 
@@ -1431,6 +1430,17 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canSetAsEndpoint({
         activeRun: false,
         selectedObject: { endPoint: { name: '' } } as FabricAnnotation,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object is undefined', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'autoBranching').mockImplementation(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['selected-annotation-id']));
+
+      const result = contextProcessor.canSetAsEndpoint({
+        activeRun: false,
       } as ContextInfo);
 
       expect(result).toBe(false);

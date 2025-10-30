@@ -972,9 +972,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.endCustomLoading();
       });
 
-    // Removed subscription to updateTakeoffQuantity$ as we now update the UI directly
-    // instead of going through the state management
-
     // Listen for grid actions from the manager facade
     this.quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup$
       .pipe(
@@ -1757,7 +1754,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         itemDescription: undefined,
         annotationGroupType,
         isLinkToEstimatingStep: false,
-        canDraw: false,
         presentation: 'primary',
       });
     }
@@ -1852,7 +1848,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.clearRowSelection();
     this.unsubscribe$.next();
+  }
+
+  /**
+   * Clears the row selection by immediately clearing local state and dispatching action to NgRx store
+   */
+  private clearRowSelection(): void {
+    // Only dispatch if there's an active selection to clear
+    if (this.selectedRow) {
+      this.selectedRow = undefined;
+
+      this.quantityTakeoffManagerFacade.clearRowSelection();
+    }
   }
 }
 

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
@@ -48,6 +49,23 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         });
       })
     )
+  );
+
+  // sync created annotation groups to split window drawing when syncSavedAnnotationGroups is dispatched in main application
+  syncSavedAnnotationGroups$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorAction.syncSavedAnnotationGroups),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        map(([action, _]) => {
+          const bcAction = SplitWindowBroadcastActions.broadcastSyncSavedAnnotationGroups({
+            annotationGroups: action.annotationGroups,
+          });
+          this.broadcastService.publish(bcAction);
+        })
+      ),
+    { dispatch: false }
   );
 
   //the link annotation success action from main application will be intercepted here

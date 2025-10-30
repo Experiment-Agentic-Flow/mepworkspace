@@ -10,6 +10,7 @@ import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
+  ClearRowSelection = '[Quantity Takeoff Manager] Clear Row Selection',
   ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted',
   LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
@@ -50,6 +51,11 @@ export const rowSelected = createAction(
   QuantityTakeoffManagerActionTypes.RowSelected,
   props<{ value: QuantityTakeoffItem }>()
 );
+
+export const clearRowSelection = createAction(
+  QuantityTakeoffManagerActionTypes.ClearRowSelection
+);
+
 export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction(
   QuantityTakeoffManagerActionTypes.ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted
 );
