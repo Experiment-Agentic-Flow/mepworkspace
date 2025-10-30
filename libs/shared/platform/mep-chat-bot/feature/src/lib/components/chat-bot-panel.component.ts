@@ -1,6 +1,9 @@
 import { Component, OnDestroy } from "@angular/core";
-import { combineLatest, Observable, of, Subject, takeUntil } from "rxjs";
+import { combineLatest, filter, Observable, of, Subject, Subscription, take, takeUntil } from "rxjs";
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepChatBotFacade } from "@hcworkspace/shared-platform-mep-chat-bot-data-access";
+import { CmsAuthService } from "libs/shared/platform/mep-chat-bot/data-access/src/lib/services/cms-auth.service";
+import { DirectLineStatus } from "../enum/direct-line-status.enum";
 
 declare global {
   interface Window {
@@ -15,6 +18,7 @@ declare global {
   standalone: false
 })
 export class ChatBotPanelComponent implements OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
   private readonly agentStyle = {
     hideUploadButton: true,
     accent: '#00809d',
@@ -44,80 +48,106 @@ export class ChatBotPanelComponent implements OnDestroy {
     sendBoxBackground: 'white',
     sendBoxTextColor: '#464B52', 
   };
+  private directLine: any;
+  private combineLatestSubscription?: Subscription;
+
   readonly translationBaseSelector = 'chatBot';
-  private readonly unsubscribe$ = new Subject<void>();
 
   isPanelOpen: boolean = false;
   isPanelBusy$: Observable<boolean>;
-  userEmail: string | null = null;
-  userName: string | null = null;
 
-  constructor(private mepAuthenticationFacade: MepAuthenticateFacade) {}
-
-  openPanel() {
-    this.isPanelOpen = true;
-    this.isPanelBusy$ = of(true)
-
-    combineLatest([
-      this.mepAuthenticationFacade.userEmail$,
-      this.mepAuthenticationFacade.userName$
-    ]).pipe(takeUntil(this.unsubscribe$)).subscribe(async ([email, name]) => {
-      this.userEmail = email;
-      this.userName = name;
-
-      let token = await this.getDirectLineToken();
-      let directLine = window.WebChat.createDirectLine({ token });
-
-      directLine.connectionStatus$.subscribe({
-        next: (value: number) => {
-          if (value === 2) { // 2 means 'Online'
-            directLine.postActivity({
-              type: 'event',
-              name: 'startConversation',
-              locale: 'en',
-              localTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-              value: {
-                userName: this.userName,
-                email: this.userEmail
-              }
-            }).subscribe((_) => { 
-              this.isPanelBusy$ = of(false);
-            });
-          }
-        }
-      }, (error) => {
-        console.error(error);
-        this.isPanelBusy$ = of(false);
-      }); 
-
-      window.WebChat.renderWebChat(
-        {
-          directLine: directLine,
-          styleOptions: this.agentStyle,
-        },
-        document.getElementById('webchat')
-      );
-    });
-  }
+  constructor(
+    private cmsAuthService: CmsAuthService,
+    private mepChatBotFacade: MepChatBotFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade 
+  ) {}
 
   onPanelCloseClicked() {
     this.isPanelOpen = false;
+
+    this.directLine = undefined;
+    this.combineLatestSubscription?.unsubscribe();
   }
 
-  onCancelButtonClicked() {
-    this.isPanelOpen = false;
+  openPanel() {
+    this.isPanelOpen = true;
+    this.setPanelBusy(true);
+
+    this.mepChatBotFacade.initializeChatBotSession(this.cmsAuthService.applicationName);
+
+    this.combineLatestSubscription = combineLatest([
+      this.mepAuthenticationFacade.userEmail$,
+      this.mepAuthenticationFacade.userName$,
+      this.mepChatBotFacade.sessionResponse$
+    ]).pipe(
+      filter(([email, name, sessionResponse]) => !!email && !!name && !!sessionResponse)
+    ).subscribe({
+      next: ([email, name, sessionResponse]) => this.createDirectLine(email, name, sessionResponse),
+      error: (err) => {
+        console.error('Error initializing chat panel:', err);
+        this.setPanelBusy(false);
+      }
+    });
+  }
+
+  private createDirectLine(email: string, name: string, sessionResponse: any): void {
+    this.directLine = window.WebChat.createDirectLine({ token: sessionResponse.token });
+
+    this.directLine.connectionStatus$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
+        error: (err) => {
+          console.error('DirectLine connection error:', err);
+          this.setPanelBusy(false);
+        }
+      });
+
+    this.renderWebChat(this.directLine);
+  }
+
+  private handleConnectionStatus(status: number, directLine: any, email: string, name: string): void {
+    if (status === DirectLineStatus.Online) {
+      directLine.postActivity({
+        type: 'event',
+        name: 'startConversation',
+        locale: 'en',
+        localTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        value: { userName: name, email: email }
+      })
+      .subscribe({
+        next: () => this.setPanelBusy(false),
+        error: (err) => {
+          console.error('Error posting startConversation event:', err);
+          this.setPanelBusy(false);
+        }
+      });
+    }
+  }
+
+  private renderWebChat(directLine: any): void {
+    const webChatContainer = document.getElementById('webchat');
+
+    if (!webChatContainer) {
+      console.warn('WebChat container not found');
+      return;
+    }
+
+    window.WebChat.renderWebChat(
+      {
+        directLine,
+        styleOptions: this.agentStyle,
+      },
+      webChatContainer
+    );
+  }
+
+  private setPanelBusy(isBusy: boolean): void {
+    this.isPanelBusy$ = of(isBusy);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  private async getDirectLineToken(): Promise<string> {
-    //this is not ok, the token endpoint should be called from a backend service to avoid exposing secrets
-    const url = 'https://b7b898cfacefea37b21f008562aa91.1a.environment.api.powerplatform.com/powervirtualagents/botsbyschema/crf0d_cmsLiveCountAssistantAgent/directline/token?api-version=2022-03-01-preview';
-
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.token;  
+    this.unsubscribe$.complete();
   }
 }

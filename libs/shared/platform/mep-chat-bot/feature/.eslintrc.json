@@ -1,11 +1,11 @@
 {
-  "extends": "../../../../.eslintrc.json",
+  "extends": "../../../../../.eslintrc.json",
   "ignorePatterns": ["!**/*"],
   "overrides": [
     {
       "files": ["*.ts"],
       "parserOptions": {
-        "project": ["libs/shared/user-interface/mep-chat-bot/tsconfig.*?.json"]
+        "project": ["libs/shared/platform/mep-chat-bot/feature/tsconfig.*?.json"]
       },
       "extends": ["plugin:@nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {

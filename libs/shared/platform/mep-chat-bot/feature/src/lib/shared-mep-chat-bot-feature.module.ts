@@ -27,4 +27,4 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     },
   ]
 })
-export class SharedUserInterfaceMepChatBotModule {}
+export class SharedMepChatBotFeatureModule {}
