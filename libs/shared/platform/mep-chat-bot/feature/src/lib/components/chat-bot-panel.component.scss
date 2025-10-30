@@ -9,6 +9,27 @@
   padding: 15px;
 }
 
+.round-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background-color: #0063a3;
+}
+
+.round-button:hover {
+  background-color: #0077c8;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.round-button:focus {
+  outline: 2px solid #80bfff;
+  outline-offset: 2px;
+}
+
 :host ::ng-deep #chatBotPanel {
   .mep-spinner-background {
     position: absolute;

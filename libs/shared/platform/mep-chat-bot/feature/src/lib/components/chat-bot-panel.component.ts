@@ -1,9 +1,11 @@
-import { Component, OnDestroy } from "@angular/core";
+import { Component, Input, OnDestroy } from "@angular/core";
 import { combineLatest, filter, Observable, of, Subject, Subscription, take, takeUntil } from "rxjs";
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepChatBotFacade } from "@hcworkspace/shared-platform-mep-chat-bot-data-access";
 import { CmsAuthService } from "libs/shared/platform/mep-chat-bot/data-access/src/lib/services/cms-auth.service";
 import { DirectLineStatus } from "../enum/direct-line-status.enum";
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 
 declare global {
   interface Window {
@@ -18,6 +20,10 @@ declare global {
   standalone: false
 })
 export class ChatBotPanelComponent implements OnDestroy {
+  @Input() panelTitle: string = null;
+  @Input() botAvatarImage: string = null;
+  @Input() userAvatarImage: string = null;
+  
   private readonly unsubscribe$ = new Subject<void>();
   private readonly agentStyle = {
     hideUploadButton: true,
@@ -29,11 +35,11 @@ export class ChatBotPanelComponent implements OnDestroy {
     fontSizeSmall: 0,
     avatarSize: 24,
     botAvatarBackgroundColor: '#FFFFFF',
-    botAvatarImage: '/assets/images/bot-avatar.svg',
+    botAvatarImage: this.botAvatarImage ?? '/assets/mep-chat-bot/bot-avatar.svg',
     botAvatarInitials: '',
-    userAvatarImage: '/assets/images/user-avatar.svg',
+    userAvatarImage: this.userAvatarImage ?? '/assets/mep-chat-bot/user-avatar.svg',
     userAvatarInitials: '',
-    bubbleBackground:'linear-gradient(90deg, rgba(0, 99, 163, 0.2) 0%, rgba(252, 43, 250, 0.2) 100%)',
+    bubbleBackground:'linear-gradient(90deg, #dcedf9 0%, #dcedf9 100%)',
     bubbleNubOffset: 'bottom',
     bubbleBorderRadius: '8px',
     bubbleFromUserBackground: 'var(--modeColor-modeContent-level1, #F1F1F6)',
@@ -47,6 +53,7 @@ export class ChatBotPanelComponent implements OnDestroy {
     suggestedActionWidth: '240px',
     sendBoxBackground: 'white',
     sendBoxTextColor: '#464B52', 
+    rootHeight: '92vh'
   };
   private directLine: any;
   private combineLatestSubscription?: Subscription;
@@ -57,8 +64,10 @@ export class ChatBotPanelComponent implements OnDestroy {
   isPanelBusy$: Observable<boolean>;
 
   constructor(
+    private toastService: MepToastService,
     private cmsAuthService: CmsAuthService,
     private mepChatBotFacade: MepChatBotFacade,
+    private translocoService: TranslocoService,
     private mepAuthenticationFacade: MepAuthenticateFacade 
   ) {}
 
@@ -75,6 +84,12 @@ export class ChatBotPanelComponent implements OnDestroy {
 
     this.mepChatBotFacade.initializeSession(this.cmsAuthService.applicationName);
 
+    this.mepChatBotFacade.isInitializeSessionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe({
+      next: () => { 
+        this.handleError();
+      }
+    });
+
     this.combineLatestSubscription = combineLatest([
       this.mepAuthenticationFacade.userEmail$,
       this.mepAuthenticationFacade.userName$,
@@ -85,7 +100,7 @@ export class ChatBotPanelComponent implements OnDestroy {
       next: ([email, name, sessionResponse]) => this.createDirectLine(email, name, sessionResponse),
       error: (err) => {
         console.error('Error initializing chat panel:', err);
-        this.setPanelBusy(false);
+        this.handleError();
       }
     });
   }
@@ -99,7 +114,7 @@ export class ChatBotPanelComponent implements OnDestroy {
           next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
           error: (err) => {
             console.error('DirectLine connection error:', err);
-            this.setPanelBusy(false);
+            this.handleError();
           }
         });
 
@@ -119,7 +134,7 @@ export class ChatBotPanelComponent implements OnDestroy {
         next: () => this.setPanelBusy(false),
         error: (err) => {
           console.error('Error posting startConversation event:', err);
-          this.setPanelBusy(false);
+          this.handleError();
         }
       });
     }
@@ -145,6 +160,15 @@ export class ChatBotPanelComponent implements OnDestroy {
   private setPanelBusy(isBusy: boolean): void {
     this.isPanelBusy$ = of(isBusy);
   }
+
+  private handleError(): void { 
+    this.setPanelBusy(false);
+    this.isPanelOpen = false; 
+
+    const errorMessage = this.translocoService.translate(`${this.translationBaseSelector}.errorMessage`);
+    this.toastService.error(errorMessage);
+  }
+
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

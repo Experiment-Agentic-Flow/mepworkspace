@@ -7,7 +7,7 @@ export enum MepChatBotActionTypes {
   InitializeSessionFailure = '[ChatBot] Initialize Session Failure',
   RefreshSession = '[ChatBot] Refresh Session',
   RefreshSessionSuccess = '[ChatBot] Refresh Session Success',
-  RefreshSessionFailure = '[ChatBot] Refresh Session Failure',
+  RefreshSessionFailure = '[ChatBot] Refresh Session Failure'
 }
 
 export class InitializeSession implements Action {
