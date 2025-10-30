@@ -13,10 +13,10 @@
       "type": "component"
     },
     "@nx/angular:application": {
-      "e2eTestRunner": "none",
-      "linter": "none",
       "style": "scss",
-      "unitTestRunner": "none"
+      "linter": "none",
+      "unitTestRunner": "none",
+      "e2eTestRunner": "none"
     },
     "@nx/angular:library": {
       "linter": "none",
@@ -116,11 +116,6 @@
           "codeCoverage": true
         }
       }
-    },
-    "@angular-devkit/build-angular:browser": {
-      "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
     }
   },
   "useInferencePlugins": false,

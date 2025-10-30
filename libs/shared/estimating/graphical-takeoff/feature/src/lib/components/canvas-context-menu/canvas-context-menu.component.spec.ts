@@ -756,7 +756,6 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Include in/Exclude from Count', () => {
             it('should show the "Include in Count" item if the selected object supports include in count and the count state is false', () => {
-              contextInfo.selectedObject.groupId = 'test-group-id';
               contextInfo.selectedObject.id = 'test-id';
               contextInfo.selectedObject.counted = false;
               (contextProcessor.canToggleIncludeInCount as any).mockReturnValue(true);
@@ -782,7 +781,6 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show the "Exclude from Count" item if the selected object supports exclude from count and the count state is true', () => {
-              contextInfo.selectedObject.groupId = 'test-group-id';
               contextInfo.selectedObject.id = 'test-id';
               contextInfo.selectedObject.counted = true;
               (contextProcessor.canToggleIncludeInCount as any).mockReturnValue(true);
@@ -1096,6 +1094,10 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           describe('Connect to Endpoints', () => {
+            beforeEach(() => {
+              selectedObject.id = 'test-selected-object-id';
+            });
+
             it('should not add the "Connect to Endpoints" item if canConnectToEndpoint is false', () => {
               jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(false);
 
@@ -1158,6 +1160,35 @@ describe('CanvasContextMenuComponent', () => {
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
                 iconClass: 'new-endpoint-icon',
               });
+            });
+
+            it('should exclude the selected endpoint from the submenu items', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              const endPoints: AnnotationEndpoint[] = [
+                { annotationId: 'annotationId1', name: 'endpoint-name1' },
+                { annotationId: 'test-selected-object-id', name: 'endpoint-name2' },
+                { annotationId: 'annotationId3', name: 'endpoint-name3' },
+              ];
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'endPoints').mockImplementation(signal(endPoints));
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+              expect(item.items.length).toBe(5);
+
+              expect(
+                item.items.some(
+                  (subItem: ContextMenuItem) => subItem.id === 'connectToEndpoint-test-selected-object-id'
+                )
+              ).toBe(false);
+              expect(
+                item.items.some((subItem: ContextMenuItem) => subItem.id === 'connectToEndpoint-annotationId1')
+              ).toBe(true);
+              expect(
+                item.items.some((subItem: ContextMenuItem) => subItem.id === 'connectToEndpoint-annotationId3')
+              ).toBe(true);
             });
           });
         });

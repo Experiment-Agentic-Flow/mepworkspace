@@ -100,7 +100,16 @@ export class AnnotationQuantityProcessor {
 
       const isConnectedLinePoint = isCircle && isConnectedLine;
 
-      if (
+      if (annotation.groupType === AnnotationGroupType.dimension && annotation.type === AnnotationType.line) {
+        totalLength += annotation.length;
+        countedLength += annotation.length;
+      } else if (annotation.groupType === AnnotationGroupType.rectangle) {
+        totalLength += annotation.length;
+        countedLength += annotation.length;
+      } else if (annotation.groupType === AnnotationGroupType.areaTakeoff) {
+        totalLength += annotation.length;
+        countedLength += annotation.length;
+      } else if (
         'length' in annotation &&
         annotation.length > 0 &&
         annotation.groupType !== AnnotationGroupType.manualCountTakeoff &&

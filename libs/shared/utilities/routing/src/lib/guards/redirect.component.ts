@@ -11,8 +11,8 @@ export class RedirectComponent {
 
   constructor(activatedRoute: ActivatedRoute) {
     activatedRoute.params.pipe(take(1)).subscribe((params) => {
-      if (params['externalUrl']) {
-        this.window.location.href = params['externalUrl'];
+      if (params.externalUrl) {
+        this.window.location.href = params.externalUrl;
       }
     });
   }

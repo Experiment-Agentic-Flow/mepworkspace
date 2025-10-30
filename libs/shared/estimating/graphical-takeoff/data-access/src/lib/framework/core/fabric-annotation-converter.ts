@@ -1565,6 +1565,7 @@ export class FabricAnnotationConverter {
             locked: annotation.locked,
             multiPageId: group.multiPageId,
             order: group.order,
+            ordinal: annotation.ordinal,
             sourceName: group.sourceName,
             styleId: annotation.styleId,
             subJobId: group.subJobId,
@@ -1616,6 +1617,7 @@ export class FabricAnnotationConverter {
             locked: annotation.locked,
             multiPageId: group.multiPageId,
             order: group.order,
+            ordinal: annotation.ordinal,
             sourceName: group.sourceName,
             styleId: annotation.styleId,
             subJobId: group.subJobId,
@@ -1646,7 +1648,9 @@ export class FabricAnnotationConverter {
       if (obj.type === AnnotationType.circle) {
         return {
           angle: obj.angle,
+          baseFill: obj.baseFill,
           baseStroke: obj.baseStroke,
+          baseVertexStroke: obj.baseVertexStroke,
           connectionIds: obj.connectionIds,
           drawingId: obj.drawingId,
           groupId: obj.groupId,
@@ -1659,6 +1663,7 @@ export class FabricAnnotationConverter {
           left: absoluteCoords.left,
           locked: obj.locked,
           opacity: obj.opacity,
+          ordinal: obj.ordinal,
           originX: obj.originX,
           originY: obj.originY,
           radius: obj.radius,
@@ -1671,8 +1676,6 @@ export class FabricAnnotationConverter {
           version: obj.version,
           visible: obj.visible,
           width: obj.width,
-          baseFill: obj.baseFill,
-          baseVertexStroke: obj.baseVertexStroke,
         };
       } else if (obj.type === AnnotationType.line) {
         return {
@@ -1687,8 +1690,10 @@ export class FabricAnnotationConverter {
           isIsometric: obj.isIsometric,
           layerId: obj.layerId,
           left: absoluteCoords.left,
+          length: obj.length,
           locked: obj.locked,
           opacity: obj.opacity,
+          ordinal: obj.ordinal,
           originX: obj.originX,
           originY: obj.originY,
           scaleX: obj.scaleX,
@@ -1701,10 +1706,9 @@ export class FabricAnnotationConverter {
           visible: obj.visible,
           width: obj.width,
           x1: obj.x1,
-          y1: obj.y1,
           x2: obj.x2,
+          y1: obj.y1,
           y2: obj.y2,
-          length: obj.length,
         };
       }
     });
@@ -2647,6 +2651,7 @@ export class FabricAnnotationConverter {
         width: annotation.width,
       },
       annotationProperties: {
+        area: annotation.area,
         baseFill: annotation.baseFill,
         baseStroke: annotation.baseStroke,
         baseStrokeDashArray: annotation.baseStrokeDashArray,
@@ -2662,6 +2667,7 @@ export class FabricAnnotationConverter {
         id: annotation.id,
         isIsometric: annotation.isIsometric,
         layerId: annotation.layerId,
+        length: annotation.length,
         locked: annotation.locked,
         multiPageId: group.multiPageId,
         order: group.order,
@@ -2688,6 +2694,7 @@ export class FabricAnnotationConverter {
     const annotations: Required<RectangleAnnotation>[] = [
       {
         angle: object.angle,
+        area: object.area,
         baseFill: object.baseFill,
         baseStroke: object.baseStroke,
         baseStrokeDashArray: object.baseStrokeDashArray,
@@ -2701,6 +2708,7 @@ export class FabricAnnotationConverter {
         isIsometric: object.isIsometric,
         layerId: object.layerId,
         left: absoluteCoords.left,
+        length: object.length,
         locked: object.locked,
         opacity: object.opacity,
         originX: object.originX,

@@ -22,7 +22,7 @@
         [src]="headerIcon"
       />
       <div class="app-logo">
-        <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome()"
+        <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome($event)"
           ><img id="logo" class="appIcon" [src]="headerIcon"
         /></a>
       </div>
