@@ -106,7 +106,6 @@ export class CableLengthUi implements OnInit {
   }
 
   updateCableLength(cableLength: CableLength) {
-    this.cableFacade.updateCableLength(cableLength);
     this.calculateLengths(cableLength);
   }
 
@@ -141,8 +140,8 @@ export class CableLengthUi implements OnInit {
 
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
     cableLength.overrideDesignAllowanceType = allowanceType;
-    this.updateCableLength(cableLength);
-
+    this.cableFacade.updateCableLength(cableLength);
+    this.calculateLengths(cableLength);
   }
 
   checkIfDesignLengthValid(length: number | null, opts: NumberOptions): boolean {
