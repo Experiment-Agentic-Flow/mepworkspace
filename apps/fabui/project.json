@@ -7,12 +7,12 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
+      "executor": "@angular-devkit/build-angular:application",
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/fabui",
         "index": "apps/fabui/src/index.html",
-        "main": "apps/fabui/src/main.ts",
+        "browser": "apps/fabui/src/main.ts",
         "polyfills": ["zone.js"],
         "tsConfig": "apps/fabui/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
@@ -74,12 +74,9 @@
           "outputHashing": "all"
         },
         "development": {
-          "buildOptimizer": false,
           "optimization": false,
-          "vendorChunk": true,
           "extractLicenses": false,
-          "sourceMap": true,
-          "namedChunks": true
+          "sourceMap": true
         }
       },
       "defaultConfiguration": "development"
@@ -94,7 +91,8 @@
           "buildTarget": "fabui:build:development"
         }
       },
-      "defaultConfiguration": "development"
+      "defaultConfiguration": "development",
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
