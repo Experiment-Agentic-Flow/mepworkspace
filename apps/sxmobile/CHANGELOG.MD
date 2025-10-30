@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Ongoing work goes here - gives users an idea on upcoming changes
 - Ongoing work should be moved to a release when the work is ready for public consumption
 
+## [2025.44.1] [10/29/2025]
+- Update the prod URLs for TSL endpoints [CONHI-63796](https://jira.trimble.tools/browse/CONHI-63796)
+
 ## [2025.40.2] [10/01/2025]
 - Fix URLs for TSL endpoints [CONHI-62883](https://jira.trimble.tools/browse/CONHI-62883)
 

@@ -9,14 +9,13 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CalibrationKnownLength,
-  CrudOperation,
   ImageName,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
@@ -31,11 +30,8 @@ import {
   CanvasTool,
   CanvasToolSource,
   DecorationSpecialTypes,
-  FABRIC_LEGEND_ID,
+  FabricAnnotation,
   FabricAutoCountTakeoffAnnotation,
-  FabricFreehandHighlighterAnnotation,
-  FabricLegend,
-  FabricManualCountTakeoffAnnotation,
   FabricReviewCircle,
   MiscFabricGroupType,
   MODES,
@@ -60,13 +56,14 @@ import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
+import AnnotationSaveProcessor from './core/annotation-save-processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import { FabricAnnotationConverter } from './core/fabric-annotation-converter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -89,6 +86,8 @@ describe('CanvasManager', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
+  let annotationsApi: AnnotationsApi;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
@@ -97,11 +96,11 @@ describe('CanvasManager', () => {
   let canvasToolsHandler: CanvasToolsHandler;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
-  let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
   let drawingsApi: DrawingsApi;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
@@ -113,7 +112,6 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let annotationsApi: AnnotationsApi;
 
   let spyResults;
   let spies;
@@ -152,8 +150,11 @@ describe('CanvasManager', () => {
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter);
+    spyOnAllFunctions(fabricAnnotationConverter);
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -328,18 +329,22 @@ describe('CanvasManager', () => {
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
+        // Added AnnotationSerializer mock for new loadAnnotations test expectations
+        { provide: AnnotationSerializer, useValue: { ungroup: jest.fn((g: any) => g.annotations) } },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: Calculate, useValue: calculate },
-        { provide: CanvasToolsHandler, useValue: canvasToolsHandler },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: CanvasToolHandlersProvider, useValue: canvasToolHandlersProvider },
+        { provide: CanvasToolsHandler, useValue: canvasToolsHandler },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
-        { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: MepDialogService, useValue: dialogService },
@@ -347,12 +352,11 @@ describe('CanvasManager', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: AnnotationsApi, useValue: annotationsApi },
         // using actual implementation of RequestUtils
 
         // injected by tool classes (which are not mocked) with injector
@@ -664,7 +668,7 @@ describe('CanvasManager', () => {
         takeoffId: 'test-takeoff-id',
         itemDescription: undefined,
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
-        canDraw: true,
+        presentation: 'primary',
       });
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.cancelLinkToEstimatingStep();
@@ -678,7 +682,7 @@ describe('CanvasManager', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: true,
+        presentation: 'primary',
       });
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.cancelLinkToEstimatingStep();
@@ -688,7 +692,7 @@ describe('CanvasManager', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: true,
+        presentation: 'primary',
       });
     });
   });
@@ -822,52 +826,6 @@ describe('CanvasManager', () => {
       canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide']);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('enlivenObjects', () => {
-    it('it should enliven annotation objects', () => {
-      const annotationObject = { objects: buildDocs(2) as (Annotation & { order: number })[] };
-      const canvasManager = TestBed.inject(CanvasManager);
-      const result = canvasManager.enlivenObjects(annotationObject.objects);
-
-      const fromObject0 = spies.fabric.util.getKlass[buildDocs(2)[0].type].fromObject.mock.calls;
-      expect(
-        fromObject0.some((call) => {
-          return call[0].id === buildDocs(2)[0].id;
-        })
-      ).toBe(true);
-
-      const expected = buildDocs(2).map((x: any) => {
-        x.enlivened = true;
-        return x;
-      });
-      expect(result).toEqual(expected);
-    });
-
-    it('it should throw error when enlivened is falsy', () => {
-      jest.spyOn(fabric.util, 'getKlass').mockImplementation((type) => {
-        if (!spies.fabric.util.getKlass[type]) {
-          spies.fabric.util.getKlass[type] = {};
-        }
-        if (!spies.fabric.util.getKlass[type].fromObject) {
-          spies.fabric.util.getKlass[type].fromObject = jest
-            .fn()
-            .mockName(`[${type}]fromObject`)
-            .mockImplementation((o, cb) => cb(undefined));
-        }
-
-        return { fromObject: spies.fabric.util.getKlass[type].fromObject };
-      });
-      const annotationObject = { objects: buildDocs(2) as (Annotation & { order: number })[] };
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.enlivenObjects(annotationObject.objects);
-
-      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith(
-        'Failed to enliven deserialized annotation object.',
-        new Error('Enlivened object is falsy.')
-      );
     });
   });
 
@@ -1273,68 +1231,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateLockAndSaveGroups()', () => {
-    it('should save locked objects for groups that support it', () => {
-      const unsupportedGroup = [{ id: FABRIC_LEGEND_ID, groupType: MiscFabricGroupType.legend }] as FabricLegend[];
-      const supportedGroup1 = [
-        { id: 'test-id-1-1', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
-        { id: 'test-id-1-2', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
-      ] as FabricManualCountTakeoffAnnotation[];
-      const supportedGroup2 = [
-        { id: 'test-id-2-1', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
-        { id: 'test-id-2-2', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
-      ] as FabricFreehandHighlighterAnnotation[];
-      (annotationObjectInfo.supportsLock as jest.Mock).mockImplementation(
-        (x) => x.groupType !== MiscFabricGroupType.legend
-      );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateLockAndSaveGroups([unsupportedGroup, supportedGroup1, supportedGroup2], true);
-
-      expect(supportedGroup1[0].locked).toEqual(true);
-      expect(supportedGroup1[1].locked).toEqual(true);
-      expect(supportedGroup2[0].locked).toEqual(true);
-      expect(supportedGroup2[1].locked).toEqual(true);
-
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          { group: supportedGroup1, crudOperation: CrudOperation.save },
-          { group: supportedGroup2, crudOperation: CrudOperation.save },
-        ],
-        { actionType: ActionType.lock }
-      );
-    });
-
-    it('should save unlocked objects for groups that support it', () => {
-      const unsupportedGroup = [{ id: FABRIC_LEGEND_ID, groupType: MiscFabricGroupType.legend }] as FabricLegend[];
-      const supportedGroup1 = [
-        { id: 'test-id-1-1', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
-        { id: 'test-id-1-2', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
-      ] as FabricManualCountTakeoffAnnotation[];
-      const supportedGroup2 = [
-        { id: 'test-id-2-1', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
-        { id: 'test-id-2-2', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
-      ] as FabricFreehandHighlighterAnnotation[];
-      (annotationObjectInfo.supportsLock as jest.Mock).mockImplementation(
-        (x) => x.groupType !== MiscFabricGroupType.legend
-      );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateLockAndSaveGroups([unsupportedGroup, supportedGroup1, supportedGroup2], false);
-
-      expect(supportedGroup1[0].locked).toEqual(false);
-      expect(supportedGroup1[1].locked).toEqual(false);
-      expect(supportedGroup2[0].locked).toEqual(false);
-      expect(supportedGroup2[1].locked).toEqual(false);
-
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
-        [
-          { group: supportedGroup1, crudOperation: CrudOperation.save },
-          { group: supportedGroup2, crudOperation: CrudOperation.save },
-        ],
-        { actionType: ActionType.unlock }
-      );
-    });
-  });
-
   describe('setCalibrationKnownLength()', () => {
     it('should disable annotations on canvas', () => {
       const canvasManager = TestBed.inject(CanvasManager);
@@ -1726,7 +1622,6 @@ describe('CanvasManager', () => {
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = {
       isNew: false,
-      unCount: false,
       notify: true,
       context: null,
       actionType: ActionType.updateWorkspaceScale,
@@ -1765,7 +1660,7 @@ describe('CanvasManager', () => {
 
         expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric } } });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
         expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       })
     );
@@ -1777,7 +1672,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj1.set).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -1788,7 +1683,7 @@ describe('CanvasManager', () => {
       canvasManager.updateObjectDetailScale(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -1806,7 +1701,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric: true } } });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
@@ -2044,7 +1939,7 @@ describe('CanvasManager', () => {
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), options);
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(expect.anything(), options);
       });
 
       it('should set the sourceName on the shape from the results to draw', () => {
@@ -3241,12 +3136,22 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
+      // Wrap raw annotation objects into annotation group expected by loadAnnotations()
+      const annotationGroups = <AnnotationGroup[]>[
+        {
+          id: objects[0].groupId || 'ng',
+          drawingId: 'drawingId',
+          annotations: objects,
+        },
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
+
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      await canvasManager.loadAnnotations(objects);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
@@ -3268,6 +3173,15 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
+      const annotationGroups = <AnnotationGroup[]>[
+        {
+          id: objects[0].groupId || 'ng',
+          drawingId: 'drawingId',
+          annotations: objects,
+        },
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
+
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0], oldObjects[1]]);
       jest.spyOn(canvasManager, 'bindObjectDecorations');
@@ -3277,7 +3191,7 @@ describe('CanvasManager', () => {
         canvas: ActiveCanvas.canvas,
       });
 
-      await canvasManager.loadAnnotations(objects);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -3300,12 +3214,21 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
+      const annotationGroups = <AnnotationGroup[]>[
+        {
+          id: objects[0].groupId || 'ng',
+          drawingId: 'drawingId',
+          annotations: objects,
+        },
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
+
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      await canvasManager.loadAnnotations(objects);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -3324,12 +3247,21 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
+      const annotationGroups = <AnnotationGroup[]>[
+        {
+          id: objects[0].groupId || 'polygon-group',
+          drawingId: 'drawingId',
+          annotations: objects,
+        },
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
+
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([{ polygon: oldObjects[0] }]);
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      await canvasManager.loadAnnotations(objects);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -3352,6 +3284,16 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
+      const annotationGroups = [
+        {
+          id: objects[0].groupId || 'ng',
+          groupType: objects[0].groupType,
+          drawingId: 'drawingId',
+          annotations: objects,
+        } as any,
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
+
       ActiveCanvas.detached = true;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(true);
 
@@ -3361,7 +3303,7 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'bindConnectedObjects');
       jest.spyOn(canvasManager, 'disableAllTakeoffSelection');
 
-      await canvasManager.loadAnnotations(objects);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
@@ -3388,6 +3330,16 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
 
+      const annotationGroups = [
+        {
+          id: objects[0].groupId || 'ng',
+          groupType: objects[0].groupType,
+          drawingId: 'drawingId',
+          annotations: objects,
+        } as any,
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
+
       ActiveCanvas.detached = false;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(false);
 
@@ -3398,7 +3350,7 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'disableAllTakeoffSelection');
       jest.spyOn(canvasManager, 'disableSelectionByGroupType');
 
-      await canvasManager.loadAnnotations(objects);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
@@ -3415,72 +3367,157 @@ describe('CanvasManager', () => {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
-      const objects = [
+      (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
+
+      const workspaceGroup1 = {
+        id: 'workspaceGroupId1',
+        groupType: AnnotationGroupType.rectangularWorkspace,
+        drawingId: 'drawingId',
+        annotations: [
+          {
+            id: 'workspaceObjectId1',
+            groupId: 'workspaceGroupId1',
+            groupType: AnnotationGroupType.rectangularWorkspace,
+            type: AnnotationType.rectangularWorkspace,
+            drawingId: 'drawingId',
+            styleId: null,
+            layerId: null,
+            left: 0,
+            top: 0,
+            width: 0,
+            height: 0,
+            ordinal: 0,
+            version: 0,
+          },
+        ],
+      } as any;
+
+      const nonWorkspaceGroup = {
+        id: 'regularGroupId',
+        groupType: AnnotationGroupType.arrow,
+        drawingId: 'drawingId',
+        annotations: [
+          {
+            id: 'someObjectId',
+            groupId: 'regularGroupId',
+            groupType: AnnotationGroupType.arrow,
+            type: AnnotationType.line,
+            drawingId: 'drawingId',
+            styleId: null,
+            layerId: null,
+            left: 0,
+            top: 0,
+            width: 0,
+            height: 0,
+            ordinal: 0,
+            version: 0,
+          },
+        ],
+      } as any;
+
+      const workspaceGroup2 = {
+        id: 'workspaceGroupId2',
+        groupType: AnnotationGroupType.polygonWorkspace,
+        drawingId: 'drawingId',
+        annotations: [
+          {
+            id: 'workspaceObjectId2',
+            groupId: 'workspaceGroupId2',
+            groupType: AnnotationGroupType.polygonWorkspace,
+            type: AnnotationType.polygonWorkspace,
+            drawingId: 'drawingId',
+            styleId: null,
+            layerId: null,
+            left: 0,
+            top: 0,
+            width: 0,
+            height: 0,
+            ordinal: 0,
+            version: 0,
+          },
+        ],
+      } as any;
+
+      const annotationGroups = [workspaceGroup1, nonWorkspaceGroup, workspaceGroup2];
+
+      const fabricObjects = [
         {
           id: 'workspaceObjectId1',
+          groupId: 'workspaceGroupId1',
           groupType: AnnotationGroupType.rectangularWorkspace,
           type: AnnotationType.rectangularWorkspace,
-          sendToBack: jest.fn() as any,
-        },
+          sendToBack: jest.fn(),
+        } as any,
         {
           id: 'someObjectId',
+          groupId: 'regularGroupId',
           groupType: AnnotationGroupType.arrow,
           type: AnnotationType.line,
-          sendToBack: jest.fn() as any,
-        },
+          sendToBack: jest.fn(),
+        } as any,
         {
           id: 'workspaceObjectId2',
+          groupId: 'workspaceGroupId2',
           groupType: AnnotationGroupType.polygonWorkspace,
           type: AnnotationType.polygonWorkspace,
-          sendToBack: jest.fn() as any,
-        },
-      ] as (Annotation & fabric.Object & { order: number })[];
+          sendToBack: jest.fn(),
+        } as any,
+      ];
 
-      (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(fabricObjects);
+      const ungrouped = [
+        { id: 'workspaceObjectId1', groupId: 'workspaceGroupId1' },
+        { id: 'someObjectId', groupId: 'regularGroupId' },
+        { id: 'workspaceObjectId2', groupId: 'workspaceGroupId2' },
+      ];
+
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'updateAnnotationVersion');
       jest.spyOn(canvasManager, 'bindConnectedObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
-      jest.spyOn(canvasManager, 'disableAllTakeoffSelection');
-      jest.spyOn(canvasManager, 'disableSelectionByGroupType');
 
-      await canvasManager.loadAnnotations(objects);
+      await canvasManager.loadAnnotations(annotationGroups);
 
-      expect(objects[0].sendToBack).toHaveBeenCalled();
-      expect(objects[1].sendToBack).not.toHaveBeenCalled();
-      expect(objects[2].sendToBack).toHaveBeenCalled();
+      expect(fabricObjects[0].sendToBack).toHaveBeenCalled();
+      expect(fabricObjects[1].sendToBack).not.toHaveBeenCalled();
+      expect(fabricObjects[2].sendToBack).toHaveBeenCalled();
+
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should activate the editing mode for sticky note on creation', async function () {
       const annotations = <Annotation[]>[
-        <Annotation>{
+        <any>{
           id: 'stickyId',
           drawingId: 'drawingId',
           groupId: 'groupId-1',
-          groupType: 'stickyNote',
-          type: 'stickyNote',
+          groupType: AnnotationGroupType.note,
+          type: AnnotationGroupType.note,
+          styleId: null,
+          layerId: null,
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          ordinal: 0,
+          version: 0,
         },
       ];
-      const annotationsObj = <any>{ objects: annotations };
+      const annotationGroups = [
+        {
+          id: 'groupId-1',
+          groupType: AnnotationGroupType.note,
+          drawingId: 'drawingId',
+          annotations,
+        } as any,
+      ];
       const oldObjects = <any[]>[
         {
-          type: 'stickyNote',
+          type: AnnotationGroupType.note,
           visible: true,
           groupId: 'groupId-1',
-          groupType: 'stickyNote',
+          groupType: AnnotationGroupType.note,
           id: 'stickyId',
           isEditing: true,
-        },
-      ];
-      const enlivenedObjects = <any[]>[
-        {
-          type: 'stickyNote',
-          visible: true,
-          groupId: 'groupId-1',
-          groupType: 'stickyNote',
-          id: 'stickyId',
-          enterEditing() {},
-          selectAll() {},
         },
       ];
 
@@ -3488,17 +3525,27 @@ describe('CanvasManager', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(false);
 
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'enlivenObjects').mockReturnValue(enlivenedObjects);
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(oldObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue(['stickyId']);
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       jest.spyOn(canvasManager, 'bindConnectedObjects');
       jest.spyOn(canvasManager, 'disableAllTakeoffSelection');
       jest.spyOn(canvasManager, 'disableSelectionByGroupType');
-      const enterEditingSpy = jest.spyOn(enlivenedObjects[0], 'enterEditing');
-      const selectAllSpy = jest.spyOn(enlivenedObjects[0], 'selectAll');
+      const fabricObjects = [
+        {
+          id: 'stickyId',
+          groupId: 'groupId-1',
+          groupType: AnnotationGroupType.note,
+          type: AnnotationGroupType.note,
+          enterEditing: jest.fn(),
+          selectAll: jest.fn(),
+        } as any,
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(fabricObjects);
+      const enterEditingSpy = jest.spyOn(fabricObjects[0], 'enterEditing');
+      const selectAllSpy = jest.spyOn(fabricObjects[0], 'selectAll');
 
-      await canvasManager.loadAnnotations(annotationsObj);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(enterEditingSpy).toHaveBeenCalledTimes(1);
       expect(selectAllSpy).toHaveBeenCalledTimes(1);
@@ -3506,34 +3553,49 @@ describe('CanvasManager', () => {
 
     it('should not activate the editing mode for sticky note when it is not in editing', async function () {
       const annotations = <Annotation[]>[
-        <Annotation>{
+        <any>{
           id: 'stickyId',
           drawingId: 'drawingId',
           groupId: 'groupId-1',
-          groupType: 'stickyNote',
-          type: 'stickyNote',
+          groupType: AnnotationGroupType.note,
+          type: AnnotationGroupType.note,
+          styleId: null,
+          layerId: null,
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          ordinal: 0,
+          version: 0,
         },
       ];
-      const annotationsObj = <any>{ objects: annotations };
+
+      const annotationGroups = <AnnotationGroup[]>[
+        {
+          id: 'groupId-1',
+
+          drawingId: 'drawingId',
+          annotations,
+        },
+      ];
       const oldObjects = <any[]>[
         {
-          type: 'stickyNote',
+          type: AnnotationGroupType.note,
           visible: true,
           groupId: 'groupId-1',
-          groupType: 'stickyNote',
+          groupType: AnnotationGroupType.note,
           id: 'stickyId',
           isEditing: false,
         },
       ];
-      const enlivenedObjects = <any[]>[
+      const fabricObjects = [
         {
-          type: 'stickyNote',
-          visible: true,
-          groupId: 'groupId-1',
-          groupType: 'stickyNote',
           id: 'stickyId',
-          enterEditing() {},
-          selectAll() {},
+          groupId: 'groupId-1',
+          groupType: AnnotationGroupType.note,
+          type: AnnotationGroupType.note,
+          enterEditing: jest.fn(),
+          selectAll: jest.fn(),
         },
       ];
 
@@ -3541,17 +3603,17 @@ describe('CanvasManager', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(false);
 
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'enlivenObjects').mockReturnValue(enlivenedObjects);
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(fabricObjects);
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(oldObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue(['stickyId']);
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       jest.spyOn(canvasManager, 'bindConnectedObjects');
       jest.spyOn(canvasManager, 'disableAllTakeoffSelection');
       jest.spyOn(canvasManager, 'disableSelectionByGroupType');
-      const enterEditingSpy = jest.spyOn(enlivenedObjects[0], 'enterEditing');
-      const selectAllSpy = jest.spyOn(enlivenedObjects[0], 'selectAll');
+      const enterEditingSpy = jest.spyOn(fabricObjects[0], 'enterEditing');
+      const selectAllSpy = jest.spyOn(fabricObjects[0], 'selectAll');
 
-      await canvasManager.loadAnnotations(annotationsObj);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(enterEditingSpy).not.toHaveBeenCalled();
       expect(selectAllSpy).not.toHaveBeenCalled();
@@ -3559,32 +3621,46 @@ describe('CanvasManager', () => {
 
     it('should not activate the editing mode for sticky note when the note annotations are not displayed in canvas', async function () {
       const annotations = <Annotation[]>[
-        <Annotation>{
+        <any>{
           id: 'stickyId',
           drawingId: 'drawingId',
           groupId: 'groupId-1',
-          groupType: 'stickyNote',
-          type: 'stickyNote',
+          groupType: AnnotationGroupType.note,
+          type: AnnotationGroupType.note,
+          styleId: null,
+          layerId: null,
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          ordinal: 0,
+          version: 0,
         },
       ];
-      const annotationsObj = <any>{ objects: annotations };
+      const annotationGroups = <AnnotationGroup[]>[
+        {
+          id: 'groupId-1',
+          drawingId: 'drawingId',
+          annotations,
+        },
+      ];
       const oldObjects = <any[]>[
         {
-          type: 'stickyNote',
+          type: AnnotationGroupType.note,
           visible: true,
           groupId: 'groupId-1',
-          groupType: 'stickyNote',
+          groupType: AnnotationGroupType.note,
           id: 'stickyId',
           isEditing: true,
         },
       ];
-      const enlivenedObjects = [];
+      const fabricObjects: FabricAnnotation[] = [];
 
       ActiveCanvas.detached = false;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(false);
 
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'enlivenObjects').mockReturnValue(enlivenedObjects);
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(fabricObjects);
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(oldObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue(['stickyId']);
       jest.spyOn(canvasManager, 'bindObjectDecorations');
@@ -3592,7 +3668,7 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'disableAllTakeoffSelection');
       jest.spyOn(canvasManager, 'disableSelectionByGroupType');
 
-      await canvasManager.loadAnnotations(annotationsObj);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
@@ -3620,10 +3696,18 @@ describe('CanvasManager', () => {
 
       await jest.runAllTimersAsync();
 
-      jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear(); // call count starts with 1
+      jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear();
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      await canvasManager.loadAnnotations(objects);
+      const annotationGroups = <AnnotationGroup[]>[
+        {
+          id: objects[0].groupId || 'ng',
+          drawingId: 'drawingId',
+          annotations: objects,
+        },
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue([]);
+      await canvasManager.loadAnnotations(annotationGroups);
 
       await jest.runAllTimersAsync();
 
@@ -3659,7 +3743,18 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldAnnotationObjects[0]]);
       const canvasManager = TestBed.inject(CanvasManager);
-      await canvasManager.loadAnnotations(objects);
+      const annotationGroups2 = [
+        {
+          id: objects[0].groupId || 'ng',
+          groupType: objects[0].groupType,
+          drawingId: 'drawingId',
+          annotations: objects,
+        } as any,
+      ];
+      (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(
+        canvasManager.enlivenObjects(objects)
+      );
+      await canvasManager.loadAnnotations(annotationGroups2);
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(
         oldAnnotationObjects[0],

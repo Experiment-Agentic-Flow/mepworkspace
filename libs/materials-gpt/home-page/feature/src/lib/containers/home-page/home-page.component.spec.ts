@@ -73,6 +73,19 @@ describe('HomePageComponent', () => {
     expect(component.provideToken()).toBe('tok-001');
   });
 
+  it('provideDocumentType should resolve with empty string if no token', async () => {
+    component['documentType'] = null;
+    const result = await component.provideContext();
+    expect(result).toEqual({
+      context: [
+        {
+          description: 'documentType',
+          value: '',
+        },
+      ],
+    });
+  });
+
   it('ngAfterViewInit wires listenToChatUi', () => {
     fixture.detectChanges(); // runs ngOnInit + ngAfterViewInit
 
@@ -99,5 +112,23 @@ describe('HomePageComponent', () => {
     expect(spyUnsub).toHaveBeenCalledTimes(1);
     authFacadeMock.sessionTokenSubject.next({ accessToken: 'after' } as SessionToken);
     expect(component.provideToken()).toBe('before');
+  });
+
+  describe('setContext', () => {
+    let component: HomePageComponent;
+
+    beforeEach(() => {
+      component = new HomePageComponent({} as any, {} as any);
+    });
+
+    it('should set documentType to a string value', () => {
+      component.setContext('invoice');
+      expect((component as any).documentType).toBe('invoice');
+    });
+
+    it('should set documentType to undefined', () => {
+      component.setContext(undefined);
+      expect((component as any).documentType).toBeUndefined();
+    });
   });
 });

@@ -51,6 +51,7 @@ jest.mock('jquery', () => {
 });
 
 let component: TakeoffItemGridComponent;
+let fixture: any;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
@@ -106,6 +107,7 @@ describe(TakeoffItemGridComponent.name, () => {
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
+      clearRowSelection: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
@@ -196,7 +198,8 @@ describe(TakeoffItemGridComponent.name, () => {
       ],
     }).compileComponents();
 
-    component = TestBed.createComponent(TakeoffItemGridComponent).componentInstance;
+    fixture = TestBed.createComponent(TakeoffItemGridComponent);
+    component = fixture.componentInstance;
   });
 
   beforeEach(() => {
@@ -2271,14 +2274,28 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.loaderEnabled).toBeFalse();
         });
 
-        // pure coverage test
         describe('ngOnDestroy', () => {
-          it('should call the trigger to unsubscribe subscriptions', () => {
-            const spy = jest.spyOn(component[`unsubscribe$`], 'next');
+          it('should call clearRowSelection and trigger unsubscribe', () => {
+            // Arrange
+            component.selectedRow = { id: '1' } as QuantityTakeoffItem;
 
-            component.ngOnDestroy();
+            // Act
+            fixture.destroy();
 
-            expect(spy).toHaveBeenCalled();
+            // Assert
+            expect(quantityTakeoffManagerFacade.clearRowSelection).toHaveBeenCalled();
+            expect(component.selectedRow).toBeUndefined();
+          });
+
+          it('should not call clearRowSelection when no row is selected', () => {
+            // Arrange
+            component.selectedRow = undefined;
+
+            // Act
+            fixture.destroy();
+
+            // Assert
+            expect(quantityTakeoffManagerFacade.clearRowSelection).not.toHaveBeenCalled();
           });
         });
 
