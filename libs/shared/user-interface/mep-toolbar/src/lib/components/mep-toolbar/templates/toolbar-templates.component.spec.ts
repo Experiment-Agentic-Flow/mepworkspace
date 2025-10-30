@@ -236,7 +236,7 @@ describe('ToolbarTemplatesComponent', () => {
     });
   });
 
-   describe('addDropDownButtonAction', () => {
+  describe('addDropDownButtonAction', () => {
     it(`should invoke the addDropDownButton items click event handler when an item in the dropdown is clicked`, () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
@@ -257,17 +257,19 @@ describe('ToolbarTemplatesComponent', () => {
       expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
     });
 
-     it(`should show an svg image if imageSrc is set`, () => {
+    it(`should show an svg image if imageSrc is set`, () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
 
       const toolbarItem = {
         template: 'addDropDownButtonAction',
-        items: [{ 
-          id: 'test_item', 
-          itemClicked: jest.fn(), 
-          imageSrc: 'assets/shared/images/ai-outline.svg'
-        }],
+        items: [
+          {
+            id: 'test_item',
+            itemClicked: jest.fn(),
+            imageSrc: 'assets/shared/images/ai-outline.svg',
+          },
+        ],
       };
       component.toolbarItems = [toolbarItem];
 
@@ -280,17 +282,19 @@ describe('ToolbarTemplatesComponent', () => {
       expect(iconClassElement).toBeNull();
     });
 
-     it(`should show a ticon if the iconClass is set`, () => {
+    it(`should show a ticon if the iconClass is set`, () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
 
       const toolbarItem = {
         template: 'addDropDownButtonAction',
-        items: [{ 
-          id: 'test_item', 
-          itemClicked: jest.fn(), 
-          iconClass: 'ticon ticon-add'
-        }],
+        items: [
+          {
+            id: 'test_item',
+            itemClicked: jest.fn(),
+            iconClass: 'ticon ticon-add',
+          },
+        ],
       };
       component.toolbarItems = [toolbarItem];
 
@@ -479,6 +483,40 @@ describe('ToolbarTemplatesComponent', () => {
         expect(targetComponent.activeItemId).toBeUndefined();
         expect(targetComponent.activeActionPopupTarget).toBeUndefined();
       });
+
+      it('should position popup to the left when location is "before"', () => {
+        component.toolbarItems = [{ ...popupButton, location: 'before' }];
+        fixture.detectChanges();
+
+        const buttonA = fixture.debugElement.nativeElement.querySelector('#popupButtonA') as HTMLButtonElement;
+        buttonA.click();
+        fixture.detectChanges();
+
+        const popup = fixture.debugElement.nativeElement.querySelector('#actionPopup_popupButtonA') as HTMLElement;
+        expect(popup).toBeTruthy();
+
+        const position = popup.querySelector('dxo-position') as HTMLElement;
+        expect(position).toBeTruthy();
+        expect((position as any).my).toBe('top left');
+        expect((position as any).at).toBe('left bottom');
+      });
+
+      it('should position popup to the right when location is "after"', () => {
+        component.toolbarItems = [{ ...popupButton, location: 'after' }];
+        fixture.detectChanges();
+
+        const buttonA = fixture.debugElement.nativeElement.querySelector('#popupButtonA') as HTMLButtonElement;
+        buttonA.click();
+        fixture.detectChanges();
+
+        const popup = fixture.debugElement.nativeElement.querySelector('#actionPopup_popupButtonA') as HTMLElement;
+        expect(popup).toBeTruthy();
+
+        const position = popup.querySelector('dxo-position') as HTMLElement;
+        expect(position).toBeTruthy();
+        expect((position as any).my).toBe('top right');
+        expect((position as any).at).toBe('right bottom');
+      });
     });
 
     describe('Tooltip', () => {
@@ -513,6 +551,26 @@ describe('ToolbarTemplatesComponent', () => {
 
         expect(() => targetComponent.onShowing({})).not.toThrow();
       });
+    });
+  });
+
+  describe('toolbarSeparator', () => {
+    it('should render a toolbar separator with a separator line within', () => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          template: 'toolbarSeparator',
+          location: 'before',
+        },
+      ];
+
+      fixture.detectChanges();
+
+      const separator = fixture.debugElement.nativeElement.querySelector('.toolbar-separator') as HTMLElement;
+      expect(separator).toBeTruthy();
+      const separatorLine = separator.querySelector('.separator-line') as HTMLElement;
+      expect(separatorLine).toBeTruthy();
     });
   });
 });

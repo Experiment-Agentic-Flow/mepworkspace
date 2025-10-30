@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { delay, map, merge } from 'rxjs';
@@ -52,6 +53,7 @@ export class TakeoffOrchestratorFacade {
     itemDescription: string;
     annotationSourceName: string;
     drawingId: string;
+    annotationGroupToSave?: AnnotationGroup;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }

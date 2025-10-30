@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './split-window-drawing-link-unlink.orchestrator.effects';
-import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
   let actions$;
@@ -61,17 +62,34 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
           estimateLineItemId: 'takeoffId',
-          annotationGroupId: 'annotationGroupId',
+          measurementId: 'measurementId',
           itemDescription: 'itemDescription',
         }),
       });
 
       const expected = hot('a', {
-        a: AnnotationCommands.syncLinkedAnnotationGroup('takeoffId', 'annotationGroupId', 'itemDescription'),
+        a: AnnotationCommands.syncLinkedAnnotationGroup('takeoffId', 'measurementId', 'itemDescription'),
       });
 
       expect(effects.broadcastLinkLineItemAnnotationSuccess$).toSatisfyOnFlush(() => {
         expect(effects.broadcastLinkLineItemAnnotationSuccess$).toBeObservable(expected);
+      });
+    });
+  });
+
+  describe('broadcastSyncSavedAnnotationGroups$', () => {
+    it('should return AnnotationCommands.syncSavedAnnotationGroups', () => {
+      const annotationGroups = [{ id: 'group1' } as AnnotationGroup, { id: 'group2' } as AnnotationGroup];
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastSyncSavedAnnotationGroups({ annotationGroups }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncSavedAnnotationGroups(annotationGroups),
+      });
+
+      expect(effects.broadcastSyncSavedAnnotationGroups$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastSyncSavedAnnotationGroups$).toBeObservable(expected);
       });
     });
   });

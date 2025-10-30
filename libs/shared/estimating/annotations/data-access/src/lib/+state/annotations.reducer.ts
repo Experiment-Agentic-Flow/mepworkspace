@@ -1067,7 +1067,7 @@ function updateMultiPagePendingAnnotations(
               ) &&
               pendingGroup.annotations.some(
                 (annotation) =>
-                  'multiDrawingLink' in annotation && annotation.multiDrawingLink.linkPointId === 'PENDING'
+                  'multiDrawingLink' in annotation && annotation.multiDrawingLink?.linkPointId === 'PENDING'
               )
           )
         );

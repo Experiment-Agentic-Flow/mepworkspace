@@ -7,7 +7,6 @@ export type AnnotationGroup<TAnnotation extends Annotation = Annotation> = {
   id: string;
   annotations: TAnnotation[];
   drawingId: string;
-  estimateId: string;
   estimateLineItemId: string;
   user?: AnnotationGroupUser;
 } & AnnotationGroupProps;
@@ -26,6 +25,7 @@ export interface AnnotationGroupProps {
   description?: string;
   detailScaleMultiplier?: number;
   multiPageId?: string;
+  estimateId: string;
   subJobId?: string;
   totalIsoLength?: number;
   workspaceId?: string;
