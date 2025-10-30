@@ -1,11 +1,11 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host::ng-deep .canvas-toolbar-svg-icon {
+:host::ng-deep svg-icon {
   --fill: #{$col_trimble_gray};
   --stroke: #{$col_trimble_gray};
 }
 
-:host::ng-deep .btn-active .canvas-toolbar-svg-icon {
+:host::ng-deep .btn-active svg-icon {
   --fill: #{$col_trimble_blue_mid};
   --stroke: #{$col_trimble_blue_mid};
 }
@@ -31,4 +31,89 @@ button {
 
 .keyboard-shortcut {
   color: $col_neutral_gray_3;
+}
+
+#button-group-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+#button-picker {
+  display: flex;
+  align-items: center;
+  border: 1px;
+  width: 16px;
+  height: 31px;
+
+  .modus-icons {
+    font-size: 16px;
+  }
+
+  &.picker-active {
+    border-radius: 0 4px 4px 0;
+    background-color: $col_neutral_gray_1;
+  }
+}
+
+::ng-deep #popup-buttons-container {
+  background: transparent;
+
+  .dx-popup-normal {
+    border: 1px solid $col_trimble_gray;
+    border-radius: 8px;
+    padding: 0;
+  }
+
+  .dx-popup-content {
+    padding: 8px;
+  }
+
+  // Make the buttons in popup expand to fill width
+  button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    height: 32px;
+
+    text-align: left;
+    border-radius: 4px;
+    font-weight: 400;
+    line-height: 16px;
+    font-size: 12px;
+
+    svg-icon {
+      margin-left: 8px;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    #dropdown-button-name {
+      flex: 1;
+    }
+
+    i {
+      font-size: 16px;
+      margin-right: 8px;
+    }
+
+    &:hover {
+      background-color: $col_blue_light_2;
+    }
+
+    &.btn-active {
+      font-weight: 700;
+      line-height: 16px;
+      font-size: 12px;
+      letter-spacing: 0.15px;
+
+      svg-icon {
+        --fill: #{$col_trimble_blue_mid};
+      }
+    }
+  }
 }
