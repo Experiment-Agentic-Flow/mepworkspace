@@ -154,7 +154,7 @@
   },
   "changeWorkBreakdowns": {
     "disabledTooltip": "Pour modifier les subdivisions du travail, sélectionnez une ligne",
-    "contextMenuText": "Modifier Subdivisions",
+    "contextMenuText": "Modifier les Subdivisions",
     "enabledTooltip": "Modifier les subdivisions",
     "invalidSelectionTooltip": "Votre sélection contient des typiques. Il n'est pas possible d'utiliser cette fonction sur des typiques.",
     "title": "Modifier les subdivisions",
