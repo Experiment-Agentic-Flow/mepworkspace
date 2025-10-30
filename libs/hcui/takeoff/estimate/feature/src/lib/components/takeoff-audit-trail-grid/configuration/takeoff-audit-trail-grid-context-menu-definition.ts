@@ -68,7 +68,7 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
   private delete(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
     return {
       id: 'menuDelete',
-      text: this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip'),
+      text: this.translocoService.translate('deleteButton'),
       action: 'delete',
       items: [],
       disabled: selectedRows.length <= 0,
