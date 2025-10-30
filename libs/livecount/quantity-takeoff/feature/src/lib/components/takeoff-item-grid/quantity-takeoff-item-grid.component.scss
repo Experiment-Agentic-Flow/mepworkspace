@@ -6,6 +6,10 @@
 }
 
 :host ::ng-deep #takeoffItemGrid {
+  .dx-datagrid-headers .dx-datagrid-content {
+    margin-bottom: 1px;
+  }
+  
   .dx-datagrid-content {
       td.item-type-class {
         padding-left: 8px;
