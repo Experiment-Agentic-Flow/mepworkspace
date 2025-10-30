@@ -316,13 +316,6 @@ export interface TakeoffInProgress {
   isLinkToEstimatingStep: boolean;
 
   /**
-   * If set to:
-   * - `true`, the user should be able to choose between drawing a new annotation group or selecting an existing one;
-   * - `false`, the user should only be able selecting an existing one.
-   */
-  canDraw: boolean;
-
-  /**
    * Value controls how the takeoff is presented in the user interface. When set to:
    * - `'primary'`, it's assumed the *graphical* part of the takeoff is the primary action the user wants to take;
    * - `'secondary'`, it's assumed the user is in a workflow where another part of the UI may show the primary action (in Estimation MEP this would be the takeoff panel when creating new takeoff).

@@ -6,18 +6,24 @@
     *transloco="let t; read: 'settings'"
   >
     <input type="hidden" name="id" formControlName="id" />
+    <input type="hidden" name="tenant" formControlName="tenant" />
     <div class="form-group">
-      <label class="theme-input-label theme-input-required-asterisk">
+      <label class="theme-input-label">
         {{ t('companyDetailsSettings.companyName') }}
       </label>
       <input
         #companyNameInput
         class="theme-input input-with-clear"
-        name="company"
-        formControlName="company"
+        name="companyName"
+        formControlName="companyName"
         [placeholder]="t('companyDetailsSettings.companyNamePlaceholder')"
         mepClearButton
       />
+      @if (showWarningForInvalidCompanyName) {
+        <label class="theme-input-error-message">
+          {{ t('companyDetailsSettings.companyNameInvalid') }}
+        </label>
+      }
     </div>
     <!--Address-->
     <mep-address-inputs

@@ -92,7 +92,7 @@
       id="canvas"
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
-      [activeAnnotations]="activeAnnotations$ | async"
+      [annotationGroups]="filteredAnnotationGroups()"
     >
     </mep-canvas>
 

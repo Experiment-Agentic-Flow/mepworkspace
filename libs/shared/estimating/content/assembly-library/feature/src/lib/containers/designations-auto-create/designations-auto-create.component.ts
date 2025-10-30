@@ -1,21 +1,21 @@
-import { Component, effect, EventEmitter, Output } from '@angular/core';
-import { DxListModule } from 'devextreme-angular';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
-import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { distinctUntilChanged, filter, of, withLatestFrom } from 'rxjs';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { Component, effect, EventEmitter, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { DxListModule } from 'devextreme-angular';
+import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
 
 @Component({
   selector: 'mep-designations-auto-create',
@@ -34,9 +34,6 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 export class DesignationsAutoCreateComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
 
-  //this may need to be implemented once the lasso is working.
-  //If not can be removed from here and the html
-  readonly activeAnnotations$ = of([]);
   readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
 
@@ -60,7 +57,7 @@ export class DesignationsAutoCreateComponent {
     private authenticateApi: AuthenticateApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private estimatesApi: EstimatesApi,
-    private annotationStylesApi: AnnotationStylesApi,
+    private annotationStylesApi: AnnotationStylesApi
   ) {
     effect(() => {
       const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
@@ -95,13 +92,10 @@ export class DesignationsAutoCreateComponent {
       this.createAiDesignationsInProgress = false;
     });
 
-     this.estimatesApi.selectedEstimateId$
+    this.estimatesApi.selectedEstimateId$
       .pipe(
         distinctUntilChanged(),
-        withLatestFrom(
-          this.annotationStylesApi.jobStyles$,
-          this.estimatesApi.selectedEstimate$
-        ),
+        withLatestFrom(this.annotationStylesApi.jobStyles$, this.estimatesApi.selectedEstimate$),
         filter(([estimateId, jobStyles, selectedEstimate]) => {
           return !(jobStyles.length > 0 && jobStyles[0].jobId === estimateId);
         }),
@@ -110,8 +104,6 @@ export class DesignationsAutoCreateComponent {
       .subscribe(([estimateId, jobStyles, selectedEstimate]) => {
         this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
       });
-
-
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {

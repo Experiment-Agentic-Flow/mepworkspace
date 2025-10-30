@@ -608,6 +608,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.isLineItemsQuantitiesUpdated).toBe(true);
+      expect(result.isAuditTrailLoaded).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
     });
 

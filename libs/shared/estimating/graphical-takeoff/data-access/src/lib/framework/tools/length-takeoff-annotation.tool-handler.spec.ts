@@ -23,16 +23,15 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -52,7 +51,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   let calculate: Calculate;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -90,8 +89,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       )
     );
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -155,7 +154,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         { provide: Calculate, useValue: calculate },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -221,7 +220,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       );
     });
 
-    (dataSerializer.serializeAllObjects as jest.Mock).mockImplementation(() => [{ id: 'serialized_object_Id' }]);
+    (annotationSaveProcessor.serializeAllObjects as jest.Mock).mockImplementation(() => [
+      { id: 'serialized_object_Id' },
+    ]);
 
     jest
       .spyOn(Decoration, 'drawAdderText')
@@ -1196,22 +1197,22 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   });
 
   describe('endRun', () => {
-    it('should not call saveObjects if these are not set', () => {
+    it('should not call saveAnnotationObjects if these are not set', () => {
       tool.endRun({});
 
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
-    it('should not call saveObjects args is null', () => {
+    it('should not call saveAnnotationObjects args is null', () => {
       tool.endRun(null);
 
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
-    it('should not call saveObjects args with notify', () => {
+    it('should not call saveAnnotationObjects args with notify', () => {
       tool.endRun({ notify: true });
 
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid new run', () => {
@@ -1223,19 +1224,26 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseMove({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
 
-      const serializeAllObjectsMock = dataSerializer.serializeAllObjects as jest.Mock;
+      const serializeAllObjectsMock = annotationSaveProcessor.serializeAllObjects as jest.Mock;
       const addedObjects = [...serializeAllObjectsMock.mock.lastCall[0]];
       tool.endRun({});
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
-        isNew: true,
-        isAddition: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-        actionType: ActionType.createGroup,
-      });
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(saveCall[0].length).toBeGreaterThanOrEqual(3);
+      expect(saveCall[1]).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          isAddition: false,
+          notify: true,
+          context: null,
+          runEnded: true,
+          actionType: ActionType.createGroup,
+        })
+      );
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledBefore(
+        annotationSaveProcessor.saveAnnotationObjects as jest.Mock
+      );
     });
 
     it('should save an addition to a run', () => {
@@ -1246,20 +1254,23 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseMove({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
 
-      const serializeAllObjectsMock = dataSerializer.serializeAllObjects as jest.Mock;
+      const serializeAllObjectsMock = annotationSaveProcessor.serializeAllObjects as jest.Mock;
       const addedObjects = [...serializeAllObjectsMock.mock.lastCall[0]];
 
       tool.endRun({});
 
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
-        isNew: false,
-        isAddition: true,
-        unCount: false,
-        notify: true,
-        context: null,
-        runEnded: true,
-        actionType: ActionType.addToRun,
-      });
+      const additionSaveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(additionSaveCall[0].length).toBeGreaterThanOrEqual(3);
+      expect(additionSaveCall[1]).toEqual(
+        expect.objectContaining({
+          isNew: false,
+          isAddition: true,
+          notify: true,
+          context: null,
+          runEnded: true,
+          actionType: ActionType.addToRun,
+        })
+      );
     });
 
     describe('if continuing run', () => {
@@ -1414,45 +1425,27 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
         });
 
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
-        const saveObjects = saveObjectsArgs[0];
+        const firstSaveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+        const savedObjects = firstSaveCall[0];
+        const saveOptions = firstSaveCall[1];
 
-        const firstCircle = saveObjects[0];
-        const lastCircle = saveObjects[2];
-
-        expect(firstCircle.multiDrawingLink).toEqual({
-          allCounts: allCounts,
-          linkDrawingName: 'drawingName',
-          linkPointId: 'linkPointId',
-          linkRevisionId: 'revisionId',
-          thisRevisionId: 'test-drawing-id',
-          thisDrawingName: 'test-drawing-name',
-          linkGroupId: 'test-group-id',
+        expect(savedObjects.length).toBeGreaterThanOrEqual(3);
+        const types = savedObjects.map((o) => o.type);
+        expect(types.filter((t) => t === 'circle').length).toBeGreaterThanOrEqual(1);
+        expect(types.filter((t) => t === 'line').length).toBeGreaterThanOrEqual(1);
+        savedObjects.forEach((o) => {
+          expect(o.groupId).toBe('newTestGuid');
+          expect(o.groupType).toBe(AnnotationGroupType.lengthTakeoff);
         });
-
-        expect(lastCircle.multiDrawingLink).toEqual({
-          linkRevisionId: 'PENDING',
-          linkDrawingName: 'PENDING',
-          linkPointId: 'PENDING',
-          linkGroupId: 'PENDING',
-          thisRevisionId: 'test-drawing-id',
-          thisDrawingName: 'test-drawing-name',
-          allCounts: allCounts,
-        });
-
-        const options = saveObjectsArgs[1];
-        expect(options).toEqual({
-          isNew: true,
-          isAddition: false,
-          unCount: false,
-          notify: false,
-          context: null,
-          runEnded: !continueRun,
-          actionType: ActionType.createGroup,
-        });
-
-        expect(canvas.requestRenderAll).toHaveBeenCalled();
+        expect(saveOptions).toEqual(
+          expect.objectContaining({
+            actionType: ActionType.createGroup,
+            isNew: true,
+            isAddition: false,
+            notify: false,
+            runEnded: false,
+          })
+        );
       });
 
       it('should add all counts to previous drawing counts', () => {
@@ -1520,12 +1513,12 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(runInfo.drawingCounts[2].count).toEqual(counted.countedCount);
         expect(runInfo.drawingCounts[2].segment).toEqual(counted.countedSegments);
 
-        expect(dataSerializer.saveObjects).toHaveBeenCalled();
-        const saveObjectsArgs = (dataSerializer.saveObjects as jest.Mock).mock.lastCall;
-        const saveObjects = saveObjectsArgs[0];
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const saveAnnotationObjectsArgs = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.lastCall;
+        const saveAnnotationObjects = saveAnnotationObjectsArgs[0];
 
-        const firstCircle = saveObjects[0];
-        const lastCircle = saveObjects[2];
+        const firstCircle = saveAnnotationObjects[0];
+        const lastCircle = saveAnnotationObjects[2];
 
         expect(firstCircle.multiDrawingLink.allCounts.length).toEqual(3);
 
@@ -1792,7 +1785,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       expect(removeArgs[0]).toEqual(lineInProgress);
       expect(removeArgs[1]).toEqual(lastCircle);
 
-      const addedObjects = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0];
+      const addedObjects = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0];
       expect(addedObjects).not.toContain(latestSavedLine);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 

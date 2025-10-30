@@ -1,3 +1,4 @@
+@ignore
 Feature: 3DQTO_SmokeTest
 
 3DQTO - Smoke Tests

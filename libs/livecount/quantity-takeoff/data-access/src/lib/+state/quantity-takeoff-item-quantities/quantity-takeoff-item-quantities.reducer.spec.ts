@@ -87,17 +87,4 @@ describe('quantityTakeoffItemQuantitiesReducer', () => {
 
     expect(result.annotationGroups).toEqual([annotationGroup]);
   });
-
-  it('should clear committed annotation group', () => {
-    const currentState = <any>{
-      annotationGroups: [{ id: '1', name: 'group 1', annotations: [] }],
-    };
-
-    const result = quantityTakeoffItemQuantitiesReducer(
-      currentState,
-      quantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup({ annotationGroupId: '1' })
-    );
-
-    expect(result.annotationGroups).toEqual([]);
-  });
 });

@@ -7,7 +7,6 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   DetachedMessage,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -33,10 +32,8 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
 
   activeDrawing: Drawing = null;
-  activeAnnotations: UngroupedAnnotation[] = null;
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
-  drawingChanged = false;
 
   selectedEstimateId = null;
 
@@ -131,11 +128,11 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.drawingChanged = this.activeDrawing?.id !== drawing.id;
+        const drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
 
-        if (this.drawingChanged) {
-          this.resetAnnotations(drawing.id, this.drawingChanged);
+        if (drawingChanged) {
+          this.loadAnnotations(drawing.id);
         }
       });
 
@@ -145,7 +142,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.annotationGroups = selectedSubJob
           ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === selectedSubJob.id)
           : annotationGroups;
-        this.loadAnnotations();
       });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
@@ -157,7 +153,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
             const drawingId = detachedMessage.data.drawingId;
 
             if (drawingId === activeDrawingId) {
-              this.resetAnnotations(drawingId, this.drawingChanged);
+              this.loadAnnotations(drawingId);
             }
             break;
           }
@@ -165,22 +161,8 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
-    if (refreshCanvas) {
-      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
-      this.activeAnnotations = null;
-    }
-
+  private loadAnnotations(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
-  }
-
-  loadAnnotations() {
-    const objects = this.annotationGroups
-      .map((group) => this.annotationSerializer.ungroup(group))
-      .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-
-    this.activeAnnotations = objects;
-    this.drawingChanged = false;
   }
 
   onSelectedDrawingChanged = (selectedDrawing) => {
