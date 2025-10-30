@@ -1,10 +1,9 @@
 import { Component, effect, EventEmitter, input, Output, signal } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { select } from '@ngrx/store';
+import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 
 @Component({
   selector: 'mep-selection-rectangle-buttons-manager',
@@ -106,7 +105,7 @@ export class SelectionRectangleButtonsManagerComponent {
           id: this.selectionRectangleInProgress.id
         });
 
-        const status = getAiSchedulesSuccess ? SelectionRectangleStatus.Success : noResultsFound ? SelectionRectangleStatus.None
+        const status = getAiSchedulesSuccess ? SelectionRectangleStatus.Success : noResultsFound ? SelectionRectangleStatus.NoResultsFound
             : SelectionRectangleStatus.InProgress;
 
         this.selectionRectangleService.updateSelectionRectangleStatus(status, this.selectionRectangleInProgress.id, scheduleTitle);
@@ -147,11 +146,4 @@ export class SelectionRectangleButtonsManagerComponent {
   }
 }
 
-export interface SelectionRectangleButtonItem {
-  selectionRectangle: SelectionRectangle;
-  aiScheduleSuccess: boolean;
-  noResultsFound: boolean;
-  aiScheduleTitle: string;
-  drawingPngPath: string;
-  id: string;
-}
+

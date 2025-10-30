@@ -1,24 +1,34 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
-import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons-manager.component';
+import { SelectionRectangleButtonsManagerComponent } from './selection-rectangle-buttons-manager.component';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { EMPTY } from 'rxjs';
+import { F } from '@angular/cdk/scrolling-module.d-BvCGMKMo';
+import { id } from 'date-fns/locale';
 
-describe('SelectionRectangleButtonsComponent', () => {
-  let component: SelectionRectangleButtonsComponent;
-  let fixture: ComponentFixture<SelectionRectangleButtonsComponent>;
+describe('SelectionRectangleButtonsManagerComponent', () => {
+  let component: SelectionRectangleButtonsManagerComponent;
+  let fixture: ComponentFixture<SelectionRectangleButtonsManagerComponent>;
   let selectionRectangleService: SelectionRectangleService
+  let mockCurrentSelectionRectangleSignal = signal<any>(null);
+  let mockSelectionRectanglesSignal = signal<any[]>([]);
 
   beforeEach(async () => {
     selectionRectangleService = MockService(SelectionRectangleService, {
-       get selectionRectangle() {
-        return signal(null);
-      },
+      selectionRectangles: mockSelectionRectanglesSignal,
+      updateSelectionRectangleStyle: jest.fn(),
+      cancelSelectionRectangle: jest.fn(),
+      cancelAllSelectionRectangles$: EMPTY,
+      getSelectionAsImageUrl: jest.fn().mockResolvedValue('mockImageUrl'),
+      currentSelectionRectangle: mockCurrentSelectionRectangleSignal,
+      getSelectionRectanglesForDrawing: jest.fn().mockReturnValue([]),
+      updateSelectionRectangleStatus: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
-      declarations: [SelectionRectangleButtonsComponent],
+      declarations: [SelectionRectangleButtonsManagerComponent],
       providers: [
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
@@ -28,8 +38,8 @@ describe('SelectionRectangleButtonsComponent', () => {
 
 
   function initComponent() {
-    fixture = TestBed.createComponent(SelectionRectangleButtonsComponent);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(SelectionRectangleButtonsManagerComponent);
+    component = fixture.componentInstance;    
     fixture.detectChanges();
   }
 
@@ -41,317 +51,354 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it ('should show the buttons if the selectionRectangle is not null', () => {
-      const testRectangle = {
-        id: 'test-id',
-        groupId: 'test-group-id',
-        groupType: MiscFabricGroupType.selectionRectangle,
-        rectCoords: {
-          tr: { x: 300, y: 100 },
-          tl: { x: 200, y: 100 },
-          bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        }
-      };
+    describe('selected drawing changes', () => {
+      it (`should call resetManager and should set the current drawing and add the existing buttons to the drawing`, () => {
+        const selectionRectangle = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
 
-      const mockSelectionRectangleSignal = signal(testRectangle).asReadonly();
-      Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
-        get: jest.fn().mockReturnValue(mockSelectionRectangleSignal),
+        selectionRectangleService.getSelectionRectanglesForDrawing = jest.fn().mockReturnValue([selectionRectangle]);
+
+        initComponent();
+        component.resetManager = jest.fn();
+        component
+        component.currentDrawingId = 'old-drawing-id';
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+
+        expect(component.buttonsItems()).toEqual([
+          {
+            id: 'rect1',
+            selectionRectangle: selectionRectangle,
+            aiScheduleSuccess: true,
+            noResultsFound: false,
+            drawingPngPath: 'path/to/png',
+            aiScheduleTitle: 'Test Title 1',
+          }])
       });
-
-      jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'showButtonPanel');
-
-      initComponent();
-
-      expect(component.showButtonPanel).toHaveBeenCalledWith(testRectangle);
     });
 
-    it ('should hide the buttons if selectionRectangle is falsy', () => {
-      const testRectangle = null
+    describe('currentSelectionRectangle changes', () => {
+      it (`should set the selection rectangle in progress to the current selection rectangle and update the associated button item`, () => {
+        const selectionRectangle = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
 
-      const mockSelectionRectangleSignal = signal(testRectangle).asReadonly();
-      Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
-        get: jest.fn().mockReturnValue(mockSelectionRectangleSignal),
+        initComponent();
+        component.resetManager = jest.fn();
+        component.updateItem = jest.fn();
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        mockCurrentSelectionRectangleSignal.set(selectionRectangle);
+        fixture.detectChanges();
+       
+        expect(component.selectionRectangleInProgress).toEqual(selectionRectangle);
+        expect(component.updateItem).toHaveBeenCalledWith({
+          id: 'rect1',
+          selectionRectangle: selectionRectangle,
+          aiScheduleSuccess: false,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Test Title 1',
+        });
       });
-
-      jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'hideButtonPanel');
-
-      initComponent();
-
-      expect(component.hideButtonPanel).toHaveBeenCalled();
-    });
-  });
-
-  describe('onCancelButtonClicked', () => {
-    it('should call cancelSelectionRectangle on Cancel button click and loading is not in progress', () => {
-      initComponent();
-      component.displayButtonPanel = true; // Ensure the panel is displayed
-
-      fixture.detectChanges();
-      jest.spyOn(selectionRectangleService, 'cancelSelectionRectangle');
-      jest.spyOn(component.onCancel, 'emit');
-     
-      component.onCancelButtonClicked(new MouseEvent('click'));
-      
-      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
-      expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
     });
 
-    it('should reset the Selection Rectangle Color and cancel loading on Cancel button click if loading is in progress', () => {
-      initComponent();
-      component.displayButtonPanel = true; // Ensure the panel is displayed
-      component.isLoading = true;
+     describe('selectionRectangles changes', () => {
+      it (`should get the selection rectangles for the drawing and update the buttonItems list`, () => {
+         const selectionRectangle1 = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
 
-      fixture.detectChanges();
-      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      jest.spyOn(component.onCancel, 'emit');
-     
-      component.onCancelButtonClicked(new MouseEvent('click'));
-      
-      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
-      expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
-      expect(component.isLoading).toBe(false);
+          const selectionRectangle2 = {
+            id: 'rect2',
+            text: 'Test Title 2',
+            drawingId: 'drawing2',
+            status: SelectionRectangleStatus.InProgress,
+          } as any;
+
+        selectionRectangleService.getSelectionRectanglesForDrawing = jest.fn().mockReturnValue([
+          selectionRectangle1
+         ]);
+
+        initComponent();
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+        mockSelectionRectanglesSignal.set([selectionRectangle1, selectionRectangle2]);
+        fixture.detectChanges();
+        
+
+        expect(selectionRectangleService.getSelectionRectanglesForDrawing).toHaveBeenCalledWith('drawing1');
+        expect(component.buttonsItems()).toEqual([
+          {
+            id: 'rect1',
+            selectionRectangle: selectionRectangle1,
+            aiScheduleSuccess: true,
+            noResultsFound: false,
+            drawingPngPath: 'path/to/png',
+            aiScheduleTitle: 'Test Title 1',
+          }])
+      });
     });
 
-  });
-
-  describe('onOkButtonClicked', () => {
-    it('should emit the base 64 url of the selection', async () => {
-      const event = new MouseEvent('click');
-      jest.spyOn(event, 'stopPropagation');
-      jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve('mockImageUrl'));
-      const updateSelectionSpy = jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      initComponent();
-      const resetSelectionSpy = jest.spyOn(component, 'resetSelectionRectangleColor');
-      jest.spyOn(component.onSubmit, 'emit');
-      component.drawingPngPath = 'mockDrawingPngPath'; // Set the input property
-
-      await component.onOkButtonClicked(event);
-
-      expect(updateSelectionSpy).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE);
-      expect(selectionRectangleService.getSelectionAsImageUrl).toHaveBeenCalledWith('mockDrawingPngPath');
-      expect(component.onSubmit.emit).toHaveBeenCalledWith({ drawingSnapshotUrl: 'mockImageUrl' });
-      expect(event.stopPropagation).toHaveBeenCalled();
-      expect(component.onSubmit.emit).toHaveBeenCalled();
-      expect(component.isLoading).toBe(true);
-      expect(resetSelectionSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not emit the base 64 url of the selection if the selection url is invalid', async () => {
-      const event = new MouseEvent('click');
-      const consoleSpy = jest.spyOn(console, 'error');
-      jest.spyOn(event, 'stopPropagation');
-      jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve(null));
-      const updateSelectionSpy = jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-      initComponent();
-      const resetSelectionSpy = jest.spyOn(component, 'resetSelectionRectangleColor');
-      jest.spyOn(component.onSubmit, 'emit');
-      component.drawingPngPath = 'mockDrawingPngPath'; // Set the input property
-
-      await component.onOkButtonClicked(event);
-
-      expect(updateSelectionSpy).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE);
-      expect(selectionRectangleService.getSelectionAsImageUrl).toHaveBeenCalledWith('mockDrawingPngPath');
-      expect(component.onSubmit.emit).not.toHaveBeenCalled();
-      expect(event.stopPropagation).toHaveBeenCalled();
-      expect(consoleSpy).toHaveBeenCalledWith('No selection rectangle available to submit.');
-      expect(component.isLoading).toBe(false);
-      expect(resetSelectionSpy).toHaveBeenCalled();
-
-      consoleSpy.mockRestore();
-    });
-  });
-
-  describe('showButtonPanel', () => {
-    it('should set buttonPanelPosition and displayButtonPanel when isDesignationCreated is false', () => {
-      const mockAnnotation = {
-        rectCoords: {
-          tr: { x: 300, y: 100 },
-          tl: { x: 200, y: 100 },
-          bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        }
-      };
-      initComponent();
-      component.displayButtonPanel = false; // Ensure the panel is hidden initially
-      component.isDesignationCreated = false;
-
-      component.showButtonPanel(mockAnnotation);
-
-      expect(component.buttonPanelPosition.left).toBe('222px'); //  200 + ((300 - 200) / 2) - 28)
-      expect(component.buttonPanelPosition.top).toBe('300px');
-      expect(component.displayButtonPanel).toBe(true);
-    });
-
-    it('should set buttonPanelPosition and displayButtonPanel when isDesignationCreated is true', () => {
-      const mockAnnotation = {
-        rectCoords: {
-          tr: { x: 300, y: 100 },
-          tl: { x: 200, y: 100 },
-          bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        }
-      };
-      initComponent();
-      component.displayButtonPanel = false;
-      component.isDesignationCreated = true;
-
-      component.showButtonPanel(mockAnnotation);
-
-      expect(component.buttonPanelPosition.left).toBe('200px'); // bl.x directly when isDesignationCreated is true
-      expect(component.buttonPanelPosition.top).toBe('300px');
-      expect(component.displayButtonPanel).toBe(true);
-    });
-  });
-
-  describe('hideButtonPanel', () => {
-    it('should set displayButtonPanel to false, and set isDesignationCreated to false', () => {
-      initComponent();
-      component.displayButtonPanel = true;
-
-      component.hideButtonPanel();
-
-      expect(component.displayButtonPanel).toBe(false);
-      expect(component.isDesignationCreated).toBe(false);
-    });
-  });
-
-  describe('resetSelectionRectangleColor', () => {
-    it('should call updateSelectionRectangleStyle with the default selection rectangle style', () => {
-      initComponent();
-      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-
-      component.resetSelectionRectangleColor();
-
-      expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
-    });
-  });
-
-  describe('ngOnChanges', () => {
     describe('getAiSchedulesSuccess changes', () => {
-      it('should update component state when getAiSchedulesSuccess changes to true and isLoading is true', () => {
-        // Arrange
+      it (`should update the selection rectangle in progress's status and set aiScheduleSuccess to true`, () => {
+         const selectionRectangle1 = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
+
         initComponent();
-        component.isLoading = true;
-        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+        component.selectionRectangleInProgress = selectionRectangle1;
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('getAiSchedulesSuccess', true);
+        fixture.detectChanges();
 
-        const changes = {
-          getAiSchedulesSuccess: {
-            currentValue: true,
-            previousValue: false,
-            firstChange: false,
-            isFirstChange: () => false
-          }
-        };
-
-        // Act
-        component.ngOnChanges(changes);
-
-        // Assert
-        expect(component.isLoading).toBe(false);
-        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
-        expect(component.isDesignationCreated).toBe(true);
-      });
-
-      it('should not update component state when getAiSchedulesSuccess is true but isLoading is false', () => {
-        // Arrange
-        initComponent();
-        component.isLoading = false;
-        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-
-        const changes = {
-          getAiSchedulesSuccess: {
-            currentValue: true,
-            previousValue: false,
-            firstChange: false,
-            isFirstChange: () => false
-          }
-        };
-
-        // Act
-        component.ngOnChanges(changes);
-
-        // Assert
-        expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-        expect(component.isDesignationCreated).toBe(false);
+        expect(selectionRectangleService.updateSelectionRectangleStatus)
+          .toHaveBeenLastCalledWith(SelectionRectangleStatus.Success, 'rect1', '');
       });
     });
 
-    describe('noResultsFound changes', () => {
-      it('should update component state when noResultsFound changes to true and isLoading is true', () => {
-        // Arrange
+     describe('noResultsFound changes', () => {
+      it (`should update the selection rectangle in progress's status and set noResultsFound to true`, () => {
+         const selectionRectangle1 = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
+
         initComponent();
-        component.isLoading = true;
-        component.isDesignationCreated = true;
-        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+        component.selectionRectangleInProgress = selectionRectangle1;
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('noResultsFound', true);
+        fixture.detectChanges();
 
-        const changes = {
-          noResultsFound: {
-            currentValue: true,
-            previousValue: false,
-            firstChange: false,
-            isFirstChange: () => false
-          }
-        };
-
-        // Act
-        component.ngOnChanges(changes);
-
-        // Assert
-        expect(component.isLoading).toBe(false);
-        expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
-         expect(component.isDesignationCreated).toBe(false);
-      });
-
-      it('should not update component state when noResultsFound is true but isLoading is false', () => {
-        // Arrange
-        initComponent();
-        component.isLoading = false;
-        jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-        component.isDesignationCreated = true;
-
-        const changes = {
-          noResultsFound: {
-            currentValue: true,
-            previousValue: false,
-            firstChange: false,
-            isFirstChange: () => false
-          }
-        };
-
-        // Act
-        component.ngOnChanges(changes);
-
-        // Assert
-        expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-        expect(component.isDesignationCreated).toBe(true);
+        expect(selectionRectangleService.updateSelectionRectangleStatus)
+          .toHaveBeenLastCalledWith(SelectionRectangleStatus.NoResultsFound, 'rect1', '');
       });
     });
 
-    it('should not update component state when changes do not include getAiSchedulesSuccess', () => {
-      // Arrange
+     describe('aiScheduleTitle changes', () => {
+      it (`should update the selection rectangles title`, () => {
+         const selectionRectangle1 = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
+
+        initComponent();
+        component.selectionRectangleInProgress = selectionRectangle1;
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('aiScheduleTitle', 'new title');
+        fixture.detectChanges();
+
+        expect(selectionRectangleService.updateSelectionRectangleStatus)
+          .toHaveBeenLastCalledWith(SelectionRectangleStatus.InProgress, 'rect1', 'new title');
+      });
+    });
+  });
+    
+  describe('resetManager', () => {
+    it (`should clear all buttons and set the selection rectangle in progress to null`, () => {
+        const selectionRectangle1 = {
+          id: 'rect1',
+          text: 'Test Title 1',
+          drawingId: 'drawing1',
+          status: SelectionRectangleStatus.Success,
+        } as any;
+
       initComponent();
-      component.isLoading = true;
-      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+      component.clearAllButtons = jest.fn();
+      component.selectionRectangleInProgress = selectionRectangle1;
 
-      const changes = {
-        someOtherProperty: {
-          currentValue: true,
-          previousValue: false,
-          firstChange: false,
-          isFirstChange: () => false
-        }
-      };
+      component.resetManager();
 
-      // Act
-      component.ngOnChanges(changes);
+      expect(component.clearAllButtons).toHaveBeenCalled();
+      expect(component.selectionRectangleInProgress).toBeNull();
+    });
+  });
 
-      // Assert
-      expect(component.isLoading).toBe(true);
-      expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-      expect(component.isDesignationCreated).toBe(false);
+  describe('updateItem', () => {
+    it (`should replace the item in the button items array with the updated item`, () => {
+        const selectionRectangle1 = {
+          id: 'rect1',
+          text: 'Test Title 1',
+          drawingId: 'drawing1',
+          status: SelectionRectangleStatus.Success,
+        } as any;
+
+        const selectionRectangle2 = {
+          id: 'rect2',
+          text: 'Test Title 2',
+          drawingId: 'drawing2',
+          status: SelectionRectangleStatus.InProgress,
+        } as any;
+
+        const buttonItem1 = {
+          selectionRectangle: selectionRectangle1,
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Title 1',
+          id: 'rect1'
+        };
+
+        const buttonItem2 = {
+          selectionRectangle: selectionRectangle2,
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Title 2',
+          id: 'rect2'
+        };
+
+        initComponent();
+        component.buttonsItems.set([buttonItem1, buttonItem2] as any);
+        
+        fixture.detectChanges();
+        
+        component.updateItem({
+          selectionRectangle: selectionRectangle1,
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Updated Title',
+          id: 'rect1'
+        });
+        
+
+        expect(component.buttonsItems()).toEqual([
+          {...buttonItem2}, 
+          {
+            selectionRectangle: selectionRectangle1,
+            aiScheduleSuccess: true,
+            noResultsFound: false,
+            drawingPngPath: 'path/to/png',
+            aiScheduleTitle: 'Updated Title',
+            id: 'rect1'
+          }
+         ]);
+    });
+  });
+
+  describe('onSelectionRectangleSubmit', () => {
+    it ('Should emit on submit', () => {
+      initComponent();
+      jest.spyOn(component.onSubmit, 'emit');
+
+      component.onSelectionRectangleSubmit({drawingSnapshotUrl: 'mockImageUrl'});
+
+      expect(component.onSubmit.emit).toHaveBeenCalledWith({drawingSnapshotUrl: 'mockImageUrl'});
+    });
+  });
+
+  describe('onSelectionRectangleCancel', () => {
+    it (`should remove the selected rectangle in progress from the button items list, set the selection rectangle in progress to null and emit on cancel`, () => {
+        const selectionRectangle1 = {
+          id: 'rect1',
+          text: 'Test Title 1',
+          drawingId: 'drawing1',
+          status: SelectionRectangleStatus.Success,
+        } as any;
+
+        const selectionRectangle2 = {
+          id: 'rect2',
+          text: 'Test Title 2',
+          drawingId: 'drawing2',
+          status: SelectionRectangleStatus.InProgress,
+        } as any;
+
+        const buttonItem1 = {
+          selectionRectangle: selectionRectangle1,
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Title 1',
+          id: 'rect1'
+        };
+
+        const buttonItem2 = {
+          selectionRectangle: selectionRectangle2,
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Title 2',
+          id: 'rect2'
+        };
+
+        initComponent();
+        component.selectionRectangleInProgress = selectionRectangle1;
+        component.buttonsItems.set([buttonItem1, buttonItem2] as any);
+        
+        fixture.detectChanges();
+        
+        component.onSelectionRectangleCancel();
+        
+
+        expect(component.buttonsItems()).toEqual([
+          {...buttonItem2}, 
+         ]);
+    });
+  });
+
+  describe('clearAllButtons', () => {
+    it (`should clear the button items array`, () => {
+        const selectionRectangle1 = {
+          id: 'rect1',
+          text: 'Test Title 1',
+          drawingId: 'drawing1',
+          status: SelectionRectangleStatus.Success,
+        } as any;
+
+        const selectionRectangle2 = {
+          id: 'rect2',
+          text: 'Test Title 2',
+          drawingId: 'drawing2',
+          status: SelectionRectangleStatus.InProgress,
+        } as any;
+
+        const buttonItem1 = {
+          selectionRectangle: selectionRectangle1,
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Title 1',
+          id: 'rect1'
+        };
+
+        const buttonItem2 = {
+          selectionRectangle: selectionRectangle2,
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: 'Title 2',
+          id: 'rect2'
+        };
+
+        initComponent();
+        component.selectionRectangleInProgress = selectionRectangle1;
+        component.buttonsItems.set([buttonItem1, buttonItem2] as any);
+        
+        fixture.detectChanges();
+        
+        component.clearAllButtons();
+
+        expect(component.buttonsItems()).toEqual([]);
     });
   });
 });

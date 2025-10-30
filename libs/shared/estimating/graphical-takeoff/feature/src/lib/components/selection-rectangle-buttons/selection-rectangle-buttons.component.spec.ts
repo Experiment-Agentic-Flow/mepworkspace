@@ -267,152 +267,27 @@ describe('SelectionRectangleButtonsComponent', () => {
     });
   });
 
-  // describe('hideButtonPanel', () => {
-  //   it('should set displayButtonPanel to false, and set isDesignationCreated to false', () => {
-  //     initComponent();
-  //     component.displayButtonPanel = true;
+  describe('hideButtonPanel', () => {
+    it('should set displayButtonPanel to false, and set isDesignationCreated to false', () => {
+      initComponent();
+      component.displayButtonPanel = true;
 
-  //     component.hideButtonPanel();
+      component.hideButtonPanel();
 
-  //     expect(component.displayButtonPanel).toBe(false);
-  //     expect(component.isDesignationCreated).toBe(false);
-  //   });
-  // });
+      expect(component.displayButtonPanel).toBe(false);
+      expect(component.isDesignationCreated).toBe(false);
+    });
+  });
 
-  // describe('resetSelectionRectangleColor', () => {
-  //   it('should call updateSelectionRectangleStyle with the default selection rectangle style', () => {
-  //     initComponent();
-  //     jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
+  describe('resetSelectionRectangleColor', () => {
+    it('should call updateSelectionRectangleStyle with the default selection rectangle style', () => {
+      initComponent();
+      jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
 
-  //     component.resetSelectionRectangleColor();
+      component.resetSelectionRectangleColor();
 
-  //     expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
-  //   });
-  // });
-
-  // describe('ngOnChanges', () => {
-  //   describe('getAiSchedulesSuccess changes', () => {
-  //     it('should update component state when getAiSchedulesSuccess changes to true and isLoading is true', () => {
-  //       // Arrange
-  //       initComponent();
-  //       component.isLoading = true;
-  //       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-
-  //       const changes = {
-  //         getAiSchedulesSuccess: {
-  //           currentValue: true,
-  //           previousValue: false,
-  //           firstChange: false,
-  //           isFirstChange: () => false
-  //         }
-  //       };
-
-  //       // Act
-  //       component.ngOnChanges(changes);
-
-  //       // Assert
-  //       expect(component.isLoading).toBe(false);
-  //       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
-  //       expect(component.isDesignationCreated).toBe(true);
-  //     });
-
-  //     it('should not update component state when getAiSchedulesSuccess is true but isLoading is false', () => {
-  //       // Arrange
-  //       initComponent();
-  //       component.isLoading = false;
-  //       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-
-  //       const changes = {
-  //         getAiSchedulesSuccess: {
-  //           currentValue: true,
-  //           previousValue: false,
-  //           firstChange: false,
-  //           isFirstChange: () => false
-  //         }
-  //       };
-
-  //       // Act
-  //       component.ngOnChanges(changes);
-
-  //       // Assert
-  //       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-  //       expect(component.isDesignationCreated).toBe(false);
-  //     });
-  //   });
-
-  //   describe('noResultsFound changes', () => {
-  //     it('should update component state when noResultsFound changes to true and isLoading is true', () => {
-  //       // Arrange
-  //       initComponent();
-  //       component.isLoading = true;
-  //       component.isDesignationCreated = true;
-  //       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-
-  //       const changes = {
-  //         noResultsFound: {
-  //           currentValue: true,
-  //           previousValue: false,
-  //           firstChange: false,
-  //           isFirstChange: () => false
-  //         }
-  //       };
-
-  //       // Act
-  //       component.ngOnChanges(changes);
-
-  //       // Assert
-  //       expect(component.isLoading).toBe(false);
-  //       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE);
-  //        expect(component.isDesignationCreated).toBe(false);
-  //     });
-
-  //     it('should not update component state when noResultsFound is true but isLoading is false', () => {
-  //       // Arrange
-  //       initComponent();
-  //       component.isLoading = false;
-  //       jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-  //       component.isDesignationCreated = true;
-
-  //       const changes = {
-  //         noResultsFound: {
-  //           currentValue: true,
-  //           previousValue: false,
-  //           firstChange: false,
-  //           isFirstChange: () => false
-  //         }
-  //       };
-
-  //       // Act
-  //       component.ngOnChanges(changes);
-
-  //       // Assert
-  //       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-  //       expect(component.isDesignationCreated).toBe(true);
-  //     });
-  //   });
-
-  //   it('should not update component state when changes do not include getAiSchedulesSuccess', () => {
-  //     // Arrange
-  //     initComponent();
-  //     component.isLoading = true;
-  //     jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
-
-  //     const changes = {
-  //       someOtherProperty: {
-  //         currentValue: true,
-  //         previousValue: false,
-  //         firstChange: false,
-  //         isFirstChange: () => false
-  //       }
-  //     };
-
-  //     // Act
-  //     component.ngOnChanges(changes);
-
-  //     // Assert
-  //     expect(component.isLoading).toBe(true);
-  //     expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
-  //     expect(component.isDesignationCreated).toBe(false);
-  //   });
-  // });
+      expect(selectionRectangleService.updateSelectionRectangleStyle)
+      .toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE, 'test-id');
+    });
+  });
 });
