@@ -1,15 +1,13 @@
 import { AfterViewInit, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ConvertedDrawingStatus,
   Drawing,
-  DrawingVersioningFailure,
   DrawingVersioningResults,
   StatusType,
   VersionDrawingRequest,
@@ -34,13 +32,15 @@ import {
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
+import { ItemClickEvent } from 'devextreme/ui/context_menu';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { distinctUntilChanged, map, take, takeUntil } from 'rxjs/operators';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
@@ -65,25 +65,30 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
-  drawings$: Observable<Drawing[]>;
+  private readonly drawings$ = combineLatest([
+    this.drawingsFacade.currentActiveAndInactiveDrawings$,
+    this.drawingsFacade.convertingDrawings$,
+  ]).pipe(
+    map(([all, converting]) => [
+      ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
+      ...converting,
+    ])
+  );
   drawings: GridRowDrawing[] = [];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
-  oldDrawingName: string;
+  private oldDrawingName: string;
   newDrawingNumberText: string;
-  oldDrawingNumberText: string;
+  private oldDrawingNumberText: string;
   newDrawingVersionText: string;
-  oldDrawingVersionText: string;
-  scalesMenuData;
+  private oldDrawingVersionText: string;
+  scalesMenuData: { id: string; text: string; scale: Scale }[] = [];
   selectAll = false;
-  userId: string = undefined;
   selectedEstimateId: string;
-  selectedEstimateName: string;
+  private selectedEstimateName: string;
   expandedRows = [];
   selectedDrawingsForLinking: Drawing[] = [];
-  linkingDialogVisible = true;
   isProgressDialogVisible = false;
-  failures: DrawingVersioningFailure[] = [];
   drawingVersioningSuccessSnackbarConfig = null;
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
@@ -98,7 +103,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingRecentlyFailedConversionResults: ConvertedDrawingStatus[] = [];
 
   addDrawingsMode: AddDrawingsMode;
-  enableTrimbleConnectProjects$: Observable<boolean> = this.config.enableTrimbleConnectProjects$;
+  private readonly enableTrimbleConnectProjects$: Observable<boolean> = this.config.enableTrimbleConnectProjects$;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
     this.enableTrimbleConnectProjects$,
     this.estimatesApi.selectedEstimate$,
@@ -122,7 +127,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly uploadButtonId = 'new-drawing-list-upload-button';
   uploadButtonElement: HTMLElement;
 
-  noDigitalDrawingsSelected$ = new BehaviorSubject(true);
+  readonly noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
   private isExportInProgress$ = new BehaviorSubject(false);
   isBusy$ = combineLatest([
@@ -155,21 +160,21 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private reloadAIDetectionsTimeoutId = -1;
 
   constructor(
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
     private autocountApi: AutocountApi,
+    private dialogService: MepDialogService,
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
+    private logger: Logger,
     private newDrawingsListGridConfig: DrawingGridConfig,
-    private scalesService: ScalesService,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private dialogService: MepDialogService,
-    private router: Router,
-    private versionDrawingsFacade: VersionDrawingsFacade,
-    private authenticateApi: AuthenticateApi,
     private readonly projectsApi: ProjectsApi,
+    private router: Router,
+    private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private versionDrawingsFacade: VersionDrawingsFacade
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
@@ -177,21 +182,24 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.addDrawingsMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((mode) => {
       this.addDrawingsMode = mode;
     });
+
+    combineLatest([this.drawings$, this.autocountApi.doneAIDetections$, this.autocountApi.pendingAIDetections$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([allDrawings, doneAIDetections, pendingAIDetections]) => {
+        this.drawings = this.createGridRowDrawings(allDrawings as Drawing[], doneAIDetections, pendingAIDetections);
+
+        this.gridOptions.dataSource = this.drawings;
+        this.mepGrid?.dxGrid?.instance?.option('dataSource', this.drawings);
+
+        this.drawingsCount = this.drawings.length;
+      });
+
+    this.configureGridOptions();
   }
 
   dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit(): void {
-    this.configureGridOptions();
-
-    this.authenticateApi.userId$
-      .pipe(
-        take(1),
-        tap((userId) => (this.userId = userId)),
-        map((userId) => `new-drawing-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
-
     this.drawingsFacade.activeSort$
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((activeSort) => {
@@ -223,46 +231,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           columns: [...columns],
         };
         this.configureGridOptions();
-      });
-
-    this.drawings$ = combineLatest([
-      this.drawingsFacade.currentActiveAndInactiveDrawings$,
-      this.drawingsFacade.convertingDrawings$,
-    ]).pipe(
-      map(([all, converting]) => [
-        ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
-        ...(converting as Drawing[]),
-      ])
-    );
-
-    combineLatest([
-      this.drawings$,
-      this.scalesService.scales$,
-      this.autocountApi.doneAIDetections$,
-      this.autocountApi.pendingAIDetections$,
-    ])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, allScales, doneAIDetections, pendingAIDetections]) => {
-        const drawings = allDrawings.map((drawing) => {
-          drawing = { ...drawing };
-
-          if (!drawing.imagePath && !drawing.pngPath) {
-            drawing.createdDate = null;
-          }
-
-          if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
-            drawing.scaleId = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
-          }
-
-          return drawing;
-        });
-
-        // Dont update the grid If drawing versioning is in progress
-        if (!this.isProgressDialogVisible) {
-          this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
-          this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
-          this.drawingsCount = this.drawings.length;
-        }
       });
 
     this.scalesService.scales$.pipe(takeUntil(this.unsubscribe$)).subscribe((scaleData) => {
@@ -375,24 +343,36 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     doneAIDetections: AIDetectionStatus[],
     pendingAIDetections: AIDetectionStatus[]
   ): GridRowDrawing[] {
-    const gridRowDrawings = drawings.map((drawing) => {
-      const gridRowDrawing = { ...drawing } as GridRowDrawing;
-      gridRowDrawing.previousVersions = {
-        expanded: this.expandedRows.includes(gridRowDrawing.id),
-        hasPreviousDrawings: drawings.some((d) => d.activeVersionId === gridRowDrawing.id),
-      };
-      gridRowDrawing.hasPendingAIDetection = pendingAIDetections.some((x) => x.drawingUrl === gridRowDrawing.pngPath);
-      gridRowDrawing.hasDoneAIDetection =
-        !gridRowDrawing.hasPendingAIDetection && doneAIDetections.some((x) => x.drawingUrl === gridRowDrawing.pngPath);
+    const gridRowDrawings = drawings
+      .filter((d) => !d.activeVersionId)
+      .map((drawing) => {
+        let aiStatus: '' | 'pending' | 'done' = '';
+        if (pendingAIDetections.some((x) => x.drawingUrl === drawing.pngPath)) {
+          aiStatus = 'pending';
+        } else if (doneAIDetections.some((x) => x.drawingUrl === drawing.pngPath)) {
+          aiStatus = 'done';
+        }
 
-      return gridRowDrawing;
-    });
+        const gridRowDrawing: GridRowDrawing = {
+          ...drawing,
+          createdDate: !drawing.imagePath && !drawing.pngPath ? null : drawing.createdDate,
+          previousVersions: {
+            expanded: this.expandedRows.includes(drawing.id),
+            hasPreviousDrawings: drawings.some((d) => d.activeVersionId === drawing.id),
+          },
+          hasPendingAIDetection: aiStatus === 'pending',
+          hasDoneAIDetection: aiStatus === 'done',
+        };
 
+        return gridRowDrawing;
+      });
+
+    // TODO: side effect does not belong to createGridRowDrawings
     if (pendingAIDetections.length > 0 && gridRowDrawings.length > 0) {
       this.reloadAIDetectionsStatus(gridRowDrawings[0].estimateId);
     }
 
-    return gridRowDrawings.filter((d) => !d.activeVersionId);
+    return gridRowDrawings;
   }
 
   private reloadAIDetectionsStatus(estimateId: string) {
@@ -405,13 +385,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
+
+    this.gridOptions.dataSource = this.drawings;
+
     this.gridOptions.masterDetail = {
       enabled: false,
       template: 'previousVersionsTemplate',
     };
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.mode = 'infinite';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.scrolling.showScrollbar = 'always';
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.selection.mode = 'multiple';
@@ -492,7 +475,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       ...defaultCustomButtonToolbarItem,
       id: 'versionDrawingsMenuButton',
       dataProductId: 'versionDrawingsGridToolbarButton',
-      disableItem$: of(this.drawings?.length > 0),
       tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
       imageSrc: 'assets/estimation/images/version-drawings.svg',
       itemClicked: () => {
@@ -783,23 +765,26 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  setScaleOnSelectedDrawings({ itemData: { scale } }, selectedDrawingIds = []) {
+  setScaleOnSelectedDrawings(e: ItemClickEvent, selectedDrawingIds: string[]) {
+    const scale = (e.itemData as any).scale;
+    if (!scale) {
+      return;
+    }
+
     const selectedDrawings = this.drawings.filter(
       (x) => selectedDrawingIds.includes(x.id) && (x.imagePath || x.pngPath)
     );
-    const filteredDrawingIds = selectedDrawings.map((f) => f.id);
-
-    if (!filteredDrawingIds.length || !scale) {
+    if (!selectedDrawings.length) {
       return;
     }
 
     const drawingContainsAnnotations = selectedDrawings.some((x) => x.hasAnnotations);
-
     if (drawingContainsAnnotations) {
       this.toggleDialog(true);
       return;
     }
 
+    const filteredDrawingIds = selectedDrawings.map((f) => f.id);
     this.drawingsFacade.editMultipleDrawingsScale(filteredDrawingIds, scale);
   }
 
@@ -858,7 +843,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.sharedGraphicalTakeoffApi
       .exportDrawings(selectedDigitalDrawingIds, this.selectedEstimateName)
       .catch((err) => {
-        console.error(err);
+        this.logger.error(err);
         this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
       })
       .then(() => {
