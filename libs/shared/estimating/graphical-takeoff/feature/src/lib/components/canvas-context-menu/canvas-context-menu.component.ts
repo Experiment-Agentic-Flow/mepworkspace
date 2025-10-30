@@ -230,10 +230,12 @@ export class CanvasContextMenuComponent {
       ];
 
       endpointsItems.push(
-        ...endPoints.map((endPoint) => ({
-          id: `connectToEndpoint-${endPoint.annotationId}`,
-          text: endPoint.name,
-        }))
+        ...endPoints
+          .filter((endPoint) => endPoint.annotationId !== contextInfo.selectedObject.id)
+          .map((endPoint) => ({
+            id: `connectToEndpoint-${endPoint.annotationId}`,
+            text: endPoint.name,
+          }))
       );
 
       endpointsItems[endpointsItems.length - 1].bottomDivider = true;
