@@ -1,28 +1,42 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxPopupTestDoubleComponent,
+  DxTemplateTestDoubleDirective,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SvgIconComponent } from 'angular-svg-icon';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { KeyboardShortcutsComponent } from '../keyboard-shortcuts/keyboard-shortcuts.component';
-import { ToolbarButtonData, ToolbarButtonsComponent } from './toolbar-buttons.component';
+import { ToolbarButtonData, ToolbarButtonDataGroup, ToolbarButtonsComponent } from './toolbar-buttons.component';
+import { DxPopupModule, DxTooltipComponent } from 'devextreme-angular';
 
 describe('ToolbarButtonsComponent', () => {
   let component: ToolbarButtonsComponent;
   let fixture: ComponentFixture<ToolbarButtonsComponent>;
+  let mockUserSettingsApi: jest.Mocked<UserSettingsApi>;
 
   beforeEach(async () => {
+    mockUserSettingsApi = {
+      userSettings: jest.fn().mockReturnValue({}),
+      updateUserSettings: jest.fn(),
+    } as any;
+
     await TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
+      imports: [MockModule(DxPopupModule)],
       declarations: [
         ToolbarButtonsComponent,
+        MockComponent(DxTooltipComponent),
         MockComponent(SvgIconComponent),
         MockComponent(KeyboardShortcutsComponent),
       ],
+      providers: [{ provide: UserSettingsApi, useValue: mockUserSettingsApi }],
     }).compileComponents();
   });
 
   function createComponent(
-    dataSource: ToolbarButtonData[],
+    dataSource: (ToolbarButtonData | ToolbarButtonDataGroup)[],
     tooltipPosition?: 'right' | 'left' | 'bottom'
   ): ToolbarButtonsComponent {
     fixture = TestBed.createComponent(ToolbarButtonsComponent);
@@ -51,6 +65,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn1',
         dataTestId: 'test',
         dataProductId: 'product',
         keyboardShortcut: {
@@ -80,6 +95,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn1',
         dataTestId: 'test1',
         dataProductId: 'product1',
         keyboardShortcut: {
@@ -93,6 +109,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn2',
         dataTestId: 'test2',
         dataProductId: 'product2',
         keyboardShortcut: {
@@ -106,6 +123,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn3',
         dataTestId: 'test3',
         dataProductId: 'product3',
       },
@@ -136,6 +154,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn1',
         dataTestId: 'test1',
         dataProductId: 'product1',
         keyboardShortcut: {
@@ -149,6 +168,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn2',
         dataTestId: 'test2',
         dataProductId: 'product2',
         keyboardShortcut: {
@@ -175,6 +195,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn1',
         dataTestId: 'test',
         dataProductId: 'product',
         keyboardShortcut: {
@@ -195,6 +216,7 @@ describe('ToolbarButtonsComponent', () => {
         isDisabled$: of(false),
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
+        id: 'btn1',
         dataTestId: 'test',
         dataProductId: 'product',
         keyboardShortcut: {
@@ -205,5 +227,401 @@ describe('ToolbarButtonsComponent', () => {
     ];
     createComponent(dataSource);
     expect(component.tooltipPosition()).toBe('bottom');
+  });
+
+  describe('ToolbarButtonDataGroup support', () => {
+    it('should initialize selectedButtonIdByKey with first button when no user settings', () => {
+      const dataSource: (ToolbarButtonData | ToolbarButtonDataGroup)[] = [
+        {
+          key: 'group1',
+          buttons: [
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn1',
+              dataTestId: 'test1',
+              dataProductId: 'product1',
+            },
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn2',
+              dataTestId: 'test2',
+              dataProductId: 'product2',
+            },
+          ],
+        },
+      ];
+
+      createComponent(dataSource);
+
+      expect(component.selectedButtonIdByKey()['group1']).toBe('btn1');
+    });
+
+    it('should initialize selectedButtonIdByKey from user settings', () => {
+      mockUserSettingsApi.userSettings.mockReturnValue({
+        'toolbar-button-option_group1': 'btn2',
+      });
+
+      const dataSource: (ToolbarButtonData | ToolbarButtonDataGroup)[] = [
+        {
+          key: 'group1',
+          buttons: [
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn1',
+              dataTestId: 'test1',
+              dataProductId: 'product1',
+            },
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn2',
+              dataTestId: 'test2',
+              dataProductId: 'product2',
+            },
+          ],
+        },
+      ];
+
+      createComponent(dataSource);
+
+      expect(component.selectedButtonIdByKey()['group1']).toBe('btn2');
+    });
+
+    it('should handle multiple groups', () => {
+      mockUserSettingsApi.userSettings.mockReturnValue({
+        'toolbar-button-option_group1': 'btn2',
+        'toolbar-button-option_group2': 'btn4',
+      });
+
+      const dataSource: (ToolbarButtonData | ToolbarButtonDataGroup)[] = [
+        {
+          key: 'group1',
+          buttons: [
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn1',
+              dataTestId: 'test1',
+              dataProductId: 'product1',
+            },
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn2',
+              dataTestId: 'test2',
+              dataProductId: 'product2',
+            },
+          ],
+        },
+        {
+          key: 'group2',
+          buttons: [
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn3',
+              dataTestId: 'test3',
+              dataProductId: 'product3',
+            },
+            {
+              onClick: jest.fn(),
+              isActive$: of(false),
+              isDisabled$: of(false),
+              tooltipText$: of(''),
+              icon$: of({ svgSrc: '' }),
+              id: 'btn4',
+              dataTestId: 'test4',
+              dataProductId: 'product4',
+            },
+          ],
+        },
+      ];
+
+      createComponent(dataSource);
+
+      expect(component.selectedButtonIdByKey()['group1']).toBe('btn2');
+      expect(component.selectedButtonIdByKey()['group2']).toBe('btn4');
+    });
+  });
+
+  describe('buttons computed property', () => {
+    it('should map groups to selected button with options', () => {
+      mockUserSettingsApi.userSettings.mockReturnValue({
+        'toolbar-button-option_group1': 'btn2',
+      });
+
+      const btn1: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn1',
+        dataTestId: 'test1',
+        dataProductId: 'product1',
+      };
+
+      const btn2: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn2',
+        dataTestId: 'test2',
+        dataProductId: 'product2',
+      };
+
+      const dataSource: (ToolbarButtonData | ToolbarButtonDataGroup)[] = [
+        {
+          key: 'group1',
+          buttons: [btn1, btn2],
+        },
+      ];
+
+      createComponent(dataSource);
+
+      const buttons = component.buttons();
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0].key).toBe('group1');
+      expect(buttons[0].value).toBe(btn2);
+      expect(buttons[0].options).toEqual([btn1, btn2]);
+    });
+
+    it('should map individual buttons with empty key and options', () => {
+      const btn1: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn1',
+        dataTestId: 'test1',
+        dataProductId: 'product1',
+      };
+
+      const dataSource: (ToolbarButtonData | ToolbarButtonDataGroup)[] = [btn1];
+
+      createComponent(dataSource);
+
+      const buttons = component.buttons();
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0].key).toBe('');
+      expect(buttons[0].value).toBe(btn1);
+      expect(buttons[0].options).toEqual([]);
+    });
+
+    it('should handle mixed groups and individual buttons', () => {
+      mockUserSettingsApi.userSettings.mockReturnValue({
+        'toolbar-button-option_group1': 'btn2',
+      });
+
+      const btn1: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn1',
+        dataTestId: 'test1',
+        dataProductId: 'product1',
+      };
+
+      const btn2: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn2',
+        dataTestId: 'test2',
+        dataProductId: 'product2',
+      };
+
+      const btn3: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn3',
+        dataTestId: 'test3',
+        dataProductId: 'product3',
+      };
+
+      const dataSource: (ToolbarButtonData | ToolbarButtonDataGroup)[] = [
+        {
+          key: 'group1',
+          buttons: [btn1, btn2],
+        },
+        btn3,
+      ];
+
+      createComponent(dataSource);
+
+      const buttons = component.buttons();
+      expect(buttons).toHaveLength(2);
+      expect(buttons[0].key).toBe('group1');
+      expect(buttons[0].value).toBe(btn2);
+      expect(buttons[0].options).toEqual([btn1, btn2]);
+      expect(buttons[1].key).toBe('');
+      expect(buttons[1].value).toBe(btn3);
+      expect(buttons[1].options).toEqual([]);
+    });
+  });
+
+  describe('onOptionClick', () => {
+    it('should call onClick callback', () => {
+      const onClick = jest.fn();
+      const option: ToolbarButtonData = {
+        onClick,
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn1',
+        dataTestId: 'test1',
+        dataProductId: 'product1',
+      };
+
+      createComponent([option]);
+
+      component.onOptionClick('group1', option);
+
+      expect(onClick).toHaveBeenCalled();
+    });
+
+    it('should update selectedButtonIdByKey when different button selected', () => {
+      createComponent([]);
+
+      component.selectedButtonIdByKey.set({ group1: 'btn1' });
+      fixture.detectChanges();
+
+      const option: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn2',
+        dataTestId: 'test2',
+        dataProductId: 'product2',
+      };
+
+      component.onOptionClick('group1', option);
+
+      expect(component.selectedButtonIdByKey()['group1']).toBe('btn2');
+    });
+
+    it('should call updateUserSettings when different button selected', () => {
+      createComponent([]);
+
+      component.selectedButtonIdByKey.set({ group1: 'btn1' });
+      fixture.detectChanges();
+
+      const option: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn2',
+        dataTestId: 'test2',
+        dataProductId: 'product2',
+      };
+
+      component.onOptionClick('group1', option);
+
+      expect(mockUserSettingsApi.updateUserSettings).toHaveBeenCalledWith('toolbar-button-option_group1', 'btn2');
+    });
+
+    it('should not call updateUserSettings when same button selected', () => {
+      createComponent([]);
+
+      component.selectedButtonIdByKey.set({ group1: 'btn1' });
+      fixture.detectChanges();
+
+      const option: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn1',
+        dataTestId: 'test1',
+        dataProductId: 'product1',
+      };
+
+      mockUserSettingsApi.updateUserSettings.mockClear();
+      component.onOptionClick('group1', option);
+
+      expect(mockUserSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+    });
+
+    it('should set isButtonPickerVisible to false', () => {
+      createComponent([]);
+
+      component.isButtonPickerVisible.set(true);
+      fixture.detectChanges();
+
+      const option: ToolbarButtonData = {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn1',
+        dataTestId: 'test1',
+        dataProductId: 'product1',
+      };
+
+      component.onOptionClick('group1', option);
+
+      expect(component.isButtonPickerVisible()).toBe(false);
+    });
+  });
+
+  describe('button picker visibility', () => {
+    it('should set isButtonPickerVisible to true on dropdownOnClick', () => {
+      createComponent([]);
+
+      component.isButtonPickerVisible.set(false);
+      component.dropdownOnClick();
+
+      expect(component.isButtonPickerVisible()).toBe(true);
+    });
+
+    it('should set isButtonPickerVisible to false on onDropdownHiding', () => {
+      createComponent([]);
+
+      component.isButtonPickerVisible.set(true);
+      component.onDropdownHiding();
+
+      expect(component.isButtonPickerVisible()).toBe(false);
+    });
   });
 });
