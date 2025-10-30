@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, input, Output, signal } from '@angular/core';
+import { Component, effect, EventEmitter, input, Input, Output, SimpleChanges } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -19,8 +19,8 @@ export class SelectionRectangleButtonsComponent {
   };
   displayButtonPanel: boolean = false;
   buttonsList: { id: string; label: string; action: string }[] = [];
-  isLoading = signal(false);
-  isDesignationCreated = signal(false);
+  isLoading: boolean = false;
+  isDesignationCreated: boolean = false;
   buttonItem = input<SelectionRectangleButtonItem>();
 
   @Output() onSubmit = new EventEmitter<{ drawingSnapshotUrl: string }>();
@@ -29,7 +29,7 @@ export class SelectionRectangleButtonsComponent {
   constructor(private selectionRectangleService: SelectionRectangleService) {
     effect(() => {
       const selectionRectangleButtonsItem = this.buttonItem();
-      this.isDesignationCreated.set(selectionRectangleButtonsItem?.aiScheduleSuccess || false);
+      this.isDesignationCreated = selectionRectangleButtonsItem?.aiScheduleSuccess || false;
 
       if (!!selectionRectangleButtonsItem.selectionRectangle) {
         this.showButtonPanel(selectionRectangleButtonsItem.selectionRectangle);
@@ -41,30 +41,30 @@ export class SelectionRectangleButtonsComponent {
     effect(() => {
       const aiScheduleSuccess = this.buttonItem().aiScheduleSuccess;
 
-      if (aiScheduleSuccess === true && this.isLoading()) {
-        this.isLoading.set(false);
+      if (aiScheduleSuccess === true && this.isLoading) {
+        this.isLoading = false;
         this.selectionRectangleService.updateSelectionRectangleStyle(
           StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE,
           this.buttonItem().selectionRectangle.id
         );
          
-        this.isDesignationCreated.set(true);
+        this.isDesignationCreated = true;
       }
     });
 
     effect(() => {
       const noResultsFound = this.buttonItem().noResultsFound;
 
-      if (noResultsFound === true && this.isLoading()) {
-        this.isLoading.set(false);
+      if (noResultsFound === true && this.isLoading) {
+        this.isLoading = false;
         this.resetSelectionRectangleColor();
-        this.isDesignationCreated.set(false);
+        this.isDesignationCreated = false;
       }
     });
   }
 
   async onOkButtonClicked(event: MouseEvent) {
-    this.isLoading.set(true);
+    this.isLoading = true;
     this.selectionRectangleService.updateSelectionRectangleStyle(
       StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE,
       this.buttonItem().selectionRectangle.id
@@ -78,7 +78,7 @@ export class SelectionRectangleButtonsComponent {
     if (!selectionUrl) {
       console.error('No selection rectangle available to submit.');
       this.resetSelectionRectangleColor();
-      this.isLoading.set(false);
+      this.isLoading = false;
     } else {
       this.onSubmit.emit({ drawingSnapshotUrl: selectionUrl });
     }
@@ -87,12 +87,12 @@ export class SelectionRectangleButtonsComponent {
   }
 
   onCancelButtonClicked(event: MouseEvent): void {
-    if (this.isLoading()) {
-      this.isLoading.set(false);
+    if (this.isLoading) {
+      this.isLoading = false;
       this.resetSelectionRectangleColor();
-      this.isDesignationCreated.set(false);
+      this.isDesignationCreated = false;
     } else {
-      this.isDesignationCreated.set(false);
+      this.isDesignationCreated = false;
       this.selectionRectangleService.cancelSelectionRectangle(this.buttonItem().selectionRectangle.id);
     }
 
@@ -104,7 +104,7 @@ export class SelectionRectangleButtonsComponent {
     const halfWidth = relativeWidth / 2;
     let leftPosition: number;
 
-    if (this.isDesignationCreated()) {
+    if (this.isDesignationCreated) {
       leftPosition = selectionRectangle.rectCoords.bl.x;
     } else {
       leftPosition = (selectionRectangle.rectCoords.bl.x + halfWidth) - 28;
@@ -119,7 +119,7 @@ export class SelectionRectangleButtonsComponent {
 
   hideButtonPanel(): void {
     this.displayButtonPanel = false;
-    this.isDesignationCreated.set(false);
+    this.isDesignationCreated = false;
   }
 
   resetSelectionRectangleColor(): void {
