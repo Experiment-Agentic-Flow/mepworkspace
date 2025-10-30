@@ -71,7 +71,6 @@
     }
   }
 
-  // Unified accordion styling
   ::ng-deep #typicalsAccordion {
     flex: 1;
     width: 100%;
@@ -97,15 +96,21 @@
       flex-direction: column;
       min-height: 0;
 
-      // When item is open, it should grow
       &.dx-item-selected {
-        flex: 1;
+        flex: 1 1 auto;
       }
 
-      // When item is closed, just header height
       &:not(.dx-item-selected) {
         flex: 0 0 auto;
       }
+    }
+
+    .dx-item:first-child.dx-item-selected {
+      flex: 0 1 auto;
+    }
+
+    .dx-item:last-child.dx-item-selected {
+      flex: 1 1 auto;
     }
 
     .dx-accordion-item-title {
@@ -119,7 +124,7 @@
     .dx-accordion-item-body {
       margin: 0 0 2px 1px;
       padding: 0 18px 0 0;
-      flex: 1;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -153,7 +158,6 @@
       }
     }
 
-    // Custom scrollbar styling
     .dx-scrollbar-vertical .dx-scrollbar-hoverable,
     .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover,
     .dx-scrollbar-vertical .dx-scrollable-scroll,
@@ -169,7 +173,6 @@
     }
   }
 
-  // Component sizing
   mep-work-breakdown-quantity-grid,
   mep-typical-items-grid {
     width: 100%;
