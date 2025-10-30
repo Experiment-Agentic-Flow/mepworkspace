@@ -551,6 +551,38 @@ describe('ManageJobComponent', () => {
         expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
       });
     });
+
+    it('should reset form to default values when switching from edit to create mode', () => {
+      const component = createComponent();
+      stateService.hasProjectsFeatureOnLC$ = of(true);
+      component.ngOnInit();
+
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        name: 'Existing Job Name',
+        measurementSystem: MeasurementSystem.MetricScale,
+        projectId: 'existing-project-id',
+        industry: Industry.Electrical,
+        status: 'InProgress',
+      } as Estimate;
+      
+      component.onShowing();
+      
+      expect(component.jobForm.controls.name.value).toEqual('Existing Job Name');
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.MetricScale);
+
+      // Switch to create mode
+      component.isNewJob = true;
+      component.projectId = 'project-id';
+      component.isOnAllJobsPage = false;
+      
+      component.onShowing();
+
+      expect(component.jobForm.controls.name.value).toEqual('');
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+      expect(component.selectedProjectId).toEqual('project-id');
+      expect(component.isSubmitted).toBe(false);
+    });
   });
 
   describe('onSubmit', () => {

@@ -69,7 +69,7 @@ export class ManageJobComponent implements OnInit {
   isTrimbleConnectProjectsFeatureEnabled = false;
 
   private isNoProjectSelected: boolean;
- 
+
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
   constructor(
@@ -133,6 +133,11 @@ export class ManageJobComponent implements OnInit {
     this.isSubmitted = false;
     this.setDefaultValues();
     if (this.isNewJob) {
+      this.jobForm.reset({
+        name: '',
+        measurementSystem: this.getDefaultMeasurementSystem(),
+      });
+
       if (this.isNoProjectSelected) {
         this.selectedProject = this.createNewProjectOption;
       } else {
