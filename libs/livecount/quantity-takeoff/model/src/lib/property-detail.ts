@@ -9,4 +9,5 @@ export interface PropertyDetail {
   isManuallyEdited?: boolean;
   propertyType?: PropertyType;
   unit?: string;
+  drawingId?: string;
 }
