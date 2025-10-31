@@ -18,7 +18,7 @@ describe('CmsAuthService', () => {
 
     mockConfigStub = {
       cmsAuthUrl: 'http://mock-cms-auth-url',
-      applicationName: 'MockApp'
+      agentName: 'agentName'
     } as MepChatBotDataAccessConfig;
 
     TestBed.configureTestingModule({
@@ -44,14 +44,14 @@ describe('CmsAuthService', () => {
   it('should call initializeSession on the cmsAuth service', (done) => {
     const cmsAuthService = TestBed.inject(CmsAuthService);
 
-    cmsAuthService.initializeSession(mockConfigStub.applicationName).subscribe(response => {
+    cmsAuthService.initializeSession(mockConfigStub.agentName).subscribe(response => {
       expect(response).toEqual(mockSessionResponse);
       done();
     });
 
     const req = httpTestingController.expectOne(`${cmsAuthService.cmsAuthUrl}/v1/tokens`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ agentName: mockConfigStub.applicationName });
+    expect(req.request.body).toEqual({ agentName: mockConfigStub.agentName });
 
     req.flush(mockSessionResponse);
   });
