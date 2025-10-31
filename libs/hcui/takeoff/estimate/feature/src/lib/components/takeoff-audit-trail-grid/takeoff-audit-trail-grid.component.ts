@@ -373,7 +373,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.handleEditAction();
+          this.editSelectedItem();
         },
         visible: true,
       }),
@@ -527,7 +527,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteItemFunctionality();
+          this.confirmDeleteSelectedItems();
         },
       }),
       getToolbarSeparator(),
@@ -739,7 +739,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedItemIds = e.selectedRowsData.map((item) => item.id);
   }
 
-  deleteSelectedRows() {
+  deleteSelectedItems() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
@@ -1130,10 +1130,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private handleContextMenuAction(action: TakeoffContextMenuAction): void {
     switch (action) {
       case 'delete':
-        this.deleteItemFunctionality();
+        this.confirmDeleteSelectedItems();
         break;
       case 'edit':
-        this.handleEditAction();
+        this.editSelectedItem();
         break;
       case 'duplicate':
         this.duplicateMultipleItems();
@@ -1149,7 +1149,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  private deleteItemFunctionality() {
+  private confirmDeleteSelectedItems() {
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle`),
       message: this.translocoService.translate(`estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage`),
@@ -1164,12 +1164,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.deleteSelectedRows();
+        this.deleteSelectedItems();
       }
     });
   }
 
-  private handleEditAction() {
+  private editSelectedItem() {
     const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
     if (selectedItem.catalog === Catalog.Typical) {
