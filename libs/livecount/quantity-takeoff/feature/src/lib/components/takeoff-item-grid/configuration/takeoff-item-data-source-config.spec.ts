@@ -992,27 +992,37 @@ describe('TakeoffItemDataSourceConfig', () => {
     });
   });
 
-  describe('deleteTakeoffElement', () => {
+  describe('Element Deletion via DataSource API', () => {
     let config: TakeoffItemDataSourceConfig;
     let opfsService: QuantityTakeoffOPFSService;
 
     const elementId = 'element-1';
     const parentId = 'parent-1';
+    const estimateId = 'estimate-123';
 
-    const mockParentItem = {
-      id: 'parent-1',
+    const mockElement = {
+      id: elementId,
+      parentId: parentId,
       itemType: QuantityTakeoffItemType.objectType,
       origin: OriginType.model3D,
-      count: { value: 10 },
-      length: { value: 20 },
+      count: { value: 3 },
+      length: { value: 8 },
     } as ConnectFileItem;
 
-    const mockChildElement = [
+    const mockParentItem = {
+      id: parentId,
+      itemType: QuantityTakeoffItemType.objectType,
+      origin: OriginType.model3D,
+      count: { value: 10, isManuallyEdited: false },
+      length: { value: 20, isManuallyEdited: false },
+    } as ConnectFileItem;
+
+    const mockRemainingChildren = [
       {
         id: 'element-2',
         itemType: QuantityTakeoffItemType.objectType,
         origin: OriginType.model3D,
-        parentId: 'parent-1',
+        parentId: parentId,
         count: { value: 5 },
         length: { value: 10 },
       } as ConnectFileItem,
@@ -1028,96 +1038,129 @@ describe('TakeoffItemDataSourceConfig', () => {
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemDataSourceConfig);
       opfsService = TestBed.inject(QuantityTakeoffOPFSService);
+      config['selectedEstimateId'] = estimateId;
 
       // Mock console for testing
       jest.spyOn(console, 'error').mockImplementation(() => {});
       jest.spyOn(console, 'warn').mockImplementation(() => {});
 
-      // Setup mocks
+      // Setup OPFS service mocks (external dependencies only)
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(true);
-      jest
-        .spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
-        .mockReturnValue(of(mockChildElement));
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties').mockReturnValue(of(mockRecomputedValues));
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(mockParentItem);
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+        .mockReturnValue(of(mockRemainingChildren));
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+        .mockReturnValue(of(mockRecomputedValues));
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(true);
-
-      // Mock the private methods
-      config[`getItemFromOPFS`] = jest.fn().mockResolvedValue(mockParentItem);
-      config[`updateParentPropertiesWithRecomputedValues`] = jest.fn();
     });
 
-    it('should successfully delete an element and update parent properties', async () => {
-      const result = await (config as any).deleteTakeoffElement(elementId, parentId);
+    it('should delete element via DataSource API and update parent with recomputed values', async () => {
+      // Arrange - Get DataSource and set selected row
+      const ds = config.getDataSourceConfiguration();
+      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
 
-      // Verify element deletion
-      expect(result).toBe(true);
+      // Act - Use public API to delete
+      await (ds as any).store().remove(elementId);
+
+      // Assert - Verify the deletion flow
       expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
-
-      // Verify parent update flow
-      expect(config[`getItemFromOPFS`]).toHaveBeenCalledWith(parentId);
+      expect(quantityTakeoffOPFSServiceStub.getEstimateItemById).toHaveBeenCalledWith(parentId);
       expect(quantityTakeoffOPFSServiceStub.loadEstimateElementsByParentId).toHaveBeenCalledWith(parentId);
-      expect(quantityTakeoffOPFSServiceStub.recomputeItemProperties).toHaveBeenCalledWith(mockChildElement);
-      expect(config[`updateParentPropertiesWithRecomputedValues`]).toHaveBeenCalledWith(
-        mockParentItem,
-        mockRecomputedValues.propertyValues
+      expect(quantityTakeoffOPFSServiceStub.recomputeItemProperties).toHaveBeenCalledWith(mockRemainingChildren);
+      expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: parentId,
+          count: expect.objectContaining({ value: 5 }),
+          length: expect.objectContaining({ value: 10 }),
+        })
       );
-      expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).toHaveBeenCalledWith(mockParentItem);
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalledWith({
+        id: elementId,
+        estimateId: estimateId,
+        parentId: parentId,
+        isDeleted: true,
+      });
     });
 
-    it('should handle errors when deleting an element', async () => {
+    it('should handle deletion failure via DataSource API', async () => {
+      // Arrange
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(false);
+      const ds = config.getDataSourceConfiguration();
+      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
 
-      const result = await (config as any).deleteTakeoffElement(elementId, parentId);
+      // Act
+      await (ds as any).store().remove(elementId);
 
-      expect(result).toBe(false);
+      // Assert
       expect(console.error).toHaveBeenCalledWith(`Failed to delete element with ID: ${elementId}`);
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).not.toHaveBeenCalled();
     });
 
-    it('should handle errors when updating parent item after deletion', async () => {
-      // Mock error in updating parent
+    it('should handle parent update failure after element deletion', async () => {
+      // Arrange - Parent replace fails
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItem').mockResolvedValue(false);
+      const ds = config.getDataSourceConfiguration();
+      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
 
-      const result = await (config as any).deleteTakeoffElement(elementId, parentId);
+      // Act
+      await (ds as any).store().remove(elementId);
 
-      expect(result).toBe(true); // Element deletion still succeeds
+      // Assert - Element is still deleted, but parent update failed
+      expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
       expect(console.error).toHaveBeenCalledWith(
         `Failed to replace parent item ${parentId} during update after element deletion`
       );
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
     });
 
-    it('should handle case when parent item is not found', async () => {
-      config[`getItemFromOPFS`] = jest.fn().mockResolvedValue(undefined);
+    it('should handle missing parent item gracefully', async () => {
+      // Arrange - Parent not found
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(undefined);
+      const ds = config.getDataSourceConfiguration();
+      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
 
-      const result = await (config as any).deleteTakeoffElement(elementId, parentId);
+      // Act
+      await (ds as any).store().remove(elementId);
 
-      expect(result).toBe(true); // Element deletion still succeeds
+      // Assert - Element deletion proceeds, warning logged
+      expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
       expect(console.warn).toHaveBeenCalledWith(
         `Parent item ${parentId} not found for updating after element deletion`
       );
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
     });
 
-    it('should handle case when no recomputed values are available', async () => {
-      // Mock with missing propertyValues property
-      jest
-        .spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+    it('should handle missing recomputed values gracefully', async () => {
+      // Arrange - No recomputed values
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
         .mockReturnValue(of({ propertyValues: null }));
+      const ds = config.getDataSourceConfiguration();
+      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
 
-      const result = await (config as any).deleteTakeoffElement(elementId, parentId);
+      // Act
+      await (ds as any).store().remove(elementId);
 
-      expect(result).toBe(true); // Element deletion still succeeds
+      // Assert
       expect(console.warn).toHaveBeenCalledWith('No recomputed values available for updating parent item');
-      expect(config[`updateParentPropertiesWithRecomputedValues`]).not.toHaveBeenCalled();
+      expect(quantityTakeoffOPFSServiceStub.replaceEstimateItem).not.toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
     });
 
-    it('should handle exceptions during updating parent', async () => {
+    it('should handle exceptions during parent update', async () => {
+      // Arrange - Exception thrown
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties').mockImplementation(() => {
         throw new Error('Test error');
       });
+      const ds = config.getDataSourceConfiguration();
+      (quantityTakeoffManagerFacadeStub.selectedRowItem$ as Subject<ConnectFileItem>).next(mockElement);
 
-      const result = await (config as any).deleteTakeoffElement(elementId, parentId);
+      // Act
+      await (ds as any).store().remove(elementId);
 
-      expect(result).toBe(true); // Element deletion still succeeds
+      // Assert - Element deletion succeeds, error logged
+      expect(quantityTakeoffOPFSServiceStub.deleteEstimateElement).toHaveBeenCalledWith(elementId, parentId);
       expect(console.error).toHaveBeenCalledWith('Error updating parent after element deletion:', expect.any(Error));
+      expect(quantityTakeoffManagerFacadeStub.deleteQuantityTakeoffItem).toHaveBeenCalled();
     });
   });
 
