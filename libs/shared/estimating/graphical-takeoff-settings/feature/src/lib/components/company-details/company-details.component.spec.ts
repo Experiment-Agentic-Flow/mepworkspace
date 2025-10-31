@@ -151,64 +151,6 @@ describe('CompanyDetailsComponent', () => {
 
       expect(saveSpy).not.toHaveBeenCalled();
     });
-
-    it('should save company details with uploaded file content and fileName when uploadedFile is present', async () => {
-      const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
-      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
-
-      // Mock FileReader to simulate base64 conversion
-      const mockBase64 = 'data:image/png;base64,dGVzdCBjb250ZW50'; // "test content" in base64
-      const mockFileReader: MockFileReader = {
-        readAsDataURL: jest.fn(),
-        result: mockBase64,
-        onload: null,
-      };
-      global.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
-
-      // Set the uploadedFile on the component
-      (component as any).uploadedFile = mockFile;
-
-      component.companyDetailsForm.patchValue({
-        companyName: 'Test Company with Logo',
-        addressLine1: '456 Logo St',
-        city: 'Logo City',
-        companyLogoDetails: {
-          spaceId: 'space-123',
-          folderId: 'folder-456',
-          fileId: 'file-789',
-        },
-      });
-
-      component.companyDetailsForm.markAsDirty();
-
-      // Advance timers to trigger debounce
-      jest.runAllTimers();
-
-      // Trigger FileReader.onload to simulate file reading completion
-      if (mockFileReader.onload) {
-        mockFileReader.onload();
-      }
-
-      // Wait for all promises to resolve
-      await Promise.resolve();
-      await fixture.whenStable();
-
-      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
-      expect(saveSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          companyName: 'Test Company with Logo',
-          addressLine1: '456 Logo St',
-          city: 'Logo City',
-          companyLogoDetails: expect.objectContaining({
-            spaceId: 'space-123',
-            folderId: 'folder-456',
-            fileId: 'file-789',
-            fileContent: 'dGVzdCBjb250ZW50', // Base64 without the prefix
-            fileName: 'test-logo.png',
-          }),
-        })
-      );
-    });
   });
 
   it('should have the companyNameInput defined after component initialization', () => {
@@ -624,6 +566,64 @@ describe('CompanyDetailsComponent', () => {
       // Verify spaceId and folderId remain unchanged
       expect(component.companyDetailsForm.get('companyLogoDetails.spaceId')?.value).toBe('existing-space-123');
       expect(component.companyDetailsForm.get('companyLogoDetails.folderId')?.value).toBe('existing-folder-456');
+    });
+
+    it('should save company details with uploaded file content and fileName when uploadedFile is present', async () => {
+      const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
+      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+
+      // Mock FileReader to simulate base64 conversion
+      const mockBase64 = 'data:image/png;base64,dGVzdCBjb250ZW50'; // "test content" in base64
+      const mockFileReader: MockFileReader = {
+        readAsDataURL: jest.fn(),
+        result: mockBase64,
+        onload: null,
+      };
+      global.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
+
+      // Set initial form values with logo details
+      component.companyDetailsForm.patchValue({
+        companyName: 'Test Company with Logo',
+        addressLine1: '456 Logo St',
+        city: 'Logo City',
+        companyLogoDetails: {
+          spaceId: 'space-123',
+          folderId: 'folder-456',
+          fileId: 'file-789',
+        },
+      });
+      component.companyDetailsForm.markAsPristine();
+
+      // Upload the file - this sets uploadedFile internally and marks form as dirty
+      await component.uploadCompanyLogo(mockFile);
+
+      // Advance timers to trigger debounce
+      jest.runAllTimers();
+
+      // Trigger FileReader.onload to simulate file reading completion
+      if (mockFileReader.onload) {
+        mockFileReader.onload();
+      }
+
+      // Wait for all promises to resolve
+      await Promise.resolve();
+      await fixture.whenStable();
+
+      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+      expect(saveSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          companyName: 'Test Company with Logo',
+          addressLine1: '456 Logo St',
+          city: 'Logo City',
+          companyLogoDetails: expect.objectContaining({
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: '', // fileId is reset to empty when uploading new file
+            fileContent: 'dGVzdCBjb250ZW50', // Base64 without the prefix
+            fileName: 'test-logo.png',
+          }),
+        })
+      );
     });
   });
 });
