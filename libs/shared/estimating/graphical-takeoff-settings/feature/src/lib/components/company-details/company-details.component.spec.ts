@@ -5,12 +5,23 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Signal, signal } from '@angular/core';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { of } from 'rxjs';
+
+validateDevExtremeLicense();
+
+type MockFileReader = {
+  readAsDataURL: jest.Mock;
+  result: string | null;
+  onload: (() => void) | null;
+};
 
 describe('CompanyDetailsComponent', () => {
   let component: CompanyDetailsComponent;
   let fixture: ComponentFixture<CompanyDetailsComponent>;
-  let applicationSettingsApi: ApplicationSettingsApi;
+  let applicationSettingsApi: ApplicationSettingsApi;    
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -21,19 +32,22 @@ describe('CompanyDetailsComponent', () => {
   });
 
   beforeEach(async () => {
+    // Create a writable signal for companyDetails
+    const companyDetailsSignal = signal({
+      id: '1',
+      tenant: 'tenant-1',
+      companyName: 'Test Company',
+      addressLine1: '123 Test St',
+      addressLine2: '',
+      city: 'Test City',
+      stateProvince: 'Test State',
+      postalCode: '12345',
+    });
+
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       saveCompanyDetails: jest.fn(),
       loadCompanyDetails: jest.fn(),
-      companyDetails: signal({
-        id: '1',
-        tenant: 'tenant-1',
-        companyName: 'Test Company',
-        addressLine1: '123 Test St',
-        addressLine2: '',
-        city: 'Test City',
-        stateProvince: 'Test State',
-        postalCode: '12345',
-      }),
+      companyDetails: companyDetailsSignal,
       get applicationSettings(): Signal<ApplicationSettings> {
         return signal({ tenant: 'test-tenant' } as ApplicationSettings);
       },
@@ -79,6 +93,11 @@ describe('CompanyDetailsComponent', () => {
         city: 'Test City',
         teneant: 'tenant-1',
         country: 'US',
+        companyLogoDetails: {
+          spaceId: 'space-123',
+          folderId: 'folder-456',
+          fileId: 'file-789',
+        },
       });
 
       component.companyDetailsForm.markAsDirty();
@@ -96,6 +115,11 @@ describe('CompanyDetailsComponent', () => {
           tenant: 'test-tenant',
           city: 'Test City',
           country: 'US',
+          companyLogoDetails: {
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+          },
         })
       );
     });
@@ -118,7 +142,7 @@ describe('CompanyDetailsComponent', () => {
       component.companyDetailsForm.patchValue({
         companyName: 'Test Company',
         addressLine1: '123 Test St',
-        teneantId: 'tenant-1',
+        tenantId: 'tenant-1',
       });
 
       component.companyDetailsForm.markAsPristine();
@@ -152,6 +176,14 @@ describe('CompanyDetailsComponent', () => {
     expect(component.companyDetailsForm.contains('postalCode')).toBeTruthy();
     expect(component.companyDetailsForm.contains('country')).toBeTruthy();
     expect(component.companyDetailsForm.contains('tenant')).toBeTruthy();
+    expect(component.companyDetailsForm.contains('companyLogoDetails')).toBeTruthy();
+
+    // Verify companyLogoDetails is a FormGroup with the correct nested controls
+    const companyLogoDetailsGroup = component.companyDetailsForm.get('companyLogoDetails');
+    expect(companyLogoDetailsGroup).toBeTruthy();
+    expect(companyLogoDetailsGroup.get('spaceId')).toBeTruthy();
+    expect(companyLogoDetailsGroup.get('folderId')).toBeTruthy();
+    expect(companyLogoDetailsGroup.get('fileId')).toBeTruthy();
   });
 
   it('should set selectedCountry when onCountryChange is called with valid country code', () => {
@@ -279,6 +311,20 @@ describe('CompanyDetailsComponent', () => {
     });
   });
   describe('patchForm', () => {
+    it('should not patch form when companyDetailsModel is null or undefined', () => {
+      const patchValueSpy = jest.spyOn(component.companyDetailsForm, 'patchValue');
+      component.companyDetailsModel = null;
+
+      component.patchForm();
+
+      expect(patchValueSpy).not.toHaveBeenCalled();
+
+      component.companyDetailsModel = undefined;
+      component.patchForm();
+
+      expect(patchValueSpy).not.toHaveBeenCalled();
+    });
+
     it('should patch form values from companyDetailsModel', () => {
       const mockCompanyDetails = {
         id: '123',
@@ -335,6 +381,53 @@ describe('CompanyDetailsComponent', () => {
       component.patchForm();
       expect(component.selectedCountry).toBeNull();
     });
+
+    it('should patch companyLogoDetails when present in companyDetailsModel', () => {
+      const mockCompanyDetails = {
+        id: '123',
+        companyName: 'Test Company',
+        addressLine1: '123 Main St',
+        tenant: 'tenant-1',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'US',
+        companyLogoDetails: {
+          spaceId: 'space-abc',
+          folderId: 'folder-def',
+          fileId: 'file-ghi',
+        },
+      };
+      const patchValueSpy = jest.spyOn(component.companyDetailsForm.get('companyLogoDetails'), 'patchValue');
+      component.companyDetailsModel = mockCompanyDetails;
+
+      component.patchForm();
+
+      expect(patchValueSpy).toHaveBeenCalledWith({
+        spaceId: 'space-abc',
+        folderId: 'folder-def',
+        fileId: 'file-ghi',
+      });
+    });
+
+    it('should reset companyLogoDetails when not present in companyDetailsModel', () => {
+      const mockCompanyDetails = {
+        id: '123',
+        companyName: 'Test Company',
+        addressLine1: '123 Main St',
+        tenant: 'tenant-1',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'US',
+      };
+      const resetSpy = jest.spyOn(component.companyDetailsForm.get('companyLogoDetails'), 'reset');
+      component.companyDetailsModel = mockCompanyDetails;
+
+      component.patchForm();
+
+      expect(resetSpy).toHaveBeenCalledWith({ spaceId: '', folderId: '', fileId: '' });
+    });
   });
 
   describe('whitespaceValidator', () => {
@@ -350,5 +443,114 @@ describe('CompanyDetailsComponent', () => {
       const result = component.whitespaceValidator(control);
       expect(result).toEqual(expected);
     });
+  });
+
+  describe('CompanyDropZone', () => {
+    it('should set isCompanyDropActive to true when entering the company dropzone', () => {
+      const mockEvent = {
+        dropZoneElement: { id: 'company-files-dropzone' },
+      };
+
+      component.isCompanyDropActive = false;
+      component.onCompanyDropZoneEnter(mockEvent);
+
+      expect(component.isCompanyDropActive).toBe(true);
+    });
+
+    it('should not set isCompanyDropActive when entering a different dropzone', () => {
+      const mockEvent = {
+        dropZoneElement: { id: 'other-dropzone' },
+      };
+
+      component.isCompanyDropActive = false;
+      component.onCompanyDropZoneEnter(mockEvent);
+
+      expect(component.isCompanyDropActive).toBe(false);
+    });
+
+    it('should set isCompanyDropActive to false when leaving the company dropzone', () => {
+      const mockEvent = {
+        dropZoneElement: { id: 'company-files-dropzone' },
+      };
+
+      component.isCompanyDropActive = true;
+      component.onCompanyDropZoneLeave(mockEvent);
+
+      expect(component.isCompanyDropActive).toBe(false);
+    });
+
+    it('should not change isCompanyDropActive when leaving a different dropzone', () => {
+      const mockEvent = {
+        dropZoneElement: { id: 'other-dropzone' },
+      };
+
+      component.isCompanyDropActive = true;
+      component.onCompanyDropZoneLeave(mockEvent);
+
+      expect(component.isCompanyDropActive).toBe(true);
+    });
+  });
+
+  describe('uploadCompanyLogo ', () => {
+    
+
+    it('should display uploaded logo preview after file upload completes', () => {
+      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+      const mockBase64 = 'data:image/png;base64,mockBase64String';
+
+      // Mock FileReader to simulate browser behavior
+      const mockFileReader: MockFileReader = {
+        readAsDataURL: jest.fn(),
+        result: mockBase64,
+        onload: null,
+      };
+
+      global.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
+
+      const mockUploadProgress = {
+        status: 'COMPLETED',
+        spaceId: 'space-123',
+        folderId: 'folder-456',
+        fileId: 'file-789',
+        bytesSent: 1024,
+        totalBytes: 1024,
+        percent: 100,
+      };
+
+  //    trimbleCloudStorageService.uploadFile = jest.fn().mockReturnValue(of(mockUploadProgress));
+
+      component.textVisible = true;
+      component.isCompanyDropActive = true;
+      component.imageSource = '';
+
+      // Trigger the public API - upload a file
+      component.uploadCompanyLogo(mockFile);
+
+      // Trigger the effect by updating companyDetails to simulate the save completing
+      const companyDetailsSignal = applicationSettingsApi.companyDetails as ReturnType<typeof signal<CompanyDetails>>;
+      companyDetailsSignal.set({
+        id: '1',
+        tenant: 'test-tenant',
+        companyName: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+      });
+
+      fixture.detectChanges();
+
+      // Simulate FileReader completing
+      if (mockFileReader.onload) {
+        mockFileReader.onload();
+      }
+
+      expect(component.imageSource).toBe(mockBase64);
+      expect(component.isCompanyDropActive).toBe(false);
+      expect(component.textVisible).toBe(false);
+      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+    });
+  
   });
 });

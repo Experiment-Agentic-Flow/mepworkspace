@@ -1,9 +1,10 @@
-import { CompanyDetails } from '@hcworkspace/shared/application-settings/model';
+import { CompanyDetails, CompanyLogoDetails } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { DxFileUploaderModule } from 'devextreme-angular';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,49 +14,99 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './company-details.component.html',
   styleUrls: ['./company-details.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoModule, SharedLegacyUiModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    SharedLegacyUiModule,
+    DxFileUploaderModule,
+  ],
 })
-export class CompanyDetailsComponent implements OnDestroy,AfterViewInit {
+export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   selectedCountry: { code: string; name: string } = null;
   companyDetailsForm: FormGroup;
 
   @ViewChild('companyNameInput') companyNameInput: ElementRef<HTMLInputElement>;
 
-  companyDetailsModel: CompanyDetails;
+  isCompanyDropActive = false;
+  // Allowed extensions array used both for DevExtreme validation and constructing the accept attribute
+  allowedFileExtensions = ['.png', '.jpeg', '.jpg'];
+  acceptedFileExtensions = this.allowedFileExtensions.join(', ');
+  maxFileSize = 10 * 1024 * 1024; // 10 MB
+  imageSource = '';
+  textVisible = true;
 
-  constructor(
-    private transloco: TranslocoService,
-    private applicationSettingsApi: ApplicationSettingsApi
-  ) {
+  companyDetailsModel: CompanyDetails;
+  private uploadedFile: File | null = null;
+
+  private transloco = inject(TranslocoService);
+  private applicationSettingsApi = inject(ApplicationSettingsApi);  
+
+  constructor() {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
     this.initForm();
 
     effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       this.patchForm();
-
+      if (this.uploadedFile !== null) {
+        this.setUploadedLogoPreview(this.uploadedFile!);
+        this.uploadedFile = null;
+      }
     });
 
     this.companyDetailsForm.valueChanges
       .pipe(debounceTime(500), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((formValue) => {
-        if (this.companyDetailsForm.dirty && this.companyDetailsForm.valid) {
-          // Trim all string values before saving
-          const trimmedValues = Object.entries(formValue as CompanyDetails).reduce((acc, [key, value]) => {
-            acc[key] = value?.trim();
-            return acc;
-          }, {} as CompanyDetails);
-
-          this.companyDetailsModel = { ...trimmedValues };
-          this.companyDetailsModel.tenant = this.applicationSettingsApi.applicationSettings().tenant;
-          this.companyDetailsForm.markAsPristine();
-          this.applicationSettingsApi.saveCompanyDetails(this.companyDetailsModel);
+      .subscribe(async () => {
+        if (!this.companyDetailsForm.dirty || !this.companyDetailsForm.valid) {
+          return;
         }
+
+        const formValue = this.companyDetailsForm.getRawValue() as CompanyDetails & {
+          companyLogoDetails: CompanyLogoDetails;
+        };
+        const { companyLogoDetails, ...detailsWithoutLogo } = formValue;
+
+        // Trim top-level string fields (excluding nested object)
+        const trimmedTopLevel = Object.entries(detailsWithoutLogo).reduce((acc, [key, value]) => {
+          acc[key] = typeof value === 'string' ? value.trim() : value;
+          return acc;
+        }, {} as CompanyDetails);
+
+        let logoDetails: CompanyLogoDetails | null = null;
+        if (companyLogoDetails || this.uploadedFile) {
+          const spaceId = companyLogoDetails?.spaceId || null;
+          const folderId = companyLogoDetails?.folderId || null;
+          const fileId = companyLogoDetails?.fileId || null;
+
+          logoDetails = {
+            spaceId,
+            folderId,
+            fileId,
+          };
+
+          // Convert File to base64 if present
+          if (this.uploadedFile) {
+            const base64Content = await this.convertFileToBase64(this.uploadedFile);
+            logoDetails.fileContent = base64Content;
+            logoDetails.fileName = this.uploadedFile.name;
+          }
+        }
+
+        this.companyDetailsModel = {
+          ...trimmedTopLevel,
+          tenant: this.applicationSettingsApi.applicationSettings().tenant,
+          companyLogoDetails: logoDetails,
+        };
+
+        this.companyDetailsForm.markAsPristine();
+        this.applicationSettingsApi.saveCompanyDetails(this.companyDetailsModel);
       });
   }
 
   ngAfterViewInit(): void {
-   this.focusCompanyInput();
+    this.focusCompanyInput();
   }
 
   initForm() {
@@ -69,10 +120,19 @@ export class CompanyDetailsComponent implements OnDestroy,AfterViewInit {
       stateProvince: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
       postalCode: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
       country: new FormControl('', [this.whitespaceValidator, Validators.maxLength(128)]),
+      companyLogoDetails: new FormGroup({
+        spaceId: new FormControl(''),
+        folderId: new FormControl(''),
+        fileId: new FormControl(''),
+      }),
     });
   }
 
   patchForm() {
+    if (!this.companyDetailsModel) {
+      return;
+    }
+
     this.companyDetailsForm.patchValue({
       id: this.companyDetailsModel.id,
       companyName: this.companyDetailsModel.companyName,
@@ -83,6 +143,16 @@ export class CompanyDetailsComponent implements OnDestroy,AfterViewInit {
       postalCode: this.companyDetailsModel.postalCode,
       country: this.companyDetailsModel.country,
     });
+
+    if (this.companyDetailsModel.companyLogoDetails) {
+      this.companyDetailsForm.get('companyLogoDetails')?.patchValue({
+        spaceId: this.companyDetailsModel.companyLogoDetails.spaceId || null,
+        folderId: this.companyDetailsModel.companyLogoDetails.folderId || null,
+        fileId: this.companyDetailsModel.companyLogoDetails.fileId || null,
+      });
+    } else {
+      this.companyDetailsForm.get('companyLogoDetails')?.reset({ spaceId: null, folderId: null, fileId: null });
+    }
 
     if (Object.keys(this.transloco.translateObject('countries')).includes(this.companyDetailsModel.country)) {
       this.selectedCountry = {
@@ -126,8 +196,58 @@ export class CompanyDetailsComponent implements OnDestroy,AfterViewInit {
     }, 50);
   }
 
+  onCompanyDropZoneEnter = (e: any) => {
+    if (e.dropZoneElement?.id === 'company-files-dropzone') {
+      this.isCompanyDropActive = true;
+    }
+  };
+
+  onCompanyDropZoneLeave = (e: any) => {
+    if (e.dropZoneElement?.id === 'company-files-dropzone') {
+      this.isCompanyDropActive = false;
+    }
+  };
+
+  private onUploadStarted(file: File) {
+    // Store the file for upload
+    this.uploadedFile = file;
+
+    // Reset fileId (null) while keeping spaceId and folderId if they exist
+    this.companyDetailsForm.get('companyLogoDetails.fileId')?.setValue(null);
+    this.companyDetailsForm.get('companyLogoDetails')?.markAsDirty();
+    this.companyDetailsForm.markAsDirty();
+  }
+
+  uploadCompanyLogo = async (file: File) => {
+    this.onUploadStarted(file);
+  };
+
+  private convertFileToBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        // Remove the data:image/...;base64, prefix
+        const base64String = (reader.result as string).split(',')[1];
+        resolve(base64String);
+      };
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  private setUploadedLogoPreview(file: File): void {
+    const fileReader = new FileReader();
+    fileReader.onload = () => {
+      this.isCompanyDropActive = false;
+      this.imageSource = fileReader.result as string;
+    };
+    fileReader.readAsDataURL(file);
+    this.textVisible = false;
+  }
+
   ngOnDestroy(): void {
     this.companyDetailsForm.reset();
     this.selectedCountry = null;
+    this.uploadedFile = null;
   }
 }

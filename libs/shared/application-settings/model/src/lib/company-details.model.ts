@@ -8,4 +8,13 @@ export interface CompanyDetails {
   stateProvince?: string;
   postalCode?: string;
   country?: string;
+  companyLogoDetails?: CompanyLogoDetails;
+}
+
+export interface CompanyLogoDetails {
+  spaceId: string | null;
+  folderId: string | null;
+  fileId: string | null;
+  fileContent?: string; // Base64 encoded file content
+  fileName?: string; // Original file name
 }
