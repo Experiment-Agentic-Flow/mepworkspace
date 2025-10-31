@@ -7,7 +7,6 @@ import { MockService } from 'ng-mocks';
 import { InvisibleUnicode, invisibleUnicodeText } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
-import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
@@ -71,6 +70,20 @@ describe('TakeoffItemGridColumnDefinition', () => {
           dataType: 'string',
           filterOperations: ['contains'],
           allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'count',
+        expected: {
+          width: 85,
+          alignment: 'right',
+          dataField: 'count.value',
+          name: 'count',
+          dataType: 'number',
+          allowEditing: true,
+          allowSearch: true,
+          allowFiltering: true,
+          visible: true,
         },
       },
     ];
@@ -139,10 +152,25 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.cellTemplate).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
-      expect(columnConfigurations.customEditCellTemplate.templateName).toEqual('cellValidationEditTemplate');
-      expect(columnConfigurations.customEditCellTemplate.component).toEqual(CellValidationEditTemplateComponent);
     });
 
+    it('should set right alignment for quantitative properties (with unit suffix)', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      
+      // Test quantitative property with unit suffix
+      const quantitativeColumn = definitions.getPropertiesColumnConfigurations('NetSurfaceArea', ' (ft²)');
+      expect(quantitativeColumn.alignment).toBe('right');
+      expect(quantitativeColumn.dataType).toBe('number');
+    });
+
+    it('should set left alignment for descriptive properties (without unit suffix)', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      
+      // Test descriptive property without unit suffix
+      const descriptiveColumn = definitions.getPropertiesColumnConfigurations('Level', '');
+      expect(descriptiveColumn.alignment).toBe('left');
+      expect(descriptiveColumn.dataType).toBe('string');
+    });
   });
 
   describe(TakeoffItemGridColumnDefinition.descriptionCustomValidation.name, () => {

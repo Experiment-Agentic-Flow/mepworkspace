@@ -30,7 +30,7 @@
       id="canvas"
       [activeDrawing]="activeDrawing"
       [detachedMode]="true"
-      [activeAnnotations]="activeAnnotations"
+      [annotationGroups]="annotationGroups"
       [userSettings]="defaultUserSettings"
     >
     </mep-canvas>
@@ -48,4 +48,6 @@
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource"></mep-gt-keyboard-shortcuts>
 
   <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
+
+  <mep-add-endpoint />
 </ng-container>

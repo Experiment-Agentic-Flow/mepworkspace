@@ -18,6 +18,11 @@ import {
   getAddToolbarItem,
   getDefaultCustomHtmlToolbarItem,
   getDefaultCustomButtonToolbarItem,
+  getLeftEditToolbarItem,
+  getLeftDeleteToolbarItem,
+  getLeftCustomButtonToolbarItem,
+  getLeftCustomHtmlToolbarItem,
+  getToolbarSeparator,
 } from './toolbar-item';
 
 describe('MEPToolbarItem', () => {
@@ -233,5 +238,64 @@ describe('MEPToolbarItem', () => {
     const item = defaultLabelToolbarItem;
 
     expect(item.template).toEqual('labelToolbarItem');
+  });
+
+  describe('getLeftEditToolbarItem', () => {
+    it('should return an edit toolbar item with location set to before', () => {
+      const toolbarItem = getLeftEditToolbarItem({});
+
+      expect(toolbarItem.template).toEqual('editAction');
+      expect(toolbarItem.location).toEqual('before');
+    });
+  });
+
+  describe('getLeftDeleteToolbarItem', () => {
+    it('should return a delete toolbar item with location set to before', () => {
+      const toolbarItem = getLeftDeleteToolbarItem({});
+
+      expect(toolbarItem.template).toEqual('deleteAction');
+      expect(toolbarItem.location).toEqual('before');
+    });
+  });
+
+  describe('getLeftCustomButtonToolbarItem', () => {
+    it('should return a custom button toolbar item with location set to before', () => {
+      const toolbarItem = getLeftCustomButtonToolbarItem({});
+
+      expect(toolbarItem.template).toEqual('customAction');
+      expect(toolbarItem.location).toEqual('before');
+    });
+  });
+
+  describe('getLeftCustomHtmlToolbarItem', () => {
+    it('should return a custom HTML toolbar item with location set to before', () => {
+      const toolbarItem = getLeftCustomHtmlToolbarItem({});
+
+      expect(toolbarItem.template).toEqual('customHtmlAction');
+      expect(toolbarItem.location).toEqual('before');
+    });
+  });
+
+  describe('getToolbarSeparator', () => {
+    it('should return a toolbar separator with default location set to before', () => {
+      const toolbarItem = getToolbarSeparator();
+
+      expect(toolbarItem.template).toEqual('toolbarSeparator');
+      expect(toolbarItem.location).toEqual('before');
+    });
+
+    it('should return a toolbar separator with location set to after when specified', () => {
+      const toolbarItem = getToolbarSeparator('after');
+
+      expect(toolbarItem.template).toEqual('toolbarSeparator');
+      expect(toolbarItem.location).toEqual('after');
+    });
+
+    it('should return a toolbar separator with location set to before when explicitly specified', () => {
+      const toolbarItem = getToolbarSeparator('before');
+
+      expect(toolbarItem.template).toEqual('toolbarSeparator');
+      expect(toolbarItem.location).toEqual('before');
+    });
   });
 });

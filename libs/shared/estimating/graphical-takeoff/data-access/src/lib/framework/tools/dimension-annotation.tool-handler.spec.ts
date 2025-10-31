@@ -8,9 +8,9 @@ import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -25,7 +25,7 @@ describe('DimensionAnnotationToolHandler', () => {
   let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -36,17 +36,21 @@ describe('DimensionAnnotationToolHandler', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
     jest
       .spyOn(objectFactory, 'buildAmorphousVertex')
-      .mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex));
+      .mockImplementation((options: any) =>
+        Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex, { groupType: options.groupType })
+      );
     jest
       .spyOn(objectFactory, 'buildLine')
-      .mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
+      .mockImplementation((options: any) =>
+        Object.assign({}, spyResults.ObjectFactory.buildLine, { groupType: options.groupType })
+      );
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -124,14 +128,17 @@ describe('DimensionAnnotationToolHandler', () => {
 
     jest.spyOn(Calculate, 'lineAngle');
 
-    jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({} as any);
+    // Provide concrete detail scale values so saved annotations have defined properties
+    jest
+      .spyOn(workspaceUtil, 'getDetailScale')
+      .mockReturnValue({ detailScaleMultiplier: 1.25, workspaceId: 'workspace-123' } as any);
 
     ActiveMode.isPanning = false;
 
     subject = TestBed.configureTestingModule({
       providers: [
         { provide: Connection, useValue: connection },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -159,6 +166,54 @@ describe('DimensionAnnotationToolHandler', () => {
       expect(canvas.add).toHaveBeenCalledTimes(3);
       const connect = connection.connect as jest.Mock;
       expect(canvas.add).toHaveBeenCalledBefore(connect);
+    });
+
+    it('should save the annotation objects', () => {
+      subject.onMouseUp({ e: new MouseEvent('test') });
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
+
+      let capturedAnnotations = [];
+      let capturedOptions;
+      (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mockImplementation((ann, opts) => {
+        capturedAnnotations = [...ann];
+        capturedOptions = { ...opts };
+      });
+      subject.onMouseUp({ e: new MouseEvent('test') });
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledTimes(1);
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      expect(capturedAnnotations).toHaveLength(3);
+
+      const canvasAddCalls = jest.spyOn(canvas, 'add').mock.calls;
+      const startVertex = canvasAddCalls[1][0];
+      const line = canvasAddCalls[0][0];
+      const endVertex = canvasAddCalls[2][0];
+
+      expect(capturedAnnotations[0]).toBe(startVertex);
+      expect(capturedAnnotations[1]).toBe(line);
+      expect(capturedAnnotations[2]).toBe(endVertex);
+
+      expect(startVertex.type).toBe('amorphousVertex');
+      expect(line.type).toBe('line');
+      expect(endVertex.type).toBe('amorphousVertex');
+
+      capturedAnnotations.forEach((obj) => {
+        expect(obj).toEqual(
+          expect.objectContaining({
+            groupType: AnnotationGroupType.dimension,
+            workspaceId: 'workspace-123',
+            detailScaleMultiplier: 1.25,
+          })
+        );
+      });
+
+      expect(capturedOptions).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: false,
+          context: null,
+        })
+      );
     });
   });
 

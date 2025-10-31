@@ -1,0 +1,376 @@
+import { Injectable } from '@angular/core';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import {
+  MEPColumnOptions,
+  createColumnOptions,
+  createRangeRule,
+  createRequiredRule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
+import { featureScopeName } from '../transloco.scope';
+
+@Injectable()
+export class ItemLibraryGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) {}
+
+  getNAColumns(): MEPColumnOptions[] {
+    return [
+      this.catalogNumber,
+      this.description,
+      this.size,
+      this.material,
+      this.itemType,
+      this.manufacturer,
+      this.unitPrice,
+      this.discountMultiplier,
+      this.netPrice,
+      this.priceQuantity,
+      this.laborHours,
+      this.labor2Hours,
+      this.labor3Hours,
+      this.necaNormal,
+      this.necaDifficult,
+      this.necaVeryDifficult,
+      this.laborQuantity,
+      this.measureType,
+    ];
+  }
+
+  getUKColumns(): MEPColumnOptions[] {
+    return [
+      this.catalogNumber,
+      this.description,
+      this.size,
+      this.material,
+      this.itemType,
+      this.manufacturer,
+      this.unitPrice,
+      this.discountMultiplier,
+      this.netPrice,
+      this.priceQuantity,
+      this.laborHours,
+      this.labor2Hours,
+      this.labor3Hours,
+      this.laborQuantity,
+      this.measureType,
+    ];
+  }
+
+  private get catalogNumber() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.catalogNumber`),
+      dataField: 'itemProps.catalogNumber',
+    });
+  }
+
+  private get description() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.description.caption`),
+      dataField: 'description',
+      sortIndex: undefined,
+      sortOrder: undefined,
+      validationRules: [
+        createRequiredRule({
+          message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
+        }),
+      ],
+      allowHiding: false,
+    });
+  }
+
+  private get size() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.size`),
+      dataField: 'itemProps.size',
+    });
+  }
+
+  private get material() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.material`),
+      dataField: 'itemProps.material',
+    });
+  }
+
+  private get itemType() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.itemType`),
+      dataField: 'itemProps.itemType',
+    });
+  }
+
+  private get manufacturer() {
+    return createColumnOptions({
+      allowEditing: true,
+      dataField: 'itemProps.manufacturer',
+      caption: this.translocoService.translate(`${featureScopeName}.columns.manufacturer`),
+    });
+  }
+
+  private get unitPrice() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: `${this.translocoService.translate(`${featureScopeName}.columns.price.caption`)}`,
+      dataField: 'itemProps.unitPrice',
+      dataType: 'number',
+      cellTemplate: 'precisionTwoCell',
+      headerCellTemplate: 'currencyHeaderCell',
+      editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 999999999999.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
+        }),
+      ],
+      setCellValue: (newData, value, currentRowData) => {
+        newData.itemProps = { unitPrice: value };
+        // Math.floor is used to avoid floating point arithmetic errors
+        newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.discountMultiplier * 100) / 100;
+      },
+      allowHiding: false,
+    });
+  }
+
+  private get discountMultiplier() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.caption`)}`,
+      dataField: 'itemProps.discountMultiplier',
+      dataType: 'number',
+      cellTemplate: 'precisionThreeCell',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 10.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.maxRangeError`)}`,
+        }),
+      ],
+      setCellValue: (newData, value, currentRowData) => {
+        newData.itemProps = { discountMultiplier: value };
+        // Math.floor is used to avoid floating point arithmetic errors
+        newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.unitPrice * 100) / 100;
+      },
+      allowHiding: false,
+    });
+  }
+
+  private get netPrice() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.caption`)}`,
+      dataField: 'itemProps.netPrice',
+      dataType: 'number',
+      cellTemplate: 'precisionTwoCell',
+      headerCellTemplate: 'currencyHeaderCell',
+      editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.minRangeError`)}`,
+        }),
+      ],
+      setCellValue: (newData, value, currentRowData) => {
+        newData.itemProps = { netPrice: value };
+
+        if (!!currentRowData.itemProps.unitPrice) {
+          // Math.floor is used to avoid floating point arithmetic errors
+          newData.itemProps.discountMultiplier = Math.floor((value / currentRowData.itemProps.unitPrice) * 1000) / 1000;
+        } else {
+          newData.itemProps.discountMultiplier = 1;
+          newData.itemProps.unitPrice = value;
+        }
+      },
+      allowHiding: false,
+    });
+  }
+
+  private get priceQuantity() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.priceQuantity`),
+      dataField: 'itemProps.priceQuantity',
+      dataType: 'number',
+      editorOptions: { step: 0, showClearButton: false, min: 1 },
+      allowHiding: false,
+    });
+  }
+
+  private get laborHours() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours.caption`),
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent,
+      },
+      dataField: 'itemProps.laborHours',
+      dataType: 'number',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 99999.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.laborHours.maxRangeError`)}`,
+        }),
+      ],
+      allowHiding: false,
+    });
+  }
+
+  private get labor2Hours() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent,
+      },
+      dataField: 'itemProps.labor2Hours',
+      dataType: 'number',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 99999.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.maxRangeError`)}`,
+        }),
+      ],
+    });
+  }
+
+  private get labor3Hours() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent,
+      },
+      dataField: 'itemProps.labor3Hours',
+      dataType: 'number',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 99999.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.maxRangeError`)}`,
+        }),
+      ],
+    });
+  }
+
+  private get necaNormal() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent,
+      },
+      dataField: 'itemProps.necaNormal',
+      dataType: 'number',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 99999.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.necaNormal.maxRangeError`)}`,
+        }),
+      ],
+    });
+  }
+
+  private get necaDifficult() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent,
+      },
+      dataField: 'itemProps.necaDifficult',
+      dataType: 'number',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 99999.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.maxRangeError`)}`,
+        }),
+      ],
+    });
+  }
+
+  private get necaVeryDifficult() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent,
+      },
+      dataField: 'itemProps.necaVeryDifficult',
+      dataType: 'number',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 99999.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.maxRangeError`)}`,
+        }),
+      ],
+    });
+  }
+
+  private get laborQuantity() {
+    return createColumnOptions({
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.laborQuantity`),
+      dataField: 'itemProps.laborQuantity',
+      dataType: 'number',
+      editorOptions: { step: 0, showClearButton: false, min: 1 },
+      allowHiding: false,
+    });
+  }
+
+  private get measureType() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.measureType`),
+      dataField: 'itemProps.measureType',
+      lookup: {
+        dataSource: [
+          {
+            key: 'count',
+            text: this.translocoService.translate(`${featureScopeName}.columns.measureTypeLookup.count`),
+          },
+          {
+            key: 'length',
+            text: this.translocoService.translate(`${featureScopeName}.columns.measureTypeLookup.length`),
+          },
+        ],
+        displayExpr: 'text',
+        valueExpr: 'key',
+      },
+      allowHiding: false,
+    });
+  }
+}

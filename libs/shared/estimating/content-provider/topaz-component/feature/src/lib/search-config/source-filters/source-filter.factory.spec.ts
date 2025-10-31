@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ContinentCode, TradeDiscipline } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { ContinentCode, TradeDiscipline } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { SourceFilterFactory } from './source-filter.factory';

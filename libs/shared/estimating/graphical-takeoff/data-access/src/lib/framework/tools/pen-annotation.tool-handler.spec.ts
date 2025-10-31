@@ -13,8 +13,8 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
-import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -23,7 +23,7 @@ import { PenToolHandler } from './pen-annotation.tool-handler';
 describe('PenToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationStylesApi: AnnotationStylesApi;
-  let dataSerializer: DataSerializer;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -40,9 +40,9 @@ describe('PenToolHandler', () => {
       },
     });
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
-    jest.spyOn(dataSerializer, 'serializeAllObjects').mockImplementation((objects) => objects);
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
+    jest.spyOn(annotationSaveProcessor, 'serializeAllObjects').mockImplementation((objects) => objects);
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -68,7 +68,7 @@ describe('PenToolHandler', () => {
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
-        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -141,7 +141,7 @@ describe('PenToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToRemove = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      const objectsToRemove = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
         objectsToRemove
       );
@@ -166,23 +166,38 @@ describe('PenToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToSave = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objectsToSave);
+      const preEndObjects = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(preEndObjects);
 
       tool.endRun();
 
-      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
-
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
-        isNew: true,
-        unCount: false,
-        notify: false,
-        context: null,
-        actionType: ActionType.createGroup
-      });
-      expect(dataSerializer.saveObjects).toHaveBeenCalledBefore(
-        ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      const savedObjects = saveCall[0];
+      const saveOptions = saveCall[1];
+      expect(savedObjects.length).toBe(1);
+      expect(savedObjects[0]).toEqual(
+        expect.objectContaining({
+          type: 'path',
+          groupType: AnnotationGroupType.pen,
+          groupId: 'newTestGuid',
+          dirty: true,
+        })
       );
+      expect(saveOptions).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: false,
+          context: null,
+          actionType: ActionType.createGroup,
+        })
+      );
+
+      expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledBefore(
+        annotationSaveProcessor.saveAnnotationObjects as jest.Mock
+      );
+
+      expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -253,7 +268,7 @@ describe('PenToolHandler', () => {
       };
       tool.onPathCreated({ path: pathObject });
 
-      const path = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0][0];
+      const path = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0][0];
       expect(path).toEqual(Object.assign(pathObject, { dirty: true, groupId: 'newTestGuid' }));
 
       expect(objectFactory.buildPenPath).toHaveBeenCalledWith(pathObject, {

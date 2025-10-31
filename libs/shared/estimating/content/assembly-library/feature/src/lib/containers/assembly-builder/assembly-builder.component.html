@@ -1,0 +1,68 @@
+<div
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="centre"
+  class="assembly-builder-container fx-layout-column"
+  *transloco="let t; read: 'assemblies.assembliesGrid'"
+>
+  <div class="action-items fx-layout-row fx-layout-align-start-center">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs" class="fx-flex breadcrumbs"></mep-breadcrumb>
+    <div #closeAssemblyButton>
+      <button id="closeAssemblyButton" class="theme-button-secondary" (click)="onCloseAssembly()">
+        {{ t('closeButton') }}
+      </button>
+    </div>
+    <div #saveAssemblyButton>
+      <button
+        id="saveAssemblyButton"
+        class="theme-button-primary"
+        [disabled]="!isAssemblyValid"
+        (click)="onSaveAssembly()"
+      >
+        {{ t('saveButton') }}
+      </button>
+      <dx-tooltip
+        [target]="saveAssemblyButton"
+        *ngIf="!isAssemblyValid"
+        position="bottom"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+      >
+        <div *dxTemplate="let data of 'content'">
+          @for (saveButtonTooltipEntry of saveButtonTooltipEntries; track saveButtonTooltipEntry) {
+            <p>{{ t(saveButtonTooltipEntry.key, saveButtonTooltipEntry.value) }}</p>
+          }
+        </div>
+      </dx-tooltip>
+    </div>
+  </div>
+  <div id="assemblyBuilderContainerAreas" class="fx-flex">
+    <as-split direction="horizontal" (dragEnd)="onDragEnd(-1, $event)" gutterSize="30">
+      <div *asSplitGutter class="custom-assembly-builder-gutter">
+        <div class="custom-assembly-builder-gutter-header">
+          <div asSplitGutterExcludeFromDrag class="modus-icons" (click)="expandArea()">chevron_double_right</div>
+          <div asSplitGutterExcludeFromDrag class="modus-icons" (click)="collapseArea()">chevron_double_left</div>
+        </div>
+        <div class="custom-assembly-builder-gutter-icon"></div>
+        <div class="custom-assembly-builder-gutter-ghost"></div>
+      </div>
+      <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
+        <mep-assembly-details
+          #assemblyDetails
+          (validateAssembly)="onValidateAssembly($event)"
+          (changeAssemblyDetails)="onChangeAssemblyDetails($event)"
+          [assemblyName]="assemblyName"
+          [assemblyCategory]="assemblyCategory"
+          [hasItems]="hasItems"
+          [takeoffType]="takeoffType"
+          [takeOffTypeValidationError]="takeOffTypeValidationError"
+          [isDesignationInUse]="isDesignationInUse"
+        ></mep-assembly-details>
+      </as-split-area>
+
+      <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
+        <mep-assembly-content-search [assemblyCategory]="assemblyCategory"></mep-assembly-content-search>
+      </as-split-area>
+    </as-split>
+  </div>
+</div>

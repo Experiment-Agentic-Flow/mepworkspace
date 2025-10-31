@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TopazComponentSearchConfig } from './topaz-component-search.config';
-import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchAdapter } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MockService } from 'ng-mocks';

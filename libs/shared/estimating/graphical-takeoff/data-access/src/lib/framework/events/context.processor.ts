@@ -3,7 +3,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricObjectWith, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  FabricObject,
+  FabricObjectWith,
+  MiscFabricGroupType,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -25,7 +31,8 @@ export class ContextProcessor {
     private clipboardRulesService: ClipboardRulesService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsApi: AnnotationsApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {}
 
   buildContextInfo(pointer: { x: number; y: number }) {
@@ -43,7 +50,7 @@ export class ContextProcessor {
         this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
 
-    const objects = [];
+    const objects: FabricObject[] = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];
     let selectedObject;
 
@@ -56,7 +63,7 @@ export class ContextProcessor {
 
         objects.push(...this.getObjectWithActiveSelection(selectedObject));
 
-        const uniqueGroupIds = new Set<string>(objects.map((x) => x.groupId));
+        const uniqueGroupIds = new Set<string>(objects.map((obj) => 'groupId' in obj && obj.groupId));
         uniqueGroupIds.forEach((groupId) => {
           const group = Selector.getObjectGroup(groupId);
           groups.push(group);
@@ -88,6 +95,7 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.pathway:
         return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
@@ -312,15 +320,30 @@ export class ContextProcessor {
   }
 
   canConnectToEndpoint(contextInfo: ContextInfo) {
-    const { activeRun, takeoffInProgress, selectedObject, groups } = contextInfo;
+    const { activeRun, selectedObject, groups } = contextInfo;
 
     return (
+      this.sharedGraphicalTakeoffFeatures.autoBranching() &&
       !activeRun &&
       groups.length === 1 &&
       Boolean(selectedObject) &&
       this.annotationObjectInfo.supportConnectToEndpoint(selectedObject)
     );
   }
+
+  canSetAsEndpoint(contextInfo: ContextInfo) {
+    const { activeRun, selectedObject } = contextInfo;
+
+    return (
+      this.sharedGraphicalTakeoffFeatures.autoBranching() &&
+      !activeRun &&
+      this.annotationsApi.selectedAnnotationIds().length === 1 &&
+      Boolean(selectedObject) &&
+      !selectedObject.endPoint?.name &&
+      this.annotationObjectInfo.supportSetEndpoint(selectedObject)
+    );
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
     let object: any;
 
@@ -354,7 +377,7 @@ export class ContextProcessor {
   /**
    * @returns array including the given object and, if the given object is among actively selected objects, the other objects in the active selection.
    */
-  private getObjectWithActiveSelection(object) {
+  private getObjectWithActiveSelection(object: FabricObjectWith<'groupId'>) {
     if (!object.groupId) {
       return [];
     }
@@ -369,9 +392,9 @@ export class ContextProcessor {
       return [object];
     }
 
-    const objects = [];
+    const objects: FabricObject[] = [];
 
-    activeObjects.forEach((activeObject: any) => {
+    activeObjects.forEach((activeObject) => {
       objects.push(activeObject);
     });
 
