@@ -9,7 +9,6 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -265,10 +264,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasSetupHelper.CreateIsometricJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       if (isLinked)
       {
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         _debugToolsSidePanelHelper.DrawBasicLinkedIsometricLength();
         _lengthHelper.SetIsometricLengthAnnotationQuantity("500");
       }
