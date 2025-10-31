@@ -7,8 +7,6 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { Signal, signal } from '@angular/core';
 import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { of } from 'rxjs';
 
 validateDevExtremeLicense();
 
@@ -21,7 +19,7 @@ type MockFileReader = {
 describe('CompanyDetailsComponent', () => {
   let component: CompanyDetailsComponent;
   let fixture: ComponentFixture<CompanyDetailsComponent>;
-  let applicationSettingsApi: ApplicationSettingsApi;    
+  let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -82,7 +80,7 @@ describe('CompanyDetailsComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should save company details when form changes with valid data', () => {
+    it('should save company details when form changes with valid data', async () => {
       const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
       component.companyDetailsForm.patchValue({
         companyName: 'Test Company',
@@ -91,7 +89,7 @@ describe('CompanyDetailsComponent', () => {
         stateProvince: 'state-1',
         postalCode: '12345',
         city: 'Test City',
-        teneant: 'tenant-1',
+        tenant: 'tenant-1',
         country: 'US',
         companyLogoDetails: {
           spaceId: 'space-123',
@@ -102,7 +100,9 @@ describe('CompanyDetailsComponent', () => {
 
       component.companyDetailsForm.markAsDirty();
 
+      // Advance timers to trigger debounce and flush all microtasks
       jest.runAllTimers();
+      await fixture.whenStable();
 
       expect(saveSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -150,6 +150,64 @@ describe('CompanyDetailsComponent', () => {
       jest.runAllTimers();
 
       expect(saveSpy).not.toHaveBeenCalled();
+    });
+
+    it('should save company details with uploaded file content and fileName when uploadedFile is present', async () => {
+      const saveSpy = jest.spyOn(applicationSettingsApi, 'saveCompanyDetails');
+      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+
+      // Mock FileReader to simulate base64 conversion
+      const mockBase64 = 'data:image/png;base64,dGVzdCBjb250ZW50'; // "test content" in base64
+      const mockFileReader: MockFileReader = {
+        readAsDataURL: jest.fn(),
+        result: mockBase64,
+        onload: null,
+      };
+      global.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
+
+      // Set the uploadedFile on the component
+      (component as any).uploadedFile = mockFile;
+
+      component.companyDetailsForm.patchValue({
+        companyName: 'Test Company with Logo',
+        addressLine1: '456 Logo St',
+        city: 'Logo City',
+        companyLogoDetails: {
+          spaceId: 'space-123',
+          folderId: 'folder-456',
+          fileId: 'file-789',
+        },
+      });
+
+      component.companyDetailsForm.markAsDirty();
+
+      // Advance timers to trigger debounce
+      jest.runAllTimers();
+
+      // Trigger FileReader.onload to simulate file reading completion
+      if (mockFileReader.onload) {
+        mockFileReader.onload();
+      }
+
+      // Wait for all promises to resolve
+      await Promise.resolve();
+      await fixture.whenStable();
+
+      expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
+      expect(saveSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          companyName: 'Test Company with Logo',
+          addressLine1: '456 Logo St',
+          city: 'Logo City',
+          companyLogoDetails: expect.objectContaining({
+            spaceId: 'space-123',
+            folderId: 'folder-456',
+            fileId: 'file-789',
+            fileContent: 'dGVzdCBjb250ZW50', // Base64 without the prefix
+            fileName: 'test-logo.png',
+          }),
+        })
+      );
     });
   });
 
@@ -492,8 +550,6 @@ describe('CompanyDetailsComponent', () => {
   });
 
   describe('uploadCompanyLogo ', () => {
-    
-
     it('should display uploaded logo preview after file upload completes', () => {
       const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
       const mockBase64 = 'data:image/png;base64,mockBase64String';
@@ -506,18 +562,6 @@ describe('CompanyDetailsComponent', () => {
       };
 
       global.FileReader = jest.fn(() => mockFileReader) as unknown as typeof FileReader;
-
-      const mockUploadProgress = {
-        status: 'COMPLETED',
-        spaceId: 'space-123',
-        folderId: 'folder-456',
-        fileId: 'file-789',
-        bytesSent: 1024,
-        totalBytes: 1024,
-        percent: 100,
-      };
-
-  //    trimbleCloudStorageService.uploadFile = jest.fn().mockReturnValue(of(mockUploadProgress));
 
       component.textVisible = true;
       component.isCompanyDropActive = true;
@@ -551,6 +595,35 @@ describe('CompanyDetailsComponent', () => {
       expect(component.textVisible).toBe(false);
       expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(mockFile);
     });
-  
+
+    it('should mark form as dirty and set companyLogoDetails.fileId to empty when uploading a file', async () => {
+      const mockFile = new File(['test content'], 'test-logo.png', { type: 'image/png' });
+
+      // Set up initial state with existing logo details
+      component.companyDetailsForm.get('companyLogoDetails')?.patchValue({
+        spaceId: 'existing-space-123',
+        folderId: 'existing-folder-456',
+        fileId: 'existing-file-789',
+      });
+      component.companyDetailsForm.markAsPristine();
+
+      // Verify initial state
+      expect(component.companyDetailsForm.dirty).toBe(false);
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileId')?.value).toBe('existing-file-789');
+
+      // Upload the file
+      await component.uploadCompanyLogo(mockFile);
+
+      // Verify form is marked as dirty
+      expect(component.companyDetailsForm.dirty).toBe(true);
+      expect(component.companyDetailsForm.get('companyLogoDetails')?.dirty).toBe(true);
+
+      // Verify fileId is set to empty string
+      expect(component.companyDetailsForm.get('companyLogoDetails.fileId')?.value).toBe('');
+
+      // Verify spaceId and folderId remain unchanged
+      expect(component.companyDetailsForm.get('companyLogoDetails.spaceId')?.value).toBe('existing-space-123');
+      expect(component.companyDetailsForm.get('companyLogoDetails.folderId')?.value).toBe('existing-folder-456');
+    });
   });
 });
