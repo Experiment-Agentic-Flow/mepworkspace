@@ -70,28 +70,25 @@
           (onSelectionChanged)="onAccordionSelectionChanged($event)"
         >
           <div *dxTemplate="let item of 'item'">
-            @if (item.id === 0) {
-              <mep-work-breakdown-quantity-grid
-                [selectedCategory]="selectedWbsCategory"
-                [wbsTagsList]="wbsTags"
-                (onCategoryChanged)="onCategoryChanged($event)"
-                (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
-              ></mep-work-breakdown-quantity-grid>
-            }
-            @if (item.id === 1) {
-              <mep-typical-items-grid
-                [selectedWbsCategory]="selectedWbsCategory"
-                (onItemRemoved)="onItemRemoved($event)"
-              ></mep-typical-items-grid>
+            @switch (item.id) {
+              @case (0) {
+                <mep-work-breakdown-quantity-grid
+                  [selectedCategory]="selectedWbsCategory"
+                  [wbsTagsList]="wbsTags"
+                  (onCategoryChanged)="onCategoryChanged($event)"
+                  (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
+                />
+              }
+              @case (1) {
+                <mep-typical-items-grid
+                  [selectedWbsCategory]="selectedWbsCategory"
+                  (onItemRemoved)="onItemRemoved($event)"
+                />
+              }
             }
           </div>
           <div *dxTemplate="let item of 'title'">
-            @if (item.id === 0) {
-              {{ t('typicals.workBreakdown.workBreakdownQuantity') }}
-            }
-            @if (item.id === 1) {
-              {{ t('typicals.typicalItems.items') }}
-            }
+            {{ item.id === 0 ? t('typicals.workBreakdown.workBreakdownQuantity') : t('typicals.typicalItems.items') }}
           </div>
         </dx-accordion>
       </form>
