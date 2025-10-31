@@ -950,14 +950,12 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should set wbs to expand and items to expand when both items are selected', () => {
+      const selectedItems = [component.accordionItems[0], component.accordionItems[1]];
       const mockEvent = {
         component: {
           option: jest.fn((key: string) => {
             if (key === 'selectedItems') {
-              return [
-                { id: 0, title: 'wbs' },
-                { id: 1, title: 'items' },
-              ];
+              return selectedItems;
             }
             if (key === 'items') {
               return component.accordionItems;
@@ -974,11 +972,12 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should set wbs to expand and items to collapse when only first item is selected', () => {
+      const selectedItems = [component.accordionItems[0]];
       const mockEvent = {
         component: {
           option: jest.fn((key: string) => {
             if (key === 'selectedItems') {
-              return [{ id: 0, title: 'wbs' }];
+              return selectedItems;
             }
             if (key === 'items') {
               return component.accordionItems;
@@ -995,11 +994,12 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should set wbs to collapse and items to expand when only second item is selected', () => {
+      const selectedItems = [component.accordionItems[1]];
       const mockEvent = {
         component: {
           option: jest.fn((key: string) => {
             if (key === 'selectedItems') {
-              return [{ id: 1, title: 'items' }];
+              return selectedItems;
             }
             if (key === 'items') {
               return component.accordionItems;
@@ -1057,11 +1057,12 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should call component.option with "selectedItems" and "items" parameters', () => {
+      const selectedItems = [component.accordionItems[0]];
       const mockEvent = {
         component: {
           option: jest.fn((key: string) => {
             if (key === 'selectedItems') {
-              return [{ id: 0, title: 'wbs' }];
+              return selectedItems;
             }
             if (key === 'items') {
               return component.accordionItems;
