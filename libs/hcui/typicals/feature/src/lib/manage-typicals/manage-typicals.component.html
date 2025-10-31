@@ -65,28 +65,34 @@
           id="typicalsAccordion"
           [collapsible]="true"
           [multiple]="true"
+          [dataSource]="accordionItems"
           [selectedItems]="accordionSelectedItems"
           (onSelectionChanged)="onAccordionSelectionChanged($event)"
         >
-          <dxi-item [title]="t('typicals.workBreakdown.workBreakdownQuantity')"  class="typicalWbsSection">
-            <div *dxTemplate="let item of 'item'">
+          <div *dxTemplate="let item of 'item'">
+            @if (item.id === 0) {
               <mep-work-breakdown-quantity-grid
                 [selectedCategory]="selectedWbsCategory"
                 [wbsTagsList]="wbsTags"
                 (onCategoryChanged)="onCategoryChanged($event)"
                 (onWbsTagListUpdated)="onWbsTagListUpdated($event)"
               ></mep-work-breakdown-quantity-grid>
-            </div>
-          </dxi-item>
-
-          <dxi-item [title]="t('typicals.typicalItems.items')" class="typicalItemsSection">
-            <div *dxTemplate="let item of 'item'">
+            }
+            @if (item.id === 1) {
               <mep-typical-items-grid
                 [selectedWbsCategory]="selectedWbsCategory"
                 (onItemRemoved)="onItemRemoved($event)"
               ></mep-typical-items-grid>
-            </div>
-          </dxi-item>
+            }
+          </div>
+          <div *dxTemplate="let item of 'title'">
+            @if (item.id === 0) {
+              {{ t('typicals.workBreakdown.workBreakdownQuantity') }}
+            }
+            @if (item.id === 1) {
+              {{ t('typicals.typicalItems.items') }}
+            }
+          </div>
         </dx-accordion>
       </form>
     </div>

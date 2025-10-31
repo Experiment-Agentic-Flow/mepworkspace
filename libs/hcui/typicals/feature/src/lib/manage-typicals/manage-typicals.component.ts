@@ -71,6 +71,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   wbsTagsList: WbsTagForTypical[];
   editTypicalRequest: TypicalDefinition;
   showTypicalPopUp = false;
+  accordionItems: any[] = [];
   accordionSelectedItems: any[] = [];
 
   get typicalName() {
@@ -307,33 +308,52 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
   }
 
+  /**
+   * Initialize accordion state from localStorage and populate accordion items.
+   * Uses dataSource with selectedItems to control which panels are expanded.
+   */
   initializeAccordion(): void {
-    const wbsState = localStorage.getItem('typicals-accordion-wbs');
-    const itemsState = localStorage.getItem('typicals-accordion-items');
+    const wbsState = localStorage.getItem('typicals-wbs');
+    const itemsState = localStorage.getItem('typicals-items');
+
+    // Define accordion items for dataSource binding
+    this.accordionItems = [
+      { id: 0, title: 'wbs' },
+      { id: 1, title: 'items' }
+    ];
 
     this.accordionSelectedItems = [];
 
+    // Restore expanded state from localStorage
     if (wbsState !== 'collapse') {
-      this.accordionSelectedItems.push(0);
+      this.accordionSelectedItems.push(this.accordionItems[0]);
     }
     if (itemsState !== 'collapse') {
-      this.accordionSelectedItems.push(1);
+      this.accordionSelectedItems.push(this.accordionItems[1]);
     }
   }
 
+  /**
+   * Handle accordion selection changes and persist state to localStorage.
+   * Converts selected items to indices to determine which panels are expanded.
+   */
   onAccordionSelectionChanged(e: any): void {
-    const selectedIndices = e.component.option('selectedItems');
+    const selectedItems = e.component.option('selectedItems');
+    const allItems = e.component.option('items');
+
+    // Convert selected items to indices
+    const selectedIndices = selectedItems.map((item: any) => allItems.indexOf(item));
 
     if (selectedIndices.includes(0)) {
-      localStorage.setItem('typicals-accordion-wbs', 'expand');
+      localStorage.setItem('typicals-wbs', 'expand');
     } else {
-      localStorage.setItem('typicals-accordion-wbs', 'collapse');
+      localStorage.setItem('typicals-wbs', 'collapse');
     }
 
     if (selectedIndices.includes(1)) {
-      localStorage.setItem('typicals-accordion-items', 'expand');
+      localStorage.setItem('typicals-items', 'expand');
     } else {
-      localStorage.setItem('typicals-accordion-items', 'collapse');
+      localStorage.setItem('typicals-items', 'collapse');
     }
   }
   ngOnDestroy(): void {
