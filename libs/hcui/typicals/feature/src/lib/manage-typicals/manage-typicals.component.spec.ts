@@ -879,4 +879,142 @@ describe('ManageTypicalsComponent', () => {
       expect(setSelectedItemsSpy).toHaveBeenCalledWith([]);
     });
   });
+
+  describe('initializeAccordion', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should initialize accordionSelectedItems with both indices when neither is collapsed', () => {
+      localStorage.setItem('typicals-accordion-wbs', 'expand');
+      localStorage.setItem('typicals-accordion-items', 'expand');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([0, 1]);
+    });
+
+    it('should initialize accordionSelectedItems with only index 0 when items is collapsed', () => {
+      localStorage.setItem('typicals-accordion-wbs', 'expand');
+      localStorage.setItem('typicals-accordion-items', 'collapse');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([0]);
+    });
+
+    it('should initialize accordionSelectedItems with only index 1 when wbs is collapsed', () => {
+      localStorage.setItem('typicals-accordion-wbs', 'collapse');
+      localStorage.setItem('typicals-accordion-items', 'expand');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([1]);
+    });
+
+    it('should initialize accordionSelectedItems as empty when both are collapsed', () => {
+      localStorage.setItem('typicals-accordion-wbs', 'collapse');
+      localStorage.setItem('typicals-accordion-items', 'collapse');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([]);
+    });
+
+    it('should treat missing localStorage items as expanded by default', () => {
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([0, 1]);
+    });
+
+    it('should reset accordionSelectedItems to empty array before processing', () => {
+      component.accordionSelectedItems = [0, 1, 2, 3];
+      localStorage.setItem('typicals-accordion-wbs', 'collapse');
+      localStorage.setItem('typicals-accordion-items', 'collapse');
+
+      component.initializeAccordion();
+
+      expect(component.accordionSelectedItems).toEqual([]);
+    });
+  });
+
+  describe('onAccordionSelectionChanged', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should set wbs to expand and items to expand when both indices are selected', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn().mockReturnValue([0, 1]),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-accordion-wbs')).toBe('expand');
+      expect(localStorage.getItem('typicals-accordion-items')).toBe('expand');
+    });
+
+    it('should set wbs to expand and items to collapse when only index 0 is selected', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn().mockReturnValue([0]),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-accordion-wbs')).toBe('expand');
+      expect(localStorage.getItem('typicals-accordion-items')).toBe('collapse');
+    });
+
+    it('should set wbs to collapse and items to expand when only index 1 is selected', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn().mockReturnValue([1]),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-accordion-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-accordion-items')).toBe('expand');
+    });
+
+    it('should set both to collapse when no indices are selected', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn().mockReturnValue([]),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(localStorage.getItem('typicals-accordion-wbs')).toBe('collapse');
+      expect(localStorage.getItem('typicals-accordion-items')).toBe('collapse');
+    });
+
+    it('should call component.option with "selectedItems" parameter', () => {
+      const mockEvent = {
+        component: {
+          option: jest.fn().mockReturnValue([0]),
+        },
+      };
+
+      component.onAccordionSelectionChanged(mockEvent);
+
+      expect(mockEvent.component.option).toHaveBeenCalledWith('selectedItems');
+    });
+  });
+
+  describe('ngOnInit - accordion initialization', () => {
+    it('should call initializeAccordion on component initialization', () => {
+      const initializeAccordionSpy = jest.spyOn(component, 'initializeAccordion');
+
+      component.ngOnInit();
+
+      expect(initializeAccordionSpy).toHaveBeenCalled();
+    });
+  });
 });
