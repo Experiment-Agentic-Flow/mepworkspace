@@ -5,7 +5,7 @@ import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hc
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
 import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { defNumberOptions } from '../../../test-setup';
+import { defNumberOptions, designAllowancePercentageNumberOptions, designAllowanceMeterNumberOptions } from '../../../test-setup';
 
 describe('CableLengthUi', () => {
   let component: CableLengthUi;
@@ -72,9 +72,87 @@ describe('CableLengthUi', () => {
     fixture = TestBed.createComponent(CableLengthUi);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+   describe('onCableLengthEditComplete (parameterized)', () => {
+     it.each`
+       desc                                                                           | cableLength                                                                                                                                                | expected
+       ${'should call calculateLengths when cableLength is valid and not null'}       | ${{ length: 9999, distance: 5, overrideDesignAllowance: 2, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${true}
+       ${'should not call calculateLengths when cableLength.length is null'}          | ${{ length: null, distance: 5, overrideDesignAllowance: 2, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${false}
+       ${'should not call calculateLengths when cableLength.length is invalid'}       | ${{ length: -100, distance: 5, overrideDesignAllowance: 2, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${false}
+       ${'should not call calculateLengths when cableLength.length exceeds maxValue'} | ${{ length: 99999999, distance: 5, overrideDesignAllowance: 2, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}   | ${false}
+     `('$desc', ({ cableLength, expected }) => {
+       const spy = jest.spyOn(component, 'calculateLengths');
+       component.onCableLengthEditComplete(cableLength, designAllowanceMeterNumberOptions);
+       if (expected) {
+         expect(spy).toHaveBeenCalledWith(cableLength);
+       } else {
+         expect(spy).not.toHaveBeenCalled();
+       }
+     });
+   })
+   describe('onOverrideDesignAllowanceEditComplete (Meters)', () => {
+     it.each`
+       desc                                                                                         | cableLength                                                                                                                        | expected
+       ${'should call calculateDesignAllowance when overrideDesignAllowance is valid and not null'} | ${{ overrideDesignAllowance: 9999, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${true}
+       ${'should not call calculateDesignAllowance when overrideDesignAllowance is null'}           | ${{ overrideDesignAllowance: null, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${false}
+       ${'should not call calculateDesignAllowance when overrideDesignAllowance is invalid'}        | ${{ overrideDesignAllowance: -100, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }}       | ${false}
+       ${'should not call calculateDesignAllowance when overrideDesignAllowance exceeds maxValue'}  | ${{ overrideDesignAllowance: 1000000000, overrideDesignAllowanceType: AllowanceType.Meters, shouldOverrideDesignAllowance: true }} | ${false}
+     `('$desc', ({ cableLength, expected }) => {
+       const spy = jest.spyOn(component, 'calculateDesignAllowance');
+       component.onOverrideDesignAllowanceEditComplete(cableLength, designAllowanceMeterNumberOptions);
+       if (expected) {
+         expect(spy).toHaveBeenCalledWith(cableLength);
+       } else {
+         expect(spy).not.toHaveBeenCalled();
+       }
+     });
+   })
+   describe('onOverrideDesignAllowanceEditComplete (Percentage)', () => {
+     it.each`
+       desc                                                                                          | cableLength                                                                                                                      | expected                         
+       ${'should call calculateDesignAllowance when overrideDesignAllowance is valid and not null'}  | ${{ overrideDesignAllowance: 10, overrideDesignAllowanceType: AllowanceType.Percentage, shouldOverrideDesignAllowance: true }}   | ${true}
+       ${'should not call calculateDesignAllowance when overrideDesignAllowance is null'}            | ${{ overrideDesignAllowance: null, overrideDesignAllowanceType: AllowanceType.Percentage, shouldOverrideDesignAllowance: true }} | ${false}
+       ${'should not call calculateDesignAllowance when overrideDesignAllowance is invalid'}         | ${{ overrideDesignAllowance: -50, overrideDesignAllowanceType: AllowanceType.Percentage, shouldOverrideDesignAllowance: true }}  | ${false}
+       ${'should not call calculateDesignAllowance when overrideDesignAllowance is invalid'}         | ${{ overrideDesignAllowance: 101, overrideDesignAllowanceType: AllowanceType.Percentage, shouldOverrideDesignAllowance: true }}  | ${false}
+     `('$desc', ({ cableLength, expected }) => {
+       const spy = jest.spyOn(component, 'calculateDesignAllowance');
+       component.onOverrideDesignAllowanceEditComplete(cableLength, designAllowancePercentageNumberOptions);
+       if (expected) {
+         expect(spy).toHaveBeenCalledWith(cableLength);
+       } else {
+         expect(spy).not.toHaveBeenCalled();
+       }
+     });
+   });
+
+  describe('updateOverrideDesignAllowance (parameterized)', () => {
+    it.each`
+      desc                                                                                          | overrideVal | cableLength                                                             | expectedOverride | shouldCallCalculateLengths
+      ${'should set shouldOverrideDesignAllowance to true and not reset overrideDesignAllowance'}   | ${true}     | ${{ overrideDesignAllowance: 5, shouldOverrideDesignAllowance: false }} | ${5}             | ${true}
+      ${'should set shouldOverrideDesignAllowance to false and reset overrideDesignAllowance to 0'} | ${false}    | ${{ overrideDesignAllowance: 5, shouldOverrideDesignAllowance: true }}  | ${0}             | ${true}
+      ${'should set shouldOverrideDesignAllowance to false and overrideDesignAllowance already 0'}  | ${false}    | ${{ overrideDesignAllowance: 0, shouldOverrideDesignAllowance: true }}  | ${0}             | ${true}
+    `('$desc', ({ overrideVal, cableLength, expectedOverride, shouldCallCalculateLengths }) => {
+      const spy = jest.spyOn(component, 'calculateLengths');
+      const validationSpy = jest.spyOn(cableFacade, 'updateDetailsValidationErrors');
+
+      component.updateOverrideDesignAllowance(overrideVal, cableLength);
+      
+      expect(cableLength.shouldOverrideDesignAllowance).toBe(overrideVal);
+      expect(cableLength.overrideDesignAllowance).toBe(expectedOverride);
+      if (!overrideVal) {
+        expect(validationSpy).toHaveBeenCalledWith(true, CableLengthUi.validationGroup, component.overrideDesignAllowanceInputName);
+        expect(cableLength.overrideDesignAllowance).toBe(0);
+      }
+      if (shouldCallCalculateLengths) {
+        expect(spy).toHaveBeenCalledWith(cableLength);
+        cableLength.overrideDesignAllowance != 0;
+      }
+    });
   });
 });

@@ -101,14 +101,10 @@ export class CableLengthUi implements OnInit {
     const isValid = this.checkIfDesignLengthValid(cableLength.length, opts);
  
     if ((cableLength.length !== null) && isValid) {
-      this.updateCableLength(cableLength);
+      this.calculateLengths(cableLength);
     }
   }
-
-  updateCableLength(cableLength: CableLength) {
-    this.calculateLengths(cableLength);
-  }
-
+  
   onOverrideDesignAllowanceEditing(model: NgModel, opts: NumberOptions): void {
  
     const isValid = this.checkIfDesignAllowanceValid(model.value, opts);
@@ -125,7 +121,7 @@ export class CableLengthUi implements OnInit {
     const isValid = this.checkIfDesignAllowanceValid(cableLength.overrideDesignAllowance, opts);
  
     if ((cableLength.overrideDesignAllowance !== null) && isValid) {
-      this.updateCableLength(cableLength);
+      this.calculateLengths(cableLength);
     }
   }
 
@@ -135,7 +131,7 @@ export class CableLengthUi implements OnInit {
       cableLength.overrideDesignAllowance = 0;
       this.cableFacade.updateDetailsValidationErrors(true, CableLengthUi.validationGroup, this.overrideDesignAllowanceInputName);
     }
-    this.updateCableLength(cableLength);
+    this.calculateLengths(cableLength);
   }
 
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
