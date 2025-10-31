@@ -148,10 +148,10 @@ describe('NavigationStateService', () => {
   it('should test all menu options are correctly structured (with feature flag)', (done) => {
     service.menuOptions$.subscribe((menuOptions) => {
       // Test menuTop structure
-      expect(menuOptions.menuTop.length).toBe(3);
+      expect(menuOptions.menuTop.length).toBe(6);
       expect(menuOptions.menuTop[0].id).toBe('home');
       expect(menuOptions.menuTop[1].id).toBe('mikeTest1');
-      expect(menuOptions.menuTop[1].text).toBe('Mike Test 1');
+      expect(menuOptions.menuTop[1].text).toBe('Simple Component');
       expect(menuOptions.menuTop[2].id).toBe('mikeTest2');
 
       // Test menuBottom structure
@@ -173,7 +173,7 @@ describe('NavigationStateService', () => {
     );
     service.menuOptions$.subscribe((menuOptions) => {
       // Test menuTop structure
-      expect(menuOptions.menuTop.length).toBe(3);
+      expect(menuOptions.menuTop.length).toBe(6);
       expect(menuOptions.menuTop[0].id).toBe('home');
       expect(menuOptions.menuTop[1].id).toBe('mikeTest1');
       expect(menuOptions.menuTop[1].text).toBe('C2F_Repair Feature rqd');
