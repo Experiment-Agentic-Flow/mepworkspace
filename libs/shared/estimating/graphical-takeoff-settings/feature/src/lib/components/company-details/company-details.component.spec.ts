@@ -99,8 +99,7 @@ describe('CompanyDetailsComponent', () => {
       });
 
       component.companyDetailsForm.markAsDirty();
-
-      // Advance timers to trigger debounce and flush all microtasks
+      
       jest.runAllTimers();
       await fixture.whenStable();
 
