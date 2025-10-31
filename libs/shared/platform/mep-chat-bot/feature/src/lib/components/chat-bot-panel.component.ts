@@ -1,11 +1,10 @@
 import { Component, Input, OnDestroy } from "@angular/core";
 import { combineLatest, filter, Observable, of, Subject, Subscription, take, takeUntil } from "rxjs";
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { MepChatBotFacade } from "@hcworkspace/shared-platform-mep-chat-bot-data-access";
 import { CmsAuthService } from "libs/shared/platform/mep-chat-bot/data-access/src/lib/services/cms-auth.service";
 import { DirectLineStatus } from "../enum/direct-line-status.enum";
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
+import { ChatBotApiService } from "libs/shared/platform/mep-chat-bot/data-access/src/lib/api-services/chat-bot-api.service";
 
 declare global {
   interface Window {
@@ -66,9 +65,8 @@ export class ChatBotPanelComponent implements OnDestroy {
   constructor(
     private toastService: MepToastService,
     private cmsAuthService: CmsAuthService,
-    private mepChatBotFacade: MepChatBotFacade,
-    private translocoService: TranslocoService,
-    private mepAuthenticationFacade: MepAuthenticateFacade 
+    private chatBotApiService: ChatBotApiService,
+    private translocoService: TranslocoService
   ) {}
 
   onPanelCloseClicked() {
@@ -82,18 +80,18 @@ export class ChatBotPanelComponent implements OnDestroy {
     this.isPanelOpen = true;
     this.setPanelBusy(true);
 
-    this.mepChatBotFacade.initializeSession(this.cmsAuthService.applicationName);
+    this.chatBotApiService.initializeSession(this.cmsAuthService.applicationName);
 
-    this.mepChatBotFacade.isInitializeSessionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe({
+    this.chatBotApiService.isInitializeSessionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe({
       next: () => { 
         this.handleError();
       }
     });
 
     this.combineLatestSubscription = combineLatest([
-      this.mepAuthenticationFacade.userEmail$,
-      this.mepAuthenticationFacade.userName$,
-      this.mepChatBotFacade.sessionResponse$
+      this.chatBotApiService.userEmail$,
+      this.chatBotApiService.userName$,
+      this.chatBotApiService.sessionResponse$
     ]).pipe(
       filter(([email, name, sessionResponse]) => !!email && !!name && !!sessionResponse)
     ).subscribe({
@@ -157,10 +155,6 @@ export class ChatBotPanelComponent implements OnDestroy {
     );
   }
 
-  private setPanelBusy(isBusy: boolean): void {
-    this.isPanelBusy$ = of(isBusy);
-  }
-
   private handleError(): void { 
     this.setPanelBusy(false);
     this.isPanelOpen = false; 
@@ -169,6 +163,9 @@ export class ChatBotPanelComponent implements OnDestroy {
     this.toastService.error(errorMessage);
   }
 
+  private setPanelBusy(isBusy: boolean): void {
+    this.isPanelBusy$ = of(isBusy);
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
