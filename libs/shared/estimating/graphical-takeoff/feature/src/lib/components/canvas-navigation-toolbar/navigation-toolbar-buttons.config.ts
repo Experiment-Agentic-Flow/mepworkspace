@@ -52,6 +52,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate(this.translatePath('select'))),
     icon$: of({ svgSrc: this.assetPath('select.svg') }),
+    id: 'canvasToolSelect',
     dataTestId: 'canvasToolSelect',
     dataProductId: 'selectToolbarButton',
     keyboardShortcut: {
@@ -68,6 +69,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
+    id: 'canvasToolPan',
     dataTestId: 'canvasToolPan',
     dataProductId: 'panToolbarButton',
     keyboardShortcut: {
@@ -84,6 +86,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomIn'))),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
+    id: 'canvasToolZoomIn',
     dataTestId: 'canvasToolZoomIn',
     dataProductId: 'zoomInToolbarButton',
   };
@@ -96,6 +99,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
+    id: 'canvasToolZoomOut',
     dataTestId: 'canvasToolZoomOut',
     dataProductId: 'zoomOutToolbarButton',
   };
@@ -108,6 +112,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate(this.translatePath('actualSize'))),
     icon$: of({ svgSrc: this.assetPath('actual-size.svg') }),
+    id: 'canvasToolZoomActualSize',
     dataTestId: 'canvasToolZoomActualSize',
     dataProductId: 'actualSizeToolbarButton',
     keyboardShortcut: {
@@ -124,6 +129,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate(this.translatePath('fitToWindow'))),
     icon$: of({ svgSrc: this.assetPath('fitToWindow.svg') }),
+    id: 'canvasToolFitToWindow',
     dataTestId: 'canvasToolFitToWindow',
     dataProductId: 'fitToWindowToolbarButton',
     keyboardShortcut: {
@@ -163,6 +169,7 @@ export class NavigationToolbarButtonsConfig {
       )
     ),
     icon$: of({ svgSrc: this.assetPath('rotate-left.svg') }),
+    id: 'rotateDrawingLeft',
     dataTestId: 'rotateDrawingLeft',
     dataProductId: 'rotateDrawingLeftToolbarButton',
   };
@@ -183,6 +190,7 @@ export class NavigationToolbarButtonsConfig {
       )
     ),
     icon$: of({ svgSrc: this.assetPath('rotate-right.svg') }),
+    id: 'rotateDrawingRight',
     dataTestId: 'rotateDrawingRight',
     dataProductId: 'rotateDrawingRightToolbarButton',
   };
@@ -197,6 +205,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings')),
     icon$: of({ svgSrc: this.assetPath('select-drawings.svg') }),
+    id: 'drawingsPanel',
     dataTestId: 'drawingsList',
     dataProductId: 'drawingsPanelToolbarButton',
   };
@@ -211,6 +220,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.views.views')),
     icon$: of({ svgSrc: this.assetPath('views.svg') }),
+    id: 'viewsPanel',
     dataTestId: 'views',
     dataProductId: 'viewsPanelToolbarButton',
   };
@@ -227,6 +237,7 @@ export class NavigationToolbarButtonsConfig {
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.filters.annotationFilters')),
     icon$: of({ svgSrc: this.assetPath('filter.svg') }),
+    id: 'annotationFiltersPanel',
     dataTestId: 'filterAnnotations',
     dataProductId: 'annotationFiltersPanelToolbarButton',
   };
