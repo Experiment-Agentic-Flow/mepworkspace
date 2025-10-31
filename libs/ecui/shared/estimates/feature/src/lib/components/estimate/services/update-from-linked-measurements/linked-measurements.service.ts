@@ -54,12 +54,14 @@ export class LinkedMeasurementsService {
       return of(operationResult);
     }
 
+    const allowMissingMeasurements = !!onlyThisMeasurement;
     let measurements$: Observable<Measurement[]>;
     if (onlyThisMeasurement) {
-      measurements$ = of([onlyThisMeasurement]);
+      measurements$ = of([onlyThisMeasurement]); 
     } else {
+      // At the moment this class only supports items from the same estimate
       const estimateId = estimateItems.values().next().value.estimateId;
-      measurements$ = this.measurementsApi.getMeasurementsByEstimateId(estimateId)
+      measurements$ = this.measurementsApi.getMeasurementsByEstimateId(estimateId);
     }
     
     return measurements$.pipe(
@@ -71,7 +73,7 @@ export class LinkedMeasurementsService {
           measurementsByIds.set(measurement.id, measurement);
         }
 
-        const estimateItemsWithOutOfSyncAnnotations = this.getEstimateItemsWithOutOfSyncMeasurements(estimateItems, measurementsByIds, onlyThisMeasurement, allUnitsWithCode);
+        const estimateItemsWithOutOfSyncAnnotations = this.getEstimateItemsWithOutOfSyncMeasurements(estimateItems, measurementsByIds, allowMissingMeasurements, allUnitsWithCode);
 
         const requiredFormulas$ = this.retrieveFormulasForOutOfSyncPasses(estimateItemsWithOutOfSyncAnnotations, this.formulaEngineManager, allUnitsWithCode, this.unitRepository.getRepositoryByKey());
         return requiredFormulas$.pipe(
@@ -141,7 +143,7 @@ export class LinkedMeasurementsService {
   private getEstimateItemsWithOutOfSyncMeasurements(
     estimateItems: Map<string, EstimateItem>, 
     measurementsByIds: Map<string, Measurement>, 
-    onlyThisMeasurement: Measurement,
+    allowMissingMeasurements: boolean,
     allUnitsWithCode: UnitWithCode[]
   ): Map<string,EstimateItemWithOutOfSyncMeasurements> {
     const estimateItemsWithOutOfSyncAnnotations = new Map<string,EstimateItemWithOutOfSyncMeasurements>();
@@ -151,9 +153,9 @@ export class LinkedMeasurementsService {
         let outOfSyncPassValues = new Map<string, PassValueWithOutOfSyncMeasurement>();
         for (const passValue of pass.values) {
           // There will be no cross check validation of measurements linked to pass values since it is not part of this functionality
-          if (onlyThisMeasurement ? passValue.annotationId === onlyThisMeasurement.id : !!passValue.annotationId) { 
+          if (passValue.annotationId) { 
             // This pass value is linked to an annotation, find the corresponding measurement
-            const correspondingMeasurement: Measurement = onlyThisMeasurement ?? measurementsByIds.get(passValue.annotationId);
+            const correspondingMeasurement: Measurement = measurementsByIds.get(passValue.annotationId);
             if (correspondingMeasurement) {
               if (correspondingMeasurement.isLinked === false) {
                 // The annotation is no longer linked. The functionality is not affected, but an issue exists which led to this situation
@@ -171,7 +173,7 @@ export class LinkedMeasurementsService {
                   failureReason: failureReason
                 });
               }
-            } else {
+            } else if ( ! allowMissingMeasurements) {
               outOfSyncPassValues.set(passValue.name, {
                   originalPassValue: passValue,
                   updatedMeasurementValue: null,

@@ -43,7 +43,7 @@ import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,
@@ -536,11 +536,15 @@ describe('EstimateComponent', () => {
         const estimateItemChanges = new Map<string, EstimateItemWithOutOfSyncMeasurements>;        
         const message = {
           event: 'graphicalTakeoffAnnotationChanged',
-          data: {}
+          data: { 
+            countValueAndUnit: new ValueAndUnit(0, 'each'),
+            lengthValueAndUnit: new ValueAndUnit(0, 'ft'),
+            areaValueAndUnit: new ValueAndUnit(0, 'sqft')
+          }
         } as Message;        
         messageSubject.next(message);
                 
-        const spy = spyOn(component.takeoffQuantityChange, 'getChangesFromAnnotationUpdate').and.returnValue(estimateItemChanges);
+        const spy = spyOn(component.takeoffQuantityChange, 'updateEstimateItemsFromAnnotationChange');
 
         // Act
         component.ngOnInit();
