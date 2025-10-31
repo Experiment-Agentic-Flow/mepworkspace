@@ -77,8 +77,8 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
-  commitTakeoff(annotationGroups?: AnnotationGroup[]) {
-    this.store.dispatch(CoreTakeoffAction.commitTakeoff({ annotationGroups: annotationGroups }));
+  commitTakeoff() {
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff());
   }
 
   updateTakeoffCount(quantity: number) {

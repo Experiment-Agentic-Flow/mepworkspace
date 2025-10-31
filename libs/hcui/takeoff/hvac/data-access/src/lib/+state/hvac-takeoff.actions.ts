@@ -7,10 +7,7 @@ export const contentSelected = createAction(
   props<{ catalog: string; itemId: string }>()
 );
 
-export const takeoffCommitted = createAction(
-  '[HVAC Takeoff] Committed',
-  props<{ annotationGroups?: AnnotationGroup[] }>()
-);
+export const takeoffCommitted = createAction('[HVAC Takeoff] Committed');
 
 export const contentDetailsLoaded = createAction(
   '[HVAC Takeoff] Content Details Loaded',

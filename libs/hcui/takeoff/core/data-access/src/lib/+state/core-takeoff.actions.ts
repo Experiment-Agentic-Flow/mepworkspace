@@ -10,10 +10,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 export const updateTakeoffCount = createAction('[Core Takeoff] Update Takeoff Count', props<{ quantity: number }>());
 
 export const updateTakeoffLength = createAction('[Core Takeoff] Update Takeoff Length', props<{ quantity: number }>());
-export const commitTakeoff = createAction(
-  '[Core Takeoff] Commit Takeoff',
-  props<{ annotationGroups?: AnnotationGroup[] }>()
-);
+export const commitTakeoff = createAction('[Core Takeoff] Commit Takeoff');
 export const cancelTakeoff = createAction('[Core Takeoff] Cancel Takeoff');
 
 // Events

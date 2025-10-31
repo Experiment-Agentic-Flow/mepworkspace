@@ -20,9 +20,6 @@ export const assemblySelected = createAction(
   props<{ catalog: string; itemId: string; assemblyName: string; assemblyCategory: AssemblyCategory }>()
 );
 
-export const takeoffCommitted = createAction(
-  '[Assembly Takeoff] Assembly Takeoff Committed',
-  props<{ annotationGroups?: AnnotationGroup[] }>()
-);
+export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');
 
 export const takeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited', props<{ drawingId: string }>());

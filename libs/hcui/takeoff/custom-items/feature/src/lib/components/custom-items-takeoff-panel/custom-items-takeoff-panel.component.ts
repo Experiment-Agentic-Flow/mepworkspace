@@ -17,7 +17,7 @@ export class CustomItemsTakeoffPanelComponent {
   @Input() isAutoFittingsEnabled = false;
   currency = this.estimatesApi.currency;
 
-  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
-    this.customItemsTakeoffPanelFacade.takeoffCommitted(annotationGroups);
+  onTakeoffCommitted() {
+    this.customItemsTakeoffPanelFacade.takeoffCommitted();
   }
 }

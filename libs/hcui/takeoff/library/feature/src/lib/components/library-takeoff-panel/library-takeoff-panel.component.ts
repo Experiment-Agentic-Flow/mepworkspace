@@ -26,8 +26,8 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
     this.currency$ = this.stateService.currency$;
   }
 
-  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
-    this.libraryTakeoffPanelFacade.takeoffCommitted(annotationGroups);
+  onTakeoffCommitted() {
+    this.libraryTakeoffPanelFacade.takeoffCommitted();
   }
 
   ngOnDestroy() {

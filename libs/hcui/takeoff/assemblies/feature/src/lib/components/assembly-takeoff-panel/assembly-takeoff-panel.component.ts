@@ -29,8 +29,8 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
     this.currency = this.estimatesApi.currency;
   }
 
-  onTakeoffCommitted(annotationGroups?: AnnotationGroup[]) {
-    this.assemblyFacade.takeoffCommitted(annotationGroups);
+  onTakeoffCommitted() {
+    this.assemblyFacade.takeoffCommitted();
   }
 
   onAddAssemblyItemClicked() {

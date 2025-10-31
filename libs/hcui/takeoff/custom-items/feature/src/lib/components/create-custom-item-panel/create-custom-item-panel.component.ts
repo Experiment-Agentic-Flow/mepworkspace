@@ -23,7 +23,7 @@ export class CreateCustomItemPanelComponent implements OnInit {
     this.currency = this.estimatesApi.currency;
   }
 
-  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
-    this.customItemsPanelFacade.takeoffCommitted(annotationGroups);
+  onTakeoffCommitted() {
+    this.customItemsPanelFacade.takeoffCommitted();
   }
 }

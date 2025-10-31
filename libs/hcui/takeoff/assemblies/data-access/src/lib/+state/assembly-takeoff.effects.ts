@@ -175,12 +175,10 @@ export class AssemblyTakeoffEffects {
             this.assemblyMapperService.mapAssemblyItemToLineItem
           ) as EstimateLineItem[],
           isAssembly: true,
-          drawingId: action.annotationGroups?.[0]?.drawingId, // In MPR we give the line item the drawingId of the first annotation group
         };
 
         return TakeoffOrchestratorAction.generateLineItem({
-          estimateLineItem: line,
-          annotationGroups: action?.annotationGroups,
+          estimateLineItem: line
         });
       })
     )
