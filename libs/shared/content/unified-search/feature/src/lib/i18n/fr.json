@@ -39,15 +39,29 @@
       "seeLess": "Voir moins"
     },
     "appliedResultFilter": {
-       "filtersApplied": "Filtres appliqués",
+      "filtersApplied": "Filtres appliqués",
       "clear": "Tout effacer"
     },
-    "searchResultsTotalCount":{
+    "searchResultsTotalCount": {
       "results": "résultat(s)"
     },
-    "sorting":{
+    "sorting": {
       "sortingDisabledWithDetails": "Appliquez des filtres pour réduire vos résultats à moins de {{pageSize}}, afin de pouvoir les trier.",
       "sortingDisabled": "Vous ne pouvez effectuer un tri que lorsque le nombre de résultats est inférieur à {{pageSize}}"
+    },
+    "detailGrid": {
+      "quotedItem": "Cité ?",
+      "itemDescription": "Description de l'élément",
+      "size": "Taille",
+      "base": "Base",
+      "howOften": "Fréquence",
+      "howMany": "Combien",
+      "catalogNumber": "Référence catalogue",
+      "installationType": "Type d'installation",
+      "manufacturerName": "Fabricant",
+      "material": "Matériel",
+      "color": "Couleur",
+      "finish": "Finition"
     }
   }
 }
