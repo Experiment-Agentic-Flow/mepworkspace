@@ -1239,7 +1239,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith(['item1', 'item2']);
         });
 
-        it('should delete annotation group and show success toast when deleted takeoff item has no annotation', fakeAsync(() => {
+        it('should reload grid and show success toast when deleted takeoff item has no annotation (empty array)', fakeAsync(() => {
           const successMessage = 'Success';
           translocoService.translate.mockReturnValueOnce(successMessage);
 
@@ -1269,6 +1269,42 @@ describe(TakeoffItemGridComponent.name, () => {
           // Verify expectations
           expect(component.hasQuantityTakeoffIds).toBeFalsy();
           expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).not.toHaveBeenCalled();
+          expect(component.takeoffItems.reload).toHaveBeenCalled();
+          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
+          expect(toastService.success).toHaveBeenCalledWith(successMessage);
+        }));
+
+        it('should reload grid and show success toast when deleted takeoff item has no annotation (undefined)', fakeAsync(() => {
+          const successMessage = 'Success';
+          translocoService.translate.mockReturnValueOnce(successMessage);
+
+          // Mock the reload method to return a resolved promise
+          const reloadPromise = Promise.resolve();
+          component.takeoffItems = {
+            reload: jest.fn().mockReturnValue(reloadPromise),
+            items: jest.fn().mockReturnValue([]),
+          } as any;
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                instance: jest.fn().mockReturnValue({
+                  beginCustomLoading: jest.fn(),
+                  endCustomLoading: jest.fn(),
+                }),
+              },
+            },
+          } as any;
+          // Trigger the events - quantityTakeoffIds is undefined (3D model deletion or manual without annotations)
+          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
+          (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next(undefined);
+
+          // Wait for the promise to resolve
+          tick();
+
+          // Verify expectations
+          expect(component.hasQuantityTakeoffIds).toBeFalsy();
+          expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).not.toHaveBeenCalled();
+          expect(component.takeoffItems.reload).toHaveBeenCalled();
           expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
         }));
