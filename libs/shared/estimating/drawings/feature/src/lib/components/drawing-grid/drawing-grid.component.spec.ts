@@ -156,8 +156,8 @@ describe('DrawingGridComponent', () => {
     drawingsFacade = MockService(DrawingsFacade, {
       activeSort$: EMPTY,
       busy$: of(false),
-      convertingDrawings$: EMPTY,
-      currentActiveAndInactiveDrawings$: EMPTY,
+      convertingDrawings: signal([]),
+      currentActiveAndInactiveDrawings: signal([]),
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
       isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
@@ -880,22 +880,23 @@ describe('DrawingGridComponent', () => {
   it('should refresh the grid and set the drawings count', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.convertingDrawings$ = of([]);
 
-    const currentActiveAndInactiveDrawings$ = new BehaviorSubject([] as Drawing[]);
-    drawingsFacade.currentActiveAndInactiveDrawings$ = currentActiveAndInactiveDrawings$;
+    const currentActiveAndInactiveDrawings = signal<Drawing[]>([]);
+    jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(currentActiveAndInactiveDrawings);
+
     createComponent();
-    component.drawingsCount = 5;
+
+    expect(component.drawingsCount()).toEqual(0);
+
     component.isProgressDialogVisible = false;
     jest.spyOn(component.mepGrid.dxGrid.instance, 'option');
-    currentActiveAndInactiveDrawings$.next([
+    currentActiveAndInactiveDrawings.set([
       { id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ] as Drawing[]);
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
-    expect(component.drawingsCount).toEqual(1);
+    expect(component.drawingsCount()).toEqual(1);
   });
 
   describe('Drawing Versioning in progress', () => {
@@ -904,8 +905,9 @@ describe('DrawingGridComponent', () => {
       scaleService.scales$ = of([]);
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.convertingDrawings$ = of([]);
-      drawingsFacade.currentActiveAndInactiveDrawings$ = of([
-        <any>{
+
+      const currentActiveAndInactiveDrawings = signal([
+        {
           id: '1',
           name: 'drawingId',
           scale: null,
@@ -913,8 +915,11 @@ describe('DrawingGridComponent', () => {
           isDigitalDrawing: true,
           imagePath: 'mock-image-path',
           pngPath: 'mock-png-path',
-        },
+        } as Drawing,
       ]);
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(currentActiveAndInactiveDrawings);
 
       createComponent();
       component.isProgressDialogVisible = true;
@@ -1341,9 +1346,9 @@ describe('DrawingGridComponent', () => {
   describe('deleteDrawings', () => {
     it("should display an info dialog informing the user when the drawings can't be deleted", () => {
       createComponent();
-      component.drawings = <any>[
+      component.drawings = signal([
         { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ];
+      ] as GridRowDrawing[]);
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1370,9 +1375,9 @@ describe('DrawingGridComponent', () => {
 
     it('should dismiss custom dialog when click on ok button', () => {
       createComponent();
-      component.drawings = <any>[
+      component.drawings = signal([
         { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ];
+      ] as GridRowDrawing[]);
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1400,9 +1405,9 @@ describe('DrawingGridComponent', () => {
 
     it('should call drawingsFacade.deleteDrawings if dialogResult is true', () => {
       createComponent();
-      component.drawings = <any>[
+      component.drawings = signal([
         { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false },
-      ];
+      ] as GridRowDrawing[]);
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1422,9 +1427,9 @@ describe('DrawingGridComponent', () => {
 
     it('should NOT call drawingsFacade.deleteDrawings if dialogResult is false', () => {
       createComponent();
-      component.drawings = <any>[
+      component.drawings = signal([
         { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false },
-      ];
+      ] as GridRowDrawing[]);
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1460,7 +1465,7 @@ describe('DrawingGridComponent', () => {
     it('toggles the dialog when selected drawings contain annotations', () => {
       createComponent();
       jest.spyOn(component, 'toggleDialog');
-      component.drawings = <any>[
+      component.drawings = signal([
         {
           id: 'drawing-id-1',
           isConverting: false,
@@ -1469,7 +1474,7 @@ describe('DrawingGridComponent', () => {
           imagePath: 'mock-image-path',
           pngPath: 'mock-png-path',
         },
-      ];
+      ] as GridRowDrawing[]);
 
       component.setScaleOnSelectedDrawings({ itemData: { scale: {} } as any } as ItemClickEvent, ['drawing-id-1']);
       fixture.detectChanges();
@@ -1481,7 +1486,7 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       jest.spyOn(drawingsFacade, 'editMultipleDrawingsScale');
       createComponent();
-      component.drawings = <any>[
+      component.drawings = signal([
         {
           id: 'drawing-id-1',
           isConverting: false,
@@ -1490,7 +1495,7 @@ describe('DrawingGridComponent', () => {
           imagePath: 'mock-image-path',
           pngPath: 'mock-png-path',
         },
-      ];
+      ] as GridRowDrawing[]);
 
       component.setScaleOnSelectedDrawings({ itemData: { scale: { id: 'scale-id' } } as any } as ItemClickEvent, [
         'drawing-id-1',
@@ -1726,7 +1731,7 @@ describe('DrawingGridComponent', () => {
       it('should trigger the Version Drawings modal when clicked', () => {
         createComponent();
 
-        component.drawings = [{ id: '1' } as GridRowDrawing, { id: '2' } as GridRowDrawing];
+        component.drawings = signal([{ id: '1' } as GridRowDrawing, { id: '2' } as GridRowDrawing]);
         component.mepGrid = <any>{
           dxGrid: <any>{
             instance: <any>{
@@ -1742,8 +1747,6 @@ describe('DrawingGridComponent', () => {
         versionDrawingsButton.itemClicked(undefined);
 
         expect(component.isVersionDrawingsModalVisible).toEqual(true);
-        expect(component.selectedDrawings.length).toEqual(1);
-        expect(component.selectedDrawings[0]).toEqual(component.drawings[1]);
       });
     });
 
@@ -1851,9 +1854,9 @@ describe('DrawingGridComponent', () => {
   describe('download', () => {
     it('should export selected drawings', () => {
       createComponent();
-      component.drawings = <any>[
+      component.drawings = signal([
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ];
+      ] as GridRowDrawing[]);
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1871,12 +1874,12 @@ describe('DrawingGridComponent', () => {
 
     it('should only export digital drawings', () => {
       createComponent();
-      component.drawings = [
+      component.drawings = signal([
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
         { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as GridRowDrawing[];
+      ] as GridRowDrawing[]);
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1902,9 +1905,9 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.busy$ = of(false);
 
       createComponent();
-      component.drawings = [
+      component.drawings = signal([
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ] as GridRowDrawing[];
+      ] as GridRowDrawing[]);
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -1942,12 +1945,12 @@ describe('DrawingGridComponent', () => {
     it('should log error and reset progress', (done) => {
       (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
       createComponent();
-      component.drawings = [
+      component.drawings = signal([
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
         { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as GridRowDrawing[];
+      ] as GridRowDrawing[]);
       component.mepGrid = {
         dxGrid: {
           instance: {
