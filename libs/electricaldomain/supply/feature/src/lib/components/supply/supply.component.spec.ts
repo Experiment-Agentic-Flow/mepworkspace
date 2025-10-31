@@ -13,6 +13,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Injector, signal } from '@angular/core';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { runInInjectionContext } from '@angular/core';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 
 
 interface TestSchema {
@@ -69,6 +70,7 @@ describe('SupplyComponent', () => {
         { provide: SupplyFacade, useValue: supplyFacade },
         provideMockStore<SupplyEntity>(),
         { provide: LocaleService, useValue: mockLocaleService },
+        { provide: GainsightHelperService, useValue: MockService(GainsightHelperService) },
         { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { paramMap: { get: () => '' }, queryParamMap: { get: () => '' } } } },
       ]
     }).compileComponents();
@@ -89,7 +91,7 @@ describe('SupplyComponent', () => {
     const projectId = 'projectId';
     const supplyId = 'supplyId';
     const supply = {} as ViewSupply;
-    
+
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     const emitSaveProtectionEventSpy = jest.spyOn(saveService, 'emitSaveProtectionEvent');
 
@@ -98,7 +100,7 @@ describe('SupplyComponent', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(SupplyActions.updateSupply({ projectId, supplyId, viewSupply: supply }));
     expect(emitSaveProtectionEventSpy).toHaveBeenCalled();
   });
-  
+
   it('should dispatch initializeSupply only once per route change, but again for a new route', fakeAsync(() => {
     const injector = TestBed.inject(Injector);
     runInInjectionContext(injector, () => {
@@ -130,8 +132,8 @@ describe('SupplyComponent', () => {
 
       // Simulates the route change
       routeParamsSubject$.next({ projectId: 'prjTest', supplyId: 'supTest' });
-      tick();    
-      
+      tick();
+
       // Assert that supply is not set before emission
       expect(component.supply).toEqual({});
 

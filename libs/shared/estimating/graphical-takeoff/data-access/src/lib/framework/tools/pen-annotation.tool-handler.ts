@@ -2,16 +2,15 @@ import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  FabricFreehandHighlighterAnnotation,
-  FabricPenAnnotation,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricPenAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
-import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
+
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -25,10 +24,11 @@ export class PenToolHandler extends CanvasToolHandler {
   private objectsToSave: FabricPenAnnotation[] = [];
 
   constructor(
-    protected annotationObjectStyler: AnnotationObjectStyler,
-    protected annotationStylesApi: AnnotationStylesApi,
-    protected dataSerializer: DataSerializer,
-    protected objectFactory: ObjectFactory,
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private annotationStylesApi: AnnotationStylesApi,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
+    private objectFactory: ObjectFactory,
+    private utilities: Utilities,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     super(sharedGraphicalTakeoffFacade);
@@ -77,7 +77,7 @@ export class PenToolHandler extends CanvasToolHandler {
     path.dirty = true;
     this.objectsToSave.push(path);
 
-    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
@@ -90,9 +90,10 @@ export class PenToolHandler extends CanvasToolHandler {
   }
 
   endRun() {
-    this.dataSerializer.saveObjects([...this.objectsToSave], {
+    const objectsToSave = [...this.objectsToSave];
+    this.utilities.moveObjectsToMainCanvas(objectsToSave);
+    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
       isNew: true,
-      unCount: false,
       notify: false,
       context: null,
       actionType: ActionType.createGroup,

@@ -65,6 +65,7 @@ export class TakeoffOrchestratorService {
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
+      annotationGroupToSave?: AnnotationGroup;
     },
     transactionId: string
   ) {
