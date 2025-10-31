@@ -12,9 +12,9 @@ export interface CompanyDetails {
 }
 
 export interface CompanyLogoDetails {
-  spaceId: string | null;
-  folderId: string | null;
-  fileId: string | null;
+  spaceId?: string;
+  folderId?: string;
+  fileId?: string;
   fileContent?: string; // Base64 encoded file content
   fileName?: string; // Original file name
 }
