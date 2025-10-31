@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MepGridRowEditingService } from './mep-grid-row-editing.service';
 import { EditCanceledEvent, FocusedCellChangingEvent, InitNewRowEvent } from 'devextreme/ui/data_grid';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 describe('MepGridRowEditingService', () => {
   beforeEach(() => {
@@ -385,6 +386,49 @@ describe('MepGridRowEditingService', () => {
       args.editorOptions.onValueChanged(valueChangedArgs);
 
       expect(valueChangedArgs.value).toEqual('  dummy value with space   ');
+    });
+  });
+
+  describe('focusLastEditedCell', () => {
+    it('should focus the last edited cell when grid is provided', () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      const mockGridInstance = {
+        editCell: jest.fn(),
+        getCellElement: jest.fn().mockReturnValue(document.createElement('div')),
+        focus: jest.fn(),
+      };
+      const mockDxGrid = {
+        focusedColumnIndex: 2,
+        focusedRowIndex: 1,
+        instance: mockGridInstance,
+      } as unknown as DxDataGridComponent;
+
+      subject.focusLastEditedCell(mockDxGrid);
+
+      expect(mockGridInstance.editCell).toHaveBeenCalledWith(1, 2);
+      expect(mockGridInstance.getCellElement).toHaveBeenCalledWith(1, 2);
+      expect(mockGridInstance.focus).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+    });
+
+    it('should handle different row and column indices', () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      const lastFocusedCell = document.createElement('div');
+      const mockGridInstance = {
+        editCell: jest.fn(),
+        getCellElement: jest.fn().mockReturnValue(lastFocusedCell),
+        focus: jest.fn(),
+      };
+      const mockDxGrid = {
+        focusedColumnIndex: 5,
+        focusedRowIndex: 3,
+        instance: mockGridInstance,
+      } as unknown as DxDataGridComponent;
+
+      subject.focusLastEditedCell(mockDxGrid);
+
+      expect(mockGridInstance.editCell).toHaveBeenCalledWith(3, 5);
+      expect(mockGridInstance.getCellElement).toHaveBeenCalledWith(3, 5);
+      expect(mockGridInstance.focus).toHaveBeenCalledWith(lastFocusedCell);
     });
   });
 });
