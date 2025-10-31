@@ -10,19 +10,14 @@
   <ItemGroup>
     <Compile Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <Compile Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <Compile Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <EmbeddedResource Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <EmbeddedResource Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <EmbeddedResource Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <None Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <None Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <None Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <SpecFlowFeatureFiles Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <SpecFlowFeatureFiles Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <SpecFlowFeatureFiles Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
   </ItemGroup>
   <ItemGroup>
     <UpToDateCheckInput Remove="features\settings\KeyboardShortcuts.feature" />

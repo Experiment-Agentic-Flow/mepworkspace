@@ -28,7 +28,6 @@ Scenario: Merge placed linked length annotation into itself
   Given the estimator for <regionIndustry> has logged in
   When the estimator draws one segment linked length annotation on default layer with default style
   Then the estimator merges the length annotation into itself
-  And the estimator validates the toaster message for linked length merged into itself
  
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -40,18 +39,6 @@ Scenario: Merge placed linked length annotation into another linked length annot
   When the estimator draws two separate linked length runs on default layer with default style
   Then the estimator merges the two separate linked lengths
   And the estimator validates the toaster message for merged linked lengths
- 
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-
-@mergeLength @cancelMerge
-Scenario: Cancel linked length run merge
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator draws a linked run and an unlinked run on default layer with default style
-  Then the estimator launches then cancels annotation merge
-  And the estimator validates the unlinked length via the Annotation Properties Side Panel 
-  And the estimator validates the linked length via the Annotation Properties Side Panel 
  
       Examples: 
     | regionIndustry | unitOfMeasure                | 

@@ -14,7 +14,6 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -873,7 +872,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [Then(@"the estimator validates the three segment length Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheThreeSegmentLengthAnnotationPropertiesSidePanel()
     {
-      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_linkedState);
       _assertHelper.LengthAnnotationAssertHelper(_threeSegmentImperial);
@@ -889,6 +888,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator links the unlinked length annotation to estimating")]
+    public void WhenTheEstimatorLinksTheUnlinkedLengthAnnotationToEstimating()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] selectCoords = { new(100, 85) };
+      PointCoords[] deselectCoords = { new(300, 300) };
+
+      var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", xyPointCoords);
+      _waitHelper.PowerNap("medium");
+      _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Length", selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
     }
 
     #region Methods to Review for deletion or refactor as they may be used elsewhere : Future Ticket HON-#####

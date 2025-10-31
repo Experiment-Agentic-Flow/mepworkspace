@@ -95,6 +95,7 @@ namespace liveCount_e2e.Helper
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
       _debugToolsSidePanelPage.ClickSelectExistingButton();
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _debugToolsSidePanelPage.ClickLinkExistingAnnotationButton();
