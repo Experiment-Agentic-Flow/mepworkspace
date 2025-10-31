@@ -13,7 +13,7 @@
 .btn-active {
   background-color: $col_blue_pale !important;
   color: $col_trimble_blue_mid !important;
-  border-radius: 4px;
+  border-radius: $spacing-01;
 }
 
 button {
@@ -43,15 +43,15 @@ button {
   display: flex;
   align-items: center;
   border: 1px;
-  width: 16px;
+  width: $spacing-03;
   height: 31px;
 
   .modus-icons {
-    font-size: 16px;
+    font-size: $spacing-03;
   }
 
   &.picker-active {
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 $spacing-01 $spacing-01 0;
     background-color: $col_neutral_gray_1;
   }
 }
@@ -61,34 +61,33 @@ button {
 
   .dx-popup-normal {
     border: 1px solid $col_trimble_gray;
-    border-radius: 8px;
+    border-radius: $spacing-02;
     padding: 0;
   }
 
   .dx-popup-content {
-    padding: 8px;
+    padding: $spacing-02;
   }
 
-  // Make the buttons in popup expand to fill width
   button {
     display: flex;
     align-items: center;
     width: 100%;
-    gap: 8px;
-    height: 32px;
+    gap: $spacing-02;
+    height: $spacing-05;
 
     text-align: left;
-    border-radius: 4px;
-    font-weight: 400;
-    line-height: 16px;
-    font-size: 12px;
+    border-radius: $spacing-01;
+    font-weight: $font-weight-regular;
+    line-height: $spacing-03;
+    font-size: $font-size-12;
 
     svg-icon {
-      margin-left: 8px;
+      margin-left: $spacing-02;
 
       svg {
-        width: 16px;
-        height: 16px;
+        width: $spacing-03;
+        height: $spacing-03;
       }
     }
 
@@ -97,18 +96,18 @@ button {
     }
 
     i {
-      font-size: 16px;
-      margin-right: 8px;
+      font-size: $spacing-03;
+      margin-right: $spacing-02;
     }
 
     &:hover {
-      background-color: $col_blue_light_2;
+      background-color: $col_trimble_gray_light;
     }
 
     &.btn-active {
-      font-weight: 700;
-      line-height: 16px;
-      font-size: 12px;
+      font-weight: $font-weight-bold;
+      line-height: $spacing-03;
+      font-size: $font-size-12;
       letter-spacing: 0.15px;
 
       svg-icon {
