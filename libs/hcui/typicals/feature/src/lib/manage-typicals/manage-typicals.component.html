@@ -65,6 +65,8 @@
           id="typicalsAccordion"
           [collapsible]="true"
           [multiple]="true"
+          [selectedItems]="accordionSelectedItems"
+          (onSelectionChanged)="onAccordionSelectionChanged($event)"
         >
           <dxi-item [title]="t('typicals.workBreakdown.workBreakdownQuantity')"  class="typicalWbsSection">
             <div *dxTemplate="let item of 'item'">
