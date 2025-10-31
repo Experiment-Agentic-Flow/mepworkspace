@@ -53,19 +53,11 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get highlighter(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'highlighter',
-      dataType: 'string',
-      cssClass: 'read-only-cell',
-      width: '1%',
-    });
-  }
-
   get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
       type: 'selection',
-      width: '3%',
+      width: 50,
+      allowResizing: false,
       headerCellTemplate: 'multiSelection',
       cssClass: 'large-checkbox',
     };
@@ -75,7 +67,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'thumbnailPath',
       cssClass: 'read-only-cell',
-      width: '12%',
+      width: 132,
+      allowResizing: false,
       customCellTemplate: {
         templateName: 'drawingThumbnailTemplate',
         component: ThumbnailCellTemplateComponent,
@@ -94,7 +87,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '6%',
+      minWidth: 40,
+      width: 94,
       validationRules: [
         createAsyncRule({
           type: 'async',
@@ -131,7 +125,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
           validationCallback: this.validateUniqueName.bind(this),
         }),
       ],
-      width: '15%',
+      width: 288,
+      minWidth: 40,
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
@@ -146,7 +141,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '6%',
+      width: 96,
+      minWidth: 40,
       calculateCellValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
@@ -163,7 +159,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'hasAnnotations',
       cssClass: 'read-only-cell',
-      width: '4%',
+      width: 52,
+      allowResizing: false,
       customCellTemplate: {
         templateName: 'hasAnnotationsCelltemplate',
         component: HasAnnotationsCellTemplateComponent,
@@ -171,11 +168,13 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowSorting: false,
     });
   }
+
   get hasAIDetections(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'hasPendingAIDetection',
       cssClass: 'read-only-cell',
-      width: '4%',
+      width: 52,
+      allowResizing: false,
       customCellTemplate: {
         templateName: 'hasAIDetectionsCelltemplate',
         component: AIDetectionsCellTemplateComponent,
@@ -191,7 +190,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       showEditorAlways: true,
       cssClass: 'editable-dropdown-cell',
-      width: '10%',
+      width: 160,
+      minWidth: 40,
       lookup: {
         dataSource: (options) => {
           return this.setStatusItems(options.data);
@@ -212,7 +212,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
         component: ScaleSelectCellTemplateComponent,
       },
       allowSorting: true,
-      width: '10%',
+      width: 232,
+      minWidth: 40,
     });
   }
 
@@ -223,7 +224,8 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: 100,
+      minWidth: 40,
       allowSorting: true,
     });
   }
@@ -233,20 +235,12 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'previousVersions',
       caption: '',
       cssClass: 'read-only-cell',
-      width: '16%',
+      width: 224,
+      allowResizing: false,
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',
         component: ShowHidePreviousVersionsCellTemplateComponent,
       },
-    });
-  }
-
-  get blank1(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'blank1',
-      dataType: 'string',
-      cssClass: 'read-only-cell',
-      width: '1%',
     });
   }
 

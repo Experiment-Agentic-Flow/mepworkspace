@@ -156,17 +156,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly filteredAnnotationGroups = toSignal(this.filteredAnnotationGroups$);
 
-  readonly activeAnnotations$ = this.filteredAnnotationGroups$.pipe(
-    map((annotationGroups) => {
-      return annotationGroups
-        .map((group) => this.annotationSerializer.ungroup(group))
-        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-    })
-  );
-  readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
-    map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
-  );
-
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
 

@@ -21,7 +21,7 @@ export const LivecountInitialState: LivecountProjectsState = {
 
 const projectsReducer = createReducer(
   LivecountInitialState,
-  on(LivecountProjectsActions.createProjectFromJobCreationSuccess, (state, action) => ({
+  on(LivecountProjectsActions.createProjectForJobSuccess, (state, action) => ({
     ...state,
     projects: [...(state.projects ?? []), action.payload],
     projectStatus: ProjectStatus.CreateProjectSuccess,
