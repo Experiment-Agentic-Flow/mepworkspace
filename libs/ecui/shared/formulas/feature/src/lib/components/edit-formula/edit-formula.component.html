@@ -169,17 +169,21 @@
         </div>
 
         <div *ngIf="showCalculatorPanel" class="container hidescrollbar">
-          <twineworkspace-takeoff-calculator
-            #takeoffCalculator                    
-            [isActive]="true"
-            [showAddSubButtons]="false"
-            [showPassControls]="false"
-            [unitByCodeRepository]="unitByCodeRepository"
-            [formula]="formulaForCalculator"
-            [containerHeight]="rightPanelHeight()"
-            [heightWithoutVariables]="160"
-            [titleHeight]="0"
-          ></twineworkspace-takeoff-calculator>
+          <div class="row  ml-4 mr-4">
+            <div class="col">
+              <twineworkspace-takeoff-calculator
+                #takeoffCalculator                    
+                [isActive]="true"
+                [showAddSubButtons]="false"
+                [showPassControls]="false"
+                [unitByCodeRepository]="unitByCodeRepository"
+                [formula]="formulaForCalculator"
+                [containerHeight]="rightPanelHeight()"
+                [heightWithoutVariables]="160"
+                [titleHeight]="0"
+              ></twineworkspace-takeoff-calculator>
+            </div>
+          </div>
         </div>
 
         <div *ngIf="! showEditVariablePanel && ! showCalculatorPanel" class="card h-100 mw-100">

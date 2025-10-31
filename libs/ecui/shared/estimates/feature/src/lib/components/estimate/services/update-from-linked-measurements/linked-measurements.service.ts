@@ -45,7 +45,7 @@ export class LinkedMeasurementsService {
 
   // Return the updated pass values corresponding to the out of sync measurements linked to the input estimate items
   // No changes are done on the estimate items themselves
-  public getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string,EstimateItem>): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+  public getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string,EstimateItem>, onlyThisMeasurement?: Measurement): Observable<UpdateFromOutOfSyncMeasurementsResult> {
     const operationResult: UpdateFromOutOfSyncMeasurementsResult = { 
       itemsWithOutOfSyncMeasurements: []
     };
@@ -54,10 +54,15 @@ export class LinkedMeasurementsService {
       return of(operationResult);
     }
 
-    // At the moment this class only supports items from the same estimate
-    const estimateId = estimateItems.values().next().value.estimateId;
-
-    return this.measurementsApi.getMeasurementsByEstimateId(estimateId).pipe(
+    let measurements$: Observable<Measurement[]>;
+    if (onlyThisMeasurement) {
+      measurements$ = of([onlyThisMeasurement]);
+    } else {
+      const estimateId = estimateItems.values().next().value.estimateId;
+      measurements$ = this.measurementsApi.getMeasurementsByEstimateId(estimateId)
+    }
+    
+    return measurements$.pipe(
       withLatestFrom(this.unitRepository.getUnits()),
       first(),
       switchMap(([measurements, allUnitsWithCode]) => {
@@ -66,7 +71,7 @@ export class LinkedMeasurementsService {
           measurementsByIds.set(measurement.id, measurement);
         }
 
-        const estimateItemsWithOutOfSyncAnnotations = this.getEstimateItemsWithOutOfSyncMeasurements(estimateItems, measurementsByIds, allUnitsWithCode);
+        const estimateItemsWithOutOfSyncAnnotations = this.getEstimateItemsWithOutOfSyncMeasurements(estimateItems, measurementsByIds, onlyThisMeasurement, allUnitsWithCode);
 
         const requiredFormulas$ = this.retrieveFormulasForOutOfSyncPasses(estimateItemsWithOutOfSyncAnnotations, this.formulaEngineManager, allUnitsWithCode, this.unitRepository.getRepositoryByKey());
         return requiredFormulas$.pipe(
@@ -80,7 +85,7 @@ export class LinkedMeasurementsService {
           foundPassWithOutOfSyncMeasurements.formula = formulaWithContext.formula;
           foundPassWithOutOfSyncMeasurements.failureReason = formulaWithContext.failureReason;
         }
-
+    
         const formulaEvaluations$ = this.runFormulaEvaluations(estimateItemsWithOutOfSyncAnnotations, this.formulaEngineManager, this.unitRepository.getRepositoryByKey());
         return formulaEvaluations$.pipe(
           map(resultsWithContext => ({ resultsWithContext, estimateItemsWithOutOfSyncAnnotations }))
@@ -114,8 +119,8 @@ export class LinkedMeasurementsService {
             if (!currentPass.failureReason) {
               currentPass.updatedPassResult = new PassValue(
                 currentPass.originalPass.result?.name,
-                currentPass.originalPass.result?.unit, 
-                formulaResult.resultVariableValue?.value, 
+                currentPass.originalPass.result?.unit,
+                formulaResult.resultVariableValue?.value,
                 currentPass.originalPass.result?.valueName,
                 currentPass.originalPass.result?.drawingId,
                 currentPass.originalPass.result?.annotationId,
@@ -123,94 +128,20 @@ export class LinkedMeasurementsService {
               currentPass.updatedPassValues = formulaEvaluationResultWithContext.usedPassValues;
             }
           } else {
-            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUnknownError')
+            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUnknownError');
           }
         }
+
         operationResult.itemsWithOutOfSyncMeasurements = Array.from(estimateItemsWithOutOfSyncAnnotations.values());
         return operationResult;
       })
     );
   }
-  
-  public getUpdatedValuesFromOutOfSyncPassValues(estimateItemsWithOutOfSyncPasses: Map<string,EstimateItemWithOutOfSyncMeasurements>): Observable<UpdateFromOutOfSyncMeasurementsResult> {
-    const operationResult: UpdateFromOutOfSyncMeasurementsResult = { 
-      itemsWithOutOfSyncMeasurements: []
-    };
-
-    if (estimateItemsWithOutOfSyncPasses.size === 0) {
-      return of(operationResult);
-    }
-
-    return this.unitRepository.getUnits().pipe(
-      switchMap((allUnitsWithCode) => {
-        const requiredFormulas$ = this.retrieveFormulasForOutOfSyncPasses(estimateItemsWithOutOfSyncPasses, this.formulaEngineManager, allUnitsWithCode, this.unitRepository.getRepositoryByKey());
-        return requiredFormulas$.pipe(
-          map(formulasWithContext => ({ formulasWithContext, estimateItemsWithOutOfSyncPasses }))
-        );
-      }),
-      switchMap(({formulasWithContext, estimateItemsWithOutOfSyncPasses}) => {
-        for (const formulaWithContext of formulasWithContext) {
-          const foundItem = estimateItemsWithOutOfSyncPasses.get(formulaWithContext.itemKey);
-          const foundPassWithOutOfSyncMeasurements = foundItem.passes.get(formulaWithContext.passNumber);
-          foundPassWithOutOfSyncMeasurements.formula = formulaWithContext.formula;
-          foundPassWithOutOfSyncMeasurements.failureReason = formulaWithContext.failureReason;
-        }
-
-        const formulaEvaluations$ = this.runFormulaEvaluations(estimateItemsWithOutOfSyncPasses, this.formulaEngineManager, this.unitRepository.getRepositoryByKey());
-        return formulaEvaluations$.pipe(
-          map(resultsWithContext => ({ resultsWithContext, estimateItemsWithOutOfSyncPasses }))
-        );
-      }),
-      map(({resultsWithContext, estimateItemsWithOutOfSyncPasses}) => {
-        for (const formulaEvaluationResultWithContext of resultsWithContext) {
-          const currentItem = estimateItemsWithOutOfSyncPasses.get(formulaEvaluationResultWithContext.itemKey);
-          const currentPass = currentItem.passes.get(formulaEvaluationResultWithContext.passNumber);
-          const formulaResult = formulaEvaluationResultWithContext.result;
-          if (formulaResult) {
-            if (formulaResult.errors?.length) {
-              currentPass.failureReason = this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationErrors') + ' ' + formulaResult.errors.map(e => e.message).join('; ');
-            }
-            if (formulaResult.userErrorMessages?.length) {
-              if (!currentPass.failureReason) {
-                currentPass.failureReason = '';
-              } else {
-                currentPass.failureReason += '. ';
-              }
-              currentPass.failureReason += this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUserErrorMessages') + ' ' + formulaResult.userErrorMessages.join('; ');
-            }
-            if (formulaResult.userWarningMessages?.length) {
-              if (!currentPass.failureReason) {
-                currentPass.failureReason = '';
-              } else {
-                currentPass.failureReason += '. ';
-              }
-              currentPass.failureReason += this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUserWarningMessages') + ' ' + formulaResult.userWarningMessages.join('; ');
-            }
-            if (!currentPass.failureReason) {
-              currentPass.updatedPassResult = new PassValue(
-                currentPass.originalPass.result?.name,
-                currentPass.originalPass.result?.unit, 
-                formulaResult.resultVariableValue?.value, 
-                currentPass.originalPass.result?.valueName,
-                currentPass.originalPass.result?.drawingId,
-                currentPass.originalPass.result?.annotationId,
-              );
-              currentPass.updatedPassValues = formulaEvaluationResultWithContext.usedPassValues;
-            }
-          } else {
-            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUnknownError')
-          }
-        }
-        operationResult.itemsWithOutOfSyncMeasurements = Array.from(estimateItemsWithOutOfSyncPasses.values());
-        return operationResult;
-      })
-    );
-  }
-
 
   private getEstimateItemsWithOutOfSyncMeasurements(
     estimateItems: Map<string, EstimateItem>, 
     measurementsByIds: Map<string, Measurement>, 
+    onlyThisMeasurement: Measurement,
     allUnitsWithCode: UnitWithCode[]
   ): Map<string,EstimateItemWithOutOfSyncMeasurements> {
     const estimateItemsWithOutOfSyncAnnotations = new Map<string,EstimateItemWithOutOfSyncMeasurements>();
@@ -220,9 +151,9 @@ export class LinkedMeasurementsService {
         let outOfSyncPassValues = new Map<string, PassValueWithOutOfSyncMeasurement>();
         for (const passValue of pass.values) {
           // There will be no cross check validation of measurements linked to pass values since it is not part of this functionality
-          if (passValue.annotationId) { 
+          if (onlyThisMeasurement ? passValue.annotationId === onlyThisMeasurement.id : !!passValue.annotationId) { 
             // This pass value is linked to an annotation, find the corresponding measurement
-            const correspondingMeasurement: Measurement = measurementsByIds.get(passValue.annotationId);
+            const correspondingMeasurement: Measurement = onlyThisMeasurement ?? measurementsByIds.get(passValue.annotationId);
             if (correspondingMeasurement) {
               if (correspondingMeasurement.isLinked === false) {
                 // The annotation is no longer linked. The functionality is not affected, but an issue exists which led to this situation

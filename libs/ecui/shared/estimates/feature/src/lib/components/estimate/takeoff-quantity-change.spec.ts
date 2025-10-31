@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 // Long path
 import {
@@ -33,6 +33,7 @@ import { Pass, PassType, PassValue } from '../../data/pass';
 import { TakeoffQuantityChange } from './takeoff-quantity-change';
 import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
   
 describe('TakeoffQuantityChange', () => {
@@ -62,8 +63,8 @@ describe('TakeoffQuantityChange', () => {
   };
 
   const linkedMeasurementsService = <LinkedMeasurementsService> {
-    getUpdatedValuesFromOutOfSyncPassValues(items: Map<string,EstimateItemWithOutOfSyncMeasurements>) {
-      return of({ itemsWithOutOfSyncMeasurements: []});
+    getUpdatedValuesFromOutOfSyncMeasurements(items: Map<string,EstimateItem>, only?: Measurement) {
+       return of({ itemsWithOutOfSyncMeasurements: []});
     }
   }
 
