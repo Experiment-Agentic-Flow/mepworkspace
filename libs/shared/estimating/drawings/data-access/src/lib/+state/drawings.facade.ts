@@ -150,6 +150,7 @@ export class DrawingsFacade {
       return conversions ? conversions.filter((drawing) => drawing.estimateId === estId) : [];
     })
   );
+  convertingDrawings = toSignal(this.convertingDrawings$);
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
 

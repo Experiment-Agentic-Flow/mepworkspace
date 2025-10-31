@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -26,11 +27,11 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
@@ -39,7 +40,7 @@ import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil } from 'rxjs/operators';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -65,16 +66,21 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
-  private readonly drawings$ = combineLatest([
-    this.drawingsFacade.currentActiveAndInactiveDrawings$,
-    this.drawingsFacade.convertingDrawings$,
-  ]).pipe(
-    map(([all, converting]) => [
-      ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
-      ...converting,
-    ])
-  );
-  drawings: GridRowDrawing[] = [];
+
+  private readonly allDrawings = computed(() => {
+    return [...this.drawingsFacade.currentActiveAndInactiveDrawings(), ...this.drawingsFacade.convertingDrawings()];
+  });
+
+  private readonly doneAIDetections = toSignal(this.autocountApi.doneAIDetections$);
+  private readonly pendingAIDetections = toSignal(this.autocountApi.pendingAIDetections$);
+
+  /*readonly*/ drawings = computed((): GridRowDrawing[] => {
+    return this.createGridRowDrawings(
+      this.allDrawings() as Drawing[],
+      this.doneAIDetections(),
+      this.pendingAIDetections()
+    );
+  });
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   private oldDrawingName: string;
@@ -95,7 +101,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   totalDrawingsBeingConverted = 0;
   drawingsConvertedCount = 0;
   drawingVersioningResults: DrawingVersioningResults;
-  drawingsCount = 0;
+  readonly drawingsCount = computed(() => this.drawings().length);
   showDrawingConversionSummary = false;
   showDrawingConversionSummarySuccess = false;
   showConvertedDrawingsProgress = false;
@@ -183,16 +189,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.addDrawingsMode = mode;
     });
 
-    combineLatest([this.drawings$, this.autocountApi.doneAIDetections$, this.autocountApi.pendingAIDetections$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, doneAIDetections, pendingAIDetections]) => {
-        this.drawings = this.createGridRowDrawings(allDrawings as Drawing[], doneAIDetections, pendingAIDetections);
+    effect(() => {
+      const drawings = this.drawings();
 
-        this.gridOptions.dataSource = this.drawings;
-        this.mepGrid?.dxGrid?.instance?.option('dataSource', this.drawings);
-
-        this.drawingsCount = this.drawings.length;
-      });
+      if (this.gridOptions) {
+        this.gridOptions.dataSource = drawings;
+        this.mepGrid?.dxGrid?.instance?.option('dataSource', drawings);
+      }
+    });
 
     this.configureGridOptions();
   }
@@ -335,7 +339,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get selectedDrawings(): Drawing[] {
-    return this.drawings.filter((d) => this.selectedDrawingIds.includes(d.id));
+    return this.drawings().filter((d) => this.selectedDrawingIds.includes(d.id));
   }
 
   createGridRowDrawings(
@@ -386,7 +390,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
 
-    this.gridOptions.dataSource = this.drawings;
+    this.gridOptions.dataSource = this.drawings();
 
     this.gridOptions.masterDetail = {
       enabled: false,
@@ -735,7 +739,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteDrawings() {
-    const drawingContainsAnnotations = this.drawings
+    const drawingContainsAnnotations = this.drawings()
       .filter((x) => this.selectedDrawingIds.includes(x.id))
       .some((x) => x.hasAnnotations);
     if (drawingContainsAnnotations) {
@@ -771,7 +775,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const selectedDrawings = this.drawings.filter(
+    const selectedDrawings = this.drawings().filter(
       (x) => selectedDrawingIds.includes(x.id) && (x.imagePath || x.pngPath)
     );
     if (!selectedDrawings.length) {
@@ -834,7 +838,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   download() {
-    const selectedDigitalDrawings = this.drawings.filter(
+    const selectedDigitalDrawings = this.drawings().filter(
       (drawing) => drawing.isDigitalDrawing && this.selectedDrawingIds.includes(drawing.id)
     );
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);

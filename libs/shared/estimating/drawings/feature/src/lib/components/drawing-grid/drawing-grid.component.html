@@ -39,7 +39,7 @@
       [wrapperAttr]="{ class: 'version-drawings-modal' }"
     >
       <mep-version-drawings
-        [drawings]="drawings"
+        [drawings]="drawings()"
         [initiallySelectedDrawings]="selectedDrawings"
         (close)="closeVersionDrawingsModal()"
         (continueToLink)="continueToVersionDrawingsLinkModal($event)"
@@ -261,7 +261,9 @@
 
   <ng-template #totalDrawings>
     <div *transloco="let t; read: 'drawingsFeature'">
-      <div *ngIf="drawingsCount > 0">{{ drawingsCount }} {{ t('drawings.drawingsText') }}</div>
+      @if (drawingsCount(); as drawingsCount) {
+        <div>{{ drawingsCount }} {{ t('drawings.drawingsText') }}</div>
+      }
     </div>
   </ng-template>
 </ng-container>
