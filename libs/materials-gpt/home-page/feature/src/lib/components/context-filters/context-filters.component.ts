@@ -9,7 +9,7 @@ import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 })
 export class ContextFiltersComponent {
   @Output() contextSelected = new EventEmitter<DocumentType | undefined>();
-  selectedValue: DocumentType = DocumentType.AllData;
+  selectedValue: DocumentType = DocumentType.Invoice;
 
   chips = [
     { label: 'Invoices', value: DocumentType.Invoice },
@@ -20,7 +20,7 @@ export class ContextFiltersComponent {
   ];
 
   ngOnInit(): void {
-    this.contextSelected.emit(DocumentType.AllData);
+    this.contextSelected.emit(this.selectedValue);
   }
 
   selectContext(chip: { label: string; value?: DocumentType }): void {
