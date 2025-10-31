@@ -27,7 +27,6 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(
         MepAuthenticateActionTypes.LoginIsValid,
-        MepAuthenticateActionTypes.AuthenticatedLogin,
         MepAuthenticateActionTypes.SessionAcquired
       ),
       map(() => new LoadUserProfile())
