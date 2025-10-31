@@ -56,6 +56,26 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     );
   }
 
+  saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroups);
+  }
+
+  clearSelectedAnnotationGroup() {
+    this.annotationsFacade.clearSelectedAnnotations();
+  }
+
+  deleteAnnotationGroupById(id: string) {
+    this.annotationsFacade.deleteAnnotationGroupById(id);
+  }
+
+  public unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
+    this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds);
+  }
+
+  public linkAnnotationGroup(groupId: string, takeoffId: string) {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
+  }
+
   getDrawingAreaUnit(): string {
     return this.isMetricAnnotations ? "m2" : "sqft"; // this will do for now
   }
@@ -80,25 +100,5 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     }
 
     return result;
-  }
-
-  saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroups);
-  }
-
-  clearSelectedAnnotationGroup() {
-    this.annotationsFacade.clearSelectedAnnotations();
-  }
-
-  deleteAnnotationGroupById(id: string) {
-    this.annotationsFacade.deleteAnnotationGroupById(id);
-  }
-
-  public unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
-    this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds);
-  }
-
-  public linkAnnotationGroup(groupId: string, takeoffId: string) {
-    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
   }
 }

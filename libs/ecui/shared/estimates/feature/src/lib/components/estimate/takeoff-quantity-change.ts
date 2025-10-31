@@ -34,6 +34,8 @@ import { CONVERSION_ERROR, EstimateItemPassModifier } from './estimate-item-pass
 import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+import { Observable, of } from 'rxjs';
 
 const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
 const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
@@ -312,65 +314,15 @@ export class TakeoffQuantityChange {
       } 
     }
   }
-
-  public getChangesFromAnnotationUpdate(
-    estimateItems: EstimateItem[],
-    annotationId: string,
-    countValueAndUnit: ValueAndUnit, 
-    lengthValueAndUnit: ValueAndUnit, 
-    areaValueAndUnit: ValueAndUnit): Map<string, EstimateItemWithOutOfSyncMeasurements> {
-    const estimateItemChanges = new Map<string, EstimateItemWithOutOfSyncMeasurements>();
-    const repositoryByKey = this.unitRepository.getRepositoryByKey();
-
-    estimateItems.forEach((estimateItem) => {
-      let estItemChangedPasses = new Map<string, PassWithOutOfSyncMeasurements>();
-      Object.values(estimateItem.passesByNumber).forEach((pass) => {
-        let changedPass: PassWithOutOfSyncMeasurements = { originalPass: pass, outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>(), formula: null, updatedPassResult: null, updatedPassValues: [], failureReason: ""}; //{ passNumber: pass.passNumber, passValues: []};
-        pass.values.forEach((passValue) => {
-          if (passValue.annotationId === annotationId) {
-            const unitByCode = repositoryByKey.getByKey(passValue.unit);
-            if (unitByCode) {
-              let valueAndUnit: ValueAndUnit;
-              if (unitByCode.unitTypeDisplayName === UnitTypeTypeName.Count) {
-                valueAndUnit = countValueAndUnit;
-              } else if (unitByCode.unitTypeDisplayName === UnitTypeTypeName.Length) {
-                valueAndUnit = lengthValueAndUnit;
-              } else if (unitByCode.unitTypeDisplayName === UnitTypeTypeName.Area) {
-                valueAndUnit = areaValueAndUnit;
-              }
-
-              if (valueAndUnit) {
-                let value = this.unitRepository.doUnitConversion(valueAndUnit.value, valueAndUnit.unit, passValue.unit);         
-                if (Math.abs(passValue.value - value) > 0.0000001) {
-                  const outOfSyncPassValue: PassValueWithOutOfSyncMeasurement = { originalPassValue: passValue, updatedMeasurementValue: value, failureReason: "" };
-                  changedPass.outOfSyncPassValues.set(passValue.name, outOfSyncPassValue);
-                }
-              }
-            } 
-          }
-        });
-
-        if (changedPass.outOfSyncPassValues.size) {
-          estItemChangedPasses.set(pass.passNumber.toString(), changedPass);
-        }
-      });
   
-      if (estItemChangedPasses.size) {
-        estimateItemChanges.set(estimateItem.id, { estimateItem: estimateItem, passes: estItemChangedPasses});
-      }
-    });    
-
-    return estimateItemChanges;
-  }
-  
-  
-  processUpdateFromPassChangeOperation(
-    estimateItems: Map<string,EstimateItemWithOutOfSyncMeasurements>, 
+  processUpdateFromMeasurementChange(
+    measurement: Measurement,
+    estimateItems: Map<string,EstimateItem>, 
     spinnerController: EstimateCommandSpinnerController
   ): void {
     spinnerController.showSpinner();
 
-    this.linkedMeasurementsService.getUpdatedValuesFromOutOfSyncPassValues(estimateItems).subscribe({
+    this.linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(estimateItems, measurement).subscribe({
       next: (result) => {
         try {
           let estimateItemsWithOutOfSyncMeasurementsCount = 0;
@@ -441,9 +393,20 @@ export class TakeoffQuantityChange {
     lengthValueAndUnit: ValueAndUnit, 
     areaValueAndUnit: ValueAndUnit,
     spinnerController: EstimateCommandSpinnerController) {
-    const estimateItemsWithOutOfSyncPasses = this.getChangesFromAnnotationUpdate(estimateItems, annotationId, countValueAndUnit, lengthValueAndUnit, areaValueAndUnit);
+    const estimateItemsMapById = new Map<string, EstimateItem>();
+    estimateItems.forEach((estimateItem) => {
+      estimateItemsMapById.set(estimateItem.id, estimateItem);
+    });
 
-    this.processUpdateFromPassChangeOperation(estimateItemsWithOutOfSyncPasses, spinnerController);
+    // create a Measurement from the information we have so we can pass it though to the update code
+    const measurement = { } as Measurement;
+    measurement.id = annotationId;
+    measurement.isLinked = true;
+    measurement.count = countValueAndUnit.value;
+    measurement.length = lengthValueAndUnit.value;
+    measurement.area = areaValueAndUnit.value;
+
+    this.processUpdateFromMeasurementChange(measurement, estimateItemsMapById, spinnerController);
   }
 }
 

@@ -7,7 +7,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
@@ -130,6 +130,7 @@ import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Message } from 'ngx-multi-window';
 import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -269,11 +270,7 @@ export async function estCompBeforeEachAsync() {
   };
 
   const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
-    getUpdatedValuesFromOutOfSyncPassValues(estimateItems: Map<string,EstimateItemWithOutOfSyncMeasurements>) {
-      return of({ itemsWithOutOfSyncMeasurements: []});
-    },
-
-    getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string, EstimateItem>) {
+    getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string, EstimateItem>, measurement?: Measurement) {
       return of({ itemsWithOutOfSyncMeasurements: []});
     }
   }
