@@ -6,7 +6,6 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -17,8 +16,6 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -57,58 +54,19 @@ export class TakeoffContainerComponent implements OnInit {
   isQuantityTakeoffLoading: Signal<boolean>;
 
   constructor(
-    private annotationsApi: AnnotationsApi,
     private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService
   ) {
-    this.handleCancelRunSuccess();
-
-    this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
-      .pipe(takeUntilDestroyed())
-      .subscribe((data) => {
-        if (this.isNewTakeoffInProgress) {
-          const groupToSave = data.groupsToSave[0];
-
-          // Update area annotation quantity takeoff state
-          // TODO: Temporarily disabled - not in current scope, will be re-enabled at a later stage if area annotation functionality is implemented
-          // this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
-
-          // Save committed annotation group to state
-          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToSave);
-
-          this.quantitiesResolvedWithAnnotation = true;
-          this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
-        } else {
-          this.annotationsApi.persistGroups(data);
-        }
-      });
-
+    this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });
-
-    effect(() => {
-      const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
-      if (
-        qty?.countedCount &&
-        this.activeQuantity &&
-        this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
-      ) {
-        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-          quantityTakeoffId: this.activeQuantityTakeoffId,
-          value: qty.countedCount,
-        });
-      }
-    });
-
-    this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
   }
 
   ngOnInit(): void {
@@ -123,10 +81,7 @@ export class TakeoffContainerComponent implements OnInit {
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
     this.set3DViewerStatus();
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
-    this.onTakeoffStarted();
-    this.createRunOnQuantityFieldChanged();
     this.resetOnTakeoffFinished();
-    this.resetOnQuantityCleared();
   }
 
   ngOnDestroy(): void {
@@ -134,95 +89,12 @@ export class TakeoffContainerComponent implements OnInit {
     this.unsubscribe$.next();
   }
 
-  private onTakeoffStarted() {
-    this.quantityTakeoffFacade.quantityTakeoffStarted$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((quantityTakeoff) => {
-        this.isNewTakeoffInProgress = true;
-        this.canvasManager.cancelRun(true);
-      });
-  }
-
-  private createRunOnQuantityFieldChanged() {
-    this.quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$
-      .pipe(
-        filter((activeQuantity) => !!activeQuantity),
-        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([activeQuantity, takeoff]) => {
-        this.activeQuantity = activeQuantity;
-        this.activeQuantityTakeoffId = Guid.create().toString();
-
-        this.setTakeoffTool();
-      });
-  }
-
   private resetOnTakeoffFinished() {
-    this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      if (this.quantitiesResolvedWithAnnotation) {
-        // Reload annotations for drawing to remove the unsaved annotations
-        this.stateService.loadAnnotationsForDrawing(this.selectedDrawingId);
-      }
-      this.isNewTakeoffInProgress = false;
-      this.canvasManager.cancelRun(true);
-      this.quantitiesResolvedWithAnnotation = false;
-    });
-
-    this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.isNewTakeoffInProgress = false;
-      this.canvasManager.cancelRun(true);
-      this.quantitiesResolvedWithAnnotation = false;
-    });
-
     this.quantityTakeoffFacade.quantityTakeoffPanelOpened$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isPanelOpen: boolean) => {
         this.onPanelOpenStateChange(isPanelOpen);
       });
-  }
-
-  private resetOnQuantityCleared() {
-    this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
-      .pipe(
-        filter((quantity) => !!quantity),
-        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([quantity, takeoff]) => {
-        if (this.activeQuantity.name === quantity.quantityName) {
-          this.activeQuantityTakeoffId = Guid.create().toString();
-          this.setTakeoffTool();
-        }
-      });
-  }
-
-  private setTakeoffTool() {
-    const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
-      this.activeQuantity.annotationType
-    );
-
-    this.sharedGraphicalTakeoffApi.startTakeoff({
-      takeoffId: this.activeQuantityTakeoffId,
-      itemDescription: undefined,
-      annotationGroupType,
-      isLinkToEstimatingStep: false,
-      presentation: 'primary',
-    });
-  }
-
-  private getAnnotationGroupTypeFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
-    switch (annotationType) {
-      case 'count': {
-        return AnnotationGroupType.manualCountTakeoff;
-      }
-      case 'length': {
-        return AnnotationGroupType.lengthTakeoff;
-      }
-      case 'area': {
-        return AnnotationGroupType.areaTakeoff;
-      }
-    }
   }
 
   onDragStart() {
@@ -235,24 +107,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.newGridHeight = e.sizes[1];
   }
 
-  private handleCancelRunSuccess() {
-    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntilDestroyed()).subscribe((data) => {
-      // Checking for if the user has:
-      // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
-      // B. pressed the cancel shortcut key during an active run
-      // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-      const runCancelledFromCanvas = data.isExternal === false || (data.isExternal === undefined && !!data.groupId);
-      const runResetFromQuantityTakeoff = data.isExternal === true && !!data.groupId;
-
-      if (runResetFromQuantityTakeoff) {
-        this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(data.groupId);
-      }
-
-      if (runCancelledFromCanvas && this.isNewTakeoffInProgress) {
-        this.quantityTakeoffFacade.cancelQuantityTakeoff();
-      }
-    });
-  }
 
   private getLatestSplitSize() {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);

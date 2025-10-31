@@ -200,7 +200,7 @@ export class LiveCountMessageHandler {
         break;
       }
       case LiveCountMessageName.rejectDrawingDelete: {
-        this.drawingsFacade.restoreDrawing(message.actionParams.drawingId);
+        this.drawingsFacade.restoreDrawing(message.actionParams.drawingId, message.actionParams.message);
         break;
       }
       case LiveCountMessageName.refresh: {
