@@ -23,8 +23,8 @@ export class HvacTakeoffPanelComponent {
     private coreTakeoffFacade: CoreTakeoffFacade
   ) {}
 
-  onTakeoffItemCommitted(annotationGroups: AnnotationGroup[]) {
-    this.hvacTakeoffFacade.takeoffCommitted(annotationGroups);
+  onTakeoffItemCommitted() {
+    this.hvacTakeoffFacade.takeoffCommitted();
   }
 
   ngOnInit(): void {

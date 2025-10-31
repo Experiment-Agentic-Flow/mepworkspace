@@ -5,7 +5,4 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 // No other component or part of the system should be allowed dispatch these actions.
 // They should be scoped using suffix [Custom Items Takeoff Panel]
 
-export const takeoffCommitted = createAction(
-  '[Custom Items Takeoff Panel] Committed',
-  props<{ annotationGroups?: AnnotationGroup[] }>()
-);
+export const takeoffCommitted = createAction('[Custom Items Takeoff Panel] Committed');

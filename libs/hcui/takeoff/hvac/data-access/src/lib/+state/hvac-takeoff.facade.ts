@@ -11,7 +11,7 @@ export class HvacTakeoffFacade {
     this.store.dispatch(HvacTakeoffAction.contentSelected({ catalog, itemId }));
   }
 
-  takeoffCommitted(annotationGroups?: AnnotationGroup[]) {
-    this.store.dispatch(HvacTakeoffAction.takeoffCommitted({ annotationGroups }));
+  takeoffCommitted() {
+    this.store.dispatch(HvacTakeoffAction.takeoffCommitted());
   }
 }

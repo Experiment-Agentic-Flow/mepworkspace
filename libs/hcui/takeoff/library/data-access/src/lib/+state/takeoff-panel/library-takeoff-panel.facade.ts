@@ -12,7 +12,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 export class LibraryTakeoffPanelFacade {
   constructor(private store: Store<any>) {}
 
-  takeoffCommitted(annotationGroups?: AnnotationGroup[]) {
-    this.store.dispatch(LibraryTakeoffAction.takeoffCommitted({ annotationGroups }));
+  takeoffCommitted() {
+    this.store.dispatch(LibraryTakeoffAction.takeoffCommitted());
   }
 }
