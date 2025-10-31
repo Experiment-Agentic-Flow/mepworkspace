@@ -17,7 +17,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     private By _byCanvasToolCountIcon = By.CssSelector("[data-test-id = \"canvasToolManualCount\"]");
     private By _byCanvasToolLengthIcon = By.CssSelector("[data-test-id = \"canvasLengthTakeoff\"]");
     private By _byGreenLinkedBadge = By.CssSelector(".annotation-badge.linked-item");
-    private By _byLinkAnnotationFromCanvas = By.Id("snackbarOkButton");
+    private By _byLinkAnnotationFromCanvas = By.CssSelector("[data-test-id=\"linkToEstimatingButton\"]");
     private By _byLinkAnnotationIcon = By.Id("annotationIcon");
     private By _byLinkItemFromAnnotationIcon = By.Id("link");
     private By _byRedUnlinkedBadge = By.CssSelector(".annotation-badge.unlinked-item");

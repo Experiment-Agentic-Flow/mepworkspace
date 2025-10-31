@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, withLatestFrom, tap, distinctUntilChanged } from 'rxjs/operators';
+import { take } from 'rxjs';
 
 import { EMPTY, of } from 'rxjs';
 import * as LoadActions from './load.actions';
@@ -11,6 +12,8 @@ import { LoadFacade } from './load.facade';
 import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { createAction } from '@ngrx/store';
+
 
 @Injectable()
 export class LoadEffects {
@@ -346,6 +349,27 @@ export class LoadEffects {
           })
         );
       })
+    )
+  );
+
+  // Set design current after load type id changes (waits for updateLoadOptionsSuccess and uses its payload)
+    preferredDesignCurrentOnLoadTypeChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.setLoadTypeId),
+      map(a => a.id),
+      filter((id): id is number => id != null),
+      switchMap(expectedId =>
+        this.actions$.pipe(
+          ofType(LoadActions.updateLoadOptionsSuccess),
+          filter(a => a.load.currentState?.loadType?.id === expectedId),
+          map(a => a.load.options?.loadType?.preferredLoadCurrent),
+          filter((preferredLoadCurrent): preferredLoadCurrent is number => preferredLoadCurrent != null),
+          withLatestFrom(this.loadFacade$.fetchedLoad$),
+          filter(([preferredLoadCurrent, load]) => load?.loading?.current !== preferredLoadCurrent),
+          map(([preferredLoadCurrent]) => LoadActions.setCurrent({ current: preferredLoadCurrent })),
+          take(1)
+        )
+      )
     )
   );
 }

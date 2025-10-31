@@ -12,7 +12,8 @@ import {
 } from 'devextreme-angular';
 import { HomePageComponent } from './containers/home-page/home-page.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { QuickAddsAssistantUploadsDataAccessModule } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
+import { MaterialsGptSharedFeatureModule } from '@hcworkspace/materials-gpt/shared/feature';
+import { ContextFiltersComponent } from './components/context-filters/context-filters.component';
 
 export const homePageRoutes: Route[] = [
   {
@@ -32,14 +33,16 @@ export const homePageRoutes: Route[] = [
     TranslocoDirective,
     DxButtonModule,
     SharedUserInterfaceMepSpinnerModule,
-    QuickAddsAssistantUploadsDataAccessModule,
-    DxDataGridModule
+    MaterialsGptSharedFeatureModule,
+    DxDataGridModule,
   ],
   declarations: [
-    HomePageComponent
+    HomePageComponent,
+    ContextFiltersComponent
   ],
   exports: [
-    HomePageComponent
+    HomePageComponent,
+    ContextFiltersComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

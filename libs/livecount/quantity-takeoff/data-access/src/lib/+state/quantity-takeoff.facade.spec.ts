@@ -101,23 +101,6 @@ describe('QuantityTakeoffFacade', () => {
     });
   });
 
-  describe('quantityTakeoffStarted$', () => {
-    it('should provide the quantity takeoff when panel is activated', () => {
-      const quantityTakeoff = <any>{ count: 1, length: 2 };
-
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, quantityTakeoff);
-      const subject = TestBed.inject(QuantityTakeoffFacade);
-      const emits = [];
-
-      subject.quantityTakeoffStarted$.subscribe((success) => emits.push(success));
-
-      actions$.next(QuantityTakeoffAction.activateQuantityTakeoffPanel());
-
-      expect(emits[0]).toEqual(quantityTakeoff);
-    });
-  });
-
   describe('quantityResolved', () => {
     it('should dispatch the action that quantity has been resolved', () => {
       const storeMock = TestBed.inject(MockStore);

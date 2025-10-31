@@ -18,7 +18,7 @@ export abstract class AuthenticateApi {
   abstract hasIdToken: Signal<boolean>;
   abstract sessionToken$: Observable<SessionToken | null>;
   abstract isAuthenticated$: Observable<boolean>;
-
+  abstract tokenRefreshSuccess$: Observable<void>;
   abstract deleteSession(): void;
   abstract logout(): void;
 }

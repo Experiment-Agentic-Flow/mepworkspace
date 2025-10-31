@@ -156,17 +156,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly filteredAnnotationGroups = toSignal(this.filteredAnnotationGroups$);
 
-  readonly activeAnnotations$ = this.filteredAnnotationGroups$.pipe(
-    map((annotationGroups) => {
-      return annotationGroups
-        .map((group) => this.annotationSerializer.ungroup(group))
-        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-    })
-  );
-  readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
-    map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
-  );
-
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
 
@@ -307,8 +296,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   });
 
   readonly isManageLayersVisible = toSignal(this.annotationLayersApi.isManageLayersVisible$);
-
-  readonly showAddEndpointPopup = this.sharedGraphicalTakeoffApi.showAddEndpointPopup;
 
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
@@ -697,16 +684,5 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
-  }
-
-  setShowAddEndpointPopup(show: boolean) {
-    this.sharedGraphicalTakeoffApi.setShowAddEndpointPopup(show);
-  }
-
-  onAddEndpointContentReady(e) {
-    const contentElement = e.component.content();
-
-    // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
-    contentElement.parentElement.classList.remove('dx-popup-normal');
   }
 }

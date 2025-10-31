@@ -18,6 +18,7 @@
     "undoInRun": "Annuler",
     "deleteAnnotation": "Supprimer",
     "copy": "Copier",
+    "setAsEndpoint": "Définir comme point de terminaison",
     "paste": "Coller",
     "multiPageRun": "Multipage exécution",
     "adder": {

@@ -4,18 +4,14 @@ import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  Annotation,
-  AnnotationGroup,
-  AnnotationGroupType,
-  UngroupedAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { ViewsPanelComponent } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { AddEndpointComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CanvasTool,
   LeftCanvasPanelContext,
@@ -135,6 +131,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       ],
       declarations: [
         DetachedGraphicalTakeoffComponent,
+        MockComponent(AddEndpointComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
@@ -235,7 +232,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       component.startSubscriptions();
 
       expect(component.activeDrawing).toEqual({ id: 'drawing1' } as Drawing);
-      expect(component.activeAnnotations).toBeNull();
+      expect(component.annotationGroups).toBeUndefined();
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
 
@@ -273,31 +270,11 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   });
 
   describe('loadAnnotations', () => {
-    it('should set active annotations based on drawingId', () => {
-      const mockObject = {
-        groupType: AnnotationGroupType.manualCountTakeoff,
-        groupId: 'a1',
-        id: 'foo42',
-        takeoffId: 'abc123',
-        order: 1,
-      } as UngroupedAnnotation;
-      const mockObject2 = { ...mockObject, id: 'foo43', order: 2 } as UngroupedAnnotation;
-      const mockCanvasObjects = [mockObject, mockObject2] as UngroupedAnnotation[];
-
-      const mockAnnotationGroups = [
-        { id: '1', annotations: [mockObject as Annotation], user: { id: 'a1', name: 'asdf' }, order: 1 },
-        { id: '2', annotations: [mockObject2 as Annotation], user: { id: 'b2', name: 'qwerty', order: 2 } },
-      ] as AnnotationGroup[];
-
-      (annotationSerializer.ungroup as jest.Mock).mockReturnValueOnce([mockObject]).mockReturnValueOnce([mockObject2]);
-
+    it('should call loadAnnotationsForDrawing when drawing is changed', () => {
       createComponent();
-      component.drawingChanged = true;
-      component.annotationGroups = mockAnnotationGroups;
-      component.loadAnnotations();
+      component.onSelectedDrawingChanged({ id: 'drawing1' } as Drawing);
 
-      expect(component.activeAnnotations).toEqual(mockCanvasObjects);
-      expect(component.drawingChanged).toBe(false);
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawing1');
     });
   });
 
@@ -308,24 +285,20 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       stateService.selectedSubJob$ = of(undefined);
 
       createComponent();
-      const changeSpy = jest.spyOn(component, 'loadAnnotations');
       component.ngOnInit();
 
-      expect(changeSpy).toHaveBeenCalled();
+      expect(component.annotationGroups).toEqual(groups);
     });
 
     it('should filter annotation groups based on selected sub job Id', () => {
       createComponent();
-      jest.spyOn(component, 'loadAnnotations').mockImplementation(() => {});
-      component.drawingChanged = false;
-
       const groups = [{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }] as AnnotationGroup[];
       annotationsFacade.annotationGroups$ = of(groups);
       stateService.selectedSubJob$ = of({ id: '1', name: 'subJob 1' });
 
-      component.drawingChanged = true;
       component.startSubscriptions();
-      expect(component.loadAnnotations).toHaveBeenCalled();
+
+      expect(component.annotationGroups).toEqual([groups[0]]);
     });
   });
 

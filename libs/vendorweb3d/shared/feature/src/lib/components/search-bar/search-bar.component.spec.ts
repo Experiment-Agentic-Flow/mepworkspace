@@ -108,20 +108,16 @@ describe('HomePageComponent', () => {
 
   describe('onSuggestionSelected', () => {
     it('should emit suggestionSelected with correct payload', () => {
-      component.suggestions = ['sch10 (MaterialSchedule)', 'ABB (Manufacturers)'];
+      component.suggestions = ['sch10', 'ABB'];
       component.filters = { categories: [], manufacturers: [] } as any;
       component.filtersState = { categories: '', manufacturers: '' } as any;
 
       const emitSpy = jest.spyOn(component.suggestionSelected, 'emit');
-      const suggestion = 'sch10 (MaterialSchedule)';
+      const suggestion = 'sch10';
 
       component.onSuggestionSelected(suggestion);
 
-      expect(emitSpy).toHaveBeenCalledWith({
-        suggestion,
-        filters: component.filters,
-        filtersState: component.filtersState
-      });
+      expect(emitSpy).toHaveBeenCalledWith({ suggestion });
       expect(component.showSuggestions).toBe(false);
     });
 
@@ -172,9 +168,8 @@ describe('HomePageComponent', () => {
 
     it('should populate suggestions with matching filter names and categories', () => {
       component.findSuggestionsProcess('Acc');
-      expect(component.suggestions).toContain('Accessories (Categories)');
-      expect(component.suggestions).toContain('Accessories (Manufacturers)');
-      expect(component.suggestions.length).toBeGreaterThanOrEqual(2);
+      expect(component.suggestions).toContain('Accessories');
+      expect(component.suggestions.length).toBeGreaterThanOrEqual(1);
     });
 
     it('should sort suggestions alphabetically and limit to 10', () => {
@@ -203,24 +198,6 @@ describe('HomePageComponent', () => {
       component.findSuggestionsProcess('ZZZ');
       expect(component.suggestions.length).toBe(0);
       expect(spy).toHaveBeenCalledWith('ZZZ');
-    });
-  });
-
-  describe('getSuggestionPrefix', () => {
-    it('should return the part before the parenthesis, trimmed at the end', () => {
-      expect(component.getSuggestionPrefix('sch10 (MaterialSchedule)')).toBe('sch10');
-      expect(component.getSuggestionPrefix('ABB (Manufacturers)')).toBe('ABB');
-      expect(component.getSuggestionPrefix('NoParens')).toBe('NoParens');
-      expect(component.getSuggestionPrefix('  sch10   (MaterialSchedule)')).toBe('sch10');
-    });
-  });
-
-  describe('getSuggestionSuffix', () => {
-    it('should return the parenthesis part with leading space if present', () => {
-      expect(component.getSuggestionSuffix('sch10 (MaterialSchedule)')).toBe(' (MaterialSchedule)');
-      expect(component.getSuggestionSuffix('ABB (Manufacturers)')).toBe(' (Manufacturers)');
-      expect(component.getSuggestionSuffix('NoParens')).toBe('');
-      expect(component.getSuggestionSuffix('sch10()')).toBe(' ()');
     });
   });
 });

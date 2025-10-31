@@ -1,4 +1,4 @@
-import { Injectable, computed } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -63,6 +63,7 @@ import {
   selectNextSelectedDrawing,
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
@@ -108,7 +109,7 @@ export class DrawingsFacade {
     'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut'
   );
 
-  private readonly runTitleBlockExtraction = computed(() => {
+  readonly runTitleBlockExtraction = computed(() => {
     return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
 
@@ -127,6 +128,8 @@ export class DrawingsFacade {
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
+
+  readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.estimatesApi.selectedEstimateId$),
@@ -191,10 +194,15 @@ export class DrawingsFacade {
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
-    estimateId: string
+    estimateId: string,
+    autoRenameDrawings: boolean
   ) {
     this.store.dispatch(resetDrawingsConverted());
-    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
+    this.store.dispatch(
+      convertDrawings({
+        totalDrawingsToConvert: files.length,
+      })
+    );
 
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
@@ -219,7 +227,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
-        runTitleBlockExtraction: this.runTitleBlockExtraction(),
+        runTitleBlockExtraction: autoRenameDrawings,
       });
     });
   }
@@ -344,8 +352,8 @@ export class DrawingsFacade {
     this.store.dispatch(getDrawingsWithAnnotations({ estimateId: estimateId }));
   }
 
-  restoreDrawing(drawingId: string) {
-    this.store.dispatch(restoreDrawing({ drawingId }));
+  restoreDrawing(drawingId: string, warningMessage?: string) {
+    this.store.dispatch(restoreDrawing({ drawingId, warningMessage }));
   }
 
   sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {
@@ -414,5 +422,9 @@ export class DrawingsFacade {
 
   drawingsPageDestroyed(estimateId: string) {
     this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId }));
+  }
+
+  setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
+    this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
   }
 }

@@ -1,6 +1,3 @@
-import { BsBaseModal } from "./bs-base-modal";
-import { BsComponentModalComponent } from "./bs-component-modal.component/bs-component-modal.component";
-
 // this class make it possible for a component to pass on the job of invoking
 // modal dialogs to a non-component.  Currently this is designed for bs-confirm-modals, but 
 // this can be extended as needed.

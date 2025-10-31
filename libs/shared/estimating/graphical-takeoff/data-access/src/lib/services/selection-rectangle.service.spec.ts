@@ -5,7 +5,7 @@ import { FabricSelectionRectangle } from '@hcworkspace/shared/estimating/graphic
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
 import Calculate from '../framework/core/calculate';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { signal } from '@angular/core';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import ActiveCanvas from '../framework/+state/active-canvas';
