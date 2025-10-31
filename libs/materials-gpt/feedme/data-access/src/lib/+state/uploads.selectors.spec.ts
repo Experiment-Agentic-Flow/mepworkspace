@@ -1,114 +1,75 @@
-import { UPLOADS_FEATURE_KEY, UploadsState } from './uploads.reducer';
-import { getUploadsState, uploadsQuery } from './uploads.selectors';
+import * as selectors from './uploads.selectors';
+import { UploadsState } from './uploads.reducer';
 
-describe('Uploads Selectors', () => {
-  let storeState: {
-    uploads: UploadsState;
+describe('uploads selectors', () => {
+  const baseState: UploadsState = {
+    areFilesUploading: false,
+    areFilesUploaded: false,
+    lastLoadedAt: new Date('2023-01-01T00:00:00Z'),
+    uploadingFileNames: 'file1.csv',
+    successfulUploadsFileNames: 'file1.csv',
+    failedUploadsFileNames: 'file2.csv',
+    deleteFileName: 'file2.csv',
+    reloadFileUploadsGrid: false,
+    fileUploads: {
+      items: [],
+      itemCount: 0,
+      totalPages: 0,
+      totalItems: 0,
+      pageNumber: 1,
+      pageSize: 10,
+      loading: false,
+    },
+    failedToLoadUploads: false,
+    failedToUploadFiles: false,
+    isDeleted: false,
   };
 
-  beforeEach(() => {
-    storeState = {
-      uploads: {
-        isFileUploading: false,
-        isFileUploaded: false,
-        uploadingFileName: null,
-        lastLoadedAt: null,
-        reloadFileUploadsGrid: false,
-        fileUploads: {
-          items: [],
-          itemCount: null,
-          totalPages: null,
-          totalItems: null,
-          pageNumber: null,
-          pageSize: null,
-          loading: false,
-        },
-        failedToLoadUploads: false,
-        failedToUploadFile: false,
-        isDeleted: false,
-      },
-    };
+  it('should select areFilesUploading', () => {
+    expect(selectors.getAreFilesUploading.projector(baseState)).toBe(false);
   });
 
-  describe('getUploadsState', () => {
-    it('should select the feature state', () => {
-      const mockUploadsState: UploadsState = { ...storeState.uploads };
-      const state = {
-        [UPLOADS_FEATURE_KEY]: mockUploadsState,
-      };
-      const result = getUploadsState(state);
-      expect(result).toBe(mockUploadsState);
-    });
+  it('should select areFilesUploaded', () => {
+    expect(selectors.getAreFilesUploaded.projector(baseState)).toBe(false);
   });
 
-  describe('getIsFileUploading', () => {
-    it('should return the uploading state', () => {
-      const result = uploadsQuery.getIsFileUploading(storeState);
-      expect(result).toEqual(false);
-    });
+  it('should select lastLoadedAt', () => {
+    expect(selectors.getLastLoadedAt.projector(baseState)).toEqual(new Date('2023-01-01T00:00:00Z'));
   });
 
-  describe('getLastLoadedAt', () => {
-    it('should return the lastLoadedAt state', () => {
-      const result = uploadsQuery.getLastLoadedAt(storeState);
-      expect(result).toEqual(null);
-    });
+  it('should select uploadingFileNames', () => {
+    expect(selectors.getUploadingFileNames.projector(baseState)).toBe('file1.csv');
   });
 
-  describe('getIsFileUploaded', () => {
-    it('should return the uploaded state', () => {
-      const result = uploadsQuery.getIsFileUploaded(storeState);
-      expect(result).toEqual(false);
-    });
+  it('should select successfulUploadsFileNames', () => {
+    expect(selectors.getSuccessfulUploadsFileNames.projector(baseState)).toBe('file1.csv');
   });
 
-  describe('getUploadedFileName', () => {
-    it('should return the uploading file name state', () => {
-      const result = uploadsQuery.getUploadedFileName(storeState);
-      expect(result).toEqual(null);
-    });
+  it('should select failedUploadsFileNames', () => {
+    expect(selectors.getFailedUploadsFileNames.projector(baseState)).toBe('file2.csv');
   });
 
-  describe('getFileUploads', () => {
-    it('should return the fileUploads state', () => {
-      const result = uploadsQuery.getFileUploads(storeState);
-      expect(result).toEqual({
-        items: [],
-        itemCount: null,
-        totalPages: null,
-        totalItems: null,
-        pageNumber: null,
-        pageSize: null,
-        loading: false,
-      });
-    });
+  it('should select fileUploads', () => {
+    expect(selectors.getFileUploads.projector(baseState)).toEqual(baseState.fileUploads);
   });
 
-  describe('getReloadFileUploadsGrid', () => {
-    it('should return the reloadFileUploadsGrid state', () => {
-      const result = uploadsQuery.getReloadFileUploadsGrid(storeState);
-      expect(result).toEqual(false);
-    });
+  it('should select reloadFileUploadsGrid', () => {
+    expect(selectors.getReloadFileUploadsGrid.projector(baseState)).toBe(false);
   });
 
-  describe('getFailedToLoadUploads', () => {
-    it('should return the failedToLoadUploads state', () => {
-      const result = uploadsQuery.getFailedToLoadUploads(storeState);
-      expect(result).toEqual(false);
-    });
+  it('should select failedToLoadUploads', () => {
+    expect(selectors.getFailedToLoadUploads.projector(baseState)).toBe(false);
   });
 
-  describe('getFailedToUploadFile', () => {
-    it('should return the failedToUploadFile state', () => {
-      const result = uploadsQuery.getFailedToUploadFile(storeState);
-      expect(result).toEqual(false);
-    });
+  it('should select failedToUploadFiles', () => {
+    expect(selectors.getFailedToUploadFiles.projector(baseState)).toBe(false);
   });
 
-  describe('getIsDeleted', () => {
-    it('should return the deleted state', () => {
-      const result = uploadsQuery.getIsDeleted(storeState);
-      expect(result).toEqual(false);
-    });
+  it('should select isDeleted', () => {
+    expect(selectors.getIsDeleted.projector(baseState)).toBe(false);
+  });
+
+  it('should select deleteFileName', () => {
+    expect(selectors.getDeleteFileName.projector(baseState)).toBe('file2.csv');
   });
 });
