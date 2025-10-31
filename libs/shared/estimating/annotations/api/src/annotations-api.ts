@@ -50,6 +50,12 @@ export abstract class AnnotationsApi {
     { drawingId: string; loaded: false } | { drawingId: string; loaded: true; annotationGroups: AnnotationGroup[] }
   >;
 
+   /**
+   * Annotation groups being committed for the current takeoff operation.
+   * Populated when commitPendingAnnotationGroups action is dispatched.
+   */
+  readonly annotationGroupsBeingSaved: Signal<AnnotationGroup[]>;
+
   /**
    * Emits the annotations groups filterable
    */
@@ -58,7 +64,7 @@ export abstract class AnnotationsApi {
   /** Emits the visible annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
-   * - and by subJobId if is set or non-takeoffs annotations.
+   * - and by subJobId if is set or non-takeoffs annotations. 
    */
   readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
 
@@ -188,6 +194,8 @@ export abstract class AnnotationsApi {
   abstract scheduleAnnotationGroupsUpdate(groups: AnnotationGroup[], update: (group: AnnotationGroup) => void): void;
 
   abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
+
+  abstract commitPendingLinkedAnnotationGroups(groups: AnnotationGroup[]): void;
 
   abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
   abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;

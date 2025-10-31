@@ -25,6 +25,7 @@ import {
   clearSelectedAnnotations,
   commitPendingAnnotationGroups,
   commitPendingAnnotationGroupsSuccess,
+  commitPendingLinkedAnnotationGroups,
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
@@ -249,6 +250,9 @@ export function annotationsReducer(
       };
       break;
     }
+
+    case AnnotationCommands.commitPendingLinkedAnnotationGroups.type:
+    case commitPendingLinkedAnnotationGroups.type:
     case commitPendingAnnotationGroups.type: {
       // Moving the pending annotation group to be committed to `annotationGroupsBeingSaved`. If the group was
       // still pending and another save request came in, the newest changes would not be saved to the server (see
@@ -268,6 +272,7 @@ export function annotationsReducer(
       };
       break;
     }
+
     case discardPendingAnnotationGroup.type: {
       if (state.pendingAnnotationGroupsById[action.groupId]) {
         const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
