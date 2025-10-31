@@ -1,7 +1,7 @@
 import { SessionResponse } from '../models/session-response.model';
 import * as MepChatBotActions from './mep-chat-bot.actions';
 
-export const MEP_CHAT_BOT_FEATURE_KEY = 'mepchatbot';
+export const MEP_CHAT_BOT_FEATURE_KEY = 'chatBot';
 
 export interface MepChatBotState {
   sessionResponse: SessionResponse | null;

@@ -1,32 +1,52 @@
 import { TestBed } from '@angular/core/testing';
-import { ContactsApiService } from './contacts-api.service';
-import { ContactsFacade } from '../+state/contacts.facade';
-import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { of } from 'rxjs';
-import { firstValueFrom } from 'rxjs';
-import { signal } from '@angular/core';
+import { ChatBotApiService } from './chat-bot-api.service';
+import { MepChatBotFacade } from '../+state/mep-chat-bot.facade';
+import { Store } from '@ngrx/store';
+import { mepChatBotQuery } from '../+state/mep-chat-bot.selectors';
+import { of, ReplaySubject } from 'rxjs';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import * as MepChatBotActions from "../+state/mep-chat-bot.actions";
 
-describe('ContactsApiService', () => {
-  let service: ContactsApiService;
-  let mockContactsFacade: Partial<ContactsFacade>;
+describe('ChatBotApiService', () => {
+  let service: ChatBotApiService;
+  let actions$: ReplaySubject<any>;
+  let mockChatBotFacade: Partial<MepChatBotFacade>;
+  let mockAuthenticationFacade: Partial<MepAuthenticateFacade>;
 
   beforeEach(() => {
-    mockContactsFacade = {
-      closePanel: jest.fn(),
-      saveContact: jest.fn(),
-      isBusy$: of(false),
-      isPanelOpen$: of(true),
-      isPanelOpen: signal(true)
+    actions$ = new ReplaySubject(1);
+
+    mockChatBotFacade = {
+      sessionResponse$: of(undefined),
+      initializeSession: jest.fn()
+    };
+
+    mockAuthenticationFacade = {
+      userName$: of('mockUser'),
+      userEmail$: of('mockEmail')
+    }
+
+    const storeStub = {
+      select: jest.fn().mockImplementation((selector: any) => {
+        if (selector === mepChatBotQuery.getSessionResponse) {
+          return of('mock session response');
+        }
+        return of(null);
+      }),
     };
 
     TestBed.configureTestingModule({
       providers: [
-        ContactsApiService,
-        { provide: ContactsFacade, useValue: mockContactsFacade }
+        ChatBotApiService,
+        provideMockActions(() => actions$),
+        { provide: Store, useValue: storeStub },
+        { provide: MepChatBotFacade, useValue: mockChatBotFacade },
+        { provide: MepAuthenticateFacade, useValue: mockAuthenticationFacade }
       ]
     });
-    
-    service = TestBed.inject(ContactsApiService);
+
+    service = TestBed.inject(ChatBotApiService);
   });
 
   it('should be created', () => {
@@ -34,49 +54,44 @@ describe('ContactsApiService', () => {
   });
 
   describe('Observable properties', () => {
-    it('should expose isBusy$ from the facade', async () => {
-      const isBusy = await firstValueFrom(service.isBusy$);
-      expect(isBusy).toBe(false);
+    it('should expose userName$ from facade', (done) => {
+      service.userName$.subscribe((value) => {
+        expect(value).toBe('mockUser');
+        done();
+      });
     });
 
-    it('should expose isPanelOpen$ from the facade', async () => {
-      const isOpen = await firstValueFrom(service.isPanelOpen$);
-      expect(isOpen).toBe(true);
+    it('should expose userEmail$ from facade', (done) => {
+      service.userEmail$.subscribe((value) => {
+        expect(value).toBe('mockEmail');
+        done();
+      });
     });
 
-    it('should expose isPanelOpen from the facade', () => {
-      expect(service.isPanelOpen()).toBe(true);
+    it('should expose sessionResponse$ from store', (done) => {
+      service.sessionResponse$.subscribe((value) => {
+        expect(value).toBe('mock session response');
+        done();
+      });
+    });
+
+    it('should emit InitializeSessionFailure action', (done) => {
+      const action = new MepChatBotActions.InitializeSessionFailure({ error: 'error' });
+      actions$.next(action);
+
+      service.isInitializeSessionFailure$.subscribe((value) => {
+        expect(value).toEqual(action);
+        done();
+      });
     });
   });
 
-  describe('closePanel', () => {
-    it('should call closePanel on the facade', () => {
-      service.closePanel();
-      expect(mockContactsFacade.closePanel).toHaveBeenCalledTimes(1);
-    });
-  });
+  describe('initializeSession', () => {
+    it('should call initializeSession on the facade with the provided agentName', () => {
+      service.initializeSession('TestAgent');
 
-  describe('saveContact', () => {
-    it('should call saveContact on the facade with the provided contact', () => {
-      const testContact: Contact = { 
-        id: '123',
-        firstName: 'Test',
-        lastName: 'Contact',
-        email: 'test@example.com',
-        phoneNumber: '555-1234',
-        company: 'Test Company',
-        addressLine1: '123 Main St',
-        addressLine2: 'Suite 100',
-        city: 'Testville',
-        stateProvince: 'TS',
-        postalCode: '12345',
-        country: 'Testland'
-      };
-      
-      service.saveContact(testContact);
-      
-      expect(mockContactsFacade.saveContact).toHaveBeenCalledTimes(1);
-      expect(mockContactsFacade.saveContact).toHaveBeenCalledWith(testContact);
+      expect(mockChatBotFacade.initializeSession).toHaveBeenCalledTimes(1);
+      expect(mockChatBotFacade.initializeSession).toHaveBeenCalledWith('TestAgent');
     });
   });
 });

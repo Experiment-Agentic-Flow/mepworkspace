@@ -1,131 +1,60 @@
-import { SessionToken } from '../models/session-token.model';
-import {
-  ClearSession,
-  ClearToken,
-  DeleteSessionError,
-  SessionAcquired,
-  SessionDeleted,
-  SetToken,
-  TokenRefreshFailed,
-  TokenRefreshSuccess,
-} from './mep-authenticate.actions';
-import { mepAuthenticateInitialState, mepAuthenticateReducer, MepAuthenticateState } from './mep-authenticate.reducer';
+import { SessionResponse } from "../models/session-response.model";
+import { mepChatBotInitialState, mepChatBotReducer, MepChatBotState } from "./mep-chat-bot.reducer";
+import { InitializeSessionFailure, InitializeSessionSuccess, RefreshSessionFailure, RefreshSessionSuccess } from "./mep-chat-bot.actions";
 
-describe('MepAuthenticateReducer', () => {
-  class FakeToken implements SessionToken {
-    uuid: string;
-    expires: string;
-    accessToken: string;
-    idToken: string;
-    name: string;
-    email: string;
-    roles: string[];
-    jwt: string;
-  }
+describe('MepChatBotReducer', () => {
+  let mockSessionResponse = {
+    conversationId: 'conv123',
+    expiresIn: 3600,
+    token: 'token-test'
+  } as SessionResponse;
 
-  class FakeState implements MepAuthenticateState {
-    token: SessionToken;
-    accessToken: string;
-    authenticated: boolean;
-    sessionAcquired: boolean;
-    mcaaAuthDetails: null;
-    accessTokenExpiration: null;
+  class FakeState implements MepChatBotState {
+    sessionResponse: SessionResponse | undefined;
   }
 
   beforeEach(() => {});
 
-  describe('valid auth actions', () => {
-    describe('default', () => {
-      it('should return init state', () => {
-        const action = {} as any;
-        const newState = mepAuthenticateReducer(undefined, action);
+  it('should return init state', () => {
+    const action = {} as any;
+    const newState = mepChatBotReducer(undefined, action);
 
-        expect(newState).toEqual(mepAuthenticateInitialState);
-      });
-    });
+    expect(newState).toEqual(mepChatBotInitialState);
+  });
 
-    it('should set the refreshed token', () => {
-      const initial = mepAuthenticateInitialState;
-      const refreshedToken = new FakeToken();
-      refreshedToken.name = 'refreshed-token';
-      const refreshTokenAction = new TokenRefreshSuccess({ refreshedToken: refreshedToken, expiredToken: undefined });
+  it('should set the sessionResponse object in state if the InitializeSessionSuccess action is dispatched', () => {
+    const initial = mepChatBotInitialState;
+    const action = new InitializeSessionSuccess(mockSessionResponse);
+    const newState = mepChatBotReducer(initial, action);
 
-      const result = mepAuthenticateReducer(initial, refreshTokenAction);
-      expect(result.token).toEqual(refreshedToken);
-    });
+    expect(newState.sessionResponse).toEqual(mockSessionResponse);
+  });
 
-    it('should clear the authenticated flag on refresh token failure', () => {
-      const initial = mepAuthenticateInitialState;
-      initial.authenticated = true;
-      const sessionToken = new FakeToken();
-      sessionToken.name = 'refreshed-token';
-      const refreshTokenAction = new TokenRefreshFailed(sessionToken);
+  it('should clear the sessionResponse object in state if the InitializeSessionFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.sessionResponse = mockSessionResponse;
 
-      const result = mepAuthenticateReducer(initial, refreshTokenAction);
-      expect(result.authenticated).toBeFalsy();
-    });
+    const action = new InitializeSessionFailure(null);
+    const newState = mepChatBotReducer(fake, action);
+    
+    expect(newState.sessionResponse).toEqual(null);
+  });
 
-    it('should clear the authenticated flag on DeleteSessionError', () => {
-      const initial = mepAuthenticateInitialState;
-      initial.authenticated = true;
-      const refreshTokenAction = new DeleteSessionError();
+  it('should set the sessionResponse object in state if the RefreshSessionSuccess action is dispatched', () => {
+    const initial = mepChatBotInitialState;
+    const action = new RefreshSessionSuccess(mockSessionResponse);
+    const newState = mepChatBotReducer(initial, action);
 
-      const result = mepAuthenticateReducer(initial, refreshTokenAction);
+    expect(newState.sessionResponse).toEqual(mockSessionResponse);
+  });
 
-      expect(result.authenticated).toBeFalsy();
-    });
+  it('should clear the sessionResponse object in state if the RefreshSessionFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.sessionResponse = mockSessionResponse;
 
-    it('should clear the authenticated flag on SessionDeleted', () => {
-      const initial = mepAuthenticateInitialState;
-      initial.authenticated = true;
-      const refreshTokenAction = new SessionDeleted();
-
-      const result = mepAuthenticateReducer(initial, refreshTokenAction);
-
-      expect(result.authenticated).toBeFalsy();
-    });
-
-    it('should set the authenticated flag true', () => {
-      const initial = mepAuthenticateInitialState;
-      const setToken = new SetToken(new FakeToken());
-
-      const result = mepAuthenticateReducer(initial, setToken);
-      expect(result.authenticated).toBe(true);
-    });
-
-    it('should reset state', () => {
-      const fake = new FakeState();
-      fake.accessToken = 'boo';
-      fake.authenticated = true;
-
-      const clearToken = new ClearToken();
-
-      const result = mepAuthenticateReducer(fake, clearToken);
-      expect(result).toEqual(mepAuthenticateInitialState);
-    });
-
-    it('should acquire token', () => {
-      const fake = new FakeState();
-      fake.accessToken = 'boo';
-      fake.authenticated = true;
-      fake.sessionAcquired = false;
-
-      const action = new SessionAcquired();
-
-      const result = mepAuthenticateReducer(fake, action);
-      expect(result.sessionAcquired).toEqual(true);
-    });
-
-    it('should acquire token', () => {
-      const fake = new FakeState();
-      fake.accessToken = 'boo';
-      fake.authenticated = true;
-      fake.sessionAcquired = true;
-
-      const action = new ClearSession();
-
-      const result = mepAuthenticateReducer(fake, action);
-      expect(result.sessionAcquired).toEqual(false);
-    });
+    const action = new RefreshSessionFailure(null);
+    const newState = mepChatBotReducer(fake, action);
+    
+    expect(newState.sessionResponse).toEqual(null);
   });
 });
