@@ -308,53 +308,27 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
   }
 
-  /**
-   * Initialize accordion state from localStorage and populate accordion items.
-   * Uses dataSource with selectedItems to control which panels are expanded.
-   */
   initializeAccordion(): void {
-    const wbsState = localStorage.getItem('typicals-wbs');
-    const itemsState = localStorage.getItem('typicals-items');
-
-    // Define accordion items for dataSource binding
     this.accordionItems = [
       { id: 0, title: 'wbs' },
-      { id: 1, title: 'items' }
+      { id: 1, title: 'items' },
     ];
 
-    this.accordionSelectedItems = [];
-
-    // Restore expanded state from localStorage
-    if (wbsState !== 'collapse') {
-      this.accordionSelectedItems.push(this.accordionItems[0]);
-    }
-    if (itemsState !== 'collapse') {
-      this.accordionSelectedItems.push(this.accordionItems[1]);
-    }
+    this.accordionSelectedItems = this.accordionItems.filter((item, index) => {
+      const storageKey = index === 0 ? 'typicals-wbs' : 'typicals-items';
+      return localStorage.getItem(storageKey) !== 'collapse';
+    });
   }
 
-  /**
-   * Handle accordion selection changes and persist state to localStorage.
-   * Converts selected items to indices to determine which panels are expanded.
-   */
   onAccordionSelectionChanged(e: any): void {
-    const selectedItems = e.component.option('selectedItems');
-    const allItems = e.component.option('items');
+    const selectedItems = e.component.option('selectedItems') || [];
+    const allItems = e.component.option('items') || [];
 
-    // Convert selected items to indices
     const selectedIndices = selectedItems.map((item: any) => allItems.indexOf(item));
 
-    if (selectedIndices.includes(0)) {
-      localStorage.setItem('typicals-wbs', 'expand');
-    } else {
-      localStorage.setItem('typicals-wbs', 'collapse');
-    }
-
-    if (selectedIndices.includes(1)) {
-      localStorage.setItem('typicals-items', 'expand');
-    } else {
-      localStorage.setItem('typicals-items', 'collapse');
-    }
+    ['typicals-wbs', 'typicals-items'].forEach((key, index) => {
+      localStorage.setItem(key, selectedIndices.includes(index) ? 'expand' : 'collapse');
+    });
   }
   ngOnDestroy(): void {
     this.estimatesTakeoffApi.setSelectedItems([]);
