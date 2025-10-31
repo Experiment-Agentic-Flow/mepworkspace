@@ -80,7 +80,7 @@ export const DRAWINGS_FEATURE_KEY = 'drawings';
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
   [DRAWINGS_FEATURE_KEY]: (keyof DrawingsState)[];
 } = {
-  [DRAWINGS_FEATURE_KEY]: ['drawingsList', 'idsOfDrawingsWithAnnotations', 'activeSort'],
+  [DRAWINGS_FEATURE_KEY]: ['drawingsList', 'idsOfDrawingsWithAnnotations', 'activeSort', 'estimateId'],
 };
 
 export interface DrawingsState {
@@ -289,7 +289,6 @@ const reducer = createReducer(
     }
     return {
       ...state,
-      drawingsList: [],
       selectedDrawingIds: [],
     };
   }),

@@ -80,7 +80,7 @@ describe('HomePageComponent', () => {
       context: [
         {
           description: 'documentType',
-          value: '',
+          value: null,
         },
       ],
     });
@@ -121,12 +121,18 @@ describe('HomePageComponent', () => {
       component = new HomePageComponent({} as any, {} as any);
     });
 
-    it('should set documentType to a string value', () => {
-      component.setContext('invoice');
-      expect((component as any).documentType).toBe('invoice');
+    it('should set loading to false in provideConfig', () => {
+      component.loading = true;
+      component.provideConfig();
+      expect(component.loading).toBe(false);
     });
 
-    it('should set documentType to undefined', () => {
+    it('should set documentType to a string value in setContext', () => {
+      component.setContext('AllData');
+      expect((component as any).documentType).toBe('AllData');
+    });
+
+    it('should set documentType to undefined in setContext', () => {
       component.setContext(undefined);
       expect((component as any).documentType).toBeUndefined();
     });
