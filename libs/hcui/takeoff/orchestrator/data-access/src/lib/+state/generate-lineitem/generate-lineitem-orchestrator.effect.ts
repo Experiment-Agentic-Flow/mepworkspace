@@ -16,6 +16,7 @@ import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../applic
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
@@ -26,6 +27,7 @@ export class GenerateLineItemOrchestratorEffects {
   private readonly automaticFittingsFacade = inject(AutomaticFittingsFacade);
   private readonly takeoffWbsBuilderService = inject(TakeoffWbsBuilderService);
   private readonly stateService = inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+  private readonly annotationsApi = inject(AnnotationsApi);
 
   constructor() {}
 
@@ -44,16 +46,18 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.selectedEstimateId$,
           of(this.hcuiWbsApi.suggestedTags()),
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
-          this.automaticFittingsFacade.fittingsSolutions$
+          this.automaticFittingsFacade.fittingsSolutions$,
+          of(this.annotationsApi.annotationGroupsBeingSaved())
         ).pipe(
           take(1),
-          map(([activeTakeoff, drawing, estimateId, suggestedTags, isAutoFittingsEnabled, fittingsSolutions]) => {
-            const firstAnnotationGroup = action.annotationGroups?.[0];
+          map(([activeTakeoff, drawing, estimateId, suggestedTags, isAutoFittingsEnabled, fittingsSolutions, annotationGroupsBeingSaved]) => {
+            const firstAnnotationGroup = annotationGroupsBeingSaved?.[0];
             const measurementId = firstAnnotationGroup?.multiPageId || firstAnnotationGroup?.id;
-
+``
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...this.lineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
+              drawingId: firstAnnotationGroup?.drawingId, // In MPR we give the line item the drawingId of the first annotation group
               annotationGroupId: firstAnnotationGroup?.annotations.length > 0 ? measurementId : undefined,
               annotationProperties: {
                 annotationSourceName: firstAnnotationGroup?.sourceName,
@@ -76,7 +80,7 @@ export class GenerateLineItemOrchestratorEffects {
               this.updateLineItemFittingsSolutions(estimateLineItem, fittingSolutionsCopy);
 
               const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
-              const annotationGroupsCopy = action.annotationGroups.map((group) => {
+              const annotationGroupsCopy = annotationGroupsBeingSaved.map((group) => {
                 const copy = cloneDeep(group) as AnnotationGroup<TakeoffAnnotation>;
                 copy.description = estimateLineItem.itemDescription;
                 return copy;
@@ -98,7 +102,7 @@ export class GenerateLineItemOrchestratorEffects {
             //When there are annotations associated with the line and auto fittings is DISABLED.
             //Dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
             else if (estimateLineItem.annotationGroupId) {
-              const annotationGroupsCopy = action.annotationGroups.map((group) => {
+              const annotationGroupsCopy = annotationGroupsBeingSaved.map((group) => {
                 const copy = cloneDeep(group) as AnnotationGroup<TakeoffAnnotation>;
                 copy.description = estimateLineItem.itemDescription;
                 return copy;
