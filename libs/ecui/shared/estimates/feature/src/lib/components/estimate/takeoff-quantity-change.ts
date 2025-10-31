@@ -402,9 +402,9 @@ export class TakeoffQuantityChange {
     const measurement = { } as Measurement;
     measurement.id = annotationId;
     measurement.isLinked = true;
-    measurement.count = countValueAndUnit.value;
-    measurement.length = lengthValueAndUnit.value;
-    measurement.area = areaValueAndUnit.value;
+    measurement.count = countValueAndUnit?.value ?? 0;
+    measurement.length = lengthValueAndUnit?.value ?? 0;
+    measurement.area = areaValueAndUnit?.value ?? 0;
 
     this.processUpdateFromMeasurementChange(measurement, estimateItemsMapById, spinnerController);
   }
