@@ -76,6 +76,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
+  @Input() showResultDetails = false;
 
   _filterCategories: Array<ResultFilterCategory> = [];
   @Input() set filterCategories(value: Array<ResultFilterCategory>) {

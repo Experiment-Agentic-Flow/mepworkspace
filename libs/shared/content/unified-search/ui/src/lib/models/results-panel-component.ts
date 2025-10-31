@@ -31,5 +31,6 @@ export interface ISearchResultsPanelComponent {
   selectedFilterCategories: Array<ResultFilterCategory>;
   resultFilterCategoriesLoading: boolean;
   sortingMode: SingleMultipleOrNone;
+  showResultDetails: boolean;
 }
 

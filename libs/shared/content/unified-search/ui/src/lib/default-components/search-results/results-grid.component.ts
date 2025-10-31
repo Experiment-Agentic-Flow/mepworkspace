@@ -32,7 +32,7 @@ import { SingleMultipleOrNone } from 'devextreme/common';
   selector: 'mep-content-search-results',
   templateUrl: './results-grid.component.html',
   styleUrls: ['./results-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
@@ -47,6 +47,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() enableMultiSelect = false;
   @Input() showDataLoadError = false;
+  @Input() showResultDetails = false;
 
   private _selectedItems: Array<{ id: string }>;
   filterKey: string = '';
@@ -58,7 +59,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.selectRows();
   }
 
-   @Input() set sortingMode(value: SingleMultipleOrNone) {
+  @Input() set sortingMode(value: SingleMultipleOrNone) {
     this.gridOptions.sorting = { ...this.gridOptions.sorting, mode: value };
     this.resultsGrid?.dxGrid?.instance?.clearSorting();
   }
@@ -84,7 +85,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   showFilterPanel = false;
   filterPanelPosition: any = null;
   _filterCategories: Array<ResultFilterCategory> = [];
-  @Input() set filterCategories(value: Array<ResultFilterCategory>){
+  @Input() set filterCategories(value: Array<ResultFilterCategory>) {
     this.filterCategoriesSubject.next(value);
     this._filterCategories = value;
   }
@@ -120,7 +121,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   ngOnInit(): void {
-
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
     this.gridDataSource = new DataSource(
@@ -160,7 +160,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
                 })
               )
               .subscribe({
-                next: (result) => { resolve(result) },
+                next: (result) => {
+                  resolve(result);
+                },
                 error: () => reject(),
               });
           })
@@ -195,6 +197,13 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       visible: this.enableColumnFilter,
     };
 
+    if (this.showResultDetails) {
+      this.gridOptions.masterDetail = {
+        enabled: true,
+        template: 'expandedRowTemplate',
+      };
+    }
+
     if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.dataSource = this.gridDataSource;
@@ -209,6 +218,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
     this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onRowPrepared = (e) => this.onRowPrepared(e);
 
     if (this.enableMultiSelect) {
       this.gridOptions.selection = createSelectionOptions({
@@ -223,32 +233,32 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.resultFiltersApplied.emit(filterCategories);
   }
 
-  addFilterIndicatorElement(filterIconParent,customFilterKey ) {
+  addFilterIndicatorElement(filterIconParent, customFilterKey) {
     // Create a new element
     const indicatorElement = this.renderer.createElement('div');
     indicatorElement.classList.add('filter-indicator');
 
-    indicatorElement.addEventListener("click", (event) => this.onFilterIconClicked(event, customFilterKey));
+    indicatorElement.addEventListener('click', (event) => this.onFilterIconClicked(event, customFilterKey));
 
     // Append the new element to the parent element
     this.renderer.appendChild(filterIconParent, indicatorElement);
   }
 
   onCellPrepared(e) {
-    if (e.rowType === "header" && !!e.column.customFilterKey) {
+    if (e.rowType === 'header' && !!e.column.customFilterKey) {
       //Only use the custom filter component if the column has a custom filter key
       this.enableCustomFilterPanel = true;
       setTimeout(() => {
-        let ele = e.cellElement.querySelector(".dx-header-filter");
+        let ele = e.cellElement.querySelector('.dx-header-filter');
 
         let old = ele;
         let newEl = old?.cloneNode(true);
         old?.parentNode.replaceChild(newEl, old);
 
-        this.filterCategoriesSubject.pipe(
-          takeUntil(this.unsubscribe$)
-        ).subscribe((filterCategories) => {
-          const filterCategory = filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
+        this.filterCategoriesSubject.pipe(takeUntil(this.unsubscribe$)).subscribe((filterCategories) => {
+          const filterCategory = filterCategories.find(
+            (filterCategory) => filterCategory.filterKey === e.column.customFilterKey
+          );
           if (newEl?.parentNode) {
             // Remove the old filter indicator element if it exists
             const oldIndicator = newEl.parentNode.querySelector('.filter-indicator');
@@ -261,12 +271,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
               // Add the filter indicator element to the parent element
               this.addFilterIndicatorElement(newEl.parentNode, e.column.customFilterKey);
             }
-
           }
         });
 
-
-        newEl?.addEventListener("click", (event) => this.onFilterIconClicked(event, e.column.customFilterKey));
+        newEl?.addEventListener('click', (event) => this.onFilterIconClicked(event, e.column.customFilterKey));
       });
     }
   }
@@ -274,13 +282,15 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   onFilterIconClicked(e, customFilterKey) {
     e.stopPropagation();
 
-    this.currentFilterCategory = this._filterCategories?.find((filterCategory) => filterCategory.filterKey === customFilterKey);
+    this.currentFilterCategory = this._filterCategories?.find(
+      (filterCategory) => filterCategory.filterKey === customFilterKey
+    );
 
     setTimeout(() => {
       this.showFilterPanel = !this.showFilterPanel;
       this.filterPanelPosition = {
         of: e.target,
-        offset: {x: -110, y: 148},
+        offset: { x: -110, y: 148 },
         collision: 'fit',
       };
       this.filterKey = customFilterKey;
@@ -307,8 +317,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   async setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
     if (results.length > 0) {
       this.emitComponentBusy(true);
-    }
-    else {
+    } else {
       this.resultsGrid.dxGrid.instance.option('noDataText', this.noDataText);
     }
 
@@ -372,6 +381,18 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       this.componentBusyChange.emit(isBusy);
     }
   }
+
+  onRowPrepared(e) {
+      //To remove the expand/collapse icon for non assembly rows
+      if (e.rowType === 'data' && !this.isExpandableRow(e.data)) {
+        e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
+        e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
+      }
+    }
+
+    private isExpandableRow(data: any) {
+      return data.hasDetails === true;
+    }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
