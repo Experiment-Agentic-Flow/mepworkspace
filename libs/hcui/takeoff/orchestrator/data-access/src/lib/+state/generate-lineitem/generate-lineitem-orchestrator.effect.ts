@@ -53,11 +53,12 @@ export class GenerateLineItemOrchestratorEffects {
           map(([activeTakeoff, drawing, estimateId, suggestedTags, isAutoFittingsEnabled, fittingsSolutions, annotationGroupsBeingSaved]) => {
             const firstAnnotationGroup = annotationGroupsBeingSaved?.[0];
             const measurementId = firstAnnotationGroup?.multiPageId || firstAnnotationGroup?.id;
+
+            action.estimateLineItem.drawingId = firstAnnotationGroup?.drawingId; // In MPR we give the line item the drawingId of the first annotation group
 ``
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...this.lineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
-              drawingId: firstAnnotationGroup?.drawingId, // In MPR we give the line item the drawingId of the first annotation group
               annotationGroupId: firstAnnotationGroup?.annotations.length > 0 ? measurementId : undefined,
               annotationProperties: {
                 annotationSourceName: firstAnnotationGroup?.sourceName,
