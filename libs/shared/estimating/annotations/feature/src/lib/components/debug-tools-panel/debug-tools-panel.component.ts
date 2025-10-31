@@ -231,8 +231,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
       action: 'rejectDrawingDelete',
       actionParams: {
         drawingId: this.drawingId,
-        deleted: true,
-        message: '',
+        message: 'This drawing cannot be deleted',
       },
     });
   }

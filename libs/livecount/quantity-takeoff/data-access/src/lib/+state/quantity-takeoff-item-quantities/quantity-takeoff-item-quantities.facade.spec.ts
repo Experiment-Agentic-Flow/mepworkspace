@@ -130,16 +130,16 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
     });
   });
 
-  describe('clearCommittedAnnotationGroup', () => {
-    it('should clear committed annotation group', () => {
+  describe('removeCommittedAnnotationGroup', () => {
+    it('should remove committed annotation group', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.clearCommittedAnnotationGroup('1');
+      subject.removeCommittedAnnotationGroup('1');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup({ annotationGroupId: '1' })
+        QuantityTakeoffItemQuantitiesAction.removeCommittedAnnotationGroup({ annotationGroupId: '1' })
       );
     });
   });
