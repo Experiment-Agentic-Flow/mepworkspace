@@ -2,21 +2,29 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { UserProfile } from '../models/user-profile.model';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as env from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService {
   userProfile$: Observable<UserProfile>;
   isAuthenticated$: Observable<boolean>;
-  tradeServiceLink: string;
+  sessionToken$: Observable<SessionToken>;
+  tradeServiceUrl: string;
+  myProfileUrl: string;
 
   constructor(
     private loginFacade: LoginOrchestrationFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade
   ) {
     this.userProfile$ = this.loginFacade.userProfile$;
+    this.sessionToken$ = this.mepAuthenticationFacade.sessionToken$;
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
-    this.tradeServiceLink = env.environment.tradeServiceLink;
+    this.tradeServiceUrl = env.environment.tradeServiceUrl;
+    this.myProfileUrl = env.environment.myProfileUrl;
+  }
+
+  logout(logoutUrl: string) {
+    this.mepAuthenticationFacade.logout(logoutUrl);
   }
 }

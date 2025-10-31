@@ -22,6 +22,8 @@ namespace liveCount_e2e.Helper
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
 
     public DebugToolsSidePanelHelper(WebDriverManager webDriverManager)
     {
@@ -33,6 +35,8 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage = new DebugToolsSidePanelPage(webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
       _graphicalTakeoffAnnotationDrawHelper = new GraphicalTakeoffAnnotationDrawHelper(webDriverManager);
+      _canvasDrawingDropdownPage = new CanvasDrawingDropdownPage(webDriverManager);
+      _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
     }
@@ -91,6 +95,7 @@ namespace liveCount_e2e.Helper
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
       _debugToolsSidePanelPage.ClickSelectExistingButton();
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _debugToolsSidePanelPage.ClickLinkExistingAnnotationButton();
@@ -128,5 +133,80 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.ClickDrawNewButton();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
     }
+
+    public void DrawLinkedLengthWithMultipleAdders
+      (
+      PointCoords[] DrawCoords1,
+      PointCoords[] DrawCoords2,
+      PointCoords[] DrawCoords3,
+      PointCoords[] DrawCoords4,
+      PointCoords[] DrawCoords5
+      )
+    {
+      DrawBasicLinkedAnnotation("Length", DrawCoords1);
+      ActivateVerticalTakeoffModeSetValue("adders", "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      ActivateVerticalTakeoffModeSetValue("adders", "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      ActivateVerticalTakeoffModeSetValue("adders", "25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords4);
+      ActivateVerticalTakeoffModeSetValue("adders", "25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords5);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void ActivateVerticalTakeoffModeSetValue(string elevationType, string elevationValue)
+    {
+      if (elevationType == "adders")
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "adders");
+        _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
+        _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(elevationValue);
+      }
+      else
+      {
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "elevation");
+        SendKeysToVerticalField(elevationValue);
+      }
+    }
+    public void SendKeysToVerticalField(string verticalLengthValue)
+    {
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
+      _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
+    }
+
+    public void DrawLinkedLengthWithElevationChange(string elevationType, PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3)
+    {
+      DrawBasicLinkedAnnotation("Length", DrawCoords1);
+      ActivateVerticalTakeoffModeSetValue(elevationType, "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      SendKeysToVerticalField("25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void DrawLinkedMultiPageRunAcross2Drawings(PointCoords[] drawing1Coords, PointCoords[] drawing2Coords)
+    {
+      DrawBasicLinkedAnnotation("Length", drawing1Coords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 85, "multiPage");
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawing2Coords);
+    }
+
+    public void DrawBasicLinkedIsometricLength()
+    {
+      PointCoords[] xyPointCoords = {
+            new(85, 85),
+            new(100, 85),
+            new(200, 85),
+            new(250, 85),
+          };
+
+      DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
   }
 }
