@@ -1,5 +1,5 @@
 import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
@@ -99,7 +99,7 @@ export const deleteTakeoffSuccess = createAction(
 
 export const deleteTakeoffFailed = createAction(
   '[TakeoffOrchestrator] Delete Takeoff Failed',
-  props<{ deleteErrorInformation: { errorMessage?: string; annotationGroupIds ?: string[] } }>()
+  props<{ deleteErrorInformation: { errorMessage?: string; annotationGroupIds?: string[] } }>()
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
@@ -116,6 +116,7 @@ export const linkLineItemAnnotation = createAction(
       itemDescription: string;
       annotationSourceName: string;
       drawingId: string;
+      annotationGroupToSave?: AnnotationGroup;
     };
   }>()
 );
@@ -139,6 +140,11 @@ export const linkLineItemAnnotationFailed = createAction(
   }>()
 );
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
+
+export const syncSavedAnnotationGroups = createAction(
+  '[TakeoffOrchestrator] Sync Saved Annotation Groups',
+  props<{ annotationGroups: AnnotationGroup[] }>()
+);
 
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
@@ -164,7 +170,7 @@ export const updateTakeoffByScaleChangeFailed = createAction(
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator] Update Takeoff',
-  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; }>()
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
 export const editTypical = createAction(
@@ -192,6 +198,7 @@ const takeoffOrchestratorActions = union({
   unlinkLineItemAnnotationSuccess,
   unlinkAnnotationFailed,
   unlinkLineItemAnnotationCompleted,
+  syncSavedAnnotationGroups,
   startDeleteTakeoff,
   deleteTakeoff,
   deleteTakeoffSuccess,

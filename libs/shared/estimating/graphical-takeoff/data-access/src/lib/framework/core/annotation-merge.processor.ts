@@ -166,6 +166,7 @@ export class AnnotationMergeProcessor {
       ? lastPointOfStartGroup.groupId
       : firstPointOfEndGroup.groupId;
     [
+      'customDescription',
       'description',
       'groupId',
       'groupType',

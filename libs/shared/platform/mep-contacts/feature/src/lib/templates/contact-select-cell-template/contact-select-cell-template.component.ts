@@ -211,8 +211,11 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     if (event.key === 'Tab') {
       event.preventDefault();
       event.stopPropagation();
-      
-      this.focusNextCell(cell);
+      if (event.shiftKey) {
+        this.focusPreviousCell(cell);
+      } else {
+        this.focusNextCell(cell);
+      }
     }
   }
 
@@ -266,6 +269,40 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       if (nextColumn && nextColumn.allowEditing !== false) {
         cell.component.editCell(nextRowIndex, nextColIndex);
       }
+    }
+  }
+
+  focusPreviousCell(cell: any) {
+    const dropdown = this.getDropdownForActiveCell();
+    if (dropdown && dropdown.isOpen) {
+      dropdown.close();
+    }
+    this.searchTerm = '';
+    this.updateSearch('');
+    this.activeDropdownCellId = null;
+
+    const prevColumnIndex = cell.columnIndex - 1;
+    let prevRowIndex = cell.rowIndex;
+    let prevColIndex = prevColumnIndex;
+
+    // Try to navigate to previous cell in the same row
+    if (prevColumnIndex >= 0) {
+      prevRowIndex = cell.rowIndex;
+      prevColIndex = prevColumnIndex;
+    }
+    // If at the start of the row, move to the last cell of the previous row
+    else if (cell.rowIndex - 1 >= 0) {
+      prevRowIndex = cell.rowIndex - 1;
+      prevColIndex = cell.component.columnCount() - 1;
+    } else {
+      return;
+    }
+
+    // Focus the previous cell and begin editing
+    const prevCellElement = cell.component.getCellElement(prevRowIndex, prevColIndex);
+    if (prevCellElement) {
+      cell.component.focus(prevCellElement);
+      cell.component.editCell(prevRowIndex, prevColIndex);
     }
   }
 
