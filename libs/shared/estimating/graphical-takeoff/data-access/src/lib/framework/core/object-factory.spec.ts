@@ -25,9 +25,9 @@ describe('objectFactory', () => {
 
   let annotationLayersApi: AnnotationLayersApi;
   let annotationStylesApi: AnnotationStylesApi;
+  let estimatesApi: EstimatesApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
-  let estimatesApi: EstimatesApi;
 
   beforeEach(function () {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -45,6 +45,9 @@ describe('objectFactory', () => {
     estimatesApi = MockService(EstimatesApi, {
       get selectedSubJob() {
         return signal({ id: 'test-sub-job-id', name: 'test-sub-job-name' });
+      },
+      get selectedEstimateId() {
+        return signal('test-estimate-id');
       },
     });
 

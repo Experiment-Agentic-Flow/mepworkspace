@@ -4,6 +4,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExportProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
 import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/utilities/pdf';
 import jsPDF from 'jspdf';
@@ -11,8 +12,6 @@ import JSZip from 'jszip';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ExportService, lib } from './export.service';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-
 
 describe('ExportService', () => {
   let canvas: fabric.Canvas;
@@ -86,10 +85,9 @@ describe('ExportService', () => {
       file: jest.fn().mockName('JSZip.file'),
     } as JSZip;
     Object.assign(lib, {
-      JSZip: jest.fn(),
-  });
-    (lib.JSZip as jest.Mock).mockImplementation(function () {
-      return mockZipObj;
+      JSZip: jest.fn().mockImplementation(() => {
+        return mockZipObj;
+      }),
     });
 
     TestBed.configureTestingModule({
@@ -172,7 +170,7 @@ describe('ExportService', () => {
 
         const mocksX = (exportProcessor.createCanvasForExport as jest.Mock).mock;
         const mocksY = (canvas.dispose as jest.Mock).mock;
-        
+
         for (let i = 0; i < mocksX.calls.length; i++) {
           expect(mocksX.invocationCallOrder[i]).toBeLessThan(mocksY.invocationCallOrder[i]);
         }
@@ -247,6 +245,38 @@ describe('ExportService', () => {
         // expects zip
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
         expect(lib.saveAs).toHaveBeenCalled();
+      });
+
+      it('should include drawing number into exported file names', async () => {
+        const drawing1: Drawing = {
+          id: 'drawing-1',
+          numberText: 'drawing-1-number',
+          name: 'drawing-1-name',
+          pdfPath: 'drawing-1.pdf',
+        } as Drawing;
+        const drawing2: Drawing = {
+          id: 'drawing-2',
+          numberText: 'drawing-2-number',
+          name: 'drawing-2-name',
+          pdfPath: 'drawing-2.pdf',
+        } as Drawing;
+
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
+        const dimensions = { width: 100, height: 100 };
+        jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.resolve(dimensions));
+
+        const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
+        (exportProcessor.getAnnotationsImage as jest.Mock).mockReturnValue(Promise.resolve(annotationsImage));
+
+        const blob = { size: 1, type: 'application/pdf' } as Blob;
+        jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
+
+        const service = TestBed.inject(ExportService);
+
+        await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+
+        expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-number - drawing-1-name.pdf', blob);
+        expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-number - drawing-2-name.pdf', blob);
       });
     });
 
@@ -326,7 +356,12 @@ describe('ExportService', () => {
       });
 
       it('should export canvas to jpeg and save the pdf when browser is too old ', async () => {
-        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
+        const drawing1 = {
+          id: 'drawing-1',
+          numberText: 'drawing-1-number',
+          name: 'drawing-1-name',
+          pdfPath: 'drawing-1.pdf',
+        } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         // @ts-ignore overwriting read-only property
         pdfLoader.isSupported = false;
@@ -336,6 +371,23 @@ describe('ExportService', () => {
 
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
+      });
+
+      it('should include drawing number into exported file name', async () => {
+        const drawing1: Drawing = {
+          id: 'drawing-1',
+          numberText: 'drawing-1-number',
+          name: 'drawing-1-name',
+          pdfPath: 'drawing-1.pdf',
+        } as Drawing;
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1]);
+        const service = TestBed.inject(ExportService);
+
+        await service.exportDrawings(['drawing-1'], 'test-estimate');
+
+        const lastCallArgs = (downloadUtils.downloadBlob as jest.Mock).mock.lastCall;
+        const fileName = lastCallArgs[1];
+        expect(fileName).toEqual('drawing-1-number - drawing-1-name.pdf');
       });
     });
   });
@@ -355,23 +407,28 @@ describe('ExportService', () => {
 
     it('should export canvas to pdf and save the pdf', async () => {
       drawingsFacade.allActiveAndInactiveDrawings$ = of([
-        { id: 'drawing-1', name: 'drawing-name', pdfPath: 'drawing-1.pdf' } as Drawing,
-      ] as Drawing[]);
+        { id: 'drawing-1', numberText: 'drawing-1-number', name: 'drawing-name', pdfPath: 'drawing-1.pdf' } as Drawing,
+      ]);
+
       jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.resolve({ width: 100, height: 100 }));
+
       (exportProcessor.getAnnotationsImage as jest.Mock).mockReturnValue(
         Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
       );
+
       const blob = { size: 1, type: 'application/pdf' } as Blob;
       jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
+
       Object.assign(URL, {
-          createObjectURL: jest.fn(),
+        createObjectURL: jest.fn(),
       });
       jest.spyOn(URL, 'createObjectURL').mockReturnValue('url-to-blob');
+
       const service = TestBed.inject(ExportService);
 
       await service.exportDrawingWithAnnotations('drawing-1', [{ id: 'annotation-group-id' } as AnnotationGroup]);
 
-      expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-name.pdf');
+      expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-1-number - drawing-name.pdf');
     });
   });
 

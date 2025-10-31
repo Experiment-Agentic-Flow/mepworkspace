@@ -9,6 +9,7 @@ import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -53,7 +54,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 
 describe('GraphicalTakeoffComponent', () => {
   // Window size constants for all tests
@@ -404,7 +404,6 @@ describe('GraphicalTakeoffComponent', () => {
           itemDescription: undefined,
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
         expect(takeoffAutomaticFittingService.updateFittingsGeneration).toHaveBeenCalledWith(ItemMeasureType.Length);
@@ -434,7 +433,6 @@ describe('GraphicalTakeoffComponent', () => {
           itemDescription: undefined,
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
@@ -537,7 +535,6 @@ describe('GraphicalTakeoffComponent', () => {
           itemDescription: 'test description',
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: false,
-          canDraw: true,
           presentation: 'secondary',
         } as TakeoffInProgress);
       });
@@ -1472,6 +1469,13 @@ describe('GraphicalTakeoffComponent', () => {
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
     describe('when takeoff is in progress', () => {
       describe('when creating new takeoff', () => {
+        beforeEach(() => {
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
+            takeoffId: 'takeoff-id',
+            isLinkToEstimatingStep: false,
+          } as TakeoffInProgress);
+        });
+
         it('should call commitTakeoff on coreTakeoffFacade', () => {
           const annotationGroup = {
             id: 'annotationGroupId',
@@ -1487,9 +1491,6 @@ describe('GraphicalTakeoffComponent', () => {
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
           jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
-          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
-            takeoffId: 'takeoff-id',
-          } as TakeoffInProgress);
 
           createComponent();
 
@@ -1500,17 +1501,71 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
 
+      describe('when linking new takeoff', () => {
+        beforeEach(() => {
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
+            takeoffId: 'takeoff-id',
+            isLinkToEstimatingStep: false,
+          } as TakeoffInProgress);
+        });
+
+        it('should call linkLineItemAnnotation on stateService', () => {
+          let groupQuantities: Quantities = {
+            countedCount: 3,
+            countedLength: 3.5,
+          } as Quantities;
+          const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+          jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
+          const annotationGroup = {
+            id: 'annotationGroupId',
+            estimateId: 'estimateId',
+            sourceName: 'receptacles',
+            drawingId: 'drawing-1',
+          } as AnnotationGroup;
+          const annotationGroupPersistenceData = {
+            groupsToSave: [annotationGroup],
+            groupIdsToDelete: [],
+          } as AnnotationGroupPersistenceData;
+
+          const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+            annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+          jest.spyOn(stateService, 'linkLineItemAnnotation');
+
+          createComponent();
+          component.selectedLineItemId = 'takeoff-id';
+          component.selectedEstimateId = 'estimateId';
+
+          linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+          expect(stateService.linkLineItemAnnotation).toHaveBeenCalledExactlyOnceWith({
+            estimateLineItemId: 'takeoff-id',
+            measurementId: annotationGroup.id,
+            estimateId: 'estimateId',
+            count: groupQuantities.countedCount,
+            length: groupQuantities.countedLength,
+            itemDescription: undefined,
+            annotationSourceName: annotationGroup.sourceName,
+            drawingId: annotationGroup.drawingId,
+            annotationGroupToSave: annotationGroup,
+          });
+        });
+      });
+
       describe('when linking existing takeoff', () => {
+        beforeEach(() => {
+          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
+            takeoffId: 'estimateLineItemId',
+            isLinkToEstimatingStep: true,
+          } as TakeoffInProgress);
+        });
+
         it('should show the spinner when link button is clicked', () => {
           const selectedAnnotationGroup = {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
             sourceName: 'recepticle',
           } as AnnotationGroup;
-
-          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
-            takeoffId: 'estimateLineItemId',
-          } as TakeoffInProgress);
 
           const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           const component = fixture.componentInstance;
@@ -1583,6 +1638,7 @@ describe('GraphicalTakeoffComponent', () => {
           } as Quantities;
           const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
           jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue(groupQuantities);
+
           const selectedAnnotationGroup = {
             id: 'annotationGroupId',
             multiPageId: null,
@@ -1590,9 +1646,7 @@ describe('GraphicalTakeoffComponent', () => {
             sourceName: 'recepticle',
             drawingId: 'drawing-1',
           } as AnnotationGroup;
-          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
-            takeoffId: 'estimateLineItemId',
-          } as TakeoffInProgress);
+
           const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           const component = fixture.componentInstance;
           component.activeDrawing = { id: 'drawing-1' } as any;
@@ -1614,6 +1668,7 @@ describe('GraphicalTakeoffComponent', () => {
             itemDescription: 'itemDescription',
             annotationSourceName: 'recepticle',
             drawingId: selectedAnnotationGroup.drawingId,
+            annotationGroupToSave: null,
           });
         });
 
@@ -1638,9 +1693,7 @@ describe('GraphicalTakeoffComponent', () => {
               },
             ],
           } as AnnotationGroup;
-          jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
-            takeoffId: 'estimateLineItemId',
-          } as TakeoffInProgress);
+
           const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           const component = fixture.componentInstance;
           component.activeDrawing = { id: 'drawing-1' } as any;
@@ -1662,6 +1715,7 @@ describe('GraphicalTakeoffComponent', () => {
             itemDescription: 'itemDescription',
             annotationSourceName: 'recepticle',
             drawingId: 'revision-1', // Coming from multiDrawingLink.allCounts[0].revisionId
+            annotationGroupToSave: null,
           });
         });
       });
@@ -2359,7 +2413,6 @@ describe('GraphicalTakeoffComponent', () => {
           itemDescription: 'description',
           annotationGroupType: AnnotationGroupType.lengthTakeoff,
           isLinkToEstimatingStep: true,
-          canDraw: false,
           presentation: 'primary',
         } as TakeoffInProgress);
       });
@@ -2378,7 +2431,6 @@ describe('GraphicalTakeoffComponent', () => {
           itemDescription: 'description',
           annotationGroupType: AnnotationGroupType.manualCountTakeoff,
           isLinkToEstimatingStep: true,
-          canDraw: false,
           presentation: 'primary',
         } as TakeoffInProgress);
       });

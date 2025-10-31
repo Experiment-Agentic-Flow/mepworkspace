@@ -17,6 +17,7 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, merge, Observable } from 'rxjs';
@@ -62,15 +63,14 @@ import {
   selectNextSelectedDrawing,
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
-  setDrawingsAutoRenameCheckbox,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -127,8 +127,6 @@ export class DrawingsFacade {
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
-
   readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
@@ -172,6 +170,7 @@ export class DrawingsFacade {
   currentActiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveDrawings);
 
   currentActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveAndInactiveDrawings);
+  currentActiveAndInactiveDrawings = toSignal(this.currentActiveAndInactiveDrawings$);
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
@@ -352,8 +351,8 @@ export class DrawingsFacade {
     this.store.dispatch(getDrawingsWithAnnotations({ estimateId: estimateId }));
   }
 
-  restoreDrawing(drawingId: string) {
-    this.store.dispatch(restoreDrawing({ drawingId }));
+  restoreDrawing(drawingId: string, warningMessage?: string) {
+    this.store.dispatch(restoreDrawing({ drawingId, warningMessage }));
   }
 
   sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {

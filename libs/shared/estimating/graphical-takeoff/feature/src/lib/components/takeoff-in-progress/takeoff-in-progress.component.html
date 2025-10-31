@@ -1,17 +1,15 @@
 <ng-container *transloco="let t; read: 'sharedGraphicalTakeoffFeature.linkTakeoff'">
   @if (takeoffInProgress(); as takeoffInProgress) {
-    @if (takeoffInProgress.canDraw) {
-      <div class="buttons-container">
-        <div id="toggle-draw-new-annotation">
-          <button [disabled]="!takeoffInProgress.isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(false)">
-            {{ t('drawNewAnnotation') }}
-          </button>
-          <button [disabled]="takeoffInProgress.isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(true)">
-            {{ t('selectExistingAnnotation') }}
-          </button>
-        </div>
+    <div class="buttons-container">
+      <div id="toggle-draw-new-annotation">
+        <button [disabled]="!takeoffInProgress.isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(false)">
+          {{ t('drawNewAnnotation') }}
+        </button>
+        <button [disabled]="takeoffInProgress.isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(true)">
+          {{ t('selectExistingAnnotation') }}
+        </button>
       </div>
-    }
+    </div>
 
     @if (takeoffInProgress.presentation === 'primary') {
       <mep-link-to-estimating></mep-link-to-estimating>

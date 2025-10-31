@@ -29,7 +29,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
   },
-  tsoGetAccountUrl: 'https://auth-tsl.ext.tradeservice.com/json/reply/GetAccount',
-  tsoSyncAccountUrl: 'https://auth-tsl.ext.tradeservice.com/json/reply/SyncTSO',
+  tsoGetAccountUrl: 'https://auth-tsl.tradeservice.com/json/reply/GetAccount',
+  tsoSyncAccountUrl: 'https://auth-tsl.tradeservice.com/json/reply/SyncTSO',
   hideFailureToast: true
 };
