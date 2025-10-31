@@ -6,7 +6,7 @@ import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModu
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { DxFileUploaderModule } from 'devextreme-angular';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -41,7 +41,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   private uploadedFile: File | null = null;
 
   private transloco = inject(TranslocoService);
-  private applicationSettingsApi = inject(ApplicationSettingsApi);  
+  private applicationSettingsApi = inject(ApplicationSettingsApi);
 
   constructor() {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
@@ -57,51 +57,56 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     });
 
     this.companyDetailsForm.valueChanges
-      .pipe(debounceTime(500), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(async () => {
-        if (!this.companyDetailsForm.dirty || !this.companyDetailsForm.valid) {
-          return;
-        }
-
-        const formValue = this.companyDetailsForm.getRawValue() as CompanyDetails & {
-          companyLogoDetails: CompanyLogoDetails;
-        };
-        const { companyLogoDetails, ...detailsWithoutLogo } = formValue;
-
-        // Trim top-level string fields (excluding nested object)
-        const trimmedTopLevel = Object.entries(detailsWithoutLogo).reduce((acc, [key, value]) => {
-          acc[key] = typeof value === 'string' ? value.trim() : value;
-          return acc;
-        }, {} as CompanyDetails);
-
-        let logoDetails: CompanyLogoDetails | null = null;
-        if (companyLogoDetails || this.uploadedFile) {
-          const spaceId = companyLogoDetails?.spaceId || null;
-          const folderId = companyLogoDetails?.folderId || null;
-          const fileId = companyLogoDetails?.fileId || null;
-
-          logoDetails = {
-            spaceId,
-            folderId,
-            fileId,
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        filter(() => this.companyDetailsForm.dirty && this.companyDetailsForm.valid),
+        switchMap(async () => {
+          const formValue = this.companyDetailsForm.getRawValue() as CompanyDetails & {
+            companyLogoDetails: CompanyLogoDetails;
           };
+          const { companyLogoDetails, ...detailsWithoutLogo } = formValue;
 
-          // Convert File to base64 if present
-          if (this.uploadedFile) {
-            const base64Content = await this.convertFileToBase64(this.uploadedFile);
-            logoDetails.fileContent = base64Content;
-            logoDetails.fileName = this.uploadedFile.name;
+          // Trim top-level string fields (excluding nested object)
+          const trimmedTopLevelCompanyDetails = Object.entries(detailsWithoutLogo).reduce((acc, [key, value]) => {
+            acc[key] = typeof value === 'string' ? value.trim() : value;
+            return acc;
+          }, {} as CompanyDetails);
+
+          let logoDetails: CompanyLogoDetails | null = null;
+          if (companyLogoDetails || this.uploadedFile) {
+            const spaceId = companyLogoDetails?.spaceId;
+            const folderId = companyLogoDetails?.folderId;
+            const fileId = companyLogoDetails?.fileId;
+
+            logoDetails = {
+              spaceId,
+              folderId,
+              fileId,
+            };
+
+            // Convert File to base64 if present
+            if (this.uploadedFile) {
+              const base64Content = await this.convertFileToBase64(this.uploadedFile);
+              logoDetails.fileContent = base64Content;
+              logoDetails.fileName = this.uploadedFile.name;
+            }
           }
-        }
 
-        this.companyDetailsModel = {
-          ...trimmedTopLevel,
-          tenant: this.applicationSettingsApi.applicationSettings().tenant,
-          companyLogoDetails: logoDetails,
-        };
-
-        this.companyDetailsForm.markAsPristine();
-        this.applicationSettingsApi.saveCompanyDetails(this.companyDetailsModel);
+          return {
+            ...trimmedTopLevelCompanyDetails,
+            tenant: this.applicationSettingsApi.applicationSettings().tenant,
+            companyLogoDetails: logoDetails,
+          } as CompanyDetails;
+        }),
+        tap((companyDetails) => {
+          this.companyDetailsModel = companyDetails;
+          this.companyDetailsForm.markAsPristine();
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe((companyDetails) => {
+        this.applicationSettingsApi.saveCompanyDetails(companyDetails);
       });
   }
 
@@ -146,12 +151,12 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
 
     if (this.companyDetailsModel.companyLogoDetails) {
       this.companyDetailsForm.get('companyLogoDetails')?.patchValue({
-        spaceId: this.companyDetailsModel.companyLogoDetails.spaceId || null,
-        folderId: this.companyDetailsModel.companyLogoDetails.folderId || null,
-        fileId: this.companyDetailsModel.companyLogoDetails.fileId || null,
+        spaceId: this.companyDetailsModel.companyLogoDetails.spaceId,
+        folderId: this.companyDetailsModel.companyLogoDetails.folderId,
+        fileId: this.companyDetailsModel.companyLogoDetails.fileId,
       });
     } else {
-      this.companyDetailsForm.get('companyLogoDetails')?.reset({ spaceId: null, folderId: null, fileId: null });
+      this.companyDetailsForm.get('companyLogoDetails')?.reset({ spaceId: '', folderId: '', fileId: '' });
     }
 
     if (Object.keys(this.transloco.translateObject('countries')).includes(this.companyDetailsModel.country)) {
@@ -208,18 +213,14 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     }
   };
 
-  private onUploadStarted(file: File) {
+  uploadCompanyLogo = async (file: File) => {
     // Store the file for upload
     this.uploadedFile = file;
 
-    // Reset fileId (null) while keeping spaceId and folderId if they exist
-    this.companyDetailsForm.get('companyLogoDetails.fileId')?.setValue(null);
+    // Reset fileId ('') while keeping spaceId and folderId if they exist
+    this.companyDetailsForm.get('companyLogoDetails.fileId')?.setValue('');
     this.companyDetailsForm.get('companyLogoDetails')?.markAsDirty();
     this.companyDetailsForm.markAsDirty();
-  }
-
-  uploadCompanyLogo = async (file: File) => {
-    this.onUploadStarted(file);
   };
 
   private convertFileToBase64(file: File): Promise<string> {
@@ -230,7 +231,6 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         const base64String = (reader.result as string).split(',')[1];
         resolve(base64String);
       };
-      reader.onerror = () => reject(new Error('Failed to read file'));
       reader.readAsDataURL(file);
     });
   }
