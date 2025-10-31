@@ -116,7 +116,8 @@ export class SharedGraphicalTakeoffFacade {
       .map((annotation) =>
         'endPoint' in annotation && annotation.endPoint ? { annotationId: annotation.id, ...annotation.endPoint } : null
       )
-      .filter((ep) => ep !== null);
+      .filter((ep) => ep !== null)
+      .sort((a, b) => a.name.localeCompare(b.name));
   });
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);

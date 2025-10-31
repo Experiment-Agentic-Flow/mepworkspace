@@ -12,14 +12,32 @@
       padding-left: 8px;
     }
 
-    tr.dx-row.dx-data-row.dx-row-inserted {
-      &.dx-state-hover td,
-      &:hover td {
-        background-color: $col_blue_pale;
-
-        & div.dx-template-wrapper {
+    tr.dx-row.dx-data-row {
+      .dx-row-inserted {
+        &.dx-state-hover td,
+        &:hover td {
           background-color: $col_blue_pale;
+
+          & div.dx-template-wrapper {
+            background-color: $col_blue_pale;
+          }
         }
+      }
+
+      &.row-disabled {
+        td,
+        td div {
+          pointer-events: none;
+          opacity: 0.5;
+        }
+      }
+    }
+
+    tr.dx-row.dx-master-detail-row.row-disabled {
+      td,
+      td div {
+        pointer-events: none;
+        opacity: 0.85;
       }
     }
   }
