@@ -1,10 +1,9 @@
 import { Component, Input, OnDestroy } from "@angular/core";
 import { combineLatest, filter, Observable, of, Subject, Subscription, take, takeUntil } from "rxjs";
-import { CmsAuthService } from "libs/shared/platform/mep-chat-bot/data-access/src/lib/services/cms-auth.service";
 import { DirectLineStatus } from "../enum/direct-line-status.enum";
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
-import { ChatBotApiService } from "libs/shared/platform/mep-chat-bot/data-access/src/lib/api-services/chat-bot-api.service";
+import { ChatBotApiService } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
 
 declare global {
   interface Window {
@@ -22,6 +21,8 @@ export class ChatBotPanelComponent implements OnDestroy {
   @Input() panelTitle: string = null;
   @Input() botAvatarImage: string = null;
   @Input() userAvatarImage: string = null;
+  @Input() buttonAvatarImage: string = null;
+  @Input() buttonPosition: 'left' | 'right' = 'right'; // default right
   
   private readonly unsubscribe$ = new Subject<void>();
   private readonly agentStyle = {
@@ -64,23 +65,15 @@ export class ChatBotPanelComponent implements OnDestroy {
 
   constructor(
     private toastService: MepToastService,
-    private cmsAuthService: CmsAuthService,
     private chatBotApiService: ChatBotApiService,
     private translocoService: TranslocoService
   ) {}
-
-  onPanelCloseClicked() {
-    this.isPanelOpen = false;
-
-    this.directLine = undefined;
-    this.combineLatestSubscription?.unsubscribe();
-  }
 
   openPanel() {
     this.isPanelOpen = true;
     this.setPanelBusy(true);
 
-    this.chatBotApiService.initializeSession(this.cmsAuthService.applicationName);
+    this.chatBotApiService.initializeSession(this.chatBotApiService.agentName);
 
     this.chatBotApiService.isInitializeSessionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe({
       next: () => { 
@@ -103,20 +96,27 @@ export class ChatBotPanelComponent implements OnDestroy {
     });
   }
 
+  onPanelCloseClicked() {
+    this.isPanelOpen = false;
+
+    this.directLine = undefined;
+    this.combineLatestSubscription?.unsubscribe();
+  }
+
   private createDirectLine(email: string, name: string, sessionResponse: any): void {
-      this.directLine = window.WebChat.createDirectLine({ token: sessionResponse.token });
+    this.directLine = window.WebChat.createDirectLine({ token: sessionResponse.token });
 
-      this.directLine.connectionStatus$
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
-          error: (err) => {
-            console.error('DirectLine connection error:', err);
-            this.handleError();
-          }
-        });
+    this.directLine.connectionStatus$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (status: number) => this.handleConnectionStatus(status, this.directLine, email, name),
+        error: (err) => {
+          console.error('DirectLine connection error:', err);
+          this.handleError();
+        }
+      });
 
-      this.renderWebChat(this.directLine);
+    this.renderWebChat(this.directLine);
   }
 
   private handleConnectionStatus(status: number, directLine: any, email: string, name: string): void {

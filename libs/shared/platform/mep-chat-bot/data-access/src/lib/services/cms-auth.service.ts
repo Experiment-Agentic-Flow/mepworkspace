@@ -9,11 +9,11 @@ import { SessionResponse } from '../models/session-response.model';
 })
 export class CmsAuthService {
   public cmsAuthUrl: string;
-  public applicationName: string;
+  public agentName: string;
 
   constructor(@Inject(MepChatBotDataAccessConfig) private env: MepChatBotDataAccessConfig, private httpClient: HttpClient) {
     this.cmsAuthUrl = env.cmsAuthUrl;
-    this.applicationName = env.applicationName;
+    this.agentName = env.agentName;
   }
 
   initializeSession(agentName: string): Observable<SessionResponse> {
