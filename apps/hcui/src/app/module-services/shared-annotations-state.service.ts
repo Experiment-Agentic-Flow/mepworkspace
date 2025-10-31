@@ -38,7 +38,7 @@ export class SharedAnnotationStateService extends StateService {
   canvasSettings: Signal<CanvasSettings>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  showFlyoutForCurrentRun$ = of(false);
+  showFlyoutForCurrentRun$ = of(true);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);

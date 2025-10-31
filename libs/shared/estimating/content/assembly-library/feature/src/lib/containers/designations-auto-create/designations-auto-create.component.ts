@@ -143,7 +143,7 @@ export class DesignationsAutoCreateComponent {
       parentId: null,
       entityId: this.estimatesApi.selectedEstimateId(),
     } as ContentList;
-    this.aiDesignationsFacade.createAiDesignations(
+    this.aiDesignationsFacade.createAiDesignationsAndContentList(
       this.estimatesApi.selectedEstimateId(),
       this.currentSchedule?.designations,
       contentList,

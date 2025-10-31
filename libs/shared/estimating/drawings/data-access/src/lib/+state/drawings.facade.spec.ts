@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { OperatorFunction } from 'rxjs';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
@@ -22,7 +21,7 @@ import { Actions } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, of, OperatorFunction, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { scaleChangeFailed } from './drawings.actions';
 
@@ -65,10 +64,10 @@ import {
   selectNextSelectedDrawing,
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
+  setDrawingsAutoRenameCheckbox,
   setDrawingsListFilterText,
   setRenameDrawingContext,
   setScaleDetectionVerified,
-  setDrawingsAutoRenameCheckbox,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
@@ -966,9 +965,11 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.restoreDrawing('drawing-id');
+      subject.restoreDrawing('drawing-id', 'warningMessage');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(restoreDrawing({ drawingId: 'drawing-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        restoreDrawing({ drawingId: 'drawing-id', warningMessage: 'warningMessage' })
+      );
     });
   });
 
