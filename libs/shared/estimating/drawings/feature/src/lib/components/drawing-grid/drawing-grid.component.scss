@@ -12,107 +12,151 @@
   height: 100%;
   background-color: white;
 
-  ::ng-deep .dx-datagrid-rowsview tr.dx-master-detail-row > td.dx-master-detail-cell {
-    padding: 0px !important;
-  }
-  ::ng-deep #createContainer {
-    padding: 0 6px;
-    margin: 0;
-  }
-  ::ng-deep #noDataInfographic .infographic-content .infographic-img {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  ::ng-deep tr.dx-row.dx-header-row td.dx-editor-cell {
-    background-color: $col_gray_half;
-  }
-  ::ng-deep .dx-datagrid .dx-column-lines > td {
-    border-left: none;
-    border-right: none;
-  }
-  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded {
-    border: none;
-  }
-  ::ng-deep tr.dx-row.dx-column-lines.dx-master-detail-row.row-expanded {
-    border: none;
-    & > td.dx-master-detail-cell {
-      border-top: none;
+  #newDrawingsListGrid {
+    ::ng-deep #mepGrid {
+      // so grid still takes the full width after the user resizes columns manually
+      max-width: none !important;
     }
   }
 
-  ::ng-deep #newDrawingsListGrid .dx-datagrid-revert-tooltip.dx-overlay.dx-widget.dx-visibility-change-handler {
-    display: none;
-  }
-  ::ng-deep
+  ::ng-deep {
+    .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
+      color: $col_neutral_gray_8;
+      font-weight: 400;
+      font-size: 12px;
+      height: auto;
+    }
+
+    .dx-datagrid-rowsview tr.dx-master-detail-row > td.dx-master-detail-cell {
+      padding: 0px !important;
+    }
+
+    #createContainer {
+      padding: 0 6px;
+      margin: 0;
+    }
+
+    #noDataInfographic .infographic-content .infographic-img {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    tr.dx-row.dx-header-row td.dx-editor-cell {
+      background-color: $col_gray_half;
+    }
+
+    .dx-datagrid .dx-column-lines > td {
+      border-left: none;
+      border-right: none;
+    }
+
+    .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded {
+      border: none;
+    }
+
+    tr.dx-row.dx-column-lines.dx-master-detail-row.row-expanded {
+      border: none;
+
+      & > td.dx-master-detail-cell {
+        border-top: none;
+        background: linear-gradient(90deg, $col_trimble_blue_light 4px, $col_neutral_gray_light 4px);
+      }
+    }
+
+    #newDrawingsListGrid .dx-datagrid-revert-tooltip.dx-overlay.dx-widget.dx-visibility-change-handler {
+      display: none;
+    }
+
     #newDrawingsListGrid
-    .dx-invalid-message.dx-invalid-message-always.dx-datagrid-invalid-message.dx-overlay.dx-widget.dx-visibility-change-handler {
-    display: none;
-  }
-  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded td {
-    border-top: none;
-    &:first-child {
-      background: linear-gradient(90deg, $col_trimble_blue_light 50%, $col_neutral_gray_light 50%);
+      .dx-invalid-message.dx-invalid-message-always.dx-datagrid-invalid-message.dx-overlay.dx-widget.dx-visibility-change-handler {
+      display: none;
+    }
+
+    .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded td {
+      border-top: none;
+      &:first-child {
+        background: linear-gradient(90deg, $col_trimble_blue_light 4px, $col_neutral_gray_light 4px);
+      }
+    }
+
+    .dx-datagrid .dx-column-lines.row-expanded > td {
+      background-color: $col_neutral_gray_light !important;
+      border-bottom: none;
+      & > div {
+        background: transparent !important;
+        font-size: 12px;
+      }
+    }
+
+    .dx-datagrid-focus-overlay {
+      border: none;
+    }
+
+    // search box styles
+    .dx-texteditor.dx-state-focused {
+      border: 1px solid $col_gray_1;
+    }
+    .dx-texteditor.dx-state-hover {
+      border: 1px solid $col_gray_1;
+    }
+    .dx-datagrid .dx-clear-button-area .dx-icon-clear {
+      &:hover {
+        color: $col_gray_8;
+      }
+    }
+    .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+      padding: 16px;
+      height: 103px; // thumbnail has a height of 71px + 16px padding top + 16px padding bottom
+
+      &.editable-dropdown-cell .text-truncate {
+        padding: 0 7px;
+        border: 1px solid #e2e2e7;
+        font-size: 12px;
+        line-height: 34px;
+        height: 36px;
+      }
+      .dx-show-invalid-badge {
+        border-color: $col_gray_1;
+        padding: 0;
+      }
+      .dx-dropdowneditor-icon {
+        background: none;
+      }
+      .dx-dropdowneditor-active .dx-dropdowneditor-icon {
+        transform: rotate(180deg);
+      }
+      .dx-dropdowneditor-active {
+        .dx-dropdowneditor-input-wrapper {
+          border-bottom: 2px solid $col_blue_light;
+        }
+      }
+      .dx-placeholder {
+        color: $col_trimble_gray !important;
+        font-style: normal !important;
+        font-size: 12px !important;
+      }
+    }
+
+    .dx-widget input,
+    .dx-widget textarea {
+      color: $col_trimble_gray;
+    }
+
+    .dx-datagrid-rowsview .dx-row:hover {
+      & > td {
+        background-color: $col_white;
+        & div.dx-template-wrapper {
+          background-color: $col_white;
+        }
+      }
     }
   }
+
   ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview,
   .dx-datagrid-headers + .dx-datagrid-rowsview,
   .dx-datagrid-rowsview.dx-datagrid-after-headers {
     border: none;
-  }
-  ::ng-deep .dx-datagrid .dx-column-lines.row-expanded > td {
-    background-color: $col_neutral_gray_light !important;
-    border-bottom: none;
-    & > div {
-      background: transparent !important;
-      font-size: 12px;
-    }
-    &[aria-colindex='4'] > div {
-      height: 33px;
-      background-color: white !important;
-      font-size: 12px;
-      border: 1px $col_neutral_gray_0 solid;
-      display: flex;
-      align-items: center;
-      width: 350px;
-    }
-    &[aria-colindex='5'] > div {
-      height: 33px;
-      background-color: white !important;
-      font-size: 12px;
-      border: 1px $col_neutral_gray_0 solid;
-      display: flex;
-      align-items: center;
-      width: 150px;
-    }
-    &[aria-colindex='6'] > div {
-      height: 33px;
-      background-color: white !important;
-      font-size: 12px;
-      border: 1px $col_neutral_gray_0 solid;
-      display: flex;
-      align-items: center;
-    }
-
-    &[aria-colindex='7'] > div {
-      height: 33px;
-      background-color: transparent !important;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-    }
-    &[aria-colindex='8'] > div {
-      height: 33px;
-      background-color: transparent !important;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-    }
-    &[aria-colindex='9'] > div {
-      background-color: white !important;
-      display: flex;
-      align-items: center;
-    }
   }
   ::ng-deep .dx-editor-cell .dx-texteditor,
   .dx-editor-cell .dx-texteditor .dx-texteditor-input {
@@ -121,72 +165,10 @@
     border-radius: 0px;
     padding: 5px;
   }
-  ::ng-deep .dx-datagrid-focus-overlay {
-    border: none;
-  }
+}
 
-  ::ng-deep .dx-widget input,
-  .dx-widget textarea {
-    color: $col_trimble_gray;
-  }
-
-  ::ng-deep .dx-datagrid-rowsview .dx-row:hover {
-    & > td {
-      background-color: $col_white;
-      & div.dx-template-wrapper {
-        background-color: $col_white;
-      }
-    }
-  }
-
-  // search box styles
-  ::ng-deep .dx-texteditor.dx-state-focused {
-    border: 1px solid $col_gray_1;
-  }
-  ::ng-deep .dx-texteditor.dx-state-hover {
-    border: 1px solid $col_gray_1;
-  }
-  ::ng-deep .dx-datagrid .dx-clear-button-area .dx-icon-clear {
-    &:hover {
-      color: $col_gray_8;
-    }
-  }
-  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
-    padding: 5px;
-    height: 90px;
-    .text-truncate {
-      padding: 0 16px;
-    }
-    &.editable-dropdown-cell .text-truncate {
-      padding: 0 7px;
-      border: 1px solid #e2e2e7;
-      font-size: 12px;
-      line-height: 34px;
-      height: 36px;
-    }
-    .dx-show-invalid-badge {
-      border-color: $col_gray_1;
-      padding: 0;
-    }
-    .dx-dropdowneditor-icon {
-      background: none;
-    }
-    .dx-dropdowneditor-active .dx-dropdowneditor-icon {
-    transform: rotate(180deg);
-    }
-    .dx-dropdowneditor-active {
-      .dx-dropdowneditor-input-wrapper {
-        border-bottom: 2px solid $col_blue_light;
-      }
-    }
-    .dx-placeholder {
-      color: $col_trimble_gray !important;
-      font-style: normal !important;
-      font-size: 12px !important;
-    }
-  }
-
-  // css for file-upload progress bars
+// css for file-upload
+:host ::ng-deep {
   ::ng-deep .dx-progressbar-range-container .dx-progressbar-range {
     background-color: $col_blue_light;
     border-color: $col_blue_light;
@@ -244,9 +226,6 @@
 }
 
 ::ng-deep .dx-overlay-wrapper {
-  //.dx-overlay-content{
-  //  padding: 0;
-  //}
   .dx-list-item {
     font-size: 14px;
     height: 34px;
@@ -410,7 +389,7 @@
   & .dx-toolbar {
     background-color: $col_white;
   }
-  & .dx-toolbar-label .dx-toolbar-item-content>div {
+  & .dx-toolbar-label .dx-toolbar-item-content > div {
     white-space: normal;
   }
   & .dx-popup-title.dx-toolbar .dx-toolbar-label {

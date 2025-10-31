@@ -127,8 +127,6 @@ export class DrawingsFacade {
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
-
   readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
@@ -172,6 +170,7 @@ export class DrawingsFacade {
   currentActiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveDrawings);
 
   currentActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveAndInactiveDrawings);
+  currentActiveAndInactiveDrawings = toSignal(this.currentActiveAndInactiveDrawings$);
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
