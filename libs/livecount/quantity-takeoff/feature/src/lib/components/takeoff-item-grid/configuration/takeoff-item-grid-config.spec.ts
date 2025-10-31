@@ -61,7 +61,7 @@ describe('TakeoffItemGridConfig', () => {
       translation: 'Manual',
     },
     {
-      key: '3D Model',
+      key: 'Model3D',
       translation: '3D Model',
     },
   ];
