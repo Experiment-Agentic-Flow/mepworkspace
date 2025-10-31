@@ -104,7 +104,7 @@ export class CableLengthUi implements OnInit {
       this.calculateLengths(cableLength);
     }
   }
-  
+
   onOverrideDesignAllowanceEditing(model: NgModel, opts: NumberOptions): void {
  
     const isValid = this.checkIfDesignAllowanceValid(model.value, opts);
