@@ -87,17 +87,20 @@ export class SplitWindowDrawingBroadcastEffects {
   );
 
   broadcastCommitTakeoff$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.commitTakeoff),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups)
-          )
-        )
-      ),
-    { dispatch: false }
-  );
+  () =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingActions.commitTakeoff),
+      map((action) => {
+        this.broadcastService.publish(
+          AnnotationCommands.commitPendingLinkedAnnotationGroups(action.payload.annotationGroups)
+        );
+        this.broadcastService.publish(
+          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
+        );
+      })
+    ),
+  { dispatch: false }
+);
 
   broadcastCancelTakeoff$ = createEffect(
     () =>

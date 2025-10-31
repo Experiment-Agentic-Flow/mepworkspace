@@ -44,6 +44,8 @@ export class AnnotationsFacade {
 
   annotationsDeleted$ = this.store.select(this.annotationsSelectors.getAnnotationsDeleted);
 
+  annotationGroupsBeingSaved = this.store.selectSignal(this.annotationsSelectors.getAnnotationGroupsBeingSaved);
+
   drawingId$ = this.store.select(this.annotationsSelectors.getDrawingId);
   /**
    * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
@@ -287,6 +289,10 @@ export class AnnotationsFacade {
 
   commitPendingAnnotationGroupById(groupId: string, patch: (group: AnnotationGroup) => void = () => {}) {
     this.store.dispatch(AnnotationActions.commitPendingAnnotationGroupById(groupId, patch));
+  }
+
+  commitPendingLinkedAnnotationGroups(groups: AnnotationGroup[]) {
+    this.store.dispatch(AnnotationActions.commitPendingLinkedAnnotationGroups(groups));
   }
 
   commitPendingAnnotationGroupsByMultiPageId(multiPageId: string) {

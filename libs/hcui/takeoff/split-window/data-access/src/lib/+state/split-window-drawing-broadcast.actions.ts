@@ -71,10 +71,7 @@ export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
   '[Split Window Drawing Broadcast] Finish Takeoff From Split Takeoff'
 );
 
-export const broadcastCommitTakeoffFromSplitDrawing = createAction(
-  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing',
-  (payload: AnnotationGroup[]) => ({ payload })
-);
+export const broadcastCommitTakeoffFromSplitDrawing = createAction('[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing');
 
 export const broadcastCancelTakeoffFromSplitDrawing = createAction(
   '[Split Window Drawing Broadcast] Cancel Takeoff From Split Drawing'
