@@ -23,7 +23,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     private By _bySeparateWindowsButton = By.Id("btnSplitPrimaryDwg");
     private By _byDrawingsDropdown = By.CssSelector("#drawing-tabs-container .drawing-tab-container");
     private By _byDrawingsCombobox = By.CssSelector(".drawing-option-namescale .drawing-option-name");
-    private By _bySplitGutterIcon = By.CssSelector("#graphicalTakeoffContainer .as-split-gutter-icon");
+    private By _bySplitGutterIcon = By.CssSelector("#graphicalTakeoffContainer  [aria-orientation=\"vertical\"] .as-split-gutter-icon");
 
     #endregion By locators
 

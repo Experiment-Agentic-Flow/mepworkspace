@@ -3,8 +3,8 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupProps,
+  AnnotationGroupType,
   CommonTakeoffAnnotationProps,
-  FreehandHighlighterAnnotation,
   LegacyAnnotation,
   TakeoffAnnotation,
   UngroupedAnnotation,
@@ -49,6 +49,11 @@ export class AnnotationSerializer {
     const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
     shape.left = coords.left;
     shape.top = coords.top;
+    if (shape.groupType === AnnotationGroupType.freehandHighlighter) {
+      shape.highlighterPath = JSON.stringify(shape.path);
+    } else if (shape.groupType === AnnotationGroupType.pen) {
+      shape.penPath = JSON.stringify(shape.path);
+    }
     rawShape = JSON.stringify(shape);
 
     return {
@@ -170,6 +175,7 @@ export class AnnotationSerializer {
         customDescription: group.customDescription,
         description: group.description,
         detailScaleMultiplier: group.detailScaleMultiplier,
+        estimateId: group.estimateId,
         multiPageId: group.multiPageId,
         subJobId: group.subJobId,
         totalIsoLength: group.totalIsoLength,
@@ -186,11 +192,6 @@ export class AnnotationSerializer {
       if (group.user) {
         annotationClone.userName = group.user.name;
         annotationClone.userId = group.user.id;
-      }
-
-      const highlighterPath = (annotation as FreehandHighlighterAnnotation).highlighterPath;
-      if (highlighterPath) {
-        annotationClone.path = JSON.parse(highlighterPath);
       }
 
       return annotationClone;
@@ -264,10 +265,6 @@ export class AnnotationSerializer {
         delete annotation[key];
       }
     });
-
-    if (annotation.path) {
-      (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
-    }
   }
 
   private tryParseRawShape<TAnnotation extends Annotation = Annotation>(doc: string) {

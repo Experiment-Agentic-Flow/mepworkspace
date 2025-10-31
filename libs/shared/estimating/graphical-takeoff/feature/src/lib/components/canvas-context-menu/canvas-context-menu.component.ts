@@ -230,10 +230,12 @@ export class CanvasContextMenuComponent {
       ];
 
       endpointsItems.push(
-        ...endPoints.map((endPoint) => ({
-          id: `connectToEndpoint-${endPoint.annotationId}`,
-          text: endPoint.name,
-        }))
+        ...endPoints
+          .filter((endPoint) => endPoint.annotationId !== contextInfo.selectedObject.id)
+          .map((endPoint) => ({
+            id: `connectToEndpoint-${endPoint.annotationId}`,
+            text: endPoint.name,
+          }))
       );
 
       endpointsItems[endpointsItems.length - 1].bottomDivider = true;
@@ -477,7 +479,9 @@ export class CanvasContextMenuComponent {
         id: 'annotationWorkspaceUnlock',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.unlock`),
         callback: () => {
-          this.canvasManager.updateLockAndSaveGroups(groups, false);
+          this.annotationsApi.scheduleAnnotationGroupUpdate(selectedObject.groupId, (group) => {
+            group.annotations.forEach((annotation) => (annotation.locked = false));
+          });
         },
       });
     } else {
@@ -485,7 +489,9 @@ export class CanvasContextMenuComponent {
         id: 'annotationWorkspaceLock',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.lock`),
         callback: () => {
-          this.canvasManager.updateLockAndSaveGroups(groups, true);
+          this.annotationsApi.scheduleAnnotationGroupUpdate(selectedObject.groupId, (group) => {
+            group.annotations.forEach((annotation) => (annotation.locked = true));
+          });
         },
       });
     }

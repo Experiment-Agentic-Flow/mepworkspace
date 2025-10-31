@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
@@ -8,7 +8,7 @@ import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { NoteAnnotationToolHandler } from './note-annotation.tool-handler';
@@ -19,6 +19,7 @@ describe('NoteAnnotationToolHandler', () => {
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
 
   beforeEach(() => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -34,6 +35,9 @@ describe('NoteAnnotationToolHandler', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
+
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
     jest.spyOn(objectFactory, 'buildNoteAnnotation').mockImplementation((options, top, left, width, height) =>
@@ -42,6 +46,7 @@ describe('NoteAnnotationToolHandler', () => {
           setCoords: jest.fn().mockName('obj.setCoords'),
           enterEditing: jest.fn().mockName('obj.enterEditing'),
           selectAll: jest.fn().mockName('obj.selectAll'),
+          resizeToTextWidth: jest.fn().mockName('obj.resizeToTextWidth'),
           canvas: Object.assign({ setActiveObject: jest.fn().mockName('obj.setActiveObject') }),
         },
         options,
@@ -65,6 +70,7 @@ describe('NoteAnnotationToolHandler', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
       ],
     }).inject(NoteAnnotationToolHandler);
     noteAnnotationTool.initialize(canvas);
@@ -147,10 +153,22 @@ describe('NoteAnnotationToolHandler', () => {
       noteAnnotationTool.onMouseUp();
 
       //Assert
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, stickyNote);
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(saveCall[0][0]).toBe(stickyNote);
+      expect(saveCall[1]).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: true,
+          context: null,
+          actionType: ActionType.createGroup,
+        })
+      );
+      expect(utilities.moveToMainCanvas).toHaveBeenCalledWith(stickyNote);
       expect(stickyNote.setCoords).toHaveBeenCalledTimes(2);
       expect(stickyNote.enterEditing).toHaveBeenCalledTimes(1);
       expect(stickyNote.selectAll).toHaveBeenCalledTimes(1);
+      expect(stickyNote.canvas).toBeUndefined();
     });
 
     it('should enter editing and select text setting active object', () => {
@@ -162,7 +180,18 @@ describe('NoteAnnotationToolHandler', () => {
       noteAnnotationTool.onMouseUp();
 
       //Assert
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, stickyNote);
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
+      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
+      expect(saveCall[0][0]).toBe(stickyNote);
+      expect(saveCall[1]).toEqual(
+        expect.objectContaining({
+          isNew: true,
+          notify: true,
+          context: null,
+          actionType: expect.any(String),
+        })
+      );
+      expect(utilities.moveToMainCanvas).toHaveBeenCalledWith(stickyNote);
       expect(stickyNote.setCoords).toHaveBeenCalledTimes(2);
       expect(stickyNote.enterEditing).toHaveBeenCalledTimes(1);
       expect(stickyNote.selectAll).toHaveBeenCalledTimes(1);

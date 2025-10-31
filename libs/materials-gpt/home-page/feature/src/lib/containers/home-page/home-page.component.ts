@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ChatUiVariants,
   ContentVariants,
@@ -21,9 +21,12 @@ export class HomePageComponent {
   private unsubscribe$ = new Subject<void>();
   private unsubscribeChatUi: () => void = () => {};
   private accessToken: string = '';
+  private documentType: string;
 
   private defaultAgentId = '26b4d671-9151-4a6d-953b-160a379bfb2d';
   private rawUrl = 'https://studio.dev.trimble-ai.com/embedded';
+
+  loading = true;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -38,6 +41,7 @@ export class HomePageComponent {
   }
 
   provideConfig(): ChatUiConfiguration {
+    this.loading = false;
     return {
       defaultAgentId: this.defaultAgentId,
       initialContentVariant: ContentVariants.Chat,
@@ -58,9 +62,26 @@ export class HomePageComponent {
         this.chatIframe.nativeElement,
         this.rawUrl,
         this.provideConfig.bind(this),
-        this.provideToken.bind(this)
+        this.provideToken.bind(this),
+        {},
+        this.provideContext.bind(this)
       );
     }
+  }
+
+  provideContext(): Promise<{ context: { description: string; value: string }[] }> {
+    return Promise.resolve({
+      context: [
+        {
+          description: 'documentType',
+          value: this.documentType,
+        },
+      ],
+    });
+  }
+
+  setContext(documentType: string | undefined): void {
+    this.documentType = documentType;
   }
 
   ngOnDestroy() {
