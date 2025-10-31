@@ -54,8 +54,4 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
     ...state,
     annotationGroups: [...state.annotationGroups, action.annotationGroup],
   })),
-  on(quantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup, (state, action) => ({
-    ...state,
-    annotationGroups: state.annotationGroups.filter((group) => group.id !== action.annotationGroupId),
-  }))
 );

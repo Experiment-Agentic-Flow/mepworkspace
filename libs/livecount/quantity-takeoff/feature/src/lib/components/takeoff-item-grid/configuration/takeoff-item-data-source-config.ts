@@ -18,10 +18,10 @@ import CustomStore from 'devextreme/data/custom_store';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { filter, firstValueFrom, lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyDetail, PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
+
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
@@ -81,16 +81,16 @@ export class TakeoffItemDataSourceConfig {
           console.error('Failed to reset the data for field');
           return;
         }
-    });
+      });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(item => !!item)
+        filter((item) => !!item)
       )
-      .subscribe(item => {
+      .subscribe((item) => {
         this.selectedRowItem = item;
-        });
+      });
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -358,9 +358,7 @@ export class TakeoffItemDataSourceConfig {
     values: Record<string, { value: any } | string>
   ): Promise<boolean> {
     // Find the item to update
-    const item = parentId 
-      ? await this.getElementFromOPFS(key, parentId) 
-      : await this.getItemFromOPFS(key);
+    const item = parentId ? await this.getElementFromOPFS(key, parentId) : await this.getItemFromOPFS(key);
     if (!item) {
       return false;
     }
@@ -778,12 +776,7 @@ export class TakeoffItemDataSourceConfig {
 
     // If it's an element, update its parent
     if (takeoffEntry.parentId) {
-      await this.updateItemAfterElementReset(
-        takeoffEntry.parentId,
-        fieldName,
-        originalModelValue,
-        manuallyEditedValue
-      );
+      await this.updateItemAfterElementReset(takeoffEntry.parentId, fieldName, originalModelValue, manuallyEditedValue);
     }
 
     return;
@@ -809,18 +802,9 @@ export class TakeoffItemDataSourceConfig {
         console.warn(`Parent item ${parentId} not found during element reset.`);
         return;
       }
-      await this.updateParentItemOnElementUpdate(
-        parentItem,
-        fieldName,
-        originalModelValue,
-        manuallyEditedValue
-      );
+      await this.updateParentItemOnElementUpdate(parentItem, fieldName, originalModelValue, manuallyEditedValue);
 
-      await this.updateEstimateItemOrElementOnOPFS(
-        parentItem,
-        fieldName,
-        false
-      );
+      await this.updateEstimateItemOrElementOnOPFS(parentItem, fieldName, false);
     } finally {
       this.quantityTakeoffManagerFacade.elementResetCompleted();
     }

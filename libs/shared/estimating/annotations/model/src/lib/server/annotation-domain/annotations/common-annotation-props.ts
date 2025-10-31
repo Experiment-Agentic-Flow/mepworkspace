@@ -58,7 +58,7 @@ export type CommonLineAnnotationProps = CommonAnnotationProps & {
 
 export type CommonPolygonAnnotationProps = CommonAnnotationProps & {
   type: AnnotationType.polygon;
-  /** scaled perimeter */
+  /** scaled area */
   area: number;
   /** scaled perimeter */
   length: number;

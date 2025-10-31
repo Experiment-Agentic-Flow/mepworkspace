@@ -37,6 +37,17 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
+  describe('clearRowSelection', () => {
+    it('should clear the selected row takeoff item', () => {
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      state.selectedRowTakeoffItem = row;
+      
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearRowSelection());
+
+      expect(result.selectedRowTakeoffItem).toBeUndefined();
+    });
+  });
+
   describe('loadTakeoffManager', () => {
     it('should set isTakeoffManagerLoaded false on loading', () => {
       state.isTakeoffManagerLoaded = true;

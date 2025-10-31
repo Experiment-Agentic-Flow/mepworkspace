@@ -66,6 +66,18 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('clearRowSelection', () => {
+    it('should dispatch clearRowSelection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.clearRowSelection();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearRowSelection());
+    });
+  });
+
   describe('resetIsTakeoffManagerLoaded', () => {
     it('should reset takeoff manager loaded', () => {
       const storeMock = TestBed.inject(MockStore);

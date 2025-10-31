@@ -62,6 +62,10 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
   }
 
+  clearRowSelection() {
+    this.store.dispatch(quantityTakeoffManagerAction.clearRowSelection());
+  }
+
   resetIsTakeoffManagerLoaded() {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }

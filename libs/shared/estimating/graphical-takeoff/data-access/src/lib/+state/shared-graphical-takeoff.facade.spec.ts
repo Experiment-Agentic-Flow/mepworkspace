@@ -846,7 +846,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: false,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
@@ -881,7 +880,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
         itemDescription: 'Test Description',
         annotationGroupType: AnnotationGroupType.lengthTakeoff,
         isLinkToEstimatingStep: true,
-        canDraw: true,
         presentation: 'primary',
       };
       subject.startTakeoff(takeoff);
@@ -2089,13 +2087,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('endPoints()', () => {
-    it('should return endPoints', () => {
+    it('should return endPoints sorted by name', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => {
         return [
-          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
           { id: 'endpoint-2' } as UngroupedAnnotation,
           { id: 'endpoint-3', endPoint: { name: 'Endpoint 3' } } as UngroupedAnnotation,
+          { id: 'endpoint-1', endPoint: { name: 'Endpoint 1' } } as UngroupedAnnotation,
         ];
       });
       expect(facade.endPoints()).toEqual([
