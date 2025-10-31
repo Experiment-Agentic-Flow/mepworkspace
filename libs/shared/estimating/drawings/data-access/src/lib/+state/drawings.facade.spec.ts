@@ -23,8 +23,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { Observable, of, OperatorFunction, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { scaleChangeFailed } from './drawings.actions';
-
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
@@ -58,6 +56,7 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
+  scaleChangeFailed,
   scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
@@ -90,11 +89,6 @@ describe('DrawingsFacade', () => {
         error: (err) => subscriber.error(err),
         complete: () => subscriber.complete(),
       });
-    });
-    Object.defineProperty(actionsObservable, 'pipe', {
-      value: <T>(...operators: OperatorFunction<unknown, T>[]) => {
-        return actions$.pipe(...operators);
-      },
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -1212,11 +1206,6 @@ describe('DrawingsFacade', () => {
           complete: () => subscriber.complete(),
         });
       });
-      Object.defineProperty(actionsObservable, 'pipe', {
-        value: (...operators: any[]) => {
-          return actions$.pipe(...operators);
-        },
-      });
       TestBed.overrideProvider(Actions, { useValue: actionsObservable });
       TestBed.overrideProvider(DrawingsConfigService, {
         useValue: { showSpinnerDuringScaleChange: true },
@@ -1257,11 +1246,6 @@ describe('DrawingsFacade', () => {
           complete: () => subscriber.complete(),
         });
       });
-      Object.defineProperty(actionsObservable, 'pipe', {
-        value: (...operators: any[]) => {
-          return actions$.pipe(...operators);
-        },
-      });
       TestBed.overrideProvider(Actions, { useValue: actionsObservable });
       TestBed.overrideProvider(DrawingsConfigService, {
         useValue: { showSpinnerDuringScaleChange: true },
@@ -1295,11 +1279,6 @@ describe('DrawingsFacade', () => {
           error: (err) => subscriber.error(err),
           complete: () => subscriber.complete(),
         });
-      });
-      Object.defineProperty(actionsObservable, 'pipe', {
-        value: (...operators: any[]) => {
-          return actions$.pipe(...operators);
-        },
       });
       TestBed.overrideProvider(Actions, { useValue: actionsObservable });
       TestBed.overrideProvider(DrawingsConfigService, {
