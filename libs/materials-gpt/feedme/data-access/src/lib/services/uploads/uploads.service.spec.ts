@@ -10,15 +10,12 @@ describe('UploadsService', () => {
   let uploadsService: UploadsService;
   let httpTestingController: HttpTestingController;
   // const baseUri = 'https://cloud.dev.api.trimblecloud.com';
-  const baseUri ='https://dev-materials.mepdevelopment.net/purchasing-assistant/v1'
+  const baseUri = 'https://dev-materials.mepdevelopment.net/purchasing-assistant/v1';
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockModule(MaterialsGptFeedmeDataAccessModule)],
-      providers: [
-        UploadsService,
-        { provide: ENVIRONMENT_TYPE, useValue: env },
-      ],
+      providers: [UploadsService, { provide: ENVIRONMENT_TYPE, useValue: env }],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -36,16 +33,16 @@ describe('UploadsService', () => {
       setupTestBed('dev');
     });
 
-    it('should upload file', () => {
-      const fileName = 'test.csv';
-      const documentType = 'Catalog';
+    it('should upload files', () => {
+      const formData = new FormData();
+      formData.append('file', new Blob(['test'], { type: 'text/csv' }), 'test.csv');
       const mockResponse = { uploadUrl: 'http://example.com/upload' };
-      uploadsService.uploadFile(fileName, documentType).subscribe((data) => {
+      uploadsService.uploadFiles(formData).subscribe((data) => {
         expect(data).toEqual(mockResponse);
       });
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({ fileName, documentType });
+      expect(req.request.body instanceof FormData).toBeTruthy();
       req.flush(mockResponse);
     });
   });
@@ -71,35 +68,6 @@ describe('UploadsService', () => {
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads?pageSize=10&pageNumber=1`);
       expect(req.request.method).toEqual('GET');
       req.flush(mockResponse);
-    });
-  });
-
-  describe('uploadFileToBlob', () => {
-    it('should call fetch with correct arguments and succeed', async () => {
-      const file = new File(['test content'], 'test.txt', { type: 'text/plain' });
-      const sasUrl = 'https://blob.test.com/sas-url';
-
-      (window as any).fetch = jest.fn().mockResolvedValue({ ok: true });
-
-      await expect(uploadsService.uploadFileToBlob(file, sasUrl)).resolves.toBeUndefined();
-
-      expect(fetch).toHaveBeenCalledWith(sasUrl, {
-        method: 'PUT',
-        headers: {
-          'x-ms-blob-type': 'BlockBlob',
-          'Content-Type': 'text/plain',
-        },
-        body: file,
-      });
-    });
-
-    it('should throw an error if fetch response is not ok', async () => {
-      const file = new File(['test content'], 'test.txt', { type: 'text/plain' });
-      const sasUrl = 'https://blob.test.com/sas-url';
-
-      (window as any).fetch = jest.fn().mockResolvedValue({ ok: false });
-
-      await expect(uploadsService.uploadFileToBlob(file, sasUrl)).rejects.toThrow('Upload failed');
     });
   });
 
