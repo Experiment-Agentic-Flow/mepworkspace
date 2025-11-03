@@ -1,1 +1,28 @@
-<div></div>
+<div class="estimate-landing-page">
+  <div class="estimate-landing-page__header">
+    <h1 class="estimate-landing-page__title">{{ estimateName }}</h1>
+    <p class="estimate-landing-page__subtitle">
+      Streamline your estimation process with our comprehensive suite of tools. From drawing imports to automated counting,
+      we've got every aspect of your workflow covered.
+    </p>
+  </div>
+
+  <div class="estimate-landing-page__tiles">
+    @for (tile of tiles; track tile.title) {
+      <mep-tile
+        [icon]="tile.icon"
+        [title]="tile.title"
+        [description]="tile.description"
+        [buttonText]="tile.buttonText"
+        (buttonClick)="tile.action()"
+      />
+    }
+  </div>
+
+  <div class="estimate-landing-page__footer">
+    <label class="estimate-landing-page__checkbox">
+      <input type="checkbox" [(ngModel)]="doNotShowAgain" />
+      <span>Do not show this again</span>
+    </label>
+  </div>
+</div>

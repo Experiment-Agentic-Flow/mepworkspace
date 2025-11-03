@@ -1,0 +1,18 @@
+<div class="mep-tile">
+  <div class="mep-tile__icon">
+    <i [class]="icon()"></i>
+  </div>
+  <div class="mep-tile__content">
+    <h3 class="mep-tile__title">{{ title() }}</h3>
+    <p class="mep-tile__description">{{ description() }}</p>
+  </div>
+  <div class="mep-tile__footer">
+    <dx-button
+      class="mep-tile__button"
+      [text]="buttonText()"
+      stylingMode="outlined"
+      type="default"
+      (onClick)="onButtonClick()"
+    />
+  </div>
+</div>

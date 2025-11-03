@@ -1,0 +1,73 @@
+@use 'trimbleThemes/core/colors.scss' as colors;
+@use 'trimbleThemes/core/font.scss' as font;
+
+.estimate-landing-page {
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  background-color: colors.$col_neutral_gray_light;
+  min-height: 100vh;
+  box-sizing: border-box;
+
+  &__header {
+    margin-bottom: 32px;
+  }
+
+  &__title {
+    margin: 0 0 8px 0;
+    font-family: font.$sans-serif;
+    font-weight: font.$font-weight-semi-bold;
+    font-size: 24px;
+    line-height: 32px;
+    color: colors.$col_trimble_brand_neutral_gray;
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-family: font.$sans-serif;
+    font-weight: font.$font-weight-regular;
+    font-size: 14px;
+    line-height: 21px;
+    color: colors.$col_neutral_gray_7;
+    max-width: 800px;
+  }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+    max-width: 1200px;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid colors.$col_neutral_gray_1;
+    max-width: 1200px;
+  }
+
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-family: font.$sans-serif;
+    font-weight: font.$font-weight-regular;
+    font-size: 14px;
+    color: colors.$col_neutral_gray_7;
+    user-select: none;
+
+    input[type='checkbox'] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    &:hover {
+      color: colors.$col_trimble_brand_neutral_gray;
+    }
+  }
+}
