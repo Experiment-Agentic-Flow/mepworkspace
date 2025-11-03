@@ -14,20 +14,17 @@ export class UploadsService {
   ) {}
 
   uploadFiles(formData: FormData): Observable<FormData> {
-    const requestUri = 'https://dev-materials.mepdevelopment.net/purchasing-assistant/v1';
-    return this.httpClient.post<FormData>(`${requestUri}/fileUploads`, formData);
+    return this.httpClient.post<FormData>(`${this.baseUri}/fileUploads`, formData);
   }
 
   getFileUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedFileUploads>> {
-    const requestUri = 'https://dev-materials.mepdevelopment.net/purchasing-assistant/v1';
-    const url = `${requestUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
     return this.httpClient.get<PaginatedFileUploads>(url, {
       observe: 'response',
     });
   }
 
   deleteFile(fileUploadId: number): Observable<void> {
-    const requestUri = 'https://dev-materials.mepdevelopment.net/purchasing-assistant/v1';
-    return this.httpClient.delete<void>(`${requestUri}/fileUploads/${fileUploadId}`);
+    return this.httpClient.delete<void>(`${this.baseUri}/fileUploads/${fileUploadId}`);
   }
 }

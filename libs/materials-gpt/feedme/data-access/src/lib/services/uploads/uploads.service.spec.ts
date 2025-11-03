@@ -9,15 +9,19 @@ import { MaterialsGptFeedmeDataAccessModule } from '../../materials-gpt-feedme-d
 describe('UploadsService', () => {
   let uploadsService: UploadsService;
   let httpTestingController: HttpTestingController;
-  // const baseUri = 'https://cloud.dev.api.trimblecloud.com';
-  const baseUri = 'https://dev-materials.mepdevelopment.net/purchasing-assistant/v1';
+  const baseUri = 'https://cloud.stg.api.trimblecloud.com';
+  const assistantPath = 'purchasing-assistant-dev';
+  const fullBaseUri = `${baseUri}/materials/${assistantPath}/v1`;
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockModule(MaterialsGptFeedmeDataAccessModule)],
-      providers: [UploadsService, { provide: ENVIRONMENT_TYPE, useValue: env }],
+      providers: [
+        UploadsService,
+        { provide: CONTENT_BASE_URI, useValue: fullBaseUri },
+        { provide: ENVIRONMENT_TYPE, useValue: env },
+      ],
     });
-
     httpTestingController = TestBed.inject(HttpTestingController);
     uploadsService = TestBed.inject(UploadsService);
   };
@@ -40,7 +44,7 @@ describe('UploadsService', () => {
       uploadsService.uploadFiles(formData).subscribe((data) => {
         expect(data).toEqual(mockResponse);
       });
-      const req = httpTestingController.expectOne(`${baseUri}/fileUploads`);
+      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body instanceof FormData).toBeTruthy();
       req.flush(mockResponse);
@@ -65,7 +69,7 @@ describe('UploadsService', () => {
       uploadsService.getFileUploads(10, 1).subscribe((resp) => {
         expect(resp.body).toEqual(mockResponse);
       });
-      const req = httpTestingController.expectOne(`${baseUri}/fileUploads?pageSize=10&pageNumber=1`);
+      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1`);
       expect(req.request.method).toEqual('GET');
       req.flush(mockResponse);
     });
@@ -80,7 +84,7 @@ describe('UploadsService', () => {
       uploadsService.deleteFile(fileUploadId).subscribe((data) => {
         expect(data).toBeUndefined();
       });
-      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/${fileUploadId}`);
+      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads/${fileUploadId}`);
       expect(req.request.method).toEqual('DELETE');
       req.flush(null);
     });
@@ -92,7 +96,7 @@ describe('UploadsService', () => {
           expect(error.status).toEqual(400);
         },
       });
-      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/${fileUploadId}`);
+      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads/${fileUploadId}`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
