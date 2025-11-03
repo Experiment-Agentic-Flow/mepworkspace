@@ -66,7 +66,7 @@ export class SearchResultsAssemblyDetailGridColumnDefinition {
 
   manufacturer = createColumnOptions({
     dataField: 'manufacturerName',
-    caption: this.translocoService.translate('contentSearch.defaultComponents.detailGrid.manufacturer'),
+    caption: this.translocoService.translate('contentSearch.defaultComponents.detailGrid.manufacturerName'),
     allowSorting: false,
     allowFiltering: false,
     width: 125,
