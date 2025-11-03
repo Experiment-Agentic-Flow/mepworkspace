@@ -50,7 +50,7 @@ export class MaterialsGptUploadsEffects {
       ofType(UploadsActions.uploadFiles),
       mergeMap(({ files, documentType }) =>
         from(files).pipe(
-          mergeMap((file) => {
+          concatMap((file) => {
             const formData = new FormData();
             formData.append('FileName', file.name);
             formData.append('DocumentType', documentType);
@@ -61,7 +61,10 @@ export class MaterialsGptUploadsEffects {
             );
           }),
           toArray(),
-          map((results) => UploadsActions.uploadFilesComplete({ results }))
+          mergeMap((results) => [
+            UploadsActions.uploadFilesComplete({ results }),
+            UploadsActions.reloadFileUploadsGrid()
+          ])
         )
       )
     )
