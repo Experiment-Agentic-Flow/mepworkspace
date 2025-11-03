@@ -1069,25 +1069,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return formula;
   }
 
-  createAutoFormulaFromFormulaId(formulaId: string): Formula {
-    let formula: Formula = undefined;
-    let unit = Formula.decomposeAutoFormulaId(formulaId);
-    const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
-    const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
-    formula = FormulaTools.createAutoFormula(
-      unit,
-      (code: string) => this.unitByCodeRepository.getByKey(code),
-      unitTypeNameOfNumber
-    );
-
-    return formula;
-  }
-
-  getFormulaForPass(formulaId: string): Observable<Formula> {
+  getFormulaById(formulaId: string): Observable<Formula> {
     let result: Observable<Formula> = of(undefined);
 
     if (Formula.isAutoFormulaId(formulaId)) {
-      const formula = this.createAutoFormulaFromFormulaId(formulaId);
+      const formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => this.unitByCodeRepository.getByKey(code));
       result = of(formula);
     } else if (formulaId) {
       result = this.formulaRepository.getById(formulaId);
@@ -1469,7 +1455,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else if (!pass.formulaId || this.formula?.id === pass.formulaId) {
       this.changedCurrentPass();
     } else {
-      this.getFormulaForPass(pass.formulaId).subscribe((formula) => {
+      this.getFormulaById(pass.formulaId).subscribe((formula) => {
         if (formula) {
           this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
           this.initializeFromFormula(formula);

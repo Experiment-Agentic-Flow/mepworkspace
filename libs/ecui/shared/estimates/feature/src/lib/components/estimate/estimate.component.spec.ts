@@ -481,6 +481,7 @@ describe('EstimateComponent', () => {
     expect(component.changeHelper.groups).toBeDefined();
   });
 
+  
   describe('ngOnInit', () => {  
     describe('multiWindowMessage$', () => {
       it('should handle AddNewEstimateItem event', () => {
@@ -530,10 +531,11 @@ describe('EstimateComponent', () => {
       });
 
       it('should handle graphicalTakeoffAnnotationChanged event', () => {
+        const spy = spyOn(component.takeoffQuantityChange, 'updateEstimateItemsFromAnnotationChange');
+
         // Setup
         const multiWindowManager = TestBed.inject(MultiWindowManager);        
         const estimateItem = new EstimateItem("1", "1");
-        const estimateItemChanges = new Map<string, EstimateItemWithOutOfSyncMeasurements>;        
         const message = {
           event: 'graphicalTakeoffAnnotationChanged',
           data: { 
@@ -542,17 +544,17 @@ describe('EstimateComponent', () => {
             areaValueAndUnit: new ValueAndUnit(0, 'sqft')
           }
         } as Message;        
+
         messageSubject.next(message);
                 
-        const spy = spyOn(component.takeoffQuantityChange, 'updateEstimateItemsFromAnnotationChange');
 
         // Act
         component.ngOnInit();
         fixture.detectChanges();
         
         // Assert
-        // expect(spy).toHaveBeenCalled();
-        // expect(multiWindowManager.sendMessageToChild).toHaveBeenCalled();        
+        expect(spy).toHaveBeenCalled();
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalled();        
       });
 
       it('should select items linked to the annotation ID', () => {
@@ -737,6 +739,24 @@ describe('EstimateComponent', () => {
         );
       });
     });
+  });
+
+  it('should return combinedTotalItemChildrenCheck appropriately', () => {
+    setupGrid(component);
+    setupRows(3, component);
+    
+    let viewRow = component.viewState.getRowAtIndex(0);
+    const estimateItemCombineLikeItems = new EstimateItemGroupRow("1", "2", ViewRecGroupType.CombinedTotal);
+    viewRow.dataItem = estimateItemCombineLikeItems;
+    component.viewState.combineLikeItemsIsEnabled = true;
+
+    const item1 = new EstimateItem(component.estimate, 'ei1');
+    const item2 = new EstimateItem(component.estimate, 'ei2');
+    const item3 = new EstimateItem(component.estimate, 'ei3');
+    
+    estimateItemCombineLikeItems.childItems = [item1, item2];
+    expect(component.combinedTotalItemChildrenCheck([item2])).toBeTrue();
+    expect(component.combinedTotalItemChildrenCheck([item3])).toBeFalse();
   });
 
   it('loadEstimateFromId', fakeAsync(() => {

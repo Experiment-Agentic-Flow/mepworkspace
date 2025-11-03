@@ -1,7 +1,7 @@
 import { EstimateItem } from '../../data/EstimateItem';
-import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
-import { Pass, PassTable, PassType, PassValue } from '../../data/pass';
-import { UnitRepository, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
+import { FormulaResult, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { PassValue } from '../../data/pass';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   TwineException,
   UndoRedoStack,
@@ -16,8 +16,7 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   SnackbarService,
-  ConfirmModalData,
-  ModalAdapter
+  ViewTableRowsChangedReason,
 } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -31,13 +30,10 @@ import {
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { CONVERSION_ERROR, EstimateItemPassModifier } from './estimate-item-pass-modifier';
-import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
-import { Observable, of } from 'rxjs';
 
-const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
 const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
 
 interface LinkUnlinkStateService {
@@ -314,20 +310,37 @@ export class TakeoffQuantityChange {
       } 
     }
   }
-  
-  processUpdateFromMeasurementChange(
-    measurement: Measurement,
-    estimateItems: Map<string,EstimateItem>, 
-    spinnerController: EstimateCommandSpinnerController
-  ): void {
+
+  updateEstimateItemsFromAnnotationChange(
+    estimateItems: EstimateItem[],
+    annotationId: string,
+    countValueAndUnit: ValueAndUnit, 
+    lengthValueAndUnit: ValueAndUnit, 
+    areaValueAndUnit: ValueAndUnit,
+    rebuildGridOnUpdate: boolean,
+    spinnerController: EstimateCommandSpinnerController) {
+    
+    const estimateItemsMapById = new Map<string, EstimateItem>();
+    estimateItems.forEach((estimateItem) => {
+      estimateItemsMapById.set(estimateItem.id, estimateItem);
+    });
+
+    // create a Measurement from the information we have so we can pass it though to the linkedMeasurementsService
+    const measurement = { } as Measurement;
+    measurement.id = annotationId;
+    measurement.isLinked = true;
+    measurement.count = countValueAndUnit?.value ?? 0;
+    measurement.length = lengthValueAndUnit?.value ?? 0;
+    measurement.area = areaValueAndUnit?.value ?? 0;
+
     spinnerController.showSpinner();
 
-    this.linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(estimateItems, measurement).subscribe({
+    this.linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsMapById, measurement).subscribe({
       next: (result) => {
         try {
           let estimateItemsWithOutOfSyncMeasurementsCount = 0;
           let passesWithOutOfSyncMeasurementsCount = 0;
-          let successfullyUpdatedPasesCount = 0;
+          let successfullyUpdatedPassesCount = 0;
           try {
             this.estimateDataAccess.batchUpdateBegin();
             this.undoRedoStack.startBlock(
@@ -335,6 +348,7 @@ export class TakeoffQuantityChange {
               ChangeType.Update,
               ChangeMethod.ReplacePass
             );
+
             for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
               estimateItemsWithOutOfSyncMeasurementsCount++;
               for (const currentPass of currentItem.passes.values()) {
@@ -355,8 +369,9 @@ export class TakeoffQuantityChange {
                     this.viewState,
                     this.uiContext,
                   );
+
                   if (!failureReason) {
-                    successfullyUpdatedPasesCount++;
+                    successfullyUpdatedPassesCount++;
                   }
                 } catch (e) {
                   console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
@@ -369,6 +384,12 @@ export class TakeoffQuantityChange {
               console.log(`Successful operation to replace pass values on ${count} items`);
             });
           }
+
+          if (successfullyUpdatedPassesCount > 0 && rebuildGridOnUpdate) {
+            // This covers updates to combined like items rows
+            this.viewState.refreshGrid(ViewTableRowsChangedReason.combinedLikeItems);
+          }
+
         } finally {
           spinnerController.hideSpinner();
         }
@@ -384,29 +405,6 @@ export class TakeoffQuantityChange {
         spinnerController.hideSpinner();
       }
     });
-  }
-
-  updateEstimateItemsFromAnnotationChange(
-    estimateItems: EstimateItem[],
-    annotationId: string,
-    countValueAndUnit: ValueAndUnit, 
-    lengthValueAndUnit: ValueAndUnit, 
-    areaValueAndUnit: ValueAndUnit,
-    spinnerController: EstimateCommandSpinnerController) {
-    const estimateItemsMapById = new Map<string, EstimateItem>();
-    estimateItems.forEach((estimateItem) => {
-      estimateItemsMapById.set(estimateItem.id, estimateItem);
-    });
-
-    // create a Measurement from the information we have so we can pass it though to the update code
-    const measurement = { } as Measurement;
-    measurement.id = annotationId;
-    measurement.isLinked = true;
-    measurement.count = countValueAndUnit?.value ?? 0;
-    measurement.length = lengthValueAndUnit?.value ?? 0;
-    measurement.area = areaValueAndUnit?.value ?? 0;
-
-    this.processUpdateFromMeasurementChange(measurement, estimateItemsMapById, spinnerController);
   }
 }
 

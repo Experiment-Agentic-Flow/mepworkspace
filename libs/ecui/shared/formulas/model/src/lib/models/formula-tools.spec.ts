@@ -40,6 +40,15 @@ describe('formulaTools', () => {
 
     });
 
+    it('should createAutoFormulaFromFormulaId', () => {
+        const unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+        const formulaId = Formula.autoformulaIdPrefix + "sqft";
+        unitByCodeRepository.addByKey(UnitWithCode.createBasic("sqft", "Square Feet", "Area", ""), "sqft")
+
+        const formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, unitByCodeRepository);
+        expect(formula.unit).toEqual("sqft");
+    });    
+
     it('should createAutoFormula', () => {
         let unitWithCode = {code: unitCode, name: unitName, unitTypeDisplayName: unitTypeDisplayName, unitTypeDefinition: unitTypeDefinition};
         let formulaDto = FormulaTools.createAutoFormula(unitWithCode.code, (code: string) => unitWithCode, "");
