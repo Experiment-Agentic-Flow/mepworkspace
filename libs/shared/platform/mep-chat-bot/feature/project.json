@@ -1,0 +1,36 @@
+{
+  "name": "shared-platform-mep-chat-bot-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/platform/mep-chat-bot/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/mep-chat-bot/feature/**/*.ts",
+          "libs/shared/platform/mep-chat-bot/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "main": "libs/shared/platform/mep-chat-bot/feature/src/test.ts",
+        "jestConfig": "libs/shared/platform/mep-chat-bot/feature/jest.config.ts"
+      },
+      "codeCoverageExclude": [],
+      "stylePreprocessorOptions": {
+        "includePaths": ["trimbleThemes"]
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-chat-bot-feature"]
+    }
+  }
+}
