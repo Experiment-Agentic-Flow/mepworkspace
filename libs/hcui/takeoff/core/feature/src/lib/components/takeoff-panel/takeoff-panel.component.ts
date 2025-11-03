@@ -17,7 +17,6 @@ import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-takeoff-panel',

@@ -142,7 +142,7 @@ export class CustomItemsTakeoffEffects {
           catalog: <Catalog>state.contentCatalog,
         };
         return TakeoffOrchestratorAction.generateLineItem({
-          estimateLineItem: line
+          estimateLineItem: line,
         });
       })
     )

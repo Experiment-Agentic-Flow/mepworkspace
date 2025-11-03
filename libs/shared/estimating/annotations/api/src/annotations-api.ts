@@ -50,7 +50,7 @@ export abstract class AnnotationsApi {
     { drawingId: string; loaded: false } | { drawingId: string; loaded: true; annotationGroups: AnnotationGroup[] }
   >;
 
-   /**
+  /**
    * Annotation groups being committed for the current takeoff operation.
    * Populated when commitPendingAnnotationGroups action is dispatched.
    */
@@ -64,7 +64,7 @@ export abstract class AnnotationsApi {
   /** Emits the visible annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
-   * - and by subJobId if is set or non-takeoffs annotations. 
+   * - and by subJobId if is set or non-takeoffs annotations.
    */
   readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
 
