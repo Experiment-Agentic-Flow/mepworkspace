@@ -78,6 +78,8 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
         this.selectionRectangle.setCoords();
 
         this.utilities.moveToMainCanvas(this.selectionRectangle);
+        this.canvas.remove(this.selectionRectangle);
+        this.canvas.requestRenderAll();
         this.selectionRectangleService.saveSelectionRectangle(this.selectionRectangle);
         this.resetToolState();
       }
@@ -123,7 +125,9 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
       groupId: this.options.groupId,
     };
 
+    this.selectionRectangle?.canvas?.remove(this.selectionRectangle);
     this.resetToolState();
+    this.canvas.requestRenderAll();
 
     return data;
   }
