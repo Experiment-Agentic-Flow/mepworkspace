@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, toArray, withLatestFrom } from 'rxjs/operators';
 import * as UploadsActions from './uploads.actions';
 import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reducer';
 import { UploadsService } from '../services/uploads/uploads.service';
@@ -45,18 +45,23 @@ export class MaterialsGptUploadsEffects {
     )
   );
 
-  uploadFile$ = createEffect(() =>
+  uploadFiles$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(UploadsActions.uploadFile),
-      switchMap((action) =>
-        this.uploadsService.uploadFile(action.file.name, action.documentType).pipe(
-          switchMap((response) =>
-            from(this.uploadsService.uploadFileToBlob(action.file, response.uploadUrl)).pipe(
-              switchMap(() => [UploadsActions.uploadFileSuccess(), UploadsActions.reloadFileUploadsGrid()]),
-              catchError((error) => of(UploadsActions.uploadFileFailure({ errorMessage: error.message })))
-            )
-          ),
-          catchError((error) => of(UploadsActions.uploadFileFailure({ errorMessage: error.message })))
+      ofType(UploadsActions.uploadFiles),
+      mergeMap(({ files, documentType }) =>
+        from(files).pipe(
+          mergeMap((file) => {
+            const formData = new FormData();
+            formData.append('FileName', file.name);
+            formData.append('DocumentType', documentType);
+            formData.append('Attachment', file);
+            return this.uploadsService.uploadFiles(formData).pipe(
+              map(() => ({ fileName: file.name, success: true })),
+              catchError(() => of({ fileName: file.name, success: false }))
+            );
+          }),
+          toArray(),
+          map((results) => UploadsActions.uploadFilesComplete({ results }))
         )
       )
     )

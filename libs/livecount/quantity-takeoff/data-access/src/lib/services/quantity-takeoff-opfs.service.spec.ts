@@ -2050,6 +2050,34 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
   });
+
+  describe('getModel3DIndicesAssociatedWithTakeoffItem$', () => {
+    it('should return numeric indices for the given parentID', (done) => {
+      const elements: any[] = [
+        { id: 'e1', model3DItemIdIndex: { idx: 1 } },
+        { id: 'e2', model3DItemIdIndex: { idx: 3 } },
+      ];
+
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(elements));
+
+      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-1').subscribe((result) => {
+        expect(result).toEqual([1, 3]);
+        done();
+      });
+    });
+
+    it('should return an empty array when loadEstimateElementsByParentId returns empty', (done) => {
+      // Arrange
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+
+      // Act
+      quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$('parent-1').subscribe((result) => {
+        // Assert
+        expect(result).toEqual([]);
+        done();
+      });
+    });
+  });
 });
 // Helper to create a mock Signal that satisfies Angular's interface requirements
 function createMockSignal<T>(value: T): Signal<T> {
