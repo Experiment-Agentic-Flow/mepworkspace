@@ -1,4 +1,14 @@
-import { AfterViewInit, Component, computed, effect, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  effect,
+  Inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
@@ -68,7 +78,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   gridOptions: MEPGridOptions;
 
   private readonly allDrawings = computed(() => {
-    return [...this.drawingsFacade.currentActiveAndInactiveDrawings(), ...this.drawingsFacade.convertingDrawings()];
+    return [
+      ...this.drawingsFacade.currentActiveAndInactiveDrawings().filter((d) => {
+        // exclude no-drawing in HCUI
+        // no-drawing is added in drawings effects using config
+        return d.isDigitalDrawing || !d.imagePath;
+      }),
+      ...this.drawingsFacade.convertingDrawings(),
+    ];
   });
 
   private readonly doneAIDetections = toSignal(this.autocountApi.doneAIDetections$);
@@ -135,19 +152,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
-  private isExportInProgress$ = new BehaviorSubject(false);
-  isBusy$ = combineLatest([
-    this.drawingsFacade.busy$,
-    this.isExportInProgress$,
-    this.drawingsFacade.isScaleChangeInProgress$,
-  ]).pipe(
-    map(
-      ([drawingsBusy, isExportInProgress, isChangeScaleInProgress]) =>
-        drawingsBusy ||
-        isExportInProgress ||
-        (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
-    )
-  );
+  private readonly isExportInProgress = signal(false);
+
+  private readonly drawingsBusy = toSignal(this.drawingsFacade.busy$);
+  readonly isBusy = computed(() => {
+    return (
+      this.drawingsBusy() ||
+      this.isExportInProgress() ||
+      (this.drawingsFacade.isScaleChangeInProgress() && this.drawingsFacade.showSpinnerDuringScaleChange)
+    );
+  });
 
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' }[] = [];
@@ -843,7 +857,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     );
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
-    this.isExportInProgress$.next(true);
+    this.isExportInProgress.set(true);
+
     this.sharedGraphicalTakeoffApi
       .exportDrawings(selectedDigitalDrawingIds, this.selectedEstimateName)
       .catch((err) => {
@@ -851,7 +866,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
       })
       .then(() => {
-        this.isExportInProgress$.next(false);
+        this.isExportInProgress.set(false);
       });
   }
 
