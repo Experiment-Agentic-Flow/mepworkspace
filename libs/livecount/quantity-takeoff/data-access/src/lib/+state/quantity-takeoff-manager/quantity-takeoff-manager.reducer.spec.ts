@@ -11,6 +11,7 @@ import {
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffManagerState;
@@ -34,6 +35,17 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
       expect(result.selectedRowTakeoffItem).toEqual(row);
+    });
+  });
+
+  describe('clearRowSelection', () => {
+    it('should clear the selected row takeoff item', () => {
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      state.selectedRowTakeoffItem = row;
+      
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearRowSelection());
+
+      expect(result.selectedRowTakeoffItem).toBeUndefined();
     });
   });
 
@@ -106,7 +118,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('set3DObjectsToHighlight', () => {
     it('should set 3D objects to highlight', () => {
-      const value = [1, 2, 3];
+      const value: Objects3DIdentifier = {
+        referenceId: 'test-reference-id',
+        modelIndices: [1, 2, 3],
+      };
       const result = quantityTakeoffManagerReducer(
         state,
         quantityTakeoffManagerAction.set3DObjectsToHighlight({ value })

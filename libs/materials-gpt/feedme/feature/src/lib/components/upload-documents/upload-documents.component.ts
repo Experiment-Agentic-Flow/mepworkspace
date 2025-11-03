@@ -1,6 +1,6 @@
 import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
-import { DocumentType } from '@hcworkspace/materials-gpt/feedme/model';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 @Component({
   selector: 'mep-upload-documents',
@@ -9,7 +9,7 @@ import { DocumentType } from '@hcworkspace/materials-gpt/feedme/model';
   standalone: false,
 })
 export class UploadDocumentsComponent {
-  @Input() isFileUploading: boolean;
+  @Input() areFilesUploading: boolean;
   @ViewChild('fileInput') fileInput: ElementRef;
 
   acceptType: string = null;
@@ -19,35 +19,37 @@ export class UploadDocumentsComponent {
       name: 'Invoices',
       id: DocumentType.Invoice,
       icon: '/assets/images/icons/invoices-icon.svg',
-      acceptType: '.pdf'
+      acceptType: '.pdf',
     },
     {
       name: 'POs',
       id: DocumentType.PurchaseOrder,
       icon: '/assets/images/icons/pos-icon.svg',
-      acceptType: '.pdf'
+      acceptType: '.pdf',
     },
     {
       name: 'Quotes',
       id: DocumentType.Quote,
       icon: '/assets/images/icons/quotes-icon.svg',
-      acceptType: '.pdf'
+      acceptType: '.pdf',
     },
     {
       name: 'Catalogs',
       id: DocumentType.Catalog,
       icon: '/assets/images/icons/catalogs-icon.svg',
-      acceptType: '.csv,text/csv'
+      acceptType: '.csv,text/csv',
     },
   ];
 
   constructor(private uploadsFacade: MaterialsGptUploadsFacade) {}
 
-  onUploadOptionSelected(event: { itemData: { acceptType: string; id: DocumentType; name: string; icon: string } }): void {
+  onUploadOptionSelected(event: {
+    itemData: { acceptType: string; id: DocumentType; name: string; icon: string };
+  }): void {
     this.acceptType = event.itemData.acceptType;
     this.selectedDocumentType = event.itemData.id;
     this.fileInput.nativeElement.value = '';
-    this.fileInput.nativeElement.setAttribute('accept', this.acceptType); 
+    this.fileInput.nativeElement.setAttribute('accept', this.acceptType);
     this.fileInput.nativeElement.click();
   }
 
@@ -55,7 +57,7 @@ export class UploadDocumentsComponent {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0 && this.selectedDocumentType) {
       const files: File[] = Array.from(input.files);
-      this.uploadsFacade.uploadFile(files[0], this.selectedDocumentType);
+      this.uploadsFacade.uploadFiles(files, this.selectedDocumentType);
       input.value = '';
     }
   }

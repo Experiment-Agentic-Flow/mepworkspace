@@ -127,6 +127,12 @@ describe('TakeoffContainerSwitcherComponent', () => {
       expect(component.isAutoFittingsEnabled()).toBe(false);
     });
 
+    it('should be false if drawing id is undefined', () => {
+      drawingsApi.selectedDrawing.mockReturnValue({ id: undefined });
+      initComponent();
+      expect(component.isAutoFittingsEnabled()).toBe(false);
+    });
+
     it('should be false if measureType is not Length', () => {
       coreTakeoffFacade.activeTakeoff.mockReturnValue({ measureType: 'Count' });
       initComponent();
