@@ -1,7 +1,6 @@
 import { Component, inject, Input, OnInit, Signal } from '@angular/core';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-create-custom-item-panel',

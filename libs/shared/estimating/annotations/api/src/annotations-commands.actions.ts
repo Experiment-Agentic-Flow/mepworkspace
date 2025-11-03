@@ -69,7 +69,7 @@ export const AnnotationCommands = {
   syncUnlinkedAnnotationGroup,
   syncSavedAnnotationGroups,
   syncDeletedAnnotationGroups,
-  commitPendingLinkedAnnotationGroups,  
+  commitPendingLinkedAnnotationGroups,
   deleteAnnotationGroupsByItemIdsFromTypical,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,

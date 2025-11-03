@@ -1,6 +1,5 @@
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { createAction, props } from '@ngrx/store';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const contentSelected = createAction(
   '[HVAC Takeoff] Content Selected',

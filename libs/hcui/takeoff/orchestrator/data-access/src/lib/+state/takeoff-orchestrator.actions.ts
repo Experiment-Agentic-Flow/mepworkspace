@@ -6,7 +6,7 @@ import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/model
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem>; }>()
+  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
 export const editLineItem = createAction(

@@ -1,6 +1,5 @@
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const assemblyLoaded = createAction('[Assembly Takeoff] Assembly Loaded', props<{ assembly: Assembly }>());

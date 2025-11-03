@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacTakeoffFacade {

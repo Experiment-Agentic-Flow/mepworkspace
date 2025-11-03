@@ -87,20 +87,18 @@ export class SplitWindowDrawingBroadcastEffects {
   );
 
   broadcastCommitTakeoff$ = createEffect(
-  () =>
-    this.actions$.pipe(
-      ofType(SplitWindowDrawingActions.commitTakeoff),
-      map((action) => {
-        this.broadcastService.publish(
-          AnnotationCommands.commitPendingLinkedAnnotationGroups(action.payload.annotationGroups)
-        );
-        this.broadcastService.publish(
-          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
-        );
-      })
-    ),
-  { dispatch: false }
-);
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.commitTakeoff),
+        map((action) => {
+          this.broadcastService.publish(
+            AnnotationCommands.commitPendingLinkedAnnotationGroups(action.payload.annotationGroups)
+          );
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing());
+        })
+      ),
+    { dispatch: false }
+  );
 
   broadcastCancelTakeoff$ = createEffect(
     () =>
@@ -120,7 +118,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-              batchToSend: action.payload.batchToSend
+              batchToSend: action.payload.batchToSend,
             })
           )
         )
@@ -135,7 +133,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
-              updateTakeoffInformation: action.updateTakeoffInformation
+              updateTakeoffInformation: action.updateTakeoffInformation,
             })
           )
         )

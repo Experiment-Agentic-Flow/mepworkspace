@@ -2,12 +2,11 @@ import { Injectable } from '@angular/core';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { map, Observable } from 'rxjs';
-import * as TakeoffQuery from '../core-takeoff.selectors';
+import { Observable } from 'rxjs';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
+import * as TakeoffQuery from '../core-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Ngrx facade for the TakeoffPanelComponent

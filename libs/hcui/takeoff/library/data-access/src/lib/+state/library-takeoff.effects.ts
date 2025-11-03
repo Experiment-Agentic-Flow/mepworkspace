@@ -138,7 +138,7 @@ export class LibraryTakeoffEffects {
           laborType: state.laborType,
         };
         return TakeoffOrchestratorAction.generateLineItem({
-          estimateLineItem: line
+          estimateLineItem: line,
         });
       })
     )
