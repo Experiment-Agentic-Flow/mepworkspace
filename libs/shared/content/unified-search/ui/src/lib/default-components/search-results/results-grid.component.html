@@ -1,8 +1,8 @@
 <div id="resultsView" [class.enable-custom-filter-panel]="enableCustomFilterPanel" >
   <mep-grid id="resultsGrid" [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions">
     <div *mepTemplate="let itemData of 'expandedRowTemplate'">
-      <mep-search-results-master-detail-factory [rowData]="itemData">
-      </mep-search-results-master-detail-factory>
+      <mep-search-results-master-details-grid [rowData]="itemData">
+      </mep-search-results-master-details-grid>
     </div>
   </mep-grid>
 

@@ -7,15 +7,15 @@ import { SearchResultsAssemblyDetailGridColumnDefinition } from './configuration
 import { SearchFacade } from 'libs/shared/content/unified-search/data-access/src/lib/+state/search/search.facade';
 
 @Component({
-  selector: 'mep-search-results-assembly-detail-grid',
-  templateUrl: './search-results-assembly-detail-grid.component.html',
-  styleUrl: './search-results-assembly-detail-grid.component.scss',
+  selector: 'mep-search-results-master-details-grid',
+  templateUrl: './search-results-master-details-grid.component.html',
+  styleUrl: './search-results-master-details-grid.component.scss',
   providers: [SearchResultsAssemblyDetailGridColumnDefinition, SearchResultsAssemblyDetailGridConfig],
   standalone: false,
 })
-export class SearchResultsAssemblyDetailGridComponent implements OnInit, OnDestroy {
-  @ViewChild(MEPGridComponent, { static: true }) assemblyDetailGrid: MEPGridComponent;
-  @Input() data;
+export class SearchResultsMasterDetailsGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent, { static: true }) masterDetailsGrid: MEPGridComponent;
+  @Input() rowData;
 
   unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
@@ -26,23 +26,23 @@ export class SearchResultsAssemblyDetailGridComponent implements OnInit, OnDestr
   ) {}
 
   ngOnInit(): void {
-    const options = this.gridConfig.getGridOptions(this.data?.assemblyCategory);
+    const options = this.gridConfig.getGridOptions(this.rowData?.data?.assemblyCategory);
     this.gridOptions = cloneDeep(options);
     this.createGridOptions();
 
     this.searchFacade.resultDetails$.pipe(takeUntil(this.unsubscribe$)).subscribe((resultDetails) => {
-      const details = resultDetails?.find((item) => item.id === this.data.id);
+      const details = resultDetails?.find((item) => item.id === this.rowData?.data?.id);
       if (details) {
         this.gridOptions.dataSource = details ? details.items : [];
         this.refreshGrid();
       } else {
-        this.searchFacade.loadResultDetails(this.data.id);
+        this.searchFacade.loadResultDetails(this.rowData?.data?.id);
       }
     });
   }
 
   refreshGrid() {
-    this.assemblyDetailGrid?.dxGrid?.instance.refresh();
+    this.masterDetailsGrid?.dxGrid?.instance.refresh();
   }
 
   private createGridOptions() {

@@ -47,7 +47,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() enableMultiSelect = false;
   @Input() showDataLoadError = false;
-  @Input() showResultDetails = false;
 
   private _selectedItems: Array<{ id: string }>;
   filterKey: string = '';
@@ -197,12 +196,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       visible: this.enableColumnFilter,
     };
 
-    if (this.showResultDetails) {
-      this.gridOptions.masterDetail = {
-        enabled: true,
-        template: 'expandedRowTemplate',
-      };
-    }
+    this.gridOptions.masterDetail = {
+      enabled: true,
+      template: 'expandedRowTemplate',
+    };
 
     if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.allowUpdating = false;
@@ -383,16 +380,16 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   onRowPrepared(e) {
-      //To remove the expand/collapse icon for non assembly rows
-      if (e.rowType === 'data' && !this.isExpandableRow(e.data)) {
-        e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
-        e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
-      }
+    //To remove the expand/collapse icon for non assembly rows
+    if (e.rowType === 'data' && !this.isExpandableRow(e.data)) {
+      e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
+      e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
     }
+  }
 
-    private isExpandableRow(data: any) {
-      return data.hasDetails === true;
-    }
+  private isExpandableRow(data: any) {
+    return data.hasDetails === true;
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
