@@ -10,7 +10,6 @@ import { MepGridContextMenu } from '../../models/mep-grid-context-menu';
   imports: [CommonModule],
 })
 export class MepGridContextMenuComponent<T> {
-  @Input() rowData: any;
   @Input() menuOptions: MepGridContextMenu<T>[];
   @Output() menuItemClicked = new EventEmitter<{ action: T }>();
 
