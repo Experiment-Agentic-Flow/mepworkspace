@@ -1,13 +1,23 @@
 import { CompanyDetails, CompanyLogoDetails } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  SecurityContext,
+  ViewChild,
+  effect,
+  inject,
+} from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { DxFileUploaderModule } from 'devextreme-angular';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, map, Observable, of, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-company-details',
@@ -25,7 +35,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   selectedCountry: { code: string; name: string } = null;
-  companyDetailsForm: FormGroup;
+  companyDetailsForm: FormGroup<{
+    id: FormControl<string>;
+    tenant: FormControl<string>;
+    companyName: FormControl<string>;
+    addressLine1: FormControl<string>;
+    addressLine2: FormControl<string>;
+    city: FormControl<string>;
+    stateProvince: FormControl<string>;
+    postalCode: FormControl<string>;
+    country: FormControl<string>;
+    companyLogoDetails: FormGroup<{
+      spaceId: FormControl<string>;
+      folderId: FormControl<string>;
+      fileId: FormControl<string>;
+    }>;
+  }>;
 
   @ViewChild('companyNameInput') companyNameInput: ElementRef<HTMLInputElement>;
 
@@ -34,7 +59,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   allowedFileExtensions = ['.png', '.jpeg', '.jpg'];
   acceptedFileExtensions = this.allowedFileExtensions.join(', ');
   maxFileSize = 10 * 1024 * 1024; // 10 MB
-  imageSource = '';
+  imageSource: SafeUrl | string = '';
   textVisible = true;
 
   companyDetailsModel: CompanyDetails;
@@ -42,6 +67,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
 
   private transloco = inject(TranslocoService);
   private applicationSettingsApi = inject(ApplicationSettingsApi);
+  private sanitizer = inject(DomSanitizer);
 
   constructor() {
     this.applicationSettingsApi.loadCompanyDetails(this.applicationSettingsApi.applicationSettings().tenant);
@@ -50,9 +76,12 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     effect(() => {
       this.companyDetailsModel = this.applicationSettingsApi.companyDetails();
       this.patchForm();
+
+      // Process the uploaded file preview only once when present
       if (this.uploadedFile !== null) {
-        this.setUploadedLogoPreview(this.uploadedFile!);
-        this.uploadedFile = null;
+        const fileToPreview = this.uploadedFile;
+        this.uploadedFile = null; // Clear immediately to prevent reprocessing
+        this.setUploadedLogoPreview(fileToPreview);
       }
     });
 
@@ -61,44 +90,7 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
         debounceTime(500),
         distinctUntilChanged(),
         filter(() => this.companyDetailsForm.dirty && this.companyDetailsForm.valid),
-        switchMap(async () => {
-          const formValue = this.companyDetailsForm.getRawValue() as CompanyDetails & {
-            companyLogoDetails: CompanyLogoDetails;
-          };
-          const { companyLogoDetails, ...detailsWithoutLogo } = formValue;
-
-          // Trim top-level string fields (excluding nested object)
-          const trimmedTopLevelCompanyDetails = Object.entries(detailsWithoutLogo).reduce((acc, [key, value]) => {
-            acc[key] = typeof value === 'string' ? value.trim() : value;
-            return acc;
-          }, {} as CompanyDetails);
-
-          let logoDetails: CompanyLogoDetails | null = null;
-          if (companyLogoDetails || this.uploadedFile) {
-            const spaceId = companyLogoDetails?.spaceId;
-            const folderId = companyLogoDetails?.folderId;
-            const fileId = companyLogoDetails?.fileId;
-
-            logoDetails = {
-              spaceId,
-              folderId,
-              fileId,
-            };
-
-            // Convert File to base64 if present
-            if (this.uploadedFile) {
-              const base64Content = await this.convertFileToBase64(this.uploadedFile);
-              logoDetails.fileContent = base64Content;
-              logoDetails.fileName = this.uploadedFile.name;
-            }
-          }
-
-          return {
-            ...trimmedTopLevelCompanyDetails,
-            tenant: this.applicationSettingsApi.applicationSettings().tenant,
-            companyLogoDetails: logoDetails,
-          } as CompanyDetails;
-        }),
+        switchMap(() => this.prepareCompanyDetailsForSave()),
         tap((companyDetails) => {
           this.companyDetailsModel = companyDetails;
           this.companyDetailsForm.markAsPristine();
@@ -223,13 +215,60 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     this.companyDetailsForm.markAsDirty();
   };
 
-  private convertFileToBase64(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
+  private prepareCompanyDetailsForSave(): Observable<CompanyDetails> {
+    const formValue = this.companyDetailsForm.getRawValue();
+    const { companyLogoDetails, ...detailsWithoutLogo } = formValue;
+
+    const trimmedTopLevelCompanyDetails = this.trimStringFields(detailsWithoutLogo);
+
+    return this.prepareLogoDetails(companyLogoDetails).pipe(
+      map((logoDetails) => ({
+        ...trimmedTopLevelCompanyDetails,
+        tenant: this.applicationSettingsApi.applicationSettings().tenant,
+        companyLogoDetails: logoDetails,
+      }))
+    );
+  }
+
+  private trimStringFields(details: Partial<CompanyDetails>): CompanyDetails {
+    return Object.entries(details).reduce((acc, [key, value]) => {
+      acc[key] = typeof value === 'string' ? value.trim() : value;
+      return acc;
+    }, {} as CompanyDetails);
+  }
+
+  private prepareLogoDetails(companyLogoDetails: CompanyLogoDetails): Observable<CompanyLogoDetails | null> {
+    const logoDetails: CompanyLogoDetails = {
+      spaceId: companyLogoDetails?.spaceId,
+      folderId: companyLogoDetails?.folderId,
+      fileId: companyLogoDetails?.fileId,
+    };
+
+    // Convert File to base64 if present
+    if (this.uploadedFile) {
+      return this.convertFileToBase64(this.uploadedFile).pipe(
+        map((base64Content) => ({
+          ...logoDetails,
+          fileContent: base64Content,
+          fileName: this.uploadedFile.name,
+        }))
+      );
+    }
+
+    return of(logoDetails);
+  }
+
+  private convertFileToBase64(file: File): Observable<string> {
+    return new Observable<string>((observer) => {
       const reader = new FileReader();
       reader.onload = () => {
         // Remove the data:image/...;base64, prefix
         const base64String = (reader.result as string).split(',')[1];
-        resolve(base64String);
+        observer.next(base64String);
+        observer.complete();
+      };
+      reader.onerror = () => {
+        observer.error(new Error('Failed to read file'));
       };
       reader.readAsDataURL(file);
     });
@@ -239,7 +278,8 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
     const fileReader = new FileReader();
     fileReader.onload = () => {
       this.isCompanyDropActive = false;
-      this.imageSource = fileReader.result as string;
+      const unsafeUrl = fileReader.result as string;
+      this.imageSource = this.sanitizer.sanitize(SecurityContext.URL, unsafeUrl);
     };
     fileReader.readAsDataURL(file);
     this.textVisible = false;
