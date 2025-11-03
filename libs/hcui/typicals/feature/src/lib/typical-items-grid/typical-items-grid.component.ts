@@ -66,7 +66,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
-  itemsStorageKey = 'typicals-items';
   alive = true;
   dataSource: DataSource;
   hasItems = true;
