@@ -17,8 +17,8 @@ export class LassoToolbarButtonsConfig {
     private customAssembliesApi: CustomAssembliesApi,
     private translocoService: TranslocoService
   ) {}
- 
-   readonly showHidePreviewPanel: ToolbarButtonData = {
+
+  readonly showHidePreviewPanel: ToolbarButtonData = {
     onClick: () => {
       this.customAssembliesApi.onShowHideAISChedulesPreviewPanelClicked();
     },
@@ -26,8 +26,9 @@ export class LassoToolbarButtonsConfig {
     isDisabled$: of(false),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.aiSchedules.previewPanelTooltip')),
     icon$: of({ svgSrc: this.assetPath('list-bulleted.svg') }),
+    id: 'canvasToolShowHidePreviewPanel',
     dataTestId: 'canvasToolShowHidePreviewPanel',
-    dataProductId: 'showHidePreviewPanelToolbarButton',   
+    dataProductId: 'showHidePreviewPanelToolbarButton',
   };
 
   readonly lasso: ToolbarButtonData = {
@@ -41,50 +42,52 @@ export class LassoToolbarButtonsConfig {
         return canvasTool?.name === MiscFabricGroupType.selectionRectangle;
       })
     ),
-    isDisabled$: combineLatest([this.customAssembliesApi.aiDesignationsSelectedDrawing$, this.sharedGraphicalTakeoffFacade.selectionRectangle$]).pipe(
+    isDisabled$: combineLatest([
+      this.customAssembliesApi.aiDesignationsSelectedDrawing$,
+      this.sharedGraphicalTakeoffFacade.selectionRectangle$,
+    ]).pipe(
       map(([drawing, selectionRectangle]) => {
         return !drawing || !!selectionRectangle;
       })
     ),
-    tooltipText$: combineLatest(
-      [
-        this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
-        this.sharedGraphicalTakeoffFacade.selectionRectangle$, 
-        this.sharedGraphicalTakeoffFacade.canvasTool$
-      ]).pipe(
+    tooltipText$: combineLatest([
+      this.customAssembliesApi.aiDesignationsSelectedDrawing$,
+      this.sharedGraphicalTakeoffFacade.selectionRectangle$,
+      this.sharedGraphicalTakeoffFacade.canvasTool$,
+    ]).pipe(
       map(([drawing, selectionRectangle, canvasTool]) => {
-        if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangle)) {
+        if (canvasTool?.name === MiscFabricGroupType.selectionRectangle || (!!drawing && !!selectionRectangle)) {
           return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
-        }
-        else{
-          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip')
+        } else {
+          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
         }
       })
     ),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
+    id: 'canvasToolLasso',
     dataTestId: 'canvasToolLasso',
-    dataProductId: 'lassoToolbarButton',   
+    dataProductId: 'lassoToolbarButton',
   };
 
   readonly pan: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.canvasMode$.pipe(take(1)).subscribe((canvasMode) => {
         if (canvasMode === MODES.pan) {
-           this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
-        }
-        else{
+          this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
+        } else {
           this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
         }
-        
-      }); 
+      });
     },
-    isActive$: combineLatest([this.sharedGraphicalTakeoffFacade.canvasMode$, this.customAssembliesApi.aiDesignationsSelectedDrawing$]).pipe(
-      map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)
-    ),
+    isActive$: combineLatest([
+      this.sharedGraphicalTakeoffFacade.canvasMode$,
+      this.customAssembliesApi.aiDesignationsSelectedDrawing$,
+    ]).pipe(map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)),
     //TODO: Logic for disabled state
     isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
+    id: 'canvasToolPan',
     dataTestId: 'canvasToolPan',
     dataProductId: 'panToolbarButton',
     keyboardShortcut: {
@@ -98,10 +101,11 @@ export class LassoToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(1.25);
     },
     isActive$: of(false),
-   //TODO: Logic for disabled state
+    //TODO: Logic for disabled state
     isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomIn'))),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
+    id: 'canvasToolZoomIn',
     dataTestId: 'canvasToolZoomIn',
     dataProductId: 'zoomInToolbarButton',
   };
@@ -111,10 +115,11 @@ export class LassoToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(-1.25);
     },
     isActive$: of(false),
-   //TODO: Logic for disabled state
+    //TODO: Logic for disabled state
     isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
+    id: 'canvasToolZoomOut',
     dataTestId: 'canvasToolZoomOut',
     dataProductId: 'zoomOutToolbarButton',
   };

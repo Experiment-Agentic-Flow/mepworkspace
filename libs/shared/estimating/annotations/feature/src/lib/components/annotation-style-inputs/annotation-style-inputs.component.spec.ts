@@ -679,6 +679,42 @@ describe('AnnotationStyleInputsComponent', () => {
         strokeWidth: 8,
       });
     }));
+
+    it('should set linePattern to null when baseStrokeDashArray is not defined on line annotation', fakeAsync(() => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            opacity: 1,
+            strokeWidth: 8,
+            fontFamily: 'font Family',
+            fontSize: '12',
+            fontWeight: 'font Weight',
+            groupId: 'gid1',
+            angle: 12.3,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      component.updateAnnotationStyleForm.controls.linePattern.markAsDirty();
+      component.updateAnnotationStyleForm.patchValue({
+        linePattern: 0,
+      });
+      tick(1001);
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith('gid1', expect.any(Function));
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      const group = { id: 'group-to-update' } as AnnotationGroup;
+      updateFn(group);
+      expect(annotationsFacade.updateHelper.updateGroup_setProperties).toHaveBeenCalledWith(group, {
+        baseStrokeDashArray: null,
+        linePattern: 0,
+        selectedAnnotationIds: ['id_1'],
+      });
+    }));
   });
 
   describe('canApplyPointAngle$', () => {

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -10,18 +10,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
-import {
-  BehaviorSubject,
-  Subject,
-  combineLatest,
-  distinctUntilChanged,
-  filter,
-  map,
-  merge,
-  take,
-  takeUntil,
-  withLatestFrom,
-} from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -50,15 +39,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
-  isSpinnerVisible = toSignal(
-    merge(
-      this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
-        map((action) => !action.isWindowDrawingLoaded)
-      ),
-      this.takeoffOrchestratorApi.isChangeScaleInProgress$
-    ).pipe(distinctUntilChanged()),
-    { initialValue: true }
+  private isWindowDrawingLoaded = toSignal(
+    this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
+      map((action) => action.isWindowDrawingLoaded)
+    )
   );
+
+  isSpinnerVisible = computed(() => {
+    return !this.isWindowDrawingLoaded() || this.takeoffOrchestratorApi.isChangeScaleInProgress();
+  });
 
   ngOnInit(): void {
     combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])

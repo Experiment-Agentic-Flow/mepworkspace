@@ -2,7 +2,7 @@
   <span
     class="chip"
     *ngFor="let chip of chips"
-    [class.selected]="chip.value === selectedValue || (chip.value === undefined && selectedValue === undefined)"
+    [class.selected]="chip.value === selectedValue"
     (click)="selectContext(chip)"
   >
     {{ chip.label }}
