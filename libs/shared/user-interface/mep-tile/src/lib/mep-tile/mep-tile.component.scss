@@ -1,0 +1,110 @@
+@use 'trimbleThemes/core/colors.scss' as colors;
+@use 'trimbleThemes/core/font.scss' as font;
+
+.mep-tile {
+  display: flex;
+  flex-direction: column;
+  background-color: colors.$col_neutral_white;
+  border: 1px solid colors.$col_neutral_gray_1;
+  border-radius: 4px;
+  padding: 24px;
+  gap: 16px;
+  min-width: 280px;
+  max-width: 400px;
+  height: 100%;
+  box-sizing: border-box;
+  transition: box-shadow 0.2s ease-in-out;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    i {
+      font-size: 40px;
+      color: colors.$col_neutral_gray_7;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: font.$sans-serif;
+    font-weight: font.$font-weight-semi-bold;
+    font-size: 16px;
+    line-height: 24px;
+    color: colors.$col_trimble_brand_neutral_gray;
+  }
+
+  &__description {
+    margin: 0;
+    font-family: font.$sans-serif;
+    font-weight: font.$font-weight-regular;
+    font-size: 14px;
+    line-height: 21px;
+    color: colors.$col_neutral_gray_7;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  &__button {
+    width: 100%;
+
+    ::ng-deep {
+      .dx-button {
+        width: 100%;
+        border: 1px solid colors.$col_trimble_brand_neutral_gray;
+        border-radius: 2px;
+        background-color: transparent;
+        color: colors.$col_trimble_brand_neutral_gray;
+        font-family: font.$sans-serif;
+        font-weight: font.$font-weight-semi-bold;
+        font-size: 14px;
+        line-height: 16px;
+        padding: 8px 16px;
+        height: 32px;
+        transition: all 0.2s ease-in-out;
+
+        &:hover {
+          background-color: colors.$col_neutral_gray_0;
+          border-color: colors.$col_neutral_gray_9;
+          color: colors.$col_neutral_gray_9;
+        }
+
+        &:focus,
+        &:focus-visible {
+          background-color: colors.$col_neutral_gray_1;
+          border-color: colors.$col_trimble_brand_neutral_gray;
+          color: colors.$col_trimble_brand_neutral_gray;
+          outline: none;
+        }
+
+        &:active {
+          background-color: colors.$col_neutral_gray_1;
+          border-color: colors.$col_trimble_brand_neutral_gray;
+          color: colors.$col_trimble_brand_neutral_gray;
+        }
+
+        .dx-button-content {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}
