@@ -1241,8 +1241,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.spreadSheetSelectedItemChanged(row, true);
       } else if (value.event === "graphicalTakeoffAnnotationChanged") {
         const data = value.data as { id: string, count: ValueAndUnit, length: ValueAndUnit, area: ValueAndUnit};
-        const allEstimateItems = this.estimate.estimateItems.getAll();
-        this.takeoffQuantityChange.updateEstimateItemsFromAnnotationChange(allEstimateItems, data.id, data.count, data.length, data.area, this.spinnerController);
+        const allEstimateItems = this.getAllItemsLinkedToAnnotation(data.id);
+        const refreshOnUpdate = this.combinedTotalItemChildrenCheck(allEstimateItems);
+        this.takeoffQuantityChange.updateEstimateItemsFromAnnotationChange(allEstimateItems, data.id, data.count, data.length, data.area, refreshOnUpdate, this.spinnerController);
       } else if (value.event === "showLinkedItems") {
         const annotationId = value.data.annotationId;
         if (annotationId) {
@@ -3863,4 +3864,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private getAllItemsLinkedToAnnotation(annotationId: string): EstimateItem[] {
     return this.estimate.estimateItems.filter((estimateItem) => this.estItemIsLinkedToAnnotationId(estimateItem, annotationId));
   }
+
+  // check to see if any of the given estItems are children of combinedTotalItem in the current view
+  combinedTotalItemChildrenCheck(estimateItems: EstimateItem[]) {
+    let combineLikeItemChildren = false;
+    if (this.viewState.combineLikeItemsIsEnabled && this.viewState.viewRecManager.viewRecTypeId === EstimateItem.typeId) {
+      const rowCount = this.viewState.getRowCount();
+      for (let index = 0; index < rowCount; ++index) {
+        const viewRow = this.viewState.getRowAtIndex(index);
+        if (ViewRow.isDataItemRow(viewRow)) {
+          const estimateItem = viewRow.dataItem;
+          if (estimateItem.isCombinedTotalItem) {
+            combineLikeItemChildren = estimateItem.childItems.any((childItem) => estimateItems.any((ei) => ei.id === childItem.id));
+            if (combineLikeItemChildren) {
+              break;
+            }
+          }
+        }
+      }
+    }
+    
+    return combineLikeItemChildren;
+  }  
 }

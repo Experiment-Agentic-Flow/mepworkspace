@@ -267,6 +267,20 @@ export class FormulaTools {
         return same;
     }
 
+    static createAutoFormulaFromFormulaId(formulaId: string, getUnitByCode: (unit: string) => {code: string; name: string; unitTypeDisplayName: string, unitTypeDefinition: string}): Formula {
+        let formula: Formula = undefined;
+        let unit = Formula.decomposeAutoFormulaId(formulaId);
+        const unitNumber = getUnitByCode("");
+        const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
+        formula = FormulaTools.createAutoFormula(
+          unit,
+          getUnitByCode,
+          unitTypeNameOfNumber
+        );
+    
+        return formula;
+      }
+
     static createAutoFormula(unitCode: string, getUnitByKey: (unit: string) => {code: string; name: string; unitTypeDisplayName: string, unitTypeDefinition: string}, unitTypeNameOfNumber: string): Formula {
         const formula = new Formula();
         formula.variables = [];
