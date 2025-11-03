@@ -134,7 +134,6 @@ describe('SplitWindowDrawingComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
-      commitPendingLinkedAnnotationGroups: jest.fn(),
       linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
@@ -881,7 +880,6 @@ describe('SplitWindowDrawingComponent', () => {
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
           jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
-          jest.spyOn(annotationsApi, 'commitPendingLinkedAnnotationGroups');
           jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue({
             takeoffId: 'takeoff-id',
           } as TakeoffInProgress);
@@ -890,8 +888,6 @@ describe('SplitWindowDrawingComponent', () => {
 
           linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
-          expect(annotationsApi.commitPendingLinkedAnnotationGroups).toHaveBeenCalledTimes(1);
-          expect(annotationsApi.commitPendingLinkedAnnotationGroups).toHaveBeenCalledWith([annotationGroup]);
           expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
           expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledWith([annotationGroup]);
         });
