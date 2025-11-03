@@ -7,18 +7,26 @@ import { of, ReplaySubject } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as MepChatBotActions from "../+state/mep-chat-bot.actions";
+import { CmsAuthService } from '../services/cms-auth.service';
 
 describe('ChatBotApiService', () => {
   let service: ChatBotApiService;
   let actions$: ReplaySubject<any>;
+  let mockCmsAuthService: Partial<CmsAuthService>;
   let mockChatBotFacade: Partial<MepChatBotFacade>;
   let mockAuthenticationFacade: Partial<MepAuthenticateFacade>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
+    mockCmsAuthService = {
+      agentName: 'TestAgent'
+    };
+
     mockChatBotFacade = {
       sessionResponse$: of(undefined),
+      openChatBot: jest.fn(),
+      closeChatBot: jest.fn(),
       initializeSession: jest.fn()
     };
 
@@ -32,6 +40,11 @@ describe('ChatBotApiService', () => {
         if (selector === mepChatBotQuery.getSessionResponse) {
           return of('mock session response');
         }
+
+        if (selector === mepChatBotQuery.getIsChatBotOpen) {
+          return of(true);
+        }
+
         return of(null);
       }),
     };
@@ -41,6 +54,7 @@ describe('ChatBotApiService', () => {
         ChatBotApiService,
         provideMockActions(() => actions$),
         { provide: Store, useValue: storeStub },
+        { provide: CmsAuthService, useValue: mockCmsAuthService },
         { provide: MepChatBotFacade, useValue: mockChatBotFacade },
         { provide: MepAuthenticateFacade, useValue: mockAuthenticationFacade }
       ]
@@ -54,6 +68,10 @@ describe('ChatBotApiService', () => {
   });
 
   describe('Observable properties', () => {
+    it('should expose agentName from service', () => {
+      expect(service.agentName).toBe('TestAgent');
+    });
+
     it('should expose userName$ from facade', (done) => {
       service.userName$.subscribe((value) => {
         expect(value).toBe('mockUser');
@@ -64,6 +82,13 @@ describe('ChatBotApiService', () => {
     it('should expose userEmail$ from facade', (done) => {
       service.userEmail$.subscribe((value) => {
         expect(value).toBe('mockEmail');
+        done();
+      });
+    });
+
+    it('should expose isChatBotOpen$ from store', (done) => {
+      service.isChatBotOpen$.subscribe((value) => {
+        expect(value).toBeTruthy();
         done();
       });
     });
@@ -83,6 +108,22 @@ describe('ChatBotApiService', () => {
         expect(value).toEqual(action);
         done();
       });
+    });
+  });
+
+  describe('openChatBot', () => {
+    it('should call openChatBot on the facade', () => {
+      service.openChatBot();
+
+      expect(mockChatBotFacade.openChatBot).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('closeChatBot', () => {
+    it('should call closeChatBot on the facade', () => {
+      service.closeChatBot();
+
+      expect(mockChatBotFacade.closeChatBot).toHaveBeenCalledTimes(1);
     });
   });
 

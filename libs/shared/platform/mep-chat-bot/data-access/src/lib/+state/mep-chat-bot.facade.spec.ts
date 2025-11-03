@@ -24,6 +24,28 @@ describe('MepChatBotFacade', () => {
     });
   });
 
+  it(`should dispatch 'openChatBot' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(MepChatBotFacade);
+    component.openChatBot();
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new MepChatBotActions.OpenChatBot());
+  });
+
+  it(`should dispatch 'closeChatBot' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(MepChatBotFacade);
+    component.closeChatBot();
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new MepChatBotActions.CloseChatBot());
+  });
+
   it(`should dispatch 'initializeSession' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -33,6 +55,18 @@ describe('MepChatBotFacade', () => {
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new InitializeSession('agentName'));
+  });
+
+  it('should provide the isChatBotOpen value from the stored session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === mepChatBotQuery.getIsChatBotOpen ? hot('a', { a: true }) : hot('-')
+      );
+
+    const component = TestBed.inject(MepChatBotFacade);
+    expect(component.isChatBotOpen$).toBeObservable(hot('a', { a: true }));
   });
 
   it('should provide the sessionResponse object from the stored session', () => {
@@ -48,12 +82,12 @@ describe('MepChatBotFacade', () => {
   });
 
   it('should capture initialize session failure action', () => {
-      const subject = TestBed.inject(MepChatBotFacade);
-      const emits = [];
-      subject.isInitializeSessionFailure$.subscribe((failure) => emits.push(failure));
+    const subject = TestBed.inject(MepChatBotFacade);
+    const emits = [];
+    subject.isInitializeSessionFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(new MepChatBotActions.InitializeSessionFailure({ error: 'error' }));
+    actions$.next(new MepChatBotActions.InitializeSessionFailure({ error: 'error' }));
       
-      expect(emits[0]).toEqual(new MepChatBotActions.InitializeSessionFailure({ error: 'error' }));
+    expect(emits[0]).toEqual(new MepChatBotActions.InitializeSessionFailure({ error: 'error' }));
   });
 });

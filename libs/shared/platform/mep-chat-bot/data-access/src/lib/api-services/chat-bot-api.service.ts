@@ -25,8 +25,17 @@ export class ChatBotApiService implements ChatBotApi {
   agentName = this.cmsAuthService.agentName;
   userName$ = this.mepAuthenticationFacade.userName$;
   userEmail$ = this.mepAuthenticationFacade.userEmail$;
+  isChatBotOpen$ = this.store.select(mepChatBotQuery.getIsChatBotOpen);
   sessionResponse$ = this.store.select(mepChatBotQuery.getSessionResponse);
   isInitializeSessionFailure$ = this.actions$.pipe(ofType(MepChatBotActionTypes.InitializeSessionFailure));
+
+  openChatBot(): void {
+    this.mepChatBotFacade.openChatBot();
+  }
+
+  closeChatBot(): void {
+    this.mepChatBotFacade.closeChatBot();
+  }
 
   initializeSession(agentName: string): void {
     this.mepChatBotFacade.initializeSession(agentName);

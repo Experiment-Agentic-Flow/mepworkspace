@@ -2,12 +2,22 @@ import { Action } from '@ngrx/store';
 import { SessionResponse } from '../models/session-response.model';
 
 export enum MepChatBotActionTypes {
+  OpenChatBot = '[ChatBot] Open',
+  CloseChatBot = '[ChatBot] Close',
   InitializeSession = '[ChatBot] Initialize Session',
   InitializeSessionSuccess = '[ChatBot] Initialize Session Success',
   InitializeSessionFailure = '[ChatBot] Initialize Session Failure',
   RefreshSession = '[ChatBot] Refresh Session',
   RefreshSessionSuccess = '[ChatBot] Refresh Session Success',
   RefreshSessionFailure = '[ChatBot] Refresh Session Failure'
+}
+
+export class OpenChatBot implements Action {
+  readonly type = MepChatBotActionTypes.OpenChatBot;
+}
+
+export class CloseChatBot implements Action {
+  readonly type = MepChatBotActionTypes.CloseChatBot;
 }
 
 export class InitializeSession implements Action {
@@ -41,6 +51,8 @@ export class RefreshSessionFailure implements Action {
 }
 
 export type MepChatBotActionsUnion =
+  | OpenChatBot
+  | CloseChatBot
   | InitializeSession
   | InitializeSessionSuccess
   | InitializeSessionFailure
