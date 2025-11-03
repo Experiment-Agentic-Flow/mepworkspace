@@ -53,7 +53,7 @@ export class HomePageComponent {
         en: {
           chat: {
             input: {
-              placeholder: 'Ask me anything about your uploaded documents',
+              placeholder: 'Select Invoices, POs, Quotes, or Catalog to get more accurate results.',
             },
           },
         },
