@@ -1,12 +1,11 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { LinkToEstimatingComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffInProgressComponent } from './takeoff-in-progress.component';
-import { LinkToEstimatingComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 describe('TakeoffInProgressComponent', () => {
   let component: TakeoffInProgressComponent;
@@ -155,7 +154,6 @@ describe('TakeoffInProgressComponent', () => {
         const takeoffInProgress = {
           isLinkToEstimatingStep: false,
           takeoffId: 'test-takeoffId',
-          canDraw: true,
         } as TakeoffInProgress;
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
 
@@ -172,23 +170,6 @@ describe('TakeoffInProgressComponent', () => {
           isLinkToEstimatingStep: true,
         });
       });
-
-      it('if CANNOT draw, should NOT update isLinkToEstimatingStep if different from user settings', () => {
-        const takeoffInProgress = {
-          isLinkToEstimatingStep: false,
-          takeoffId: 'test-takeoffId',
-          canDraw: false,
-        } as TakeoffInProgress;
-        jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
-
-        const userSettings = { ['isLinkToEstimatingStep']: true };
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(userSettings));
-
-        createComponent();
-
-        expect(component.isLinkedToEstimatingStepSetting()).toBeTrue();
-        expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalledWith('isLinkToEstimatingStep', true);
-      });
     });
   });
 
@@ -197,7 +178,6 @@ describe('TakeoffInProgressComponent', () => {
       it(`should set isLinkToEstimatingStep to ${value}`, () => {
         const takeoffInProgress = {
           isLinkToEstimatingStep: false,
-          canDraw: true,
         } as TakeoffInProgress;
 
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));

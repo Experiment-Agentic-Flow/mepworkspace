@@ -5,14 +5,17 @@ import { PaginatedFileUploads } from '@hcworkspace/materials-gpt/feedme/model';
 export const UPLOADS_FEATURE_KEY = 'uploads';
 
 export interface UploadsState {
-  isFileUploading: boolean;
-  isFileUploaded: boolean;
+  areFilesUploading: boolean;
+  areFilesUploaded: boolean;
   lastLoadedAt: Date;
-  uploadingFileName: string;
+  uploadingFileNames: string;
+  successfulUploadsFileNames?: string;
+  failedUploadsFileNames?: string;
+  deleteFileName: string;
   reloadFileUploadsGrid: boolean;
   fileUploads: PaginatedFileUploads;
   failedToLoadUploads: boolean;
-  failedToUploadFile: boolean;
+  failedToUploadFiles: boolean;
   isDeleted: boolean;
 }
 
@@ -21,10 +24,13 @@ export interface UploadsPartialState {
 }
 
 export const initialState: UploadsState = {
-  isFileUploading: false,
-  isFileUploaded: false,
+  areFilesUploading: false,
+  areFilesUploaded: false,
   lastLoadedAt: null,
-  uploadingFileName: null,
+  uploadingFileNames: null,
+  successfulUploadsFileNames: null,
+  failedUploadsFileNames: null,
+  deleteFileName: null,
   reloadFileUploadsGrid: false,
   fileUploads: {
     items: [],
@@ -36,14 +42,17 @@ export const initialState: UploadsState = {
     loading: false,
   },
   failedToLoadUploads: false,
-  failedToUploadFile: false,
+  failedToUploadFiles: false,
   isDeleted: false,
 };
 
 const emptyStateCopy: UploadsState = {
-  isFileUploading: false,
-  isFileUploaded: false,
-  uploadingFileName: null,
+  areFilesUploading: false,
+  areFilesUploaded: false,
+  uploadingFileNames: null,
+  successfulUploadsFileNames: null,
+  failedUploadsFileNames: null,
+  deleteFileName: null,
   lastLoadedAt: null,
   reloadFileUploadsGrid: false,
   fileUploads: {
@@ -56,7 +65,7 @@ const emptyStateCopy: UploadsState = {
     loading: false,
   },
   failedToLoadUploads: false,
-  failedToUploadFile: false,
+  failedToUploadFiles: false,
   isDeleted: false,
 };
 
@@ -76,30 +85,45 @@ export const uploadsReducer = createReducer(
     ...state,
     ...restoredState,
   })),
-  on(UploadsActions.uploadFile, (state, action) => ({
+  on(UploadsActions.uploadFiles, (state, action) => ({
     ...state,
-    isFileUploading: true,
-    uploadingFileName: action.file.name,
-    isFileUploaded: false,
-    failedToUploadFile: false,
+    areFilesUploading: true,
+    uploadingFileNames:
+      action.files.length === 1 ? action.files[0].name : `${action.files[0].name}, + ${action.files.length - 1}`,
+    areFilesUploaded: false,
+    failedToUploadFiles: false,
   })),
-  on(UploadsActions.uploadFileSuccess, (state) => ({
-    ...state,
-    isFileUploading: false,
-    isFileUploaded: true,
-  })),
-  on(UploadsActions.uploadFileFailure, (state) => {
+  on(UploadsActions.uploadFilesComplete, (state, { results }) => {
+    const successful = results.filter((result) => result.success);
+    const failed = results.filter((result) => !result.success);
+    let successFileNames: string | undefined = undefined;
+    let failedFileNames: string | undefined = undefined;
+    if (successful.length === 1) {
+      successFileNames = successful[0].fileName;
+    } else if (successful.length > 1) {
+      successFileNames = `${successful[0].fileName}, + ${successful.length - 1}`;
+    }
+    if (failed.length === 1) {
+      failedFileNames = failed[0].fileName;
+    } else if (failed.length > 1) {
+      failedFileNames = `${failed[0].fileName}, + ${failed.length - 1}`;
+    }
     return {
       ...state,
-      isFileUploading: false,
-      isFileUploaded: false,
-      failedToUploadFile: true,
+      areFilesUploading: false,
+      areFilesUploaded: successful.length > 0,
+      failedToUploadFiles: failed.length > 0,
+      successfulUploadsFileNames: successFileNames,
+      failedUploadsFileNames: failedFileNames,
     };
   }),
   on(UploadsActions.clearFileUploaded, (state) => {
     return {
       ...state,
-      isFileUploaded: false,
+      areFilesUploaded: false,
+      successfulUploadsFileNames: null,
+      failedUploadsFileNames: null,
+      failedToUploadFiles: false,
     };
   }),
   on(UploadsActions.loadFileUploads, (state) => {
@@ -110,7 +134,7 @@ export const uploadsReducer = createReducer(
         loading: true,
       },
       failedToLoadUploads: false,
-      failedToUploadFile: false,
+      failedToUploadFiles: false,
     };
   }),
   on(UploadsActions.loadFileUploadsSuccess, (state, action) => ({
@@ -138,6 +162,7 @@ export const uploadsReducer = createReducer(
     return {
       ...state,
       reloadFileUploadsGrid: true,
+      isDeleted: false,
     };
   }),
   on(UploadsActions.resetReloadFileUploads, (state) => {
@@ -149,7 +174,7 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.deleteFile, (state, action) => ({
     ...state,
     isDeleted: false,
-    uploadingFileName: action.fileName,
+    deleteFileName: action.fileName,
   })),
   on(UploadsActions.deleteFileSuccess, (state) => ({
     ...state,

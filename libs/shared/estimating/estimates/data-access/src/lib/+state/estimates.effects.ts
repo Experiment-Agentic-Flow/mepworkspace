@@ -93,7 +93,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           map((estimate: Estimate) => {
             let updatedEstimate = estimate;
 
-            if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate.projectId) {
+            if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate?.projectId) {
               let projectEstimate = this.setProjectDetailsOnEstimate(estimate, allUserProjects);
               updatedEstimate = { ...estimate, ...projectEstimate };
             }
@@ -102,7 +102,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
-            console.log('Error', error);
 
             return of(EstimateActions.updateSelectedEstimateFailure({ error }));
           })
@@ -199,7 +198,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
     if (projectMap.has(estimate.projectId)) {
       newEstimate.projectName = projectMap.get(estimate.projectId);
-    } else if (estimate.projectId) {
+    } else if (estimate.projectId && estimate.projectId !== NO_PROJECT) {
       newEstimate.projectName = this.translocoService.translate('mepEstimates.notInvitedToProject');
       newEstimate.hasAccessToProject = false;
     }
