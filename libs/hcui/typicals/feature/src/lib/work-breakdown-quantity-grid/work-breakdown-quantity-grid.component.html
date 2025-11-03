@@ -1,40 +1,30 @@
-<div id="workBreakdownSection" *transloco="let t; read: 'typicals'">
-  <mep-accordion
-    id="workBreakdownAccordion"
-    [heading]="t('workBreakdown.workBreakdownQuantity')"
-    [storageKey]="workBreakdownStorageKey"
+<div id="workBreakdownSection" *transloco="let t; read: 'typicals'" class="typicals-wbs-quantity-container">
+  <label class="theme-input-label">{{ t('workBreakdown.workBreakdown') }}</label>
+  <ng-select
+    #workBreakdownSelector
+    id="workBreakdown"
+    class="work-breakdown"
+    [items]="wbsCategories"
+    [(ngModel)]="selectedCategoryId"
+    [placeholder]="t('workBreakdown.placeholder')"
+    bindLabel="name"
+    bindValue="id"
+    [closeOnSelect]="true"
+    [clearable]="false"
+    [searchable]="false"
+    appendTo="body"
+    (change)="changeCategory($event)"
   >
-    <ng-template #sectionContents>
-      <div class="typicals-wbs-quantity-container">
-        <label class="theme-input-label">{{ t('workBreakdown.workBreakdown') }}</label>
-        <ng-select
-          #workBreakdownSelector
-          id="workBreakdown"
-          class="work-breakdown"
-          [items]="wbsCategories"
-          [(ngModel)]="selectedCategoryId"
-          [placeholder]="t('workBreakdown.placeholder')"
-          bindLabel="name"
-          bindValue="id"
-          [closeOnSelect]="true"
-          [clearable]="false"
-          [searchable]="false"
-          appendTo="body"
-          (change)="changeCategory($event)"
-        >
-        </ng-select>
-        <div>
-          <img id="info-outlined" src="assets/estimation/images/info-outlined.svg" alt="info-outlined" />
-          <span class="info-text">{{ t('workBreakdown.infoText') }}</span>
-        </div>
-        <div class="typical-wbs-container">
-          @defer (when tagsList.length > 0) {
-            <div class="typical-wbs-grid-container mep-grid mep-grid-compact action-items">
-              <mep-grid id="typicalWbsGrid" [gridOptions]="gridOptions"></mep-grid>
-            </div>
-          }
-        </div>
+  </ng-select>
+  <div>
+    <img id="info-outlined" src="assets/estimation/images/info-outlined.svg" alt="info-outlined" />
+    <span class="info-text">{{ t('workBreakdown.infoText') }}</span>
+  </div>
+  <div class="typical-wbs-container">
+    @defer (when tagsList.length > 0) {
+      <div class="typical-wbs-grid-container mep-grid mep-grid-compact action-items">
+        <mep-grid id="typicalWbsGrid" [gridOptions]="gridOptions"></mep-grid>
       </div>
-    </ng-template>
-  </mep-accordion>
+    }
+  </div>
 </div>

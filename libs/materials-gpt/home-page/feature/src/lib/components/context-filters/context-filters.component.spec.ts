@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContextFiltersComponent } from './context-filters.component';
 import { By } from '@angular/platform-browser';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 describe('ContextFiltersComponent', () => {
   let component: ContextFiltersComponent;
@@ -41,12 +42,18 @@ describe('ContextFiltersComponent', () => {
     expect(chipEls[2].nativeElement.classList).toContain('selected');
   });
 
-  it('should emit undefined for All Data chip', () => {
+  it('should emit DocumentType.AllData for All Data chip', () => {
     jest.spyOn(component.contextSelected, 'emit');
-    const allDataChip = component.chips.find((c) => c.value === undefined);
+    const allDataChip = component.chips.find((c) => c.value === DocumentType.AllData);
     component.selectContext(allDataChip!);
     fixture.detectChanges();
-    expect(component.selectedValue).toBeUndefined();
-    expect(component.contextSelected.emit).toHaveBeenCalledWith(undefined);
+    expect(component.selectedValue).toBe(DocumentType.AllData);
+    expect(component.contextSelected.emit).toHaveBeenCalledWith(DocumentType.AllData);
+  });
+
+  it('should emit selected context on init', () => {
+    const emitSpy = jest.spyOn(component.contextSelected, 'emit');
+    component.ngOnInit();
+    expect(emitSpy).toHaveBeenCalledWith(DocumentType.Invoice);
   });
 });

@@ -24,7 +24,7 @@
   height: 48px;
   width: 48px;
 
-  &:hover{
+  &:hover {
     background: $col_neutral_gray_1;
   }
 
@@ -36,7 +36,7 @@
     background: transparent;
     margin-top: 6.5px;
 
-    &:focus{
+    &:focus {
       outline: none;
     }
   }
@@ -142,4 +142,28 @@
   display: flex;
   justify-content: center;
   padding: 8px 0;
+}
+
+.trimble-assistant-icons {
+  height: 48px;
+  width: 48px;
+  border: none;
+  background: $col_white url('/assets/shared/images/ai-icon.svg') center no-repeat;
+  outline: none;
+
+  &:focus,
+  &:active {
+    border: none;
+    outline: none;
+  }
+
+  &:hover {
+    cursor: pointer;
+    background-image: url('/assets/shared/images/ai-icon-hover.svg');
+  }
+}
+.trimble-assistant-icons.trimble-assistant-active {
+  height: 48px;
+  width: 48px;
+  background-image: url('/assets/shared/images/ai-icon-active.svg');
 }

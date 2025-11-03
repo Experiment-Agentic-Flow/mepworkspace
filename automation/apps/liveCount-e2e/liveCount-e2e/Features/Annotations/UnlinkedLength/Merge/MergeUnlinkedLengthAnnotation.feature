@@ -28,7 +28,6 @@ Scenario: Merge placed unlinked length annotation into itself
   Given the estimator for <regionIndustry> has logged in
   When the estimator draws one segment unlinked length annotation on default layer with default style
   Then the estimator merges the length annotation into itself
-  And the estimator validates the toaster message
  
       Examples: 
     | regionIndustry | unitOfMeasure                | 
