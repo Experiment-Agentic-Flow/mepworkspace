@@ -615,7 +615,7 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('selectedNodeId', () => {
-    it('should select the tag matching the selectedNodeId when specified', () => {
+    it('should set the selected tag that matches the selectedNodeId', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
       component.selectedNodeId.set('2');
@@ -626,7 +626,7 @@ describe('WbsTagSelectComponent', () => {
       expect(selectedTag.nodeName).toBe('Node 2');
     });
 
-    it('should not have a selected tag when the selectedNodeId is null', () => {
+    it('should not set a selected tag when the selectedNodeId is null', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
       component.selectedNodeId.set(null);
@@ -636,16 +636,39 @@ describe('WbsTagSelectComponent', () => {
       expect(selectedTag).toBeUndefined();
     });
 
-    it('should clear selectedNodeId when a tag selection is made', () => {
+    it('should clear selectedNodeId when a tag is cleared', () => {
       // Set selectedNodeId first
-      component.selectedNodeId.set('2');
+      component.selectedNodeId.set('1');
       fixture.detectChanges();
 
-      // Simulate tag selection
+      // Simulate tag clearing
       component.onTagChanged(null);
       fixture.detectChanges();
 
       expect(component.selectedNodeId()).toBeNull();
+    });
+
+    it('should update the selectedNodeId when a tag selection is made and the selectedNodeId was set', () => {
+      // Set selectedNodeId first
+      component.selectedNodeId.set('1');
+      fixture.detectChanges();
+
+      // Simulate tag selection
+      component.onTagChanged({ id: '2'} as WbsNode);
+      fixture.detectChanges();
+
+      expect(component.selectedNodeId()).toBe('2');
+    });
+
+    it('should NOT update the selectedNodeId when a tag selection is made and the selectedNodeId was never set', () => {
+      component.selectedNodeId.set(undefined);
+      fixture.detectChanges();
+
+      // Simulate tag selection
+      component.onTagChanged({ id: '2'} as WbsNode);
+      fixture.detectChanges();
+
+      expect(component.selectedNodeId()).not.toBeDefined();
     });
   });
 });
