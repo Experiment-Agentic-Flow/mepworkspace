@@ -131,4 +131,20 @@ describe('Navigation Reducer', () => {
       expect(result).toBe(initialState);
     });
   });
+
+  describe('setTrimbleAssistantVisible action', () => {
+    it('should set isTrimbleAssistantVisible to true', () => {
+      const action = NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible: true });
+      const result: NavigationState = reducer(initialState, action);
+
+      expect(result.isTrimbleAssistantVisible).toBe(true);
+    });
+
+    it('should set isTrimbleAssistantVisible to false', () => {
+      const action = NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible: false });
+      const result: NavigationState = reducer({ ...initialState, isTrimbleAssistantVisible: true }, action);
+
+      expect(result.isTrimbleAssistantVisible).toBe(false);
+    });
+  });
 });
