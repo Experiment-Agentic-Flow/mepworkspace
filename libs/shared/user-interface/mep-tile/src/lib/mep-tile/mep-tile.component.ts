@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxButtonModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @Component({
   selector: 'mep-tile',
-  imports: [CommonModule, DxButtonModule],
+  imports: [CommonModule, DxButtonModule, AngularSvgIconModule],
   templateUrl: './mep-tile.component.html',
   styleUrl: './mep-tile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MepTileComponent {
-  /** Icon class for the tile (e.g., 'mona-icon icon-drawings') */
+  /** SVG icon path for the tile (e.g., '/assets/images/icon-drawings.svg') */
   icon = input.required<string>();
 
   /** Title text displayed in the tile */

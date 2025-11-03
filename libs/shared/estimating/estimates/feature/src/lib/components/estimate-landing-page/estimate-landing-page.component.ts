@@ -11,11 +11,10 @@ import { MepTileComponent } from '@hcworkspace/shared/user-interface/mep-tile';
 })
 export class EstimateLandingPageComponent {
   estimateName = '2435 Westmoor'; // TODO: Get from estimate context
-  doNotShowAgain = false;
 
   tiles = [
     {
-      icon: 'mona-icon icon-drawings',
+      icon: '/assets/images/menu/icon-drawings.svg',
       title: 'Drawings',
       description: 'Import and manage your construction drawings with precision and ease.',
       subDescriptions: ['Upload PDF files', 'Document version tracking'],
@@ -23,7 +22,7 @@ export class EstimateLandingPageComponent {
       action: () => this.onAddDrawings(),
     },
     {
-      icon: 'mona-icon icon-work-breakdown',
+      icon: '/assets/estimation/images/build.svg',
       title: 'Work Breakdowns',
       description: 'Organize your project into phases and manageable work segments.',
       subDescriptions: ['Create estimate level work structures', 'Phase and milestone tracking'],
@@ -31,7 +30,7 @@ export class EstimateLandingPageComponent {
       action: () => this.onSetupWorkBreakdowns(),
     },
     {
-      icon: 'mona-icon icon-designations',
+      icon: '/assets/images/icon-designations_20.svg',
       title: 'Designations',
       description: 'Designate speciality items that are associated with the group.',
       subDescriptions: ['Detect designations from schedules', 'Update prices with vendor quotes'],
@@ -39,7 +38,7 @@ export class EstimateLandingPageComponent {
       action: () => this.onCreateDesignation(),
     },
     {
-      icon: 'mona-icon icon-takeoff',
+      icon: '/assets/images/menu/icon-takeoff.svg',
       title: 'Takeoff',
       description: 'Measure and quantify materials directly from your drawings.',
       subDescriptions: ['Count objects and components', 'Integrated material database'],

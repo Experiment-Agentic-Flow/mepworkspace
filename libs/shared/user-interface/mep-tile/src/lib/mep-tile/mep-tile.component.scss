@@ -6,14 +6,15 @@
   flex-direction: column;
   background-color: colors.$col_neutral_white;
   border: 1px solid colors.$col_neutral_gray_1;
-  border-radius: 16px;
-  padding: 16px 8px;
+  border-radius: 8px;
+  padding: 16px 10px 10px 10px;
   gap: 16px;
-  min-width: 280px;
-  max-width: 400px;
+  width: 100%;
   height: 100%;
   box-sizing: border-box;
   transition: box-shadow 0.2s ease-in-out;
+  font-family: font.$sans-serif;
+  color: colors.$col_neutral_gray_10;
 
   &:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -30,20 +31,32 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    width: 24px;
+    height: 24px;
 
-    i {
-      font-size: 40px;
-      color: colors.$col_neutral_gray_7;
+    svg-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      ::ng-deep svg {
+        width: 24px;
+        height: 24px;
+
+        path {
+          fill: colors.$col_trimble_brand_blue;
+        }
+      }
     }
   }
 
   &__title {
     margin: 0;
-    font-family: font.$sans-serif;
     font-weight: font.$font-weight-semi-bold;
     font-size: 20px;
     line-height: 32px;
-    color: colors.$col_trimble_brand_neutral_gray;
   }
 
   &__content {
@@ -55,11 +68,9 @@
 
   &__description {
     margin: 0;
-    font-family: font.$sans-serif;
     font-weight: font.$font-weight-regular;
     font-size: 14px;
     line-height: 21px;
-    color: colors.$col_neutral_gray_7;
   }
 
   &__sub-descriptions {
@@ -69,11 +80,9 @@
 
     li {
       position: relative;
-      font-family: font.$sans-serif;
       font-weight: font.$font-weight-regular;
       font-size: 14px;
       line-height: 21px;
-      color: colors.$col_neutral_gray_7;
       margin-bottom: 4px;
 
       &:last-child {
@@ -84,7 +93,6 @@
         content: '•';
         position: absolute;
         left: -16px;
-        color: colors.$col_neutral_gray_7;
       }
     }
   }
@@ -93,52 +101,58 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
+
+    dx-button {
+      width: auto;
+    }
   }
+}
 
-  &__button {
-    width: auto;
+:host ::ng-deep .mep-tile__custom-button {
+  &.dx-button.dx-button-mode-outlined.dx-button-default {
+    width: auto !important;
+    border: 1px solid colors.$col_trimble_brand_blue !important;
+    border-radius: 8px !important;
+    background-color: transparent !important;
+    color: colors.$col_trimble_brand_blue !important;
+    font-family: font.$sans-serif !important;
+    font-weight: font.$font-weight-semi-bold !important;
+    font-size: 14px !important;
+    line-height: 16px !important;
+    padding: 8px 0 !important;
+    height: 32px !important;
+    min-width: auto !important;
+    max-width: none !important;
+    transition: all 0.2s ease-in-out;
 
-    ::ng-deep {
-      .dx-button {
-        width: auto;
-        border: 1px solid colors.$col_trimble_brand_neutral_gray;
-        border-radius: 4px;
-        background-color: transparent;
-        color: colors.$col_trimble_brand_neutral_gray;
-        font-family: font.$sans-serif;
-        font-weight: font.$font-weight-semi-bold;
-        font-size: 14px;
-        line-height: 16px;
-        padding: 8px 16px;
-        height: 32px;
-        transition: all 0.2s ease-in-out;
+    &:hover:not(.dx-state-disabled),
+    &.dx-state-hover:not(.dx-state-disabled) {
+      background-color: colors.$col_neutral_gray_0 !important;
+      border-color: colors.$col_neutral_gray_9 !important;
+      color: colors.$col_neutral_gray_9 !important;
+    }
 
-        &:hover {
-          background-color: colors.$col_neutral_gray_0;
-          border-color: colors.$col_neutral_gray_9;
-          color: colors.$col_neutral_gray_9;
-        }
+    &:focus,
+    &:focus-visible,
+    &.dx-state-focused {
+      outline: none !important;
+      box-shadow: none !important;
+    }
 
-        &:focus,
-        &:focus-visible {
-          background-color: colors.$col_neutral_gray_1;
-          border-color: colors.$col_trimble_brand_neutral_gray;
-          color: colors.$col_trimble_brand_neutral_gray;
-          outline: none;
-        }
+    &:focus:not(.dx-state-disabled),
+    &:focus-visible:not(.dx-state-disabled),
+    &:active:not(.dx-state-disabled),
+    &.dx-state-focused:not(.dx-state-disabled),
+    &.dx-state-active:not(.dx-state-disabled) {
+      background-color: colors.$col_neutral_gray_1 !important;
+      border-color: colors.$col_trimble_brand_blue !important;
+      color: colors.$col_trimble_brand_blue !important;
+    }
 
-        &:active {
-          background-color: colors.$col_neutral_gray_1;
-          border-color: colors.$col_trimble_brand_neutral_gray;
-          color: colors.$col_trimble_brand_neutral_gray;
-        }
-
-        .dx-button-content {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-      }
+    .dx-button-content {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
     }
   }
 }
