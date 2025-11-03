@@ -485,6 +485,31 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('discardPendingAnnotationGroups', () => {
+    it('should call discardPendingAnnotationGroup on the facade for each group ID', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const discardPendingAnnotationGroupSpy = jest.spyOn(annotationsFacade, 'discardPendingAnnotationGroup');
+
+      const groupIds = ['group-id-1', 'group-id-2', 'group-id-3'];
+
+      annotationsApi.discardPendingAnnotationGroups(groupIds);
+
+      expect(discardPendingAnnotationGroupSpy).toHaveBeenCalledTimes(3);
+      expect(discardPendingAnnotationGroupSpy).toHaveBeenCalledWith('group-id-1');
+      expect(discardPendingAnnotationGroupSpy).toHaveBeenCalledWith('group-id-2');
+      expect(discardPendingAnnotationGroupSpy).toHaveBeenCalledWith('group-id-3');
+    });
+
+    it('should handle empty array of group IDs', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const discardPendingAnnotationGroupSpy = jest.spyOn(annotationsFacade, 'discardPendingAnnotationGroup');
+
+      annotationsApi.discardPendingAnnotationGroups([]);
+
+      expect(discardPendingAnnotationGroupSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('commitPendingAnnotationGroupsByMultiPageId', () => {
     it('should commit pending annotation groups by multi page id', () => {
       const annotationsApi = TestBed.inject(AnnotationsApiService);

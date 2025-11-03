@@ -1,13 +1,14 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   EventEmitter,
   Input,
-  OnDestroy,
   OnInit,
   Output,
   ViewChild,
   computed,
+  inject,
 } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
@@ -21,9 +22,10 @@ import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projec
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
-import { take, takeWhile } from 'rxjs';
+import { take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-job',
@@ -31,7 +33,7 @@ import { EstimationStatusTypes } from '../../containers/jobs/configuration/proje
   styleUrls: ['./manage-job.component.scss'],
   standalone: false,
 })
-export class ManageJobComponent implements OnInit, OnDestroy {
+export class ManageJobComponent implements OnInit {
   @Input() isPopUpVisible: boolean;
   @Input() projectId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
@@ -56,8 +58,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
   projects: ProjectResponse[];
-  isAlive: boolean;
-  isNoProjectSelected: boolean;
 
   canSelectMeasurementUnits = computed(() => {
     const region = this.applicationSettingsApi.region();
@@ -66,6 +66,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
   user: string;
+  isTrimbleConnectProjectsFeatureEnabled = false;
+
+  private isNoProjectSelected: boolean;
+
+  private readonly destroy: DestroyRef = inject(DestroyRef);
 
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
@@ -76,7 +81,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     private authenticateApi: AuthenticateApi,
     private industriesApi: IndustriesApi
   ) {
-    this.isAlive = true;
     this.jobForm = new FormGroup({
       name: new FormControl('', [Validators.required, this.whitespaceValidator]),
       measurementSystem: new FormControl(this.getDefaultMeasurementSystem(), [Validators.required]),
@@ -96,14 +100,15 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.setAvailableIndustries();
     this.loadPreviousIndustry();
 
-    this.stateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+    this.stateService.allUserProjects$.pipe(takeUntilDestroyed(this.destroy)).subscribe((projects) => {
       const projectsCopy = cloneDeep(projects);
       this.projects = projectsCopy.sort((a, b) => a.name?.localeCompare(b.name));
     });
 
     this.stateService.hasProjectsFeatureOnLC$
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntilDestroyed(this.destroy))
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
+        this.isTrimbleConnectProjectsFeatureEnabled = isTrimbleConnectProjectsFeatureEnabled;
         this.isNoProjectSelected =
           isTrimbleConnectProjectsFeatureEnabled && (this.projectId === NO_PROJECT || this.isOnAllJobsPage);
       });
@@ -113,10 +118,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.authenticateApi.userName$.pipe(take(1)).subscribe((userName) => {
       this.user = userName;
     });
-  }
-
-  ngOnDestroy(): void {
-    this.isAlive = false;
   }
 
   closePopUp() {
@@ -129,17 +130,71 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   onShowing() {
-    this.selectedProjectId = this.projectId;
+    this.isSubmitted = false;
     this.setDefaultValues();
-    if (!this.isNewJob) {
-      this.jobForm.controls.name.setValue(this.selectedEstimate.name);
-      const localisedIndustry = this.translocoService.translate(
-        `mepEstimates.industry.${this.selectedEstimate.industry.toLowerCase()}`
-      );
-      this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
-      this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
-      this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
-      this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None;
+    if (this.isNewJob) {
+      this.jobForm.reset({
+        name: '',
+        measurementSystem: this.getDefaultMeasurementSystem(),
+      });
+
+      if (this.isNoProjectSelected) {
+        this.selectedProject = this.createNewProjectOption;
+      } else {
+        this.selectedProjectId = this.projectId;
+        this.selectedProject = this.projects.find((item) => item.id === this.selectedProjectId);
+      }
+    } else {
+      this.populateFormForEdit();
+    }
+  }
+
+  private setDefaultValues() {
+    this.setAvailableIndustries();
+    this.loadPreviousIndustry();
+
+    this.jobForm.controls.measurementSystem.setValue(this.getDefaultMeasurementSystem());
+
+    this.setDefaultStatus();
+  }
+
+  private populateFormForEdit() {
+    this.jobForm.controls.name.setValue(this.selectedEstimate.name);
+    const localisedIndustry = this.translocoService.translate(
+      `mepEstimates.industry.${this.selectedEstimate.industry.toLowerCase()}`
+    );
+    this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
+    this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
+    this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
+    this.selectedStatusId = EstimationStatusTypes[this.selectedEstimate.status] ?? EstimationStatusTypes.None;
+    this.selectedProjectId = this.selectedEstimate.projectId;
+
+    if (this.isTrimbleConnectProjectsFeatureEnabled) {
+      this.initializeSelectedProjectForEdit();
+    }
+  }
+
+  private initializeSelectedProjectForEdit() {
+    if (!this.selectedProjectId) {
+      this.selectedProject = null;
+      return;
+    }
+
+    if (this.selectedProjectId === NO_PROJECT) {
+      this.selectedProject = this.createNewProjectOption;
+      return;
+    }
+
+    const userProject = this.projects.find((item) => item.id === this.selectedProjectId);
+
+    if (userProject) {
+      this.selectedProject = userProject;
+    } else {
+      // User doesn't have access to this project
+      this.selectedProject = {
+        id: this.selectedProjectId,
+        name: this.translocoService.translate('mepEstimates.notInvitedToProject'),
+      } as ProjectResponse;
     }
   }
 
@@ -150,41 +205,70 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   onSubmit() {
     this.isSubmitted = true;
 
-    if (this.jobForm.valid) {
-      const job: Estimate = this.jobForm.value as Estimate;
-      job.name = job.name.trim();
-      job.projectId = this.selectedProjectId;
-      job.industry = this.currentIndustry.type;
-      job.version = 2;
-      job.status = this.selectedStatusId;
+    if (!this.jobForm.valid) {
+      return;
+    }
 
-      if (this.isNoProjectSelected) {
-        this.storeSelectedIndustry();
-      }
+    const job = this.buildJobFromForm();
+    const isCreatingNewProject = !!this.selectedProject && this.selectedProject === this.createNewProjectOption;
 
-      if (!this.isNewJob) {
-        this.mapFormFieldsToSelectedEstimate();
-        this.estimatesApi.updateSelectedEstimate(this.selectedEstimate);
-      } else {
-        job.estimatorName = this.user;
-        if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
-          this.livecountJobsFacade.manageJobWithNewProject(job);
-        } else {
-          this.stateService.createEstimate(job);
-        }
-      }
+    if (this.isNewJob) {
+      this.handleNewJobSubmission(job, isCreatingNewProject);
+    } else {
+      this.handleExistingJobUpdate(isCreatingNewProject);
+    }
 
-      this.close.emit(true);
+    this.close.emit(true);
+  }
+
+  private buildJobFromForm(): Estimate {
+    const job: Estimate = {
+      ...this.jobForm.value,
+      name: this.jobForm.value.name.trim(),
+      projectId: this.selectedProjectId,
+      industry: this.currentIndustry.type,
+      version: 2,
+      status: this.selectedStatusId,
+      estimatorName: this.user,
+    } as Estimate;
+
+    if (this.isNoProjectSelected) {
+      this.storeSelectedIndustry();
+    }
+
+    return job;
+  }
+
+  private handleNewJobSubmission(job: Estimate, isCreatingNewProject: boolean): void {
+    if (isCreatingNewProject) {
+      this.livecountJobsFacade.manageJobWithNewProject(job);
+    } else {
+      this.stateService.createEstimate(job);
     }
   }
 
-  mapFormFieldsToSelectedEstimate() {
-    this.selectedEstimate.name = this.jobForm.controls.name.value;
-    this.selectedEstimate.projectId = this.selectedProjectId;
+  private handleExistingJobUpdate(isCreatingNewProject: boolean): void {
+    this.mapFormFieldsToSelectedEstimate(!isCreatingNewProject);
+
+    if (isCreatingNewProject) {
+      this.livecountJobsFacade.updateJobWithNewProject(this.selectedEstimate);
+    } else {
+      this.estimatesApi.updateSelectedEstimate(this.selectedEstimate);
+    }
+  }
+
+  private mapFormFieldsToSelectedEstimate(includeProjectId: boolean = true) {
+    this.selectedEstimate.name = this.jobForm.controls.name.value.trim();
     this.selectedEstimate.industry = this.currentIndustry.type;
     this.selectedEstimate.version = 2;
     this.selectedEstimate.status = this.selectedStatusId;
     this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
+    if (this.selectedProject === this.createNewProjectOption) {
+      this.selectedEstimate.projectId = NO_PROJECT;
+    }
+    if (includeProjectId) {
+      this.selectedEstimate.projectId = this.selectedProjectId;
+    }
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -212,21 +296,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   private getDefaultMeasurementSystem() {
     const region = this.applicationSettingsApi.region();
     return region === 'US' || region === 'CA' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-  }
-
-  private setDefaultValues() {
-    this.setAvailableIndustries();
-    this.loadPreviousIndustry();
-
-    this.jobForm.controls.measurementSystem.setValue(this.getDefaultMeasurementSystem());
-
-    if (this.isNoProjectSelected) {
-      this.selectedProject = this.createNewProjectOption;
-    } else {
-      const selectedProject = this.projects.find((item) => item.id === this.selectedProjectId);
-      this.selectedProject = selectedProject;
-    }
-    this.setDefaultStatus();
   }
 
   private setDefaultStatus() {

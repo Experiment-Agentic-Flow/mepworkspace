@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   effect,
   inject,
   OnDestroy,
@@ -115,8 +116,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   disableBottomPanel$ = new BehaviorSubject(false);
   selectedEstimateLineItem: EstimateLineItem;
   private splitSizeStorageKey: string;
-  isSpinnerVisible = new BehaviorSubject<boolean>(false);
-  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
+
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
   estimateLineItem: EstimateLineItem;
@@ -135,9 +135,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  readonly isChangeScaleInProgress$ = this.drawingsApi.isChangeScaleInProgress$.pipe(
-    map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
-  );
+  readonly isSpinnerVisible = signal(false);
+
+  readonly isChangeScaleInProgress = computed(() => {
+    return this.drawingsApi.isChangeScaleInProgress() && this.drawingsApi.showSpinnerDuringScaleChange;
+  });
+
   bottomContainerConfig: TakeoffContainersStorage;
   isBottomPanelVisible = signal<boolean | undefined>(undefined);
 
@@ -769,7 +772,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   onToggleSpinner(value: boolean) {
-    this.isSpinnerVisible.next(value);
+    this.isSpinnerVisible.set(value);
   }
 
   private setDetailWhenIsLinkToEstimateStep() {

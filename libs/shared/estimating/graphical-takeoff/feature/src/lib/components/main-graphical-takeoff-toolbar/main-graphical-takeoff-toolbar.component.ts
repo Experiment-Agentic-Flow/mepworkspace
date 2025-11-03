@@ -12,7 +12,7 @@ import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphic
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonData, ToolbarButtonDataGroup } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -47,7 +47,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   ];
 
   readonly takeoffButtonsDataSource = computed(() => {
-    const data: ToolbarButtonData[] = [];
+    const data: (ToolbarButtonData | ToolbarButtonDataGroup)[] = [];
     if (this.sharedGraphicalTakeoffFeatures.areaTool()) {
       data.push(this.toolbarButtonsConfig.areaTakeoff);
     }
@@ -55,7 +55,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     data.push(this.toolbarButtonsConfig.lengthTakeoff);
 
     if (this.sharedGraphicalTakeoffFeatures.autoBranching()) {
-      data.push(this.toolbarButtonsConfig.pathway);
+      data.push(this.toolbarButtonsConfig.autoBranching);
     }
 
     data.push(this.toolbarButtonsConfig.manualCountTakeoff);

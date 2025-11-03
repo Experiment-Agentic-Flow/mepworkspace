@@ -18,7 +18,7 @@ describe('LoginComponent', () => {
 
     const stateServiceStub = {
         isAuthenticated$: EMPTY,
-        tradeServiceLink: 'https://example.com/trade-service'
+        tradeServiceUrl: 'https://example.com/trade-service'
     };
 
     //#endregion
@@ -60,7 +60,7 @@ describe('LoginComponent', () => {
     });
 
     it("should initialize tradeServiceLink correctly", () => {
-        expect(component.tradeServiceLink).toBe(`<a href="${stateServiceStub.tradeServiceLink}" target="_blank">Trade Service</a>`);
+        expect(component.tradeServiceLink).toBe(`<a href="${stateServiceStub.tradeServiceUrl}" target="_blank">Trade Service</a>`);
     });
 
     it("should navigate to the Home page on signInClick", () => {
