@@ -49,6 +49,15 @@ export class HomePageComponent {
       variant: ChatUiVariants.Minimal,
       environment: 'development',
       hideModelSelection: true,
+      translations: {
+        en: {
+          chat: {
+            input: {
+              placeholder: 'Ask me anything about your uploaded documents',
+            },
+          },
+        },
+      },
     };
   }
 
