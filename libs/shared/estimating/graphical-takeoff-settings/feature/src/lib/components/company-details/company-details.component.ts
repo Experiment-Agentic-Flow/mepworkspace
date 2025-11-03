@@ -194,13 +194,13 @@ export class CompanyDetailsComponent implements OnDestroy, AfterViewInit {
   }
 
   onCompanyDropZoneEnter = (e: any) => {
-    if (e.dropZoneElement?.id === 'company-files-dropzone') {
+    if (e.dropZoneElement?.id === 'companyFilesDropzone') {
       this.isCompanyDropActive = true;
     }
   };
 
   onCompanyDropZoneLeave = (e: any) => {
-    if (e.dropZoneElement?.id === 'company-files-dropzone') {
+    if (e.dropZoneElement?.id === 'companyFilesDropzone') {
       this.isCompanyDropActive = false;
     }
   };

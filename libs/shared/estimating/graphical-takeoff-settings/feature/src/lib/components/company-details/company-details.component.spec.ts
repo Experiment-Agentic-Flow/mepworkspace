@@ -501,7 +501,7 @@ describe('CompanyDetailsComponent', () => {
   describe('CompanyDropZone', () => {
     it('should set isCompanyDropActive to true when entering the company dropzone', () => {
       const mockEvent = {
-        dropZoneElement: { id: 'company-files-dropzone' },
+        dropZoneElement: { id: 'companyFilesDropzone' },
       };
 
       component.isCompanyDropActive = false;
@@ -523,7 +523,7 @@ describe('CompanyDetailsComponent', () => {
 
     it('should set isCompanyDropActive to false when leaving the company dropzone', () => {
       const mockEvent = {
-        dropZoneElement: { id: 'company-files-dropzone' },
+        dropZoneElement: { id: 'companyFilesDropzone' },
       };
 
       component.isCompanyDropActive = true;
