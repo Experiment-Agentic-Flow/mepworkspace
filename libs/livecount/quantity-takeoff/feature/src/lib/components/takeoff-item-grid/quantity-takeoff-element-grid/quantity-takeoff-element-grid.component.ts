@@ -32,6 +32,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Input() id: any;
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
+  @Input() shouldAddElement: boolean;
   @Input() set scrollLeft(value: number) {
     this.parentGridScrollValue = value;
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
@@ -51,14 +52,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   ngOnInit(): void {
     this.setUpGridOptions();
-    this.quantityTakeoffManagerFacade.addManualElementToItem$ 
-      .pipe(
-        filter((request) => !!request && request.parentData.id === this.id),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((request) => {
-        this.handleAddManualElementToItem(request.parentData);
-      })
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
       this.isItemRowSelected = false;
@@ -79,15 +72,18 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         this.selectedRow = row;
       }
     });
-  }
-
-  ngOnChanges(changes: any) {
+  }  ngOnChanges(changes: any) {
     if (
       changes.gridState &&
       changes.gridState.currentValue &&
       !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
     ) {
       this.setGridState();
+    }
+
+    // Handle when we should add a manual element to this specific grid
+    if (changes.shouldAddElement?.currentValue === true) {
+      this.handleAddManualElementToItem();
     }
   }
 
@@ -221,9 +217,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     }
   };
 
-  private async handleAddManualElementToItem(parentItem: any): Promise<void> {
+  private async handleAddManualElementToItem(): Promise<void> {
     const gridInstance = this.elementGrid?.dxGrid?.instance;
-    if (!gridInstance) return;
 
     const dataSource = gridInstance.getDataSource();
     try {
@@ -236,8 +231,10 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     const newElementNumber = totalElements + 1;
 
     gridInstance.addRow();
-    gridInstance.cellValue(0, 'itemDescription', `${parentItem.itemDescription} (${newElementNumber})`);
-    gridInstance.cellValue(0, 'itemType', parentItem.itemType || '');
+    const baseDescription = this.selectedRow?.itemDescription || '';
+    gridInstance.cellValue(0, 'itemDescription', `${baseDescription} (${newElementNumber})`);
+    const itemTypeValue = this.selectedRow?.itemType ?? '';
+    gridInstance.cellValue(0, 'itemType', itemTypeValue);
     gridInstance.cellValue(0, 'origin', OriginType.manual);
     gridInstance.repaint();
   }

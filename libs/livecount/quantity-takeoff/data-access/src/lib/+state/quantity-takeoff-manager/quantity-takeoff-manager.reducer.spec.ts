@@ -293,25 +293,6 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('addManualElementToItem', () => {
-    it('should set addManualElementToItem with parentData', () => {
-      const parentData: QuantityTakeoffItem = {
-        id: 'parent-123',
-        itemDescription: 'Parent Item',
-        itemType: QuantityTakeoffItemType.other,
-        origin: OriginType.manual,
-        estimateId: 'est-456',
-      };
-
-      const result = quantityTakeoffManagerReducer(
-        state,
-        quantityTakeoffManagerAction.addManualElementToItem({ parentData })
-      );
-
-      expect(result.addManualElementToItem).toEqual({ parentData });
-    });
-  });
-
   describe('setFieldsToProject', () => {
     it('should set FieldsToProject to value on setFieldsToProject Action', () => {
       state.fieldsToProject = undefined;

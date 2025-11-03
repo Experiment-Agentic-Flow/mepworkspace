@@ -187,23 +187,6 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getAddManualElementToItem', () => {
-    it('should return addManualElementToItem from state', () => {
-      const parentData: QuantityTakeoffItem = {
-        id: 'parent-123',
-        itemDescription: 'Parent Item',
-        itemType: QuantityTakeoffItemType.other,
-        origin: OriginType.manual,
-        estimateId: 'est-456',
-      };
-      quantityTakeoffManagerState.addManualElementToItem = { parentData };
-
-      const result = quantityTakeoffManagerQuery.getAddManualElementToItem(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.addManualElementToItem);
-    });
-  });
-
   describe('getIsElementResetting', () => {
     it('should return isElementResetting from state', () => {
       quantityTakeoffManagerState.isElementResetting = true;

@@ -44,7 +44,6 @@ export enum QuantityTakeoffManagerActionTypes {
   AddTakeoffEntry = '[Quantity Takeoff Manager] Add Takeoff Entry',
   AddTakeoffEntrySuccess = '[Quantity Takeoff Manager] Add Takeoff Entry Success',
   AddTakeoffEntryFailure = '[Quantity Takeoff Manager] Add Takeoff Entry Failure',
-  AddManualElementToItem = '[Quantity Takeoff Manager] Add Manual Element To Item',
 }
 
 export const rowSelected = createAction(
@@ -199,9 +198,4 @@ export const addTakeoffEntrySuccess = createAction(
 export const addTakeoffEntryFailure = createAction(
   QuantityTakeoffManagerActionTypes.AddTakeoffEntryFailure,
   props<{ error: any }>()
-);
-
-export const addManualElementToItem = createAction(
-  QuantityTakeoffManagerActionTypes.AddManualElementToItem,
-  props<{ parentData: QuantityTakeoffItem }>()
 );
