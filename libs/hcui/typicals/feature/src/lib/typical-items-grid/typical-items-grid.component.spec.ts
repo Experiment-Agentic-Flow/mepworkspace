@@ -136,7 +136,7 @@ describe('TypicalItemsGridComponent', () => {
   });
 
   describe('Wbs Cell Extensions', () => {
-    it('should return true for isWbsCellHidden when column matches selectedWbsCategory name', () => {
+    it('should return true for isWbsCellHidden when category matches selected wbs category', () => {
       // Setup selectedWbsCategory signal
       fixture.componentRef.setInput('selectedWbsCategory', { id: 'cat1', name: 'workBreakdown1' });
       fixture.detectChanges();
@@ -154,6 +154,15 @@ describe('TypicalItemsGridComponent', () => {
       fixture.componentRef.setInput('selectedWbsCategory', { id: 'cat1', name: 'workBreakdown1' });
       fixture.detectChanges();
       const cell = { column: { dataField: 'workBreakdown2' } }; // differing wbs
+      const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+      expect(ext.isWbsCellHidden(cell)).toBe(false);
+    });
+
+    it('should return false for isWbsCellHidden when there is no selected wbs category', () => {
+      fixture.componentRef.setInput('selectedWbsCategory', undefined);
+      fixture.detectChanges();
+      const cell = { column: { dataField: 'workBreakdown2' } };
       const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
 
       expect(ext.isWbsCellHidden(cell)).toBe(false);

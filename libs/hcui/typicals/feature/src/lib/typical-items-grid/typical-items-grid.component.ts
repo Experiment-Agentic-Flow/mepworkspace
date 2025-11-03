@@ -117,7 +117,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
      const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
       isWbsCellHidden: (cell) => {
-        return cell.column.dataField.toLowerCase() == this.selectedWbsCategory()?.name.toLocaleLowerCase() },
+        return !!this.selectedWbsCategory() && cell.column.dataField.toLowerCase() == this.selectedWbsCategory().name.toLocaleLowerCase() },
       isWbsCellReadOnly: (_) => true,
     };
     const combinedExtensionMethods = {

@@ -130,7 +130,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
 
   describe('WBS', () => {
     describe('Editing', () => {
-      it('should not allow edits to wbs field that matches the typical header wbs category', fakeAsync(() => {
+      it('should not allow edits to wbs field when category matches the typical header wbs category', fakeAsync(() => {
         // Arrange
         fixture.detectChanges();
         component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
@@ -160,7 +160,37 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         expect(mockEditingStartEvent.cancel).toBe(true);
       }));
 
-      it('should allow edits to wbs field that do NOT match the typical header wbs category', fakeAsync(() => {
+      it('should not allow edits to wbs field when typical header has no wbs category set', fakeAsync(() => {
+        // Arrange
+        fixture.detectChanges();
+        component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
+        const mockTypicalRowDetails = {
+          selectedWbsCategoryName: undefined, // no typical header category
+          parentLineItemId: mockTypicalHeaderId,
+          lineItems: [
+            {
+              id: 'line-1',
+              itemDescription: 'Item 1',
+              metadata: { createdDate: new Date() },
+            },
+          ],
+        };
+
+        // Set the selectedWbsCategoryName in the component
+        auditTrailExpandedRowDetailsSubject.next([mockTypicalRowDetails]);
+        tick(100);
+
+        // Act
+        const mockEditingStartEvent = {
+          column: { dataField: 'workBreakdown1' }, // matches typical category but different casing
+          cancel: false,
+        };
+        component.onEditingStart(mockEditingStartEvent as any);
+
+        expect(mockEditingStartEvent.cancel).toBe(true);
+      }));
+
+      it('should allow edits to wbs field when category does NOT match the typical header wbs category', fakeAsync(() => {
         // Arrange
         fixture.detectChanges();
         component.typicalDetailGrid = { dxGrid: { instance: { refresh: () => {} } } } as any;
@@ -294,32 +324,76 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         expect(mockEstimateTakeoffFacade.updateEstimateLineItemsWbs).not.toHaveBeenCalled();
       });
     });
-  });
 
-  describe('Wbs Cell Extensions', () => {
-    it('should return true for isWbsCellHidden and isWbsCellReadOnly when column matches selectedWbsCategory name', () => {
-      // Setup selectedWbsCategory signal
-      component.headerWbsCategoryName.set('WorkBreakdown1'); // matching
-      fixture.detectChanges();
+    describe('Cell Extensions', () => {
+      describe('isWbsCellHidden', () => {
+        it('should return true for isWbsCellHidden when category matches expanded typical wbs category', () => {
+          // Setup selectedWbsCategory signal
+          component.headerWbsCategoryName.set('WorkBreakdown1'); // matching
+          fixture.detectChanges();
 
-      // Simulate cell object
-      const cell = { column: { dataField: 'workBreakdown1' } }; // matching
+          // Simulate cell object
+          const cell = { column: { dataField: 'workBreakdown1' } }; // matching
 
-      // Get extension methods
-      const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+          // Get extension methods
+          const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
 
-      expect(ext.isWbsCellHidden(cell)).toBe(true);
-      expect(ext.isWbsCellReadOnly(cell)).toBe(true);
-    });
+          expect(ext.isWbsCellHidden(cell)).toBe(true);
+          expect(ext.isWbsCellReadOnly(cell)).toBe(true);
+        });
 
-    it('should return false for isWbsCellHidden when column does not match selectedWbsCategory name', () => {
-      component.headerWbsCategoryName.set('workBreakdown1'); // not matching
-      fixture.detectChanges();
-      const cell = { column: { dataField: 'workBreakdown2' } }; // not matching
-      const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+        it('should return false for isWbsCellHidden when category does not match typical wbs category', () => {
+          component.headerWbsCategoryName.set('workBreakdown1'); // not matching
+          fixture.detectChanges();
+          const cell = { column: { dataField: 'workBreakdown2' } }; // not matching
+          const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
 
-      expect(ext.isWbsCellHidden(cell)).toBe(false);
-      expect(ext.isWbsCellReadOnly(cell)).toBe(false);
+          expect(ext.isWbsCellHidden(cell)).toBe(false);
+        });
+
+        it('should return false for isWbsCellHidden when typical wbs category is not defined', () => {
+          component.headerWbsCategoryName.set(undefined); // not set
+          fixture.detectChanges();
+          const cell = { column: { dataField: 'workBreakdown2' } };
+          const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+          expect(ext.isWbsCellHidden(cell)).toBe(false);
+        });
+      });
+
+      describe('isWbsCellReadOnly', () => {
+        it('should return true when category matches typical wbs category', () => {
+          // Setup selectedWbsCategory signal
+          component.headerWbsCategoryName.set('WorkBreakdown1'); // matching
+          fixture.detectChanges();
+
+          // Simulate cell object
+          const cell = { column: { dataField: 'workBreakdown1' } }; // matching
+
+          // Get extension methods
+          const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+          expect(ext.isWbsCellReadOnly(cell)).toBe(true);
+        });
+
+         it('should return true when a typical wbs category is not defined', () => {
+          component.headerWbsCategoryName.set(undefined); // no wbs set
+          fixture.detectChanges();
+          const cell = { column: { dataField: 'workBreakdown2' } };
+          const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+          expect(ext.isWbsCellReadOnly(cell)).toBe(true);
+        });
+
+        it('should return false when category does not match typical wbs category', () => {
+          component.headerWbsCategoryName.set('workBreakdown1'); // not matching
+          fixture.detectChanges();
+          const cell = { column: { dataField: 'workBreakdown2' } }; // not matching
+          const ext: WbsCellTemplateExtensions = component.gridOptions.extensionMethods;
+
+          expect(ext.isWbsCellReadOnly(cell)).toBe(false);
+        });
+      });
     });
   });
 

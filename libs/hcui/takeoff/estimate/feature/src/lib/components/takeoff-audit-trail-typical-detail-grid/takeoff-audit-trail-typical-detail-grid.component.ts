@@ -60,8 +60,12 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
 
     const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
-      isWbsCellReadOnly: (cell) => this.isCellWbsMatchingTypicalWbs(cell.column.dataField),
-      isWbsCellHidden: (cell) => this.isCellWbsMatchingTypicalWbs(cell.column.dataField),
+      isWbsCellReadOnly: (cell) => {
+        return !this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(cell.column.dataField)
+      },
+      isWbsCellHidden: (cell) => {
+        return this.isCellWbsMatchingTypicalWbs(cell.column.dataField)
+      },
     };
     const combinedExtensionMethods = {
       ...wbsCellTemplateExtensions,
@@ -125,7 +129,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   }
 
   onEditingStart(e) {
-    if (this.isCellWbsMatchingTypicalWbs(e.column.dataField)) {
+    if (!this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(e.column.dataField)) {
       e.cancel = true;
     }
   }
@@ -147,7 +151,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   }
 
   private isCellWbsMatchingTypicalWbs(dataField: string) {
-    return dataField.toLowerCase() === this.headerWbsCategoryName().toLocaleLowerCase();
+    return dataField.toLowerCase() === this.headerWbsCategoryName()?.toLocaleLowerCase();
   }
 
   private buildWbsUpdate(
