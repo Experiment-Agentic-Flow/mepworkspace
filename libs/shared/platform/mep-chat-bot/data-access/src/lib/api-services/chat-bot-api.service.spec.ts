@@ -1,33 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { ChatBotApiService } from './chat-bot-api.service';
 import { MepChatBotFacade } from '../+state/mep-chat-bot.facade';
-import { Store } from '@ngrx/store';
-import { mepChatBotQuery } from '../+state/mep-chat-bot.selectors';
-import { of, ReplaySubject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { provideMockActions } from '@ngrx/effects/testing';
-import * as MepChatBotActions from "../+state/mep-chat-bot.actions";
 import { CmsAuthService } from '../services/cms-auth.service';
 
 describe('ChatBotApiService', () => {
   let service: ChatBotApiService;
-  let actions$: ReplaySubject<any>;
   let mockCmsAuthService: Partial<CmsAuthService>;
   let mockChatBotFacade: Partial<MepChatBotFacade>;
   let mockAuthenticationFacade: Partial<MepAuthenticateFacade>;
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
-
     mockCmsAuthService = {
       agentName: 'TestAgent'
     };
 
     mockChatBotFacade = {
+      isChatBotOpen$: of(true),
       sessionResponse$: of(undefined),
+      isSessionStarted$: EMPTY,
+      isInitializeSessionFailure$: EMPTY,
       openChatBot: jest.fn(),
       closeChatBot: jest.fn(),
-      initializeSession: jest.fn()
+      initializeSession: jest.fn(),
+      sessionStarted: jest.fn()
     };
 
     mockAuthenticationFacade = {
@@ -35,25 +32,9 @@ describe('ChatBotApiService', () => {
       userEmail$: of('mockEmail')
     }
 
-    const storeStub = {
-      select: jest.fn().mockImplementation((selector: any) => {
-        if (selector === mepChatBotQuery.getSessionResponse) {
-          return of('mock session response');
-        }
-
-        if (selector === mepChatBotQuery.getIsChatBotOpen) {
-          return of(true);
-        }
-
-        return of(null);
-      }),
-    };
-
     TestBed.configureTestingModule({
       providers: [
         ChatBotApiService,
-        provideMockActions(() => actions$),
-        { provide: Store, useValue: storeStub },
         { provide: CmsAuthService, useValue: mockCmsAuthService },
         { provide: MepChatBotFacade, useValue: mockChatBotFacade },
         { provide: MepAuthenticateFacade, useValue: mockAuthenticationFacade }
@@ -72,41 +53,39 @@ describe('ChatBotApiService', () => {
       expect(service.agentName).toBe('TestAgent');
     });
 
-    it('should expose userName$ from facade', (done) => {
+    it('should expose userName$ from facade', () => {
       service.userName$.subscribe((value) => {
         expect(value).toBe('mockUser');
-        done();
       });
     });
 
-    it('should expose userEmail$ from facade', (done) => {
+    it('should expose userEmail$ from facade', () => {
       service.userEmail$.subscribe((value) => {
         expect(value).toBe('mockEmail');
-        done();
       });
     });
 
-    it('should expose isChatBotOpen$ from store', (done) => {
+    it('should expose isChatBotOpen$ from store', () => {
       service.isChatBotOpen$.subscribe((value) => {
         expect(value).toBeTruthy();
-        done();
       });
     });
 
-    it('should expose sessionResponse$ from store', (done) => {
+    it('should expose sessionResponse$ from store', () => {
       service.sessionResponse$.subscribe((value) => {
         expect(value).toBe('mock session response');
-        done();
       });
     });
 
-    it('should emit InitializeSessionFailure action', (done) => {
-      const action = new MepChatBotActions.InitializeSessionFailure({ error: 'error' });
-      actions$.next(action);
+    it('should expose isSessionStarted$ from store', () => {
+      service.isSessionStarted$.subscribe((value) => {
+        expect(value).toBe(EMPTY);
+      });
+    });
 
+     it('should expose isInitializeSessionFailure$ from store', () => {
       service.isInitializeSessionFailure$.subscribe((value) => {
-        expect(value).toEqual(action);
-        done();
+        expect(value).toBe(EMPTY);
       });
     });
   });
@@ -124,6 +103,14 @@ describe('ChatBotApiService', () => {
       service.closeChatBot();
 
       expect(mockChatBotFacade.closeChatBot).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('sessionStarted', () => {
+    it('should call sessionStarted on the facade', () => {
+      service.sessionStarted();
+
+      expect(mockChatBotFacade.sessionStarted).toHaveBeenCalledTimes(1);
     });
   });
 

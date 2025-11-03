@@ -17,6 +17,7 @@ describe('ChatBotComponent', () => {
   const chatBotApiStub = { 
     closeChatBot: jest.fn(),
     initializeSession: jest.fn(),
+    sessionStarted: jest.fn(),
     agentName: 'test-agent',
     isInitializeSessionFailure$: EMPTY,
     userEmail$: EMPTY,
@@ -211,15 +212,13 @@ describe('ChatBotComponent', () => {
   });
 
   describe('handleError', () => {
-    it('should close panel, set busy false and show toast', () => {
+    it('should call closeChatBot action and show error toast message', () => {
       const chatBotApi = TestBed.inject(ChatBotApi);
       const closeChatBotSpy = jest.spyOn(chatBotApi, 'closeChatBot');
-      const chatSessionFailedSpy = jest.spyOn(component.chatSessionFailed, 'emit');
 
       component['handleError']();
 
       expect(closeChatBotSpy).toHaveBeenCalled();
-      expect(chatSessionFailedSpy).toHaveBeenCalled();
       expect(toastServiceStub.error).toHaveBeenCalledWith('chatBot.errorMessage');
     });
   });

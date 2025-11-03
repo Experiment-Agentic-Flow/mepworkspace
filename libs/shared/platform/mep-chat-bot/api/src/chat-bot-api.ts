@@ -8,10 +8,12 @@ export abstract class ChatBotApi {
     abstract userEmail$: Observable<string>;
     abstract userName$: Observable<string>;
     abstract isChatBotOpen$: Observable<boolean>;
+    abstract isSessionStarted$: Observable<void>;
     abstract sessionResponse$: Observable<SessionResponse>;
     abstract isInitializeSessionFailure$: Observable<void>;
 
     abstract openChatBot(): void;
     abstract closeChatBot(): void;
+    abstract sessionStarted(): void;
     abstract initializeSession(agentName: string): void;
 }
