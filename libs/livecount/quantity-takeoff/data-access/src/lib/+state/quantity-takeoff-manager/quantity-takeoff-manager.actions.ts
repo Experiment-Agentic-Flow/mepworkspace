@@ -7,6 +7,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
@@ -91,7 +92,7 @@ export const setGridEdited = createAction(
 
 export const set3DObjectsToHighlight = createAction(
   QuantityTakeoffManagerActionTypes.Set3DObjectsToHighlight,
-  props<{ value: number[] }>()
+  props<{ value: Objects3DIdentifier }>()
 );
 export const clear3DObjectsToHighlight = createAction(
   QuantityTakeoffManagerActionTypes.Clear3DObjectsToHighlight

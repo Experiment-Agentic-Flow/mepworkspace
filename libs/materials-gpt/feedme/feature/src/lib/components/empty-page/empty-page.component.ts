@@ -7,5 +7,5 @@ import { Component, Input } from '@angular/core';
   standalone: false,
 })
 export class EmptyPageComponent {
-  @Input() isFileUploading: boolean;
+  @Input() areFilesUploading: boolean;
 }

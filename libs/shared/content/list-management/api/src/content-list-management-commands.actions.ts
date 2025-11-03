@@ -6,7 +6,7 @@ export const checkListExists = createAction(
   props<{ description: string, categories: string[], parentId: string, entityId?: string }>()
 );
 
-export const addList = createAction(
-  '[Content List Management API] Add List',
-  props<{ categories: string[]; list: ContentList }>()
+export const listAdded = createAction(
+  '[Content List Management API] List Added',
+   props<{ list: ContentList }>()
 );

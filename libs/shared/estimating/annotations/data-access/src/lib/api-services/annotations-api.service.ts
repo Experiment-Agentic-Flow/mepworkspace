@@ -144,6 +144,12 @@ export class AnnotationsApiService implements AnnotationsApi {
     });
   }
 
+  discardPendingAnnotationGroups(groupIds: string[]): void {
+    groupIds.forEach((groupId) => {
+      this.annotationsFacade.discardPendingAnnotationGroup(groupId);
+    });
+  }
+
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {
     this.annotationsFacade.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport);
   }

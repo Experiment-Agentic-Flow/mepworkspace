@@ -137,4 +137,10 @@ describe('Navigation Selectors', () => {
 
     expect(result).toBeFalsy();
   });
+
+  it('should return the isTrimbleAssistantVisible state', () => {
+    storeState.navigation.isTrimbleAssistantVisible = true;
+    let result = navigationQuery.getIsTrimbleAssistantVisible(storeState);
+    expect(result).toBeTruthy();
+  });
 });
