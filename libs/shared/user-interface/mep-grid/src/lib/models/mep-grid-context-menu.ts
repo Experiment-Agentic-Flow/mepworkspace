@@ -1,4 +1,4 @@
-export type MepGridContextMenuBaseAction = 'delete' | 'edit' | 'duplicate';
+export type MepGridContextMenuBaseAction = 'delete' | 'edit';
 
 export interface MepGridContextMenu<T> {
   id: string;

@@ -4,7 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 
-export type TakeoffContextMenuAction = MepGridContextMenuBaseAction | 'replace' | 'changeBreakdowns';
+export type TakeoffContextMenuAction = MepGridContextMenuBaseAction | 'replace' | 'changeBreakdowns' | 'duplicate';
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
