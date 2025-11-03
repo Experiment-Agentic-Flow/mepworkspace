@@ -53,7 +53,7 @@ export class HomePageComponent {
         en: {
           chat: {
             input: {
-              placeholder: 'Type project name and two estimate files to compare',
+              placeholder: 'Ask me anything about your uploaded documents',
             },
           },
         },
