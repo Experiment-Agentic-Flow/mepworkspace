@@ -9,11 +9,12 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
-import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -36,9 +37,10 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private connection: Connection,
-    private dataSerializer: DataSerializer,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -51,9 +53,10 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
     }
 
     if (this.runStarted) {
-      this.dataSerializer.saveObjects(this.objectsToSave, {
+      this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
+
+      this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
         isNew: true,
-        unCount: false,
         notify: false,
         context: null,
         actionType: ActionType.createGroup,

@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap, take, tap } from 'rxjs';
+import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -92,40 +92,24 @@ export class AiDesignationsOrchestratorEffects {
 
   //Do not copy this pattern.
   //This is a stop gap solution and will be moved to the service to use mass transit in a future ticket
-  createAiDesignations$ = createEffect(() =>
+  createAiDesignationsAndContentList$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.createAiDesignations),
-      //dispatch an action to create the content list first
-      //'tap' is used because we don't want to change the observable stream.
-      tap((action) => {
-        this.store.dispatch(
-          ContentListManagementCommands.addList({ categories: [action.listCategories], list: action.contentList })
-        );
-      }),
-      switchMap((action) =>
-        this.actions$.pipe(
-          ofType(ContentListManagementEvents.listAddedSuccess),
-          take(1),
-          map((successAction) => ({
-            createRequest: action,
-            contentListSuccess: successAction,
-          }))
-          // ESSENTIAL: ensures this part of the stream completes after one emission.
-          // Without this, the effect could be re-triggered by old success actions.
-        )
-      ),
-      switchMap((nextAction) => {
+      ofType(AiDesignationsActions.createAiDesignationsAndContentList),
+      switchMap((action) => {
         return this.aiDesignationsService
-          .createAiDesignations({
-            estimateId: nextAction.createRequest.estimateId,
-            designations: nextAction.createRequest.designations,
-            listId: nextAction.contentListSuccess.list.id,
+          .createAiDesignationsAndContentList({
+            estimateId: action.estimateId,
+            entityId: action.estimateId,
+            designations: action.designations,
+            description: action.contentList.description,
+            categories: [action.listCategories],
+            correlationId: Guid.create().toString(),
+            parentId: action.contentList.parentId,
+            drawingId: action.drawingId
           })
           .pipe(
             map(() => {
-              return AiDesignationsActions.createAiDesignationsSuccess({
-                drawingId: nextAction.createRequest.drawingId,
-              });
+               return AiDesignationsActions.createAiDesignationsAndContentListStarted();
             })
           );
       })
@@ -166,6 +150,34 @@ export class AiDesignationsOrchestratorEffects {
             })
           );
 
+        const onCreateAiDesignationsAndContentListSuccess$ = hub
+          .on<{
+            drawingId,
+            correlationId,
+            listId,
+            description,
+            hasChildren,
+            isSeeded,
+            orderKey,
+            entityId
+          }>('CreateAiDesignationsAndContentListSuccess')
+          .pipe(
+              switchMap((result) => {
+                const contentList = {
+                  id: result.listId,
+                  description: result.description,
+                  parentId: null,
+                  hasChildren: result.hasChildren,
+                  isSeeded: result.isSeeded,
+                  orderKey: result.orderKey,
+                  entityId: result.entityId
+                }
+                return [
+                  ContentListManagementCommands.listAdded({ list: contentList }),
+                  AiDesignationsActions.createAiDesignationsSuccess({drawingId: result.drawingId})
+                ]
+          }));
+
         const onGetAiDesignationsFailed$ = hub
           .on<{
             drawingId;
@@ -194,6 +206,7 @@ export class AiDesignationsOrchestratorEffects {
           );
         return merge(
           onGetAiDesignationsSuccess$,
+          onCreateAiDesignationsAndContentListSuccess$,
           onGetAiDesignationsFailed$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );

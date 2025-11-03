@@ -925,7 +925,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "commit");
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     [Then("the typical values should be changed in the audit trail grid after updating count annotation in combined window")]
@@ -959,7 +960,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "commit");
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     [Then("the typical values should be changed in the audit trail grid after updating length annotation in combined window")]

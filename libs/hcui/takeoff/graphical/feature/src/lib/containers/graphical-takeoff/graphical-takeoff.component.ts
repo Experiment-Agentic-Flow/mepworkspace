@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   effect,
   inject,
   OnDestroy,
@@ -17,6 +18,7 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -53,7 +55,6 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -115,8 +116,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   disableBottomPanel$ = new BehaviorSubject(false);
   selectedEstimateLineItem: EstimateLineItem;
   private splitSizeStorageKey: string;
-  isSpinnerVisible = new BehaviorSubject<boolean>(false);
-  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
+
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
   estimateLineItem: EstimateLineItem;
@@ -135,9 +135,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  readonly isChangeScaleInProgress$ = this.drawingsApi.isChangeScaleInProgress$.pipe(
-    map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
-  );
+  readonly isSpinnerVisible = signal(false);
+
+  readonly isChangeScaleInProgress = computed(() => {
+    return this.drawingsApi.isChangeScaleInProgress() && this.drawingsApi.showSpinnerDuringScaleChange;
+  });
+
   bottomContainerConfig: TakeoffContainersStorage;
   isBottomPanelVisible = signal<boolean | undefined>(undefined);
 
@@ -348,7 +351,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         itemDescription: this.itemDescription,
         annotationGroupType,
         isLinkToEstimatingStep: true,
-        canDraw: false,
         presentation: 'primary',
       });
     });
@@ -587,13 +589,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
     if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
-      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0]);
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
     } else {
       this.coreTakeoffFacade.commitTakeoff(data.groupsToSave);
     }
   }
 
-  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup) {
+  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup, isLinkToEstimatingStep: boolean) {
     this.onToggleSpinner(true);
 
     const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
@@ -613,6 +615,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       itemDescription: this.itemDescription,
       annotationSourceName: annotationGroup.sourceName,
       drawingId: drawingId,
+      annotationGroupToSave: isLinkToEstimatingStep ? null : annotationGroup,
     });
   }
 
@@ -744,7 +747,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       itemDescription,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      canDraw: true,
       presentation: 'secondary',
     });
   }
@@ -769,7 +771,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   onToggleSpinner(value: boolean) {
-    this.isSpinnerVisible.next(value);
+    this.isSpinnerVisible.set(value);
   }
 
   private setDetailWhenIsLinkToEstimateStep() {

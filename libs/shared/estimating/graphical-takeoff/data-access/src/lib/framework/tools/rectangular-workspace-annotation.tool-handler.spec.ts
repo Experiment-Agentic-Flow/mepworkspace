@@ -11,6 +11,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StyleConstants } from '../config/style-constants';
+import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -19,19 +20,23 @@ import { ObjectUtils } from '../core/utilities.object';
 import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool-handler';
 
 describe('RectangleWorkspaceTool', () => {
-  let tool: RectangularWorkspaceAnnotationToolHandler;
   let annotationObjectStyler: AnnotationObjectStyler;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let annotationStylesApi: AnnotationStylesApi;
+  let calculate: Calculate;
   let canvas: fabric.Canvas;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let tool: RectangularWorkspaceAnnotationToolHandler;
   let utilities: Utilities;
-  let calculate: Calculate;
 
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
     annotationObjectStyler.convertHexToRGBA = jest.fn().mockImplementation((hex, o) => `(${hex},${o})`);
+
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
@@ -100,6 +105,7 @@ describe('RectangleWorkspaceTool', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Calculate, useValue: calculate },
         { provide: ObjectFactory, useValue: objectFactory },
